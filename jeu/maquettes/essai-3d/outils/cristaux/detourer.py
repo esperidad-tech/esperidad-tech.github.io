@@ -59,6 +59,22 @@ for f in images():
     # le vert restant : jamais plus que la moyenne rouge/bleu sur les bords et le translucide, jamais plus que le max ailleurs
     B, G, R = c[..., 0], c[..., 1], c[..., 2]
     G[:] = np.where(a < 0.97, np.minimum(G, (R + B) / 2 + 4), np.minimum(G, np.maximum(R, B) + 4))
+    # le liseré clair autour des objets (Romain, 28 nov. : « une sorte de lueur autour des cristaux », sur une place de nuit ça se voit) :
+    # le reflet du fond vert sur le bord du cristal. Le bord est resserré d'un pixel et demi, et prend la couleur de l'intérieur.
+    if os.environ.get('SANS_LISERE', '1') == '1':
+        plein = (a > 0.96).astype(np.uint8)
+        dedans = cv2.erode(plein, np.ones((3, 3), np.uint8))
+        d_out = cv2.distanceTransform(1 - dedans, cv2.DIST_L2, 3)
+        P2 = cv2.GaussianBlur(c * dedans[..., None], (0, 0), 1.8); Q2 = cv2.GaussianBlur(dedans.astype(np.float32), (0, 0), 1.8)[..., None]
+        ext2 = P2 / np.maximum(Q2, 1e-4)
+        bande = ((d_out > 0) & (d_out <= 4.5)).astype(np.float32)
+        wcol = (np.clip(1 - (d_out - 0.5) / 3.5, 0, 1) * bande)[..., None]
+        # (seulement un bord qui donne sur le fond vide : dans la poussière, rien ne bouge, sinon des contours apparaissent)
+        vide = np.clip((0.25 - cv2.erode(a, np.ones((7, 7), np.uint8))) / 0.2, 0, 1)
+        wcol = wcol * vide[..., None]
+        c = c * (1 - wcol) + ext2 * wcol
+        serre = np.where(bande > 0, np.clip(1.05 - d_out / 3.0, 0, 1), 1.0)
+        a = a * (1 - (1 - serre) * vide)
     # le translucide (poussière, ombre) : sa couleur calculée est peu sûre (le bruit de la vidéo est multiplié) → ramenée vers le gris
     lum = (0.11 * B + 0.59 * G + 0.3 * R)[..., None]; s = np.clip((a - 0.12) / 0.6, 0, 1)[..., None] ** 0.7
     c = lum + (c - lum) * s

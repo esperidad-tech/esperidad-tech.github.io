@@ -15,7 +15,7 @@ with sync_playwright() as p:
     mes = """(() => { const E = __essai, r = E.rendu, gl = r.getContext(); let tj = 0, tr = 0; const n = 20;
       for (let k = 0; k < n; k++) { gl.finish(); const a = performance.now(); E.etape(1/60, 300 + k / 60); const b = performance.now(); r.render(E.scene, E.cam); const c = performance.now(); tj += b - a; tr += c - b; }
       return [+(tj / n).toFixed(1), +(tr / n).toFixed(1)]; })()"""
-    for scene, prep in [('repos', ''), ('chute', "window.__tirage = [[4,6],[9,4.5],[15.5,6],[6,11],[12.5,10],[17,13]]; __essai.lancerVague(); __essai.avancer(4.4)"), ('vague', "__essai.avancer(6.0)"), ('bris', "__essai.avancer(3.5)")]:
+    for scene, prep in [('repos', ''), ('chute', "window.__tirage = [[4,6],[9,4.5],[15.5,6],[6,11],[12.5,10],[17,13]]; __essai.lancerCristaux(); __essai.avancer(2.6)"), ('vague', "__essai.avancer(3.0); __essai.lancerVague(); __essai.avancer(3.5)"), ('bris', "__essai.avancer(5.8)")]:
         if prep: pg.evaluate(prep)
         for rate in (1, 6):
             cdp.send('Emulation.setCPUThrottlingRate', {'rate': rate}); j, r = pg.evaluate(mes); cdp.send('Emulation.setCPUThrottlingRate', {'rate': 1})

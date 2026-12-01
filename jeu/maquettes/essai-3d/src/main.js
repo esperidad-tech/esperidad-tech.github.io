@@ -194,16 +194,16 @@ if (!PEINT) {
   // (la première image de chaque vidéo, recalée et corrigée comme elle : le jeu ne montre de la vidéo que ce qui en diffère ; ailleurs, la peinture)
   var jourTex = tex('nuit/jour.jpg', 'jour', true);   // (la place de jour peinte par Romain, calée au pixel sur la nuit : là où tombe la lumière de son gant, ses vraies couleurs éclairées)
   var refD = tex('nuit/coup-d-ref.jpg', 'refD', false), refG = tex('nuit/coup-g-ref.jpg', 'refG', false), refV = tex('nuit/vague-ref.jpg', 'refV', false);   // (l'image de l'explosion de la vidéo du coup : si sa vidéo ne défile pas)   // (la dernière image de sa vidéo, la place en lave : si la vidéo ne défile pas)
-  const arrTex = tex('nuit/arrivee.png', 'arrivee', false); arrTex.minFilter = arrTex.magFilter = THREE.NearestFilter; arrTex.generateMipmaps = false;   // (quand le feu de la vidéo arrive à chaque endroit)
+  const arrTex = tex('nuit/arrivee.png', 'arrivee', false); arrTex.minFilter = arrTex.magFilter = THREE.LinearFilter; arrTex.generateMipmaps = false;   // (quand le feu de la vidéo arrive à chaque endroit)
   fondMat = new THREE.ShaderMaterial({
     uniforms: { fond: { value: fondNuit }, crev: { value: crevTex }, crevA: { value: crevA }, fen: { value: new THREE.Vector4(0, 0, IMW, IMH) },
       img: { value: new THREE.Vector2(IMW, IMH) }, rc: { value: new THREE.Vector4(...NJ.crev) }, ouvre: { value: 0 }, lueur: { value: 0 },
       feu: { value: feuTex }, arr: { value: arrTex }, vid: { value: feuTex }, camA: { value: new THREE.Vector4(NJ.f, NJ.cx, NJ.cy, NJ.phi) }, camB: { value: new THREE.Vector3(NJ.camH, NJ.xoff, NJ.dmax) },
-      vague: { value: 0 }, tw: { value: 0 }, secours: { value: 0 }, src: { value: new THREE.Vector2(ARM.x, ARM.y) }, temps: { value: 0 }, cri: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector4()) },
+      vague: { value: 0 }, tw: { value: 0 }, secours: { value: 0 }, src: { value: new THREE.Vector2(ARM.x, ARM.y) }, temps: { value: 0 }, cri: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector4()) }, cra: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector4()) }, crb: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector4(1, 0, 0, 0)) }, cratere: { value: null }, cratT: { value: new THREE.Color(0xa8a3b4) }, cratN: { value: 0 },
       vidC: { value: feuTex }, coup: { value: 0 }, coupSec: { value: 0 }, coupImg: { value: coupTex }, refC: { value: refD }, refV: { value: refV }, coupO: { value: new THREE.Vector2(2190, 640) }, coupR: { value: 0 }, jour: { value: jourTex }, jourO: { value: new THREE.Vector2(2190, 500) }, jourR: { value: 600 }, jourA: { value: 0 }, jourT: { value: new THREE.Color(1, 0.85, 0.6) } },
     vertexShader: 'varying vec2 vU; void main(){ vU = position.xy*0.5+0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: `uniform sampler2D fond; uniform sampler2D crev; uniform sampler2D crevA; uniform vec4 fen; uniform vec2 img; uniform vec4 rc; uniform float ouvre; uniform float lueur; varying vec2 vU;
-      uniform sampler2D feu; uniform sampler2D arr; uniform sampler2D vid; uniform vec4 camA; uniform vec3 camB; uniform float vague; uniform float tw; uniform float secours; uniform vec2 src; uniform float temps; uniform vec4 cri[6];
+      uniform sampler2D feu; uniform sampler2D arr; uniform sampler2D vid; uniform vec4 camA; uniform vec3 camB; uniform float vague; uniform float tw; uniform float secours; uniform vec2 src; uniform float temps; uniform vec4 cri[6]; uniform vec4 cra[6]; uniform vec4 crb[6]; uniform sampler2D cratere; uniform vec3 cratT; uniform float cratN;
       uniform sampler2D vidC; uniform float coup; uniform float coupSec; uniform sampler2D coupImg; uniform sampler2D refC; uniform sampler2D refV; uniform vec2 coupO; uniform float coupR; uniform sampler2D jour; uniform vec2 jourO; uniform float jourR; uniform float jourA; uniform vec3 jourT;
       float change(vec3 a, vec3 b) { vec3 d = abs(a - b); return smoothstep(0.035, 0.11, max(d.r, max(d.g, d.b))); }   // (là où la vidéo diffère de sa première image)
       float bruit(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -221,6 +221,20 @@ if (!PEINT) {
           vec3 k = texture2D(crev, vec2(q.x, 1.0 - q.y)).rgb;
           k += k * lueur * smoothstep(0.35, 0.9, max(k.b, k.r) - k.g) * 1.2;   // (le violet et le bleu-vert du fond qui pulsent)
           c = mix(c, k, a);
+        }
+        // le point du sol du jeu sous ce point de l'écran (pour les cratères et l'abri)
+        float s_ = sin(camA.w), co_ = cos(camA.w), Zr_ = -camB.x, kk_ = camA.z - p.y, den_ = kk_ * co_ - camA.x * s_, D_ = Zr_ * (camA.x * co_ + kk_ * s_) / den_;
+        bool solOk = den_ < 0.0 && D_ > 0.0; vec2 g = vec2(0.0);
+        if (solOk) { float zc_ = D_ * co_ - Zr_ * s_; g = vec2((p.x - camA.y) * zc_ / camA.x + camB.y, camB.z - D_); }
+        // les cratères des cristaux, dans le sol même (Romain : posés en image, ils ne prenaient pas la lueur rouge de la vague) : la peinture
+        // avec le cratère ; et de combien il l'assombrit (rCr), pour assombrir de même le sol rougi par le feu
+        float rCr = 1.0;
+        if (solOk && cratN > 0.5) {
+          vec3 c0 = c;
+          for (int i = 0; i < 6; i++) { vec4 C = cra[i]; if (C.w > 0.001) { vec2 d = g - C.xy; if (abs(d.x) < C.z && abs(d.y) < C.z) {
+            vec2 r = vec2(d.x * crb[i].x + d.y * crb[i].y, -d.x * crb[i].y + d.y * crb[i].x) / (2.0 * C.z) + 0.5;
+            vec4 t = texture2D(cratere, vec2(r.x, 1.0 - r.y)); c = mix(c, t.rgb * cratT, t.a * C.w); } } }
+          rCr = clamp(dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(c0, vec3(0.2126, 0.7152, 0.0722)), 0.0025), 0.12, 1.0);
         }
         if (vague > 0.0) {   // la vague de feu : la vidéo de Romain (recalée au pixel sur sa peinture, lignes 250 à 1870) ; derrière chaque cristal, l'abri
           vec3 f = c; float m = vague;
@@ -240,21 +254,21 @@ if (!PEINT) {
           // l'abri (Romain, 28 nov., après-midi) : une goutte couchée derrière chaque cristal, vu de Grosbec — large contre le cristal, elle
           // s'affine en s'éloignant ; son bord est une flamme vivante (il bouge, il luit) ; il n'apparaît que là où le feu est déjà passé
           float abri = 0.0, bord = 0.0;
-          float s = sin(camA.w), co = cos(camA.w), Zr = -camB.x, kk = camA.z - p.y, den = kk * co - camA.x * s;
-          float D = Zr * (camA.x * co + kk * s) / den;
-          if (den < 0.0 && D > 0.0 && m > 0.002) {
-            float zc = D * co - Zr * s; vec2 g = vec2((p.x - camA.y) * zc / camA.x + camB.y, camB.z - D);
+          if (solOk && m > 0.002) {
             float vit = 0.5 * vn(g * 2.3 + vec2(temps * 0.9, -temps * 1.7)) + 0.35 * vn(g * 5.1 - vec2(temps * 2.2, temps * 0.6)) + 0.15 * vn(g * 11.0 + temps * 3.1);
             for (int i = 0; i < 6; i++) { vec4 C = cri[i]; if (C.w > 0.001) {
               vec2 u = normalize(C.xy - src), v = g - C.xy;
-              float al = dot(v, u) - 0.15, pe = abs(v.x * u.y - v.y * u.x), Rh = C.z, Lt = 4.6;
+              float al = dot(v, u) - 0.45, pe = abs(v.x * u.y - v.y * u.x), Rh = C.z, Lt = 4.4;   // (la tête de la goutte un peu derrière le cristal : le feu touche son dos)
               float d = al < 0.0 ? length(vec2(al, pe)) - Rh : max(pe - Rh * pow(max(0.0, 1.0 - al / Lt), 0.85), al - Lt);
               d += (vit - 0.5) * 0.34;
               abri = max(abri, (1.0 - smoothstep(-0.05, 0.05, d)) * C.w);
               bord = max(bord, exp(-abs(d + 0.03) * 10.0) * C.w);
             } }
           }
-          c = mix(c, f, m * (1.0 - abri));
+          // le cratère : avant le bord des flammes, il assombrit le sol rougi comme il assombrissait la nuit ; quand le bord des flammes passe
+          // (la rotoscopie de la vague : arr, en images de sa vidéo), il est mangé en suivant ce bord
+          float fv = 1.0; if (cratN > 0.5) fv = smoothstep(-1.5, 0.5, texture2D(arr, vec2(uv.x, 1.0 - uv.y)).r * 255.0 - tw * 24.0);
+          c = mix(c, f * mix(1.0, rCr, fv), m * (1.0 - abri));
           c += c * vec3(0.7, 0.28, 0.08) * m * abri * 0.7;   // (le sol de l'abri, éclairé par le feu tout autour)
           float fl = 0.72 + 0.28 * sin(temps * 13.0 + p.x * 0.031) * sin(temps * 7.3 - p.y * 0.027);
           c += vec3(1.0, 0.42, 0.1) * bord * m * fl * 1.1;   // (la flamme du bord)
@@ -1201,7 +1215,9 @@ const touches = {}; addEventListener('keydown', e => { touches[e.key.toLowerCase
 for (const [id, q] of [['bGlace', 'glace'], ['bFeu', 'feu'], ['bAcide', 'acide'], ['bSoin', 'soin']]) $(id).addEventListener('pointerdown', e => { e.preventDefault(); lancer(q); });
 $('bSaut').addEventListener('pointerdown', e => { e.preventDefault(); sauter(h.mx, h.my); });
 if ($('bFissure')) $('bFissure').addEventListener('click', e => { e.preventDefault(); fissurer(); });
-if (NUIT) addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') fissurer(); if (e.key === 'v' || e.key === 'V') lancerVague(); });
+if (NUIT) addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') fissurer(); if (e.key === 'v' || e.key === 'V') lancerVague(); if (e.key === 'c' || e.key === 'C') lancerCristaux(); });
+if ($('bCristaux')) $('bCristaux').addEventListener('click', e => { e.preventDefault(); lancerCristaux(); });
+if ($('bEnchaine')) $('bEnchaine').addEventListener('click', e => { e.preventDefault(); if (peutCristaux()) vg.enchaine = { etape: 0, t: 0 }; });
 if ($('bVague')) $('bVague').addEventListener('click', e => { e.preventDefault(); lancerVague(); });
 if ($('bCoup')) $('bCoup').addEventListener('click', e => { e.preventDefault(); coupDePoing(); });
 $('pSaut').addEventListener('pointerdown', e => { e.preventDefault(); sauter(h.mx, h.my); });
@@ -1448,6 +1464,9 @@ if (NUIT) {
       armure.coup = armure.mix.clipAction(c); armure.coup.setLoop(THREE.LoopOnce, 1); armure.coup.clampWhenFinished = false; armure.coup.timeScale = 0.85; } }, e => console.error(e));
     // l'appel des cristaux : il lève les deux mains (Charged_Spell_Cast, n° 125, refait par Higgsfield sur son squelette de 1,70 m, transféré
     // sur le nôtre ; Romain, 28 nov., après-midi : « il lève les deux mains, des éclairs dedans »)
+    // la vague : il tape du pied (Angry_Ground_Stomp_2, n° 257, 8 crédits ; Romain : « ça sort de ses pieds » — « il tape des pieds »)
+    charger('armure-pied.json', p => { if (p.animations[0] && armure.mix) { const c = p.animations[0]; aligner(c);
+      armure.pied = armure.mix.clipAction(c); armure.pied.setLoop(THREE.LoopOnce, 1); armure.pied.clampWhenFinished = false; armure.pied.timeScale = 0.9; } }, e => console.error(e));
     charger('armure-sort.json', p => { if (p.animations[0] && armure.mix) { const c = p.animations[0]; aligner(c);
       armure.sort = armure.mix.clipAction(c); armure.sort.setLoop(THREE.LoopOnce, 1); armure.sort.clampWhenFinished = false; armure.sort.timeScale = 0.8; } }, e => console.error(e));
     charger('armure-parle.json', p => { if (p.animations[0] && armure.mix) { const c = THREE.AnimationUtils.subclip(p.animations[0], 'parle', 0, 180, 30); c.tracks = c.tracks.filter(t => !t.name.startsWith('Hips.position'));   // (son film dure 21 s : on garde les 6 premières, environ 11 s à l'écran)
@@ -1483,7 +1502,7 @@ function avancerArmure(dt, t) {
     p.ombre.position.set(sx + _dp.x, sy + _dp.y - 0.04, ARM.z + 0.008);
   }
   // (la correction suit le poids de l'attente : quand il parle, elle s'efface en douceur, et revient de même ; avant, elle se coupait d'un coup)
-  const wC = armure.coup ? armure.coup.getEffectiveWeight() * (armure.coup.isRunning() ? 1 : 0) : 0, wS = armure.sort ? armure.sort.getEffectiveWeight() * (armure.sort.isRunning() ? 1 : 0) : 0, bas = 0.4 * wA + 0.33 * wC + 0.25 * wS;   // (pendant le coup de poing : ses bras montent un tiers moins haut ; levés à la verticale, l'aisselle s'étirait)
+  const wC = armure.coup ? armure.coup.getEffectiveWeight() * (armure.coup.isRunning() ? 1 : 0) : 0, wS = armure.sort ? armure.sort.getEffectiveWeight() * (armure.sort.isRunning() ? 1 : 0) : 0, wP = armure.pied ? armure.pied.getEffectiveWeight() * (armure.pied.isRunning() ? 1 : 0) : 0, bas = 0.4 * wA + 0.33 * wC + 0.25 * wS + 0.3 * wP;   // (pendant le coup de poing : ses bras montent un tiers moins haut ; levés à la verticale, l'aisselle s'étirait)
   if (armure.bras && bas > 0.001) for (const [bras, avant] of armure.bras) {   // les bras redescendent d'un tiers vers le bas (Romain : « comme s'il tenait quelque chose »)
     bras.getWorldPosition(_b1); avant.getWorldPosition(_b2); _d1.subVectors(_b2, _b1).normalize(); _d2.copy(_d1).lerp(_bas, bas).normalize();
     _qw.setFromUnitVectors(_d1, _d2); bras.getWorldQuaternion(_qb); bras.parent.getWorldQuaternion(_qp);
@@ -1494,34 +1513,40 @@ function avancerArmure(dt, t) {
   armure.lueurSol.material.opacity = 0.85 + 0.15 * Math.sin(t * 2.3);
 }
 
-/* ================= LE PREMIER TIERS DE LA PHASE 2 : LES CRISTAUX ET LA VAGUE DE FEU =================
-   (refait le 28 novembre, après-midi ; Romain, 15 h 47 : « Allez, vas-y, lance tout ce chantier. ») Ce qu'il a demandé, à la voix :
-   - Grosbec lève les deux mains, des éclairs y crépitent, tout tremble un peu ;
-   - six ombres grandissent sur la place, n'importe où ; six cristaux y tombent : sa vidéo de chute sur fond vert (Higgsfield, en gros plan),
-     détourée finement et vérifiée image par image (outils/cristaux/) : un vrai impact, des rochers qui volent, de la poussière ; au sol,
-     un cratère vu du dessus, posé en perspective ;
-   - la vague : un départ de fournaise devant Grosbec (sa vidéo sur fond noir, posée en lumière ; Grosbec éclairé en orange par en dessous,
-     au même rythme ; des flammes devant ses jambes, d'autres derrière lui), et la vidéo de la vague de Romain, calée au pixel ;
-   - derrière chaque cristal, vu de Grosbec, l'abri : une goutte couchée, large contre le cristal, qui s'affine en s'éloignant ; son bord
-     est une flamme vivante (une lueur, des braises) qui se forme à mesure que le feu passe (dans le fond : « l'abri ») ;
-   - le feu s'éteint complètement ; puis chaque cristal se brise (sa vidéo, détourée de même) : ses morceaux tombent et disparaissent
-     (ni fumée, ni évaporation). */
-const CR = { N: 6, haut: 3.0, rayon: 0.55, abri: 1.0 };
-const CR_W = CR.haut * 432 / 340, CR_H = CR.haut * 768 / 340, CR_AU = 209 / 432, CR_AV = 1 - 663 / 768;   // (ses vidéos : 432 × 768 ; du sommet du cristal au sol, 340 px ; son pied en (209, 663))
-const T_OMBRE = 2.15, T_CHUTE = [2.3, 2.7], IMPACT = 48 / 24, CHUTE_FIN = 84 / 24, BRISE_FIN = 69 / 24, BRISE_CASSE = 40 / 24;   // (dans les vidéos : l'impact à l'image 48 ; le cristal planté à la 84 ; il casse à la 40 de l'autre)
-const DEPART_VAGUE = 6.6, FIN = 6.4, ETEINT = 1.0, BRISE_T0 = FIN + ETEINT + 0.25;   // (tw : depuis le départ de la vidéo de la vague ; la place brûle jusqu'à FIN, puis s'éteint)
-const SORT = { debut: 0.6, haut: 2.2, bas: 2.95 };   // (son mouvement : il ramasse l'énergie devant sa poitrine de 0,8 à 1,9 s, puis lance les deux mains au-dessus de sa tête à 2,1 s ; les éclairs grandissent jusque-là)
-const vg = { t: -1, actifs: [], touche: 0, pret: false, tw: -1, braises: [] };
+/* ================= LE PREMIER TIERS DE LA PHASE 2 : DEUX SORTS — LES CRISTAUX, PUIS LA VAGUE DE FEU =================
+   (28 novembre après-midi ; refait à 17 h 19, Romain par écrit : « Ok, vas-y, fais-moi toutes ces modifs », après ses retours à la voix)
+   Le sort des cristaux (bouton « 💎 Cristaux », touche C) :
+   - Grosbec ramasse l'énergie devant sa poitrine puis lance les deux mains au-dessus de sa tête, des éclairs violets dedans ;
+   - six taches sombres apparaissent sur la place, l'une après l'autre, petites, et grandissent ; dès qu'une tache a sa taille, « bam » :
+     son cristal tombe du haut de l'écran en quatre images, avec un grand flou de bougé, net d'un coup à l'impact ;
+   - l'impact (sa vidéo sur fond vert, détourée à la main, deux fois plus vite : les cailloux n'étaient pas au ralenti par hasard) : rochers,
+     poussière, la secousse ; le cratère est dans le sol même, centré sur le pied du cristal ; les cailloux ont la couleur du cratère ;
+   - les cristaux restent plantés jusqu'à la vague (Romain : « deux sorts séparés »).
+   Le sort de la vague (bouton « 🔥 Vague », touche V ; seulement quand les cristaux sont plantés : jamais de vague sans abri) :
+   - Grosbec tape du pied (Angry_Ground_Stomp_2) ; la fournaise part quand son pied touche le palier, puis la vidéo de la vague de Romain ;
+   - derrière chaque cristal, l'abri en goutte couchée, son bord en flamme vivante ; le cratère assombrit le sol rougi, puis il est mangé
+     en suivant le bord des flammes (la rotoscopie de sa vidéo) ; les cailloux du pied prennent la lumière du sol, le cristal à peine ; les
+     flammes passent sur son pied ; le Barde prend la lumière de la vague là où il est (plus sombre dans l'abri) ;
+   - le feu s'éteint complètement, puis chaque cristal se brise, ses morceaux tombent et disparaissent.
+   Pas de coup de poing tant qu'un cristal est planté ; dès les trois dernières images du bris, il peut frapper (« pour que ça enchaîne »). */
+const CR = { N: 6, haut: 3.0, rayon: 0.55, abri: 1.0, cratere: 2.2 };
+const CR_PX = 340 / CR.haut, CR_W = 432 / CR_PX, CR_H = 768 / CR_PX, CR_AU = 209 / 432, CR_AV = 1 - 640 / 768;   // (ses vidéos : 432 × 768 ; son pied, le milieu du tas de cailloux : (209, 640))
+const IMPACT_FIN = 22 / 24, BRISE_FIN = 69 / 24, BRISE_CASSE = 40 / 24, CHUTE = 0.17, TRAINEE = 14;   // (CHUTE : quatre images ; la traînée du flou : jusqu'à 14 pas)
+const SORT = { debut: 0.6, haut: 2.2, bas: 2.95 };   // (son mouvement : il ramasse l'énergie devant sa poitrine de 0,8 à 1,9 s, puis lance les deux mains au-dessus de sa tête à 2,1 s)
+const PIED = { frappe: 0.78 };   // (le moment où son pied touche le palier, depuis le lancer de la vague — mesuré sur son mouvement)
+const FIN = 6.4, ETEINT = 1.0, BRISE_T0 = FIN + ETEINT + 0.25;   // (tw : depuis le départ de la vidéo de la vague ; la place brûle jusqu'à FIN, puis s'éteint)
+const vg = { t: -1, tc: -1, actifs: [], touche: 0, pret: false, tw: -1, braises: [], enchaine: null };
 let aCharger = 1;
-const charge = () => { if (--aCharger === 0) { vg.pret = true; const b = $('bVague'); if (b) b.classList.remove('fait'); } };
-function videoJeu(chemin, boucle) {   // (lue d'un bloc, passée au lecteur par une adresse blob: : l'iPhone exige sinon un serveur qui sert les vidéos par morceaux)
-  const el = document.createElement('video'); el.muted = true; el.loop = !!boucle; el.playsInline = true; el.setAttribute('playsinline', ''); el.preload = 'auto';
-  aCharger++; fetch(el.canPlayType('video/mp4') ? chemin + '.mp4' : chemin + '.webm').then(r => r.blob()).then(b => { el.src = URL.createObjectURL(b); charge(); }).catch(e => { console.error(e); charge(); });
-  const tex = new THREE.VideoTexture(el); tex.colorSpace = THREE.NoColorSpace; return { el, tex, parti: false };
+const charge = () => { if (--aCharger === 0) vg.pret = true; };
+function videosJeu(chemin, n) {   // (lue d'un bloc, passée au lecteur par une adresse blob: : l'iPhone exige sinon un serveur qui sert les vidéos par morceaux ; n lecteurs du même fichier)
+  const els = []; for (let i = 0; i < n; i++) { const el = document.createElement('video'); el.muted = true; el.loop = false; el.playsInline = true; el.setAttribute('playsinline', ''); el.preload = 'auto'; els.push(el); }
+  aCharger++; fetch(els[0].canPlayType('video/mp4') ? chemin + '.mp4' : chemin + '.webm').then(r => r.blob()).then(b => { const u = URL.createObjectURL(b); for (const el of els) el.src = u; charge(); }).catch(e => { console.error(e); charge(); });
+  return els.map(el => { const tex = new THREE.VideoTexture(el); tex.colorSpace = THREE.NoColorSpace; return { el, tex, parti: false }; });
 }
-const VID = NUIT ? { chute: [videoJeu('nuit/cristaux/chute'), videoJeu('nuit/cristaux/chute')], brise: [videoJeu('nuit/cristaux/brise'), videoJeu('nuit/cristaux/brise')], four: videoJeu('nuit/fournaise') } : null;
-const texPlante = NUIT ? (aCharger++, chargeur.load('nuit/cristaux/cristal-plante.jpg', t => { t.colorSpace = THREE.NoColorSpace; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; charge(); }, undefined, charge)) : null;
-const texCratere = NUIT ? (aCharger++, chargeur.load('nuit/cristaux/cratere.png', t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; charge(); }, undefined, charge)) : null;
+const VID = NUIT ? { impact: videosJeu('nuit/cristaux/impact', CR.N), brise: videosJeu('nuit/cristaux/brise', 2), four: videosJeu('nuit/fournaise', 1)[0] } : null;
+const texJeu = (f, srgb) => (aCharger++, chargeur.load(f, t => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (!srgb) { t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; } else t.anisotropy = 4; charge(); }, undefined, charge));
+const texPlante = NUIT ? texJeu('nuit/cristaux/cristal-plante.jpg', false) : null, texTombe = NUIT ? texJeu('nuit/cristaux/tomber.jpg', false) : null;
+if (NUIT) fondMat.uniforms.cratere.value = texJeu('nuit/cristaux/cratere.png', true);
 let LUM_FOUR = null; if (NUIT) fetch('nuit/fournaise.json').then(r => r.json()).then(j => { LUM_FOUR = j.lumiere; }).catch(() => {});
 charge();
 function jouerV(V, t, debut) {   // une vidéo du jeu, à l'instant t (en s) de son film ; debut : la lancer
@@ -1534,18 +1559,56 @@ function arreter(V) { V.parti = false; try { V.el.pause(); } catch (_) {} }
 const VS_PANNEAU = 'uniform vec3 ancre; varying vec2 vU; void main(){ vU = uv; vec4 cp = projectionMatrix * modelViewMatrix * vec4(position, 1.0); vec4 ca = projectionMatrix * viewMatrix * vec4(ancre, 1.0); gl_Position = vec4(cp.xy, clamp(ca.z / ca.w, -1.0, 1.0) * cp.w, cp.w); }';
 const GLSL_LIN = 'vec3 lin(vec3 c){ return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }\n';
 const GEO_CR = [false, true].map(m => new THREE.PlaneGeometry(CR_W, CR_H).translate(((m ? 1 - CR_AU : CR_AU) - 0.5) * -CR_W, (CR_AV - 0.5) * -CR_H, 0));
-function matCristal(miroir) {   // (ses vidéos : la couleur à gauche, l'opacité à droite)
+const GEO_TOMBE = [false, true].map(m => new THREE.PlaneGeometry(CR_W, CR_H + TRAINEE).translate(((m ? 1 - CR_AU : CR_AU) - 0.5) * -CR_W, -CR_AV * CR_H + (CR_H + TRAINEE) / 2, 0));
+function matCristal(miroir, pied) {   // (ses vidéos : la couleur à gauche, l'opacité à droite)
   return new THREE.ShaderMaterial({
-    uniforms: { t: { value: texPlante }, ancre: { value: new THREE.Vector3() }, op: { value: 0 }, rouge: { value: 0 }, miroir: { value: miroir ? 1 : 0 }, sombre: { value: 0.9 } },
+    uniforms: { t: { value: texPlante }, ancre: { value: new THREE.Vector3() }, op: { value: 0 }, miroir: { value: miroir ? 1 : 0 }, sombre: { value: 0.9 },
+      vid: fondMat.uniforms.vid, refV: fondMat.uniforms.refV, vague: fondMat.uniforms.vague, tw: fondMat.uniforms.tw, fen: fondMat.uniforms.fen, ecran: { value: _ecran }, pied: { value: new THREE.Vector2(pied.u, pied.v) }, tPied: { value: 255 } },
     vertexShader: VS_PANNEAU,
-    fragmentShader: GLSL_LIN + `uniform sampler2D t; uniform float op; uniform float rouge; uniform float miroir; uniform float sombre; varying vec2 vU;
+    fragmentShader: GLSL_LIN + `uniform sampler2D t; uniform float op; uniform float miroir; uniform float sombre; varying vec2 vU;
+      uniform sampler2D vid; uniform sampler2D refV; uniform float vague; uniform float tw; uniform vec4 fen; uniform vec2 ecran; uniform vec2 pied; uniform float tPied;
+      vec2 uvVid(vec2 q){ return vec2(q.x / ${IMW.toFixed(1)}, 1.0 - (q.y - 250.0) / 1620.0); }
       void main(){
         float x = clamp(miroir > 0.5 ? 1.0 - vU.x : vU.x, 0.003, 0.997); vec2 a = vec2(x * 0.5, vU.y);
         float al = texture2D(t, a + vec2(0.5, 0.0)).g * op; if (al < 0.004) discard;
         vec3 c = lin(texture2D(t, a).rgb) * sombre;   // (un peu plus sombre : la place est de nuit)
-        float br = max(c.r, max(c.g, c.b)), bas = 1.0 - smoothstep(0.12, 0.62, vU.y);   // (le feu autour : il l'éclaire par en dessous, orange ; le haut reste violet)
-        c += vec3(1.0, 0.3, 0.06) * rouge * (0.35 + 0.65 * bas) * (0.06 + 0.55 * br);
+        if (vague > 0.001) {
+          // la lumière du feu (Romain : « pas criard, naturel ») : le sol au pied du cristal, dans sa vidéo, comparé à la place de nuit ;
+          // les cailloux prennent cette lumière comme le sol ; le cristal, qui brille de lui-même, à peine
+          vec3 lv = vec3(0.0), lr = vec3(0.0);
+          for (int i = 0; i < 5; i++) { vec2 o = vec2(float(i - 2) * 38.0, -12.0 + float(i - 2) * float(i - 2) * 4.0);
+            lv += lin(texture2D(vid, uvVid(pied + o)).rgb); lr += lin(texture2D(refV, uvVid(pied + o)).rgb); }
+          float gain = clamp((dot(lv, vec3(0.2126, 0.7152, 0.0722)) + 0.01) / (dot(lr, vec3(0.2126, 0.7152, 0.0722)) + 0.01), 1.0, 1.7);
+          vec3 teinte = mix(lv / max(max(lv.r, lv.g), max(lv.b, 0.001)), vec3(1.0, 0.38, 0.14), 0.7);   // (la couleur du feu, tirée vers l'orange : jamais de jaune-vert)
+          vec3 ratio = mix(vec3(1.0), teinte * gain, vague * smoothstep(1.0, 1.3, gain));
+          float mx = max(c.r, max(c.g, c.b)), sat = (mx - min(c.r, min(c.g, c.b))) / max(mx, 0.001);
+          float roc = clamp((0.3 - sat) / 0.12, 0.0, 1.0) * clamp((0.45 - mx) / 0.2, 0.0, 1.0);
+          c *= mix(vec3(1.0), ratio, mix(0.12, 0.8, roc));
+          // les flammes passent sur son pied, une fois que le bord des flammes l'a atteint (la vidéo, là où est ce point de l'écran)
+          vec2 e = gl_FragCoord.xy / ecran, q = vec2(mix(fen.x, fen.z, e.x), mix(fen.w, fen.y, e.y));
+          vec3 vf = lin(texture2D(vid, uvVid(q)).rgb);
+          float fl = smoothstep(0.45, 0.9, vf.r) * smoothstep(0.12, 0.45, vf.g), bas = smoothstep(${(CR_AV - 0.06).toFixed(4)}, ${(CR_AV - 0.01).toFixed(4)}, vU.y) * (1.0 - smoothstep(${(CR_AV + 0.02).toFixed(4)}, ${(CR_AV + 0.1).toFixed(4)}, vU.y));
+          c += min(vf, vec3(0.75, 0.42, 0.18)) * fl * bas * vague * smoothstep(tPied + 8.0, tPied + 24.0, tw * 24.0) * 0.22;   // (une lumière de flammes qui vacille sur les cailloux, pas un aplat)
+        }
         gl_FragColor = vec4(c, al);
+        #include <colorspace_fragment>
+      }`,
+    transparent: true, depthWrite: false, depthTest: true, toneMapped: false
+  });
+}
+function matTombe(miroir) {   // le cristal qui tombe du ciel : un grand flou de bougé (la traînée : là où il était un instant avant)
+  return new THREE.ShaderMaterial({
+    uniforms: { t: { value: texTombe }, ancre: { value: new THREE.Vector3() }, flou: { value: 0 }, miroir: { value: miroir ? 1 : 0 } },
+    vertexShader: VS_PANNEAU,
+    fragmentShader: GLSL_LIN + `uniform sampler2D t; uniform float flou; uniform float miroir; varying vec2 vU;
+      float h1(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      void main(){
+        float x = clamp(miroir > 0.5 ? 1.0 - vU.x : vU.x, 0.003, 0.997), yy = vU.y * ${((CR_H + TRAINEE) / CR_H).toFixed(4)}, j = h1(gl_FragCoord.xy);
+        vec3 acc = vec3(0.0); float aa = 0.0;
+        for (int i = 0; i < 24; i++) { float y2 = yy - (float(i) + j) / 24.0 * flou;
+          if (y2 > 0.0 && y2 < 1.0) { vec2 a = vec2(x * 0.5, y2); float al = texture2D(t, a + vec2(0.5, 0.0)).g; acc += lin(texture2D(t, a).rgb) * al; aa += al; } }
+        aa /= 24.0; if (aa < 0.004) discard;
+        gl_FragColor = vec4(acc / (aa * 24.0) * 0.95, min(1.0, aa * 1.15));
         #include <colorspace_fragment>
       }`,
     transparent: true, depthWrite: false, depthTest: true, toneMapped: false
@@ -1554,7 +1617,7 @@ function matCristal(miroir) {   // (ses vidéos : la couleur à gauche, l'opacit
 function matDecal(map, coul) {   // (posé sur le sol, juste après la peinture : le héros marche dessus)
   return new THREE.MeshBasicMaterial({ map, color: coul, opacity: 0, transparent: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthTest: false, depthWrite: false, toneMapped: false });
 }
-const ombreChute = toile(64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(0.6, 'rgba(0,0,0,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+const ombreChute = toile(64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.8)'); g.addColorStop(0.55, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
 /* la fournaise : deux panneaux de sa vidéo, l'un devant Grosbec (plus petit : les flammes cachent ses jambes), l'autre derrière lui (plus grand, retourné) */
 function matFournaise(miroir, cache) {
   return new THREE.ShaderMaterial({
@@ -1577,18 +1640,31 @@ if (NUIT) {
     m.position.copy(G(ARM.x, ARM.y + dy, ARM.z)); m.material.uniforms.ancre.value.copy(G(ARM.x, ARM.y + dy, ARM.z)); monde.add(m); FOUR[nom] = m;
   }
 }
-/* « quand le feu arrive ici » (la carte tirée de sa vidéo), lue une fois pour savoir quand le héros et les cristaux sont touchés */
+/* « quand le bord des flammes arrive ici » : la rotoscopie de la vague (outils/salle-nuit/rotoscopie.py), lue une fois pour savoir quand
+   le héros, les cristaux, les cratères sont pris par les flammes */
 let arrivee = null;
 if (NUIT) { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); arrivee = { w: im.width, h: im.height, d: x.getImageData(0, 0, im.width, im.height).data }; }; im.src = 'nuit/arrivee.png'; }
 function arriveFeu(x, y) {   // (en secondes depuis le début de la vidéo ; Infinity : jamais)
   if (!arrivee) return Infinity; const p = imgDe(x, y, 0), u = clamp(Math.floor(p.u / IMW * arrivee.w), 0, arrivee.w - 1), v = clamp(Math.floor(p.v / IMH * arrivee.h), 0, arrivee.h - 1);
   const a = arrivee.d[(v * arrivee.w + u) * 4]; return a >= 254 ? Infinity : a / 24;
 }
-const debout = c => c.etat === 'plante' || (c.etat === 'chute' && c.vt >= IMPACT) || (c.etat === 'brise' && c.tb < BRISE_CASSE);
+/* la lumière de la vague sur le Barde (Romain : « tu as fait l'éclairage de Grosbec, mais pas du Barde ») : la couleur de la vidéo sous ses
+   pieds, comparée à la place de nuit, lue sur une toute petite copie de l'image (96 × 36), une image sur six */
+const LV = { toile: null, x: null, ref: null, n: 0 };
+function lumiereVague(px, py) {
+  if (!videoEl || videoEl.readyState < 2) return null;
+  if (!LV.toile) { LV.toile = document.createElement('canvas'); LV.toile.width = 96; LV.toile.height = 36; LV.x = LV.toile.getContext('2d', { willReadFrequently: true }); }
+  if (!LV.ref) { const im = refV.image; if (!im || !im.width) return null; LV.x.drawImage(im, 0, 0, 96, 36); LV.ref = LV.x.getImageData(0, 0, 96, 36).data; }
+  if (LV.n++ % 6 === 0 || !LV.img) { try { LV.x.drawImage(videoEl, 0, 0, 96, 36); LV.img = LV.x.getImageData(0, 0, 96, 36).data; } catch (_) { return null; } }
+  const i0 = clamp(Math.round(px / IMW * 96), 1, 94), j0 = clamp(Math.round((py - 250) / 1620 * 36), 1, 34), v = [0, 0, 0], r = [0, 0, 0], li = c => Math.pow(c / 255, 2.2);
+  for (let j = j0 - 1; j <= j0 + 1; j++) for (let i = i0 - 1; i <= i0 + 1; i++) { const k = (j * 96 + i) * 4; for (let c = 0; c < 3; c++) { v[c] += li(LV.img[k + c]); r[c] += li(LV.ref[k + c]); } }
+  return { v: v.map(a => a / 9), r: r.map(a => a / 9) };
+}
+const debout = c => c.etat === 'plante' || c.etat === 'impact' || (c.etat === 'brise' && c.tb < BRISE_CASSE);
 function contreCristal(x, y) { for (const c of vg.actifs) if (debout(c) && Math.hypot(x - c.x, y - c.y) < CR.rayon + 0.2) return true; return false; }
 function formeAbri(c, x, y) {   // l'abri derrière ce cristal (la même forme que dans le fond, sans la flamme qui bouge) : < 0 dedans
   let ux = c.x - ARM.x, uy = c.y - ARM.y; const L = Math.hypot(ux, uy); ux /= L; uy /= L;
-  const vx = x - c.x, vy = y - c.y, al = vx * ux + vy * uy - 0.15, pe = Math.abs(vx * uy - vy * ux), Rh = CR.abri, Lt = 4.6;
+  const vx = x - c.x, vy = y - c.y, al = vx * ux + vy * uy - 0.45, pe = Math.abs(vx * uy - vy * ux), Rh = CR.abri, Lt = 4.4;
   return al < 0 ? Math.hypot(al, pe) - Rh : Math.max(pe - Rh * Math.pow(Math.max(0, 1 - al / Lt), 0.85), al - Lt);
 }
 function abrite(x, y) { for (const c of vg.actifs) if (debout(c) && formeAbri(c, x, y) < -0.08) return true; return false; }
@@ -1603,24 +1679,38 @@ function tirerPlaces() {   // six places au hasard sur la place : sur le sol lib
   }
   return pris;
 }
-function lancerVague() {
-  if (!NUIT || vg.t >= 0 || !vg.pret || CP.t >= 0) return;
-  for (const c of vg.actifs) nettoyer(c); vg.actifs = [];
-  vg.t = 0; vg.tw = -1; vg.touche = 0; vg.passe = false; vg.secours = false; vg.tv = -1; vg.tvT = 0; vg.secoue = [false, false];
-  for (const V of [...VID.chute, ...VID.brise, VID.four]) arreter(V);
+/* ce qui est permis, et quand (les boutons suivent) */
+const peutCristaux = () => NUIT && vg.pret && vg.tc < 0 && vg.t < 0 && !vg.actifs.length && CP.t < 0;
+const peutVague = () => NUIT && vg.t < 0 && vg.tc < 0 && vg.actifs.length > 0 && vg.actifs.every(c => c.etat === 'plante') && CP.t < 0;
+const peutCoup = () => NUIT && CP.t < 0 && vg.tc < 0 && !!CP.zones && !!armure.coup && vg.actifs.every(c => c.etat === 'fini' || (c.etat === 'brise' && c.tb >= BRISE_FIN - 3 / 24));
+function etatBoutons() { const met = (id, ok) => { const b = $(id); if (b && b.classList.contains('fait') === ok) b.classList.toggle('fait', !ok); };
+  met('bCristaux', peutCristaux()); met('bVague', peutVague()); met('bCoup', peutCoup()); met('bEnchaine', !vg.enchaine && peutCristaux()); }
+function lancerCristaux() {
+  if (!peutCristaux()) return;
+  vg.tc = 0; vg.touche = 0; for (const V of [...VID.impact, ...VID.brise]) arreter(V);
+  const ordre = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - 0.5);
   tirerPlaces().forEach(([x, y], k) => {
-    const grp = k % 2, miroir = (k >> 1) % 2 === grp;   // (deux vidéos décalées, trois cristaux chacune ; un sur deux retourné)
-    const mesh = new THREE.Mesh(GEO_CR[miroir ? 1 : 0], matCristal(miroir)); mesh.frustumCulled = false; mesh.visible = false; mesh.position.copy(G(x, y, 0)); monde.add(mesh);
+    const miroir = k % 2 === 1, pied = imgDe(x, y, 0);
+    const mesh = new THREE.Mesh(GEO_CR[miroir ? 1 : 0], matCristal(miroir, pied)); mesh.frustumCulled = false; mesh.visible = false; mesh.position.copy(G(x, y, 0)); monde.add(mesh);
+    const tombe = new THREE.Mesh(GEO_TOMBE[miroir ? 1 : 0], matTombe(miroir)); tombe.frustumCulled = false; tombe.visible = false; monde.add(tombe);
     const ombre = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), matDecal(ombreChute, 0xffffff)); ombre.renderOrder = -8; ombre.position.copy(G(x, y, 0.01)); monde.add(ombre);
-    const cratere = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.4), matDecal(texCratere, 0xa8a3b4)); cratere.renderOrder = -7; cratere.rotation.z = Math.random() * 6.283; cratere.position.copy(G(x, y + 0.08, 0.012)); monde.add(cratere);
-    vg.actifs.push({ k, x, y, grp, miroir, mesh, ombre, cratere, etat: 'attente', vt: -9, tb: -9, rouge: 0, ta: Infinity, braiseT: 0 });
+    const tT = 0.7 + ordre[k] * 0.22 + Math.random() * 0.1, dG = 1.15 + Math.random() * 0.3;   // (les taches : décalées, puis elles grandissent)
+    const a = Math.random() * 6.283; fondMat.uniforms.crb.value[k].set(Math.cos(a), Math.sin(a), 0, 0); fondMat.uniforms.cra.value[k].set(x, y, CR.cratere, 0);
+    vg.actifs.push({ k, x, y, grp: k % 2, miroir, mesh, tombe, ombre, V: VID.impact[k], etat: 'tache', tT, tC: tT + dG, tI: tT + dG + CHUTE, tb: -9, ta: Infinity, braiseT: 0 });
   });
-  // il lève les deux mains
+  // il ramasse l'énergie, puis lève les deux mains
   if (armure.sort) { armure.retourDe = armure.sort; armure.sort.reset().setEffectiveWeight(1).fadeIn(0.35).play(); armure.attente.fadeOut(0.35); if (armure.parle && armure.parle.isRunning()) armure.parle.fadeOut(0.3);
     armure.retour = armure.sort.getClip().duration / armure.sort.timeScale - 0.45; }
   vg.mains = prendre(0xb487ff, 0, 9);
   try { CP.ecl.el.currentTime = 0; if (!window.__pilote) CP.ecl.el.play().catch(() => {}); } catch (_) {}
-  const b = $('bVague'); if (b) b.classList.add('fait');
+}
+function lancerVague() {
+  if (!peutVague()) return;
+  vg.t = 0; vg.tw = -1; vg.passe = false; vg.secours = false; vg.tv = -1; vg.tvT = 0; vg.frappe = false; vg.lance = false;
+  for (const c of vg.actifs) { c.ta = Infinity; c.mesh.material.uniforms.tPied.value = Math.min(254, arriveFeu(c.x, c.y - 0.6) * 24); }
+  // il tape du pied : la fournaise part de là
+  if (armure.pied) { armure.retourDe = armure.pied; armure.pied.reset().setEffectiveWeight(1).fadeIn(0.25).play(); armure.attente.fadeOut(0.25); if (armure.parle && armure.parle.isRunning()) armure.parle.fadeOut(0.3);
+    armure.retour = armure.pied.getClip().duration / armure.pied.timeScale - 0.4; }
   if (videoEl) { try { videoEl.pause(); videoEl.currentTime = 0; } catch (_) {} }
 }
 /* la vidéo de la vague de Romain */
@@ -1631,7 +1721,7 @@ if (NUIT) {
   fetch(fic).then(r => r.blob()).then(b => { videoEl.src = URL.createObjectURL(b); }).catch(e => console.error(e));
   videoTex = new THREE.VideoTexture(videoEl); videoTex.colorSpace = THREE.NoColorSpace;   // (décodée dans le shader : sinon, selon le navigateur, elle sort délavée)
   fondMat.uniforms.vid.value = videoTex;
-  vg.feuL = new THREE.PointLight(0xff7a2a, 0, 6, 1.4); monde.add(vg.feuL);   // (le feu sous le héros l'éclaire par en dessous)
+  vg.feuL = new THREE.PointLight(0xff7a2a, 0, 6, 1.4); monde.add(vg.feuL);   // (la lumière de la vague sur le héros)
   vg.charge = new THREE.PointLight(0xff7428, 0, 13, 1.3); vg.charge.position.copy(G(ARM.x, ARM.y + 1.7, ARM.z + 0.45)); monde.add(vg.charge);   // (la fournaise éclaire Grosbec par en dessous)
 }
 /* LE COUP DE POING DE GROSBEC (Romain, 28 nov., 6 h 11 : « Go » ; sa vidéo de la zone dorée, faite à 1 h 11, envoyée à 6 h 19) :
@@ -1669,7 +1759,7 @@ if (NUIT) {
 }
 const dansZoneCoup = (x, y) => !!(CP.Z && caseDe(CP.Z.cases, x, y));
 function coupDePoing(cote) {
-  if (!NUIT || CP.t >= 0 || vg.t >= 0 || !armure.coup || !CP.zones) return;
+  if (!peutCoup()) return;   // (pas tant qu'un cristal est planté ; dès les trois dernières images de son bris, oui)
   CP.cote = cote === 'gauche' || cote === 'droite' ? cote : (Math.random() < 0.5 ? 'gauche' : 'droite'); const Z = CP.Z = CP.zones[CP.cote];
   CP.halo.material.color.copy(Z.teinteC); fondMat.uniforms.jourT.value.copy(Z.teinteC);
   fondMat.uniforms.vidC.value = Z.tex; fondMat.uniforms.coupImg.value = Z.img; fondMat.uniforms.refC.value = Z.ref; fondMat.uniforms.coupR.value = 0; CP.ecl.mesh.material.uniforms.teinte.value.copy(Z.teinteC); CP.lumGant.color.copy(Z.teinteC);
@@ -1736,13 +1826,13 @@ function toucher() {
   if (vg.touche > 0) return; vg.touche = 1.0; bulle('Touché !', '#ff6a4a');
   const v = $('rouge'); if (v) { v.style.transition = 'none'; v.style.opacity = '1'; requestAnimationFrame(() => { v.style.transition = 'opacity .6s'; v.style.opacity = '0'; }); }
 }
-function nettoyer(c) { monde.remove(c.mesh, c.ombre, c.cratere); c.mesh.material.dispose(); c.ombre.material.dispose(); c.cratere.material.dispose(); c.ombre.geometry.dispose(); c.cratere.geometry.dispose(); }
-const _rougeL = new THREE.Color(0xff3a12), _violet = new THREE.Color(0.72, 0.5, 1.0);
+function nettoyer(c) { monde.remove(c.mesh, c.tombe, c.ombre); c.mesh.material.dispose(); c.tombe.material.dispose(); c.ombre.material.dispose(); c.ombre.geometry.dispose(); fondMat.uniforms.cra.value[c.k].w = 0; }
+const _violet = new THREE.Color(0.72, 0.5, 1.0), _lv = new THREE.Color();
 function braise(c, tw) {   // une braise qui part du bord de l'abri, là où le feu est déjà passé
   let ux = c.x - ARM.x, uy = c.y - ARM.y; const L = Math.hypot(ux, uy); ux /= L; uy /= L;
   const s = Math.random() * 2 - 1, cote = Math.random() < 0.5 ? -1 : 1;
-  let al, pe; if (s < -0.35) { const a = (s + 1) / 0.65 * Math.PI * 0.5 + Math.PI * 0.5; al = Math.cos(a) * CR.abri; pe = Math.sin(a) * CR.abri; } else { al = (s + 0.35) / 1.35 * 4.4; pe = CR.abri * Math.pow(Math.max(0, 1 - al / 4.6), 0.85); }
-  al += 0.15; const x = c.x + ux * al - uy * pe * cote, y = c.y + uy * al + ux * pe * cote;
+  let al, pe; if (s < -0.35) { const a = (s + 1) / 0.65 * Math.PI * 0.5 + Math.PI * 0.5; al = Math.cos(a) * CR.abri; pe = Math.sin(a) * CR.abri; } else { al = (s + 0.35) / 1.35 * 4.2; pe = CR.abri * Math.pow(Math.max(0, 1 - al / 4.4), 0.85); }
+  al += 0.45; const x = c.x + ux * al - uy * pe * cote, y = c.y + uy * al + ux * pe * cote;
   if (arriveFeu(x, y) > tw) return;
   const sp = sprite(Math.random() < 0.3 ? T_LUEUR.or : T_LUEUR.feu, 0.1 + Math.random() * 0.08, true); sp.material.depthTest = true;
   sp.position.copy(G(x, y, 0.05)); monde.add(sp);
@@ -1757,76 +1847,84 @@ function avancerBraises(dt) {
     const k = b.s0 * (1 - 0.5 * u); b.sp.scale.set(k, k, 1);
   }
 }
+function hautHorsEcran(x, y) {   // la hauteur d'où le cristal arrive : juste au-dessus du haut de l'écran
+  for (let z = 4; z < 90; z += 2) if (imgDe(x, y, z).v < fen.y0 - 40) return z;
+  return 90;
+}
+function avancerCristaux(dt, t) {   // le sort des cristaux, puis les cristaux tant qu'ils sont là
+  if (vg.tc >= 0) {
+    vg.tc += dt; const T = vg.tc;
+    /* il ramasse l'énergie puis lève les deux mains : des éclairs violets dans chaque main, tout tremble un peu */
+    const E = CP.ecl, main = armure.m;
+    if (main) {
+      if (!vg.eclM) {   // (deux éclairs, un par main, comme celui du coup de poing ; la même vidéo)
+        vg.eclM = [0, 1].map(() => { const m = new THREE.Mesh(E.mesh.geometry, E.mesh.material.clone()); m.material.uniforms.t.value = E.mesh.material.uniforms.t.value; m.material.uniforms.teinte.value.copy(_violet); m.frustumCulled = false; m.renderOrder = 6; m.visible = false; scene.add(m); return { m, tourne: 0, quand: 0, taille: 1 }; });
+        vg.halosM = [0, 1].map(() => { const s = sprite(texLueur('rgba(220,200,255,.9)'), 1, true); s.material.depthTest = false; s.renderOrder = 7; s.material.opacity = 0; scene.add(s); return s; });
+      }
+      const u = clamp((T - SORT.debut) / (SORT.haut - SORT.debut), 0, 1), fin = clamp((T - SORT.bas) / 0.45, 0, 1), f = (0.2 + 0.8 * u * u) * (1 - fin);
+      ['LeftHand', 'RightHand'].forEach((n, i) => {
+        const os = main.getObjectByName(n), M = vg.eclM[i]; if (!os) return; os.getWorldPosition(_vh);
+        M.m.position.copy(_vh); M.m.quaternion.copy(cam.quaternion);
+        M.quand -= dt; if (M.quand <= 0) { M.quand = 0.1 + Math.random() * 0.12; M.tourne = Math.random() * 6.283; M.taille = 0.85 + Math.random() * 0.35; }
+        M.m.rotateZ(M.tourne); M.m.scale.setScalar((1.6 + 1.6 * u) * M.taille); M.m.material.uniforms.force.value = f * (0.8 + 0.4 * Math.random()) * 1.2; M.m.visible = f > 0.01;
+        const H = vg.halosM[i]; H.position.copy(_vh); H.scale.setScalar(1.2 + 1.4 * u); H.material.opacity = 0.7 * f;
+        if (i === 0) _va.copy(_vh); else _va.add(_vh).multiplyScalar(0.5);
+      });
+      if (vg.mains) { monde.worldToLocal(_va); vg.mains.position.copy(_va); vg.mains.intensity = 26 * f; }
+      if (f <= 0.001 && T > SORT.bas) { vg.eclM.forEach(M => { M.m.visible = false; }); vg.halosM.forEach(H => { H.material.opacity = 0; }); if (vg.mains) { rendreL(vg.mains); vg.mains = null; } }
+      if (window.__pilote && E.el.readyState >= 2 && T < SORT.bas + 0.5) { try { const d = E.el.duration || 4; const c = T % (d - 0.1); if (Math.abs(E.el.currentTime - c) > 0.05) E.el.currentTime = c; } catch (_) {} }
+      if (T > SORT.haut - 0.1 && T < SORT.haut + 0.7) fen.bouge = Math.max(fen.bouge, 0.3);
+    }
+    /* les taches, la chute, l'impact */
+    for (const c of vg.actifs) {
+      const m = c.mesh.material.uniforms, cra = fondMat.uniforms.cra.value[c.k];
+      m.ancre.value.copy(G(c.x, c.y + 0.6, 0)); c.mesh.up.set(0, 0, 1); c.mesh.lookAt(cam.position.x, cam.position.y, 0);
+      if (c.etat === 'tache' || c.etat === 'chute') {   // une petite tache sombre qui grandit, de plus en plus noire, jusqu'à sa taille
+        const u = clamp((T - c.tT) / (c.tC - c.tT), 0, 1), e = 1 - Math.pow(1 - u, 1.6), r = 0.35 + 2.1 * e;
+        c.ombre.scale.set(r, r * 0.85, 1); c.ombre.material.opacity = T < c.tT ? 0 : 0.85 * Math.min(1, (T - c.tT) / 0.12) * (0.55 + 0.45 * e);
+      }
+      if (c.etat === 'tache' && T >= c.tC) { c.etat = 'chute'; c.z0 = hautHorsEcran(c.x, c.y); c.tombe.visible = true; }
+      if (c.etat === 'chute') {   // bam : il tombe du haut de l'écran en quatre images, flou
+        const u = clamp((T - c.tC) / CHUTE, 0, 1), z = c.z0 * (1 - u), mt = c.tombe.material.uniforms;
+        c.tombe.position.copy(G(c.x, c.y, z)); c.tombe.up.set(0, 0, 1); c.tombe.lookAt(cam.position.x, cam.position.y, z);
+        mt.ancre.value.copy(G(c.x, c.y + 0.6, 0)); mt.flou.value = Math.min(TRAINEE, c.z0 / CHUTE / 40) / CR_H;
+        if (T >= c.tI) {   // l'impact : le sol tremble, le cratère, un éclair violet ; le héros trop près est touché et repoussé
+          c.etat = 'impact'; c.tombe.visible = false; c.mesh.visible = true; c.ti = T;
+          fen.bouge = Math.max(fen.bouge, 0.5);
+          const l = prendre(0xb98cff, 45, 8); if (l) { l.position.copy(G(c.x, c.y + 0.5, 1.2)); eclats.push({ lum: l, t: 0, vie: 0.45, I: 45 }); }
+          const d = Math.hypot(h.x - c.x, h.y - c.y); if (d < 1.15) { toucher(); const a = Math.atan2(h.y - c.y, h.x - c.x); h.pousse = { x: c.x + Math.cos(a) * 1.5, y: c.y + Math.sin(a) * 1.5 }; }
+        }
+      }
+      if (c.etat === 'impact') {
+        const ti = T - c.ti, ok = jouerV(c.V, ti, true);
+        if (ok) { m.t.value = c.V.tex; m.op.value = 1; } else { m.t.value = texPlante; m.op.value = 1; }   // (sans sa vidéo : il est planté d'un coup)
+        c.ombre.material.opacity *= Math.max(0, 1 - ti / 0.2);
+        cra.w = Math.min(1, ti / 0.08); cra.z = CR.cratere * (0.8 + 0.2 * doux(ti / 0.2)); fondMat.uniforms.cratN.value = 1;
+        if (ti >= IMPACT_FIN) { c.etat = 'plante'; m.t.value = texPlante; m.op.value = 1; c.ombre.visible = false; arreter(c.V); }
+      }
+    }
+    if (T > 1 && vg.actifs.every(c => c.etat === 'plante')) vg.tc = -1;   // (le sort est fini : les cristaux restent jusqu'à la vague)
+  }
+  const cri = fondMat.uniforms.cri.value;
+  vg.actifs.forEach(c => { if (debout(c) && c.etat !== 'brise') cri[c.k].set(c.x, c.y, CR.abri, 1); else cri[c.k].w = 0; });
+}
 function avancerVague(dt, t) {
   fondMat.uniforms.temps.value = t;
   if (vg.touche > 0) vg.touche -= dt;
   avancerBraises(dt);
-  if (vg.t < 0) return; vg.t += dt; const T = vg.t;
-  /* 1. il lève les deux mains : des éclairs violets y crépitent, tout tremble un peu */
-  const E = CP.ecl, main = armure.m;
-  if (main) {
-    if (!vg.eclM) {   // (deux éclairs, un par main, comme celui du coup de poing ; la même vidéo)
-      vg.eclM = [0, 1].map(() => { const m = new THREE.Mesh(E.mesh.geometry, E.mesh.material.clone()); m.material.uniforms.t.value = E.mesh.material.uniforms.t.value; m.material.uniforms.teinte.value.copy(_violet); m.frustumCulled = false; m.renderOrder = 6; m.visible = false; scene.add(m); return { m, tourne: 0, quand: 0, taille: 1 }; });
-      vg.halosM = [0, 1].map(() => { const s = sprite(texLueur('rgba(220,200,255,.9)'), 1, true); s.material.depthTest = false; s.renderOrder = 7; s.material.opacity = 0; scene.add(s); return s; });
-    }
-    const u = clamp((T - SORT.debut) / (SORT.haut - SORT.debut), 0, 1), fin = clamp((T - SORT.bas) / 0.45, 0, 1), f = (0.2 + 0.8 * u * u) * (1 - fin);
-    ['LeftHand', 'RightHand'].forEach((n, i) => {
-      const os = main.getObjectByName(n), M = vg.eclM[i]; if (!os) return; os.getWorldPosition(_vh);
-      M.m.position.copy(_vh); M.m.quaternion.copy(cam.quaternion);
-      M.quand -= dt; if (M.quand <= 0) { M.quand = 0.1 + Math.random() * 0.12; M.tourne = Math.random() * 6.283; M.taille = 0.85 + Math.random() * 0.35; }
-      M.m.rotateZ(M.tourne); M.m.scale.setScalar((1.6 + 1.6 * u) * M.taille); M.m.material.uniforms.force.value = f * (0.8 + 0.4 * Math.random()) * 1.2; M.m.visible = f > 0.01;
-      const H = vg.halosM[i]; H.position.copy(_vh); H.scale.setScalar(1.2 + 1.4 * u); H.material.opacity = 0.7 * f;
-      if (i === 0) _va.copy(_vh); else _va.add(_vh).multiplyScalar(0.5);
-    });
-    if (vg.mains) { monde.worldToLocal(_va); vg.mains.position.copy(_va); vg.mains.intensity = 26 * f; }
-    if (f <= 0.001 && T > SORT.bas) { vg.eclM.forEach(M => { M.m.visible = false; }); vg.halosM.forEach(H => { H.material.opacity = 0; }); if (vg.mains) { rendreL(vg.mains); vg.mains = null; } }
-    if (window.__pilote && E.el.readyState >= 2 && T < SORT.bas + 0.5) { try { const d = E.el.duration || 4; const c = T % (d - 0.1); if (Math.abs(E.el.currentTime - c) > 0.05) E.el.currentTime = c; } catch (_) {} }
-    if (T > SORT.haut - 0.1 && T < SORT.haut + 0.7) fen.bouge = Math.max(fen.bouge, 0.3);
+  avancerCristaux(dt, t);
+  if (vg.enchaine) {   // (« ▶ Enchaîner » : cristaux, vague, bris, coup de poing, sans temps mort)
+    const N = vg.enchaine; N.t += dt;
+    if (N.etape === 0) { if (peutCristaux()) { lancerCristaux(); N.etape = 1; N.t = 0; } }
+    else if (N.etape === 1) { if (vg.tc < 0 && peutVague()) { if (!N.pret) { N.pret = true; N.t = 0; } if (N.t > 1.0) { lancerVague(); N.etape = 2; } } }
+    else if (N.etape === 2 && peutCoup()) { coupDePoing(); vg.enchaine = null; }
   }
-  /* 2. les cristaux tombent, se plantent ; le feu les fait rougir ; éteint, ils se brisent */
-  const tw = T - DEPART_VAGUE; vg.tw = tw;
-  const ok = [0, 1].map(g => { const vt = T - T_CHUTE[g]; return vt >= 0 && vt < CHUTE_FIN + 0.1 ? jouerV(VID.chute[g], vt, true) : false; });
-  const tbG = [0, 1].map(g => tw - (BRISE_T0 + g * 0.35)), okB = tbG.map((tb, g) => tb >= 0 && tb < BRISE_FIN + 0.1 ? jouerV(VID.brise[g], tb, true) : false);
-  const cri = fondMat.uniforms.cri.value;
-  vg.actifs.forEach((c, k) => {
-    const m = c.mesh.material.uniforms, g = c.grp; c.vt = T - T_CHUTE[g]; c.tb = tbG[g];
-    m.ancre.value.copy(G(c.x, c.y + 0.6, 0));   // (sa profondeur : celle de son pied, un peu vers nous — la poussière devant lui reste visible)
-    c.mesh.up.set(0, 0, 1); c.mesh.lookAt(cam.position.x, cam.position.y, 0);
-    if (c.etat === 'attente' || c.etat === 'chute') {   // son ombre grandit, de plus en plus noire, jusqu'à l'impact
-      const u = clamp((T - T_OMBRE) / (T_CHUTE[g] + IMPACT - T_OMBRE), 0, 1), r = 0.5 + 1.9 * u * u;
-      c.ombre.scale.set(r, r * 0.85, 1); c.ombre.material.opacity = 0.75 * Math.sqrt(u);
-    }
-    if (c.etat === 'attente' && c.vt >= 0) { c.etat = 'chute'; c.mesh.visible = true; }
-    if (c.etat === 'chute') {
-      if (ok[g]) { m.t.value = VID.chute[g].tex; m.op.value = 1; } else { m.t.value = texPlante; m.op.value = c.vt >= IMPACT ? Math.min(1, (c.vt - IMPACT) / 0.12) : 0; }   // (sans sa vidéo : il apparaît planté)
-      if (!c.impact && c.vt >= IMPACT) {   // l'impact : le sol tremble, le cratère, un éclair de sa couleur ; le héros trop près est repoussé
-        c.impact = true; c.ti = 0;
-        if (!vg.secoue[g]) { vg.secoue[g] = true; fen.bouge = Math.max(fen.bouge, 0.55); }
-        const l = prendre(0xb98cff, 45, 8); if (l) { l.position.copy(G(c.x, c.y + 0.5, 1.2)); eclats.push({ lum: l, t: 0, vie: 0.45, I: 45 }); }
-        const d = Math.hypot(h.x - c.x, h.y - c.y); if (d < 1.15) { toucher(); const a = Math.atan2(h.y - c.y, h.x - c.x); h.pousse = { x: c.x + Math.cos(a) * 1.5, y: c.y + Math.sin(a) * 1.5 }; }
-      }
-      if (c.impact) { c.ti += dt; c.ombre.material.opacity *= Math.max(0, 1 - c.ti / 0.25); c.cratere.material.opacity = Math.min(1, c.ti / 0.1); c.cratere.scale.setScalar(0.75 + 0.25 * doux(c.ti / 0.25)); }
-      if (c.vt >= CHUTE_FIN) { c.etat = 'plante'; m.t.value = texPlante; m.op.value = 1; c.ombre.visible = false; }
-    }
-    if (debout(c) && c.etat !== 'brise') cri[k].set(c.x, c.y, CR.abri, 1); else cri[k].w = 0;
-    // le feu : il rougit quand le feu l'atteint (côté Grosbec), reste rouge tant que la place brûle, refroidit quand elle s'éteint
-    if (c.etat === 'plante' || c.etat === 'brise') {
-      if (c.ta === Infinity && tw >= Math.min(arriveFeu(c.x, c.y - 0.8), FIN - 1.5)) c.ta = tw;
-      const r = tw < FIN ? clamp((tw - c.ta) / 1.0, 0, 1) : Math.max(0, 1 - (tw - FIN) / (ETEINT + 1.2)) ; c.rouge += (r - c.rouge) * Math.min(1, dt * 5); m.rouge.value = c.rouge;
-      if (c.etat === 'plante') c.cratere.material.opacity = 1 - 0.85 * c.rouge;   // (la lave le recouvre, puis il réapparaît quand elle s'éteint)
-      if (tw > c.ta && tw < FIN + 0.3 && vg.braises.length < 70) { c.braiseT -= dt; if (c.braiseT <= 0) { c.braiseT = 0.06 + Math.random() * 0.08; braise(c, tw); } }
-    }
-    if (c.etat === 'plante' && c.tb >= 0) c.etat = 'brise';
-    if (c.etat === 'brise') {   // il se brise : ses morceaux tombent, restent un instant, disparaissent ; le cratère s'efface avec eux
-      m.sombre.value = 0.74;   // (ses morceaux sortent très éclairés de leur vidéo : ramenés à la nuit)
-      if (okB[g]) { m.t.value = VID.brise[g].tex; m.op.value = 1; } else { m.t.value = texPlante; m.op.value = Math.max(0, 1 - c.tb / 0.5); }
-      c.cratere.material.opacity = 1 - doux((c.tb - (BRISE_FIN - 0.55)) / 0.55);
-      if (!c.casse && c.tb >= BRISE_CASSE - 0.35) { c.casse = true; const l = prendre(0xd0b0ff, 25, 6); if (l) { l.position.copy(G(c.x, c.y + 0.5, 1.0)); eclats.push({ lum: l, t: 0, vie: 0.35, I: 25 }); } }
-      if (c.tb >= BRISE_FIN) { c.etat = 'fini'; nettoyer(c); }
-    }
-  });
-  /* 3. la vague : la fournaise devant Grosbec, puis sa vidéo ; elle brûle jusqu'à FIN, puis s'éteint complètement */
-  const tf = tw + 0.25;   // (la fournaise part un quart de seconde avant la vague)
+  etatBoutons();
+  if (vg.t < 0) return; vg.t += dt; const T = vg.t;
+  /* 1. il tape du pied ; la fournaise part quand son pied touche le palier, la vague un quart de seconde après */
+  const DEP = PIED.frappe + 0.25, tw = T - DEP; vg.tw = tw;
+  if (!vg.frappe && T >= PIED.frappe) { vg.frappe = true; fen.bouge = Math.max(fen.bouge, 0.6); }
+  const tf = tw + 0.25;
   if (tf >= 0 && tf < 5.05) {
     const okF = jouerV(VID.four, tf, true), i = LUM_FOUR ? clamp(Math.round(tf * 24), 0, LUM_FOUR.length - 1) : 0, L = LUM_FOUR ? LUM_FOUR[i] : Math.max(0, Math.sin(Math.PI * tf / 4.5));
     FOUR.devant.visible = FOUR.derriere.visible = okF; FOUR.devant.material.uniforms.force.value = 1; FOUR.derriere.material.uniforms.force.value = 0.8;
@@ -1834,6 +1932,7 @@ function avancerVague(dt, t) {
     vg.charge.intensity = 150 * L;   // (Grosbec éclairé en orange par en dessous, au rythme du feu)
     if (tf > 0.3 && tf < 1.3) fen.bouge = Math.max(fen.bouge, 0.25);
   } else if (FOUR.devant && FOUR.devant.visible) { FOUR.devant.visible = FOUR.derriere.visible = false; vg.charge.intensity = 0; arreter(VID.four); }
+  /* 2. la vague : sa vidéo ; elle brûle jusqu'à FIN, puis s'éteint complètement */
   fondMat.uniforms.tw.value = Math.max(0, tw);
   if (tw >= 0 && videoEl) {
     if (!vg.lance) { vg.lance = true; try { videoEl.currentTime = 0; if (!window.__pilote) videoEl.play().catch(() => {}); } catch (_) {} }
@@ -1842,16 +1941,39 @@ function avancerVague(dt, t) {
   }
   const vidOK = videoEl && videoEl.readyState >= 2 && videoEl.currentTime > 0.03;
   fondMat.uniforms.secours.value = vg.secours || !vidOK ? 1 : 0;
-  fondMat.uniforms.vague.value = tw < 0 ? 0 : tw < 0.3 ? tw / 0.3 : tw < FIN ? 1 : Math.max(0, 1 - (tw - FIN) / ETEINT);
-  // le héros : le feu arrive sous lui (la carte de sa vidéo) ; à l'abri derrière un cristal, rien
+  const V = fondMat.uniforms.vague.value = tw < 0 ? 0 : tw < 0.3 ? tw / 0.3 : tw < FIN ? 1 : Math.max(0, 1 - (tw - FIN) / ETEINT);
+  /* 3. le héros : le bord des flammes arrive sous lui ; à l'abri derrière un cristal, rien ; la lumière de la vague sur lui */
   const ta = arriveFeu(h.x, h.y), brule = tw >= ta && tw < FIN, abri = abrite(h.x, h.y);
   if (brule && !vg.passe) { vg.passe = true; if (abri) bulle('À l’abri !', '#8dffb0'); }
   if (brule && !abri && !h.saut) toucher();
-  vg.feuL.position.copy(G(h.x, h.y + 0.3, 0.3)); vg.feuL.intensity += ((brule && !abri ? 30 : tw > 0 && tw < FIN && Math.min(arriveFeu(h.x + 1.2, h.y), arriveFeu(h.x - 1.2, h.y), arriveFeu(h.x, h.y - 1.2)) <= tw ? 12 : 0) - vg.feuL.intensity) * Math.min(1, dt * 6);
-  if (tw > BRISE_T0 + 0.35 + BRISE_FIN + 0.3 && vg.actifs.every(c => c.etat === 'fini')) {   // fini : on peut relancer
-    vg.t = -1; vg.lance = false; fondMat.uniforms.vague.value = 0; vg.actifs = []; cri.forEach(v => v.set(0, 0, 0, 0)); vg.feuL.intensity = 0;
-    for (const V of [...VID.chute, ...VID.brise, VID.four]) arreter(V);
-    const b = $('bVague'); if (b) b.classList.remove('fait'); if (videoEl) videoEl.pause();
+  let I = 0;
+  const pp = imgDe(h.x, h.y, 0), lu = V > 0.01 && !vg.secours ? lumiereVague(pp.u, pp.v) : null;
+  if (lu) {   // (la couleur de la vidéo sous ses pieds ; plus elle s'est allumée par rapport à la nuit, plus il prend sa lumière ; dans l'abri, beaucoup moins)
+    const lv = 0.2126 * lu.v[0] + 0.7152 * lu.v[1] + 0.0722 * lu.v[2], lr = 0.2126 * lu.r[0] + 0.7152 * lu.r[1] + 0.0722 * lu.r[2], mx = Math.max(...lu.v, 1e-4);
+    _lv.setRGB(lu.v[0] / mx, lu.v[1] / mx, lu.v[2] / mx, THREE.LinearSRGBColorSpace); vg.feuL.color.lerp(_lv, Math.min(1, dt * 8));
+    I = 42 * clamp((lv - lr) / 0.25, 0, 1) * V * (abri ? 0.35 : 1);
+  } else if (V > 0.01) I = (brule && !abri ? 30 : tw > 0 && tw < FIN && Math.min(arriveFeu(h.x + 1.2, h.y), arriveFeu(h.x - 1.2, h.y), arriveFeu(h.x, h.y - 1.2)) <= tw ? 12 : 0);
+  vg.feuL.position.copy(G(h.x, h.y + 0.3, 0.3)); vg.feuL.intensity += (I - vg.feuL.intensity) * Math.min(1, dt * 6);
+  /* 4. les cristaux : les braises au bord de l'abri ; le feu éteint, ils se brisent */
+  const tbG = [0, 1].map(g => tw - (BRISE_T0 + g * 0.35)), okB = tbG.map((tb, g) => tb >= 0 && tb < BRISE_FIN + 0.1 ? jouerV(VID.brise[g], tb, true) : false);
+  vg.actifs.forEach(c => {
+    const m = c.mesh.material.uniforms, cra = fondMat.uniforms.cra.value[c.k]; c.tb = tbG[c.grp];
+    if (c.etat === 'plante' || c.etat === 'brise') {
+      if (c.ta === Infinity && tw >= Math.min(arriveFeu(c.x, c.y - 0.6), FIN - 1.5)) c.ta = tw;
+      if (tw > c.ta && tw < FIN + 0.3 && vg.braises.length < 70) { c.braiseT -= dt; if (c.braiseT <= 0) { c.braiseT = 0.06 + Math.random() * 0.08; braise(c, tw); } }
+    }
+    if (c.etat === 'plante' && c.tb >= 0) c.etat = 'brise';
+    if (c.etat === 'brise') {   // il se brise : ses morceaux tombent, restent un instant, disparaissent ; le cratère s'efface avec eux
+      if (okB[c.grp]) { m.t.value = VID.brise[c.grp].tex; m.op.value = 1; } else { m.t.value = texPlante; m.op.value = Math.max(0, 1 - c.tb / 0.5); }
+      cra.w = 1 - doux((c.tb - (BRISE_FIN - 0.55)) / 0.55);
+      if (!c.casse && c.tb >= BRISE_CASSE - 0.35) { c.casse = true; const l = prendre(0xd0b0ff, 25, 6); if (l) { l.position.copy(G(c.x, c.y + 0.5, 1.0)); eclats.push({ lum: l, t: 0, vie: 0.35, I: 25 }); } }
+      if (c.tb >= BRISE_FIN) { c.etat = 'fini'; nettoyer(c); }
+    }
+  });
+  if (tw > BRISE_T0 + 0.35 + BRISE_FIN + 0.05 && vg.actifs.every(c => c.etat === 'fini')) {   // fini : plus de cristaux
+    vg.t = -1; vg.lance = false; fondMat.uniforms.vague.value = 0; vg.actifs = []; fondMat.uniforms.cri.value.forEach(v => v.set(0, 0, 0, 0)); fondMat.uniforms.cratN.value = 0; vg.feuL.intensity = 0;
+    for (const V2 of [...VID.impact, ...VID.brise, VID.four]) arreter(V2);
+    if (videoEl) videoEl.pause();
   }
 }
 
@@ -1955,4 +2077,4 @@ function poser(nom, t) {   // (essai) un seul mouvement, à un instant donné
   for (const n in actions) { actions[n].play(); actions[n].setEffectiveWeight(n === nom ? 1 : 0); actions[n].timeScale = 0; }
   actions[nom].time = t; melangeur.update(0); MOD.updateMatrixWorld(true); const r = piedsModele(); for (const n of ['LeftUpLeg', 'LeftLeg', 'Hips']) { const o = MOD.getObjectByName(n); r[n + '_q'] = o.quaternion.toArray(); r[n + '_p'] = o.position.toArray(); } r.pistes = actions[nom].getClip().tracks.slice(0, 6).map(k => k.name); r.nbPistes = actions[nom].getClip().tracks.length; r.duree = actions[nom].getClip().duration; return r;
 }
-window.__essai = { THREE, rendu, scene, etape, QUAL, regler, armure, parleGrosbec, coupDePoing, projeter, dansZoneCoup, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, vt: c.vt, tb: c.tb, rouge: c.rouge })), arriveFeu, abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
+window.__essai = { THREE, rendu, scene, etape, QUAL, regler, armure, parleGrosbec, coupDePoing, projeter, dansZoneCoup, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
