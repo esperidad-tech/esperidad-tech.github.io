@@ -1,14 +1,16 @@
-# Les tracés FAITS À LA MAIN de la salle du Pisteur (peinture redressée nuit2-droite.png, 4384 x 1872).
-# Demande de Romain (28 novembre, 16 h) : « des découpes sans logiciel automatique, tout à la main, et que ça soit
-# logique » : la pierre cache le Pisteur, le feu le laisse voir, les fleurs ne cachent rien, le sol suit le pied de chaque objet.
+# La salle du Pisteur mesurée À LA MAIN (peinture redressée nuit2-droite.png, 4384 x 1872).
+# Les DÉCOUPES (ce qui cache le Pisteur) sont celles que Romain a faites dans Photoshop (28 novembre, 17 h 57) :
+# origine/salle-pisteur/detourages/<objet>.png (voir detourages.py), branchées objet par objet dans DETOURAGES plus bas.
+# Ici : la place au sol de chaque objet (la même forme sert aux obstacles, aux ombres et à la profondeur des découpes).
 #
-# Chaque contour est relevé sur un gros plan quadrillé (zoom.py), en pixels DU GROS PLAN : (origine x, origine y, échelle, points).
+# Les contours d'OBJETS (relevés à la main sur un gros plan quadrillé, zoom.py, en pixels DU GROS PLAN :
+# (origine x, origine y, échelle, points)) ne servent plus qu'à donner la hauteur de chaque objet et à l'aperçu.
 # Chaque forme au sol est mesurée sur l'image (pied avant, largeur) ou donnée en pas quand elle touche un mur.
 #   rond_img   = (u du centre, v du pied avant, demi-largeur en px)            -> un cylindre
 #   boite_img  = (u gauche, u droite, v du pied avant, profondeur en pas)       -> une boîte
 #   boites_img = plusieurs boîtes ; boite = (x0, x1, y0, y1) en pas du jeu (contre un mur, ou mesurée à la main)
 #   h          = la hauteur en pas (sinon : calculée du haut du contour au pied)
-#   muret      = on le saute ; mur = un morceau du mur du bas (profondeur de son devant)
+#   muret      = on le saute
 
 def _z(o, pts):
     x0, y0, s = o
@@ -38,7 +40,9 @@ OBJETS = {
     (2926, 410), (2930, 427), (2942, 440), (2942, 478), (2933, 486), (2933, 727), (2945, 735), (2946, 798), (2808, 798),
     (2809, 735), (2823, 727), (2823, 486), (2814, 478), (2814, 440)]),
  # ---------- les pans de mur cassés (les gravats couchés devant ne cachent rien) ----------
- 'pan_g': dict(boites_img=[(1607, 1690, 957, 0.6), (1690, 2003, 930, 0.6)], boites=[(11.9, 13.9, 8.1, 8.95)], contour=[
+ # (le tas de pierres derrière le pan de gauche est à part : gravats_c, on le saute ; il est détaché du pan, on marche entre les deux)
+ 'gravats_c': dict(boite=(11.7, 13.9, 6.5, 7.75), contour=[(1856, 698), (2043, 698), (2043, 845), (1856, 845)]),
+ 'pan_g': dict(boites_img=[(1607, 1690, 957, 0.6), (1690, 2003, 930, 0.6)], contour=[
     (1607, 690), (1626, 679), (1657, 683), (1670, 697), (1697, 690), (1757, 693), (1797, 703), (1837, 723), (1857, 743),
     (1877, 717), (1930, 703), (1970, 701), (2010, 717), (2037, 750), (2053, 783), (2050, 823), (2021, 850), (2003, 870),
     (2003, 930), (1690, 930), (1683, 957), (1607, 957)]),
@@ -78,37 +82,23 @@ OBJETS = {
  'vase_d': dict(rond_img=(3575, 1040, 20), contour=_z(zH, [
     (332, 432), (372, 435), (365, 455), (368, 470), (360, 480), (340, 480), (335, 470), (338, 455)])),
  # ---------- les deux fontaines à cristal des côtés (on peut passer derrière) ----------
- 'fontaine_g': dict(rond_img=(782, 1228, 80), contour=[
+ # (fontaines : le pied seul, comme sur le plan vert de Romain ; le plateau rond autour se marche)
+ 'fontaine_g': dict(rond_img=(786, 1200, 52), contour=[
     (742, 1088), (752, 1050), (770, 1012), (782, 1035), (795, 1060), (806, 1085), (805, 1100), (795, 1120), (795, 1150),
     (840, 1160), (860, 1180), (855, 1215), (810, 1228), (745, 1226), (705, 1210), (702, 1185), (720, 1162), (752, 1150),
     (752, 1125), (737, 1110), (735, 1095)]),
- 'fontaine_d': dict(rond_img=(3522, 1215, 80), contour=[
+ 'fontaine_d': dict(rond_img=(3519, 1183, 52), contour=[
     (3500, 1065), (3515, 1030), (3530, 1000), (3542, 1025), (3555, 1055), (3570, 1072), (3560, 1092), (3545, 1105),
     (3545, 1135), (3585, 1145), (3602, 1175), (3590, 1205), (3530, 1215), (3470, 1212), (3442, 1185), (3450, 1155),
     (3490, 1138), (3500, 1110), (3485, 1095), (3480, 1075)]),
 }
 
-# ---------- le mur du bas : la pierre seule (les fleurs des jardinières au-dessus ne cachent rien ; les flammes à part) ----------
-MUR = {
- 'poteau_g': _z(z1, [(48, 82), (136, 80), (133, 110), (122, 140), (142, 148), (142, 435), (55, 435), (55, 148), (65, 140), (50, 110)]),
- 'bloc_1': [(1040, 1470), (1250, 1470), (1265, 1480), (1265, 1745), (1040, 1745)],
- 'jard_1': [(1255, 1585), (1430, 1585), (1430, 1745), (1255, 1745)],
- 'bloc_2': [(1425, 1475), (1572, 1475), (1588, 1482), (1588, 1735), (1425, 1735)],
- 'bloc_3': [(1735, 1480), (1830, 1480), (1830, 1750), (1735, 1750)],
- 'brasero_c_g': [(1840, 1512), (1892, 1512), (1890, 1550), (1880, 1570), (1915, 1572), (1915, 1748), (1830, 1748), (1830, 1572), (1852, 1570), (1842, 1550)],
- 'mur_esc_g': [(1890, 1480), (1955, 1480), (1958, 1752), (1890, 1752)],
- 'mur_esc_d': [(2385, 1480), (2450, 1480), (2450, 1752), (2382, 1752)],
- 'brasero_c_d': [(2445, 1512), (2497, 1512), (2495, 1550), (2485, 1572), (2510, 1574), (2510, 1748), (2435, 1748), (2435, 1574), (2457, 1570), (2447, 1550)],
- 'bloc_4': [(2505, 1480), (2600, 1480), (2600, 1750), (2505, 1750)],
- 'bloc_5': [(2783, 1481), (2798, 1476), (2933, 1478), (2939, 1487), (2939, 1735), (2783, 1735)],
- 'jard_2': [(2931, 1578), (3094, 1578), (3094, 1735), (2931, 1735)],
- 'bloc_6': [(3100, 1476), (3113, 1470), (3289, 1472), (3294, 1481), (3294, 1725), (3100, 1725)],
- 'poteau_d': [(3291, 1403), (3376, 1400), (3369, 1442), (3356, 1476), (3378, 1498), (3380, 1798), (3294, 1798), (3291, 1498), (3311, 1476), (3298, 1442)],
-}
 # le mur du bas en pas du jeu (mesuré : dos 19,4, devant 19,96 ; le sol de la salle s'arrête à 20,0 dans les passages)
 MUR_Y = (19.4, 19.96)
 # les morceaux qui bloquent (x0, x1) en pas ; l'escalier (13,53 à 17,45) et les deux passages restent ouverts
 MUR_X = [(4.41, 7.24), (7.15, 8.74), (8.70, 10.18), (11.52, 13.53), (17.45, 19.41), (21.08, 22.5), (22.43, 23.92), (23.97, 26.52)]
+# les deux coins des baignoires : le bord du sol (le dessus de la marche qui descend vers nous) est à 20,75 pas (mesuré sur l'image)
+COIN_Y = 20.75
 
 # ---------- les flammes : par-dessus le Pisteur, en transparence (on voit sa tête à travers le feu) ----------
 FLAMMES = {
@@ -118,17 +108,48 @@ FLAMMES = {
  'flamme_c_d': [(2453, 1515), (2451, 1495), (2460, 1475), (2470, 1462), (2479, 1478), (2489, 1495), (2487, 1515)],
 }
 
-# ---------- ce qui touche les murs : pas de découpe (on ne passe jamais derrière), seulement sa place au sol (pas du jeu) ----------
+# ---------- ce qui touche les murs : sa place au sol (pas du jeu) ; les comptoirs et les cages allongés vers nous le 28 novembre au soir,
+#            jusqu'au pied de la découpe de Romain (on marchait dedans) ----------
 CONTRE_MUR = {
- 'coin_fd_g': (-1.8, 0.9, 0.2, 3.8), 'fontaine_fd_g': (0.86, 2.95, 0.2, 3.0), 'comptoir_g': (3.23, 5.58, 0.2, 1.5),
- 'comptoir_c': (13.27, 17.94, 0.2, 1.82), 'comptoir_d': (25.29, 27.52, 0.2, 1.5), 'fontaine_fd_d': (27.7, 29.99, 0.2, 2.7),
+ 'coin_fd_g': (-1.8, 0.9, 0.2, 3.8), 'fontaine_fd_g': (0.86, 2.95, 0.2, 3.0), 'comptoir_g': (3.4, 7.7, 0.2, 2.85),
+ 'colonne_fd_g': (7.7, 8.85, 0.2, 1.0), 'comptoir_c': (13.27, 17.94, 0.2, 1.82), 'comptoir_d': (25.1, 27.52, 0.2, 2.8), 'fontaine_fd_d': (27.7, 29.99, 0.2, 2.7),
  'coin_fd_d': (30.9, 33.6, 0.2, 3.2), 'tonneaux_fd_d': (29.3, 33.6, 3.2, 4.36),
  'bric_caisse_h': (-1.8, 1.84, 3.8, 4.9), 'bric_roue': (-1.8, 0.6, 4.9, 6.3), 'bric_tonneaux': (-1.8, 2.45, 6.3, 7.78),
  'jardiniere_g': (-1.8, -0.38, 7.5, 8.34), 'bric_caisses': (-1.8, 2.0, 8.34, 9.86), 'pilastre_g': (-1.8, -0.35, 11.4, 12.6),
- 'cage_g': (-1.8, 0.83, 14.9, 16.0), 'baignoire_g': (-1.8, 1.05, 17.0, 20.0),
- 'jardinieres_d': (29.2, 33.6, 6.5, 7.75), 'pilastre_d': (32.26, 33.6, 11.4, 12.6), 'cage_d': (30.28, 33.6, 14.5, 15.6),
+ 'cage_g': (-1.8, 1.1, 14.9, 16.75), 'baignoire_g': (-1.8, 1.05, 17.0, 20.0),
+ 'jardinieres_d': (29.2, 33.6, 6.5, 7.75), 'pilastre_d': (32.26, 33.6, 11.4, 12.6), 'cage_d': (30.28, 33.6, 14.5, 16.3),
  'baignoire_d': (29.9, 33.6, 17.0, 20.0),
 }
+
+# ---------- les découpes de Romain (Photoshop) : chaque calque -> les formes au sol qui donnent sa profondeur ----------
+# Un pixel découpé prend la profondeur où le rayon de la caméra touche la forme de son objet (la plus proche s'il y en a
+# plusieurs) ; s'il la manque (une pointe de cristal, un bord), il prend celle du pixel touché juste en dessous de lui.
+# 'mur' = le devant du mur du bas (y = 19,96) ; 'coin_g' / 'coin_d' = le bord du sol des deux coins (y = COIN_Y).
+DETOURAGES = {
+ 'pilier_av_g': ['pilier_av_g'], 'pilier_av_d': ['pilier_av_d'], 'pilier_fd_d': ['pilier_fd_d'],
+ 'pilier_fd_g_caisse': ['pilier_fd_g', 'caisse_fd'],
+ 'pan_g': ['pan_g'], 'gravats_pan_g': ['gravats_c'], 'pan_d': ['pan_d'],
+ 'muret_g': ['muret_g'], 'muret_d': ['muret_d'],
+ 'tonneaux': ['tonneau_1', 'tonneau_2', 'tonneau_3'], 'chariot': ['chariot'],
+ 'caisse_av_g': ['caisse_av_g'], 'caisse_av_d': ['caisse_av_d'],
+ 'gravats': ['gravats'], 'gravats_d_vase': ['gravats_d', 'vase_d'],
+ 'fontaine_g': ['fontaine_g'], 'fontaine_d': ['fontaine_d'],
+ 'comptoir_g': ['comptoir_g', 'colonne_fd_g'], 'comptoir_d': ['comptoir_d'], 'tonneaux_fd_d': ['tonneaux_fd_d'],
+ 'bric_a_brac': ['bric_caisse_h', 'bric_roue', 'bric_tonneaux', 'bric_caisses'], 'cage_d': ['cage_d'], 'cage_g': ['cage_g'],
+ 'mur_bas_gauche': ['mur', 'coin_g', 'baignoire_g'],
+ 'mur_bas_droite': ['mur', 'coin_d', 'baignoire_d', 'caisse_coin_d'],
+}
+# les fleurs des jardinières : Romain a découpé leur haut ; la jardinière va de là jusqu'au mur (elle cache tout entière)
+JARDINIERES = {'fleurs_jardiniere_g': 'mur_bas_gauche', 'fleurs_jardiniere_d': 'mur_bas_droite'}
+
+# ---------- le saut (Romain, 28 novembre, 18 h 06) : « il peut sauter absolument tous les objets, sauf les 4 pylônes et les 2 grands murs » ----------
+NON_SAUTABLES = {'pilier_av_g', 'pilier_av_d', 'pilier_fd_g', 'pilier_fd_d', 'pan_g', 'pan_d'}
+# (contre les murs, ce qui fait partie du mur ne se saute pas non plus : les coins du fond, les pilastres, la colonne du fond)
+MURS_CONTRE = {'coin_fd_g', 'coin_fd_d', 'pilastre_g', 'pilastre_d', 'colonne_fd_g'}
+# la hauteur de ce qui touche les murs (en pas, à l'œil sur la peinture) : pour sauter assez haut et pour la profondeur des découpes
+HAUT_CONTRE_MUR = {'comptoir_g': 1.1, 'comptoir_c': 1.1, 'comptoir_d': 1.1, 'fontaine_fd_g': 1.8, 'fontaine_fd_d': 1.8,
+                   'tonneaux_fd_d': 1.2, 'bric_caisse_h': 1.6, 'bric_roue': 1.6, 'bric_tonneaux': 1.3, 'bric_caisses': 1.2,
+                   'jardiniere_g': 0.8, 'jardinieres_d': 0.8, 'cage_g': 2.0, 'cage_d': 2.0, 'baignoire_g': 1.2, 'baignoire_d': 1.2}
 
 # ---------- la salle : le sol (en pas du jeu) ----------
 SALLE = dict(x0=-1.8, x1=33.6, y0=0.2, y1=20.0,

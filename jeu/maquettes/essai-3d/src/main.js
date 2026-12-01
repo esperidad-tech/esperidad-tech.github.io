@@ -1070,6 +1070,7 @@ function sauter(mx, my) {
   const a = Math.hypot(mx || 0, my || 0) > 0.15 ? Math.atan2(my, mx) : h.a;
   h.saut = { t: 0, a, fait: 0, pose: false, dist: SAUT.dist }; h.a = a;
   if (NUIT && crev.ouvert) h.saut.dist = longueurSaut(a);
+  if (PIST && PEINT) { const P = sautSalle(a); h.saut.dist = P.dist; h.saut.haut = P.haut; h.saut.allonge = true; }
   h.sautR = SAUT.recharge; h.derap = null; incline.quaternion.identity();
   if (PIST) { annulerCoup(); poussiere(h.x, h.y, a + Math.PI); }
 }
@@ -1092,6 +1093,21 @@ function avancerProj(dt) {
   if (P.t >= actions.projete.getClip().duration - PROJ.debut) { h.proj = null; corps.position.z = 0; }
 }
 const SAUT_PLUS = 1.5, SAUT_HAUT = 0.75;
+/* la salle du Pisteur (Romain, 28 novembre, 18 h 06) : « il peut sauter absolument tous les objets, sauf les 4 pylônes et les 2 grands
+   murs ». Le saut est prévu dès le départ : il ne retombe jamais SUR un objet. Il saute ses 3 pas si l'arrivée est libre ; sinon il
+   saute plus loin (jusqu'à 3 pas de plus) pour passer l'objet ; si derrière c'est le mur, il saute moins loin et retombe devant.
+   Il monte assez haut pour passer au-dessus de ce qu'il survole (la hauteur de chaque case, mesurée sur la peinture). */
+function sautSalle(a) {
+  const c = Math.cos(a), s = Math.sin(a), PAS = 0.1;
+  let D = 0; while (D + PAS <= SAUT.dist + 3 + 1e-6 && libreSaut(h.x + c * (D + PAS), h.y + s * (D + PAS))) D += PAS;   // (jusqu'où l'air est libre)
+  const ok = d => libre(h.x + c * d, h.y + s * d), pres = d => d <= D + 1e-6 && ok(d);
+  let dist = 0;
+  if (pres(SAUT.dist)) dist = SAUT.dist;
+  else { for (let e = PAS; e <= 3 + 1e-6 && !dist; e += PAS) if (pres(SAUT.dist + e)) dist = SAUT.dist + e + (pres(SAUT.dist + e + 0.2) ? 0.2 : 0);
+         for (let d = Math.min(SAUT.dist, D) - PAS; d > 0.05 && !dist; d -= PAS) if (pres(d)) dist = d; }
+  let hm = 0; if (GR.haut) for (let d = 0; d <= dist + 1e-6; d += PAS) hm = Math.max(hm, caseDe(GR.haut, h.x + c * d, h.y + s * d) / 20);
+  return { dist, haut: Math.max(SAUT_HAUT, hm + 0.35) };
+}
 function longueurSaut(a) {
   const ok = D => libre(h.x + Math.cos(a) * D, h.y + Math.sin(a) * D);
   if (ok(SAUT.dist)) return SAUT.dist;
@@ -1103,7 +1119,7 @@ function avancerSaut(dt) {
   const S = h.saut; S.t += dt; const tc = SAUT.depart + S.t * SAUT.vitesse;
   const p = clamp((tc - SAUT.air[0]) / (SAUT.air[1] - SAUT.air[0]), 0, 1);
   if (SAUT.murets && p > 0.7 && !S.allonge && dansMuret(h.x + Math.cos(S.a) * (S.dist - S.fait), h.y + Math.sin(S.a) * (S.dist - S.fait))) { S.dist += 1.2; S.allonge = true; }   // (il retomberait sur un muret : il saute un peu plus loin, par-dessus)
-  if (PIST && PEINT) corps.position.z = SAUT_HAUT * Math.sin(Math.PI * p);   // (le film le fait sauter sur place ; on le monte en plus)
+  if (PIST && PEINT) corps.position.z = (S.haut || SAUT_HAUT) * Math.sin(Math.PI * p);   // (le film le fait sauter sur place ; on le monte en plus, assez pour passer l'objet)
   const voulu = S.dist * p;
   while (S.fait < voulu - 1e-6 && !S.bloque) {   // par petits bouts, pour s'arrêter au bord d'un obstacle
     const pas = Math.min(0.05, voulu - S.fait), nx = h.x + Math.cos(S.a) * pas, ny = h.y + Math.sin(S.a) * pas;
@@ -1190,7 +1206,9 @@ function libreSans(x, y) {
 
 /* ---------- la nuit : les cases du sol (0,2 pas), les crevasses, la caméra qui suit ---------- */
 const GR = PEINT ? (() => { const g = PJ.grille, dec = b => { const t = atob(b), u = new Uint8Array(g.nx * g.ny); for (let i = 0; i < u.length; i++) u[i] = (t.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1; return u; };
-  return { pas: g.pas, nx: g.nx, ny: g.ny, x0: g.x0 || 0, libre: dec(g.libre), crev: g.crevasse ? dec(g.crevasse) : null, muret: g.muret ? dec(g.muret) : null }; })() : null;   // (x0 : la grille de la nuit commence à x = −3, pour passer à gauche de la lanterne gauche ; muret : la salle du Pisteur)
+  const oct = b => { const t = atob(b), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; };
+  return { pas: g.pas, nx: g.nx, ny: g.ny, x0: g.x0 || 0, libre: dec(g.libre), crev: g.crevasse ? dec(g.crevasse) : null, muret: g.muret ? dec(g.muret) : null,
+    haut: g.haut ? oct(g.haut) : null }; })() : null;   // (haut : la hauteur de ce qu'on saute, en vingtièmes de pas)   // (x0 : la grille de la nuit commence à x = −3, pour passer à gauche de la lanterne gauche ; muret : la salle du Pisteur)
 function caseDe(A, x, y) { const i = Math.floor((x - GR.x0) / GR.pas), j = Math.floor(y / GR.pas); return i >= 0 && j >= 0 && i < GR.nx && j < GR.ny ? A[j * GR.nx + i] : 0; }
 const crev = { ouvert: false, t: -1, cases: [], lum: [] };
 function dansCrevasse(x, y, r) {

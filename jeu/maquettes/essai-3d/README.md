@@ -660,6 +660,27 @@ objets dans Photoshop** : Claude lui a envoyé la peinture (`nuit2-droite.png`, 
 **Pas fait** : brancher les détourages de Romain ; les golems (ceux d'Elyra, de l'autre conversation) dans cette salle, avec les règles
 du combat du Pisteur et les zones rouges (Romain : après les découpes).
 
+### Les découpes et le sol de Romain, le saut par-dessus tout (branchés le 1ᵉʳ décembre, 23 h 45 ; en ligne, version `1796165123-28ee`)
+
+- **Ses découpes** (Photoshop : `salle-pisteur-a-detourer.psd` 17 h 57, `_1` 18 h 20 avec la cage de gauche, `_2` 19 h 01 avec le sol
+  vert) : `outils/salle-pisteur/detourages.py <fichier.psd>` range chaque calque dans `origine/salle-pisteur/detourages/<objet>.png`
+  (la liste calque → objet est dans ce script). **`trace.py`** : `DETOURAGES` dit quelles formes au sol donnent la profondeur de chaque
+  calque (`'mur'` = le devant du mur du bas, `'coin_g'`/`'coin_d'` = le bord des coins des baignoires, `COIN_Y` 20,75) ; `JARDINIERES` :
+  la jardinière cache du haut des fleurs jusqu'au mur. **`generer.py`** : un pixel découpé prend la profondeur où le rayon touche sa forme
+  (la plus proche) ; s'il la manque, celle du pixel touché juste en dessous (sinon le plus proche). Les contours de `trace.py` ne servent
+  plus qu'à la hauteur des piliers et des pans et à l'aperçu.
+- **Le saut** (Romain, 18 h 06 : « il peut sauter absolument tous les objets, sauf les 4 pylônes et les 2 grands murs ») :
+  `NON_SAUTABLES` (piliers, pans) et `MURS_CONTRE` (coins du fond, pilastres, colonne du fond) ; tout le reste est « muret » dans la
+  grille. La grille a maintenant **`haut`** (la hauteur de ce qu'on saute, en vingtièmes de pas). La hauteur d'un objet = le haut de la
+  découpe de Romain vu au fond de son dessus (`haut_vraie`). Dans `main.js`, **`sautSalle(a)`** prévoit le saut au départ : 3 pas si
+  l'arrivée est libre, sinon plus loin (jusqu'à +3), sinon moins loin ; il monte de `max(0,75 ; hauteur survolée + 0,35)`.
+- **Le sol où il marche** : le calque vert de Romain (`detourages/sol_marche.png`). Une case est à marcher si son centre et 0,2 pas
+  autour tombent dans le vert ; sinon, dans la salle, elle se saute, sauf si le plus proche est un pilier, un pan ou un mur (à moins
+  d'1 pas) : là, ni l'un ni l'autre. L'escalier et les bords de la salle restent ceux mesurés à la main.
+- **Attention** : `site/pisteur/salle.json` est **dans `essai3d.js`** (importé à la construction) : après `generer.py`, il faut
+  reconstruire.
+- Vérifié dans Chrome (`/tmp/sp/verif_objets.py`, `verif_points.py`, `verif_sauts.py`, et l'image `ou-il-marche-2.jpg`).
+
 ## Le coup de poing de Grosbec et le Barde projeté (28 novembre, 6 h 40 ; go écrit de Romain à 6 h 11 ; sa vidéo envoyée à 6 h 19)
 
 **En ligne sur une page à part** : https://claude.ai/artifact/FoNdckppEhwgzAx8i86iZa (slug `77d97c45-5f76-4690-a7ba-4ae44124233d`,
