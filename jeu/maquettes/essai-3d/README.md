@@ -887,6 +887,72 @@ gros plan**, corrigé là où c'est mauvais, pas laissé à un outil automatique
 - **Ce que Romain voit** : le petit chiffre en haut à gauche = les images par seconde ; s'il a dû baisser la finesse : « 31 · 1.5 »
   (et « · o » pour les ombres). **À faire par Romain** : lancer la vague sur sa tablette la plus ancienne et dire le chiffre.
 
+## Les modifs de Romain après le chantier du 28 : deux sorts séparés, taches, chute floue, pied, rotoscopie des flammes, ses zones peintes (en ligne le 1ᵉʳ décembre à 23 h 59, version `1796165972-4409` ; Romain, à la voix le 28 novembre vers 17 h, go écrit à 17 h 19 : « Ok, vas-y, fais-moi toutes ces modifs. », puis « continue » ; son fichier Photoshop à 19 h 46 ; le travail s'est arrêté en route le 28 ; repris le 1ᵉʳ décembre à 23 h 28 : « Fini le travail »)
+
+**Ce qu'il a dit (à la voix), et ce qui est fait :**
+
+- **« C'est deux sorts séparés »** : le bouton « 💎 Cristaux » (touche C) et le bouton « 🔥 Vague » (touche V). Les cristaux restent plantés
+  jusqu'à la vague ; **la vague ne part que si les six cristaux sont plantés** (jamais de vague sans abri) ; ils se brisent après elle.
+  « ▶ Enchaîner » joue tout à la suite (cristaux, vague, bris, coup de poing). Décidé aussi : **au troisième tiers (les crevasses), ni
+  cristaux ni vague.**
+- **Pas de coup de poing tant qu'un cristal est planté** (le coup éclaire la place, pas les cristaux : on verrait qu'ils sont posés
+  dessus) ; **il peut frapper dès les trois dernières images du bris** (« pour vraiment que ça enchaîne » ; `peutCoup()`).
+- **Les taches** : pendant qu'il lève les bras, six petites taches sombres apparaissent **l'une après l'autre** (0,7 s puis une toutes les
+  0,22 s, au hasard) et **grandissent** (1,15 à 1,45 s) ; **dès qu'une tache a sa taille, son cristal tombe** : du haut de l'écran en
+  **quatre images** (0,17 s ; essayé entre 3 et 5), avec **un grand flou de bougé** (une traînée jusqu'à 14 pas, `matTombe`), net d'un
+  coup à l'impact. `site/nuit/cristaux/tomber.jpg` : le cristal seul, juste avant l'impact.
+- **L'impact deux fois plus vite** (« les cailloux sont un peu au ralenti ») : `impact.mp4`/`.webm`, une image sur deux de sa vidéo, de
+  l'impact à la fin (22 images, 0,9 s) ; **six lecteurs**, un par cristal (chacun part quand le sien touche le sol).
+- **Le liseré clair autour des cristaux** (« une sorte de lueur », sur une place de nuit ça se voit) : le bord resserré d'un pixel et demi
+  et repeint de la couleur de l'intérieur, seulement là où il donne sur le vide (`outils/cristaux/detourer.py`, `SANS_LISERE`). Vu en gros
+  plan sur fond sombre et sur fond rouge : `captures/modifs-1er-decembre/detourage-sans-lisere.jpg`. Retirés aussi : **une petite perle
+  claire et un caillou restés en l'air** à gauche du tas (répétés sur six cristaux, ils sautaient aux yeux), du cristal planté et du bris.
+- **Le cratère** : il n'est plus une image posée. Il est **dessiné dans le sol** (le fond : `cra[6]`, `crb[6]`, `cratere`), **centré sur le
+  pied du cristal** (le pied est maintenant le milieu du tas de cailloux, pas son bord bas) ; 4,4 pas de large.
+- **Les cailloux de la couleur du cratère** : une correction mesurée (gain et décalage par canal, `teinte-cailloux.json`) appliquée aux
+  cailloux et à la poussière de l'impact, du cristal planté et du bris ; le cratère n'a pas changé.
+- **La lueur rouge et le bord des flammes** :
+  - **la rotoscopie** (`outils/salle-nuit/rotoscopie.py`) : pour chaque point de la place, l'image de sa vidéo où **l'anneau de flammes**
+    (très clair, jaune-orange) l'atteint ; la lueur rouge et les fissures rouges qui le précèdent ne comptent plus (l'ancienne carte les
+    comptait). `site/nuit/arrivee.png` (1096 × 468, en images de la vidéo). Contrôle : `captures/modifs-1er-decembre/rotoscopie-controle.jpg` ;
+  - **le cratère dans la lueur** : il assombrit le sol rougi comme il assombrissait la nuit (il prend donc la couleur du sol) ; **quand le
+    bord des flammes passe, il est mangé en suivant ce bord**, pas en fondu ;
+  - **le pied des cristaux** : les cailloux prennent la lumière du sol à leur pied (mesurée dans sa vidéo, comparée à la place de nuit,
+    tirée vers l'orange, plafonnée : « pas de trucs criards ») ; **le cristal, qui brille de lui-même, à peine** ; un peu de la lumière
+    des flammes vacille sur les cailloux une fois le bord passé ;
+  - **le Barde prend la lumière de la vague** (« tu as fait l'éclairage de Grosbec, mais pas du Barde ») : la couleur de la vidéo sous ses
+    pieds (lue sur une copie de 96 × 36, une image sur six), d'autant plus forte que le sol s'est allumé ; **dans l'abri, trois fois moins**.
+- **Grosbec tape du pied pour la vague** (« ça sort de ses pieds » — « il tape des pieds ») : `Angry_Ground_Stomp_2` (n° 257 de la
+  bibliothèque de Higgsfield, **8 crédits**, transféré par `recaler.mjs` : `site/armure-pied.json`, 1,83 s). Son pied touche le palier
+  0,78 s après le lancer : la secousse et **la fournaise partent à ce moment**, la vague un quart de seconde après.
+- **La goutte de l'abri** commence un peu derrière le cristal (0,45 pas) : le feu touche son dos.
+- **Les zones du coup de poing : celles que Romain a peintes** (`salle_combat.psd`, 4384 × 1872, quatre calques ; 62 Mo, pas sur GitHub ;
+  ses calques : `origine/nuit/romain/zones-coup/`). En rouge, là où le héros est touché ; en vert, là où il ne risque rien ; les socles
+  des lanternes sont des trous. Chaque case du sol du jeu est regardée à l'endroit où elle tombe dans sa peinture
+  (`outils/salle-nuit/zones_psd.py` → `site/nuit/coup.json`). **À droite** : le bord gauche recule (il suit les fissures), la zone monte
+  jusqu'en haut de la place et va jusqu'au bord droit (4 061 cases libres, contre 2 829). **À gauche** : sa zone va plus haut et plus à
+  droite le long des fissures (4 792 cases, contre 3 173) — il avait dit « le côté gauche, c'est bien », mais son calque est plus
+  précis que le découpage de Claude : c'est le sien qui est pris. Contrôle : `captures/modifs-1er-decembre/zone-*-de-romain.jpg` (en
+  blanc, la zone du jeu ; en bleu, l'ancienne). Vérifié (`outils/essai_zones.py`) : huit positions, touché dans le rouge, rien dans le vert.
+  (Un premier découpage automatique d'après les fissures de sa vidéo, fait le 28, est abandonné : son calque le remplace.)
+
+**Temps** : cristaux — mains levées 2,2 s, premier impact vers 2,1 s, dernier vers 3,5 s, tous plantés vers 4,4 s. Vague (depuis son bouton) —
+pied 0,78 s, vague 1,03 s, le feu brûle jusqu'à 7,4 s, éteint à 8,4 s, bris de 8,7 à 11,9 s, coup de poing possible à 11,8 s.
+
+**Fusionné deux fois** avec la conversation du Pisteur, qui publie sur le même essai (ses versions `1795880986-6576` puis
+`1796165123-28ee` : découpes et sol de Romain) : un seul conflit, sur la ligne `window.__essai`.
+
+**Vérifié** : Chrome, image par image (`outils/essai_sorts2.py`, `essai_enchaine.py`, `essai_zones.py`, `essai_fumee.py` : le Pisteur se
+lance toujours) ; WebKit, sans erreur. **Le processeur** (ralenti six fois, `mesure_cpu.py`) : entre 21 et 39 ms par image selon les
+passes (les mesures bougent beaucoup sur cette machine) ; toujours sous 41,7 ms, mais **avec moins de marge qu'avant pendant la chute et
+la vague**. **Pas vérifié : une vraie tablette.**
+
+**Pas fait, en attente de Romain** :
+- **sa place de jour sans le personnage** : il a dit qu'il la renverrait ; pas reçue. En attendant, le personnage peint se voit toujours
+  dans la lumière du coup de poing ;
+- **l'armure en pièces rigides** (le bug des animations de Grosbec) : il a dit « je te dirai go tout à l'heure » ; pas de go ; rien de
+  généré (≈ 280 à 350 crédits).
+
 ## Ce qui n'est pas fait
 
 - L'armure de Grosbec n'est pas en 3D (la création de son image de référence a été bloquée

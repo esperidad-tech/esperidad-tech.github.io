@@ -9,8 +9,11 @@ with sync_playwright() as p:
         if pg.evaluate('!!(window.__essai&&window.__essai.pret&&window.__essai.vague.pret)'): print('prêt', i/2); break
         time.sleep(0.5)
     else: print('pas prêt')
-    pg.evaluate('window.__pilote = true; window.__tirage = [[4,6],[9,4.5],[15.5,6],[6,11],[12.5,10],[17,13]]; __essai.h.x = 12.6; __essai.h.y = 11.4; __essai.avancer(0.3); __essai.lancerVague()')
-    for d in (3.0, 3.0, 4.0, 5.0, 4.0):
+    pg.evaluate('window.__pilote = true; window.__tirage = [[4,6],[9,4.5],[15.5,6],[6,11],[12.5,10],[17,13]]; __essai.h.x = 12.6; __essai.h.y = 11.4; __essai.avancer(0.3); __essai.lancerCristaux()')
+    for d in (2.5, 2.5):
+        pg.evaluate('__essai.avancer(%f)' % d); time.sleep(0.3); print(pg.evaluate('[__essai.vague.tc.toFixed(2), JSON.stringify(__essai.cristaux().map(c=>c.etat)), __essai.peutVague()]'))
+    pg.evaluate('__essai.lancerVague()')
+    for d in (3.0, 4.0, 4.0, 4.0):
         pg.evaluate('__essai.avancer(%f)' % d); time.sleep(0.4)
         print(pg.evaluate('[__essai.vague.t.toFixed(2), __essai.vague.tw.toFixed(2), JSON.stringify(__essai.cristaux().map(c=>c.etat))]'))
     pg.screenshot(path='/tmp/cr/webkit.png')
