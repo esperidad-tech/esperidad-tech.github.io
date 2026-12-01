@@ -962,8 +962,12 @@ passes (les mesures bougent beaucoup sur cette machine) ; toujours sous 41,7 ms,
 la vague**. **Pas vérifié : une vraie tablette.**
 
 **Pas fait, en attente de Romain** :
-- **sa place de jour sans le personnage** : il a dit qu'il la renverrait ; pas reçue. En attendant, le personnage peint se voit toujours
-  dans la lumière du coup de poing ;
+- ~~sa place de jour sans le personnage~~ **FAIT le 2 décembre à 0 h 49 (version `1796168938-a8d7`)** : Romain, 0 h 44 : « La place de
+  jour a été générée sur Higgsfield. » Trouvée dans ses images (Seedream, 28 novembre, 19 h 39, n° `84d09316` :
+  `origine/nuit/romain/place-de-jour-sans-personnage-84d09316.jpg`), **calée au pixel** (`outils/calage/caler_image.py` : le calage
+  d'ensemble ne convergeait pas sur cette image très claire → des points communs (SIFT) puis l'affine, puis la déformation fine ; écart
+  restant sur le sol de la place : moins d'un demi-pixel ; `captures/calage/jour-controle.jpg`), elle remplace `site/nuit/jour.jpg`.
+  Vérifié dans le coup de poing (`outils/essai_jour.py`, `captures/modifs-1er-decembre/coup-place-de-jour-sans-personnage.jpg`) ;
 - **l'armure en pièces rigides** (le bug des animations de Grosbec) : il a dit « je te dirai go tout à l'heure » ; pas de go ; rien de
   généré (≈ 280 à 350 crédits).
 

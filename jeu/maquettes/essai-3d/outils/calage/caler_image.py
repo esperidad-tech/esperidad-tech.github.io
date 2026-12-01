@@ -8,8 +8,22 @@ def detail(im):
     g = gris(im); g = g / (cv2.GaussianBlur(g, (0, 0), 12) + 8); g = g - cv2.GaussianBlur(g, (0, 0), 6); return cv2.GaussianBlur(g, (0, 0), 1.2)
 crit = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 300, 1e-7)
 A = np.eye(2, 3, dtype=np.float32)
-_, A = cv2.findTransformECC(detail(cv2.resize(P, (w, h))), detail(cv2.resize(I, (w, h))), A, cv2.MOTION_AFFINE, crit, None, 5)
-A[:, 2] *= 2; Ia = cv2.warpAffine(I, A, (W, H), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
+try:
+    _, A = cv2.findTransformECC(detail(cv2.resize(P, (w, h))), detail(cv2.resize(I, (w, h))), A, cv2.MOTION_AFFINE, crit, None, 5)
+    A[:, 2] *= 2
+except cv2.error:
+    # (une image très claire, ou brumeuse par endroits : le calage d'ensemble ne converge pas → des points communs (SIFT) et une affine robuste)
+    n8_ = lambda d: cv2.normalize(d, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
+    sift = cv2.SIFT_create(8000); kp, dp = sift.detectAndCompute(n8_(detail(P)), None); ki, di = sift.detectAndCompute(n8_(detail(I)), None)
+    bons = [m for m, n in cv2.BFMatcher().knnMatch(dp, di, k=2) if m.distance < 0.75 * n.distance]
+    src = np.float32([kp[m.queryIdx].pt for m in bons]); dst = np.float32([ki[m.trainIdx].pt for m in bons])
+    A, inl = cv2.estimateAffine2D(src, dst, method=cv2.RANSAC, ransacReprojThreshold=3)
+    A = A.astype(np.float32); print('points communs :', len(bons), 'dont cohérents', int(inl.sum()), '; affine', A.round(4).tolist())
+    try:
+        A2 = A.copy(); A2[:, 2] /= 2; _, A2 = cv2.findTransformECC(detail(cv2.resize(P, (w, h))), detail(cv2.resize(I, (w, h))), A2, cv2.MOTION_AFFINE, crit, None, 5); A2[:, 2] *= 2; A = A2
+    except cv2.error: pass
+if False: A[:, 2] *= 2
+Ia = None; Ia = cv2.warpAffine(I, A, (W, H), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
 n8 = lambda d: cv2.normalize(d, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
 fl = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM).calc(n8(detail(P)), n8(detail(Ia)), None)
 fl = np.clip(np.dstack([cv2.GaussianBlur(fl[..., i], (0, 0), 18) for i in range(2)]), -12, 12)
