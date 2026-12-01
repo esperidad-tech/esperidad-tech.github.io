@@ -13,7 +13,18 @@ import SJ from '../site/pisteur/salle.json';   // (la salle du Pisteur peinte pa
 const PIST = window.QUI === 'pisteur';   // (le héros choisi sur le premier écran : le Barde ou le Pisteur)
 const NUIT = !PIST;   // le Barde joue sur la place de nuit peinte par Romain (27 novembre)
 const PEINT = true;   // les deux héros jouent sur une peinture de Romain : le Barde sur la place de nuit, le Pisteur dans sa salle de la phase 1 (28 novembre)
-const PJ = NUIT ? NJ : SJ;   // (la caméra de la peinture, ses cases)
+const PJ = NUIT ? NJ : SJ;
+/* le plan vert de Romain (pisteur/sol.png, à la taille de la peinture) : rouge = il marche ; vert = il saute par-dessus ;
+   bleu = la hauteur de ce qu'il saute (en vingtièmes de pas). On lit le pixel sous ses pieds : AU PIXEL PRÈS. */
+let SOLM = null;
+function solPix(x, y, z) {
+  const D = SJ.dmax - y; if (!SOLM || D <= 0.5) return -1;
+  const u = Math.floor(((x - SJ.xoff) * SJ.f / D + SJ.cx) * SOLM.w / SJ.image[0]), v = Math.floor((SJ.cy + (SJ.camH - (z || 0)) * SJ.f / D) * SOLM.h / SJ.image[1]);
+  return u >= 0 && v >= 0 && u < SOLM.w && v < SOLM.h ? (v * SOLM.w + u) * 3 : -1;
+}
+const solMarche = (x, y) => { const k = solPix(x, y, solZ(x, y)); return k >= 0 && SOLM.d[k] > 127; };
+const solSaute = (x, y) => { const k = solPix(x, y, solZ(x, y)); return k >= 0 && SOLM.d[k + 1] > 127; };
+const solHaut = (x, y) => { const k = solPix(x, y, 0); return k >= 0 && SOLM.d[k + 1] > 127 ? SOLM.d[k + 2] / 20 : 0; };   // (la caméra de la peinture, ses cases)
 const T = 40, K = NUIT ? 0.4 : PIST ? 0.57 : 0.62, OX = 70, OY = 250, SW = 860, SH = 556;   // (K : l'écrasement du sol vu par la caméra ; sert au pouce)
 const THETA = Math.asin(0.62), ZS = PEINT ? 1 : 1 / Math.cos(THETA);
 const L = { L: 18, P: 10.5, coin: 3.4 };
@@ -105,6 +116,11 @@ if (!PEINT) {
   const prof = chargeur.load('pisteur/prof.png', t => { t.colorSpace = THREE.NoColorSpace; t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; pret('prof'); });
   const portes = tex('pisteur/portes.png', 'portes', false);
   const anim = tex('pisteur/anim.png', 'anim', false);
+  { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, im.width, im.height).data;
+      const a = new Uint8Array(im.width * im.height * 3); for (let i = 0, j = 0; i < d.length; i += 4, j += 3) { a[j] = d[i]; a[j + 1] = d[i + 1]; a[j + 2] = d[i + 2]; }
+      SOLM = { w: im.width, h: im.height, d: a }; pret('sol'); };
+    im.src = 'pisteur/sol.png'; }
   const P0 = SJ.portes[0], P1 = SJ.portes[1];
   const CRv = [], CRc = [], FLv = [];
   for (let i = 0; i < 6; i++) { const C = SJ.cristaux[i]; CRv.push(new THREE.Vector4(C.u, C.v, C.r, i * 1.7)); CRc.push(new THREE.Color(C.coul)); }
@@ -339,13 +355,14 @@ if (!PEINT) {
   const forme = pts => { const f = new THREE.Shape(); pts.forEach(([x, y], i) => i ? f.lineTo(x, -y) : f.moveTo(x, -y)); return f; };
   const recoit = (geo, z) => { const m = new THREE.Mesh(geo, ombreMat); m.position.z = z || 0; m.receiveShadow = true; monde.add(m); salle.recepteurs.push(m); return m; };
   const SA = SJ.salle, CN = SA.coins;
-  recoit(new THREE.ShapeGeometry(forme([[SA.x0, SA.y0], [SA.x1, SA.y0], [SA.x1, CN.y1], [CN.d, CN.y1], [CN.d, SA.y1], [CN.g, SA.y1], [CN.g, CN.y1], [SA.x0, CN.y1]])), 0.002);
+  recoit(new THREE.ShapeGeometry(forme(SJ.solTour || [[SA.x0, SA.y0], [SA.x1, SA.y0], [SA.x1, CN.y1], [CN.d, CN.y1], [CN.d, SA.y1], [CN.g, SA.y1], [CN.g, CN.y1], [SA.x0, CN.y1]])), 0.002);
   const mursPos = [], pan = (a, b, hh) => mursPos.push(a[0], -a[1], 0, b[0], -b[1], 0, b[0], -b[1], hh, a[0], -a[1], 0, b[0], -b[1], hh, a[0], -a[1], hh);
   pan([SA.x0, SA.y0], [SA.x1, SA.y0], 3.5); pan([SA.x0, SA.y0], [SA.x0, CN.y1], 3); pan([SA.x1, SA.y0], [SA.x1, CN.y1], 3);   // (le fond et les deux côtés)
   const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.Float32BufferAttribute(mursPos, 3)); mg.computeVertexNormals(); recoit(mg);
   const boite = ([x0, x1, y0, y1], hh, z0 = 0) => { const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, hh); g.translate((x0 + x1) / 2, -(y0 + y1) / 2, z0 + hh / 2); recoit(g); };
   for (const O of SJ.formes) {
     for (const b of O.boites) boite(b, O.h);
+    if (O.poly) { const g = new THREE.ExtrudeGeometry(forme(O.poly), { depth: O.h, bevelEnabled: false }); recoit(g); }
     if (O.rond) { const [x, y, r] = O.rond, g = new THREE.CylinderGeometry(r, r, O.h, 20); g.rotateX(Math.PI / 2); g.translate(x, -y, O.h / 2); recoit(g); }
   }
   for (const n in SJ.contreMur) boite(SJ.contreMur[n], 1.6);
@@ -933,7 +950,7 @@ if (PIST) {
     for (let i = 0; i < uv.count; i++) { const f = dims[Math.floor(i / 4)]; uv.setXY(i, uv.getX(i) * f[0] / 1.3, uv.getY(i) * f[1] / 0.65); }
   }
 }
-function dansMuret(x, y, r) { r = r || 0.35; if (PIST && PEINT) return caseDe(GR.muret, x, y) === 1; for (const M of MURETS) if (Math.abs(x - M.x) < M.lx / 2 + r && Math.abs(y - M.y) < M.ly / 2 + r) return true; return false; }
+function dansMuret(x, y, r) { r = r || 0.35; if (PIST && PEINT) return SOLM ? solSaute(x, y) : caseDe(GR.muret, x, y) === 1; for (const M of MURETS) if (Math.abs(x - M.x) < M.lx / 2 + r && Math.abs(y - M.y) < M.ly / 2 + r) return true; return false; }
 /* le mannequin d'entraînement : un poteau, un corps de paille, une tête de toile, une barre pour les bras */
 let mannequin = null;
 const mq = { ax: 0, ay: 0, vx: 0, vy: 0, sonne: 0, etoiles: [], eclair: 0 };
@@ -947,7 +964,8 @@ if (PIST) {
   gr.add(pivot); gr.position.copy(G(MANNEQUIN.x, MANNEQUIN.y, 0)); monde.add(gr);
   mannequin = { gr, pivot, mats: [paille, toileM] };
 }
-function libreSaut(x, y) { return PEINT ? caseDe(GR.libre, x, y) === 1 && !(PIST && Math.hypot(x - MANNEQUIN.x, y - MANNEQUIN.y) < MANNEQUIN.r + 0.3) : libreSans(x, y); }   // (en l'air : on passe par-dessus les murets et les crevasses)
+function libreSaut(x, y) { if (PIST && PEINT && SOLM) return (solMarche(x, y) || solSaute(x, y)) && Math.hypot(x - MANNEQUIN.x, y - MANNEQUIN.y) >= MANNEQUIN.r + 0.3;
+  return PEINT ? caseDe(GR.libre, x, y) === 1 && !(PIST && Math.hypot(x - MANNEQUIN.x, y - MANNEQUIN.y) < MANNEQUIN.r + 0.3) : libreSans(x, y); }   // (en l'air : on passe par-dessus les murets et les crevasses)
 /* frapper : la dague (trois temps), l'embuscade dans l'ombre, le coup qui assomme */
 h.rang = 1; h.coup = null; h.tampon = null; h.ombre = false; h.ombreR = 0;
 function versMannequin() { const dx = MANNEQUIN.x - h.x, dy = MANNEQUIN.y - h.y; return { d: Math.hypot(dx, dy), a: Math.atan2(dy, dx) }; }
@@ -1105,7 +1123,7 @@ function sautSalle(a) {
   if (pres(SAUT.dist)) dist = SAUT.dist;
   else { for (let e = PAS; e <= 3 + 1e-6 && !dist; e += PAS) if (pres(SAUT.dist + e)) dist = SAUT.dist + e + (pres(SAUT.dist + e + 0.2) ? 0.2 : 0);
          for (let d = Math.min(SAUT.dist, D) - PAS; d > 0.05 && !dist; d -= PAS) if (pres(d)) dist = d; }
-  let hm = 0; if (GR.haut) for (let d = 0; d <= dist + 1e-6; d += PAS) hm = Math.max(hm, caseDe(GR.haut, h.x + c * d, h.y + s * d) / 20);
+  let hm = 0; for (let d = 0; d <= dist + 1e-6; d += PAS) hm = Math.max(hm, SOLM ? solHaut(h.x + c * d, h.y + s * d) : GR.haut ? caseDe(GR.haut, h.x + c * d, h.y + s * d) / 20 : 0);
   return { dist, haut: Math.max(SAUT_HAUT, hm + 0.35) };
 }
 function longueurSaut(a) {
@@ -1194,6 +1212,7 @@ if (PIST) addEventListener('keydown', e => { if (e.key === 'j' || e.key === 'J')
 
 /* ---------- où on peut marcher (comme les règles du jeu) ---------- */
 function libre(x, y) { if (NUIT) return caseDe(GR.libre, x, y) === 1 && !dansCrevasse(x, y, 0.25) && !contreCristal(x, y);
+  if (PIST && PEINT && SOLM) return solMarche(x, y) && Math.hypot(x - MANNEQUIN.x, y - MANNEQUIN.y) >= MANNEQUIN.r + 0.3;   // (le plan vert de Romain, au pixel près)
   if (PIST && PEINT) return caseDe(GR.libre, x, y) === 1 && caseDe(GR.muret, x, y) === 0 && Math.hypot(x - MANNEQUIN.x, y - MANNEQUIN.y) >= MANNEQUIN.r + 0.3;   // (les murets et le mannequin bloquent la marche, pas le saut)
   return libreSans(x, y) && !dansMuret(x, y) && !(PIST && Math.hypot(x - MANNEQUIN.x, y - MANNEQUIN.y) < MANNEQUIN.r + 0.3); }   // (les murets et le mannequin bloquent la marche, pas le saut)
 function libreSans(x, y) {
@@ -1837,7 +1856,7 @@ function avancerVague(dt, t) {
 }
 
 /* ---------- la boucle ---------- */
-const attendu = new Set(NUIT ? ['fond', 'crev', 'crevA', 'feu', 'arrivee', 'pilier-g', 'pilier-d', 'barde', 'armure'] : PIST && PEINT ? ['fond', 'prof', 'portes', 'anim', 'barde'] : ['fond', 'prof', 'barde']); let demarre = false;
+const attendu = new Set(NUIT ? ['fond', 'crev', 'crevA', 'feu', 'arrivee', 'pilier-g', 'pilier-d', 'barde', 'armure'] : PIST && PEINT ? ['fond', 'prof', 'portes', 'anim', 'sol', 'barde'] : ['fond', 'prof', 'barde']); let demarre = false;
 function pret(n) { attendu.delete(n); if (!attendu.size && !demarre) { demarre = true; $('charge').style.display = 'none'; } }
 let avant = performance.now(), ips = 60, nImg = 0, t0 = avant;
 /* la finesse de l'image s'adapte à la tablette (Romain, 28 nov. : « il faut être à plus de 24 images par seconde sur des tablettes anciennes ») :
