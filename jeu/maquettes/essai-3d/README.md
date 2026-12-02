@@ -981,3 +981,11 @@ la vague**. **Pas vérifié : une vraie tablette.**
 - L'armure en pièces rigides : la planche est faite, les pièces 3D attendent le go de Romain.
 - Le bouclier de la phase 3 (3 s, recharge 10 s) : évoqué à la voix, Romain n'a pas répondu : pas fait.
 - L'ennemi de la phase 3 a changé dans une autre conversation : plus tard (Romain : « on va s'occuper d'abord de Grosbec et de la phase 2 »).
+
+## Le mode « combat » (2 décembre)
+
+`src/main.js` sert aussi au combat du Pisteur en 3D (`../combat-pisteur-3d`, page à part) : quand la page met `window.COMBAT`, le héros
+n'écoute plus le pouce ni les boutons de l'essai ; c'est le jeu qui le mène (`window.COMBAT.piloter`, `window.COMBAT.apres` dans
+`combat-pisteur-3d/src/rendu3d.js`) ; la page dessine sur `#jeu3d` quand le jeu l'appelle (`window.V3TICK`). Ce qu'il en montre :
+`window.V3` (`ecran`, `surEcran` : où tombe un point sur l'écran posé autour du héros immobile), `window.SOL3` (le plan vert),
+`window.__moteur`. L'essai lui-même ne change pas.

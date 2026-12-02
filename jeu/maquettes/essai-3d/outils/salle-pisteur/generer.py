@@ -307,6 +307,74 @@ J = {
 }
 json.dump(J, open(OUT + 'salle.json', 'w'), separators=(',', ':'), default=float)
 
+# ---------- 10 bis. le monde du COMBAT (jeu/maquettes/combat-pisteur-3d) : obstacles, murs, routes, au sol ----------
+# Le jeu du combat garde ses règles (combat-pisteur/src) ; ses coordonnées : X = x + 2 (la salle commence à 0,2), Y = y.
+# champs.png (au sol, cases de 0,05 pas, X de 0 à 38, Y de -1 à 23) : rouge = la distance au mur (au bord de la salle : vert + trous
+# de Romain, escalier compris), vert = la distance au plus proche obstacle (un trou), bleu = son numéro + 1 ; en centièmes de pas.
+DXL, CP, CX0, CY0 = 2.0, 0.05, 0.0, -1.0
+CNX, CNY = int(38 / CP), int(24 / CP)
+gx, gy = np.meshgrid(CX0 + (np.arange(CNX) + 0.5) * CP - DXL, CY0 + (np.arange(CNY) + 0.5) * CP)   # (en x, y de la salle)
+ze = np.where((gx >= E['x0']) & (gx <= E['x1']) & (gy > E['haut']), np.array([[0.0]]), 0.0)
+for jj in range(CNY):                                                              # (l'escalier descend : on lit le pixel sous ses pieds)
+    for ii in np.nonzero((gx[jj] >= E['x0']) & (gx[jj] <= E['x1']) & (gy[jj] > E['haut']))[0]: ze[jj, ii] = z_escalier(gx[jj, ii], gy[jj, ii])
+Dg = DMAX - gy; okD = Dg > 1
+uu_ = np.where(okD, (gx - XOFF) * F / np.maximum(Dg, 1) + CX, -1).astype(int); vv_ = np.where(okD, CY + (CH - ze) * F / np.maximum(Dg, 1), -1).astype(int)
+dans = okD & (uu_ >= 0) & (uu_ < W) & (vv_ >= 0) & (vv_ < H)
+SALLEM = np.zeros((CNY, CNX), bool); TROUG = np.zeros((CNY, CNX), np.int32)
+SALLEM[dans] = (VERT | (TROUS_L > 0))[vv_[dans], uu_[dans]]
+TROUG[dans] = TROUS_L[vv_[dans], uu_[dans]]
+# les obstacles du jeu : un par trou ; le trou du pilier du fond à gauche est coupé en deux (le pilier, la caisse)
+OBSJ = []; LAB = np.zeros((CNY, CNX), np.int32)
+GENRE = {'pilier': 'pilier', 'pan': 'pan', 'muret': 'muret', 'tonneaux': 'tonneaux', 'chariot': 'chariot', 'caisse': 'caisse', 'gravats': 'gravats',
+         'fontaine': 'fontaine', 'fleurs_jardiniere': 'jardiniere'}
+def genre(c): return next((v for k, v in GENRE.items() if c.startswith(k)), 'objet')
+def poser(m, nom, k, rond):
+    i = len(OBSJ); LAB[m] = i + 1; ys_, xs_ = np.nonzero(m)
+    X = CX0 + (xs_ + 0.5) * CP; Y = CY0 + (ys_ + 0.5) * CP
+    o = {'i': i, 'nom': nom, 'k': k, 'x': round(float(X.mean()), 3), 'y': round(float(Y.mean()), 3),
+         'w': round(float(X.max() - X.min() + CP), 3), 'd': round(float(Y.max() - Y.min() + CP), 3),
+         'h': round(HAUT_TROU.get(TK, 1.0), 3), 'haut': int(nom in T.NON_SAUTABLES or k in ('pilier', 'pan')), 'champ': 1}
+    if rond: o['c'] = 1; o['r'] = round(float(max(o['w'], o['d']) / 2), 3)
+    OBSJ.append(o)
+for TK, c in TROU.items():
+    m = TROUG == TK
+    if not m.any(): continue
+    if c == 'pilier_fd_g_caisse':
+        sp = SAUTE[vv_.clip(0, H - 1), uu_.clip(0, W - 1)] & m
+        poser(m & ~sp, 'pilier_fd_g', 'pilier', True); poser(sp, 'caisse_fd', 'caisse', False)
+    else:
+        nom = c if c not in ('fleurs_jardiniere_g', 'fleurs_jardiniere_d') else c.replace('fleurs_', '')
+        poser(m, nom, genre(c), c.startswith('pilier') or c.startswith('fontaine'))
+from scipy.ndimage import distance_transform_edt as edt
+dmur = edt(SALLEM) * CP                                          # (dans la salle : la distance au bord)
+dobs, (iy_, ix_) = edt(LAB == 0, return_indices=True); dobs = dobs * CP; idobs = LAB[iy_, ix_]
+CH_ = np.zeros((CNY, CNX, 3), np.uint8)
+CH_[..., 2] = np.clip(np.round(dmur * 100), 0, 255); CH_[..., 1] = np.clip(np.round(dobs * 100), 0, 255); CH_[..., 0] = np.where(dobs < 2.55, idobs, 0)
+cv2.imwrite(OUT + 'champs.png', CH_)
+# les routes, les rondes, les postes : ceux du jeu 2D (salle de 26 × 18), portés dans cette salle (Romain a peint sa salle sur
+# l'image de la salle du jeu : mêmes places, un peu plus grande) puis posés sur la case libre la plus proche
+def libreJ(X, Y, m=0.45):
+    ii = int((X - CX0) / CP); jj = int((Y - CY0) / CP)
+    return 0 <= ii < CNX and 0 <= jj < CNY and dmur[jj, ii] >= m and dobs[jj, ii] >= m
+def porter(x2, y2):
+    X, Y = 1.053 * x2 + 1.69 + DXL, 1.136 * y2 + 0.83
+    if libreJ(X, Y): return [round(X, 2), round(Y, 2)]
+    for r in np.arange(0.2, 4, 0.2):
+        for a in np.linspace(0, 2 * np.pi, 24, endpoint=False):
+            if libreJ(X + r * np.cos(a), Y + r * np.sin(a)): return [round(X + r * np.cos(a), 2), round(Y + r * np.sin(a), 2)]
+    return [round(X, 2), round(Y, 2)]
+ROUTES2 = {'A': [[3, 3.6], [7.2, 6.2], [6.6, 10.6], [3, 12.2], [2.6, 7]], 'B': [[23, 3.6], [19, 8.6], [23.6, 11], [23, 15.8], [18.2, 13.4]],
+  'C': [[13, 5.6], [10.6, 6.6], [13, 9.8], [15.4, 8.6]], 'D': [[7.2, 11.8], [11.6, 14.6], [12, 16.8], [5, 16.9], [3.4, 14.6]],
+  'E': [[16.8, 16.8], [22.8, 16.6], [23, 12.6], [18, 12.9]], 'F': [[13, 9.8], [19, 8.6], [23.6, 11], [18, 12.9], [13, 12.6], [7.2, 11.8], [6.6, 10]]}
+RONDES2 = [[3, 3.4], [23, 3.4], [2.6, 16.2], [23.4, 16.2], [13, 7.6], [13, 16.6], [7, 10.6], [19, 7.6], [12.2, 12.4], [17.4, 13.4], [8, 4.6], [18.4, 4.2], [24, 11], [2.4, 12.4]]
+POSTES2 = [[11.6, 5.8], [14.2, 5.6], [12.9, 7.6], [11.3, 9.9], [14.5, 9.9], [22.6, 3.6]]
+MONDE = {'dx': DXL, 'pas': CP, 'x0': CX0, 'y0': CY0, 'nx': CNX, 'ny': CNY, 'RW': 37.8, 'RD': 22.6, 'Y0': 0.25,
+         'obs': OBSJ, 'portes': [[round(p['x'] + DXL, 2), round(p['y'], 2)] for p in PORTES],
+         'routes': {k: [porter(*q) for q in v] for k, v in ROUTES2.items()}, 'rondes': [porter(*q) for q in RONDES2],
+         'postes': {f'{a},{b}': porter(a, b) for a, b in POSTES2}}
+json.dump(MONDE, open(OUT + 'monde.json', 'w'), separators=(',', ':'))
+print('combat :', len(OBSJ), 'obstacles ;', 'portes', MONDE['portes'])
+
 # ---------- 11. aperçus ----------
 V = N.copy().astype(np.float32)
 V[VERT] = V[VERT] * 0.55 + np.array([80, 220, 80]) * 0.45

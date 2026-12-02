@@ -1,0 +1,312 @@
+/* ======================= le combat du Pisteur en 3D (2 décembre) : ce que la 3D montre de l'état du jeu =======================
+   Les règles sont celles du combat validé par Romain (combat-pisteur/src : vagues, bandes remplacées, colères, colosse, bandages,
+   ombre, cartes…), recopiées sans changement. Elles tournent dans la page (window.JEU) ; ici, à chaque image :
+   - le Pisteur 3D de l'essai suit le Pisteur du jeu (sa place, son regard, ses gestes : dague, embuscade, assommer, saut, bandage,
+     plaqué au sol) ; dans l'ombre, il devient la silhouette violette accroupie ;
+   - chaque golem du jeu a son golem 3D (les modèles d'Elyra faits pour le combat du Barde : rôdeur, porte-dalle, faucheur, bélier,
+     colosse ; le mortier : le frondeur ; le javelot, le cuirassé et le réparateur attendent le choix de Romain : en attendant,
+     un modèle voisin teinté) ; ses mouvements : marcher (au pas de ses pieds), frapper (l'élan suit la zone rouge qui se remplit),
+     touché, mort ;
+   - les zones rouges, les regards, la piste : le dessin vu de haut de la page (window.JEU.solC), posé sur le sol peint ; ce qui est
+     devant (les piliers, les caisses…) le cache ;
+   - ce qui vole (les javelots, les obus du mortier), la dalle plantée, les portes des renforts. */
+import * as THREE from 'three';
+import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
+
+const M = window.__moteur, C3 = window.COMBAT;
+const { scene, monde, G, h, loco, actions, corps, barde, incline, COUPS, SAUT, SAUT_HAUT, matsOmbre, salle, fondMat } = M;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, doux = M.doux;
+const J = () => window.JEU;
+
+/* ---------------- les modèles des golems ---------------- */
+const MOD3 = {
+  chien: { f: 'rodeur', haut: 1.0 },
+  dalle: { f: 'porte-dalle', haut: 1.45, dalle: true },
+  faucheur: { f: 'faucheur', haut: 1.6, faux: true },
+  belier: { f: 'belier', haut: 1.3, fonce: true },
+  colosse: { f: 'colosse', haut: 2.5 },
+  mortier: { f: 'frondeur', haut: 1.35, raide: true },                                   // (Romain : le frondeur fait le mortier ; il n'a pas encore de squelette)
+  javelot: { f: 'faucheur', haut: 1.4, provisoire: 0x8fb0ff, javelot: true },           // (en attendant le modèle choisi par Romain)
+  cuirasse: { f: 'colosse', haut: 1.75, provisoire: 0xc8d4e4 },                         // (idem)
+  repare: { f: 'rodeur', haut: 1.15, provisoire: 0x6dffa8 },                            // (idem)
+};
+const FICHIERS = { rodeur: 'attaque', 'porte-dalle': 'attaque', faucheur: 'attaque', belier: 'charge', colosse: 'attaque' };
+const modeles = {};
+const charger = f => new Promise((ok, ko) => M.charger(f + '.json', ok, ko));
+const peutEtre = f => charger(f).catch(() => null);
+function mesurerPas(base, clip) {   // (repris du combat du Barde en 3D : quand chaque pied se pose, de combien le corps avance par pas)
+  const o = SkeletonUtils.clone(base), mx = new THREE.AnimationMixer(o), a = mx.clipAction(clip); a.play();
+  const Tc = clip.duration, N = 120, pieds = ['LeftFoot', 'RightFoot'].map(n => o.getObjectByName(n)), hanche = o.getObjectByName('Hips');
+  if (!pieds[0] || !pieds[1] || !hanche) return { T: Tc, cycle: 1.2 };
+  const y = [[], []], z = [[], []], p = new THREE.Vector3(), q = new THREE.Vector3();
+  for (let i = 0; i < N; i++) { mx.setTime(Tc * i / N); o.updateMatrixWorld(true); hanche.getWorldPosition(q); pieds.forEach((f, k) => { f.getWorldPosition(p); y[k].push(p.y); z[k].push(p.z - q.z); }); }
+  const vit = [];
+  for (let k = 0; k < 2; k++) {
+    const mn = Math.min(...y[k]), mxh = Math.max(...y[k]), seuil = mn + (mxh - mn) * 0.12, pts = [];
+    for (let i = 0; i < N; i++) if (y[k][i] <= seuil) pts.push([Tc * i / N, z[k][i]]);
+    if (pts.length > 4) { let sl = 0, c = 0; for (let j = 1; j < pts.length; j++) { const dt = pts[j][0] - pts[j - 1][0]; if (dt > 0 && dt < Tc / N * 1.5) { sl += (pts[j][1] - pts[j - 1][1]) / dt; c++; } } if (c) vit.push(Math.abs(sl / c)); }
+  }
+  const v = vit.length ? vit.reduce((s, x) => s + x, 0) / vit.length : 0.8;
+  return { T: Tc, cycle: Math.max(0.4, v * Tc) };   // (cycle : la distance parcourue pendant un tour du film)
+}
+function manche(base) {
+  base.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(base), hh = bb.max.y - bb.min.y, v = new THREE.Vector3(); let sx = 0, sz = 0, n = 0;
+  base.traverse(x => { if (!x.isMesh) return; const a = x.geometry.attributes.position; for (let i = 0; i < a.count; i += 3) { v.fromBufferAttribute(a, i).applyMatrix4(x.matrixWorld); if (v.y < bb.min.y + hh * 0.3) { sx += v.x; sz += v.z; n++; } } });
+  return { x: n ? sx / n : 0, z: n ? sz / n : 0, y0: bb.min.y };
+}
+function surPlace(clip) {
+  const k = clip && clip.tracks.find(t => t.name === 'Hips.position'); if (!k) return clip;
+  const x0 = k.values[0], z0 = k.values[2]; for (let i = 0; i < k.values.length; i += 3) { k.values[i] = x0; k.values[i + 2] = z0; } return clip;
+}
+const noms = Object.keys(FICHIERS);
+Promise.all([
+  Promise.all(noms.map(n => Promise.all([charger(n), charger(n + '-marche'), peutEtre(n + '-coup'), peutEtre(n + '-' + FICHIERS[n]), peutEtre(n + '-mort')]))),
+  peutEtre('dalle'), peutEtre('faux'), peutEtre('frondeur'),
+]).then(([gs, dalle, faux, frondeur]) => {
+  noms.forEach((n, i) => {
+    const [g, m, coup, att, mort] = gs[i], base = g.scene;
+    base.traverse(x => { if (x.isMesh) { x.frustumCulled = false; x.castShadow = true; if (x.material) { x.material.envMapIntensity = 0.6; x.material.metalness = Math.min(x.material.metalness || 0, 0.3); } } });
+    const bb = new THREE.Box3().setFromObject(base);
+    modeles[n] = { base, h0: bb.max.y - bb.min.y, marche: m.animations[0], repos: g.animations[0], coup: coup && coup.animations[0], attaque: att && (n === 'belier' ? surPlace(att.animations[0]) : att.animations[0]), mort: mort && mort.animations[0] };
+    modeles[n].pas = mesurerPas(base, modeles[n].marche);
+  });
+  for (const [n, gl] of [['dalle', dalle], ['faux', faux], ['frondeur', frondeur]]) if (gl) {
+    const base = gl.scene; base.traverse(x => { if (x.isMesh) { x.frustumCulled = false; x.castShadow = true; } });
+    const bb = new THREE.Box3().setFromObject(base); modeles[n] = { base, h0: bb.max.y - bb.min.y, manche: manche(base) };
+  }
+  M.pret('golems');
+}).catch(e => { console.error(e); M.pret('golems'); });
+
+/* un objet tenu (la faux, la dalle) : rattaché à la main (comme dans le combat du Barde) */
+function tenir(o, nomOs, Mo, { haut, prise, devant }) {
+  if (!Mo) return null; const os = o.getObjectByName(nomOs); if (!os) return null;
+  const ry = o.rotation.y, pos = o.position.clone(), sc = o.scale.clone(); o.rotation.y = 0; o.position.set(0, 0, 0); o.updateMatrixWorld(true);
+  const p = Mo.base.clone(); p.scale.setScalar(haut / Mo.h0 * (Mo.base.scale.x || 1));
+  const m = new THREE.Vector3(); os.getWorldPosition(m); const k = haut / Mo.h0;
+  p.position.set(m.x - Mo.manche.x * k, m.y - (Mo.manche.y0 + prise * Mo.h0) * k, m.z - Mo.manche.z * k + devant);
+  const tmp = new THREE.Group(); tmp.add(p); p.updateMatrixWorld(true); os.attach(p);
+  o.rotation.y = ry; o.position.copy(pos); o.scale.copy(sc); o.updateMatrixWorld(true); return p;
+}
+function lueur(m) {   // (un éclat blanc quand il est touché : ajouté à sa lumière propre)
+  m.userData.ajout = { value: new THREE.Color(0, 0, 0) }; const avant = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => { if (avant) avant(sh, r); sh.uniforms.uAjout = m.userData.ajout; sh.fragmentShader = 'uniform vec3 uAjout;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += uAjout;'); };
+  m.needsUpdate = true; return m;
+}
+const TEX_OMBRE = M.toile(64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(0.6, 'rgba(0,0,0,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+const ATTAQUES = new Set(['base', 'fauche', 'plaque', 'tete', 'bondit', 'tire', 'zone', 'vise', 'arme', 'leve', 'gratte', 'etale', 'volte', 'chaine']);
+const G3 = new Map();
+function creer(g) {
+  const D = MOD3[g.type] || MOD3.chien, B = modeles[D.f]; if (!B) return null;
+  const racine = new THREE.Group(), tourne = new THREE.Group(), debout = new THREE.Group(); debout.rotation.x = Math.PI / 2; tourne.add(debout); racine.add(tourne); monde.add(racine);
+  const o = B.marche ? SkeletonUtils.clone(B.base) : B.base.clone(); o.scale.setScalar(D.haut / B.h0 * (B.base.scale.x || 1)); debout.add(o);
+  const mats = [];
+  o.traverse(x => { if (x.isMesh) { x.material = lueur(x.material.clone()); if (D.provisoire) { x.material.color = (x.material.color || new THREE.Color(1, 1, 1)).clone().lerp(new THREE.Color(D.provisoire), 0.55); } mats.push(x.material); x.castShadow = false; x.frustumCulled = false; } });   // (pas d'ombre portée : une tache sombre sous lui ; plus léger pour les tablettes)
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: TEX_OMBRE, transparent: true, depthWrite: false, toneMapped: false })); sh.scale.set(g.r * 2.6, g.r * 2.2, 1); sh.renderOrder = 2; monde.add(sh);
+  const R = { g, D, B, racine, tourne, o, mats, sh, A: {}, mx: null, etat: '', t: 0, flash: 0, att: null, mort: false };
+  if (B.marche) {
+    const mx = R.mx = new THREE.AnimationMixer(o);
+    for (const n of ['marche', 'repos', 'coup', 'attaque', 'mort']) if (B[n]) { const a = R.A[n] = mx.clipAction(B[n]); a.play(); a.setEffectiveWeight(0); }
+    for (const n of ['coup', 'attaque', 'mort']) if (R.A[n]) { R.A[n].setLoop(n === 'attaque' && D.fonce ? THREE.LoopRepeat : THREE.LoopOnce, 1); R.A[n].clampWhenFinished = true; R.A[n].stop(); }
+    R.A.marche.timeScale = 0; R.A.marche.setEffectiveWeight(1);
+    if (D.dalle) R.dalle = tenir(o, 'LeftHand', modeles.dalle, { haut: 1.05, prise: 0.45, devant: 0.16 });
+    if (D.faux) R.faux = tenir(o, 'RightHand', modeles.faux, { haut: 1.55, prise: 0.42, devant: 0.02 });
+    if (D.javelot) {   // (un javelot dans la main droite, en attendant son vrai modèle)
+      const j = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.5, 6), new THREE.MeshStandardMaterial({ color: 0x8a6a3a, roughness: 0.7 }));
+      const pointe = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.2, 6), new THREE.MeshStandardMaterial({ color: 0xd8dde4, metalness: 0.7, roughness: 0.3 })); pointe.position.y = 0.85; j.add(pointe);
+      const os = o.getObjectByName('RightHand'); if (os) { const s = 1 / o.scale.x; j.scale.setScalar(s); os.add(j); j.position.set(0, 0, 0); }
+    }
+    for (const p of [R.dalle, R.faux]) if (p) p.traverse(x => { if (x.isMesh) { x.material = lueur(x.material.clone()); mats.push(x.material); } });
+  }
+  G3.set(g, R); return R;
+}
+function oublier(R) { monde.remove(R.racine); monde.remove(R.sh); R.sh.material.dispose(); G3.delete(R.g); }
+function poids(R, cibles, dt) { for (const n in R.A) { const a = R.A[n], w = a.getEffectiveWeight(), c = cibles[n] || 0; a.setEffectiveWeight(w + (c - w) * Math.min(1, dt * 10)); } }
+function uneFois(R, n, ts) { const a = R.A[n]; if (!a) return 0; a.reset(); a.timeScale = ts || 1; a.play(); return a.getClip().duration / a.timeScale; }
+const _c = new THREE.Color();
+function majGolem(R, dt, t) {
+  const g = R.g, D = R.D, j = J();
+  const vu = g.vuMaint !== false, fant = !vu && !g.jamaisVu;
+  if (!vu && g.jamaisVu && g.etat !== 'mort') { R.racine.visible = false; R.sh.visible = false; return; }
+  R.racine.visible = true; R.sh.visible = true;
+  const x = (fant ? g.vx : g.x) - j.DX, y = fant ? g.vy : g.y;
+  R.racine.position.copy(G(x, y, (g.z || 0) * 1.2)); R.sh.position.copy(G(x, y, 0.03)); R.sh.material.opacity = g.z > 0.1 ? 0.5 : 1;
+  /* il tourne doucement vers où il regarde (le corps suit la direction du jeu) */
+  const cible = Math.PI / 2 - g.fa; let da = cible - R.tourne.rotation.z; da = Math.atan2(Math.sin(da), Math.cos(da)); R.tourne.rotation.z += da * Math.min(1, dt * (g.etat === 'charge' || g.etat === 'roule' ? 30 : 10));
+  /* la couleur : l'éclat quand il est touché ; pâle derrière un mur ; le fantôme du faucheur ; endormi ou sonné, un peu éteint */
+  if (g.flash > R.flash + 0.3 && R.A.coup && !ATTAQUES.has(g.etat) && g.etat !== 'charge' && g.etat !== 'mort') { uneFois(R, 'coup', 1.6); R.coupT = 0.35; }
+  R.flash = g.flash;
+  const f = Math.max(g.flash || 0, 0), al = R.fin ? 1 - clamp((R.fin + 0.6 - (R.A.mort ? R.A.mort.getClip().duration / 1.4 : 0.6)) / 0.8, 0, 1) : fant ? 0.32 : g.fantome ? 0.35 : 1;
+  for (const m of R.mats) {
+    m.userData.ajout.value.setRGB(f * 0.9 + (g.fantome ? 0.12 : 0), f * 0.9 + (g.fantome ? 0.1 : 0), f * 0.9 + (g.fantome ? 0.3 : 0));
+    const tr = al < 0.99; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.opacity = al; m.depthWrite = !tr;
+  }
+  if (!R.mx) {   // (le frondeur, sans squelette : il se balance un peu en marchant, se penche pour tirer)
+    const pen = ATTAQUES.has(g.etat) ? -0.25 : 0; R.o.rotation.x += (pen - R.o.rotation.x) * Math.min(1, dt * 8);
+    R.o.position.y = g.bouge ? Math.abs(Math.sin((g.marche || 0) * 3)) * 0.06 : 0;
+    if (g.etat === 'mort') { R.racine.scale.setScalar(Math.max(0.01, 1 - (g.t || 0) * 1.6)); }
+    return;
+  }
+  /* les mouvements */
+  let cibles;
+  if (g.etat === 'mort') {
+    if (!R.mort) { R.mort = true; uneFois(R, 'mort', 1.4); }
+    cibles = { mort: R.A.mort ? 1 : 0, marche: R.A.mort ? 0 : 1 };
+  } else if (g.etat === 'charge' || g.etat === 'roule') {
+    if (D.fonce && R.A.attaque) { if (R.etat !== 'charge') { R.A.attaque.reset().play(); R.A.attaque.timeScale = 1.4; } cibles = { attaque: 1 }; }
+    else { cibles = { marche: 1 }; R.A.marche.time = ((g.marche || 0) / R.B.pas.cycle * R.B.pas.T) % R.B.pas.T; }
+    R.etat = 'charge';
+  } else if (ATTAQUES.has(g.etat) && R.A.attaque) {
+    const a = R.A.attaque, d = a.getClip().duration;
+    if (R.etat !== 'attaque' || R.attEtat !== g.etat) { a.reset().play(); a.timeScale = 0; R.attT = 0; R.attEtat = g.etat; R.lance = false; }
+    R.etat = 'attaque';
+    /* l'élan suit la zone rouge qui se remplit (60 % du film) ; quand elle se fige, le coup part (le reste, à vitesse normale) */
+    const z = g.zone;
+    if (z && !z.fige && !R.lance) a.time = clamp(z.p, 0, 1) * 0.6 * d;
+    else { R.lance = true; a.time = Math.min(d - 1e-3, Math.max(a.time, 0.6 * d * (z ? 1 : 0)) + dt * 1.25); }
+    cibles = { attaque: 1 };
+  } else {
+    R.etat = g.bouge ? 'marche' : 'garde';
+    if (R.coupT > 0 && R.A.coup) { R.coupT -= dt; cibles = { coup: 1 }; }
+    else if (g.bouge || g.etat === 'entre') { cibles = { marche: 1 }; R.A.marche.time = ((g.marche || 0) / R.B.pas.cycle * R.B.pas.T) % R.B.pas.T; }
+    else if (R.A.repos && !g.sonne && !g.dort) cibles = { repos: 1 };
+    else cibles = { marche: 1 };   // (immobile : le film de la marche arrêté, les pieds posés)
+  }
+  poids(R, cibles, dt);
+  R.mx.update(g.sonne > 0 || g.dort ? 0 : dt);
+}
+
+/* ---------------- le sol : les zones rouges, les regards, la piste (le dessin vu de haut du jeu) ---------------- */
+let solPlan = null, solTex = null;
+function preparerSol() {
+  const j = J(); if (!j || solPlan) return;
+  const MO = j.MO, W = MO.cnx * MO.cpas, H = MO.cny * MO.cpas;
+  solTex = new THREE.CanvasTexture(j.solC); solTex.colorSpace = THREE.SRGBColorSpace; solTex.anisotropy = 4; solTex.generateMipmaps = false; solTex.minFilter = THREE.LinearFilter;
+  solPlan = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: solTex, transparent: true, depthWrite: false, toneMapped: false }));
+  solPlan.position.copy(G(MO.x0 - MO.dx + W / 2, MO.y0 + H / 2, 0.02)); solPlan.renderOrder = 3; solPlan.frustumCulled = false; monde.add(solPlan);
+}
+
+/* ---------------- ce qui vole : les javelots, les obus ; la dalle plantée ---------------- */
+const MAT_JAV = new THREE.MeshStandardMaterial({ color: 0x9a7a4a, roughness: 0.6, emissive: 0x332211, emissiveIntensity: 0.4 });
+const javs3 = new Map(), obus3 = new Map(), dalles3 = new Map();
+function majVolants(dt, t) {
+  const j = J();
+  for (const [k, m] of javs3) if (!j.javs.includes(k) || k.fini) { monde.remove(m); javs3.delete(k); }
+  for (const q of j.javs) {
+    if (q.fini) continue; let m = javs3.get(q);
+    if (!m) { m = new THREE.Group(); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.3, 6), MAT_JAV); c.rotation.z = Math.PI / 2; m.add(c);
+      const p = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.22, 6), new THREE.MeshStandardMaterial({ color: 0xe0e6ee, metalness: 0.8, roughness: 0.3 })); p.rotation.z = -Math.PI / 2; p.position.x = 0.75; m.add(p);
+      m.traverse(x => { if (x.isMesh) x.castShadow = true; }); monde.add(m); javs3.set(q, m); }
+    m.position.copy(G(q.x - j.DX, q.y, 0.85)); m.rotation.z = -q.a;
+  }
+  for (const [k, m] of obus3) if (!j.obus.includes(k) || k.fini) { monde.remove(m.s); monde.remove(m.l); obus3.delete(k); }
+  for (const o of j.obus) {
+    if (o.fini) continue; let m = obus3.get(o);
+    if (!m) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8), new THREE.MeshStandardMaterial({ color: 0x3a2a20, roughness: 0.8, emissive: 0xff5a10, emissiveIntensity: 0.9 })); s.castShadow = true;
+      const l = M.sprite(M.T_LUEUR.feu, 0.9, true); monde.add(s, l); m = { s, l }; obus3.set(o, m); }
+    const k = clamp(o.t / o.dur, 0, 1), x = o.x0 + (o.x1 - o.x0) * k, y = o.y0 + (o.y1 - o.y0) * k, z = 1.2 + Math.sin(Math.PI * k) * 5.5 - k * 1.2;
+    m.s.position.copy(G(x - j.DX, y, z)); m.l.position.copy(m.s.position);
+  }
+  /* la dalle plantée par le porte-dalle : un vrai obstacle du jeu tant qu'elle tient debout */
+  const plantees = j.OBS.filter(o => o.plantee || o.k === 'dalle');
+  for (const [k, m] of dalles3) if (!plantees.includes(k)) { monde.remove(m); dalles3.delete(k); }
+  for (const o of plantees) {
+    if (dalles3.has(o) || !modeles.dalle) continue;
+    const Mo = modeles.dalle, p = Mo.base.clone(), haut = 1.25; p.scale.setScalar(haut / Mo.h0 * (Mo.base.scale.x || 1));
+    const grp = new THREE.Group(), deb = new THREE.Group(); deb.rotation.x = Math.PI / 2; deb.add(p); grp.add(deb);
+    grp.position.copy(G(o.x - j.DX, o.y, 0)); grp.rotation.z = o.w > o.d ? 0 : Math.PI / 2; p.traverse(x => { if (x.isMesh) x.castShadow = true; });
+    monde.add(grp); dalles3.set(o, grp);
+  }
+}
+
+/* ---------------- le Pisteur : il suit le Pisteur du jeu ---------------- */
+const pil = { etat: '', vx: 0, vy: 0, v: 0, px: null, py: null, ombre: false, aterre: 0 };
+function ombre3(on) {
+  if (h.ombre === on) return; h.ombre = on; M.fumeeOmbre();
+  for (const e of matsOmbre) e.o.material = on ? e.b : e.a;
+}
+function coup3(nom, rang) {
+  const C0 = COUPS[nom === 'dague' ? 'd' + rang : nom]; if (!C0 || !actions[C0.anim]) return;
+  const frappe = nom === 'dague' ? 0.08 : 0.16, debut = Math.max(C0.a, C0.impact - (frappe + 0.04) * C0.v), C = Object.assign({}, C0, { a: debut });
+  h.coup = { nom, C, t: 0, tc: debut, touche: false, fait: true, elan: 0, avance: 0 };
+  const dg = M.dagueMain; if (dg) dg.visible = nom !== 'assomme';
+  M.traineeDebut(nom === 'embuscade' ? 0xb27bff : 0xdff3ff);
+}
+C3.piloter = (dt, t) => {
+  const j = J(); if (!j) return; const P = j.P;
+  preparerSol();
+  const nx = P.x - j.DX, ny = P.y;
+  /* sa vitesse (pour choisir l'allure et le rythme des pieds) */
+  if (pil.px === null) { pil.px = nx; pil.py = ny; }
+  const d = Math.hypot(nx - pil.px, ny - pil.py), v = dt > 0 ? d / dt : 0; pil.px = nx; pil.py = ny;
+  pil.v += (Math.min(v, 6) - pil.v) * Math.min(1, dt * 10);
+  h.x = nx; h.y = ny; h.a = P.fa;
+  /* l'ombre : la silhouette violette, accroupie */
+  ombre3(P.fondu > 0.5 && P.etat !== 'aterre');
+  /* les gestes : au début de chacun, son mouvement */
+  const e = P.etat, neuf = e !== pil.etat || (e === 'dague' && P.t < pil.t);
+  if (neuf) {
+    if (e === 'dague') coup3('dague', P.rangCoup || 1);
+    else if (e === 'embuscade' || e === 'assomme') coup3(e);
+    else if (e === 'saut' || e === 'vol' || e === 'chaine') {
+      if (h.coup) { h.coup = null; M.traineeFin(); }
+      const a = e === 'chaine' ? Math.atan2(P.by - P.ay, P.bx - P.ax) : Math.atan2(P.vy || 0, P.vx || 0), L = e === 'chaine' ? Math.hypot(P.bx - P.ax, P.by - P.ay) : Math.hypot(P.vx || 0, P.vy || 0) * (P.dur || 0.32);
+      let hm = 0; for (let s = 0; s <= L + 1e-6; s += 0.1) hm = Math.max(hm, M.solHaut(nx + Math.cos(a) * s, ny + Math.sin(a) * s));
+      h.saut = { t: 0, a, fait: 0, pose: false, dist: L, haut: Math.max(e === 'saut' ? SAUT_HAUT : 0.5, hm + 0.35), jeu: e };
+      M.poussiere(nx, ny, a + Math.PI);
+    } else if (e === 'sautOmbre') { M.fumeeOmbre(); }
+    if (pil.etat === 'sautOmbre') M.fumeeOmbre();
+  }
+  pil.etat = e; pil.t = P.t;
+  /* en l'air : le film du saut suit le saut du jeu (il quitte le sol au début, retombe à la fin) */
+  const S = h.saut;
+  if (S) {
+    if (S.jeu === e) {
+      const k = clamp(P.t / Math.max(0.05, P.dur || 0.32), 0, 1), tc = SAUT.air[0] + k * (SAUT.air[1] - SAUT.air[0]);
+      S.t = (tc - SAUT.depart) / SAUT.vitesse; corps.position.z = S.haut * Math.sin(Math.PI * k);
+    } else {   // (posé : la fin du film, fondue dans la course)
+      if (!S.pose) { S.pose = true; M.poussiere(nx, ny, h.a + Math.PI); corps.position.z = 0; }
+      S.t += dt; if (SAUT.depart + S.t * SAUT.vitesse >= SAUT.fin) h.saut = null;
+    }
+  }
+  if (h.coup && !(e === 'dague' || e === 'embuscade' || e === 'assomme') && h.coup.tc >= h.coup.C.impact) { /* (le geste finit tout seul) */ }
+  if (h.coup && (e === 'saut' || e === 'plaque' || e === 'vol' || e === 'aterre' || e === 'sonne' || e === 'chaine')) { h.coup = null; M.traineeFin(); }
+  /* l'allure */
+  const enGeste = !!h.coup || !!(S && !S.pose);
+  if (P.fondu > 0.5) loco.allure = pil.v > 0.25 ? 'furtif' : 'guet';
+  else if (e === 'bandage') loco.allure = 'guet';
+  else loco.allure = pil.v > 2.7 ? 'course' : pil.v > 0.25 ? 'marche' : 'garde';
+  loco.v = enGeste ? Math.max(0, loco.v - 20 * dt) : pil.v;
+  /* plaqué, à terre : il tombe à la renverse (le corps se couche) ; il se relève quand le jeu le libère */
+  const couche = e === 'plaque' || e === 'aterre';
+  pil.aterre += ((couche ? 1 : 0) - pil.aterre) * Math.min(1, dt * (couche ? 9 : 5));
+  if (pil.aterre > 0.01 && !h.derap) {
+    const dw = new THREE.Vector3(-Math.cos(h.a), Math.sin(h.a), 0);   // (il tombe en arrière)
+    incline.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1).cross(dw).normalize(), 1.35 * doux(pil.aterre));
+  } else if (!h.derap) incline.quaternion.identity();
+};
+
+/* ---------------- après le héros : les golems, le sol, les portes ---------------- */
+C3.apres = (dt, t) => {
+  const j = J(); if (!j) return;
+  if (solTex && window.SOLMAJ !== C3.solMaj) { C3.solMaj = window.SOLMAJ; solTex.needsUpdate = true; }
+  const vus = new Set();
+  for (const g of j.G) { vus.add(g); let R = G3.get(g); if (!R) R = creer(g); if (R) majGolem(R, dt, t); }
+  for (const [g, R] of G3) if (!vus.has(g)) {   // (le jeu l'a retiré : son corps finit de tomber, puis s'enfonce dans le sol et s'efface)
+    if (g.etat !== 'mort' || !R.mort) { oublier(R); continue; }
+    R.fin = (R.fin || 0) + dt; majGolem(R, dt, t);
+    const D = R.A.mort ? R.A.mort.getClip().duration / 1.4 : 0.6, k = clamp((R.fin + 0.6 - D) / 0.8, 0, 1);
+    R.racine.position.z -= k * 0.6 * R.D.haut; for (const m of R.mats) { if (!m.transparent) { m.transparent = true; m.needsUpdate = true; } m.opacity = 1 - k; m.depthWrite = false; }
+    R.sh.material.opacity = 1 - k; if (k >= 1) oublier(R);
+  }
+  majVolants(dt, t);
+  /* les portes des renforts : l'œil rouge s'allume, puis la porte s'ouvre (comme le jeu : alerte, porte) */
+  const E = fondMat.uniforms.etat.value;
+  C3.portes = C3.portes || [0, 0];
+  for (let i = 0; i < 2; i++) {
+    C3.portes[i] = j.alerte[i] || 0;
+    const ouv = clamp(j.porte[i] * 1.6, 0, 1);
+    if (i === 0) { E.x = ouv; E.z = Math.max(C3.portes[i], ouv * 0.4); } else { E.y = ouv; E.w = Math.max(C3.portes[i], ouv * 0.4); }
+    const L = salle.portes[i]; if (L && L.l) L.l.intensity = 34 * Math.max(C3.portes[i], ouv * 0.4) * (0.8 + 0.2 * Math.sin(t * 9)) + 12 * ouv;
+    if (L) L.t = -1;
+  }
+};

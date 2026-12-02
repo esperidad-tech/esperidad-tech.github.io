@@ -10,7 +10,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import NJ from '../site/nuit/nuit.json';
 import SJ from '../site/pisteur/salle.json';   // (la salle du Pisteur peinte par Romain, de nuit : la caméra, les cases, les lumières, les portes ; outils/salle-pisteur/generer.py)   // (les 20 cristaux peints par Romain : leur pied, leur taille, leurs découpes ; outils/salle-nuit/cristaux_peints.py…)   // (la place de nuit : la caméra de la peinture, les cases du sol, les repères ; outils/salle-nuit/generer.py)
 
-const PIST = window.QUI === 'pisteur';   // (le héros choisi sur le premier écran : le Barde ou le Pisteur)
+const COMBAT = !!window.COMBAT;   // (2 décembre : le combat du Pisteur en 3D, jeu/maquettes/combat-pisteur-3d ; ce sont les règles du jeu qui mènent le héros, voir window.COMBAT.piloter)
+const PIST = COMBAT || window.QUI === 'pisteur';   // (le héros choisi sur le premier écran : le Barde ou le Pisteur)
 const NUIT = !PIST;   // le Barde joue sur la place de nuit peinte par Romain (27 novembre)
 const PEINT = true;   // les deux héros jouent sur une peinture de Romain : le Barde sur la place de nuit, le Pisteur dans sa salle de la phase 1 (28 novembre)
 const PJ = NUIT ? NJ : SJ;
@@ -31,11 +32,11 @@ const L = { L: 18, P: 10.5, coin: 3.4 };
 const ARM = NUIT ? { x: 10.62, y: -9.45, z: 2.0, r: 1.6, zc: 4.3, dy: 0 } : { x: 9, y: 1.25, r: 1.6, zc: 2.3, dy: 0.6 };   // (la nuit : l'armure de Grosbec en haut des marches, sur le palier juste devant le seuil de la porte du temple, le dos à la porte : le Pisteur arrive derrière elle ; Romain, 28 nov., 5 h ; un peu avancée à 5 h 30 : sur le seuil même, ses pieds étaient dans la lumière de la porte et elle flottait ; à 5 h 47, 33 cm à gauche : ses pieds sont centrés sur la porte, colonne 2169 de la peinture)
 const LANT = { or: [1.2, 5.6], rouge: [16.8, 5.6] };
 const BRAS = [[5.15, 0.75, 2.6], [12.85, 0.75, 2.6], [0.42, 3.85, 2.3], [17.58, 3.85, 2.3]];
-const $ = id => document.getElementById(id);
+const FANTOME = document.createElement('div'), $ = id => document.getElementById(id) || (COMBAT ? FANTOME : null);   // (le combat n'a pas les boutons de l'essai)
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
 /* ---------- l'écran ---------- */
-const can = $('jeu');
+const can = $(COMBAT ? 'jeu3d' : 'jeu');   // (le combat dessine par-dessus, sur son canevas « jeu »)
 const rendu = new THREE.WebGLRenderer({ canvas: can, antialias: true, powerPreference: 'high-performance' });
 rendu.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 rendu.outputColorSpace = THREE.SRGBColorSpace;
@@ -119,7 +120,7 @@ if (!PEINT) {
   { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
       const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, im.width, im.height).data;
       const a = new Uint8Array(im.width * im.height * 3); for (let i = 0, j = 0; i < d.length; i += 4, j += 3) { a[j] = d[i]; a[j + 1] = d[i + 1]; a[j + 2] = d[i + 2]; }
-      SOLM = { w: im.width, h: im.height, d: a }; pret('sol'); };
+      SOLM = { w: im.width, h: im.height, d: a }; if (COMBAT) window.SOL3 = { marche: solMarche, saute: solSaute, haut: solHaut }; pret('sol'); };   // (le combat : le Pisteur marche au pixel près sur le plan vert)
     im.src = 'pisteur/sol.png'; }
   const P0 = SJ.portes[0], P1 = SJ.portes[1];
   const CRv = [], CRc = [], FLv = [];
@@ -923,7 +924,7 @@ function solZ(x, y) {
   const u = clamp((y - E.haut) / (E.bas - E.haut), 0, 1) * E.marches, k = Math.floor(u), f = u - k;
   return E.fond * (k + doux(clamp((f - 0.75) / 0.25, 0, 1))) / E.marches;   // (plat sur chaque marche, puis il descend la suivante)
 }
-const MANNEQUIN = PIST && PEINT ? { x: SJ.mannequin.x, y: SJ.mannequin.y, r: 0.35 } : { x: 9, y: 4.9, r: 0.35 };   // (sur le médaillon, au milieu de la salle)
+const MANNEQUIN = COMBAT ? { x: -99, y: -99, r: 0 } : PIST && PEINT ? { x: SJ.mannequin.x, y: SJ.mannequin.y, r: 0.35 } : { x: 9, y: 4.9, r: 0.35 };   // (sur le médaillon, au milieu de la salle)
 let dagueMain = null, traineeLame = null;
 const matsOmbre = [];
 function preparerPisteur(m) {
@@ -968,7 +969,7 @@ function dansMuret(x, y, r) { r = r || 0.35; if (PIST && PEINT) return SOLM ? so
 /* le mannequin d'entraînement : un poteau, un corps de paille, une tête de toile, une barre pour les bras */
 let mannequin = null;
 const mq = { ax: 0, ay: 0, vx: 0, vy: 0, sonne: 0, etoiles: [], eclair: 0 };
-if (PIST) {
+if (PIST && !COMBAT) {
   const gr = new THREE.Group(), pivot = new THREE.Group(), bois = new THREE.MeshStandardMaterial({ color: 0x6b4a2b, roughness: 0.85 }), paille = new THREE.MeshStandardMaterial({ color: 0xc9a55a, roughness: 0.95, emissive: 0xffffff, emissiveIntensity: 0 }), toileM = new THREE.MeshStandardMaterial({ color: 0xb89a6a, roughness: 0.95, emissive: 0xffffff, emissiveIntensity: 0 }), corde = new THREE.MeshStandardMaterial({ color: 0x5a3a1c, roughness: 0.9 });
   const cyl = (r1, r2, h, mat, z) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, 14), mat); m.rotation.x = Math.PI / 2; m.position.z = z; m.castShadow = true; return m; };
   gr.add(cyl(0.32, 0.36, 0.08, bois, 0.04));
@@ -1211,7 +1212,7 @@ can.addEventListener('pointerdown', e => { if (e.clientX < innerWidth * 0.5 && j
 can.addEventListener('pointermove', e => { if (e.pointerId !== joy.id) return; const R = Math.max(40, innerHeight * 0.13); let dx = e.clientX - joy.bx, dy = e.clientY - joy.by, dd = Math.hypot(dx, dy); const m = Math.min(1, dd / R); const wx = dx, wy = dy / K, n = Math.hypot(wx, wy) || 1; joy.mx = wx / n * m; joy.my = wy / n * m; const pt = $('pouce'); pt.style.transform = `translate(${dx / dd * Math.min(dd, R) || 0}px,${dy / dd * Math.min(dd, R) || 0}px)`; });
 const fin = e => { if (e.pointerId === joy.id) { joy.id = null; joy.mx = joy.my = 0; $('pouce').style.transform = ''; } };
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => can.addEventListener(n, fin));
-const touches = {}; addEventListener('keydown', e => { touches[e.key.toLowerCase()] = 1; const q = { 1: 'glace', 2: 'feu', 3: 'acide', 4: 'soin' }[e.key]; if (q) lancer(q); if (e.key === ' ') sauter(h.mx, h.my); }); addEventListener('keyup', e => { touches[e.key.toLowerCase()] = 0; });
+const touches = {}; if (!COMBAT) addEventListener('keydown', e => { touches[e.key.toLowerCase()] = 1; const q = { 1: 'glace', 2: 'feu', 3: 'acide', 4: 'soin' }[e.key]; if (q) lancer(q); if (e.key === ' ') sauter(h.mx, h.my); }); addEventListener('keyup', e => { touches[e.key.toLowerCase()] = 0; });
 for (const [id, q] of [['bGlace', 'glace'], ['bFeu', 'feu'], ['bAcide', 'acide'], ['bSoin', 'soin']]) $(id).addEventListener('pointerdown', e => { e.preventDefault(); lancer(q); });
 $('bSaut').addEventListener('pointerdown', e => { e.preventDefault(); sauter(h.mx, h.my); });
 if ($('bFissure')) $('bFissure').addEventListener('click', e => { e.preventDefault(); fissurer(); });
@@ -1224,7 +1225,7 @@ $('pSaut').addEventListener('pointerdown', e => { e.preventDefault(); sauter(h.m
 $('pDague').addEventListener('pointerdown', e => { e.preventDefault(); frapper('dague'); });
 $('pAssomme').addEventListener('pointerdown', e => { e.preventDefault(); frapper('assomme'); });
 $('pOmbre').addEventListener('pointerdown', e => { e.preventDefault(); basculerOmbre(); });
-if (PIST) addEventListener('keydown', e => { if (e.key === 'j' || e.key === 'J') frapper('dague'); if (e.key === 'k' || e.key === 'K') frapper('assomme'); if (e.key === 'l' || e.key === 'L') basculerOmbre(); });
+if (PIST && !COMBAT) addEventListener('keydown', e => { if (e.key === 'j' || e.key === 'J') frapper('dague'); if (e.key === 'k' || e.key === 'K') frapper('assomme'); if (e.key === 'l' || e.key === 'L') basculerOmbre(); });
 
 /* ---------- où on peut marcher (comme les règles du jeu) ---------- */
 function libre(x, y) { if (NUIT) return caseDe(GR.libre, x, y) === 1 && !dansCrevasse(x, y, 0.25) && !contreCristal(x, y);
@@ -1299,13 +1300,17 @@ function cameraNuit(dt) {
 }
 const _ecran = new THREE.Vector2();
 /* ---------- la salle du Pisteur : la caméra qui le suit, les lumières qui vivent, les portes des renforts ---------- */
-function cameraSalle(dt) {
-  const A = innerWidth / innerHeight, pied = imgDe(h.x, h.y, 0);
+function fenCible(hx, hy) {   // le morceau de la peinture que montre l'écran quand le héros est là, immobile
+  const A = innerWidth / innerHeight, pied = imgDe(hx, hy, 0);
   let Hw = 1250 / (window.__zoom || 1), Ww = Hw * A;
   if (Ww < 1500 / (window.__zoom || 1)) { Ww = 1500 / (window.__zoom || 1); Hw = Ww / A; }   // (un écran étroit : assez de largeur pour voir autour de lui)
   if (Ww > IMW) { Ww = IMW; Hw = Ww / A; }
   const x0 = Ww >= IMW ? (IMW - Ww) / 2 : clamp(pied.u - Ww / 2, 0, IMW - Ww);
   const y0 = Hw >= IMH - 120 ? (IMH - 60 - Hw) / 2 + 30 : clamp(pied.v - 0.6 * Hw, 60, IMH - Hw);   // (il est un peu sous le milieu : on voit plus loin devant lui, vers le fond)
+  return { x0, y0, Ww, Hw, A };
+}
+function cameraSalle(dt) {
+  const { x0, y0, Hw, A } = fenCible(h.x, h.y);
   const k = cameraSalle.vu ? Math.min(1, dt * 4) : 1; cameraSalle.vu = 1;
   fen.cx = (fen.cx === undefined ? x0 : fen.cx + (x0 - fen.cx) * k); fen.cy = (fen.cy === undefined ? y0 : fen.cy + (y0 - fen.cy) * k); fen.H = (fen.H === undefined ? Hw : fen.H + (Hw - fen.H) * k);
   fen.x0 = fen.cx; fen.y0 = fen.cy; fen.x1 = fen.x0 + fen.H * A; fen.y1 = fen.y0 + fen.H;
@@ -1356,7 +1361,7 @@ function avancerSalle(dt, t) {
     O.l.angle = clamp(Math.atan2(d + 2.4, Math.max(0.5, O.z - 0.6)) - Math.atan2(Math.max(0, d - 2.4), Math.max(0.5, O.z - 0.6)), 0.35, 1.2) / 2 + 0.08;
   }
   const e = fondMat.uniforms.etat.value; fondMat.uniforms.temps.value = t;
-  salle.portes.forEach((P, i) => {
+  if (!COMBAT) salle.portes.forEach((P, i) => {   // (le combat mène ses portes lui-même : rendu3d.js)
     let ouv = 0, al = 0;
     if (P.t >= 0) {
       P.t += dt; const u = P.t;
@@ -1369,7 +1374,7 @@ function avancerSalle(dt, t) {
   });
 }
 if ($('bPortes')) $('bPortes').addEventListener('click', e => { e.preventDefault(); renforts(); });
-if (PIST) addEventListener('keydown', e => { if (e.key === 'p' || e.key === 'P') renforts(); });
+if (PIST && !COMBAT) addEventListener('keydown', e => { if (e.key === 'p' || e.key === 'P') renforts(); });
 /* ================= L'ARMURE DE GROSBEC, EN 3D (28 novembre ; Romain : la plus massive, 3,5 m, sur le seuil du temple) =================
    Le modèle Higgsfield (Meshy, d'après sa planche : origine/armure-base.glb), articulé, avec son mouvement d'attente (ralenti : il est lourd).
    - ses trois lanternes (les deux des épaules, celle de la poitrine) : une vraie lampe dans chacune, qui suit ses os, éclaire son armure,
@@ -1978,8 +1983,9 @@ function avancerVague(dt, t) {
 }
 
 /* ---------- la boucle ---------- */
-const attendu = new Set(NUIT ? ['fond', 'crev', 'crevA', 'feu', 'arrivee', 'pilier-g', 'pilier-d', 'barde', 'armure'] : PIST && PEINT ? ['fond', 'prof', 'portes', 'anim', 'sol', 'barde'] : ['fond', 'prof', 'barde']); let demarre = false;
-function pret(n) { attendu.delete(n); if (!attendu.size && !demarre) { demarre = true; $('charge').style.display = 'none'; } }
+const attendu = new Set(NUIT ? ['fond', 'crev', 'crevA', 'feu', 'arrivee', 'pilier-g', 'pilier-d', 'barde', 'armure'] : PIST && PEINT ? ['fond', 'prof', 'portes', 'anim', 'sol', 'barde'].concat(COMBAT ? ['golems'] : []) : ['fond', 'prof', 'barde']); let demarre = false;
+const N_ATTENDU = attendu.size;
+function pret(n) { attendu.delete(n); window.V3AVANCE = 1 - attendu.size / N_ATTENDU; if (!attendu.size && !demarre) { demarre = true; $('charge').style.display = 'none'; window.V3PRET = true; } }
 let avant = performance.now(), ips = 60, nImg = 0, t0 = avant;
 /* la finesse de l'image s'adapte à la tablette (Romain, 28 nov. : « il faut être à plus de 24 images par seconde sur des tablettes anciennes ») :
    chaque seconde, on compte les images ; deux secondes de suite sous 27 → l'image est calculée un peu moins fine (×2 → ×1,75 → … → ×1) ;
@@ -1998,7 +2004,7 @@ function regler() {
 }
 let tSim = 0;
 function boucle(maint) {
-  requestAnimationFrame(boucle);
+  if (!COMBAT) requestAnimationFrame(boucle);   // (le combat appelle window.V3TICK à chaque image, après ses règles)
   const dt = Math.min(0.05, (maint - avant) / 1000); avant = maint;
   nImg++; if (maint - t0 > 1000) { ips = Math.round(nImg * 1000 / (maint - t0)); nImg = 0; t0 = maint; regler(); $('ips').textContent = ips + (QUAL.pr < QUAL.max ? ' · ' + QUAL.pr.toFixed(2).replace(/0$/, '') : '') + (QUAL.ombres < 1024 ? ' · o' : ''); }
   if (!window.__pilote && demarre) { tSim += dt; etape(dt, tSim); }
@@ -2012,7 +2018,8 @@ function etape(dt, t) {
   if (h.sort && Math.hypot(mx, my) > 0.15) annulerSort();   // pousser le pouce pendant le sort le coupe : il range son luth en courant
   const bouge = !h.sort && Math.hypot(mx, my) > 0.15;
   h.sautR = Math.max(0, (h.sautR || 0) - dt); h.mx = mx; h.my = my;
-  if (h.proj) avancerProj(dt);   // (projeté : on ne le dirige plus jusqu'à ce qu'il se relève)
+  if (h.proj && !COMBAT) avancerProj(dt);   // (projeté : on ne le dirige plus jusqu'à ce qu'il se relève)
+  else if (COMBAT) { if (window.COMBAT.piloter) window.COMBAT.piloter(dt, t); }   // (le combat : le héros suit les règles du jeu, window.JEU.P)
   else if (PIST && h.coup) { loco.v = Math.max(0, loco.v - 20 * dt); if (loco.v < 0.05) loco.allure = h.ombre ? 'guet' : 'garde'; }   // (il frappe sur place)
   else if (!h.saut || !avancerSaut(dt)) avancerHeros(dt, mx, my);   // (en l'air, c'est le saut qui le fait avancer ; dès qu'il touche le sol, le pouce reprend la main)
   h.tl += dt; if (h.geste !== undefined) h.geste += dt;
@@ -2057,6 +2064,7 @@ function etape(dt, t) {
     L.l.shadow.autoUpdate = false; L.l.shadow.needsUpdate = L.l.shadow.intensity > 0;   // (loin d'elle, son ombre ne se voit pas : on ne la recalcule pas — une image plus légère)
   }
   for (const P of piliers) P.halo.material.opacity = 0.16 + 0.05 * Math.sin(t * 9 + P.x) + 0.03 * Math.sin(t * 21);
+  if (COMBAT && window.COMBAT.apres) window.COMBAT.apres(dt, t);   // (le combat : les golems, les zones rouges sur le sol, ce qui vole)
   if (PIST && PEINT) { avancerSalle(dt, t); cameraSalle(dt); return; }
   if (NUIT) { cameraNuit(dt); return; }
   /* la caméra suit le héros (comme dans le jeu) */
@@ -2066,7 +2074,7 @@ function etape(dt, t) {
   if (!boucle.vu) { camX = cxT; camY = cyT; boucle.vu = 1; } const kc = Math.min(1, dt * 5); camX += (cxT - camX) * kc; camY += (cyT - camY) * kc;
   cadrer(); fondMat.uniforms.fen.value.set(camX / SW, camY / SH, (camX + Ws) / SW, (camY + Hs) / SH);
 }
-requestAnimationFrame(boucle);
+if (COMBAT) window.V3TICK = () => boucle(performance.now()); else requestAnimationFrame(boucle);
 function pieds() {   // (pour les essais) les orteils, en coordonnées du jeu
   const r = {}; if (!MOD) return r;
   for (const n of ['LeftToeBase', 'RightToeBase']) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); r[n] = [v.x, -v.y, v.z / ZS]; }
@@ -2078,3 +2086,11 @@ function poser(nom, t) {   // (essai) un seul mouvement, à un instant donné
   actions[nom].time = t; melangeur.update(0); MOD.updateMatrixWorld(true); const r = piedsModele(); for (const n of ['LeftUpLeg', 'LeftLeg', 'Hips']) { const o = MOD.getObjectByName(n); r[n + '_q'] = o.quaternion.toArray(); r[n + '_p'] = o.position.toArray(); } r.pistes = actions[nom].getClip().tracks.slice(0, 6).map(k => k.name); r.nbPistes = actions[nom].getClip().tracks.length; r.duree = actions[nom].getClip().duration; return r;
 }
 window.__essai = { THREE, rendu, scene, etape, QUAL, regler, armure, parleGrosbec, coupDePoing, projeter, dansZoneCoup, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
+/* le combat du Pisteur en 3D (2 décembre) : ce que combat-pisteur-3d/src/rendu3d.js utilise du moteur de l'essai */
+if (COMBAT) {
+  window.V3 = { ecran: window.__essai.ecran,
+    /* où tombe un point du jeu (x, y : la salle) sur l'écran posé autour du héros immobile en (hx, hy) : de 0 à 1 (pour « un golem que le joueur n'a pas sous les yeux ne voit pas ») */
+    surEcran: (x, y, hx, hy) => { const c = fenCible(hx, hy), p = imgDe(x, y, 0); return [(p.u - c.x0) / c.Ww, (p.v - c.y0) / c.Hw]; } };
+  window.__moteur = { THREE, gl, scene, monde, cam, rendu, G, h, loco, actions, corps, barde, incline, COUPS, SAUT, SAUT_HAUT, matsOmbre, fumeeOmbre, poussiere, traineeDebut, traineeFin,
+    get dagueMain() { return dagueMain; }, get melangeur() { return melangeur; }, sprite, T_LUEUR, eclats, prendre, rendreL, salle, fondMat, solHaut, solMarche, solSaute, solZ, charger, pret, doux, SJ, imgDe, fen, toile, texEtoile };
+}
