@@ -1041,7 +1041,7 @@ coude), le corps sombre sous les plaques, et le mouvement du tissu.
 
 - Plus rien ne s'étire. Aux jointures qui plient (coudes, épaules, genoux, chevilles), on voit une boule bleu nuit.
 - **Ses mains sont des poings fermés** (comme sur sa planche) : avant, des mains ouvertes ; les éclairs sortent des poings.
-- Le dos est celui de sa planche (les boucles), plus le rond gravé de l'ancienne.
+- Le dos est celui de sa planche (les boucles) ; le rond gravé de l'ancienne armure n'y est plus.
 - Les épaulières bougent peu quand il lève les bras (elles ne suivent l'épaule qu'à 40 %) ; les lamelles suivent les cuisses.
 - Les bandes rouges pendent droit et se balancent ; à genoux (le coup), elles touchent le palier.
 
@@ -1052,7 +1052,7 @@ coude), le corps sombre sous les plaques, et le mouvement du tissu.
   comparer) ; sous le moteur de Safari (`essai_webkit_armure2.py`) : aucune erreur ; le tissu (`essai_tissu.py`) : longueur tenue à
   1 à 4 % près, calme à l'arrêt, jamais sous le palier ; le processeur ralenti six fois (`mesure_armure.py`, médiane de 80 images) :
   12,8 à 14,9 ms par image avec la nouvelle, 9,8 à 14,9 avec l'ancienne (environ 1 ms de plus ; il faut moins de 41,7).
-- **Pas vérifié** : une vraie tablette (le fichier fait la même taille qu'avant, 4,7 Mo ; 22 % de triangles en plus).
+- **Pas vérifié** : une vraie tablette (le fichier pèse à peu près comme avant : 4,7 Mo contre 5,1 ; 22 % de triangles en plus).
 - **Réglages faciles si Romain le demande** : `part` des suiveurs, la taille ou la place d'une pièce, la couleur du corps
   (`corps.couleur`), la couleur et la largeur du tissu (`main.js`), ce qui brille (`lueurs`).
 
