@@ -968,8 +968,93 @@ la vague**. **Pas vérifié : une vraie tablette.**
   d'ensemble ne convergeait pas sur cette image très claire → des points communs (SIFT) puis l'affine, puis la déformation fine ; écart
   restant sur le sol de la place : moins d'un demi-pixel ; `captures/calage/jour-controle.jpg`), elle remplace `site/nuit/jour.jpg`.
   Vérifié dans le coup de poing (`outils/essai_jour.py`, `captures/modifs-1er-decembre/coup-place-de-jour-sans-personnage.jpg`) ;
-- **l'armure en pièces rigides** (le bug des animations de Grosbec) : il a dit « je te dirai go tout à l'heure » ; pas de go ; rien de
-  généré (≈ 280 à 350 crédits).
+- **l'armure en pièces rigides** (le bug des animations de Grosbec) : il avait dit « je te dirai go tout à l'heure » ; **go écrit le
+  2 décembre à 0 h 44 ; faite et en ligne à 1 h 56** : voir « L'armure de Grosbec en pièces rigides », juste en dessous.
+
+## L'armure de Grosbec en pièces rigides (2 décembre ; en ligne à 1 h 56, version `1796172971-0270` ; go écrit de Romain à 0 h 44 : « La place de jour a été généré sur higgfields. Commence le travail de l'armure »)
+
+Ce que Romain avait dit (à la voix, le 28 novembre) : « elle s'étire », « chaque élément séparé », « le bug sur les animations de
+Grosbec ». Images : `captures/armure-pieces-avant-apres.jpg` (en haut l'ancienne, en bas la nouvelle, dans le jeu),
+`captures/armure-pieces-vues.jpg` (la nouvelle, au repos, sous cinq angles).
+
+**Avant** : l'armure était une seule peau souple (Meshy), tirée par plusieurs os à la fois. Bras levés, les épaulières devenaient de
+grands rabats, les bandes rouges du dos se tordaient en zigzag, les lanternes venaient dans le casque.
+
+**Maintenant** : chaque pièce est un objet à part, qui suit **un seul os** et ne se déforme plus.
+
+### Les pièces (Higgsfield, 292 crédits : de 1558 à 1266)
+
+D'après la planche éclatée de Romain (`origine/armure/planche-pieces-eclatee.png`), pour chacune des neuf pièces : une découpe de la
+planche (`origine/armure/pieces/decoupes/`, `boites.json`), une image propre sur fond gris (GPT Image 2.6, 2 crédits :
+`origine/armure/pieces/images/`, `planche.jpg` les montre toutes), puis un objet 3D (Meshy « image → 3D », 30 crédits ; la cuirasse avec
+deux vues, face et dos : 38) : `origine/armure/pieces/glb/` — `casque`, `cuirasse`, `epauliere` (avec sa lanterne), `brassard`,
+`gantelet`, `jupe`, `cuissard`, `genouillere`, `jambiere` (avec la botte). Les numéros des travaux Higgsfield sont dans la passation.
+
+**Ce qui est inventé** (à dire à Romain) : le dos et les côtés de chaque pièce (la planche n'en montre qu'une face ; seule la cuirasse a
+ses deux vues), l'intérieur des pièces, un bouchon orange que Meshy avait mis en haut du gantelet (repeint en boule sombre : c'est le
+coude), le corps sombre sous les plaques, et le mouvement du tissu.
+
+### L'assemblage (`outils/armure/` ; lire l'en-tête de `assembler.py`)
+
+- `squelette.mjs` : le squelette de l'ancienne armure dans sa pose de repos → `squelette.json`. **On garde ce squelette** (mêmes os,
+  mêmes noms, même pose) et son mouvement d'attente : tous les mouvements déjà faits (parole, coup de poing, sort, pied) marchent tels
+  quels, sans rien refaire.
+- `plan.json` : pour chaque pièce, son fichier, son os, sa taille et sa place (`centre` + `haut`/`large`, ou `long` : le long d'un
+  membre, d'un os à l'autre), le nombre de triangles voulu, et :
+  - `miroir` : épaulière, brassard, gantelet, cuissard, genouillère, jambière sont faits une fois et recopiés en miroir de l'autre côté ;
+  - `coupes` (un plan coupe la pièce, proprement ; ce qui est d'un côté part sur un autre os) : la cuirasse (poitrine sur `Spine`,
+    ventre sur `Spine02`), le gantelet (avant-bras, poing), la botte (tibia, pied, bout du pied), la jupe (ceinture sur le bassin,
+    lamelles de gauche et de droite) ;
+  - `peindre` : le bouchon orange du gantelet repeint en bleu nuit (la boule du coude) ;
+  - `suiveurs` : quatre os en plus, qui ne suivent **qu'en partie** un autre os — `LeftEpauliere`, `RightEpauliere` (l'épaulière et sa
+    lanterne : 40 % de l'épaule ; à 100 %, la lanterne cognait le casque quand il lève les bras), `LeftTassette`, `RightTassette` (les
+    lamelles de la jupe : 70 % de la cuisse). Le fichier 3D dit qui suit qui (`suit`, `part`) ; le jeu les tourne à chaque image ;
+  - `corps` : des tubes et des boules bleu nuit sous les plaques (bassin, ventre, cou, épaules, coudes, poignets, hanches, cuisses,
+    genoux, chevilles), pour qu'on ne voie pas le vide quand une jointure s'ouvre ;
+  - `plaques` : toutes les plaques ramenées au même bleu nuit (chaque pièce avait été peinte à part : le brassard sortait presque noir) ;
+  - `lueurs` : ce qui brille dans le noir, d'après la couleur et la place — le verre des lanternes, le disque de la poitrine, la boucle
+    de la ceinture, les yeux, les fissures et les pastilles orange.
+- `assembler.py plan.json squelette.json <dossier>` : pose les pièces, les allège (138 000 triangles → **37 424** ; l'ancienne : 30 604),
+  refait les arêtes vives, **déplie tout sur UNE image** (les images des pièces sont en mille miettes ; `xatlas`) et y recopie les
+  couleurs (au point le plus proche de la pièce d'origine, calcul deux fois plus fin puis réduit), en tire la carte des lueurs et celle
+  du métal (l'or poli, l'acier plus mat, le tissu mat), coupe, met en miroir, ajoute le corps, et écrit **une seule peau où chaque sommet
+  suit un seul os** (`peau.json`, `peau.bin`, `couleur.png`, `lueurs.png`, `metal.png` ; les trois images :
+  `origine/armure/pieces/assemblee/`). `--vite` : sans alléger ni refaire l'image (2 s : pour régler les places).
+- `monter.mjs <armure de base.glb> <dossier> <sortie.glb>` : le fichier 3D (`origine/glb/armure-pieces.glb`, 3,4 Mo ; image de couleur
+  2048, lueurs 1024, métal 512) ; puis `englb.py` → `site/armure.json`. Pour le jeu, c'est toujours **une seule peau** (un seul dessin).
+- `essai.sh <nom> [--vite]` enchaîne les deux ; `poses.sh <nom>` photographie l'armure dans ses six poses les plus dures
+  (`atelier/` : un petit atelier pour regarder un modèle sous tous les angles, seul ou par-dessus l'ancien en fil de fer) ;
+  `amplitudes.mjs`, `instants.mjs` : de combien chaque os tourne dans chaque mouvement, et quand ; `images_glb.mjs`, `textures.mjs`.
+- Outils Python à installer : `xatlas`, `trimesh`, `pyfqmr`, `libigl`, `opencv`, `scipy`.
+
+### Dans le jeu (`src/main.js`)
+
+- `armure.suiveurs` (lu dans le fichier) : tournés juste après le mélangeur de mouvements, dans `avancerArmure`.
+- Les lampes des lanternes suivent les épaulières (`LeftEpauliere`, `RightEpauliere`) ; nouvelles places des trois lampes ; le verre
+  « presque blanc » ne prend plus que les lanternes (`epaule` : au-dessus de 2,44 m, les fissures des épaulières restent orange).
+- **Les deux bandes de tissu rouge** (sa planche : deux bandes, une attache dorée) ne sont plus dans la peau : du vrai tissu
+  (`armure.capes`, `avancerCapes` : une chaîne de dix points qui tombent, retenus l'un à l'autre), cousu au dos de la cuirasse ; il ne
+  traverse ni le corps (douze boules posées sur les os : `armure.corps`) ni le palier.
+- Rien d'autre ne change : les pieds tenus au sol, les bras un peu baissés, le coup, les éclairs lisent les mêmes os.
+
+### Ce qui change à l'œil
+
+- Plus rien ne s'étire. Aux jointures qui plient (coudes, épaules, genoux, chevilles), on voit une boule bleu nuit.
+- **Ses mains sont des poings fermés** (comme sur sa planche) : avant, des mains ouvertes ; les éclairs sortent des poings.
+- Le dos est celui de sa planche (les boucles), plus le rond gravé de l'ancienne.
+- Les épaulières bougent peu quand il lève les bras (elles ne suivent l'épaule qu'à 40 %) ; les lamelles suivent les cuisses.
+- Les bandes rouges pendent droit et se balancent ; à genoux (le coup), elles touchent le palier.
+
+### Vérifié / pas vérifié
+
+- **Vérifié** : dans l'atelier, au repos et dans six poses (sort, parole, coup ×2, pied, attente) ; dans le jeu sous Chrome, de près,
+  image par image : attente, parole, coup de poing, cristaux, vague (`outils/essai_armure2.py` ; `ARMURE=…` sert une autre armure pour
+  comparer) ; sous le moteur de Safari (`essai_webkit_armure2.py`) : aucune erreur ; le tissu (`essai_tissu.py`) : longueur tenue à
+  1 à 4 % près, calme à l'arrêt, jamais sous le palier ; le processeur ralenti six fois (`mesure_armure.py`, médiane de 80 images) :
+  12,8 à 14,9 ms par image avec la nouvelle, 9,8 à 14,9 avec l'ancienne (environ 1 ms de plus ; il faut moins de 41,7).
+- **Pas vérifié** : une vraie tablette (le fichier fait la même taille qu'avant, 4,7 Mo ; 22 % de triangles en plus).
+- **Réglages faciles si Romain le demande** : `part` des suiveurs, la taille ou la place d'une pièce, la couleur du corps
+  (`corps.couleur`), la couleur et la largeur du tissu (`main.js`), ce qui brille (`lueurs`).
 
 ## Ce qui n'est pas fait
 
@@ -978,7 +1063,7 @@ la vague**. **Pas vérifié : une vraie tablette.**
   partent vers le centre du cercle, là où l'armure se tiendra.
 - Le fond (`out/essai3d/`, `site/fond.jpg`, `site/prof.png`) se refait avec `essai3d.py`.
 - La vitesse sur un vrai téléphone ou une vraie tablette n'est pas mesurée (le réglage automatique de la finesse la garde au-dessus de 24 images par seconde ; voir « Les images par seconde »).
-- L'armure en pièces rigides : la planche est faite, les pièces 3D attendent le go de Romain.
+- L'armure en pièces rigides : **faite le 2 décembre** (voir plus haut) ; attend l'avis de Romain (poings fermés, boules aux jointures, tissu).
 - Le bouclier de la phase 3 (3 s, recharge 10 s) : évoqué à la voix, Romain n'a pas répondu : pas fait.
 - L'ennemi de la phase 3 a changé dans une autre conversation : plus tard (Romain : « on va s'occuper d'abord de Grosbec et de la phase 2 »).
 

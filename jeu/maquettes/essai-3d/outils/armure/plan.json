@@ -1,7 +1,7 @@
 {
  "image": 2048,
  "imageLueurs": 1024,
- "imageMetal": 1024,
+ "imageMetal": 512,
  "suiveurs": [
   {
    "nom": "LeftEpauliere",
@@ -33,7 +33,7 @@
    "nom": "casque",
    "fichier": "pieces/casque.glb",
    "os": "Head",
-   "triangles": 5000,
+   "triangles": 4200,
    "haut": 0.84,
    "centre": [
     0.005,
@@ -45,7 +45,7 @@
    "nom": "cuirasse",
    "fichier": "pieces/cuirasse.glb",
    "os": "Spine",
-   "triangles": 7000,
+   "triangles": 6000,
    "haut": 0.86,
    "etirer": [
     1,
@@ -78,7 +78,7 @@
    "fichier": "pieces/epauliere.glb",
    "os": "RightEpauliere",
    "miroir": true,
-   "triangles": 3500,
+   "triangles": 3000,
    "haut": 0.86,
    "centre": [
     -0.6,
@@ -91,7 +91,7 @@
    "fichier": "pieces/brassard.glb",
    "os": "LeftArm",
    "miroir": true,
-   "triangles": 600,
+   "triangles": 500,
    "haut": 0.42,
    "long": {
     "de": "LeftArm",
@@ -104,7 +104,7 @@
    "fichier": "pieces/gantelet.glb",
    "os": "RightForeArm",
    "miroir": true,
-   "triangles": 3000,
+   "triangles": 2600,
    "haut": 0.98,
    "long": {
     "de": "RightForeArm",
@@ -146,7 +146,7 @@
    "nom": "jupe",
    "fichier": "pieces/jupe.glb",
    "os": "Hips",
-   "triangles": 4000,
+   "triangles": 3500,
    "large": 0.92,
    "etirer": [
     1,
@@ -194,7 +194,7 @@
    "fichier": "pieces/cuissard.glb",
    "os": "LeftUpLeg",
    "miroir": true,
-   "triangles": 1500,
+   "triangles": 1400,
    "haut": 0.56,
    "long": {
     "de": "LeftUpLeg",
@@ -207,7 +207,7 @@
    "fichier": "pieces/genouillere.glb",
    "os": "LeftLeg",
    "miroir": true,
-   "triangles": 600,
+   "triangles": 500,
    "large": 0.36,
    "centre": [
     0.317,
@@ -220,7 +220,7 @@
    "fichier": "pieces/jambiere.glb",
    "os": "LeftLeg",
    "miroir": true,
-   "triangles": 2200,
+   "triangles": 2000,
    "haut": 0.84,
    "etirer": [
     1,

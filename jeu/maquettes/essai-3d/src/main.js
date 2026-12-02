@@ -1428,19 +1428,39 @@ if (NUIT) {
           sh.fragmentShader = 'varying vec3 vPosM;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', [
             '#include <emissivemap_fragment>',
             '  vec3 E0 = totalEmissiveRadiance; float lumE = max(E0.r, E0.g);',
-            '  float verre = smoothstep(0.45, 0.85, lumE), epaule = smoothstep(2.1, 2.2, vPosM.y) * smoothstep(0.28, 0.34, abs(vPosM.x));',
+            '  float verre = smoothstep(0.45, 0.85, lumE), epaule = smoothstep(2.44, 2.5, vPosM.y) * smoothstep(0.34, 0.4, abs(vPosM.x));',   // (armure en pièces, 2 déc. : les lanternes seules, au-dessus des épaulières ; plus bas, leurs fissures restent orange)
             '  vec3 Eblanc = vec3(1.0, 0.93, 0.8) * (2.5 + 8.0 * lumE);',   // (6 h : moitié moins fort, Romain : « j'ai un peu exagéré »)
             '  totalEmissiveRadiance = mix(E0 * (0.55 + 2.6 * verre), Eblanc, smoothstep(0.12, 0.45, lumE) * epaule);'].join('\n')); }; } } });
     m.scale.setScalar(HAUT / 3.0); piv.add(m);   // (le modèle fait 3 m ; 1 pas ≈ 0,97 m, comme le Barde)
     // ses lanternes : on les place sur la pose de repos, puis elles suivent les os
     m.updateMatrixWorld(true);
-    const os = n => m.getObjectByName(n), buste = os('Spine'), gauche = os('LeftShoulder'), droite = os('RightShoulder');   // (les lanternes suivent l'épaule, qui pivote un peu avec le bras ; le disque de la poitrine, la cuirasse : chez Meshy, « Spine » est le haut du buste)
+    const os = n => m.getObjectByName(n), buste = os('Spine'), gauche = os('LeftEpauliere') || os('LeftShoulder'), droite = os('RightEpauliere') || os('RightShoulder');   // (les lanternes suivent l'épaule, qui pivote un peu avec le bras ; le disque de la poitrine, la cuirasse : chez Meshy, « Spine » est le haut du buste)
     const coteG = Math.sign(piv.worldToLocal(os('LeftShoulder').getWorldPosition(new THREE.Vector3())).x) || 1;
-    const cibles = [[gauche, new THREE.Vector3(0.58 * coteG, 2.5, -0.05), 0xffe2b0, 8, 4.2], [droite, new THREE.Vector3(-0.58 * coteG, 2.5, -0.05), 0xffe2b0, 8, 4.2], [buste, new THREE.Vector3(0, 2.02, 0.42), 0xffb050, 6, 3.2]];   // (les épaules : lampes presque blanches et plus fortes)
+    const cibles = [[gauche, new THREE.Vector3(0.60 * coteG, 2.62, 0.03), 0xffe2b0, 8, 4.2], [droite, new THREE.Vector3(-0.60 * coteG, 2.62, 0.03), 0xffe2b0, 8, 4.2], [buste, new THREE.Vector3(0, 2.11, 0.46), 0xffb050, 6, 3.2]];   // (les épaules : lampes presque blanches et plus fortes)
     for (const [o, p, coul, I, dist] of cibles) {
       const monde_ = piv.localToWorld(p.clone().multiplyScalar(HAUT / 3.0)), loc = o.worldToLocal(monde_.clone());
       const l = new THREE.PointLight(coul, I, dist, 1.6); l.userData.I = I; monde.add(l); armure.lampes.push(l); armure.os.push([o, loc]);
       const epaule = armure.halos.length < 2, hl = sprite(texLueur(epaule ? 'rgba(255,236,196,.9)' : 'rgba(255,200,110,.85)'), epaule ? 1.5 : 1.0, true); hl.userData.o = epaule ? 0.5 : 0.85; if (epaule) { hl.material.depthTest = false; hl.renderOrder = 5; } monde.add(hl); armure.halos.push(hl);   // (la lueur des épaules passe devant le verre, comme un éblouissement)
+    }
+    // L'ARMURE EN PIÈCES RIGIDES (Romain, 2 déc. : « chaque élément séparé » — avant, « elle s'étire ») : chaque pièce suit un seul os et ne
+    // se déforme plus. Les « suiveurs » : l'épaulière (et sa lanterne) ne suit qu'en partie l'épaule, les lamelles de la jupe ne suivent
+    // qu'en partie la cuisse — sinon la lanterne viendrait cogner le casque quand il lève les bras. Le fichier dit qui suit qui, et de combien.
+    armure.suiveurs = []; m.traverse(o => { if (o.userData && o.userData.suit) { const c = m.getObjectByName(o.userData.suit); if (c) armure.suiveurs.push([o, c, o.quaternion.clone(), o.userData.part]); } });
+    // ses deux bandes de tissu rouge dans le dos (la planche de Romain : deux bandes, une attache dorée en haut) : du vrai tissu, qui pend
+    // et suit ses gestes avec un temps de retard. Avant, elles faisaient partie de la peau et se tordaient en zigzag.
+    if (armure.suiveurs.length) { const N = 10, ech = HAUT / 3.0, L = 1.84 * ech / (N - 1);
+      const tex = toile(64, 512, x => { const g = x.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, '#4a0c16'); g.addColorStop(0.18, '#741422'); g.addColorStop(0.5, '#841928'); g.addColorStop(0.82, '#741422'); g.addColorStop(1, '#4a0c16'); x.fillStyle = g; x.fillRect(0, 0, 64, 512);
+        const o = x.createLinearGradient(0, 0, 0, 512); o.addColorStop(0, 'rgba(0,0,0,0)'); o.addColorStop(1, 'rgba(0,0,0,.28)'); x.fillStyle = o; x.fillRect(0, 0, 64, 512);
+        x.fillStyle = '#c9983c'; x.fillRect(0, 0, 64, 34); x.fillStyle = '#e8c05a'; x.fillRect(3, 3, 58, 26); x.fillStyle = '#9a6f22'; for (const cx of [18, 46]) { x.beginPath(); x.arc(cx, 16, 5, 0, 7); x.fill(); } x.fillStyle = '#7a5518'; x.fillRect(0, 32, 64, 3); });
+      const pt = (x, y, z) => buste.worldToLocal(piv.localToWorld(new THREE.Vector3(x, y, z).multiplyScalar(ech)));
+      armure.capes = [1, -1].map(c => { const geo = new THREE.BufferGeometry(), uv = new Float32Array(N * 4), ind = [];
+        for (let i = 0; i < N; i++) { uv[i * 4] = 0; uv[i * 4 + 1] = 1 - i / (N - 1); uv[i * 4 + 2] = 1; uv[i * 4 + 3] = 1 - i / (N - 1); if (i < N - 1) ind.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3); }
+        geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 6), 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(ind);
+        const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.92, metalness: 0, envMapIntensity: 0.4 })); mesh.frustumCulled = false; mesh.castShadow = true; mesh.layers.enable(2); monde.add(mesh);
+        return { a: pt(c * 0.335, 2.10, -0.345), b: pt(c * 0.465, 2.10, -0.345), mesh, p: null, q: null, N, L, l0: 0.13 * ech, l1: 0.18 * ech, c }; });   // (a, b : les deux coins de l'attache, sur le dos de la cuirasse)
+      // (ce que le tissu ne traverse pas : le bassin, le ventre, le dos, les cuisses, les tibias — des boules qui suivent les os)
+      armure.corps = [['Hips', null, 0.40], ['Spine02', null, 0.40], ['Spine01', null, 0.42], ['Spine', null, 0.44], ['LeftUpLeg', null, 0.30], ['RightUpLeg', null, 0.30], ['LeftUpLeg', 'LeftLeg', 0.27], ['RightUpLeg', 'RightLeg', 0.27], ['LeftLeg', null, 0.25], ['RightLeg', null, 0.25], ['LeftLeg', 'LeftFoot', 0.22], ['RightLeg', 'RightFoot', 0.22]]
+        .map(([a, b, r]) => ({ a: os(a), b: b ? os(b) : null, r: r * ech, p: new THREE.Vector3() })).filter(k => k.a);
     }
     if (g.animations.length) {   // son attente (Idle_02, choisi par Romain), ralentie : il est lourd ; elle le tourne d'environ 25° : on le remet face aux héros
       lisserBoucle(g.animations[0]);
@@ -1483,6 +1503,32 @@ const TEX_CONTACT = toile(128, 128, x => { const g = x.createRadialGradient(64, 
 const _vp = new THREE.Vector3(), _vh = new THREE.Vector3(), _dp = new THREE.Vector3(), _va = new THREE.Vector3(), _b1 = new THREE.Vector3(), _b2 = new THREE.Vector3(), _d1 = new THREE.Vector3(), _d2 = new THREE.Vector3(), _bas = new THREE.Vector3(0, 0, -1), _qw = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qp = new THREE.Quaternion();
 function parleGrosbec() { if (!armure.parle || CP.t >= 0) return; armure.retourDe = armure.parle; armure.parle.reset().setEffectiveWeight(1).fadeIn(0.4).play(); armure.attente.fadeOut(0.4); armure.retour = armure.parle.getClip().duration / armure.parle.timeScale - 0.6; }   // (le retour à l'attente se compte avec le temps du jeu, plus avec une minuterie à part)
 if ($('bParle')) $('bParle').addEventListener('click', e => { e.preventDefault(); parleGrosbec(); });
+// Les deux bandes de tissu : une chaîne de points qui tombent, retenus l'un à l'autre (chaque point garde son élan, la longueur du tissu
+// est tenue, il ne traverse ni le corps ni le palier). Le haut est cousu au dos de la cuirasse.
+const _c1 = new THREE.Vector3(), _c2 = new THREE.Vector3(), _c3 = new THREE.Vector3(), _c4 = new THREE.Vector3();
+function avancerCapes(dt) {
+  for (const k of armure.corps) { k.a.getWorldPosition(k.p); if (k.b) { k.b.getWorldPosition(_c1); k.p.add(_c1).multiplyScalar(0.5); } monde.worldToLocal(k.p); }
+  const sol = ARM.z + 0.03, n = Math.max(1, Math.min(5, Math.ceil(dt * 60))), h = dt / n;
+  for (const C of armure.capes) {
+    const bu = armure.capeOs || (armure.capeOs = armure.m.getObjectByName('Spine')); bu.localToWorld(_c1.copy(C.a)); monde.worldToLocal(_c1); bu.localToWorld(_c2.copy(C.b)); monde.worldToLocal(_c2);
+    _c3.addVectors(_c1, _c2).multiplyScalar(0.5); _c4.subVectors(_c2, _c1).normalize();   // (le milieu de l'attache ; le sens de la largeur)
+    if (!C.p || C.p[0].distanceTo(_c3) > C.L * 6) { C.p = []; C.q = []; for (let i = 0; i < C.N; i++) { C.p.push(new THREE.Vector3(_c3.x, _c3.y, _c3.z - i * C.L)); C.q.push(C.p[i].clone()); } C.h = 0; }
+    if (dt > 0) for (let s = 0; s < n; s++) {
+      const r = C.h > 0 ? h / C.h : 0; C.h = h;
+      for (let i = 1; i < C.N; i++) { const p = C.p[i], q = C.q[i]; _c1.subVectors(p, q).multiplyScalar(0.975 * Math.min(r, 2)); q.copy(p); p.add(_c1); p.z -= 16 * h * h; }
+      for (let it = 0; it < 5; it++) {
+        C.p[0].copy(_c3);
+        for (let i = 1; i < C.N; i++) { const a = C.p[i - 1], b = C.p[i]; _c1.subVectors(b, a); const l = _c1.length() || 1e-6, e = (l - C.L) / l; if (i === 1) b.addScaledVector(_c1, -e); else { a.addScaledVector(_c1, e * 0.5); b.addScaledVector(_c1, -e * 0.5); } }
+        for (let i = 1; i < C.N; i++) { const p = C.p[i]; for (const k of armure.corps) { _c1.subVectors(p, k.p); const l = _c1.length(); if (l < k.r) p.addScaledVector(_c1, (k.r - l) / (l || 1e-6)); } if (p.z < sol) p.z = sol; }
+      }
+    }
+    const pos = C.mesh.geometry.attributes.position;
+    for (let i = 0; i < C.N; i++) { const p = C.p[i], a = C.p[Math.max(0, i - 1)], b = C.p[Math.min(C.N - 1, i + 1)];
+      _c1.subVectors(b, a).normalize(); _c2.copy(_c4).addScaledVector(_c1, -_c4.dot(_c1)).normalize(); const w = (C.l0 + (C.l1 - C.l0) * i / (C.N - 1)) / 2;   // (la largeur, en travers du tissu)
+      pos.setXYZ(i * 2, p.x - _c2.x * w, p.y - _c2.y * w, p.z - _c2.z * w); pos.setXYZ(i * 2 + 1, p.x + _c2.x * w, p.y + _c2.y * w, p.z + _c2.z * w); }
+    pos.needsUpdate = true; C.mesh.geometry.computeVertexNormals();
+  }
+}
 function avancerArmure(dt, t) {
   if (!armure.m) return;
   // (le mélangeur d'animations ne réécrit un os que si sa valeur a changé : au tour de boucle, l'attente garde la même pose deux ou trois
@@ -1492,6 +1538,7 @@ function avancerArmure(dt, t) {
   if (armure.pieds) for (const p of armure.pieds) if (p.brut) p.os.position.copy(p.brut);
   if (armure.retour !== undefined && (armure.retour -= dt) <= 0) { armure.retour = undefined; armure.attente.reset().fadeIn(0.6).play(); (armure.retourDe || armure.parle).fadeOut(0.6); }
   if (armure.mix) armure.mix.update(dt);
+  if (armure.suiveurs) for (const [o, c, q0, k] of armure.suiveurs) o.quaternion.copy(q0).slerp(c.quaternion, k);   // (l'épaulière ne suit qu'en partie l'épaule, les lamelles la cuisse)
   armure.m.updateMatrixWorld(true);
   if (armure.bras) for (const B of armure.bras) (B[2] || (B[2] = new THREE.Quaternion())).copy(B[0].quaternion);
   const wA = armure.attente ? armure.attente.getEffectiveWeight() : 0;
@@ -1513,6 +1560,7 @@ function avancerArmure(dt, t) {
     _qw.setFromUnitVectors(_d1, _d2); bras.getWorldQuaternion(_qb); bras.parent.getWorldQuaternion(_qp);
     bras.quaternion.copy(_qp.invert().multiply(_qw.multiply(_qb))); bras.updateMatrixWorld(true);
   }
+  if (armure.capes) avancerCapes(dt);
   armure.os.forEach(([o, loc], i) => { o.localToWorld(_va.copy(loc)); monde.worldToLocal(_va); armure.lampes[i].position.copy(_va); armure.halos[i].position.copy(_va);
     const f = 0.92 + 0.08 * Math.sin(t * (5.1 + i) + i * 2) * Math.sin(t * 2.3 + i); armure.lampes[i].intensity = armure.lampes[i].userData.I * f; armure.halos[i].material.opacity = armure.halos[i].userData.o * f; });
   armure.lueurSol.material.opacity = 0.85 + 0.15 * Math.sin(t * 2.3);
