@@ -65,6 +65,19 @@ golems = couper(golems, 'function porteeRegard(x,y,a,max){', 'let dernierVuT=-9;
 golems = rep(golems, 'function allerBut(g,x,y,v,dt,tol){', 'function allerBut(g,x,y,v,dt,tol){grilleDe(g);try{return allerBut0(g,x,y,v,dt,tol);}finally{bloque=GRILLES[0];}}   /* (src/grille3d.js : sa grille, à sa carrure) */\nfunction allerBut0(g,x,y,v,dt,tol){')
 golems = rep(golems, 'function versLeP(g,v,dt){allerVers(g,P.x,P.y,v,dt);}', 'function versLeP(g,v,dt){suivreP(g,v,dt);}   /* (src/grille3d.js : il contourne les caisses) */')                                 # (src/vue.js : la salle n'est plus un rectangle)
 assert 'function porteeRegard' not in golems and 'function margeEcran' not in golems
+# (4 décembre, Romain : « les rôdeurs étaient censés passer derrière les caisses et me suivre à la trace ») : un rôdeur qui a vu le Pisteur
+# et le perd derrière un objet suit ses traces depuis l'endroit où il l'a perdu, au lieu de s'arrêter là où il l'a vu en dernier.
+# Dans l'ombre, il perd la trace (la meute en colère, elle, flaire toujours : règles inchangées).
+golems = rep(golems, "function chasseSansVue(g,dt){\n  g.regC=g.fa;\n",
+  "function suivreTrace(g,dt){\n"
+  "  const fin=pisteBase+piste.length-1;if(g.pi==null||g.pi<pisteBase||g.pi>fin)return false;\n"
+  "  let c=piste[g.pi-pisteBase];\n"
+  "  while(g.pi<fin&&(hyp(g.x-c.x,g.y-c.y)<0.6||bloque[cel(c.x,c.y)]||tReel-g.piT>3)){g.pi++;c=piste[g.pi-pisteBase];g.piT=tReel;}\n"
+  "  if(g.pi>=fin&&hyp(g.x-c.x,g.y-c.y)<0.6)return false;   /* au bout de la trace : il cherche là */\n"
+  "  g.su.x=c.x;g.su.y=c.y;allerBut(g,c.x,c.y,g.vit*fV(g),dt,0.3);g.regC=g.fa+Math.sin(tReel*3+g.id*7)*0.3;\n"
+  "  return true;\n}\n"
+  "function chasseSansVue(g,dt){\n  g.regC=g.fa;\n"
+  "  if(g.type==='chien'&&!P.ombre&&!g.bruit&&tReel-g.suT<12&&suivreTrace(g,dt))return;   /* (3D : le rôdeur suit la trace) */\n")
 vagues = lire(os.path.join(C2, 'vagues.js'))
 i = vagues.index('const ROUTES={'); j = vagues.index('};', i) + 2
 vagues = vagues[:i] + 'const ROUTES=MO.routes;   /* (combat en 3D : les rondes de la salle 2D, posées dans la salle peinte : monde.json) */' + vagues[j:]
@@ -79,6 +92,7 @@ pisteur = rep(pisteur, "lx:13,ly:16.4,", "lx:%s,ly:%s," % DEP)
 ecrans = lire(os.path.join(C2, 'ecrans.js'))
 ecrans = rep(ecrans, "  dessiner(dt);\n}", "  dessiner(dt);\n  if(window.V3TICK)window.V3TICK();   /* (la 3D : la salle, le Pisteur, les golems, juste après les règles) */\n}")
 monde2 = lire(os.path.join(C2, 'monde.js')); monde2 = monde2[monde2.index('function cel(x,y)'):]   # (le chemin des golems)
+monde2 = rep(monde2, "return [((best%GW)+0.5)*CEL,(((best/GW)|0)+0.5)*CEL];", "return ptCel(best);   /* (src/grille3d.js : le point libre de la case) */")
 # (4 décembre) quand le Pisteur est collé à une caisse, sa case est « trop près » : on part de la case libre la plus proche EN Y ALLANT
 # (sans traverser la caisse), et non plus à vol d'oiseau (qui pouvait être de l'autre côté : les golems allaient du mauvais côté)
 monde2 = rep(monde2, "if(bloque[s]){let bd=1e9,bs=s;",

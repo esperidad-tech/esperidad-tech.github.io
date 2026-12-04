@@ -63,6 +63,42 @@ for n, o in T.OBJETS.items():
 # les grands murs). Ce qui touche le bord du vert : les murs et ce qui est contre (ni marcher, ni sauter).
 from scipy.ndimage import binary_fill_holes, label, distance_transform_edt
 VERT = cv2.imread(DET + 'sol_marche.png', 0) > 127
+# Le bas des deux murs (le 4 décembre) : le vert de Romain déborde d'une bande de ~27 pixels sur le haut du muret (sa découpe
+# « mur_bas » dit que c'est du mur, et le Pisteur y marchait « carrément sur le mur »). Sa découpe du mur a le dernier mot :
+# entre les blocs, le sol s'arrête au haut de sa découpe ; derrière un bloc (caché), à la même ligne, prise de part et d'autre.
+CHEVAL = np.zeros((H, W), bool)                                 # (le vert retiré, pour l'aperçu)
+AUTRES = np.zeros((H, W), bool)                                 # (les autres objets : une caisse posée contre le mur n'est pas le muret)
+for c_ in CALQ:
+    if not c_.startswith('mur_bas'): AUTRES |= CALQ[c_]
+for c in [c_ for c_ in CALQ if c_.startswith('mur_bas')]:
+    m = CALQ[c]; cols = np.nonzero(m.any(0))[0]; L = {}
+    for u in cols:
+        r = np.nonzero(m[:, u])[0]; t = r.min(); g = np.nonzero(VERT[:, u])[0]
+        if len(g) and 0 <= g.max() - t < 40 and VERT[t:g.max() + 1, u].all() and not AUTRES[t:g.max() + 1, u].any(): L[int(u)] = int(t)
+    # (la bande : un bord droit, sur au moins 40 colonnes de suite ; on prend sa ligne médiane — une petite caisse
+    #  contre le mur ou le coin d'une baignoire ne comptent pas)
+    ks = sorted(L); runs = []; s_ = p_ = ks[0]
+    for k in ks[1:] + [10 ** 9]:
+        if k != p_ + 1: runs.append((s_, p_)); s_ = k
+        p_ = k
+    L2 = {}
+    for a_, b_ in runs:
+        if b_ - a_ + 1 >= 40:
+            med = int(np.median([L[u] for u in range(a_, b_ + 1)]))
+            for u in range(a_, b_ + 1): L2[u] = med
+    L = L2; ku = np.array(sorted(L)); kt = np.array([L[k] for k in ku])
+    for u in cols:
+        if u in L: lim = L[u]
+        else:
+            i = np.searchsorted(ku, u)
+            if i == 0 or i == len(ku) or ku[i] - ku[i - 1] > 700:      # (pas de bande des deux côtés : au bout d'une bande, sa ligne sur 150 px)
+                j = [k for k in (i - 1, i) if 0 <= k < len(ku) and abs(int(ku[k]) - int(u)) <= 150]
+                if not j: continue
+                lim = int(kt[j[0]])
+            else: lim = int(round(kt[i - 1] + (kt[i] - kt[i - 1]) * (u - ku[i - 1]) / (ku[i] - ku[i - 1])))
+        sel = np.zeros(H, bool); sel[lim:] = True; sel &= m[:, u] & VERT[:, u]
+        CHEVAL[sel, u] = True; VERT[sel, u] = False
+print('vert retiré sur le haut des murets :', int(CHEVAL.sum()), 'px')
 TROUS_L, NT = label(binary_fill_holes(VERT) & ~VERT)
 taille = np.bincount(TROUS_L.ravel())
 for k in range(1, NT + 1):
@@ -145,17 +181,8 @@ DM = np.full((H, W), np.inf, np.float32)
 for c in list(T.DETOURAGES) + list(T.JARDINIERES):
     m = CALQ[c].copy()
     trous = CALQ_TROU.get(c, [])
-    if not trous and c.startswith('mur_bas'):
-        # le bas des deux murs : Romain y a peint du vert (le sol devant les jardinières, jusqu'au rebord) : ce n'est pas du mur
-        for u in np.nonzero(m.any(0))[0]:
-            col = m[:, u]; r_ = 0; n_ = len(col)
-            while r_ < n_:
-                if not col[r_]: r_ += 1; continue
-                a = r_
-                while r_ < n_ and col[r_]: r_ += 1
-                b = r_; k = 0
-                while a + k < b and VERT[a + k, u]: k += 1
-                if 0 < k < 80 and b - (a + k) >= 10: m[a:a + k, u] = False
+    # (le bas des deux murs : toute la découpe de Romain est du mur, même là où son vert passe dessous ; avant le 4 décembre,
+    #  on en retirait le haut des colonnes vertes : le haut du muret et un morceau des blocs n'avaient plus de profondeur)
     vv_, uu_ = np.nonzero(m); v0, v1, u0, u1 = vv_.min(), vv_.max() + 1, uu_.min(), uu_.max() + 1
     Mb = m[v0:v1, u0:u1]
     if trous:

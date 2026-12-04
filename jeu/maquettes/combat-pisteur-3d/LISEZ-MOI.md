@@ -54,6 +54,35 @@ En ligne, page à part (pas l'essai principal) : https://claude.ai/artifact/LGe7
   des passages trop étroits pour eux : ils font le tour.
 - Robot : 8 vagues en invincible ; sans, à terre vague 2 ou 5 selon la partie (avant : 3).
 
+## Corrigé le 4 décembre au soir (2ᵉ retour de Romain ; en ligne, version `1796401947-e154`)
+
+- **« Il marche carrément sur le mur » (le mur du bas, près des massifs de fleurs)** : ses découpes étaient bonnes, c'est le vert qui
+  débordait. Son vert (calque 28) passe d'une bande d'environ 27 pixels (≈ 0,3 pas) sur le haut du muret du bas, que sa découpe
+  `mur_bas` dit être du mur. Et `generer.py` (essai-3d/outils/salle-pisteur) retirait du mur le haut de toute colonne verte de moins de
+  80 pixels : le haut du muret, et deux bandes dans les blocs à côté des jardinières, n'avaient plus de profondeur (le Pisteur s'y
+  dessinait par-dessus ; « sa tête qui apparaît au milieu des objets »). Maintenant : toute la découpe `mur_bas` est du mur
+  (profondeur partout), et le vert s'arrête au haut de la découpe entre les blocs (derrière un bloc, à la même ligne prise de part et
+  d'autre ; une bande de moins de 40 colonnes — une caisse contre le mur, le coin d'une baignoire — ne compte pas) : 59 986 pixels de
+  vert en moins, tous sur le haut des murets. Les autres découpes : 1 % de pixels sans profondeur, seulement au bord (l'anticrénelage).
+  **Attention, piège** : `origine/salle-pisteur/romain-salle-pisteur.png` est une autre image (de jour, pas calée) ; les découpes et le
+  vert de Romain sont calés sur `nuit2-droite.png`.
+- **Sa « hitbox »** : `MARGE_P` 0,2 → **0,35 pas**. Le vert reste d'un seul tenant ; se ferment seulement des fentes de moins de 0,7 pas
+  (la bande entre une jardinière et le muret, quelques coins).
+- **Le rôdeur le suit à la trace** (`suivreTrace`, retouche de `golems.js` dans `construire.py`) : un rôdeur qui a vu le Pisteur et le
+  perd derrière un objet suit ses traces depuis l'endroit où il l'a perdu (au lieu de s'arrêter là où il l'a vu, puis de chercher). Dans
+  l'ombre, il perd la trace (la meute en colère, elle, flaire toujours : règles inchangées). Au plus 12 s après l'avoir vu.
+- **Les chemins** (`src/grille3d.js`) : cases de 0,25 pas (au lieu de 0,35) ; une case est libre si **un de ses neuf points** l'est, et
+  le golem vise ce point (`ptCel`, et `pasVers` le rend). Le passage en biais entre le muret et la caisse du bas (0,52 pas de marge au
+  mieux) passait entre les milieux des cases : le rôdeur faisait le tour par le haut de la salle. Essai : le Pisteur tourne autour de la
+  caisse du bas, le rôdeur le suit et le rattrape (avant : il partait dans l'autre sens, puis cherchait).
+- **Les coups plus amples : proposition, pas gardée** (`essai-3d/outils/amplifier.mjs`) : les rotations du bras droit, des épaules et
+  du buste, prises depuis la pose du début du morceau joué, tournent plus loin (l'angle × k ; l'avant-bras et la main un peu, pour ne
+  pas tordre le coude). Les temps ne bougent pas. Deux réglages montrés à Romain (k 1,6 et 2,1) ; **le site garde les coups d'avant**
+  tant qu'il n'a pas choisi.
+- **Le rôdeur en 3D, Meshy contre Tripo** : `essai-3d/origine/golems/rodeur-3d/` (`meshy.glb` 38 crédits, `tripo.glb` 12 crédits,
+  sans squelette tous les deux ; `rodeur-meshy-tripo.jpg`). À son choix : le découpage en pièces rigides, puis les mouvements.
+- Robot (après) : 8 vagues gagnées en invincible, sans erreur ; sans invincible, à terre vague 4 ou 5 (graines 1 et 2).
+
 ## Construire, essayer
 
 ```

@@ -1,6 +1,6 @@
 /* ---- la grille pour trouver son chemin (les golems) : les cases loin des murs et des obstacles (plan vert de Romain) ---- */
 /* (4 décembre : des cases plus fines, 0,35 pas au lieu de 0,5 : les passages étroits du plan vert de Romain restent ouverts) */
-const CEL=0.35,GW=Math.round(RW/CEL),GH=Math.round(RD/CEL);
+const CEL=0.25,GW=Math.round(RW/CEL),GH=Math.round(RD/CEL);   // (le 4 décembre au soir : 0,25 — entre le pilier et la caisse du bas, le rôdeur ne trouvait pas le passage)
 /* (4 décembre) une grille par carrure : un golem large (le colosse, le bélier…) ne cherche plus à passer là où il ne tient pas ;
    avant, tous prenaient celle du rôdeur (0,42 pas des murs) et les gros restaient coincés en poussant contre les objets */
 const MARGES=[0.42,0.52,0.58,0.65,1.08],GRILLES=MARGES.map(()=>new Uint8Array(GW*GH));
@@ -10,11 +10,22 @@ function classeDe(g){const r=g.r||0.4;return r<=0.42?0:r<=0.5?1:r<=0.56?2:r<=0.6
 function grilleDe(g){bloque=GRILLES[classeDe(g)];}
 const DIRS=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
 let cachettes=[],RONDES=[];
+/* (4 décembre au soir) une case est libre si un de ses points l'est (le milieu d'abord, puis huit autres) ; le golem vise ce point-là.
+   Un passage en biais entre deux objets (le muret et la caisse du bas : 0,5 pas de marge au mieux) passait entre les milieux des cases. */
+const SOUS=[[0,0],[-0.3,-0.3],[0.3,-0.3],[-0.3,0.3],[0.3,0.3],[0,-0.4],[0,0.4],[-0.4,0],[0.4,0]];
+const PTX=MARGES.map(()=>new Float32Array(GW*GH)),PTY=MARGES.map(()=>new Float32Array(GW*GH)),CLASSE_DE=new Map(GRILLES.map((G_,c)=>[G_,c]));
+function ptCel(n){const c=CLASSE_DE.get(bloque);return c==null?[((n%GW)+0.5)*CEL,(((n/GW)|0)+0.5)*CEL]:[PTX[c][n],PTY[c][n]];}
 function majGrille(){
   for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){
     const x=(i+0.5)*CEL,y=(j+0.5)*CEL,n=j*GW+i;
     dur[n]=horsSalle(x,y,0.06)||obsEn(x,y,0.06,false)?1:0;
-    MARGES.forEach((m,c)=>{GRILLES[c][n]=dur[n]||horsSalle(x,y,m)||obsEn(x,y,m,false)?1:0;});
+    let k0=0;
+    MARGES.forEach((m,c)=>{
+      let libre=false;
+      if(!dur[n])for(let k=k0;k<SOUS.length;k++){const xx=x+SOUS[k][0]*CEL,yy=y+SOUS[k][1]*CEL;if(!horsSalle(xx,yy,m)&&!obsEn(xx,yy,m,false)){libre=true;PTX[c][n]=xx;PTY[c][n]=yy;k0=k;break;}}
+      if(!libre)k0=SOUS.length;   /* (plus large : pas libre non plus) */
+      GRILLES[c][n]=libre?0:1;
+    });
   }
   bloque=GRILLES[0];
   /* les cachettes : les coins libres collés aux obstacles */

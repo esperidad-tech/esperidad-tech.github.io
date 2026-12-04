@@ -25,7 +25,7 @@ function horsSalle(x,y,r){return dMur(x,y)<=r;}
 /* le Pisteur : son vert, au pixel près (en l'air : le vert et ce qu'on saute) */
 /* (4 décembre, Romain : « il est bloqué par les murs, mais son corps passe à travers ») : à pied, son corps tient aussi dans le vert —
    le milieu de ses pieds reste à MARGE_P du bord (son épaule, sa dague) ; en l'air, il passe tout ce qui se saute */
-const MARGE_P=0.2;
+const MARGE_P=0.35;   // (le 4 décembre : 0,2 → 0,35, Romain : « augmenter la hitbox » ; le vert reste d’un seul tenant)
 function solOk(x,y,enLair){const S=window.SOL3;if(!S)return dMur(x,y)>0.3&&dObs(x,y)>0.3;return enLair?(S.marche(x-DX,y)||S.saute(x-DX,y)):S.marche(x-DX,y)&&dVert(x,y)>=MARGE_P;}
 function versValide(e,enLair){
   if(solOk(e.x,e.y,enLair)){e.vx3=e.x;e.vy3=e.y;return null;}
