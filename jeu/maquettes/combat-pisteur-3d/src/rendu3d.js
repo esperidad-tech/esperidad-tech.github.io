@@ -19,16 +19,17 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v, doux = M.doux;
 const J = () => window.JEU;
 
 /* ---------------- les modèles des golems ---------------- */
+/* (4 décembre, Romain : « ils sont tout petits ») : environ 30 % plus grands qu'au 2 décembre ; le Pisteur fait 1,55 */
 const MOD3 = {
-  chien: { f: 'rodeur', haut: 1.0 },
-  dalle: { f: 'porte-dalle', haut: 1.45, dalle: true },
-  faucheur: { f: 'faucheur', haut: 1.6, faux: true },
-  belier: { f: 'belier', haut: 1.3, fonce: true },
-  colosse: { f: 'colosse', haut: 2.5 },
-  mortier: { f: 'frondeur', haut: 1.35, raide: true },                                   // (Romain : le frondeur fait le mortier ; il n'a pas encore de squelette)
-  javelot: { f: 'faucheur', haut: 1.4, provisoire: 0x8fb0ff, javelot: true },           // (en attendant le modèle choisi par Romain)
-  cuirasse: { f: 'colosse', haut: 1.75, provisoire: 0xc8d4e4 },                         // (idem)
-  repare: { f: 'rodeur', haut: 1.15, provisoire: 0x6dffa8 },                            // (idem)
+  chien: { f: 'rodeur', haut: 1.3 },
+  dalle: { f: 'porte-dalle', haut: 1.9, dalle: true },
+  faucheur: { f: 'faucheur', haut: 2.1, faux: true },
+  belier: { f: 'belier', haut: 1.75, fonce: true },
+  colosse: { f: 'colosse', haut: 3.2 },
+  mortier: { f: 'frondeur', haut: 1.7, raide: true },                                   // (Romain : le frondeur fait le mortier ; il n'a pas encore de squelette)
+  javelot: { f: 'faucheur', haut: 1.85, provisoire: 0x8fb0ff, javelot: true },           // (en attendant le modèle choisi par Romain)
+  cuirasse: { f: 'colosse', haut: 2.2, provisoire: 0xc8d4e4 },                         // (idem)
+  repare: { f: 'rodeur', haut: 1.5, provisoire: 0x6dffa8 },                            // (idem)
 };
 const FICHIERS = { rodeur: 'attaque', 'porte-dalle': 'attaque', faucheur: 'attaque', belier: 'charge', colosse: 'attaque' };
 const modeles = {};

@@ -7,12 +7,13 @@
      proche, et lequel c'est ;
    - le Pisteur, lui, marche AU PIXEL PRÈS sur le vert de Romain (SOL3, lu par la vue 3D dans pisteur/sol.png). */
 const MO=MONDE_DATA,DX=MO.dx,CPAS=MO.cpas,CNX=MO.cnx,CNY=MO.cny,CX0=MO.x0,CY0=MO.y0;
-const CH_MUR=decoder(MO.mur),CH_OBS=decoder(MO.dobs),CH_ID=decoder(MO.idobs);
+const CH_MUR=decoder(MO.mur),CH_OBS=decoder(MO.dobs),CH_ID=decoder(MO.idobs),CH_VERT=decoder(MO.vert);
 function decoder(b){const t=atob(b),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u;}
 function kCase(x,y){const i=Math.floor((x-CX0)/CPAS),j=Math.floor((y-CY0)/CPAS);return i<0||j<0||i>=CNX||j>=CNY?-1:j*CNX+i;}
 function dMur(x,y){const k=kCase(x,y);return k<0?0:CH_MUR[k]/100;}
 function dObs(x,y){const k=kCase(x,y);return k<0?9:CH_OBS[k]/100;}
 function idObs(x,y){const k=kCase(x,y);return k<0?0:CH_ID[k];}
+function dVert(x,y){const k=kCase(x,y);return k<0?0:CH_VERT[k]/100;}   /* (la distance au bord du vert de Romain, là où le Pisteur pose les pieds) */
 const OBS0=MO.obs.map(o=>Object.assign({},o));
 let OBS=[],nuages=[];
 /* (champ : un trou du plan vert ; sinon, comme avant : un rond ou un rectangle — la dalle plantée du porte-dalle) */
@@ -22,7 +23,10 @@ function dansObs(x,y,o,m){
 }
 function horsSalle(x,y,r){return dMur(x,y)<=r;}
 /* le Pisteur : son vert, au pixel près (en l'air : le vert et ce qu'on saute) */
-function solOk(x,y,enLair){const S=window.SOL3;if(!S)return dMur(x,y)>0.3&&dObs(x,y)>0.3;return enLair?(S.marche(x-DX,y)||S.saute(x-DX,y)):S.marche(x-DX,y);}
+/* (4 décembre, Romain : « il est bloqué par les murs, mais son corps passe à travers ») : à pied, son corps tient aussi dans le vert —
+   le milieu de ses pieds reste à MARGE_P du bord (son épaule, sa dague) ; en l'air, il passe tout ce qui se saute */
+const MARGE_P=0.2;
+function solOk(x,y,enLair){const S=window.SOL3;if(!S)return dMur(x,y)>0.3&&dObs(x,y)>0.3;return enLair?(S.marche(x-DX,y)||S.saute(x-DX,y)):S.marche(x-DX,y)&&dVert(x,y)>=MARGE_P;}
 function versValide(e,enLair){
   if(solOk(e.x,e.y,enLair)){e.vx3=e.x;e.vy3=e.y;return null;}
   const ox=e.vx3!=null?e.vx3:e.x,oy=e.vy3!=null?e.vy3:e.y;
@@ -60,7 +64,9 @@ function pousserHors(e,r,seulHauts){
   for(let k=0;k<3;k++){const d=dMur(e.x,e.y);if(d>=r)break;const [gx,gy]=gradChamp(dMur,e.x,e.y);e.x+=gx*(r-d+0.02);e.y+=gy*(r-d+0.02);heurt=heurt||'mur';}
   return heurt;
 }
-function obsEn(x,y,m,seulHauts){for(const o of OBS){if(seulHauts&&!o.haut)continue;if(dansObs(x,y,o,m))return o;}return null;}
+function obsEn(x,y,m,seulHauts){   /* (les trous du vert : une seule lecture du champ ; puis ce qui a été posé, comme la dalle plantée) */
+  const k=kCase(x,y);if(k>=0&&CH_ID[k]&&CH_OBS[k]/100<m+0.05){const id=CH_ID[k]-1;for(const o of OBS)if(o.champ&&o.i===id&&(!seulHauts||o.haut))return o;}
+  for(const o of OBS){if(o.champ||(seulHauts&&!o.haut))continue;if(dansObs(x,y,o,m))return o;}return null;}
 /* le regard : arrêté par les obstacles et par les murs (les comptoirs, les blocs, les cages… qui avancent dans la salle) */
 function bloqueVue(x,y,m,seulHauts){if(dMur(x,y)<=0.02)return true;for(const o of OBS){if(o.fond||(seulHauts&&!o.haut))continue;if(dansObs(x,y,o,m))return true;}return false;}
 function vue(ax,ay,bx,by,seulHauts){

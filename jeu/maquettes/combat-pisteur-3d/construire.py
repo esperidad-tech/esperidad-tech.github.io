@@ -26,7 +26,25 @@ bl = ch[:ny * k, :nx * k].reshape(ny, k, nx, k, 3).transpose(0, 2, 1, 3, 4).resh
 mur = bl[:, :, :, 0].min(2); im = bl[:, :, :, 1].argmin(2); dobs = bl[:, :, :, 1].min(2)
 ido = np.take_along_axis(bl[:, :, :, 2], im[:, :, None], 2)[:, :, 0]
 b64 = lambda a: base64.b64encode(a.astype(np.uint8).tobytes()).decode()
-DATA = {'dx': MO['dx'], 'cpas': MO['pas'] * k, 'cnx': nx, 'cny': ny, 'x0': MO['x0'], 'y0': MO['y0'], 'mur': b64(mur), 'dobs': b64(dobs), 'idobs': b64(ido),
+# le vert du Pisteur, avec la place de son corps (4 décembre, Romain : « bloqué par les murs, mais son corps passe à travers ») :
+# la distance au bord du vert (pisteur/sol.png lu comme le moteur : la caméra de la peinture, l'escalier marche par marche), au dixième de pas
+SJ0 = json.load(open(os.path.join(E3, 'site', 'pisteur', 'salle.json')))
+SOLV = cv2.imread(os.path.join(E3, 'site', 'pisteur', 'sol.png'))[:, :, ::-1]
+fin = 0.025; kf = int(round(MO['pas'] * k / fin))
+xs = MO['x0'] - MO['dx'] + (np.arange(nx * kf) + 0.5) * fin; ys = MO['y0'] + (np.arange(ny * kf) + 0.5) * fin
+XX, YY = np.meshgrid(xs, ys); ES = SJ0['salle']['escalier']
+uu = np.clip((YY - ES['haut']) / (ES['bas'] - ES['haut']), 0, 1) * ES['marches']; kk = np.floor(uu); ff = np.clip((uu - kk - 0.75) / 0.25, 0, 1)
+ZZ = np.where((XX >= ES['x0']) & (XX <= ES['x1']) & (YY > ES['haut']), ES['fond'] * (kk + ff * ff * (3 - 2 * ff)) / ES['marches'], 0.0)
+DD = SJ0['dmax'] - YY; okd = DD > 0.5; DDs = np.where(okd, DD, 1)
+UU = np.floor(((XX - SJ0['xoff']) * SJ0['f'] / DDs + SJ0['cx']) * SOLV.shape[1] / SJ0['image'][0]).astype(int)
+VV = np.floor((SJ0['cy'] + (SJ0['camH'] - ZZ) * SJ0['f'] / DDs) * SOLV.shape[0] / SJ0['image'][1]).astype(int)
+okp = okd & (UU >= 0) & (VV >= 0) & (UU < SOLV.shape[1]) & (VV < SOLV.shape[0])
+VERT = np.zeros(XX.shape, bool); VERT[okp] = SOLV[VV[okp], UU[okp], 0] > 127
+from scipy import ndimage
+dv = ndimage.distance_transform_edt(VERT) * fin
+dv = dv.reshape(ny, kf, nx, kf).min(axis=(1, 3))
+vert = np.clip(np.round(dv * 100), 0, 255)
+DATA = {'dx': MO['dx'], 'cpas': MO['pas'] * k, 'cnx': nx, 'cny': ny, 'x0': MO['x0'], 'y0': MO['y0'], 'mur': b64(mur), 'dobs': b64(dobs), 'idobs': b64(ido), 'vert': b64(vert),
         'obs': MO['obs'], 'rondes': MO['rondes'], 'routes': MO['routes'], 'postes': MO['postes'], 'portes': MO['portes']}
 def dmur(x, y):
     i, j = int((x - MO['x0']) / (MO['pas'] * k)), int((y - MO['y0']) / (MO['pas'] * k)); return mur[j, i] / 100
@@ -43,7 +61,9 @@ def couper(t, debut, fin):   # enlève de « debut » jusqu'à « fin » (exclu)
 base = rep(lire(os.path.join(C2, 'base.js')), 'RW=26,RD=18,Y0=1.3', 'RW=37.8,RD=22.6,Y0=0.25')   # (la salle peinte : 37,8 × 22,6 pas)
 golems = lire(os.path.join(C2, 'golems.js'))
 golems = couper(golems, 'function margeEcran(x,y){', 'function voitBrut(g){')                      # (src/vue.js : avec la caméra 3D)
-golems = couper(golems, 'function porteeRegard(x,y,a,max){', 'let dernierVuT=-9;')                                 # (src/vue.js : la salle n'est plus un rectangle)
+golems = couper(golems, 'function porteeRegard(x,y,a,max){', 'let dernierVuT=-9;')
+golems = rep(golems, 'function allerBut(g,x,y,v,dt,tol){', 'function allerBut(g,x,y,v,dt,tol){grilleDe(g);try{return allerBut0(g,x,y,v,dt,tol);}finally{bloque=GRILLES[0];}}   /* (src/grille3d.js : sa grille, à sa carrure) */\nfunction allerBut0(g,x,y,v,dt,tol){')
+golems = rep(golems, 'function versLeP(g,v,dt){allerVers(g,P.x,P.y,v,dt);}', 'function versLeP(g,v,dt){suivreP(g,v,dt);}   /* (src/grille3d.js : il contourne les caisses) */')                                 # (src/vue.js : la salle n'est plus un rectangle)
 assert 'function porteeRegard' not in golems and 'function margeEcran' not in golems
 vagues = lire(os.path.join(C2, 'vagues.js'))
 i = vagues.index('const ROUTES={'); j = vagues.index('};', i) + 2
@@ -58,7 +78,11 @@ pisteur = rep(pisteur, "Object.assign(P,{x:13,y:16.4,", "Object.assign(P,{x:%s,y
 pisteur = rep(pisteur, "lx:13,ly:16.4,", "lx:%s,ly:%s," % DEP)
 ecrans = lire(os.path.join(C2, 'ecrans.js'))
 ecrans = rep(ecrans, "  dessiner(dt);\n}", "  dessiner(dt);\n  if(window.V3TICK)window.V3TICK();   /* (la 3D : la salle, le Pisteur, les golems, juste après les règles) */\n}")
-monde2 = lire(os.path.join(C2, 'monde.js')); monde2 = monde2[monde2.index('function cel(x,y)'):]   # (le chemin des golems : inchangé)
+monde2 = lire(os.path.join(C2, 'monde.js')); monde2 = monde2[monde2.index('function cel(x,y)'):]   # (le chemin des golems)
+# (4 décembre) quand le Pisteur est collé à une caisse, sa case est « trop près » : on part de la case libre la plus proche EN Y ALLANT
+# (sans traverser la caisse), et non plus à vol d'oiseau (qui pouvait être de l'autre côté : les golems allaient du mauvais côté)
+monde2 = rep(monde2, "if(bloque[s]){let bd=1e9,bs=s;",
+  "if(bloque[s]){const vu=new Uint8Array(GW*GH),fi=[s];vu[s]=1;let tr=-1;for(let q=0;q<fi.length&&tr<0&&q<4000;q++){const n=fi[q],i=n%GW,j=(n/GW)|0;for(const [di,dj] of DIRS){const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=GW||nj>=GH)continue;const m=nj*GW+ni;if(vu[m]||dur[m])continue;vu[m]=1;if(!bloque[m]){tr=m;break;}fi.push(m);}}if(tr>=0)s=tr;}\n  if(bloque[s]){let bd=1e9,bs=s;")
 V = lambda f: lire(os.path.join(ici, 'src', f))
 morceaux = [('base', base), ('son', lire(os.path.join(C2, 'son.js'))), ('monde3d', 'const MONDE_DATA=' + json.dumps(DATA, separators=(',', ':')) + ';\n' + V('monde3d.js')),
             ('grille3d', V('grille3d.js')), ('monde (le chemin)', monde2), ('pisteur', pisteur), ('golems', golems), ('vagues', vagues), ('vue', V('vue.js')), ('ecrans', ecrans)]

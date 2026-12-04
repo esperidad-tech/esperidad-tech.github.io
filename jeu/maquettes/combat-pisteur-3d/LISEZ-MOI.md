@@ -36,6 +36,24 @@ En ligne, page à part (pas l'essai principal) : https://claude.ai/artifact/LGe7
     des cartes, textes, l'interface et les boutons du jeu 2D, inchangés ;
   - ce qui vole : les javelots, les obus du mortier (en 3D) ; la dalle plantée ; les portes des renforts (l'œil rouge, puis elles s'ouvrent).
 
+## Corrigé le 4 décembre (après les retours de Romain ; en ligne, version `1796396037-4310`)
+
+- **Le corps du Pisteur dans les murs** : à pied, le milieu de ses pieds reste à 0,2 pas du bord du vert (`MARGE_P`, `dVert` dans
+  `src/monde3d.js` ; la distance au bord est calculée par `construire.py` comme le moteur lit `sol.png`, escalier compris). En l'air,
+  rien ne change. Tout le vert reste d'un seul tenant (environ 10 % de la surface en moins, le long des bords).
+- **Les golems plus grands** (environ 30 %, `MOD3` dans `src/rendu3d.js`) : rôdeur 1,3 ; porte-dalle 1,9 ; faucheur 2,1 ; bélier 1,75 ;
+  colosse 3,2 ; mortier 1,7 (le Pisteur : 1,55).
+- **Leurs chemins** (`src/grille3d.js`) : des cases plus fines (0,35 pas) ; **une grille par carrure** (le rôdeur, le faucheur, le
+  porte-dalle, le bélier, le colosse ne passent plus là où ils ne tiennent pas ; avant, tous prenaient celle du rôdeur et les gros
+  poussaient contre les objets) ; quand le Pisteur est collé à un objet, on part de la case libre la plus proche **en y allant** (plus à vol
+  d'oiseau, qui pouvait être de l'autre côté) ; en chasse, s'il ne peut pas aller tout droit, il suit le chemin et coupe au plus court
+  (`suivreP`). Les règles ne changent pas.
+- **Ce qui n'est pas un bug** (à dire à Romain) : derrière une caisse, un tonneau, un muret, le Pisteur est **caché** (règle du combat 2D :
+  tous les objets arrêtent le regard). Les golems vont là où ils l'ont vu en dernier, puis cherchent. Dans la peinture, ces objets sont
+  bas : **à lui de dire** si seuls les 4 piliers et les 2 grands murs doivent cacher (comme pour le saut). Et le Pisteur passe encore par
+  des passages trop étroits pour eux : ils font le tour.
+- Robot : 8 vagues en invincible ; sans, à terre vague 2 ou 5 selon la partie (avant : 3).
+
 ## Construire, essayer
 
 ```
