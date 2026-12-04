@@ -1,4 +1,4 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 2 décembre, 1 h 56)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 4 décembre, 15 h 40)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
@@ -7,6 +7,10 @@
 - **Travaux Higgsfield** (pour retrouver les pièces) : images propres — épaulière `194e2dcd`, casque `df7924a2`, cuirasse face `3a177ef0` et dos `9d94c0f4`, brassard `75417b40`, gantelet `39baaf25`, cuissard `9e496077`, genouillère `6de44cd1`, jambière `33504b90`, jupe `4ae0ba50` ; objets 3D — épaulière `f2c9f279`, casque `096e5a5b`, cuirasse `f80d7ab2`, brassard `9658bd4e`, gantelet `5f64d168`, cuissard `ee1fb73f`, genouillère `5e1cf3d4`, jambière `71610a70`, jupe `bd8f1d3c`. Tout est sur GitHub (`origine/armure/pieces/`).
 - **À dire à Romain / attend son avis** : ses mains sont maintenant des **poings fermés** (sa planche) ; des boules sombres aux jointures quand il plie ; le dos et les côtés des pièces sont inventés (la planche ne montre qu'une face) ; les épaulières bougent peu ; le tissu.
 - **Vérifié** : Chrome et moteur de Safari, de près, tous ses mouvements ; processeur ralenti six fois : environ 1 ms de plus par image. **Pas vérifié** : une vraie tablette. **Lui demander le chiffre en haut à gauche sur sa tablette la plus ancienne.** **Ne rien construire d'autre sans son go.**
+
+**4 décembre, 15 h 40 — COMBAT DU PISTEUR EN 3D : LES RETOURS DE ROMAIN APRÈS AVOIR JOUÉ (à la voix) ; Bible § 18.21, fin**
+- **À corriger (bugs, pas de décision à prendre)** : le corps du Pisteur rentre dans les murs (ses pieds s'arrêtent bien) ; les golems sont trop petits ; ils se coincent, et ne le suivent pas quand il contourne une caisse (le chemin, pas la salle).
+- **Les modèles** : « affreux » ; le rôdeur n'est plus un chien ; ils ne font plus peur ; leur rôle ne se lit pas ; le porte-dalle bugué ; les animations déforment tout. **Décidé (« Ouais »)** : commencer par le rôdeur, en vrai chien de pierre à quatre pattes, **en morceaux durs** (comme l'armure : `essai-3d/README.md`, « L'armure de Grosbec en pièces rigides ») ; deux images d'abord, il choisit ; la 3D seulement après son choix (comparer Tripo H3.1 et Meshy dans Higgsfield). Le javelot, le cuirassé, le réparateur attendent toujours son choix A/B.
 
 **2 décembre, 1 h 25 — LE COMBAT DU PISTEUR EN 3D : LES GOLEMS D'ELYRA, TOUTES LES RÈGLES DU COMBAT ET LES ZONES ROUGES DANS LA SALLE PEINTE ; PAGE À PART https://claude.ai/artifact/LGe7KZ5EuYhc7imbQyw8P2 (version `1796171050-a277`) ; demande de Romain (« Ok attaque la suite », 0 h 51) ; Bible § 18.21 ; sources `jeu/maquettes/combat-pisteur-3d/` (lire son LISEZ-MOI)**
 - **Fait** : les règles du combat 2D validé, recopiées sans changement par `construire.py` (retouches écrites dedans : taille de la salle, routes, postes, portes, départ) ; la salle = le plan vert de Romain (`monde3d.js`, `grille3d.js`, données de `essai-3d/outils/salle-pisteur/generer.py`, section 10 bis) ; ce qu'on voit = `vue.js` (le sol vu de haut avec les zones rouges, posé sur la peinture ; l'interface 2D par-dessus) + `rendu3d.js` (le Pisteur 3D mené par le jeu, les golems 3D, ce qui vole, les portes) ; `essai-3d/src/main.js` a un mode `window.COMBAT` (sans effet sur l'essai ; `fenCible`, `V3.surEcran`, `window.__moteur`).
