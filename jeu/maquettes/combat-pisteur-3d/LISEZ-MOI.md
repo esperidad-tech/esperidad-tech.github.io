@@ -232,3 +232,30 @@ pas le combat plus dur ni plus facile pour lui.
   plus la dalle ; **le faucheur n'est pas fait** (voir le LISEZ-MOI des outils : sa pose demande un travail à part).
 - Aussi en ligne depuis `1796485015-fc0c` : **l'image tremble un instant** quand le Pisteur prend un coup (`cameraSalle`,
   `essai-3d/src/main.js` : la secousse du jeu, pour les appareils qui ne vibrent pas ; Romain, 15 h 30 : « ouais, vas-y »).
+
+## Le ralentissement quand un golem entre (5 décembre, 17 h 25 ; corrigé, EN LIGNE version `1796487539-fdae` — à vérifier par Romain sur son iPhone 16 Pro)
+
+- [Romain, à la voix, 17 h 08] « Le porte-dalle est plutôt joli. » Mais : « quand il rentre, ça fait de gros ralentissements et toute
+  l'image devient un peu floue » ; il ne sait pas si c'est le porte-dalle ou le javelot. Appareil : **iPhone 16 Pro**.
+- Cause trouvée (mesurée : `tests/info_rendu.py`, le nombre de « programmes » de la carte graphique) : la première fois qu'une sorte de
+  golem apparaît, la carte prépare son dessin et charge ses images **en plein jeu** (un pour le porte-dalle, deux pour le javelot) ;
+  pendant ces arrêts le jeu compte moins de 27 images par seconde deux secondes de suite et rend l'image moins fine (`regler`, dans
+  `essai-3d/src/main.js` ; elle ne redevient fine qu'après huit secondes à plus de 52). Les règles du jeu, elles, ne coûtent rien
+  (0,03 à 0,07 ms par pas : `tests/cout.py`).
+- Corrigé : `preparerDessins()` dans `src/rendu3d.js` — pendant le chargement, un golem de chaque sorte, vu et « pas encore vu », est
+  dessiné une fois dans un seul point de l'écran (à l'écran, pas dans une image à part : sinon la carte prépare d'autres dessins).
+  Mesuré : 22 programmes dès le début, et plus aucun nouveau quand le rôdeur, le porte-dalle, le javelot ou le faucheur apparaissent.
+- Le porte-dalle allégé au passage : **18 000 triangles** au lieu de 40 000 (`origine/golems/tripo/porte-dalle-18.glb`), une seule face
+  dessinée (deux faces = un dessin à part, en deux passes quand il est transparent).
+- **Pas vérifié sur un vrai iPhone** : si ça rame encore, lui demander le chiffre en haut à gauche (images par seconde) à ce moment-là.
+
+## Le faucheur : nouvelle image debout (5 décembre, 17 h 30 ; 2 crédits) — LE MODÈLE 3D N'A PAS PU ÊTRE FAIT : PLUS DE CRÉDITS
+
+- [Romain, à la voix, 17 h 09] « Oui, vas-y, refais, refais » (une image du faucheur debout, de face, puis son modèle 3D).
+- Fait : `essai-3d/origine/golems/debout/faucheur.jpg` (Nano Banana 2.1, d'après l'image validée ; travail Higgsfield
+  `9babbd66-7818-4253-a181-bfdd0946f2df`) : debout, de face, jambes et bras écartés du corps, la faux droite dans sa main gauche, le
+  bouclier au bras droit. Envoyée à Romain.
+- **Bloqué** : Tripo a refusé (« out of credits ») : il reste **0,2 crédit** (les autres conversations en ont dépensé beaucoup dans
+  l'après-midi : vidéos Seedance, etc. ; ici, aujourd'hui : 96 pour les huit modèles + 2 pour cette image). À faire dès qu'il y a des
+  crédits : `tripo_h3_1_image_to_3d`, `texture_quality: detailed`, **`face_limit: 20000`**, l'image = le travail ci-dessus (12 crédits) ;
+  puis `outils/golems` comme le porte-dalle.

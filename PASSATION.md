@@ -1,4 +1,4 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 5 décembre, 17 h 20)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 5 décembre, 17 h 35)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
@@ -25,6 +25,11 @@
 - **Pour la suite** : les golems animés du combat du Barde serviront aussi ici (même temple, même vue) : ne pas les refaire en double ; ici, seulement ce qui est propre à l'Alchimiste (4 boss, Colosse d'acier, souffleur, porte-pieux), avec la méthode du rôdeur (≈ 3 vidéos par golem, 28 crédits l'une). **Ne rien lancer sans son go.**
 
 **5 décembre, 15 h 25 — COMBAT DU BARDE : LE RÔDEUR SEULEMENT DE FACE, GOLEMS PLUS LOIN ET PLUS ÉCARTÉS (EN LIGNE : https://claude.ai/artifact/AQTR3occCQm8grWZXaPi3t, version 4, `1796480583-62f7`)** — Bible § 18.25 (fin, « Puis, le rôdeur seulement de face »), `jeu/maquettes/combat-barde/LISEZ-MOI.md`. Romain aime l'animation et la mort du rôdeur (une mort rapide mais réaliste, pour tous) ; il ne veut **qu'une vue de face, en miroir à gauche et à droite** (jamais de trois-quarts ni de profil) ; les golems sortent du pied des marches, 12 % plus petits, portails plus écartés (au dessin seulement : `Decor.vx`, `Decor.TG`, `V0 = 1975`). **Consigne : finir le rôdeur ; ne toucher à aucun autre golem avant sa validation.** Sources : branche `brumeval-sources`.
+
+**5 décembre, 17 h 35 — COMBAT DU PISTEUR EN 3D : LE RALENTISSEMENT À L'ENTRÉE DES GOLEMS CORRIGÉ (EN LIGNE, version `1796487539-fdae`) ; LE FAUCHEUR REDESSINÉ DEBOUT, MAIS ⚠ PLUS DE CRÉDITS HIGGSFIELD (0,2) : SON MODÈLE 3D ATTEND ; LISEZ-MOI de `combat-pisteur-3d`, les deux dernières parties**
+- [Romain, à la voix, 17 h 08] « Le porte-dalle est plutôt joli », mais de gros ralentissements et l'image floue quand il entre (iPhone 16 Pro). **Corrigé** : les golems sont préparés pendant le chargement (`preparerDessins`) ; porte-dalle allégé (18 000 triangles). **À vérifier par lui.**
+- [Romain, 17 h 09] « Oui, vas-y, refais » : **le faucheur debout, de face** — image faite (`essai-3d/origine/golems/debout/faucheur.jpg`, 2 crédits), envoyée. **Son modèle 3D n'a pas pu être lancé : il reste 0,2 crédit** (dépensés par les autres conversations dans l'après-midi). **⚠ Pour toutes les conversations : plus de crédits Higgsfield ; ne rien promettre à Romain qui en demande sans le lui dire.**
+- **Attendu de Romain** : s'il remet des crédits (12 suffisent pour le faucheur), ou s'il préfère que le faucheur soit fait avec le modèle en pleine pose (gratuit, moins propre) ; son avis sur l'image debout ; si le ralentissement a disparu.
 
 **5 décembre, 17 h 05 — COMBAT DU PISTEUR EN 3D : LE RÔDEUR VALIDÉ ; LE PORTE-DALLE DE TRIPO EN PIÈCES DURES, EN LIGNE (https://claude.ai/artifact/LGe7KZ5EuYhc7imbQyw8P2, version `1796486460-0f79`) ; LE FAUCHEUR PAS FAIT ; LISEZ-MOI de `combat-pisteur-3d` (fin) et de `essai-3d/outils/golems/`**
 - [Romain, 16 h 35, par écrit] **« C'est validé pour le rôdeur. Tu vas pouvoir attaquer faucheur et porte-dalle. »**
