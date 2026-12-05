@@ -1329,7 +1329,9 @@ function cameraSalle(dt) {
   const { x0, y0, Hw, A } = fenCible(h.x, h.y);
   const k = cameraSalle.vu ? Math.min(1, dt * 4) : 1; cameraSalle.vu = 1;
   fen.cx = (fen.cx === undefined ? x0 : fen.cx + (x0 - fen.cx) * k); fen.cy = (fen.cy === undefined ? y0 : fen.cy + (y0 - fen.cy) * k); fen.H = (fen.H === undefined ? Hw : fen.H + (Hw - fen.H) * k);
-  fen.x0 = fen.cx; fen.y0 = fen.cy; fen.x1 = fen.x0 + fen.H * A; fen.y1 = fen.y0 + fen.H;
+  fen.x0 = fen.cx; fen.y0 = fen.cy;
+  { const s = (window.JEU && window.JEU.sec) || 0; if (s > 0) { fen.x0 += (Math.random() - 0.5) * s * 2.5; fen.y0 += (Math.random() - 0.5) * s * 2.5; } }   // (5 décembre, Romain : la secousse des coups — l'image tremble un instant, là où l'appareil ne sait pas vibrer)
+  fen.x1 = fen.x0 + fen.H * A; fen.y1 = fen.y0 + fen.H;
   cadrerNuit(); fondMat.uniforms.fen.value.set(fen.x0, fen.y0, fen.x1, fen.y1);
 }
 /* les renforts (comme dans le combat du Pisteur, § 17) : la porte s'allume en rouge pendant 2 s, puis s'ouvre ; la bande sortira de là.
