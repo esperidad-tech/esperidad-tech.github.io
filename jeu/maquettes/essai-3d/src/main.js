@@ -1586,6 +1586,7 @@ function avancerArmure(dt, t) {
    - le feu s'éteint complètement, puis chaque cristal se brise, ses morceaux tombent et disparaissent.
    Pas de coup de poing tant qu'un cristal est planté ; dès les trois dernières images du bris, il peut frapper (« pour que ça enchaîne »). */
 const CR = { N: 6, haut: 3.0, rayon: 0.55, abri: 1.0, cratere: 2.2 };
+const OMBRE_CR = 2 * 1.115 * CR.cratere - 0.5;   // (la largeur de l'ombre qui annonce un cristal, à la fin : un peu plus que le cratère)
 const CR_PX = 340 / CR.haut, CR_W = 432 / CR_PX, CR_H = 768 / CR_PX, CR_AU = 209 / 432, CR_AV = 1 - 640 / 768;   // (ses vidéos : 432 × 768 ; son pied, le milieu du tas de cailloux : (209, 640))
 const IMPACT_FIN = 22 / 24, BRISE_FIN = 69 / 24, BRISE_CASSE = 40 / 24, CHUTE = 0.17, TRAINEE = 14;   // (CHUTE : quatre images ; la traînée du flou : jusqu'à 14 pas)
 const SORT = { debut: 0.6, haut: 2.2, bas: 2.95 };   // (son mouvement : il ramasse l'énergie devant sa poitrine de 0,8 à 1,9 s, puis lance les deux mains au-dessus de sa tête à 2,1 s)
@@ -1971,8 +1972,10 @@ function avancerCristaux(dt, t) {   // le sort des cristaux, puis les cristaux t
       const m = c.mesh.material.uniforms, cra = fondMat.uniforms.cra.value[c.k];
       m.ancre.value.copy(G(c.x, c.y + 0.6, 0)); c.mesh.up.set(0, 0, 1); c.mesh.lookAt(cam.position.x, cam.position.y, 0);
       if (c.etat === 'tache' || c.etat === 'chute') {   // une petite tache sombre qui grandit, de plus en plus noire, jusqu'à sa taille
-        const u = clamp((T - c.tT) / (c.tC - c.tT), 0, 1), e = 1 - Math.pow(1 - u, 1.6), r = 0.35 + 2.1 * e;
-        c.ombre.scale.set(r, r * 0.85, 1); c.ombre.material.opacity = T < c.tT ? 0 : 0.85 * Math.min(1, (T - c.tT) / 0.12) * (0.55 + 0.45 * e);
+        // (Romain, 5 déc. : l'ombre « est trop petite. Il faudrait qu'elle dépasse légèrement le cratère extérieur, une fois qu'il est au sol » — le cratère
+        //  fait 1,76 m de rayon (0,8 × CR.cratere), ses pointes 2,2 m ; l'ombre finit à 2,45 m, ronde, encore bien sombre à 1,95 m. Avant : 1,2 m sur 1,0 m.)
+        const u = clamp((T - c.tT) / (c.tC - c.tT), 0, 1), e = 1 - Math.pow(1 - u, 1.6), r = 0.5 + OMBRE_CR * e;
+        c.ombre.scale.set(r, r, 1); c.ombre.material.opacity = T < c.tT ? 0 : 0.85 * Math.min(1, (T - c.tT) / 0.12) * (0.55 + 0.45 * e);
       }
       if (c.etat === 'tache' && T >= c.tC) { c.etat = 'chute'; c.z0 = hautHorsEcran(c.x, c.y); c.tombe.visible = true; }
       if (c.etat === 'chute') {   // bam : il tombe du haut de l'écran en quatre images, flou
