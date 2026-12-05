@@ -28,7 +28,7 @@ rig.os.forEach((o, i) => { skin.addJoint(os[o.nom]); const m = [1,0,0,0, 0,1,0,0
 skin.setInverseBindMatrices(doc.createAccessor().setType('MAT4').setArray(ibm).setBuffer(buf));
 noeudMesh.setSkin(skin); noeudMesh.setTranslation([0, 0, 0]); arm.addChild(noeudMesh);   // (la peau sous l'armature : three.js la lie aux os)
 // les mouvements (le premier : le repos, comme les modèles de Meshy)
-for (const nomClip of ['repos', 'marche', 'attaque', 'coup', 'mort']) {
+for (const nomClip of Object.keys(rig.clips)) {   // (le premier : le repos)
   const c = rig.clips[nomClip]; const an = doc.createAnimation(nomClip);
   const t = doc.createAccessor().setType('SCALAR').setArray(new Float32Array(c.t)).setBuffer(buf);
   for (const [nm, qs] of Object.entries(c.rot)) {

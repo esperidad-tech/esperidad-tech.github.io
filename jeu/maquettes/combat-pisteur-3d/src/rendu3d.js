@@ -60,7 +60,10 @@ function surPlace(clip) {
   const x0 = k.values[0], z0 = k.values[2]; for (let i = 0; i < k.values.length; i += 3) { k.values[i] = x0; k.values[i + 2] = z0; } return clip;
 }
 const noms = Object.keys(FICHIERS);
-const PROPRES = new Set(['rodeur']);   // (ses mouvements sont dans son propre fichier, par leur nom : repos, marche, attaque, coup, mort)
+const PROPRES = new Set(['rodeur']);   // (ses mouvements sont dans son propre fichier, par leur nom ; calculés : essai-3d/outils/rodeur/mouvements.py)
+/* le rôdeur : un mouvement par moment du jeu. marche / course (selon sa vitesse), repos, guette (la flèche rouge se remplit), saut (le plaquage),
+   reception (il retombe sur sa proie), etale (plaquage raté), mord, bond (le petit bond), coup, mort. De combien il avance par tour de film : */
+const PAS_R = { course: 0.80, marche: 0.50 }, FILMS_R = ['repos', 'marche', 'course', 'guette', 'saut', 'reception', 'etale', 'mord', 'bond', 'coup', 'mort'];
 const anim = (g, nom) => g && g.animations.find(a => a.name === nom);
 Promise.all([
   Promise.all(noms.map(n => PROPRES.has(n) ? Promise.all([charger(n)]) : Promise.all([charger(n), charger(n + '-marche'), peutEtre(n + '-coup'), peutEtre(n + '-' + FICHIERS[n]), peutEtre(n + '-mort')]))),
@@ -70,9 +73,9 @@ Promise.all([
     const [g, m, coup, att, mort] = gs[i], base = g.scene;
     base.traverse(x => { if (x.isMesh) { x.frustumCulled = false; x.castShadow = true; if (x.material) { x.material.envMapIntensity = 0.6; x.material.metalness = Math.min(x.material.metalness || 0, 0.3); } } });
     const bb = new THREE.Box3().setFromObject(base);
-    modeles[n] = PROPRES.has(n) ? { base, h0: bb.max.y - bb.min.y, marche: anim(g, 'marche'), repos: anim(g, 'repos'), coup: anim(g, 'coup'), attaque: anim(g, 'attaque'), mort: anim(g, 'mort') }
+    modeles[n] = PROPRES.has(n) ? { base, h0: bb.max.y - bb.min.y, propre: true, marche: anim(g, 'marche'), mort: anim(g, 'mort'), films: Object.fromEntries(FILMS_R.map(f => [f, anim(g, f)])) }
       : { base, h0: bb.max.y - bb.min.y, marche: m.animations[0], repos: g.animations[0], coup: coup && coup.animations[0], attaque: att && (n === 'belier' ? surPlace(att.animations[0]) : att.animations[0]), mort: mort && mort.animations[0] };
-    modeles[n].pas = mesurerPas(base, modeles[n].marche);
+    if (!modeles[n].propre) modeles[n].pas = mesurerPas(base, modeles[n].marche);
   });
   for (const [n, gl] of [['dalle', dalle], ['faux', faux], ['frondeur', frondeur]]) if (gl) {
     const base = gl.scene; base.traverse(x => { if (x.isMesh) { x.frustumCulled = false; x.castShadow = true; } });
@@ -108,7 +111,10 @@ function creer(g) {
   o.traverse(x => { if (x.isMesh) { x.material = lueur(x.material.clone()); if (D.provisoire) { x.material.color = (x.material.color || new THREE.Color(1, 1, 1)).clone().lerp(new THREE.Color(D.provisoire), 0.55); } mats.push(x.material); x.castShadow = false; x.frustumCulled = false; } });   // (pas d'ombre portée : une tache sombre sous lui ; plus léger pour les tablettes)
   const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: TEX_OMBRE, transparent: true, depthWrite: false, toneMapped: false })); sh.scale.set(...(D.ombre || [g.r * 2.6, g.r * 2.2]), 1); sh.renderOrder = 2; monde.add(sh);
   const R = { g, D, B, racine, tourne, o, mats, sh, A: {}, mx: null, etat: '', t: 0, flash: 0, att: null, mort: false };
-  if (B.marche) {
+  if (B.propre) {   // (le rôdeur : tous ses films tournent, arrêtés ; on les place à la main et on dose leur poids)
+    const mx = R.mx = new THREE.AnimationMixer(o); R.propre = true;
+    for (const n of FILMS_R) if (B.films[n]) { const a = R.A[n] = mx.clipAction(B.films[n]); a.play(); a.timeScale = 0; a.setEffectiveWeight(n === 'repos' ? 1 : 0); }
+  } else if (B.marche) {
     const mx = R.mx = new THREE.AnimationMixer(o);
     for (const n of ['marche', 'repos', 'coup', 'attaque', 'mort']) if (B[n]) { const a = R.A[n] = mx.clipAction(B[n]); a.play(); a.setEffectiveWeight(0); }
     for (const n of ['coup', 'attaque', 'mort']) if (R.A[n]) { R.A[n].setLoop(n === 'attaque' && D.fonce ? THREE.LoopRepeat : THREE.LoopOnce, 1); R.A[n].clampWhenFinished = true; R.A[n].stop(); }
@@ -124,10 +130,47 @@ function creer(g) {
   }
   G3.set(g, R); return R;
 }
+/* pour juger les tailles (essais ; le jeu ne s'en sert pas) : des modèles immobiles posés dans la salle. liste : [{f, haut, x, y, fa, tourne}] */
+const STATUES = [];
+window.__statues = liste => { for (const o of STATUES) monde.remove(o); STATUES.length = 0; return Promise.all((liste || []).map(async s => {
+  const g = await charger(s.f), o = g.scene, bb = new THREE.Box3().setFromObject(o), k = s.haut / (bb.max.y - bb.min.y);
+  const racine = new THREE.Group(), tourne = new THREE.Group(), debout = new THREE.Group(), pivot = new THREE.Group(); debout.rotation.x = Math.PI / 2; tourne.add(debout); racine.add(tourne); debout.add(pivot); pivot.add(o);
+  o.scale.setScalar(k); o.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k); pivot.rotation.y = s.tourne || 0; tourne.rotation.z = Math.PI / 2 - (s.fa || 0);
+  o.traverse(x => { if (x.isMesh) { x.frustumCulled = false; if (x.material) { x.material.envMapIntensity = 0.6; x.material.metalness = Math.min(x.material.metalness || 0, 0.3); } } });
+  racine.position.copy(G(s.x - J().DX, s.y, 0)); monde.add(racine); STATUES.push(racine); return [s.f, +(bb.max.y - bb.min.y).toFixed(3)];
+})); };
 function oublier(R) { monde.remove(R.racine); monde.remove(R.sh); R.sh.material.dispose(); G3.delete(R.g); }
 function poids(R, cibles, dt) { for (const n in R.A) { const a = R.A[n], w = a.getEffectiveWeight(), c = cibles[n] || 0; a.setEffectiveWeight(w + (c - w) * Math.min(1, dt * 10)); } }
 function uneFois(R, n, ts) { const a = R.A[n]; if (!a) return 0; a.reset(); a.timeScale = ts || 1; a.play(); return a.getClip().duration / a.timeScale; }
 const _c = new THREE.Color();
+function majRodeur(R, dt) {
+  const g = R.g, A = R.A, e = g.etat, k = R.o.scale.x, fige = g.sonne > 0 || g.dort;
+  const dur = n => A[n].getClip().duration, poser = (n, t) => { A[n].time = Math.max(0, Math.min(dur(n) - 1e-3, t)); };
+  const m = g.marche || 0; if (dt > 0) R.vit = (R.vit || 0) + ((m - (R.mAv === undefined ? m : R.mAv)) / dt - (R.vit || 0)) * Math.min(1, dt * 8); R.mAv = m;
+  if (e !== R.etatJ) {   // (le jeu change d'état : les films qui se jouent une fois partent ici)
+    if (e === 'mort') { R.un = { n: 'mort', t: 0 }; R.mort = true; }
+    else if (e === 'base') R.un = { n: 'mord', t: 0 };
+    else if (e === 'etale') R.un = { n: 'etale', t: 0 };
+    else if (e === 'recup' && R.etatJ === 'plaque') R.un = { n: 'reception', t: 0 };
+    else if (e === 'vise' || e === 'plaque' || e === 'bondit') R.un = null;
+    R.etatJ = e;
+  }
+  let cibles, vite = 1;
+  if (R.un && R.un.n !== 'mort' && R.un.n !== 'etale' && g.bouge && R.un.t > 0.12) R.un = null;   // (il repart : on ne finit pas le film)
+  if (R.un) {
+    const n = R.un.n; if (!fige) R.un.t += dt * (n === 'coup' ? 1.4 : n === 'mort' ? 1.3 : 1);
+    poser(n, R.un.t); cibles = { [n]: 1 }; vite = n === 'reception' || n === 'etale' ? 2.5 : 1.5;
+    if (R.un.t >= dur(n) && n !== 'mort') R.un = null;
+  } else if (e === 'vise') { poser('guette', (g.zone ? clamp(g.zone.p, 0, 1) : 1) * dur('guette')); cibles = { guette: 1 }; }
+  else if (e === 'plaque') { poser('saut', (g.t || 0) / 0.6 * dur('saut')); cibles = { saut: 1 }; vite = 4; }
+  else if (e === 'bondit') { poser('bond', (g.t || 0) / 0.35 * dur('bond')); cibles = { bond: 1 }; vite = 3; }
+  else if (g.bouge || e === 'entre') {
+    const c = clamp(((R.vit || 0) - 1.9) / 0.9, 0, 1);   // (lent : il marche ; vite : il court)
+    poser('course', (m / (PAS_R.course * k)) % 1 * dur('course')); poser('marche', (m / (PAS_R.marche * k)) % 1 * dur('marche'));
+    cibles = { course: c, marche: 1 - c };
+  } else { if (!fige) R.tRepos = ((R.tRepos || 0) + dt) % dur('repos'); poser('repos', R.tRepos); cibles = { repos: 1 }; }
+  poids(R, cibles, dt * vite); R.mx.update(0);
+}
 function majGolem(R, dt, t) {
   const g = R.g, D = R.D, j = J();
   const vu = g.vuMaint !== false, fant = !vu && !g.jamaisVu;
@@ -139,7 +182,7 @@ function majGolem(R, dt, t) {
   /* il tourne doucement vers où il regarde (le corps suit la direction du jeu) */
   const cible = Math.PI / 2 - g.fa; let da = cible - R.tourne.rotation.z; da = Math.atan2(Math.sin(da), Math.cos(da)); R.tourne.rotation.z += da * Math.min(1, dt * (g.etat === 'charge' || g.etat === 'roule' ? 30 : 10));
   /* la couleur : l'éclat quand il est touché ; pâle derrière un mur ; le fantôme du faucheur ; endormi ou sonné, un peu éteint */
-  if (g.flash > R.flash + 0.3 && R.A.coup && !ATTAQUES.has(g.etat) && g.etat !== 'charge' && g.etat !== 'mort') { uneFois(R, 'coup', 1.6); R.coupT = 0.35; }
+  if (g.flash > R.flash + 0.3 && R.A.coup && !ATTAQUES.has(g.etat) && g.etat !== 'charge' && g.etat !== 'mort') { if (R.propre) { if (!R.un) R.un = { n: 'coup', t: 0 }; } else { uneFois(R, 'coup', 1.6); R.coupT = 0.35; } }
   R.flash = g.flash;
   const f = Math.max(g.flash || 0, 0), al = R.fin ? 1 - clamp((R.fin + 0.6 - (R.A.mort ? R.A.mort.getClip().duration / 1.4 : 0.6)) / 0.8, 0, 1) : fant ? 0.32 : g.fantome ? 0.35 : 1;
   for (const m of R.mats) {
@@ -152,6 +195,7 @@ function majGolem(R, dt, t) {
     if (g.etat === 'mort') { R.racine.scale.setScalar(Math.max(0.01, 1 - (g.t || 0) * 1.6)); }
     return;
   }
+  if (R.propre) return majRodeur(R, dt);
   /* les mouvements */
   let cibles;
   if (g.etat === 'mort') {

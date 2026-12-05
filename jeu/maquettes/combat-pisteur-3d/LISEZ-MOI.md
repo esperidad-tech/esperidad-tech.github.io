@@ -115,6 +115,48 @@ En ligne, page à part (pas l'essai principal) : https://claude.ai/artifact/LGe7
   tourne avec lui). Le réparateur provisoire (le rôdeur teinté vert) : `haut 1.6` (plus grand que le rôdeur). Sa place dans le jeu
   (`r`) ne change pas : il est long (≈ 2,6 pas) et peut déborder sur une caisse quand il la frôle.
 
+## Le rôdeur : ses mouvements refaits (5 décembre, 14 h 50 ; PAS EN LIGNE — film envoyé, attend l'avis de Romain)
+
+- [Romain, à la voix, 13 h 50, sur le premier film] La taille : « a l'air bien ». Le modèle : « sympa ». **Les mouvements : « un gros
+  problème… ses pattes sont dans du plâtre… le corps ne bouge pas comme il faut quand il saute… il faut un vrai saut de loup, une belle
+  animation, pas un truc tout rigide ».**
+- Ce qui n'allait pas : un seul film « attaque » servait à tout, et il **repartait de zéro au moment du saut** (le chien volait en pose
+  accroupie, pattes figées) ; un trot à petits pas pour un chien de la taille d'un cheval.
+- Refait (`essai-3d/outils/rodeur/mouvements.py`, LISEZ-MOI à côté) : chaque patte vise un point et se plie toute seule, le dos se creuse
+  et s'arrondit, la tête reste droite, la queue suit. **Onze mouvements**, un par moment du jeu (`majRodeur` dans `src/rendu3d.js`) :
+  `repos` ; `marche` (trot, quand il va lentement) et `course` (galop, dès 2,8 pas par seconde ; fondus entre 1,9 et 2,8) ;
+  `guette` (état `vise` : placé selon la flèche rouge) ; `saut` (état `plaque` : placé selon le saut, 0,6 s ; le film ajoute de la
+  hauteur) ; `reception` (plaquage réussi) ; `etale` (raté) ; `mord` (état `base`, se finit pendant `recup`) ; `bond` (état `bondit`) ;
+  `coup` ; `mort`. Les règles du jeu ne changent pas.
+- Vérifié (robots à l'image, `tests/rodeur_film_course.py`, `rodeur_film_saut.py`, `rodeur_etats.py` ; le site servi par `essai-3d/outils/serveur_csp.py ../combat-pisteur-3d/site 8770`) : course et morsure, guet, saut, plaquage, bond, coup, étalé,
+  mort — aucune erreur. **Pas vérifié** : une partie entière avec les vagues (le robot sans écran ne passe pas par ces films), une tablette.
+- À dire : plaqué, le chien est debout sur le Pisteur et le cache en partie.
+
+## Les huit autres golems en 3D, par Tripo (5 décembre, 14 h 50 ; MODÈLES SEULS, PAS ANIMÉS, PAS DANS LE JEU — attend l'avis de Romain)
+
+- [Romain, à la voix, 13 h 51] « Après tu enchaînes avec les autres golems. Et on voit si la taille, ça fait pas trop gros pour la scène. »
+- Fait : les huit images validées (`essai-3d/origine/golems/famille/`) passées dans **Tripo H3.1, textures détaillées : 12 crédits
+  chacune, 96 en tout** (890,7 → environ 795). Travaux Higgsfield : `essai-3d/origine/golems/tripo/travaux-higgsfield.txt` (les fichiers
+  d'origine font 52 Mo et 1,4 million de triangles chacun : pas dans le dépôt ; on les retrouve par ces numéros). Dans le dépôt : les
+  versions **allégées** (`essai-3d/outils/alleger-tripo.mjs` : 40 000 triangles, textures 1024 ; `npm install --no-save meshoptimizer`
+  d'abord), `essai-3d/origine/golems/tripo/<nom>.glb` (1,4 Mo chacun). **Oubli à ne pas refaire : donner `face_limit` (≈ 30 000) à
+  Tripo**, sinon il rend 1,4 million de triangles.
+- **Le cuirassé** : l'image montrait ses deux formes ; le modèle aussi → coupé en deux (`essai-3d/outils/separer.mjs`) :
+  `cuirasse-debout.glb` et `cuirasse-boule.glb`.
+- **Où ils regardent** (pour les poser) : tous vers +x, sauf le mortier (+z) ; le rôdeur (retourné) vers +z.
+- **Les tailles dans la salle** : `window.__statues([{f, haut, x, y, fa, tourne}])` pose des modèles immobiles dans la salle (essais ;
+  le jeu ne s'en sert pas) ; `essai-3d/outils/revue-golems/tailles.py <port> <sortie.png> '<liste>' 1 17 12.5` (les fichiers `t-<nom>.json`
+  = `englb.py` des `.glb` allégés, à poser dans `site/` le temps de la photo, **pas dans le dépôt ni dans la page**).
+  Deux photos envoyées : (1) les tailles du combat du Barde (Bible § 18.25 × 1,49) : bélier 2,0 · porte-dalle 2,24 · réparateur 2,38 ·
+  javelot 2,83 · faucheur 2,98 · mortier 4,0 · cuirassé 4,02 · colosse 4,77 → **trop gros pour cette salle** (le colosse, le cuirassé
+  et le mortier bouchent tout, on ne voit plus le Pisteur) ; (2) **proposé par Claude** : rôdeur 1,45 · bélier 1,5 · réparateur 1,9 ·
+  porte-dalle 2,0 · mortier 2,2 · javelot 2,3 · cuirassé 2,3 · faucheur 2,5 · colosse 3,4. **À Romain de choisir.**
+- Planche des huit : `les-huit-golems-en-3d.jpg` (`revue-golems/planche.py`, `planche.js`).
+- **Ensuite (après son avis sur les modèles et les tailles)** : les animer, un par un. Pas de bibliothèque pour le bélier (quatre pattes)
+  ni le mortier, le cuirassé, le réparateur (corps à part) : mouvements calculés comme le rôdeur. Pour ceux qui tiennent debout comme un
+  homme (porte-dalle, faucheur, javelot, colosse) : à essayer, le squelette et les mouvements de la bibliothèque de Higgsfield (8 crédits
+  par mouvement), **mais chaque sommet accroché à UN seul os** (pièces dures, rien ne s'étire).
+
 ## Construire, essayer
 
 ```
