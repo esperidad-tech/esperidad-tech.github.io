@@ -46,10 +46,10 @@ def pose(C=(0, 0, 0), tangage=0, roulis=0, lacet=0, pieds=None, bl1=(0, 0, 0), b
 # ------------------------------------------------------------------ les mouvements ------------------------------------------------------------------
 IPS = 30
 def boucle(duree, f): n = int(round(duree * IPS)); return [f(k / n) for k in range(n + 1)], [k * duree / n for k in range(n + 1)]
-PAS, T_MARCHE = 0.20, 0.50            # (ce qu'il avance par tour de marche, en taille du modèle ; la durée d'un tour)
+PAS, T_MARCHE = 0.26, 0.50            # (ce qu'il avance par tour de marche, en taille du modèle ; la durée d'un tour)
 # Debout, ses pattes sont presque tendues (96 à 99 % de leur longueur) : pour marcher il se tasse (BAS) et ramène ses pieds sous lui (RAMENE :
 # la part du chemin entre le pied et l'aplomb de sa hanche), sinon la patte n'arrive pas au bout de son pas.
-BAS, RAMENE = 0.032, 0.24
+BAS, RAMENE = 0.046, 0.30
 CENTRE = {c: np.array([(LEG[c].H0[0] - LEG[c].F0[0]) * RAMENE, 0, (LEG[c].H0[2] - LEG[c].F0[2]) * RAMENE]) for c in PATTES}
 PHASE = {'ArD': 0.0, 'G': 1 / 3, 'AvD': 2 / 3}; LEVE = 0.30   # (la part du tour où le pied est en l'air)
 def pied_marche(c, u):

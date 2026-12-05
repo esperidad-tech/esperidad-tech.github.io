@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { clone as cloneSquelette } from 'three/examples/jsm/utils/SkeletonUtils.js';   // (les réparateurs : plusieurs fois le même modèle articulé)
 import NJ from '../site/nuit/nuit.json';
 import SJ from '../site/pisteur/salle.json';   // (la salle du Pisteur peinte par Romain, de nuit : la caméra, les cases, les lumières, les portes ; outils/salle-pisteur/generer.py)   // (les 20 cristaux peints par Romain : leur pied, leur taille, leurs découpes ; outils/salle-nuit/cristaux_peints.py…)   // (la place de nuit : la caméra de la peinture, les cases du sol, les repères ; outils/salle-nuit/generer.py)
 
@@ -769,13 +770,14 @@ function partir(q, d) {
   ruban.frustumCulled = false; ruban.visible = false; ruban.renderOrder = 2; scene.add(ruban);
   const l = prendre(S.lum, S.I, S.dist); if (l) l.position.copy(main);
   const sol = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: T_LUEUR[q], transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); monde.add(sol);   // (à plat sur le sol)
-  tirs.push({ gr, n, l, sol, feu, q, ruban, hist: [], N, x: main.x, y: -main.y, z: d ? d.z : 1.1, t: 0, petite: 0, goutte: 0.05 });
+  tirs.push({ gr, n, l, sol, feu, q, ruban, hist: [], N, x: main.x, y: -main.y, z: d ? d.z : 1.1, t: 0, petite: 0, goutte: 0.05 , cible: NUIT && REP.cible && REP.cible.etat !== 'mort' ? REP.cible : null });
 }
 function avancerTirs(dt) {
   for (let i = tirs.length - 1; i >= 0; i--) {
-    const s = tirs[i], S = SORTS[s.q]; s.t += dt; const dx = ARM.x - s.x, dy = ARM.y + ARM.dy - s.y, dd = Math.hypot(dx, dy), v = S.v * (NUIT ? 1.6 : 1);   // (la nuit, l'armure est plus loin : les notes vont plus vite)
-    if (dd < 0.5) { rendreL(s.l); boum(s); monde.remove(s.gr); monde.remove(s.sol); scene.remove(s.ruban); s.ruban.geometry.dispose(); s.ruban.material.dispose(); tirs.splice(i, 1); continue; }
-    s.x += dx / dd * v * dt; s.y += dy / dd * v * dt; s.z += (ARM.zc - s.z) * Math.min(1, dt * 2);
+    const s = tirs[i], S = SORTS[s.q]; s.t += dt; if (s.cible && s.cible.etat === 'mort') s.cible = null;   // (son réparateur est déjà cassé : la note continue vers l'armure)
+    const C = s.cible, dx = (C ? C.x : ARM.x) - s.x, dy = (C ? C.y : ARM.y + ARM.dy) - s.y, dd = Math.hypot(dx, dy), v = S.v * (NUIT ? 1.6 : 1), zc = C ? C.z + 1.0 : ARM.zc;   // (la nuit, l'armure est plus loin : les notes vont plus vite)
+    if (dd < 0.5) { if (C) casserReparateur(C); else if (NUIT) blesserArmure(12); rendreL(s.l); boum(s); monde.remove(s.gr); monde.remove(s.sol); scene.remove(s.ruban); s.ruban.geometry.dispose(); s.ruban.material.dispose(); tirs.splice(i, 1); continue; }
+    s.x += dx / dd * v * dt; s.y += dy / dd * v * dt; s.z += (zc - s.z) * Math.min(1, dt * (C ? 4 : 2));
     s.gr.position.copy(G(s.x, s.y, s.z)); if (s.l) s.l.position.copy(s.gr.position); s.n.material.rotation = Math.sin(s.t * 8) * 0.2;
     ruban(s);
     s.petite -= dt; if (s.petite <= 0 && s.hist.length > 6) { s.petite = 0.06; notePortee(s); }
@@ -1213,7 +1215,7 @@ function avancerEclats(dt) {
 
 /* ---------- le pouce gauche, les deux boutons ---------- */
 const joy = { id: null, bx: 0, by: 0, mx: 0, my: 0 };
-can.addEventListener('pointerdown', e => { if (e.clientX < innerWidth * 0.5 && joy.id === null) { joy.id = e.pointerId; joy.bx = e.clientX; joy.by = e.clientY; try { can.setPointerCapture(e.pointerId); } catch (_) {} } });
+can.addEventListener('pointerdown', e => { if (NUIT && viserAuDoigt(e.clientX, e.clientY)) { e.preventDefault(); return; } if (e.clientX < innerWidth * 0.5 && joy.id === null) { joy.id = e.pointerId; joy.bx = e.clientX; joy.by = e.clientY; try { can.setPointerCapture(e.pointerId); } catch (_) {} } });
 can.addEventListener('pointermove', e => { if (e.pointerId !== joy.id) return; const R = Math.max(40, innerHeight * 0.13); let dx = e.clientX - joy.bx, dy = e.clientY - joy.by, dd = Math.hypot(dx, dy); const m = Math.min(1, dd / R); const wx = dx, wy = dy / K, n = Math.hypot(wx, wy) || 1; joy.mx = wx / n * m; joy.my = wy / n * m; const pt = $('pouce'); pt.style.transform = `translate(${dx / dd * Math.min(dd, R) || 0}px,${dy / dd * Math.min(dd, R) || 0}px)`; });
 const fin = e => { if (e.pointerId === joy.id) { joy.id = null; joy.mx = joy.my = 0; $('pouce').style.transform = ''; } };
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => can.addEventListener(n, fin));
@@ -1226,6 +1228,7 @@ if ($('bCristaux')) $('bCristaux').addEventListener('click', e => { e.preventDef
 if ($('bEnchaine')) $('bEnchaine').addEventListener('click', e => { e.preventDefault(); if (peutCristaux()) vg.enchaine = { etape: 0, t: 0 }; });
 if ($('bVague')) $('bVague').addEventListener('click', e => { e.preventDefault(); lancerVague(); });
 if ($('bCoup')) $('bCoup').addEventListener('click', e => { e.preventDefault(); coupDePoing(); });
+if ($('bRepare')) $('bRepare').addEventListener('click', e => { e.preventDefault(); lancerReparateurs(); });
 $('pSaut').addEventListener('pointerdown', e => { e.preventDefault(); sauter(h.mx, h.my); });
 $('pDague').addEventListener('pointerdown', e => { e.preventDefault(); frapper('dague'); });
 $('pAssomme').addEventListener('pointerdown', e => { e.preventDefault(); frapper('assomme'); });
@@ -2097,6 +2100,95 @@ function regler() {
   } else if (QUAL.haut >= 8 && QUAL.pr < QUAL.max - 0.001) { QUAL.haut = 0; QUAL.pr = Math.min(QUAL.max, QUAL.pr + 0.25); rendu.setPixelRatio(QUAL.pr); }
 }
 let tSim = 0;
+/* ---------- LES RÉPARATEURS (Romain, 5 déc., à la voix) ----------
+   « tu les fais arriver en 3D, par les côtés. Il y a des sortes d'escaliers avec alcôve sur les côtés […] quand ils arrivent devant Grosbec, ils font
+   un rayon qui le soigne, mais ils le soignent sur la durée. Si on laisse les réparateurs agir, ils vont le soigner de plus en plus. Donc il faut
+   vraiment les cibler et les tuer. » 5 points par seconde chacun (« s'il y en a 2, ça fait 20 par seconde, ça fait beaucoup » → 5). « il faut qu'ils
+   soient animés proprement » ; le modèle : celui de Tripo (« j'aimais bien le modèle […] du réparateur »), en pièces dures, mouvements calculés
+   (outils/reparateur/). Du § 18.14, pas rediscuté : 1 ou 2 à la fois, trois au plus ; on en touche un pour le viser, un sort le casse.
+   L'essai n'avait ni vie de l'armure ni dégâts : une barre de vie toute simple (en haut) pour qu'on voie le soin. */
+const REP = { modele: null, clips: {}, actifs: [], cible: null, HAUT: 2.4, V: 1.6, PAS: 0.26, TOUR: 0.5, SOIN: 5, MAX: 3, cote: 0,   // (HAUT : 1,6 fois le Barde, sa taille du 5 déc. à 13 h 09 ; PAS et TOUR : ceux de outils/reparateur/mouvements.py — ses pieds ne glissent pas)
+  // (leurs chemins : le pied de l'escalier de chaque côté, l'entrée de la place, puis leur poste devant les marches de Grosbec)
+  chemins: [[[-7.6, 5.6, 0.9], [-5.2, 6.5, 0], [0.4, 5.2, 0]], [[28.6, 6.9, 0.9], [26.2, 7.6, 0], [20.6, 5.6, 0]]],
+  postes: [[8.3, 1.7], [12.9, 1.7], [10.6, 2.9]] };
+const texRayon = toile(8, 64, x => { const g = x.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, 'rgba(120,255,140,0)'); g.addColorStop(0.35, 'rgba(120,255,140,.5)'); g.addColorStop(0.5, 'rgba(235,255,235,1)'); g.addColorStop(0.65, 'rgba(120,255,140,.5)'); g.addColorStop(1, 'rgba(120,255,140,0)'); x.fillStyle = g; x.fillRect(0, 0, 8, 64); });
+const texVert = texLueur('rgba(120,255,140,.95)');
+const texCercle = toile(128, 128, x => { x.strokeStyle = 'rgba(255,225,90,.95)'; x.lineWidth = 9; x.beginPath(); x.arc(64, 64, 52, 0, 6.283); x.stroke(); x.strokeStyle = 'rgba(255,225,90,.35)'; x.lineWidth = 3; x.beginPath(); x.arc(64, 64, 40, 0, 6.283); x.stroke(); });
+if (NUIT) {
+  armure.vieMax = 1000; armure.vie = 700;
+  charger('reparateur.json', g => {
+    g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false; if (o.material) { o.material.envMapIntensity = 0.6; o.material.metalness = Math.min(o.material.metalness, 0.35); } } });
+    REP.modele = g.scene; for (const c of g.animations) REP.clips[c.name] = c;
+  }, e => console.error(e));
+}
+function blesserArmure(n) { if (armure.vie !== undefined) armure.vie = Math.max(0, armure.vie - n); }
+const peutReparateurs = () => !!(NUIT && REP.modele && REP.actifs.filter(r => r.etat !== 'mort').length < REP.MAX);
+function lancerReparateurs(combien) {
+  if (!peutReparateurs()) return;
+  const n = Math.min(combien || (Math.random() < 0.5 ? 1 : 2), REP.MAX - REP.actifs.filter(r => r.etat !== 'mort').length);
+  for (let k = 0; k < n; k++) {
+    const cote = REP.cote; REP.cote = 1 - REP.cote; const libres = REP.postes.filter(p => !REP.actifs.some(r => r.etat !== 'mort' && r.poste === p)); if (!libres.length) return;
+    const poste = libres.sort((a, b) => (cote ? -1 : 1) * (a[0] - b[0]))[0], ch = REP.chemins[cote].map(p => p.slice()).concat([[poste[0], poste[1], 0]]);
+    const gr = new THREE.Group(), piv = new THREE.Group(), m = cloneSquelette(REP.modele); piv.rotation.x = Math.PI / 2; m.scale.setScalar(REP.HAUT / 0.931); piv.add(m); gr.add(piv); monde.add(gr);
+    m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0; } });
+    const mix = new THREE.AnimationMixer(m), act = {}; for (const nc of ['marche', 'rayon', 'mort']) act[nc] = mix.clipAction(REP.clips[nc]);
+    act.mort.setLoop(THREE.LoopOnce, 1); act.mort.clampWhenFinished = true; act.marche.timeScale = REP.V / (REP.PAS * (REP.HAUT / 0.931) / REP.TOUR); act.marche.play();
+    const ombre = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), matDecal(ombreChute, 0xffffff)); ombre.renderOrder = -8; ombre.scale.set(2.9, 2.9, 1); monde.add(ombre);
+    const cercle = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), matDecal(texCercle, 0xffffff)); cercle.renderOrder = -7; cercle.scale.set(3.2, 3.2, 1); cercle.visible = false; monde.add(cercle);
+    const rayon = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texRayon, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide })); rayon.frustumCulled = false; rayon.visible = false; rayon.renderOrder = 6; scene.add(rayon);
+    const lueur = sprite(texVert, 1.5, true); lueur.renderOrder = 7; lueur.material.depthTest = false; lueur.visible = false; scene.add(lueur);
+    const tache = sprite(texVert, 2.4, true); tache.renderOrder = 7; tache.material.depthTest = false; tache.visible = false; scene.add(tache);
+    const r = { gr, m, mix, act, ombre, cercle, rayon, lueur, tache, ch, i: 1, x: ch[0][0], y: ch[0][1], z: ch[0][2], a: Math.atan2(ch[1][1] - ch[0][1], ch[1][0] - ch[0][0]), etat: 'marche', t: -k * 0.9, tr: 0, poste, lant: m.getObjectByName('Lanterne'), op: 0 };
+    r.a0 = r.a; REP.actifs.push(r);
+  }
+}
+function casserReparateur(r) {
+  if (r.etat === 'mort') return; r.etat = 'mort'; r.t = 0; r.act.mort.reset().play(); r.act.marche.crossFadeTo(r.act.mort, 0.12, false); r.act.rayon.crossFadeTo(r.act.mort, 0.12, false);
+  r.rayon.visible = r.lueur.visible = r.tache.visible = r.cercle.visible = false; if (REP.cible === r) REP.cible = null;
+  for (let i = 0; i < 14; i++) etincelle(r.x, r.y, r.z + 1.0, 'acide', 3);
+}
+const _ra = new THREE.Vector3(), _rb = new THREE.Vector3(), _rc = new THREE.Vector3(), _rd = new THREE.Vector3(), _re = new THREE.Vector3(), _rm = new THREE.Matrix4();
+function versEcran(x, y, z) { _re.copy(G(x, y, z)).applyMatrix4(monde.matrixWorld).project(cam); return { x: (_re.x + 1) / 2 * innerWidth, y: (1 - _re.y) / 2 * innerHeight }; }
+function viserAuDoigt(px, py) {   // (on le touche n'importe où sur son corps, avec de la marge : c'est un petit truc qui bouge)
+  let mieux = null, dm = 1e9;
+  for (const r of REP.actifs) { if (r.etat === 'mort' || r.t < 0) continue; const e = versEcran(r.x, r.y, r.z + REP.HAUT * 0.5), bas = versEcran(r.x, r.y, r.z), ray = Math.max(34, Math.abs(bas.y - e.y) * 1.25), d = Math.hypot(px - e.x, py - e.y); if (d < ray && d < dm) { dm = d; mieux = r; } }
+  if (mieux) REP.cible = mieux; return !!mieux;
+}
+function avancerReparateurs(dt) {
+  if (!NUIT) return; let soin = 0;
+  for (let k = REP.actifs.length - 1; k >= 0; k--) {
+    const r = REP.actifs[k]; r.t += dt; if (r.t < 0) continue;   // (le deuxième part un peu après le premier)
+    r.mix.update(dt);
+    if (r.etat === 'marche') {
+      r.op = Math.min(1, r.op + dt / 0.7); let reste = REP.V * dt;
+      while (reste > 0 && r.i < r.ch.length) { const c = r.ch[r.i], dx = c[0] - r.x, dy = c[1] - r.y, d = Math.hypot(dx, dy); if (d <= reste) { r.x = c[0]; r.y = c[1]; r.z = c[2]; reste -= d; r.i++; } else { r.x += dx / d * reste; r.y += dy / d * reste; r.z += (c[2] - r.z) * reste / d; reste = 0; } }
+      if (r.i < r.ch.length) { const c = r.ch[r.i]; r.a0 = Math.atan2(c[1] - r.y, c[0] - r.x); }
+      else { r.etat = 'leve'; r.t = 0; r.a0 = Math.atan2(ARM.y - r.y, ARM.x - r.x); r.act.rayon.reset().play(); r.act.marche.crossFadeTo(r.act.rayon, 0.45, false); }
+    } else if (r.etat === 'leve') { if (r.t > 0.7) { r.etat = 'rayon'; r.tr = 0; } }
+    else if (r.etat === 'rayon') { r.tr += dt; soin += REP.SOIN * dt; }
+    else if (r.etat === 'mort') { if (r.t > 2.2) r.op = Math.max(0, r.op - dt / 0.8);
+      if (r.t > 3.1) { monde.remove(r.gr, r.ombre, r.cercle); scene.remove(r.rayon, r.lueur, r.tache); r.m.traverse(o => { if (o.isMesh) o.material.dispose(); }); r.ombre.material.dispose(); r.cercle.material.dispose(); r.rayon.material.dispose(); REP.actifs.splice(k, 1); continue; } }
+    let da = r.a0 - r.a; da = Math.atan2(Math.sin(da), Math.cos(da)); r.a += da * Math.min(1, dt * 5);
+    r.gr.position.copy(G(r.x, r.y, r.z)); r.gr.rotation.z = Math.PI / 2 - r.a; r.m.traverse(o => { if (o.isMesh) o.material.opacity = r.op; });
+    r.ombre.position.copy(G(r.x, r.y, r.z + 0.012)); r.ombre.material.opacity = 0.7 * r.op;
+    r.cercle.visible = REP.cible === r; if (r.cercle.visible) { r.cercle.position.copy(G(r.x, r.y, r.z + 0.02)); r.cercle.rotation.z += dt * 1.2; }
+    // le rayon : de sa lanterne au cœur de l'armure, un ruban tourné vers la caméra, qui bat
+    const luit = r.etat === 'rayon'; r.rayon.visible = r.tache.visible = luit; r.lueur.visible = r.etat !== 'mort' && r.op > 0.5;   // (sa lanterne verte luit tout le temps : on le voit venir)
+    if (r.lant && r.etat !== 'mort') {
+      r.lant.updateWorldMatrix(true, false); _ra.set(0, -0.2, 0).applyMatrix4(r.lant.matrixWorld);   // (le cristal, sous l'anneau)
+      const os = armure.m && (armure.m.getObjectByName('Spine02') || armure.m.getObjectByName('Spine01') || armure.m.getObjectByName('Hips')); if (os) os.getWorldPosition(_rb); else _rb.copy(G(ARM.x, ARM.y, ARM.z + 2)).applyMatrix4(monde.matrixWorld);
+      if (luit) { const bat = 0.75 + 0.25 * Math.sin(r.tr * 9), ouvre = Math.min(1, r.tr / 0.35);
+        _rc.subVectors(_rb, _ra); const L = _rc.length(); _rc.normalize(); _rd.subVectors(cam.position, _ra).cross(_rc).normalize(); _re.crossVectors(_rc, _rd);
+        _rm.makeBasis(_rc, _rd, _re); r.rayon.quaternion.setFromRotationMatrix(_rm); r.rayon.position.copy(_ra).addScaledVector(_rc, L / 2); r.rayon.scale.set(L, 0.5 * (0.8 + 0.3 * bat) * ouvre, 1); r.rayon.material.opacity = 0.85 * bat * ouvre;
+        r.lueur.material.opacity = 0.9 * bat; r.tache.position.copy(_rb); r.tache.material.opacity = 0.75 * bat * ouvre; }
+      else r.lueur.material.opacity = 0.5;
+      r.lueur.position.copy(_ra);
+    }
+  }
+  if (armure.vie !== undefined) { armure.vie = Math.min(armure.vieMax, armure.vie + soin); const b = $('vieArmure');
+    if (b) { b.firstElementChild.style.width = (100 * armure.vie / armure.vieMax).toFixed(1) + '%'; b.classList.toggle('soin', soin > 0); b.lastElementChild.textContent = Math.round(armure.vie) + (soin > 0 ? '  +' + Math.round(soin / Math.max(dt, 1e-4)) + ' par seconde' : ''); } }
+  const bt = $('bRepare'); if (bt) bt.classList.toggle('fait', !peutReparateurs());
+}
 function boucle(maint) {
   if (!COMBAT) requestAnimationFrame(boucle);   // (le combat appelle window.V3TICK à chaque image, après ses règles)
   const dt = Math.min(0.05, (maint - avant) / 1000); avant = maint;
@@ -2146,7 +2238,7 @@ function etape(dt, t) {
   if (NUIT) avancerArmure(dt, t);
   redresser();
   barde.updateMatrixWorld(true); animerLuth(dt, t);
-  if (NUIT) { avancerCrevasses(dt, t); avancerVague(dt, t); avancerPoing(dt); }
+  if (NUIT) { avancerCrevasses(dt, t); avancerVague(dt, t); avancerPoing(dt); avancerReparateurs(dt); }
   avancerTirs(dt); avancerEclats(dt); avancerNotes(dt); avancerEclairs(dt); avancerPoussiere(dt); avancerGouttes(dt); avancerSoins(dt); if (PIST) avancerPisteur(dt, t);
   /* les flammes, les lumières qui vacillent */
   for (const f of flammes) { const k = 0.85 + 0.15 * Math.sin(t * 11 + f.b[0] + f.i * 2) + 0.08 * Math.sin(t * 27 + f.i); const w = (0.42 - f.i * 0.09) * k; f.f.scale.set(w, w * 1.6, 1); f.f.position.x = Math.sin(t * 7 + f.i * 2.1) * 0.04 + (f.i - 1) * 0.06; }
@@ -2179,7 +2271,7 @@ function poser(nom, t) {   // (essai) un seul mouvement, à un instant donné
   for (const n in actions) { actions[n].play(); actions[n].setEffectiveWeight(n === nom ? 1 : 0); actions[n].timeScale = 0; }
   actions[nom].time = t; melangeur.update(0); MOD.updateMatrixWorld(true); const r = piedsModele(); for (const n of ['LeftUpLeg', 'LeftLeg', 'Hips']) { const o = MOD.getObjectByName(n); r[n + '_q'] = o.quaternion.toArray(); r[n + '_p'] = o.position.toArray(); } r.pistes = actions[nom].getClip().tracks.slice(0, 6).map(k => k.name); r.nbPistes = actions[nom].getClip().tracks.length; r.duree = actions[nom].getClip().duration; return r;
 }
-window.__essai = { THREE, rendu, scene, etape, QUAL, regler, armure, parleGrosbec, coupDePoing, projeter, dansZoneCoup, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
+window.__essai = { THREE, rendu, scene, etape, QUAL, regler, armure, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
 /* le combat du Pisteur en 3D (2 décembre) : ce que combat-pisteur-3d/src/rendu3d.js utilise du moteur de l'essai */
 if (COMBAT) {
   window.V3 = { ecran: window.__essai.ecran,

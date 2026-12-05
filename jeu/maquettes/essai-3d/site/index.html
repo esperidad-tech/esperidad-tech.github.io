@@ -30,7 +30,13 @@ html,body{margin:0;height:100%;background:#030406;overflow:hidden;touch-action:n
 .jaune{background:#ffd23a;color:#111;border:0;border-radius:16px;padding:16px 26px;font-size:1.35rem;font-weight:700;box-shadow:0 4px 0 #b8901a,0 8px 18px rgba(0,0,0,.4);cursor:pointer}
 .jaune:active{transform:translateY(2px)}
 #bFissure{position:fixed;right:calc(104px + env(safe-area-inset-right));top:8px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(190,140,255,.6);border-radius:12px;padding:6px 10px;font-size:.95rem}
-#bFissure.fait,#bVague.fait,#bCoup.fait,#bCristaux.fait,#bEnchaine.fait{opacity:.35;pointer-events:none}
+#bFissure.fait,#bVague.fait,#bCoup.fait,#bCristaux.fait,#bEnchaine.fait,#bRepare.fait{opacity:.35;pointer-events:none}
+#bRepare{position:fixed;left:calc(8px + env(safe-area-inset-left));top:140px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(120,255,140,.7);border-radius:12px;padding:6px 10px;font-size:.95rem}
+#vieArmure{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(46vw,360px);height:16px;z-index:5;background:rgba(10,12,20,.7);border:1px solid rgba(255,205,110,.7);border-radius:9px;overflow:hidden;pointer-events:none}
+#vieArmure i{display:block;height:100%;background:linear-gradient(#e2573f,#a8271c);transition:background .2s}
+#vieArmure.soin i{background:linear-gradient(#7dff9a,#2fb85a)}
+#vieArmure b{position:absolute;inset:0;font:600 11px/16px system-ui,sans-serif;color:#fff;text-align:center;text-shadow:0 1px 2px #000}
+body:not(.barde) #bRepare,body:not(.barde) #vieArmure{display:none}
 #bCristaux{position:fixed;left:calc(34px + env(safe-area-inset-left));top:52px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(190,140,255,.75);border-radius:12px;padding:6px 10px;font-size:.95rem}
 #bEnchaine{position:fixed;left:calc(34px + env(safe-area-inset-left));top:96px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(255,255,255,.45);border-radius:12px;padding:6px 10px;font-size:.95rem}
 #bCoup{position:fixed;right:calc(352px + env(safe-area-inset-right));top:8px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(255,205,110,.75);border-radius:12px;padding:6px 10px;font-size:.95rem}
@@ -74,6 +80,8 @@ body.ombre #voile{opacity:1}
 <button id="bEnchaine" class="fait">▶ Enchaîner</button>
 <button id="bVague" class="fait">🔥 Vague</button>
 <button id="bCoup">👊 Coup</button>
+<button id="bRepare" class="fait">🔧 Réparateurs</button>
+<div id="vieArmure"><i></i><b></b></div>
 <button id="bParle">🗣 Grosbec</button>
 <button id="bPortes">🚪 Renforts</button>
 <div id="rouge"></div>
