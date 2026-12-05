@@ -115,7 +115,7 @@ En ligne, page à part (pas l'essai principal) : https://claude.ai/artifact/LGe7
   tourne avec lui). Le réparateur provisoire (le rôdeur teinté vert) : `haut 1.6` (plus grand que le rôdeur). Sa place dans le jeu
   (`r`) ne change pas : il est long (≈ 2,6 pas) et peut déborder sur une caisse quand il la frôle.
 
-## Le rôdeur : ses mouvements refaits (5 décembre, 14 h 50 ; PAS EN LIGNE — film envoyé, attend l'avis de Romain)
+## Le rôdeur : ses mouvements refaits (5 décembre ; EN LIGNE POUR ESSAI à 14 h 50, version `1796478621-6651` — Romain doit jouer pour valider)
 
 - [Romain, à la voix, 13 h 50, sur le premier film] La taille : « a l'air bien ». Le modèle : « sympa ». **Les mouvements : « un gros
   problème… ses pattes sont dans du plâtre… le corps ne bouge pas comme il faut quand il saute… il faut un vrai saut de loup, une belle
@@ -131,8 +131,13 @@ En ligne, page à part (pas l'essai principal) : https://claude.ai/artifact/LGe7
 - Vérifié (robots à l'image, `tests/rodeur_film_course.py`, `rodeur_film_saut.py`, `rodeur_etats.py` ; le site servi par `essai-3d/outils/serveur_csp.py ../combat-pisteur-3d/site 8770`) : course et morsure, guet, saut, plaquage, bond, coup, étalé,
   mort — aucune erreur. **Pas vérifié** : une partie entière avec les vagues (le robot sans écran ne passe pas par ces films), une tablette.
 - À dire : plaqué, le chien est debout sur le Pisteur et le cache en partie.
+- [Romain, à la voix, 14 h 43] « Les mouvements du rôdeur, ça a l'air OK… je ne peux pas te le valider, il faut vraiment que je joue…
+  fais-moi une version où on peut jouer au moins la vague 1 et même la 2, je crois qu'il n'y a que des rôdeurs. » → **mis en ligne**
+  (`combat3d.js`, `rodeur.json` ; les quatre `rodeur-*.json` de l'ancien retirés de la page ; avant : `1796471387-5906`, à republier s'il
+  refuse). Vérifié avant : la vraie partie, vague 1, 30 secondes de jeu image par image (`tests/partie.py`) : il entre, court, guette,
+  saute, plaque, mord — aucune erreur. Les autres golems n'ont pas changé (anciens modèles, anciennes tailles).
 
-## Les huit autres golems en 3D, par Tripo (5 décembre, 14 h 50 ; MODÈLES SEULS, PAS ANIMÉS, PAS DANS LE JEU — attend l'avis de Romain)
+## Les huit autres golems en 3D, par Tripo (5 décembre ; MODÈLES VALIDÉS ET TAILLES CHOISIES PAR ROMAIN à 14 h 43 ; PAS ANIMÉS, PAS DANS LE JEU)
 
 - [Romain, à la voix, 13 h 51] « Après tu enchaînes avec les autres golems. Et on voit si la taille, ça fait pas trop gros pour la scène. »
 - Fait : les huit images validées (`essai-3d/origine/golems/famille/`) passées dans **Tripo H3.1, textures détaillées : 12 crédits
@@ -150,7 +155,9 @@ En ligne, page à part (pas l'essai principal) : https://claude.ai/artifact/LGe7
   Deux photos envoyées : (1) les tailles du combat du Barde (Bible § 18.25 × 1,49) : bélier 2,0 · porte-dalle 2,24 · réparateur 2,38 ·
   javelot 2,83 · faucheur 2,98 · mortier 4,0 · cuirassé 4,02 · colosse 4,77 → **trop gros pour cette salle** (le colosse, le cuirassé
   et le mortier bouchent tout, on ne voit plus le Pisteur) ; (2) **proposé par Claude** : rôdeur 1,45 · bélier 1,5 · réparateur 1,9 ·
-  porte-dalle 2,0 · mortier 2,2 · javelot 2,3 · cuirassé 2,3 · faucheur 2,5 · colosse 3,4. **À Romain de choisir.**
+  porte-dalle 2,0 · mortier 2,2 · javelot 2,3 · cuirassé 2,3 · faucheur 2,5 · colosse 3,4.
+- **[Romain, à la voix, 14 h 43] DÉCIDÉ : les tailles plus petites (la photo 2)** — « c'est plus logique ; sinon ça fait vraiment trop
+  gros et ce sera impossible de les faire se déplacer ». **Les huit modèles : « pour moi, ils ont l'air tous bons ».**
 - Planche des huit : `les-huit-golems-en-3d.jpg` (`revue-golems/planche.py`, `planche.js`).
 - **Ensuite (après son avis sur les modèles et les tailles)** : les animer, un par un. Pas de bibliothèque pour le bélier (quatre pattes)
   ni le mortier, le cuirassé, le réparateur (corps à part) : mouvements calculés comme le rôdeur. Pour ceux qui tiennent debout comme un

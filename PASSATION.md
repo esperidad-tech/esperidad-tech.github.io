@@ -1,6 +1,11 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 5 décembre, 14 h 55)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 5 décembre, 15 h)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**5 décembre, 15 h — COMBAT DU PISTEUR EN 3D : LE NOUVEAU RÔDEUR EN LIGNE POUR ESSAI (https://claude.ai/artifact/LGe7KZ5EuYhc7imbQyw8P2, version `1796478621-6651`) ; LES HUIT MODÈLES VALIDÉS ; LES TAILLES PLUS PETITES CHOISIES**
+- [Romain, à la voix, 14 h 43] **Tailles : les plus petites** (« sinon ça fait vraiment trop gros et ce sera impossible de les faire se déplacer ») : rôdeur 1,45 · bélier 1,5 · réparateur 1,9 · porte-dalle 2,0 · mortier 2,2 · javelot 2,3 · cuirassé 2,3 · faucheur 2,5 · colosse 3,4. **Les huit modèles : « ils ont l'air tous bons ».** **Rôdeur : « ça a l'air OK », mais il doit jouer pour valider** → mis en ligne (avant : `1796471387-5906`, à republier s'il refuse).
+- **Attendu de Romain** : son avis sur le rôdeur après avoir joué les vagues 1 et 2.
+- **Ensuite (go donné : « après tu enchaînes avec les autres golems »)** : animer les huit, un par un, en pièces dures, aux tailles choisies (LISEZ-MOI de `combat-pisteur-3d`, fin). **Question posée à Romain, pas encore répondue** : pour ceux qui tiennent debout comme un homme (porte-dalle, faucheur, javelot, colosse), prendre les mouvements de la bibliothèque de Higgsfield (≈ 8 crédits par mouvement, ≈ 160 en tout ; il en reste ≈ 795) ou tout calculer (gratuit, moins naturel). **Ne pas dépenser sans sa réponse.**
 
 **5 décembre, 14 h 55 — COMBAT DU PISTEUR EN 3D : LES MOUVEMENTS DU RÔDEUR REFAITS (PAS EN LIGNE, FILM ENVOYÉ) ; LES HUIT AUTRES GOLEMS EN 3D PAR TRIPO (MODÈLES SEULS) ; DEUX PHOTOS DES TAILLES DANS LA SALLE — TOUT ATTEND L'AVIS DE ROMAIN ; LISEZ-MOI de `combat-pisteur-3d` (les deux dernières parties) ; Bible § 18.21, fin**
 - [Romain, à la voix, 13 h 50] Rôdeur : la taille « a l'air bien », le modèle « sympa », **mais les mouvements : « ses pattes sont dans du plâtre… il faut un vrai saut de loup, une belle animation, pas un truc tout rigide »**. [13 h 51] « Après tu enchaînes avec les autres golems. Et on voit si la taille, ça fait pas trop gros pour la scène. »
