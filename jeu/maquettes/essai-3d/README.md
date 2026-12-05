@@ -1115,7 +1115,7 @@ vif). Réglages : la teinte (1,28 ; 0,86 ; 0,66), la force du reflet (0,95), jus
 - Avec cette mise en ligne sont partis aussi `pisteur/sol.png` et `pisteur/prof.png` de l'autre conversation (ils vont avec le
   `salle.json` qui est dans `essai3d.js`).
 
-## La zone du CENTRE du coup de poing (5 décembre ; en ligne à 14 h 05, version `1796475851-9d06`)
+## La zone du CENTRE du coup de poing (5 décembre ; en ligne à 14 h 05, version `1796475851-9d06` ; la zone refaite sur les éruptions à 14 h 42, version `1796478140-f75a`)
 
 Ce que Romain a demandé (à la voix vers 12 h 15 : « une version gauche, droite et au centre » ; par écrit à 13 h 06, avec ses deux
 vidéos) : « recaler cette vidéo par rapport à l'image. Pour que ça rentre pile poil au pixel près. Quitte à redimensionner un petit peu
@@ -1169,12 +1169,41 @@ Bout à bout, les deux vidéos durent 8,5 s ; le film du jeu dure **4,0 s** (96 
 
 - `coup-c.mp4` (2,6 Mo), `coup-c.webm`, `coup-c-ref.jpg` (l'image de départ), `coup-c.jpg` (le plus fort, si le film ne joue pas) ;
   avec l'étiquette de couleur (les films de gauche et de droite n'en ont toujours pas).
-- **La zone** (Romain n'en a pas peint pour le centre) : tirée de la vidéo — les fissures de lumière juste après le jaillissement, plus
-  celles qui restent à la fin, réunies en une seule tache arrondie. 4231 cases sur les 9830 du sol libre (gauche : 4792, droite : 4061) ;
-  elle recouvre un peu la gauche et la droite (1917 et 1434 cases) ; 97 cases ne sont dans aucune des trois.
+- **La zone** (Romain n'en a pas peint pour le centre : « c'est toi qui vas la faire tout seul ») : **refaite à 14 h 42 sur les éruptions**,
+  voir plus bas. La première version (14 h 05) suivait les fissures de lumière et montait jusqu'aux marches : 4231 cases, trop large.
 - `coup.json`, `zones.centre` : `fissures` 0,19 (l'étincelle tombe quand le poing touche le palier), `explosion` 1,6, `pic` 2,62,
   `fin` 4,0, **`fenetre` 1,3** (on est touché tant que la colonne est là ; 0,6 s à gauche et à droite), `centre` [10,3 ; 16,3] =
   **le pied de la colonne** (c'est de là que part la lumière sur les héros ; le milieu de la zone est 6 m plus haut), `teinte`.
+
+### La zone refaite sur les éruptions (14 h 42)
+
+Ce que Romain a dit à la voix après avoir vu la première version : « je pense que tu l'as un peu trop écartée […] le milieu, mais devant,
+plus proche de Grosbec, j'ai l'impression qu'il est un peu épargné » ; puis : « les fissures, c'est pas ça qui fait voler le personnage.
+Je pense que c'est vraiment plus les éruptions. […] tu prends les éruptions, tu élargis un petit peu et ça donnerait cette zone-là » ;
+« la zone de devant, elle est un peu dangereuse parce que quand il balance les flammes, il faut courir loin derrière. Du coup, je me dis :
+c'est pas si mal. Donc fais en sorte que ça soit juste la zone un peu à l'arrière qui soit touchée ». (« À l'arrière » = du côté de la
+caméra, loin de Grosbec.)
+
+- **L'erreur de la première version** : la colonne de lumière monte tout droit. Dans l'image elle passe « au-dessus » du fond de la place,
+  et le calcul l'avait prise pour du sol touché. Mesuré : avant que la colonne jaillisse, le sol ne s'ouvre qu'entre Y 9,6 et 18 (la
+  moitié de la place du côté de la caméra).
+- **Les éruptions** = la grande colonne et les neuf jets de lumière qui sortent du sol autour d'elle. Leurs **pieds** sont relevés sur les
+  images du montage (la petite flamme du début, images 46 à 52, vérifiée sur le jet monté, image 64 : `captures/coup-centre-eruptions.jpg`)
+  et notés dans `zone_centre.py` (`PIEDS`). Sur le sol du jeu : X de 7,0 à 15,4, Y de 9,3 à 16,3. Un relevé automatique a été essayé :
+  il prenait des fissures et les lanternes pour des jets — abandonné.
+- **La zone** : un rond de 1 m autour de chaque jet, de 2,8 m autour de la colonne (toutes les dalles qu'elle soulève, jusqu'au bord de la
+  place), et l'enveloppe de ces ronds — une seule tache, sans trou. **1987 cases** sur les 9830 du sol libre (première version : 4231 ;
+  gauche : 4792 ; droite : 4061) ; X de 6,0 à 16,4 ; Y de 8,2 au bord du côté de la caméra. **Tout le fond de la place, du côté de
+  Grosbec, est épargné.** Elle recouvre la gauche sur 721 cases et la droite sur 559 ; 448 cases ne sont dans aucune des trois zones.
+- Seul `site/nuit/coup.json` a changé (la zone ; les temps, la fenêtre de 1,3 s et le pied de la colonne n'ont pas bougé).
+- **Vérifié** : la grille sur douze endroits et trois coups joués (`outils/essai_centre.py vite`) — au pied de la colonne et au bord de la
+  place, touché ; au fond de la place (X 10,5 ; Y 5), rien. Image : `captures/coup-centre-zone.jpg` (rouge à bord blanc : la zone ; ronds
+  verts : les pieds ; orange et bleu : les zones de gauche et de droite).
+- **À dire franchement** : c'est maintenant la plus petite des trois zones (deux fois et demie plus petite que celle de gauche), donc le
+  coup le plus facile à éviter.
+
+Ses autres réponses du même échange : les cristaux — « ça ira, il y a plus trop de bugs » ; « ils sont pas très rougeoyants, mais c'est
+pas grave » (rien à changer) ; le montage — « ça va à peu près, c'est pas parfait, parfait, mais ça ira ».
 
 ### 4. Dans le jeu (`src/main.js`)
 
@@ -1187,7 +1216,7 @@ Bout à bout, les deux vidéos durent 8,5 s ; le film du jeu dure **4,0 s** (96 
 
 - **Vérifié** : le coup du centre photographié à 23 moments dans le jeu (`outils/essai_centre.py photos`) — l'étincelle quand le poing
   touche, les fissures, la colonne, la place éclairée, la fin propre ; la règle sur dix endroits (`essai_centre.py zone` : dans la zone →
-  touché, ailleurs → rien) ; les trois coups en temps réel (`essai_centre_reel.py`) ; le bouton « Coup » (`essai_premier.py`) ; aucune
+  touché, ailleurs → rien ; refait sur la nouvelle zone) ; les trois coups en temps réel (`essai_centre_reel.py`) ; le bouton « Coup » (`essai_premier.py`) ; aucune
   erreur, y compris dans le moteur de Safari (`essai_webkit_centre.py`).
 - **L'image calme du film contre son image de départ, dans le navigateur** (`essai_couleur_coup.py` ; le jeu ne montre du film que ce qui
   s'écarte de plus de 9 niveaux) : 1,05 % des points au-dessus de 9 (gauche : 0,83 % ; droite : 0,69 %), 0,01 % au-dessus de 28 ; pas de
@@ -1195,7 +1224,7 @@ Bout à bout, les deux vidéos durent 8,5 s ; le film du jeu dure **4,0 s** (96 
 - **Pas vérifié** : un vrai iPhone ou iPad. Le moteur de Safari de l'atelier montre du noir à la place des vidéos (pour les trois zones) :
   il ne dit rien de l'image. La seconde la plus lourde du film fait 10,5 Mbit (gauche : 6,0 ; droite : 4,7) — dans les limites du format,
   mais c'est le plus lourd des trois.
-- **Inventé, à faire valider par Romain** : les endroits des accélérés ; la forme de la zone ; la fenêtre de 1,3 s.
+- **Inventé** : les endroits des accélérés (Romain, 14 h 31 : « ça va à peu près […] ça ira ») ; la fenêtre de 1,3 s (il n'en a rien dit). La zone : refaite selon ses mots.
 - **À lui dire** : le pied de la colonne tombe en bas de l'écran, juste à côté des boutons de sorts (c'est là qu'il est dans ses vidéos).
 
 ## Ce qui n'est pas fait

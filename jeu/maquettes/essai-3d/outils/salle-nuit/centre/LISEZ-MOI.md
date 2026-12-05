@@ -25,13 +25,15 @@ python3 monter_centre.py /tmp/centre/cal /tmp/centre/montage
 bash encoder_coup.sh /tmp/centre/montage /tmp/centre/sortie/coup-c 63
 cp /tmp/centre/sortie/coup-c* ../../../site/nuit/
 
-# 4. la zone rouge, le pied de la colonne, la teinte, les temps → site/nuit/coup.json (zones.centre)
+# 4. la zone (les éruptions : leurs pieds sont notés dans PIEDS, en tête du fichier), le pied de la colonne, la teinte, les temps
+#    → site/nuit/coup.json (zones.centre)
 python3 zone_centre.py ../../.. /tmp/centre/montage --ecrire --temps 0.19 1.6 2.62 4.0 1.3
 #                                                     (fissures, explosion, pic, fin, fenêtre où l'on est touché)
 
 # 5. dans le jeu
 python3 ../../essai_centre.py photos      # (le coup, moment par moment : /tmp/v6/centre-NN.png)
 python3 ../../essai_centre.py zone        # (dans la zone → touché ; ailleurs → rien)
+python3 ../../essai_centre.py vite        # (la même règle sur trois coups, petite image : 2 minutes)
 ```
 
 ## Ce qui est mesuré
@@ -40,8 +42,18 @@ python3 ../../essai_centre.py zone        # (dans la zone → touché ; ailleurs
 - Montage : 96 images, 4,0 s à 24 images par seconde (gauche : 3,9 s ; droite : 4,0 s). Les vitesses : voir le tableau du README de l'essai.
 - La vitesse ne descend jamais sous 1 (pas d'image répétée). Dans un accéléré, chaque image du film est la moyenne des images qu'elle recouvre (un flou de mouvement), calculée en lumière vraie.
 
-## Ce qui est inventé (à faire valider par Romain)
+## La zone (refaite à 14 h 42 selon les mots de Romain)
 
-- La forme de la zone : tirée de la vidéo (les fissures de lumière juste après le jaillissement, plus les fissures qui restent à la fin), bouchée et arrondie en une seule tache. Romain n'a pas peint de zone pour le centre.
+« Les fissures, c'est pas ça qui fait voler le personnage. Je pense que c'est vraiment plus les éruptions. […] tu prends les éruptions,
+tu élargis un petit peu […] fais en sorte que ça soit juste la zone un peu à l'arrière qui soit touchée. »
+
+- Les éruptions = la grande colonne et les neuf jets de lumière autour. Leurs pieds sont relevés à la main sur les images du montage
+  (`PIEDS`) ; un rond de 1 m autour de chaque jet, de 2,8 m autour de la colonne ; la zone est l'enveloppe de ces ronds.
+- 1987 cases (la première version, qui suivait les fissures et montait jusqu'aux marches : 4231). Le fond de la place, du côté de
+  Grosbec, est épargné.
+- Si le montage change (autres images), revoir `PIEDS` : `captures/coup-centre-eruptions.jpg` montre où ils sont.
+
+## Ce qui est inventé
+
 - La fenêtre où l'on est touché : 1,3 s après le jaillissement (0,6 s à gauche et à droite), parce que la colonne tient plus longtemps au centre.
-- Les endroits des accélérés.
+- Les endroits des accélérés (Romain : « ça va à peu près, c'est pas parfait, parfait, mais ça ira »).

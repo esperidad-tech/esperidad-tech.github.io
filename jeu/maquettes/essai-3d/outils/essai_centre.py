@@ -1,11 +1,11 @@
 # essai_centre.py [photos|zone|tout] : la zone du CENTRE du coup de poing (Romain, 5 déc.) — photos image par image du coup (/tmp/v6/centre-NN.png),
-# et la règle : dans la zone quand la colonne jaillit → touché ; ailleurs → rien.
+# et la règle : dans la zone quand la colonne jaillit → touché ; ailleurs → rien. « vite » : la règle seule, sur une petite image (plus rapide).
 import time, sys, os, json
 from playwright.sync_api import sync_playwright
 quoi = sys.argv[1] if len(sys.argv) > 1 else 'tout'; os.makedirs('/tmp/v6', exist_ok=True)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'])
-    pg = b.new_page(viewport={'width': 844, 'height': 390}, device_scale_factor=2); err = []
+    pg = b.new_page(viewport={'width': 422, 'height': 195} if quoi == 'vite' else {'width': 844, 'height': 390}, device_scale_factor=1 if quoi == 'vite' else 2); err = []
     pg.on('pageerror', lambda e: err.append(str(e)[:300])); pg.on('console', lambda m: err.append(m.text[:300]) if m.type == 'error' else None)
     pg.on('response', lambda r: err.append('%d %s' % (r.status, r.url.split('/')[-1])) if r.status >= 400 else None)
     pg.goto('http://localhost:8766/index.html'); pg.evaluate("choisir('barde')")
@@ -23,8 +23,13 @@ with sync_playwright() as p:
             while pas > 0: k = min(6, pas); pg.evaluate('for (let i = 0; i < %d; i++) __essai.avancer(1/30)' % k); pas -= k; t += k / 30
             time.sleep(0.5); pg.screenshot(path='/tmp/v6/centre-%02d.png' % n); print('%2d  film %.2f s  (vidéo à %s)' % (n, vt, pg.evaluate('__essai.CP.Z.el.currentTime.toFixed(2)')), flush=True); n += 1
         pg.evaluate('for (let i = 0; i < 60; i++) __essai.avancer(1/30)')
-    if quoi in ('zone', 'tout'):
-        for (x, y) in [(10.4, 10.1), (10.6, 6.0), (8.2, 9.5), (12.6, 11.5), (10.5, 14.0), (3.5, 10.0), (17.5, 10.0), (6.0, 16.5), (15.0, 4.5), (10.5, 17.8)]:
+    if quoi in ('zone', 'tout', 'vite'):
+        # (depuis 14 h 33 : la zone = les éruptions, à l'arrière ; le fond de la place, du côté de Grosbec, est épargné)
+        tous = [(10.3, 16.3), (10.4, 13.0), (8.0, 12.5), (14.4, 13.8), (10.5, 5.0), (10.4, 7.0), (4.5, 13.0), (17.5, 13.0), (10.5, 18.8), (12.9, 9.9), (2.0, 18.0), (19.0, 18.0)]
+        pg.evaluate("__essai.h.x = 2; __essai.h.y = 2; __essai.coupDePoing('centre')"); print('dans la zone (lu sur la grille) :', [(p, pg.evaluate('__essai.dansZoneCoup(%f, %f)' % p)) for p in tous], flush=True)
+        for k in range(14): pg.evaluate('for (let i = 0; i < 6; i++) __essai.avancer(0.1)')
+        assert pg.evaluate('__essai.CP.t < 0'), 'le premier coup ne finit pas'
+        for (x, y) in ([tous[0], tous[4], tous[8]] if quoi == 'vite' else tous):
             pg.evaluate("__essai.h.x = %f; __essai.h.y = %f; __essai.h.proj = null; __essai.vague.touche = 0; __essai.avancer(0.05); __essai.coupDePoing('centre')" % (x, y))
             dedans = pg.evaluate('__essai.dansZoneCoup(%f, %f)' % (x, y)); touche = False
             for k in range(70):
