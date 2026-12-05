@@ -1,4 +1,4 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 4 décembre au soir)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 5 décembre, midi)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
@@ -7,6 +7,12 @@
 - **Travaux Higgsfield** (pour retrouver les pièces) : images propres — épaulière `194e2dcd`, casque `df7924a2`, cuirasse face `3a177ef0` et dos `9d94c0f4`, brassard `75417b40`, gantelet `39baaf25`, cuissard `9e496077`, genouillère `6de44cd1`, jambière `33504b90`, jupe `4ae0ba50` ; objets 3D — épaulière `f2c9f279`, casque `096e5a5b`, cuirasse `f80d7ab2`, brassard `9658bd4e`, gantelet `5f64d168`, cuissard `ee1fb73f`, genouillère `5e1cf3d4`, jambière `71610a70`, jupe `bd8f1d3c`. Tout est sur GitHub (`origine/armure/pieces/`).
 - **À dire à Romain / attend son avis** : ses mains sont maintenant des **poings fermés** (sa planche) ; des boules sombres aux jointures quand il plie ; le dos et les côtés des pièces sont inventés (la planche ne montre qu'une face) ; les épaulières bougent peu ; le tissu.
 - **Vérifié** : Chrome et moteur de Safari, de près, tous ses mouvements ; processeur ralenti six fois : environ 1 ms de plus par image. **Pas vérifié** : une vraie tablette. **Lui demander le chiffre en haut à gauche sur sa tablette la plus ancienne.** **Ne rien construire d'autre sans son go.**
+
+**5 décembre, midi — COMBAT DU PISTEUR EN 3D : LES NOUVEAUX COUPS (PROPOSITION, PAS EN LIGNE) ; LE RÔDEUR : TRIPO ; LISEZ-MOI de `combat-pisteur-3d`, « Les nouveaux coups » ; Bible § 18.21, fin**
+- Romain : les coups amplifiés « pas jolis, c'est le mouvement qui est moche » → go pour de nouveaux mouvements (≈ 32 crédits), « jolis et clairs » dans le temps du coup. Rôdeur : **Tripo** choisi.
+- Fait : 4 mouvements de la bibliothèque (32 crédits ; `pisteur-base.glb` redéposé chez Higgsfield) : coup 1 `Charged_Slash`, coup 2 `Weapon_Combo`, coup 3 `Weapon_Combo_2`, embuscade `Sword_Judgment` ; l'élan joué en accéléré jusqu'au coup (`COUPS3`, `C.t1`). Film envoyé (`nouveaux-coups-du-pisteur.mp4`).
+- **État** : le site du dépôt (`combat-pisteur-3d/site`) CONTIENT les nouveaux coups ; la page en ligne (`1796401947-e154`) garde les anciens. **Publier seulement après l'accord de Romain** (fichiers : `combat3d.js`, `index.html`, `p-coup1…3.json`, `p-embuscade.json`). S'il refuse : remettre `ANIMS` d1/d2/d3 sur `p-dague*.json` dans `construire.py` et retirer `COUPS3`.
+- Ensuite (go donné pour Tripo, un chantier à la fois) : le rôdeur Tripo (`essai-3d/origine/golems/rodeur-3d/tripo.glb`) découpé en pièces dures, ses mouvements ; puis les huit autres golems (Tripo ≈ 12 crédits chacun) — images déjà validées, mais **montrer chaque modèle avant de l'animer**.
 
 **4 décembre au soir — COMBAT DU PISTEUR EN 3D : SON 2ᵉ RETOUR (le mur du bas, la tête dans les objets, sa place, le rôdeur à la trace) CORRIGÉ ; LES COUPS PLUS AMPLES ET LE RÔDEUR EN 3D (MESHY / TRIPO) MONTRÉS, À VALIDER ; https://claude.ai/artifact/LGe7KZ5EuYhc7imbQyw8P2 (version `1796401947-e154`) ; Bible § 18.21, fin ; LISEZ-MOI de `combat-pisteur-3d`, « Corrigé le 4 décembre au soir »**
 - **Go de Romain (16 h 26, à la voix)** : « fais-moi cette modif et après tu fais aussi le test du rôdeur en 3D, avec Tripo et avec l'autre ». Sa règle : **ne lancer aucun chantier avant la fin de la discussion à la voix** ; tout lui demander d'abord, lancer une seule fois.

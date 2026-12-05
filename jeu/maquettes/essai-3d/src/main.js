@@ -1001,14 +1001,17 @@ function poidsCoup() {
   return Math.min(doux((c.tc - C.a) / (0.06 * C.v)), 1 - doux((c.tc - (C.b - 0.16 * C.v)) / (0.16 * C.v)));
 }
 function animerCoups(w) {
-  for (const n of ['d1', 'd2', 'd3', 'assomme']) {
+  for (const n of ['d1', 'd2', 'd3', 'emb', 'assomme']) {   // (emb : l'embuscade à part, combat 3D)
     const a = actions[n]; if (!a) continue; if (!a.__lance) { a.play(); a.__lance = true; } a.timeScale = 0;
     const actif = h.coup && h.coup.C.anim === n; a.setEffectiveWeight(actif ? w : 0); if (actif) a.time = Math.min(h.coup.tc, a.getClip().duration - 1e-3);
   }
 }
 function avancerCoup(dt) {
   const c = h.coup; if (!c) return; const C = c.C;
-  c.t += dt; c.tc = C.a + c.t * C.v;
+  c.t += dt;
+  /* (C.t1 : l'élan joué en C.t1 secondes jusqu'au coup, puis la suite à la vitesse v — le combat 3D : le coup du jeu part 0,08 s
+     après l'appui ; sans ça, on coupait l'élan et le geste paraissait petit) */
+  c.tc = C.t1 ? (c.t < C.t1 ? C.a + (C.impact - C.a) * c.t / C.t1 : C.impact + (c.t - C.t1) * C.v) : C.a + c.t * C.v;
   if (c.elan > c.avance && c.tc < C.impact) { const pas = Math.min(c.elan - c.avance, dt * 4.5), nx = h.x + Math.cos(h.a) * pas, ny = h.y + Math.sin(h.a) * pas; if (libre(nx, ny)) { h.x = nx; h.y = ny; } c.avance += pas; }   // (le bras entraîne le corps : un pas vers lui)
   if (!c.fait && c.tc >= C.impact) {
     c.fait = true; const vm = versMannequin(), ecart = Math.abs(Math.atan2(Math.sin(vm.a - h.a), Math.cos(vm.a - h.a)));

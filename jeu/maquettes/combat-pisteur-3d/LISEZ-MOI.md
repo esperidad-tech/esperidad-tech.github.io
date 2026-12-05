@@ -83,6 +83,24 @@ En ligne, page à part (pas l'essai principal) : https://claude.ai/artifact/LGe7
   sans squelette tous les deux ; `rodeur-meshy-tripo.jpg`). À son choix : le découpage en pièces rigides, puis les mouvements.
 - Robot (après) : 8 vagues gagnées en invincible, sans erreur ; sans invincible, à terre vague 4 ou 5 (graines 1 et 2).
 
+## Les nouveaux coups (5 décembre, proposition, PAS EN LIGNE ; le site du dépôt les contient, la page publiée garde les anciens)
+
+- [Romain, 5 décembre, à la voix] Les coups amplifiés : « c'est pas joli… c'est pas le côté ample, c'est le mouvement qui est moche ».
+  Go pour de nouveaux mouvements (environ 32 crédits) : « il faut que ça soit joli en… je sais pas combien de secondes, des mouvements
+  qui restent clairs ». Le rôdeur : Tripo choisi (« si tu dis que c'est mieux Tripo, moi ça me va »).
+- Quatre mouvements de la bibliothèque (3d_rigging sur `pisteur-base.glb`, 1,5 m, 8 crédits chacun, 32 en tout), choisis sur leurs
+  aperçus (gestes à une main ; ceux à deux mains ou au bouclier écartés) : `Charged_Slash` (242) → coup 1, le grand balayage en
+  tournant ; `Weapon_Combo` (199, son 2ᵉ coup) → coup 2, de haut en bas ; `Weapon_Combo_2` (241, son 1ᵉʳ coup) → coup 3, la grande
+  diagonale ; `Sword_Judgment` (102) → l'embuscade, il bondit et frappe en retombant. Le coup qui assomme ne change pas.
+  Fichiers : `essai-3d/origine/glb/p-coup1…3.glb`, `p-embuscade.glb` (+ `-brut`), `essai-3d/site/p-coup1…3.json`, `p-embuscade.json`.
+- **L'élan n'est plus coupé** : le coup du jeu part 0,08 s après l'appui (0,16 pour l'embuscade) ; avant, on ne jouait que les 0,18 s
+  du film avant le coup (d'où « des tout petits bras »). Maintenant l'élan entier est joué en `t1` secondes (0,14 ; 0,22 pour
+  l'embuscade), puis la suite à la vitesse `v` (`COUPS3` dans `src/rendu3d.js` ; `C.t1` dans `avancerCoup` d'`essai-3d/src/main.js`,
+  sans effet sur l'essai). Morceaux mesurés sur la main droite (vitesse, hauteur) : coup 1 0,80 → 1,22 → 1,65 ; coup 2 1,80 → 2,25 →
+  2,62 ; coup 3 0,55 → 1,15 → 1,60 (v 0,75) ; embuscade 0,55 → 1,07 → 1,60 (v 1,2). L'action `emb` ajoutée à `animerCoups`.
+- Film avant / après envoyé à Romain (`nouveaux-coups-du-pisteur.mp4`). Robot : 8 vagues en invincible, sans erreur.
+  **À publier seulement après son accord.**
+
 ## Construire, essayer
 
 ```

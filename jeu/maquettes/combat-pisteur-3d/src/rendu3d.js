@@ -225,8 +225,28 @@ function ombre3(on) {
   if (h.ombre === on) return; h.ombre = on; M.fumeeOmbre();
   for (const e of matsOmbre) e.o.material = on ? e.b : e.a;
 }
+/* (5 décembre, Romain : « c'est le mouvement qui est moche » → de nouveaux mouvements de la bibliothèque, « joli et clair » dans le temps
+   du coup). Le coup du jeu part 0,08 s après l'appui (0,16 pour l'embuscade et le coup qui assomme) : l'élan entier (de a jusqu'au coup)
+   est joué en t1 secondes, puis la suite (jusqu'à b) à la vitesse v. Mesuré sur la main droite (sa vitesse, sa hauteur) :
+   1 : Charged_Slash (n° 242) : le grand balayage en tournant (la main la plus rapide à 1,20 s) ;
+   2 : Weapon_Combo (n° 199), son 2e coup : la main au-dessus de la tête, puis le coup de haut en bas (2,25 s) ;
+   3 : Weapon_Combo_2 (n° 241), son 1er coup : la main levée, puis la grande diagonale (1,15 s) ;
+   l'embuscade : Sword_Judgment (n° 102) : il bondit et frappe en retombant (1,07 s). Le coup qui assomme ne change pas. */
+const COUPS3 = {
+  d1: { anim: 'd1', a: 0.80, impact: 1.22, b: 1.65, v: 1.0, t1: 0.14 },
+  d2: { anim: 'd2', a: 1.80, impact: 2.25, b: 2.62, v: 1.0, t1: 0.14 },
+  d3: { anim: 'd3', a: 0.55, impact: 1.15, b: 1.60, v: 0.75, t1: 0.14 },
+  embuscade: { anim: 'emb', a: 0.55, impact: 1.07, b: 1.60, v: 1.2, t1: 0.22 },
+};
 function coup3(nom, rang) {
-  const C0 = COUPS[nom === 'dague' ? 'd' + rang : nom]; if (!C0 || !actions[C0.anim]) return;
+  const k = nom === 'dague' ? 'd' + rang : nom, N = COUPS3[k];
+  if (N && actions[N.anim]) {
+    const C = Object.assign({}, COUPS[k], N);
+    h.coup = { nom, C, t: 0, tc: C.a, touche: false, fait: true, elan: 0, avance: 0 };
+    const dg = M.dagueMain; if (dg) dg.visible = true;
+    M.traineeDebut(nom === 'embuscade' ? 0xb27bff : 0xdff3ff); return;
+  }
+  const C0 = COUPS[k]; if (!C0 || !actions[C0.anim]) return;
   const frappe = nom === 'dague' ? 0.08 : 0.16, debut = Math.max(C0.a, C0.impact - (frappe + 0.04) * C0.v), C = Object.assign({}, C0, { a: debut });
   h.coup = { nom, C, t: 0, tc: debut, touche: false, fait: true, elan: 0, avance: 0 };
   const dg = M.dagueMain; if (dg) dg.visible = nom !== 'assomme';

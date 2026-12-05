@@ -112,7 +112,7 @@ s = rep(s, '#jeu{position:fixed;inset:0;width:100vw;height:100vh;display:block;t
 s = rep(s, '<canvas id="jeu"></canvas>', '<canvas id="jeu3d"></canvas>\n<canvas id="jeu"></canvas>')
 fin = ('<script>/* la 3D (le moteur de l\'essai en vraie 3D) : le Pisteur et ses mouvements ; le jeu le mène (window.JEU) */\n'
        "window.COMBAT = {}; window.QUI = 'pisteur';\n"
-       "window.ANIMS = { marche: 'p-marche.json', course: 'p-course.json', furtif: 'p-furtif.json', guet: 'p-guet.json', saut: 'p-saut.json', d1: 'p-dague1.json', d2: 'p-dague2.json', d3: 'p-dague3.json', assomme: 'p-assomme.json' };\n"
+       "window.ANIMS = { marche: 'p-marche.json', course: 'p-course.json', furtif: 'p-furtif.json', guet: 'p-guet.json', saut: 'p-saut.json', d1: 'p-coup1.json', d2: 'p-coup2.json', d3: 'p-coup3.json', emb: 'p-embuscade.json', assomme: 'p-assomme.json' };   /* (5 décembre : les nouveaux coups, src/rendu3d.js COUPS3) */\n"
        '</script>\n<script src="jeu.js"></script>\n<script src="combat3d.js"></script>\n</body>\n</html>\n')
 open(os.path.join(SITE, 'index.html'), 'w', encoding='utf8').write(s + fin)
 
