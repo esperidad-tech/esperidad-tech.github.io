@@ -2487,7 +2487,29 @@ function avancerOrbes(dt, t) {
   if (Math.random() < dt * (3 + 22 * U)) { const a = Math.random() * 6.283, v = 0.6 + 2 * U, sp = sprite(T_LUEUR[OR.q], 0.12, true); sp.position.copy(G(OR.x, OR.y, OR.z)); monde.add(sp); eclats.push({ sp, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: (Math.random() - 0.3) * v, vie: 0.35 + Math.random() * 0.3, t: 0, s0: 0.14 }); }
 }
 const _rougeL = new THREE.Color(0xff3a20);
-function avancerTiers2(dt, t) { majVie(dt); avancerMains(dt, t); avancerTouche(dt); avancerOrbes(dt, t); }
+function avancerTiers2(dt, t) { chaufferTiers2(); majVie(dt); avancerMains(dt, t); avancerTouche(dt); avancerOrbes(dt, t); }
+/* ---------- PLUS D'À-COUPS (Romain, 5 déc., 18 h 59 : « des ralentissements quand les robots réparateurs arrivent ») ----------
+   La première fois qu'une sorte de chose apparaît, la carte graphique prépare un « programme de dessin » pour elle, et l'image se fige
+   pendant ce temps (mesuré ici : une demi-seconde pour un réparateur, autant pour la première main de Grosbec). Deux règles :
+   1. garderProgrammes : un programme préparé est gardé pour toujours. Avant, il était jeté dès que le dernier objet qui s'en servait
+      disparaissait, et refait à l'apparition suivante : à chaque note lancée (sa traînée, sa lueur au sol), à chaque nouveau groupe de
+      réparateurs. (three.js compte les utilisateurs d'un programme : on s'ajoute une fois à chacun, il ne tombe plus jamais à zéro.)
+   2. chauffer : ce qui apparaîtra plus tard est dessiné une fois d'avance, tout petit, loin hors de l'écran, pendant le chargement. */
+function garderProgrammes() { const P = rendu.info.programs; if (P) for (const p of P) if (!p.__garde) { p.__garde = true; p.usedTimes++; } }
+const _geoChauffe = new THREE.PlaneGeometry(0.01, 0.01);
+function chauffer(matieres, apres) {
+  const gr = new THREE.Group(); gr.position.copy(G(-60, 6, 0));
+  for (const m of matieres) { const o = new THREE.Mesh(_geoChauffe, m); o.frustumCulled = false; gr.add(o); }
+  const montrer = () => { monde.add(gr); let n = 0; const tour = () => { if (++n < 3) requestAnimationFrame(tour); else { monde.remove(gr); if (apres) apres(); } }; requestAnimationFrame(tour); };
+  let p = null; try { p = rendu.compileAsync(gr, cam, scene); } catch (_) {}   // (préparé sans bloquer l'image quand le navigateur sait le faire)
+  if (p && p.then) p.then(montrer, montrer); else montrer();
+}
+function chaufferTiers2() {   // la flamme dans sa main, les éclairs, la flamme d'un coup reçu, l'orbe, le jet de la lanterne ; et la traînée et la lueur au sol d'une note
+  if (T2.chaud) return; preparerMain(); if (!HM.pret) return; preparerOrbe(); T2.chaud = 1;
+  const temp = [new THREE.MeshBasicMaterial({ map: PORTEE.feu, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false }),
+    new THREE.MeshBasicMaterial({ map: T_LUEUR.feu, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })];
+  chauffer([HM.flamme.material, HM.ecl.material, HM.touche.material, OR.mat, OR.jet.material, ...temp], () => { for (const m of temp) m.dispose(); T2.chaud = 2; });
+}
 
 /* ---------- la boucle ---------- */
 const attendu = new Set(NUIT ? ['fond', 'crev', 'crevA', 'feu', 'arrivee', 'pilier-g', 'pilier-d', 'barde', 'armure'] : PIST && PEINT ? ['fond', 'prof', 'portes', 'anim', 'sol', 'barde'].concat(COMBAT ? ['golems'] : []) : ['fond', 'prof', 'barde']); let demarre = false;
@@ -2517,7 +2539,7 @@ let tSim = 0;
    soient animés proprement » ; le modèle : celui de Tripo (« j'aimais bien le modèle […] du réparateur »), en pièces dures, mouvements calculés
    (outils/reparateur/). Du § 18.14, pas rediscuté : 1 ou 2 à la fois, trois au plus ; on en touche un pour le viser, un sort le casse.
    L'essai n'avait ni vie de l'armure ni dégâts : une barre de vie toute simple (en haut) pour qu'on voie le soin. */
-const REP = { modele: null, clips: {}, actifs: [], cible: null, HAUT: 2.4, V: 1.6, PAS: 0.26, TOUR: 0.5, SOIN: 5, MAX: 3, cote: 0,   // (HAUT : 1,6 fois le Barde, sa taille du 5 déc. à 13 h 09 ; PAS et TOUR : ceux de outils/reparateur/mouvements.py — ses pieds ne glissent pas)
+const REP = { modele: null, clips: {}, actifs: [], reserve: [], cible: null, HAUT: 2.4, V: 1.6, PAS: 0.26, TOUR: 0.5, SOIN: 5, MAX: 3, cote: 0,   // (HAUT : 1,6 fois le Barde, sa taille du 5 déc. à 13 h 09 ; PAS et TOUR : ceux de outils/reparateur/mouvements.py — ses pieds ne glissent pas)
   // (leurs chemins : le pied de l'escalier de chaque côté, l'entrée de la place, puis leur poste devant les marches de Grosbec)
   chemins: [[[-7.6, 5.6, 0.9], [-5.2, 6.5, 0], [0.4, 5.2, 0]], [[28.6, 6.9, 0.9], [26.2, 7.6, 0], [20.6, 5.6, 0]]],
   postes: [[8.3, 1.7], [12.9, 1.7], [10.6, 2.9]] };
@@ -2533,7 +2555,41 @@ if (NUIT) {
   charger('reparateur.json', g => {
     g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false; if (o.material) { o.material.envMapIntensity = 0.6; o.material.metalness = Math.min(o.material.metalness, 0.35); } } });
     REP.modele = g.scene; for (const c of g.animations) REP.clips[c.name] = c;
+    for (let k = 0; k < REP.MAX + 1; k++) REP.reserve.push(fabriquerReparateur());   // (trois en même temps au plus, et un qui finit de tomber)
+    chaufferReparateurs();
   }, e => console.error(e));
+}
+/* (Romain, 5 déc., 18 h 59, à la voix : « j'ai l'impression qu'il y a des ralentissements quand les robots réparateurs arrivent ». Mesuré
+   (outils/mesure_acoups.py) : la première image où un réparateur apparaissait durait une demi-seconde — la carte graphique préparait à ce
+   moment-là son programme de dessin et ses images — et chaque arrivée fabriquait un robot entier (un dixième de seconde). Maintenant : les
+   robots sont fabriqués une fois, au chargement, et rangés cachés dans une réserve ; la carte graphique prépare tout d'avance, un morceau
+   par tour d'écran ; un robot cassé retourne dans la réserve au lieu d'être jeté. Rien ne change à l'image ni aux règles.) */
+function fabriquerReparateur() {
+  const gr = new THREE.Group(), piv = new THREE.Group(), m = cloneSquelette(REP.modele); piv.rotation.x = Math.PI / 2; m.scale.setScalar(REP.HAUT / 0.931); piv.add(m); gr.add(piv); gr.visible = false; monde.add(gr);
+  m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0; } });
+  const mix = new THREE.AnimationMixer(m), act = {}; for (const nc of ['marche', 'rayon', 'mort']) act[nc] = mix.clipAction(REP.clips[nc]);
+  act.mort.setLoop(THREE.LoopOnce, 1); act.mort.clampWhenFinished = true;
+  const ombre = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), matDecal(ombreChute, 0xffffff)); ombre.renderOrder = -8; ombre.scale.set(2.9, 2.9, 1); ombre.visible = false; monde.add(ombre);
+  const cercle = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), matDecal(texCercle, 0xffffff)); cercle.renderOrder = -7; cercle.scale.set(3.2, 3.2, 1); cercle.visible = false; monde.add(cercle);
+  const rayon = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texRayon, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide })); rayon.frustumCulled = false; rayon.visible = false; rayon.renderOrder = 6; scene.add(rayon);
+  const lueur = sprite(texVert, 1.5, true); lueur.renderOrder = 7; lueur.material.depthTest = false; lueur.visible = false; scene.add(lueur);
+  const tache = sprite(texVert, 2.4, true); tache.renderOrder = 7; tache.material.depthTest = false; tache.visible = false; scene.add(tache);
+  return { gr, m, mix, act, ombre, cercle, rayon, lueur, tache, lant: m.getObjectByName('Lanterne'), etat: null };
+}
+function chaufferReparateurs() {
+  const R = REP.reserve.slice(), images = new Set(), suite = [];
+  for (const r of R) r.m.traverse(o => { if (o.isMesh) for (const c of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) if (o.material[c]) images.add(o.material[c]); });
+  for (const x of [...images, texRayon, texVert, texCercle, ombreChute]) suite.push(() => { try { rendu.initTexture(x); } catch (_) {} });   // (ses images, une par tour d'écran)
+  // puis chaque robot est vraiment dessiné une fois, invisible (transparent, loin sur le côté) : son squelette, et tout ce qui resterait
+  for (const r of R) {
+    const pieces = [r.gr, r.ombre, r.cercle, r.rayon, r.lueur, r.tache], opa = [r.rayon, r.lueur, r.tache].map(o => o.material.opacity);
+    suite.push(() => { if (r.etat !== null) return; r.gr.position.copy(G(-60, 6, 0)); for (const o of [r.rayon, r.lueur, r.tache]) { o.material.opacity = 0; o.position.copy(r.gr.position).applyMatrix4(monde.matrixWorld); } for (const o of pieces) o.visible = true; r.chauffe = true; });
+    suite.push(() => { if (!r.chauffe) return; r.chauffe = false; [r.rayon, r.lueur, r.tache].forEach((o, i) => { o.material.opacity = opa[i]; }); if (r.etat === null) for (const o of pieces) o.visible = false; });
+  }
+  suite.push(() => { REP.chaud = true; });
+  const pas = () => { const f = suite.shift(); if (f) { f(); requestAnimationFrame(pas); } };
+  let p = null; try { p = rendu.compileAsync(R[0].gr, cam, scene); } catch (_) {}   // (son programme de dessin, préparé sans bloquer l'image quand le navigateur sait le faire)
+  if (p && p.then) p.then(pas, pas); else pas();
 }
 function blesserArmure(n) { if (armure.vie !== undefined) armure.vie = Math.max(0, armure.vie - n); }
 const peutReparateurs = () => !!(NUIT && REP.modele && REP.actifs.filter(r => r.etat !== 'mort').length < REP.MAX);
@@ -2543,16 +2599,11 @@ function lancerReparateurs(combien) {
   for (let k = 0; k < n; k++) {
     const cote = REP.cote; REP.cote = 1 - REP.cote; const libres = REP.postes.filter(p => !REP.actifs.some(r => r.etat !== 'mort' && r.poste === p)); if (!libres.length) return;
     const poste = libres.sort((a, b) => (cote ? -1 : 1) * (a[0] - b[0]))[0], ch = REP.chemins[cote].map(p => p.slice()).concat([[poste[0], poste[1], 0]]);
-    const gr = new THREE.Group(), piv = new THREE.Group(), m = cloneSquelette(REP.modele); piv.rotation.x = Math.PI / 2; m.scale.setScalar(REP.HAUT / 0.931); piv.add(m); gr.add(piv); monde.add(gr);
-    m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0; } });
-    const mix = new THREE.AnimationMixer(m), act = {}; for (const nc of ['marche', 'rayon', 'mort']) act[nc] = mix.clipAction(REP.clips[nc]);
-    act.mort.setLoop(THREE.LoopOnce, 1); act.mort.clampWhenFinished = true; act.marche.timeScale = REP.V / (REP.PAS * (REP.HAUT / 0.931) / REP.TOUR); act.marche.play();
-    const ombre = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), matDecal(ombreChute, 0xffffff)); ombre.renderOrder = -8; ombre.scale.set(2.9, 2.9, 1); monde.add(ombre);
-    const cercle = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), matDecal(texCercle, 0xffffff)); cercle.renderOrder = -7; cercle.scale.set(3.2, 3.2, 1); cercle.visible = false; monde.add(cercle);
-    const rayon = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texRayon, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide })); rayon.frustumCulled = false; rayon.visible = false; rayon.renderOrder = 6; scene.add(rayon);
-    const lueur = sprite(texVert, 1.5, true); lueur.renderOrder = 7; lueur.material.depthTest = false; lueur.visible = false; scene.add(lueur);
-    const tache = sprite(texVert, 2.4, true); tache.renderOrder = 7; tache.material.depthTest = false; tache.visible = false; scene.add(tache);
-    const r = { gr, m, mix, act, ombre, cercle, rayon, lueur, tache, ch, i: 1, x: ch[0][0], y: ch[0][1], z: ch[0][2], a: Math.atan2(ch[1][1] - ch[0][1], ch[1][0] - ch[0][0]), etat: 'marche', t: -k * 0.9, tr: 0, poste, lant: m.getObjectByName('Lanterne'), op: 0 };
+    const r = REP.reserve.pop() || fabriquerReparateur();   // (un robot de la réserve, tout prêt ; on n'en fabrique un que si elle est vide)
+    for (const o of [r.gr, r.ombre, r.cercle, r.rayon, r.lueur, r.tache]) o.visible = false;   // (il se montre à son premier pas : avancerReparateurs)
+    r.m.traverse(o => { if (o.isMesh) o.material.opacity = 0; }); r.ombre.material.opacity = 0; r.cercle.rotation.z = 0;
+    r.mix.stopAllAction(); r.act.marche.timeScale = REP.V / (REP.PAS * (REP.HAUT / 0.931) / REP.TOUR); r.act.marche.play();   // (remis à neuf : la pose de départ, puis la marche depuis son début)
+    Object.assign(r, { ch, i: 1, x: ch[0][0], y: ch[0][1], z: ch[0][2], a: Math.atan2(ch[1][1] - ch[0][1], ch[1][0] - ch[0][0]), etat: 'marche', t: -k * 0.9, tr: 0, poste, op: 0 });
     r.a0 = r.a; REP.actifs.push(r);
   }
 }
@@ -2584,8 +2635,9 @@ function avancerReparateurs(dt) {
     } else if (r.etat === 'leve') { if (r.t > 0.7) { r.etat = 'rayon'; r.tr = 0; } }
     else if (r.etat === 'rayon') { r.tr += dt; soin += REP.SOIN * dt; }
     else if (r.etat === 'mort') { if (r.t > 2.2) r.op = Math.max(0, r.op - dt / 0.8);
-      if (r.t > 3.1) { monde.remove(r.gr, r.ombre, r.cercle); scene.remove(r.rayon, r.lueur, r.tache); r.m.traverse(o => { if (o.isMesh) o.material.dispose(); }); r.ombre.material.dispose(); r.cercle.material.dispose(); r.rayon.material.dispose(); REP.actifs.splice(k, 1); continue; } }
+      if (r.t > 3.1) { for (const o of [r.gr, r.ombre, r.cercle, r.rayon, r.lueur, r.tache]) o.visible = false; r.etat = null; REP.reserve.push(r); REP.actifs.splice(k, 1); continue; } }   // (il retourne dans la réserve)
     let da = r.a0 - r.a; da = Math.atan2(Math.sin(da), Math.cos(da)); r.a += da * Math.min(1, dt * 5);
+    r.gr.visible = r.ombre.visible = true;
     r.gr.position.copy(G(r.x, r.y, r.z)); r.gr.rotation.z = Math.PI / 2 - r.a; r.m.traverse(o => { if (o.isMesh) o.material.opacity = r.op; });
     r.ombre.position.copy(G(r.x, r.y, r.z + 0.012)); r.ombre.material.opacity = 0.7 * r.op;
     r.cercle.visible = REP.cible === r; if (r.cercle.visible) { r.cercle.position.copy(G(r.x, r.y, r.z + 0.02)); r.cercle.rotation.z += dt * 1.2; r.cercle.material.opacity = 0.9 * r.op; }
@@ -2612,7 +2664,7 @@ function boucle(maint) {
   const dt = Math.min(0.05, (maint - avant) / 1000); avant = maint;
   nImg++; if (maint - t0 > 1000) { ips = Math.round(nImg * 1000 / (maint - t0)); nImg = 0; t0 = maint; regler(); $('ips').textContent = ips + (QUAL.pr < QUAL.max ? ' · ' + QUAL.pr.toFixed(2).replace(/0$/, '') : '') + (QUAL.ombres < 1024 ? ' · o' : ''); }
   if (!window.__pilote && demarre) { tSim += dt; etape(dt, tSim); }
-  rendu.render(scene, cam);
+  rendu.render(scene, cam); garderProgrammes();
 }
 function avancer(sec) { for (let k = 0; k < Math.round(sec * 60); k++) { tSim += 1 / 60; etape(1 / 60, tSim); } }   // (pour les essais : le temps du jeu pas à pas)
 function etape(dt, t) {
@@ -2689,7 +2741,7 @@ function poser(nom, t) {   // (essai) un seul mouvement, à un instant donné
   for (const n in actions) { actions[n].play(); actions[n].setEffectiveWeight(n === nom ? 1 : 0); actions[n].timeScale = 0; }
   actions[nom].time = t; melangeur.update(0); MOD.updateMatrixWorld(true); const r = piedsModele(); for (const n of ['LeftUpLeg', 'LeftLeg', 'Hips']) { const o = MOD.getObjectByName(n); r[n + '_q'] = o.quaternion.toArray(); r[n + '_p'] = o.position.toArray(); } r.pistes = actions[nom].getClip().tracks.slice(0, 6).map(k => k.name); r.nbPistes = actions[nom].getClip().tracks.length; r.duree = actions[nom].getClip().duration; return r;
 }
-window.__essai = { THREE, rendu, scene, etape, QUAL, regler, armure, ZN, MAINS, OR, ORBE, HM, T2, RECEP, lancerMain, lancerOrbe, peutMain, peutOrbe, dansZone, distZone, blesser, chocArmure, piliersM: piliers, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
+window.__essai = { THREE, rendu, scene, etape, QUAL, regler, armure, ZN, MAINS, OR, ORBE, HM, T2, RECEP, pretAChaud: () => !!(REP.chaud && T2.chaud === 2), garderProgrammes, lancerMain, lancerOrbe, peutMain, peutOrbe, dansZone, distZone, blesser, chocArmure, piliersM: piliers, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
 /* le combat du Pisteur en 3D (2 décembre) : ce que combat-pisteur-3d/src/rendu3d.js utilise du moteur de l'essai */
 if (COMBAT) {
   window.V3 = { ecran: window.__essai.ecran,

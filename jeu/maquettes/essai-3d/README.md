@@ -1115,6 +1115,61 @@ vif). Réglages : la teinte (1,28 ; 0,86 ; 0,66), la force du reflet (0,95), jus
 - Avec cette mise en ligne sont partis aussi `pisteur/sol.png` et `pisteur/prof.png` de l'autre conversation (ils vont avec le
   `salle.json` qui est dans `essai3d.js`).
 
+## Plus d'à-coups : les réparateurs, la première main de Grosbec, chaque note (5 décembre ; en ligne à 20 h 28, version 1796498934-eb1f)
+
+Romain, à la voix (18 h 59), en essayant le deuxième tiers : « j'ai l'impression qu'il y a des ralentissements quand les robots
+réparateurs arrivent ».
+
+**D'où ça venait.** La première fois qu'une sorte de chose apparaît à l'écran, la carte graphique prépare un « programme de dessin »
+pour elle (et reçoit ses images) ; pendant ce temps, l'image se fige. Mesuré avec `outils/mesure_acoups.py` (le jeu avance image par
+image, chaque image est vraiment dessinée, processeur ralenti six fois ; une image bien plus longue que les autres = un gel à l'écran) :
+
+| | Avant | Après |
+|---|---|---|
+| Le premier réparateur arrive | une image de **505 ms** (2 programmes, 4 images à préparer) | rien à préparer, plus d'image longue |
+| Deux réparateurs de plus | 118 ms (un robot entier fabriqué à chaque arrivée) | rien |
+| Un nouveau groupe après que tous sont cassés | 115 ms : le programme, jeté, était refait | rien |
+| La première main de Grosbec (deuxième tiers) | une image de **450 à 470 ms** (2 programmes, 5 images) | rien à préparer |
+| La première orbe | pas mesuré | rien à préparer |
+| Chaque note qui part du luth | 2 programmes refaits **à chaque note** (sa traînée, sa lueur au sol), jetés à l'impact | rien |
+
+**Ce qui a changé dans le code** (`src/main.js` ; rien ne change à l'image ni aux règles) :
+
+- **La réserve de réparateurs** (`REP.reserve`, `fabriquerReparateur`, `chaufferReparateurs`) : quatre robots sont fabriqués dès que le
+  modèle est chargé, et rangés cachés. Quand un réparateur arrive, on en sort un ; cassé, il y retourne (avant : fabriqué à l'arrivée,
+  jeté à la fin). S'il en faut un cinquième (trois debout et deux qui tombent), il est fabriqué sur le moment. Pendant le chargement, la
+  carte graphique reçoit ses trois images (une par tour d'écran), puis chaque robot est dessiné une fois, transparent, loin hors de
+  l'écran.
+- **`garderProgrammes`** (appelé après chaque image) : un programme de dessin préparé est gardé pour toujours. three.js compte les
+  objets qui se servent d'un programme et le jette à zéro ; on s'ajoute une fois au compte de chacun (`usedTimes`). Il y en a une
+  trentaine en tout.
+- **`chauffer(matières)`** : dessine une fois d'avance, sur un carré minuscule hors de l'écran, ce qui apparaîtra plus tard
+  (`compileAsync` d'abord : sans bloquer l'image quand le navigateur sait le faire). **`chaufferTiers2`** s'en sert pour la flamme dans
+  la main de Grosbec, ses éclairs, la flamme d'un coup reçu, l'orbe, le jet de la lanterne, la traînée et la lueur au sol d'une note.
+  `preparerMain` et `preparerOrbe` sont donc appelés dès le début, plus à la première main ou à la première orbe.
+- Pour les essais : `__essai.pretAChaud()` dit quand tout est prêt (`REP.chaud`, `T2.chaud === 2`). **Un essai doit l'attendre** : ici,
+  sans carte graphique, la page ne fait que deux tours d'écran par seconde et la préparation prend une dizaine de secondes (sur un
+  téléphone : moins d'une seconde).
+
+**Vérifié** : `outils/essai_reparateurs_reserve.py` — 23 règles, toutes bonnes : un robot qui ressert fait exactement comme la première
+fois (même chemin, même temps d'arrivée, **chaque os au même endroit** en marche, au rayon, cassé : écart 0), rien ne reste affiché quand
+il est rangé, pas un programme de plus après trois passages, le cinquième robot fabriqué sur le moment marche. Les anciens essais
+repassent (liste dans la passation).
+
+**Pas réglé, à savoir** :
+
+- **Ce que coûtent les réparateurs tant qu'ils sont là.** Chacun est un modèle de 40 000 triangles (l'armure : 37 000, le Barde :
+  21 000) : avec trois réparateurs, une image passe de 59 000 à 179 000 triangles. Ce n'est pas changé. Si chez Romain ça rame **tout le
+  temps qu'ils sont là** (pas seulement à l'arrivée), il faudra alléger le modèle (≈ 10 000 triangles ; à vérifier à l'œil ; **avec son
+  go**, c'est le modèle qu'il a choisi). Lui demander le chiffre en haut à gauche avec trois réparateurs.
+- **La première fois des sorts du premier tiers** (cristaux, vague, coup de poing, fissures, soin) : pas passée en revue. `mesure_acoups.py
+  tiers2` est prêt pour ça.
+- **Les essais pas à pas et les vidéos** : en mode pas à pas, chaque vidéo est recalée à chaque image, et ici (sans carte graphique) une
+  image peut alors durer plusieurs secondes. C'est un défaut des essais, pas du jeu ; c'est ce qui rend `essai_tiers2.py` si long.
+- **Le combat du Pisteur en 3D** (`combat-pisteur-3d`) se sert de ce moteur (`window.V3TICK` → `boucle`) : `garderProgrammes` s'y
+  appliquera à sa prochaine construction. Sans danger, et utile (ses golems vont et viennent).
+- **Pas essayé sur un vrai téléphone.**
+
 ## Le deuxième tiers de la phase 2 : la main glacée, la main brûlante, les orbes (5 décembre ; en ligne à 18 h 29, version 1796491798-820d)
 
 Romain, à la voix (16 h 49) : « tu vas pouvoir attaquer le deuxième tiers » ; « il faut générer une image de la salle glacée » ; « pour le
