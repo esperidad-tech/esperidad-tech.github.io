@@ -3,10 +3,10 @@
 import pathlib, threading, http.server, functools, socketserver
 from playwright.sync_api import sync_playwright
 ici = pathlib.Path(__file__).resolve().parent; racine = ici.parent; src = racine / 'src'
-code = '\n'.join((src / f).read_text() for f in ['outils.js', 'pantins-data.js', 'golems.js'])
+code = '\n'.join((src / f).read_text() for f in ['outils.js', 'pantins-data.js', 'films-data.js', 'golems.js'])
 html = "<!DOCTYPE html><html><body style='margin:0;background:#2a2438'><canvas id=c></canvas><script>" + code + r"""
 const types = ['trotteur', 'soldat', 'bouclier', 'lanceur', 'fonceur', 'danseur', 'gros'];
-const ETATS = [{ phi: 0.05, pied: 0 }, { phi: 0.6, pied: 0 }, { phi: 0.95, pied: 1 }, { etat: 'arme' }, { etat: 'frappe', u: 0.5, tf: 0.12 }, { yaw: -1, phi: 0.8 }, { gele: true }];
+const ETATS = [{ phi: 0.05, pied: 0 }, { phi: 0.6, pied: 0 }, { yaw: 1, phi: 0.3, pied: 1 }, { etat: 'arme', ta: 0.4, P: 0.5 }, { etat: 'frappe', u: 0.5, tf: 0.2 }, { yaw: -1, phi: 0.8 }, { gele: true }];
 const SPEC = { bouclier: { sansBouclier: true }, fonceur: { etat: 'charge', t: 0.3 }, danseur: { etat: 'tourne', k: 1 }, lanceur: { tf: 0.2 }, gros: { teinte: 'rgba(110,4,0,.6)', grandit: 0.6 } };
 const CW = 300, CH = 380, c = document.getElementById('c'); c.width = CW * 8; c.height = CH * 7; const g = c.getContext('2d');
 g.fillStyle = '#2a2438'; g.fillRect(0, 0, c.width, c.height);

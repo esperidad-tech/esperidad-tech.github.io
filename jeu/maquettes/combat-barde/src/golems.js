@@ -46,7 +46,47 @@ const Golems = (() => {
     return p;
   }
   const pret = nom => planches[nom] && planches[nom].ok;
-  function prevoir(types) { for (const t of types) { if (PANTIN[t]) planche(PANTIN[t]); if (t === 'bouclier' && DEF['porte-dalle-nu']) planche('porte-dalle-nu'); } }
+
+  // ---------- LES FILMS (5 déc., après-midi) : les golems repeints par Higgsfield vus un peu de dessus, comme le temple, puis
+  // animés par des vidéos Higgsfield (marche sur place, attaque, mort) dont on a tiré les images. Romain : « que ça soit logique par
+  // rapport à la perspective » ; « garder la définition des images peintes » ; « des transitions jolies, un effet un peu animé ».
+  // Pour l'instant : le rôdeur. Les autres gardent leurs morceaux découpés en attendant. ----------
+  const FILM = { trotteur: 'rodeur' };
+  const FD = typeof FILMS === 'undefined' ? {} : FILMS;
+  for (const nom in FD) for (const vue in FD[nom]) {          // sa boîte (pour le teinter) : tout ce que ses images couvrent
+    const V = FD[nom][vue]; let x0 = 1e9, x1 = -1e9, y0 = 1e9;
+    for (const f in V.films) for (const r of V.films[f]) if (r) { x0 = Math.min(x0, r[4]); x1 = Math.max(x1, r[4] + r[2]); y0 = Math.min(y0, r[5]); }
+    V.boite = [x0, y0, x1 - x0, -y0];
+  }
+  const filmes = {};
+  function planchesFilm(nom) {
+    if (!FD[nom]) return null;
+    if (!filmes[nom]) { filmes[nom] = {}; for (const vue in FD[nom]) { const im = new Image(); im.decoding = 'async'; const q = filmes[nom][vue] = { img: im, ok: false, err: false }; im.onload = () => { q.ok = true; }; im.onerror = () => { q.err = true; }; im.src = BASE + 'golems/' + nom + '-' + vue + '.webp'; } }
+    return filmes[nom];
+  }
+  const filmPret = type => { const nom = FILM[type], f = nom && planchesFilm(nom); if (!f) return false; for (const v in f) if (!f[v].ok) return false; return true; };
+  // quelle vue, quelle image : (o : comme pour les pantins, plus ta, P : le temps depuis qu'il arme, la durée d'un temps)
+  function imageFilm(type, o, mort) {
+    const nom = FILM[type], F = FD[nom], vue = mort ? 'face' : (o.yaw ? 'trois' : 'face'), V = F[vue] || F.face, mir = !mort && o.yaw < 0 ? -1 : 1;
+    const ch = (film, u) => { const L = V.films[film] || V.films.marche; let i = Math.max(0, Math.min(L.length - 1, Math.floor(u * L.length))); while (i > 0 && !L[i]) i--; return L[i] || L[0]; };
+    let r;
+    if (mort != null) r = ch('mort', Math.min(0.999, mort / 1.0));
+    else {
+      const A = V.films.attaque, c = (V.coup && V.coup.attaque) || Math.floor((A ? A.length : 1) * 0.45), n = A ? A.length : 1;
+      if (A && o.tf < 0.6) r = A[Math.min(n - 1, Math.max(c - 2, 0) + Math.floor(o.tf / 0.6 * (n - Math.max(c - 2, 0))))];   // le coup, puis le retour
+      else if (A && o.etat === 'arme') r = A[Math.min(c - 2, Math.floor(Math.min(1, (o.ta || 0) / (o.P || 0.5)) * Math.max(1, c - 2)))];   // il se ramasse
+      else if (o.fige) r = ch('marche', 0);
+      else r = ch('marche', ((o.pied ? 1 : 0) + o.phi) / 2 % 1);   // un pas complet tous les deux temps
+      r = r || ch('marche', 0);
+    }
+    return { img: filmes[nom][vue] ? filmes[nom][vue].img : null, r, V, mir };
+  }
+  function brutFilm(g, type, x, y, sc, o, mort) {
+    const q = imageFilm(type, o, mort); if (!q.img || !q.r) return;
+    const T = TYPES[type], f = T.haut * sc / q.V.haut * (o.grandit != null && o.grandit < 1 ? o.grandit : 1), r = q.r;
+    g.save(); g.translate(x, y); g.scale(q.mir * f, f); g.drawImage(q.img, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]); g.restore();
+  }
+  function prevoir(types) { for (const t of types) { if (FILM[t] && FD[FILM[t]]) planchesFilm(FILM[t]); else if (PANTIN[t]) planche(PANTIN[t]); if (t === 'bouclier' && DEF['porte-dalle-nu']) planche('porte-dalle-nu'); } }
 
   // ---------- les matrices (comme celles de la toile : x' = a x + c y + e ; y' = b x + d y + f) ----------
   const mul = (A, B) => [A[0] * B[0] + A[2] * B[1], A[1] * B[0] + A[3] * B[1], A[0] * B[2] + A[2] * B[3], A[1] * B[2] + A[3] * B[3], A[0] * B[4] + A[2] * B[5] + A[4], A[1] * B[4] + A[3] * B[5] + A[5]];
@@ -214,19 +254,22 @@ const Golems = (() => {
   // dessiner un golem : (x, y) ses pieds sur la toile ; sc sa taille (1 : à la profondeur du Barde)
   // o : { yaw, etat, k, pied, phi, t, id, u, tf, sansBouclier, gele, teinte, alpha, grandit }
   function dessiner(g, type, x, y, sc, o, leve = 1) {
-    const T = TYPES[type], nom = choisir(type, o), top = y - T.haut * sc;
-    if (!DEF[nom] || !pret(nom)) { planche(nom); return top; }
+    const T = TYPES[type], top = y - T.haut * sc, film = FILM[type] && FD[FILM[type]] && filmPret(type);
+    const nom = film ? null : choisir(type, o);
+    if (!film) { if (FILM[type] && FD[FILM[type]]) return top; if (!DEF[nom] || !pret(nom)) { planche(nom); return top; } }
+    const peindre = c => film ? brutFilm(c, type, x, y, sc, o) : brut(c, type, nom, x, y, sc, o);
     const teinte = o.gele ? 'rgba(150,225,255,.45)' : o.teinte, alpha = o.alpha == null ? 1 : o.alpha;
-    if (!teinte) { if (alpha < 1) g.globalAlpha = alpha; brut(g, type, nom, x, y, sc, o); if (alpha < 1) g.globalAlpha = 1; return top; }
+    if (!teinte) { if (alpha < 1) g.globalAlpha = alpha; peindre(g); if (alpha < 1) g.globalAlpha = 1; return top; }
     // teinté : on le peint à part, on le colore, puis on le pose
-    const def = DEF[nom], f = T.haut * sc / def.haut, b = def.boite, m = g.getTransform(), K = Math.max(0.5, Math.hypot(m.a, m.b));
+    const VF = film ? FD[FILM[type]][o.yaw ? 'trois' : 'face'] || FD[FILM[type]].face : null;
+    const def = film ? { haut: VF.haut, boite: VF.boite } : DEF[nom], f = T.haut * sc / def.haut, b = def.boite, m = g.getTransform(), K = Math.max(0.5, Math.hypot(m.a, m.b));
     const marge = 0.25, hw = Math.max(-b[0], b[0] + b[2]) * (1 + marge) * f, bw = 2 * hw, bh = b[3] * (1 + 2 * marge) * f, bx = x - hw, by = y - b[3] * (1 + marge) * f;
     const cw = Math.ceil(bw * K), ch = Math.ceil(bh * K);
     if (!hors) { hors = toile(cw, ch); horsG = hors.getContext('2d'); }
     if (hors.width < cw || hors.height < ch) { hors.width = Math.max(hors.width, cw); hors.height = Math.max(hors.height, ch); }
     horsG.setTransform(1, 0, 0, 1, 0, 0); horsG.globalCompositeOperation = 'source-over'; horsG.clearRect(0, 0, cw + 2, ch + 2);
     horsG.setTransform(K, 0, 0, K, -bx * K, -by * K);
-    brut(horsG, type, nom, x, y, sc, o);
+    peindre(horsG);
     horsG.setTransform(1, 0, 0, 1, 0, 0); horsG.globalCompositeOperation = 'source-atop'; horsG.fillStyle = teinte; horsG.fillRect(0, 0, cw, ch);
     horsG.globalCompositeOperation = 'source-over';
     if (alpha < 1) g.globalAlpha = alpha;
@@ -236,6 +279,10 @@ const Golems = (() => {
   }
   // un golem qui vole en morceaux : t (secondes depuis sa mort), graine (pour que chaque mort soit différente)
   function eclater(g, type, x, y, sc, o, t, graine = 1) {
+    if (FILM[type] && FD[FILM[type]]) {
+      if (!filmPret(type) || t > 1.25) return;
+      g.globalAlpha = Math.max(0, Math.min(1, (1.25 - t) / 0.3)); brutFilm(g, type, x, y, sc, o, t); g.globalAlpha = 1; return;
+    }
     const T = TYPES[type], nom = choisir(type, o), def = DEF[nom], p = planches[nom];
     if (!def || !p || !p.ok || t > 1.1) return;
     const f = T.haut * sc / def.haut, oo = normal({ ...o, etat: 'marche', phi: 0.5 });
@@ -274,7 +321,7 @@ const Golems = (() => {
     TYPES, TAILLE, PANTIN, DEF, dessiner, eclater, prevoir, dalle, eclat,
     regler() {}, precuire() {}, image() { return null; },
     set base(b) { BASE = b; }, pret,
-    get file() { let n = 0; for (const k in planches) if (!planches[k].ok && !planches[k].err) n++; return n; },
+    get file() { let n = 0; for (const k in planches) if (!planches[k].ok && !planches[k].err) n++; for (const k in filmes) for (const v in filmes[k]) if (!filmes[k][v].ok && !filmes[k][v].err) n++; return n; },
     get cuits() { let n = 0; for (const k in planches) if (planches[k].ok) n++; return n; }, get cuites() { return Object.keys(planches).length; },
   };
 })();

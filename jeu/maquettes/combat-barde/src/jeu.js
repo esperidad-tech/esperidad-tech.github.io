@@ -1076,6 +1076,8 @@ function dessinerMetronome(now, b, joue) {
   if (now - G.tCoeurRouge < 0.3) { g.globalAlpha = 1 - (now - G.tCoeurRouge) / 0.3; D.ell(g, 0, -30, 34, 40, 'rgba(255,60,60,.5)'); g.globalAlpha = 1; }
   g.restore();
 }
+// l'ombre d'un golem sur les dalles : noire au milieu, qui s'efface sur les bords (Romain, 5 déc. : « il y a pas d'ombre »)
+function ombreSol() { return ombreSol.s || (ombreSol.s = Ou.sprite(80, 30, 40, 15, 2, x => { x.scale(1, 0.34); x.fillStyle = Ou.rad(x, 0, 0, 0, 40, [[0, 'rgba(0,0,0,.78)'], [0.45, 'rgba(0,0,0,.55)'], [1, 'rgba(0,0,0,0)']]); x.fillRect(-40, -40, 80, 80); })); }
 function dessinerSbire(s, yy, now, pul) {
   const b = G.beat, T = D.TYPES[s.type], u = (now - s.tBouge) / 0.16;
   let x = drawX(s, now), y = yy;
@@ -1093,13 +1095,13 @@ function dessinerSbire(s, yy, now, pul) {
   if (s.sonne && !s.gele) x += Math.sin(now * 24 + s.id) * 1.4;
   // on le pose sur le parvis peint
   const sc = VK(y), X = VX(x), Y = VY(y) - (u > 0 && u < 1 ? Math.sin(u * Math.PI) * 3 * sc : 0);
-  const o = { yaw, etat, k, pied, phi, t: now, id: s.id, u: uu, tf: now - (s.tFrappe == null ? -9 : s.tFrappe), sansBouclier: s.sansBouclier, gele: s.gele, fige };
+  const o = { yaw, etat, k, pied, phi, t: now, id: s.id, u: uu, tf: now - (s.tFrappe == null ? -9 : s.tFrappe), ta: now - (s.tArme == null ? -9 : s.tArme), P: s.P || (b ? b.P : 0.5), sansBouclier: s.sansBouclier, gele: s.gele, fige };
   // il sort de son portail : rouge sombre, il grandit et s'allume
   const ne = (now - s.tNe) / 0.55;
   if (ne < 1 && s.entree) { const e = Math.max(0, ne); o.grandit = 0.3 + 0.7 * ease(e); o.alpha = Math.min(1, 0.15 + e * 1.3); o.teinte = `rgba(110,4,0,${(0.9 * (1 - e)).toFixed(3)})`; }
   else if (s.entree) { G.chocs.push({ x: s.x, y: s.y, t0: now }); if (T.r >= 18) { G.secoue = Math.max(G.secoue, T.r >= 25 ? 0.45 : 0.2); if (ac) I.choc(ac.currentTime + 0.01, T.r / 18); } s.entree = null; }
   s.dernierO = o;
-  Ou.poser(g, Ou.lueur(40, '0,0,0', 0.3, 0, 1), X, Y + 1, T.haut * sc * 0.34 / 40 * (o.grandit || 1), 0.5 * (o.alpha == null ? 1 : o.alpha)); // son ombre
+  { const om = ombreSol(), k = T.haut * sc * 0.5 / 40 * (o.grandit || 1); Ou.poser(g, om, X, Y + 1, k, 0.9 * (o.alpha == null ? 1 : o.alpha)); } // son ombre sur les dalles
   const haut = SANS.includes('golems') ? Y - 40 : Golems.dessiner(g, s.type, X, Y, sc, o);
   const flash = Math.max(0, 1 - (now - s.tFlash) / 0.12);
   if (flash > 0.05) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = flash * 0.8; Golems.dessiner(g, s.type, X, Y, sc, { ...o, teinte: null, alpha: 1 }); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } // touché : il s'illumine
