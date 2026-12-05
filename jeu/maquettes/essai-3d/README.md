@@ -1061,8 +1061,8 @@ coude), le corps sombre sous les plaques, et le mouvement du tissu.
 Ce que Romain a dit : « quand les cristaux éclatent après la flamme […] il y a une image où le cristal disparaît » ; « le cristal ne
 change pas du tout de couleur avec l'arrivée de la vague » (proposé à la voix et accepté, « ce sera plus réaliste comme ça » : un
 reflet chaud, fort en bas, qui s'efface vers la pointe) ; « quand le cristal se brise, il faut qu'il ait la même teinte, exactement
-pareil ». Et une **troisième zone du coup de poing, au centre** (gauche, droite, centre) : voir la passation (ses deux vidéos sont
-arrivées à 13 h 06).
+pareil ». Et une **troisième zone du coup de poing, au centre** (gauche, droite, centre) : faite, voir plus bas « La zone du CENTRE du
+coup de poing ».
 
 Images : `captures/cristaux-reflet-avant-apres.jpg` (à gauche avant, à droite après, à quatre moments de la vague),
 `captures/cristaux-bris-suite.jpg` (du feu qui s'éteint au bris : aucun saut).
@@ -1114,6 +1114,89 @@ vif). Réglages : la teinte (1,28 ; 0,86 ; 0,66), la force du reflet (0,95), jus
 - **Pas touché** : les autres films (vague, coup de poing, fournaise, éclairs) n'ont toujours pas d'étiquette de couleur.
 - Avec cette mise en ligne sont partis aussi `pisteur/sol.png` et `pisteur/prof.png` de l'autre conversation (ils vont avec le
   `salle.json` qui est dans `essai3d.js`).
+
+## La zone du CENTRE du coup de poing (5 décembre ; en ligne à 14 h 05, version `1796475851-9d06`)
+
+Ce que Romain a demandé (à la voix vers 12 h 15 : « une version gauche, droite et au centre » ; par écrit à 13 h 06, avec ses deux
+vidéos) : « recaler cette vidéo par rapport à l'image. Pour que ça rentre pile poil au pixel près. Quitte à redimensionner un petit peu
+la vidéo. Et ensuite, il faut monter les deux vidéos et faire des accélérés au bon moment. Et il faut faire en sorte que la vidéo,
+elle dure à peu près autant que les autres […] ça touche uniquement la zone centrale. Donc tu peux faire les zones rouges et les zones
+vertes. Mais il faut que le montage soit fluide et joli, qu'il n'y ait pas de bugs bizarres. […] Tout le travail, c'est avec les
+accélérés. »
+
+Ses deux vidéos Higgsfield (`origine/nuit/romain/coup-de-poing-centre-1-fissures-9e37fa25.mp4` et `…-2-explosion-a4ae969b.mp4`,
+106 images chacune, 25 par seconde) : **A** (1920 × 1080) — la place calme, une étincelle au sol, les fissures qui s'ouvrent, la
+colonne de lumière qui jaillit et qui tient ; **B** (2206 × 946) — la colonne au plus fort, toute la place éclairée, puis elle retombe
+et les braises s'éteignent. Les outils, dans l'ordre : `outils/salle-nuit/centre/LISEZ-MOI.md`.
+Images : `captures/coup-centre-montage.jpg` (douze moments du film), `captures/coup-centre-zone.jpg` (la zone),
+`captures/coup-centre-dans-le-jeu.jpg`.
+
+### 1. Le calage sur la peinture (`caler_centre.py`, contrôle : `mesure_calage.py`)
+
+- La peinture de référence est **celle du jeu**, `site/nuit/fond.jpg` (l'image `b5e242e6` de l'ancien `outils/calage/caler.py` porte un
+  petit personnage au milieu de la place : pas celle-là).
+- A n'a ni la forme ni le cadre de la peinture (refaite par Higgsfield en 16:9) : redressée (perspective), puis déformée finement en
+  trois passes, point par point, sur son image calme ; la petite dérive d'une image à l'autre (jusqu'à 1,9 pixel) est rattrapée ; les
+  couleurs sont ramenées à celles de la peinture. B est presque en place : même travail, plus léger, sur sa dernière image (le trou
+  de braises masqué).
+- **Ce qui reste d'écart** : 0,30 pixel au milieu pour A (9 points sur 10 sous 0,79), 0,26 pour B (9 sur 10 sous 0,82).
+- **A ne montre que 88 % de la largeur de la peinture** : ses bords gauche et droit sont complétés avec la peinture. Ça ne se voit pas :
+  dans A, la lumière n'arrive pas jusqu'aux bords.
+
+### 2. Le montage (`monter_centre.py` ; les vitesses : `CLES`, en tête du fichier)
+
+Bout à bout, les deux vidéos durent 8,5 s ; le film du jeu dure **4,0 s** (96 images à 24 par seconde ; gauche : 3,9 s, droite : 4,0 s).
+
+| Dans le film | Ce qu'on voit | Vitesse |
+|---|---|---|
+| 0 → 0,19 s | la place calme (le début de A est coupé) | normale |
+| 0,19 → 1,58 s | l'étincelle, les fissures qui s'ouvrent | normale |
+| 1,58 → 1,96 s | la colonne jaillit | normale |
+| 1,96 → 2,25 s | la colonne tient (le raccord entre A et B est là) | × 6 |
+| 2,25 → 2,92 s | elle enfle, toute la place s'éclaire (le plus fort à 2,62 s) | normale |
+| 2,92 → 3,42 s | elle retombe | de × 1 à × 3,3 |
+| 3,42 → 3,9 s | les fissures s'éteignent, les braises | × 5 environ |
+
+- **La vitesse ne descend jamais sous la normale** (pas d'image répétée) et change en douceur (une courbe, pas des marches).
+- Dans un accéléré, chaque image du film est la **moyenne des images qu'elle recouvre** (un flou de mouvement), calculée en lumière vraie.
+- **Le raccord** : B commence au moment où A finit, mais pas au pixel près (Higgsfield a redessiné les fissures). B est glissé sur A
+  autour des fissures, les quatre dernières images de A fondent dans les quatre premières de B, et la lumière de B est rattrapée sur
+  ses dix premières images (elle était un peu plus sombre). Le raccord tombe dans l'accéléré × 6.
+- Là où rien ne bouge, l'image est ramenée à l'image calme (le grain de la vidéo ne fait pas « vivre » le sol).
+- Le film finit sur le trou encore rougeoyant : comme à gauche et à droite, c'est le jeu qui l'efface sur sa dernière demi-seconde.
+
+### 3. Le film et la zone (`encoder_coup.sh`, `zone_centre.py` → `site/nuit/coup-c.*`, `coup.json`)
+
+- `coup-c.mp4` (2,6 Mo), `coup-c.webm`, `coup-c-ref.jpg` (l'image de départ), `coup-c.jpg` (le plus fort, si le film ne joue pas) ;
+  avec l'étiquette de couleur (les films de gauche et de droite n'en ont toujours pas).
+- **La zone** (Romain n'en a pas peint pour le centre) : tirée de la vidéo — les fissures de lumière juste après le jaillissement, plus
+  celles qui restent à la fin, réunies en une seule tache arrondie. 4231 cases sur les 9830 du sol libre (gauche : 4792, droite : 4061) ;
+  elle recouvre un peu la gauche et la droite (1917 et 1434 cases) ; 97 cases ne sont dans aucune des trois.
+- `coup.json`, `zones.centre` : `fissures` 0,19 (l'étincelle tombe quand le poing touche le palier), `explosion` 1,6, `pic` 2,62,
+  `fin` 4,0, **`fenetre` 1,3** (on est touché tant que la colonne est là ; 0,6 s à gauche et à droite), `centre` [10,3 ; 16,3] =
+  **le pied de la colonne** (c'est de là que part la lumière sur les héros ; le milieu de la zone est 6 m plus haut), `teinte`.
+
+### 4. Dans le jeu (`src/main.js`)
+
+- Trois zones : `coupTexC`, `refCe`, le tableau `im` du chargement de `coup.json` ; `coupDePoing(cote)` tire au hasard parmi les zones
+  de `coup.json` ; la fenêtre où l'on est touché se lit dans la zone (`I.fenetre || 0.6`).
+- **Pour la revue de Romain** : le premier coup d'une visite est celui du centre, les suivants au hasard entre les trois (`CP.vuCentre`) —
+  **à retirer quand il l'aura vu.**
+
+### Vérifié / pas vérifié
+
+- **Vérifié** : le coup du centre photographié à 23 moments dans le jeu (`outils/essai_centre.py photos`) — l'étincelle quand le poing
+  touche, les fissures, la colonne, la place éclairée, la fin propre ; la règle sur dix endroits (`essai_centre.py zone` : dans la zone →
+  touché, ailleurs → rien) ; les trois coups en temps réel (`essai_centre_reel.py`) ; le bouton « Coup » (`essai_premier.py`) ; aucune
+  erreur, y compris dans le moteur de Safari (`essai_webkit_centre.py`).
+- **L'image calme du film contre son image de départ, dans le navigateur** (`essai_couleur_coup.py` ; le jeu ne montre du film que ce qui
+  s'écarte de plus de 9 niveaux) : 1,05 % des points au-dessus de 9 (gauche : 0,83 % ; droite : 0,69 %), 0,01 % au-dessus de 28 ; pas de
+  décalage de couleur (moins d'un demi-niveau).
+- **Pas vérifié** : un vrai iPhone ou iPad. Le moteur de Safari de l'atelier montre du noir à la place des vidéos (pour les trois zones) :
+  il ne dit rien de l'image. La seconde la plus lourde du film fait 10,5 Mbit (gauche : 6,0 ; droite : 4,7) — dans les limites du format,
+  mais c'est le plus lourd des trois.
+- **Inventé, à faire valider par Romain** : les endroits des accélérés ; la forme de la zone ; la fenêtre de 1,3 s.
+- **À lui dire** : le pied de la colonne tombe en bas de l'écran, juste à côté des boutons de sorts (c'est là qu'il est dans ses vidéos).
 
 ## Ce qui n'est pas fait
 
