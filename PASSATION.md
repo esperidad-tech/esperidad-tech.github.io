@@ -1,6 +1,8 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 5 décembre, 17 h 35)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 5 décembre, 17 h 58)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**5 décembre, 17 h 56 — COMBAT DU BARDE, version 9 (`1796489815-7e32`, même adresse : https://claude.ai/artifact/AQTR3occCQm8grWZXaPi3t) — LES SEPT GOLEMS DE FACE** — Romain (17 h 25) : « il faut refaire toutes les animations, mais vraiment qu'ils soient presque de face » ; le mortier « énorme », qui « marche sur tous les décors » ; Grosbec « par-dessus le décor ». Fait : marche, attaque et mort de chaque golem refaites de face (vidéos 480p payées avec le cashback : 0,2 crédit) ; le mortier plus petit (`TAILLE.lanceur` 2,1), sa pierre part du godet ; la poussière des morts grise ; les poteaux de l'escalier repeints par-dessus les pieds de Grosbec. **⚠️ Pour le combat de l'Alchimiste : `combat-barde/src/films-data.js` a changé pour les sept golems → recopier TOUTES les planches `combat-barde/images/golems/*-face.webp` et `porte-dalle-sans.webp` avant la prochaine construction.** Ouvert : l'avis de Romain ; le halo ; les portails de côté. Bible § 18.25 (fin) ; `combat-barde/LISEZ-MOI.md` ; jobs : `claude/combat-barde-2d-higgsfield.md`.
 
 **5 décembre, 17 h 20 — COMBAT DU BARDE, version 8 (`1796487305-abe9`)** : un golem qui s'écroule est peint à sa place, du fond vers le devant (Romain, 17 h 14 : son tas passait devant les golems qui avançaient). Bible § 18.25 (fin).
 
