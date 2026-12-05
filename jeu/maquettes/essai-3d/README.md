@@ -1115,6 +1115,24 @@ vif). Réglages : la teinte (1,28 ; 0,86 ; 0,66), la force du reflet (0,95), jus
 - Avec cette mise en ligne sont partis aussi `pisteur/sol.png` et `pisteur/prof.png` de l'autre conversation (ils vont avec le
   `salle.json` qui est dans `essai3d.js`).
 
+## Les dégâts des sorts ; les cristaux arrêtent les sorts (5 décembre, en ligne à 16 h 21, version `1796484072-de57`)
+
+Romain, à la voix (vers 16 h, après avoir essayé les réparateurs : « OK, c'est plutôt sympa ») : « quand on tire avec le gros sort de feu,
+ça fait pas les bons dégâts » ; « les cristaux arrêtent les sorts » — [Claude] ils doivent les arrêter, comme les colonnes du § 18.14, et un
+réparateur caché derrière un cristal est protégé aussi : « voilà, c'est exactement ça ». Il avait un troisième point, oublié (« je l'ai plus
+en tête. Vas-y, lance le boulot »).
+
+- **Les dégâts** (`SORTS.*.degats`) : ceux du § 18.14 — **la note glacée (le sort rapide) 10 points, la note de feu (le gros sort) 50** ;
+  l'acide : 10, comme un sort rapide, en attendant sa décision. Avant : 12 pour tous (un chiffre posé pour faire marcher la barre de vie).
+- **Les cristaux arrêtent les sorts** (`cristalSurLeChemin`, `avancerTirs`) : une note qui rencontre un cristal debout éclate contre lui et y
+  laisse un moment sa lueur (de givre, de feu ou d'acide) ; l'armure ne perd rien, le réparateur visé derrière n'est pas cassé. Il faut se
+  décaler ou s'avancer. Le cristal lui-même n'est pas abîmé (seule la vague le casse).
+- **Changé pour que ça se lise** : les notes traversent maintenant la place **à hauteur d'homme** (1,5) et ne montent vers Grosbec qu'au pied
+  des marches. Avant, elles montaient tout de suite et seraient passées au-dessus des cristaux éloignés.
+- **Vérifié** (`outils/essai_sorts_cristaux.py`, sept règles, toutes bonnes) : derrière un cristal, glace et feu arrêtés, la vie ne bouge
+  pas ; décalé : − 10, − 50, − 10 ; un réparateur caché derrière le cristal reste debout, puis cassé dès qu'on se décale. Photo :
+  `captures/sort-arrete-par-un-cristal.png`. **Pas vérifié** : un vrai téléphone ; son avis sur le nouveau trajet des notes.
+
 ## Les réparateurs (5 décembre ; en ligne à 15 h 24, version `1796480648-7dbd`)
 
 Ce que Romain a dit à la voix (de 14 h 37 à 14 h 45) : « tu les fais arriver en 3D, par les côtés. Il y a des sortes d'escaliers avec
@@ -1143,7 +1161,7 @@ de Higgsfield ne marche que pour les formes humaines). Fichier du jeu : `site/re
 - **Le rayon** : arrivé, il se tourne vers Grosbec, lève sa lanterne (0,7 s), puis un ruban vert qui bat part du cristal de la lanterne
   jusqu'au cœur de l'armure ; **5 points par seconde chacun tant qu'il est debout** (`REP.SOIN`). Sa lanterne luit tout le temps.
 - **La vie de l'armure** : l'essai n'en avait pas. Une barre toute simple en bas (700 sur 1000 au départ) : rouge, verte quand on le
-  soigne, avec « + 10 par seconde ». Un sort qui touche l'armure lui enlève 12 points.
+  soigne, avec « + 10 par seconde ». Un sort qui touche l'armure lui enlève ses points (10 ou 50 : voir « Les dégâts des sorts », plus haut ; 12 pour tous jusqu'à 16 h 21).
 - **Viser** (§ 18.14) : on touche un réparateur n'importe où sur son corps (`viserAuDoigt`, avec de la marge) : un cercle doré tourne sous
   lui, les sorts partent vers lui ; **un sort le casse** (`casserReparateur`) : il s'affale, s'efface, et la cible repasse sur l'armure.
 - Changé aussi : `partir` et `avancerTirs` (chaque note a sa cible), le `pointerdown` de la page (toucher un réparateur passe avant le pouce).

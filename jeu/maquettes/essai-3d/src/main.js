@@ -448,10 +448,12 @@ const PETITES = { glace: [texNote('#e6f8ff', false), texNote('#e6f8ff', true)], 
 const T_LUEUR = { or: texLueur('rgba(255,200,90,.95)'), feu: texLueur('rgba(255,120,40,.95)'), glace: texLueur('rgba(140,220,255,.95)'), rouge: texLueur('rgba(255,70,40,.95)'), poussiere: texLueur('rgba(225,205,175,.55)'),
   acide: texLueur('rgba(190,255,40,.95)'), fumee: texLueur('rgba(215,240,150,.5)'), soin: texLueur('rgba(130,240,165,.95)'),
   violet: texLueur('rgba(175,110,255,.95)'), fumeeOmbre: texLueur('rgba(70,30,120,.55)') };
+// (les dégâts : ceux du § 18.14 — le sort rapide 10 points, le gros sort de feu 50 ; Romain, 5 déc., 16 h : « le gros sort de feu, ça fait pas les bons
+//  dégâts » : l'essai enlevait 12 pour tous. L'acide : un sort rapide, 10, en attendant qu'il décide.)
 const SORTS = {
-  glace: { lum: 0x7fd8ff, I: 22, dist: 5, v: 12, taille: 1.2, sol: 1.8, petite: '#d8f6ff', charge: 0x8fe0ff, boum: 0x9fe8ff, main: 0xa8e8ff },
-  feu: { lum: 0xff7a2a, I: 40, dist: 7, v: 9, taille: 1.45, sol: 2.6, petite: '#ffc070', charge: 0xff8a3a, boum: 0xff8a3a, main: 0xffa050 },   // (la note de feu plus grosse : c'est le gros sort)
-  acide: { lum: 0xb8ff30, I: 26, dist: 5.5, v: 11, taille: 1.2, sol: 2.0, petite: '#e2ff7a', charge: 0xc4ff40, boum: 0xc8ff40, main: 0xd0ff60 },
+  glace: { degats: 10, lum: 0x7fd8ff, I: 22, dist: 5, v: 12, taille: 1.2, sol: 1.8, petite: '#d8f6ff', charge: 0x8fe0ff, boum: 0x9fe8ff, main: 0xa8e8ff },
+  feu: { degats: 50, lum: 0xff7a2a, I: 40, dist: 7, v: 9, taille: 1.45, sol: 2.6, petite: '#ffc070', charge: 0xff8a3a, boum: 0xff8a3a, main: 0xffa050 },   // (la note de feu plus grosse : c'est le gros sort)
+  acide: { degats: 10, lum: 0xb8ff30, I: 26, dist: 5.5, v: 11, taille: 1.2, sol: 2.0, petite: '#e2ff7a', charge: 0xc4ff40, boum: 0xc8ff40, main: 0xd0ff60 },
   soin: { petite: '#c8ffd6', charge: 0x8dffb0, main: 0xa0ffc0 },
 };
 function sprite(tex, s, add) { const m = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, toneMapped: false }); const sp = new THREE.Sprite(m); sp.scale.set(s, s, 1); return sp; }
@@ -775,9 +777,15 @@ function partir(q, d) {
 function avancerTirs(dt) {
   for (let i = tirs.length - 1; i >= 0; i--) {
     const s = tirs[i], S = SORTS[s.q]; s.t += dt; if (s.cible && s.cible.etat === 'mort') s.cible = null;   // (son réparateur est déjà cassé : la note continue vers l'armure)
-    const C = s.cible, dx = (C ? C.x : ARM.x) - s.x, dy = (C ? C.y : ARM.y + ARM.dy) - s.y, dd = Math.hypot(dx, dy), v = S.v * (NUIT ? 1.6 : 1), zc = C ? C.z + 1.0 : ARM.zc;   // (la nuit, l'armure est plus loin : les notes vont plus vite)
-    if (dd < 0.5) { if (C) casserReparateur(C); else if (NUIT) blesserArmure(12); rendreL(s.l); boum(s); monde.remove(s.gr); monde.remove(s.sol); scene.remove(s.ruban); s.ruban.geometry.dispose(); s.ruban.material.dispose(); tirs.splice(i, 1); continue; }
-    s.x += dx / dd * v * dt; s.y += dy / dd * v * dt; s.z += (zc - s.z) * Math.min(1, dt * (C ? 4 : 2));
+    const C = s.cible, dx = (C ? C.x : ARM.x) - s.x, dy = (C ? C.y : ARM.y + ARM.dy) - s.y, dd = Math.hypot(dx, dy), v = S.v * (NUIT ? 1.6 : 1), surPlace = NUIT && s.y > 1.5, zc = C ? C.z + 1.0 : surPlace ? 1.5 : ARM.zc;   // (la nuit, l'armure est plus loin : les notes vont plus vite ; elles traversent la place à hauteur d'homme — un cristal les arrête — et ne montent qu'au pied des marches)
+    if (dd < 0.5) { if (C) casserReparateur(C); else if (NUIT) blesserArmure(S.degats); rendreL(s.l); boum(s); monde.remove(s.gr); monde.remove(s.sol); scene.remove(s.ruban); s.ruban.geometry.dispose(); s.ruban.material.dispose(); tirs.splice(i, 1); continue; }
+    const xa = s.x, ya = s.y; s.x += dx / dd * v * dt; s.y += dy / dd * v * dt; s.z += (zc - s.z) * Math.min(1, dt * (C ? 4 : NUIT && !surPlace ? 3.5 : 2));
+    // LES CRISTAUX ARRÊTENT LES SORTS (Romain, 5 déc., 16 h ; comme les colonnes du § 18.14) : la note éclate contre le cristal, y laisse un moment sa
+    // lueur de feu ou de givre, et ne touche ni l'armure ni le réparateur caché derrière — il faut se décaler ou s'avancer pour tirer.
+    const mur = NUIT ? cristalSurLeChemin(xa, ya, s.x, s.y) : null;
+    if (mur) { s.x = mur.x; s.y = mur.y; s.z = Math.min(s.z, CR.haut * 0.8);
+      const tache = sprite(T_LUEUR[s.q], 1, true); tache.position.copy(G(s.x, s.y, s.z)); tache.renderOrder = 5; monde.add(tache); eclats.push({ sp: tache, vx: 0, vy: 0, vz: 0, vie: 1.6, t: 0, s0: s.feu ? 1.9 : 1.3 });
+      REP.arretes = (REP.arretes || 0) + 1; rendreL(s.l); boum(s); monde.remove(s.gr); monde.remove(s.sol); scene.remove(s.ruban); s.ruban.geometry.dispose(); s.ruban.material.dispose(); tirs.splice(i, 1); continue; }
     s.gr.position.copy(G(s.x, s.y, s.z)); if (s.l) s.l.position.copy(s.gr.position); s.n.material.rotation = Math.sin(s.t * 8) * 0.2;
     ruban(s);
     s.petite -= dt; if (s.petite <= 0 && s.hist.length > 6) { s.petite = 0.06; notePortee(s); }
@@ -1752,6 +1760,14 @@ function lumiereVague(px, py) {
   return { v: v.map(a => a / 9), r: r.map(a => a / 9) };
 }
 const debout = c => c.etat === 'plante' || c.etat === 'impact' || (c.etat === 'brise' && c.tb < BRISE_CASSE);
+function cristalSurLeChemin(x0, y0, x1, y1) {   // (le premier cristal debout que coupe ce bout de trajet : l'endroit où la note le touche)
+  const dx = x1 - x0, dy = y1 - y0, L2 = dx * dx + dy * dy, R = CR.rayon + 0.15; let mieux = null;
+  for (const c of vg.actifs) { if (!debout(c)) continue; const fx = x0 - c.x, fy = y0 - c.y;
+    if (fx * fx + fy * fy <= R * R) { if (!mieux || mieux.t > 0) mieux = { t: 0, x: x0, y: y0, c }; continue; }   // (déjà dedans : tiré tout contre lui)
+    if (L2 < 1e-9) continue; const b = (fx * dx + fy * dy) / L2, cc = (fx * fx + fy * fy - R * R) / L2, d = b * b - cc; if (d < 0) continue;
+    const t = -b - Math.sqrt(d); if (t >= 0 && t <= 1 && (!mieux || t < mieux.t)) mieux = { t, x: x0 + dx * t, y: y0 + dy * t, c }; }
+  return mieux;
+}
 function contreCristal(x, y) { for (const c of vg.actifs) if (debout(c) && Math.hypot(x - c.x, y - c.y) < CR.rayon + 0.2) return true; return false; }
 function formeAbri(c, x, y) {   // l'abri derrière ce cristal (la même forme que dans le fond, sans la flamme qui bouge) : < 0 dedans
   let ux = c.x - ARM.x, uy = c.y - ARM.y; const L = Math.hypot(ux, uy); ux /= L; uy /= L;
