@@ -13,6 +13,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }   /* (5 déc.) dans la page elle-même : les voiles « règles » et « fin » ne cachent plus les fioles */
 html, body { height: 100%; }
 body { background: var(--bg); color: var(--ink); font-family: var(--f-texte); font-size: 16px; line-height: 1.4; overflow: hidden;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 8px 0; }
@@ -24,9 +25,9 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
 .haut { position: absolute; top: 6px; right: 8px; display: flex; gap: 6px; z-index: 3; }
 .rond-btn { width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(0,0,0,.45); color: #fff; display: grid; place-items: center; cursor: pointer; font-size: 15px; padding: 0; }
 /* l'étagère de l'Alchimiste : le chaudron, puis les cinq fioles */
-.bande { position: absolute; left: 0; right: 0; bottom: 0; height: 104px; display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding: 0 6px 18px; z-index: 2;
+.bande { position: absolute; left: 0; right: 0; bottom: 0; height: calc(104px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding: 0 6px calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 2;
   background: linear-gradient(180deg, rgba(14,10,8,0) 0, rgba(26,18,13,.96) 16px, #2a1c13 55%, #1b120c 100%); }
-.bande, .msg, .haut { will-change: transform; }
+/* (5 déc.) plus de « will-change » : sur iPhone, quand les grandes images arrivent, la mémoire manque et ces calques disparaissaient (les fioles) */
 .bande::before { content: ""; position: absolute; left: 4px; right: 4px; bottom: 8px; height: 12px; border-radius: 3px;
   background: linear-gradient(#93613a, #6a4426 55%, #45291a); box-shadow: 0 3px 0 #22150c, inset 0 1px 0 rgba(255,220,170,.4); }
 .bande::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 13px; height: 1px; background: rgba(40,24,14,.6); }
@@ -334,15 +335,21 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
   function gyDe(ly) { if (!Decor.F) return (ly - L.top) / FY; return (Decor.versLigne(ly) - V_FOND) / (Decor.versLigne(L.bot) - V_FOND) * L.D; }
   function portee() { return L.D * PORTEE_F; }
   function redim() {
+    // (5 déc., Romain : « il me manque toujours les potions ») : la hauteur vraiment visible, pas celle de la page (sur téléphone,
+    // la page peut être plus haute que l'écran : les fioles, tout en bas, sortaient de l'écran)
+    var vv = window.visualViewport, hv = Math.min(window.innerHeight || 9999, vv && vv.height ? vv.height : 9999);
+    if (hv > 300 && hv < 9999) box.style.height = Math.round(hv - 16) + "px";
     var r = box.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
     L.s = r.width / W; L.H = r.height / L.s; L.dpr = dpr;
     cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
     fond.width = cv.width; fond.height = cv.height;
-    L.top = TOP; L.bot = L.H - BANDE / L.s - 12; L.D = Math.max(200, (L.bot - L.top) / FY);
+    var bdh = (document.querySelector(".bande") || {}).offsetHeight || BANDE;
+    L.top = TOP; L.bot = L.H - bdh / L.s - 12; L.D = Math.max(200, (L.bot - L.top) / FY);
     peindreFond();
     if (S) { S.hero.y = L.D - 30; S.E.forEach(function (e) { e.y = Math.min(e.y, L.D - e.r); }); }
   }
   window.addEventListener("resize", redim);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", redim);
   // (version 15) LA GRANDE SALLE de la ville d'en bas : le décor du combat du Barde (modeles/decor.js), peint une fois. Le mur du
   // fond et sa grande arche ouverte sur la ville floue, les deux portes de bronze (les golems sortent par là), les murs de côté et
   // leurs galeries (d'autres en sautent), le sol de dalles polies. Par-dessus : ce qui est à ce combat (la ligne des fioles, le muret).
@@ -2736,10 +2743,14 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     var V = FILMS.grosbec.face, nom = "attente", u = (tps % GBF_DUR.attente) / GBF_DUR.attente, mir = 1;
     if (S.B.pv <= 0) { if (!GBF.fin) GBF.fin = performance.now(); nom = "defaite"; u = Math.min(0.999, (performance.now() - GBF.fin) / 1300); }
     else if (GBF.nom && tps >= GBF.t0 && tps - GBF.t0 < GBF_DUR[GBF.nom]) { nom = GBF.nom; u = (tps - GBF.t0) / GBF_DUR[nom]; if (nom === "appel" && GBF.cote < 0) mir = -1; }
-    var L2 = V.films[nom] || V.films.attente, r = L2[Math.min(L2.length - 1, Math.floor(u * L2.length))] || L2[0];
+    var L2 = V.films[nom] || V.films.attente, n = L2.length, q = u * n, i0 = Math.min(n - 1, Math.floor(q)), r = L2[i0] || L2[0];
     if (!r) return false;
+    // (5 déc., Romain : « Grosbec saccade un peu ») : on fond l'image suivante par-dessus, en douceur, entre deux images du film
+    var i1 = nom === "attente" ? (i0 + 1) % n : Math.min(n - 1, i0 + 1), r1 = L2[i1], fr = q - Math.floor(q);
     var f = GB_HAUT / V.haut;
-    ctx.save(); ctx.translate(x, Y); ctx.scale(mir * f, f); ctx.drawImage(GBF_IMG, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]); ctx.restore();
+    ctx.save(); ctx.translate(x, Y); ctx.scale(mir * f, f); ctx.drawImage(GBF_IMG, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]);
+    if (r1 && r1 !== r && fr > 0.05) { ctx.globalAlpha = fr; ctx.drawImage(GBF_IMG, r1[0], r1[1], r1[2], r1[3], r1[4], r1[5], r1[2], r1[3]); }
+    ctx.restore();
     return true;
   }
   var G_ECH = 0.5, GB = { k: 0, vu: null, tHit: -9, tAllez: -9, tGarde: -9, cote: 1, dernier: 0 };
