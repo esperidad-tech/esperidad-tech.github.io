@@ -211,3 +211,5 @@ open(D+'/combat-sage.html','w').write(html.replace('/*LOGIC*/',logic + '\n' + SO
 print('construit')
 # la page pour la salle des jeux du site (brumeval/combat-sage.html de la branche main) : la même, plus le bouton « ← La salle des jeux »
 subprocess.run([sys.executable, D + '/salle_part.py', D + '/combat-sage.html', D + '/combat-sage-salle.html'], check=True)
+# version 30 (5-6 décembre) : le combat du Sage dans le temple, une page à part (temple/index.html + temple/images/) — la version 29 ci-dessus ne change pas
+exec(open(D+'/build30_part.py', encoding='utf8').read())
