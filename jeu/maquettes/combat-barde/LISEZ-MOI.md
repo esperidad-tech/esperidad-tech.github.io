@@ -1,7 +1,7 @@
 # Maquette « Combat du Barde contre Grosbec » (enquête 10) — les sources
 
 Maquette de test, pas le vrai jeu.
-- **Version 12 — le temple, en 2D (5 décembre)** : https://claude.ai/artifact/AQTR3occCQm8grWZXaPi3t — le combat se joue dans le temple
+- **Version 12 — le temple, en 2D (5 décembre ; version 3 de la page à 13 h 55 : le rôdeur animé)** : https://claude.ai/artifact/AQTR3occCQm8grWZXaPi3t — le combat se joue dans le temple
   de Romain ; Grosbec en 2D (l'image A, découpée) devant la porte blanche ; les sept golems validés le 4 décembre, découpés comme des
   marionnettes et animés en rythme, sortent de portails rouges. **La façon de jouer n'a pas bougé** (les mêmes règles, les mêmes
   positions dans le code : seul le dessin les pose sur le parvis peint).
@@ -31,6 +31,31 @@ Maquette de test, pas le vrai jeu.
   (une 2ᵉ image Higgsfield recalée au pixel), sa tête, ses épaulières-lanternes, ses bras (on dit où est la main, le coude se place
   tout seul). Le geste « envoi » est refait en 2D : il lève le poing sur le côté puis tend le bras vers le portail qui s'ouvre.
 - **Les noms dans les textes** : mortier, bélier, cuirassé, colosse (les astuces, les cartes du silence).
+
+## Le rôdeur animé (5 décembre, après-midi ; en ligne, version 3 de la page)
+Romain (13 h 24, à la voix) : les golems découpés, « on voit bien que ce sont des images qui avancent » ; **pas de perspective**
+(on est un peu au-dessus : des golems de face ne vont pas, ils doivent regarder le Barde selon le côté d'où ils viennent), **pas
+intégrés** (pas d'ombre, la lumière : « normalement c'est beaucoup plus sombre »), **illisible** (« ils arrivent à 2 centimètres du
+Barde »). Il veut le style de Mimi (en volume, tourné), **en gardant la définition des images peintes** (« redessiner à partir de
+ça »), avec des transitions jolies. Go (13 h 27) : « commence par le premier golem, par exemple le rôdeur… un truc joli, bien
+incrusté, avec la bonne lumière ».
+- **Le rôdeur repeint par Higgsfield** (Nano Banana 2.1, d'après son image validée) **vu un peu de dessus** (comme le temple), sur fond
+  vert : de face (`d10b1139`) et de trois quarts (`f9f3b960`, retourné pour l'autre côté).
+- **Animé par des vidéos Higgsfield** (Seedance 2.5, 720p, 4 s, la 1ʳᵉ et la dernière image = l'image peinte, pour boucler) : marche
+  sur place de face et de trois quarts, attaque de face et de trois quarts, mort de face (il chancelle, ses yeux s'éteignent, il
+  s'effondre en gravats). `outils/films/films.py` : détourage du vert, la boucle de marche trouvée toute seule (période en images), les
+  couleurs ramenées à celles de l'image peinte (les vidéos dérivent vers le gris bleu), **la lumière de nuit** (plus sombre, un peu
+  bleutée, le dessus plus clair que le dessous), les images rangées en planches (`images/golems/rodeur-face.webp`, `rodeur-trois.webp`)
+  et leurs mesures (`src/films-data.js`). Réglages et vidéos : `outils/films/rodeur/`.
+- **En jeu** (`src/golems.js`, « LES FILMS ») : la vue de trois quarts s'il vient d'un côté (retournée à droite), de face quand il est
+  devant le Barde ; un pas complet tous les deux temps ; il se ramasse pendant qu'il arme, frappe sur le coup ; gelé : figé, bleu glace ;
+  mort : le film de sa mort, puis il s'efface. Les autres golems gardent leurs morceaux découpés en attendant.
+- **Pour tous les golems** : une vraie ombre sur les dalles (`ombreSol` dans `jeu.js`) ; **ils viennent de plus loin** : le fond du
+  parvis au pied des marches (`V0 = 2040`) et l'endroit où ils s'arrêtent pour frapper à 420 pixels de l'image au-dessus des pieds du
+  Barde (`VC`, avant : à peine 200) — seul le dessin change, pas la logique.
+- Écartés : la 1ʳᵉ vue de trois quarts (`71cdaef9`, la lumière de nuit demandée à Higgsfield l'avait rendue gris acier) ; la 1ʳᵉ
+  attaque de face (`c64641da`, il sautait dans la caméra : la tête remplissait l'image).
+- Test : `tests/rodeur10.py` (trois rôdeurs posés, des images toutes les 1/12 s).
 
 ## Refaire les découpes (outils/pantins)
 - `barde2d/detoure/*.png` : les golems validés, détourés (Higgsfield). `barde2d/grosbec/` : Grosbec A et B (896 × 1200), ses bras.

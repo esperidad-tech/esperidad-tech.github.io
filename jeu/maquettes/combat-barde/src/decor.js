@@ -9,7 +9,10 @@ const Decor = (() => {
   const { TAU, toile, lueur, poser, sprite, rad, mel } = Ou;
   const COUL = ['255,90,140', '90,210,255', '255,210,63', '170,125,255', '120,255,170', '255,150,60'];
   // l'image debout : 2160 × 3840 ; l'horizon des dalles (v = 264) ; le fond du parvis, au pied des marches, à côté des portails (v0)
-  const IW = 2160, IH = 3840, VH = 264, V0 = 2247;
+  // Romain (5 déc., 13 h 24) : « ils arrivent à 2 centimètres du Barde… il faut qu'ils arrivent de plus loin, que ça soit plus
+  // lisible » → les portails du fond au pied des marches (V0), et là où un golem s'arrête pour frapper (le contact du jeu : 74 unités
+  // devant le Barde) posé à VC pixels de l'image AU-DESSUS des pieds du Barde (avant : à peine 200).
+  const IW = 2160, IH = 3840, VH = 264, V0 = 2040, VC = 420, CONTACT = 74;
   // la salle large (3822 × 2150) : l'image debout y est recollée à x = 1306, largeur 1210, toute la hauteur
   const LW = 3822, LH = 2150, LX = 1306, LL = 1210;
   let F = null, img = null, imgOk = false, BASE = 'images/';
@@ -45,7 +48,8 @@ const Decor = (() => {
     g.drawImage(img, W / 2 - cx, 0, LW * sw, H);
   }
   // ---------- de la logique du jeu au dessin ----------
-  const vv = y => { if (!F) return y; const L = F.L; return V0 + (y - L.placeY0) / (L.bardeY - L.placeY0) * (F.vB - V0); };
+  // de la profondeur du jeu à la ligne de l'image : droite, calée sur deux points (le fond → V0, le contact → vB - VC)
+  const vv = y => { if (!F) return y; const L = F.L, fc = (L.bardeY - CONTACT - L.placeY0) / (L.bardeY - L.placeY0); return V0 + (y - L.placeY0) / (L.bardeY - L.placeY0) / fc * (F.vB - VC - V0); };
   const vx = x => x;
   const vy = y => F ? vv(y) * F.s : y;
   const ech = y => F ? Math.max(0.35, (vv(y) - VH) / (F.vB - VH)) : 1;          // la taille de ce qui est posé à cette profondeur
