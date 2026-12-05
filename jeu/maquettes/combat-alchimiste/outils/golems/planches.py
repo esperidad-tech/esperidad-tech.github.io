@@ -21,7 +21,7 @@ SORTIE = os.path.join(RAC, 'images', 'golems'); os.makedirs(SORTIE, exist_ok=Tru
 # un téléphone à l'échelle 2, et de la marge pour une tablette)
 H_JEU = dict(rapide=32, bouclier=45, lourd=58, cracheur=50, berserker=40, souffleur=45, chevalier=60, porteur=48, colosse=88,
              glouton=84, frileux=86, singe=80, sauteur=84)
-NET = 3.0
+NET = 2.7
 
 # 1. repris du Barde : type d'ici → (golem du Barde, {suffixe du film: vue}, sens de l'image)
 REPRIS = dict(
@@ -43,7 +43,9 @@ def premul_resize(im, w, h):
     return f.clip(0, 255).astype(np.uint8)
 
 
-def ranger(imgs, large=1024):
+def ranger(imgs, large=None):
+    # (large : 1024, ou 2048 quand il y a beaucoup d'images — jamais plus de 4096 de haut : la limite des vieux téléphones)
+    if large is None: large = 1024 if sum(im.shape[0] * im.shape[1] for _, im in imgs) < 2.4e6 else 2048
     # rangement en étagères ; imgs : [(clé, image BGRA)] → planche, {clé: [x, y, w, h]}
     ordre = sorted(imgs, key=lambda t: -t[1].shape[0]); X = Y = hr = 0; pos = {}
     for cle, im in ordre:
@@ -104,13 +106,23 @@ def animes():
     for f in sorted(glob.glob(os.path.join(ICI, 'sortie', '*.npz'))):
         z = np.load(f, allow_pickle=False); meta = json.loads(str(z['meta'])); type_ = meta['type']
         films = {nom: [(z[f'{nom}/{j}'], ox, oy) for j, (ox, oy) in enumerate(L)] for nom, L in meta['films'].items()}
-        out[type_] = ecrire(type_, meta['haut'], meta.get('sens', 1), films, meta.get('coup', {}), meta.get('extra'))
+        ex = dict(meta.get('extra') or {}); alias = ex.pop('alias', None)
+        d = out[type_] = ecrire(type_, meta['haut'], meta.get('sens', 1), films, meta.get('coup', {}), ex)
+        for a, b in (alias or {}).items():        # (un film qui en reprend un autre : le Sauteur « marche » en sautant)
+            d['films'][a] = d['films'][b]
+            if b in d['coup']: d['coup'][a] = d['coup'][b]
     return out
 
 
 if __name__ == '__main__':
     print('repris du combat du Barde :'); G = repris()
     print('animés ici :'); G.update(animes())
+    # (les images de travail — sortie/*.npz, 15 Mo — ne sont pas dans le dépôt : sans elles, on garde les planches déjà faites)
+    anc = os.path.join(RAC, 'films-alchimiste.js')
+    if os.path.exists(anc):
+        t = open(anc, encoding='utf8').read(); V = json.loads(t[t.index('{'):t.rindex('}') + 1])
+        for type_, d in V.items():
+            if type_ not in G and os.path.exists(os.path.join(SORTIE, d['img'])): G[type_] = d; print(f'  {type_:10s} planche gardée telle quelle (pas de sortie/{type_}.npz : relancer golems_ici.py pour la refaire)')
     js = ("// (fabriqué par outils/golems/planches.py : les images des golems animés de ce combat ; ne pas modifier à la main)\n"
           "const GFILMS = " + json.dumps(G, separators=(',', ':')) + ";\n")
     open(os.path.join(RAC, 'films-alchimiste.js'), 'w', encoding='utf8').write(js)
