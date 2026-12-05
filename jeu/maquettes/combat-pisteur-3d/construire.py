@@ -130,9 +130,11 @@ for f in os.listdir(os.path.join(E3, 'site')):
     if f == 'pisteur.json' or re.match(r'p-.*\.json$', f): copie(os.path.join(E3, 'site', f), os.path.join(SITE, f))
 B3 = os.path.join(MAQ, 'combat-barde-3d', 'site')
 for f in os.listdir(B3):
-    if re.match(r'(porte-dalle|faucheur|belier|colosse|dalle|faux)(-[a-z]+)?\.json$', f): copie(os.path.join(B3, f), os.path.join(SITE, f))   # (le rôdeur : le sien, plus bas)
+    if re.match(r'(faucheur|belier|colosse|dalle|faux)(-[a-z]+)?\.json$', f): copie(os.path.join(B3, f), os.path.join(SITE, f))   # (le rôdeur : le sien, plus bas)
 copie(os.path.join(ici, 'modeles', 'frondeur.json'), os.path.join(SITE, 'frondeur.json'))
-copie(os.path.join(ici, 'modeles', 'rodeur.json'), os.path.join(SITE, 'rodeur.json'))   # (5 décembre : le rôdeur de Tripo, en pièces dures, ses mouvements dedans ; essai-3d/outils/rodeur)
+copie(os.path.join(ici, 'modeles', 'rodeur.json'), os.path.join(SITE, 'rodeur.json'))
+for g_ in ('g-porte-dalle', 'g-faucheur'):   # (5 décembre : les golems debout refaits en pièces dures ; essai-3d/outils/golems)
+    if os.path.exists(os.path.join(ici, 'modeles', g_ + '.json')): copie(os.path.join(ici, 'modeles', g_ + '.json'), os.path.join(SITE, g_ + '.json'))   # (5 décembre : le rôdeur de Tripo, en pièces dures, ses mouvements dedans ; essai-3d/outils/rodeur)
 for f in os.listdir(SITE):
     if re.match(r'rodeur-[a-z]+\.json$', f): os.remove(os.path.join(SITE, f))   # (les mouvements de l'ancien rôdeur : plus utilisés)
 tot = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(SITE) for f in fs)

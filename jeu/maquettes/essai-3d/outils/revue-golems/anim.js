@@ -12,10 +12,11 @@ window.charger = async (url) => {
   for (const a of g.animations) acts[a.name] = mx.clipAction(a);
   cam = new THREE.PerspectiveCamera(30, W / H, 0.01, 50); return g.animations.map(a => [a.name, a.duration]);
 };
-window.poser = (nom, t, az, el, dist) => {
+window.poser = (nom, t, az, el, dist, yc, cache) => {
   for (const k in acts) { acts[k].stop(); }
   const a = acts[nom]; a.play(); a.paused = false; mx.setTime(0); a.time = t; mx.update(0);
-  const D = dist || 1.6, A = az ?? 0.9, E = el ?? 0.25; cam.position.set(Math.sin(A) * D * Math.cos(E), 0.3 + Math.sin(E) * D, Math.cos(A) * D * Math.cos(E)); cam.lookAt(0, 0.25, 0);
+  const D = dist || 1.6, A = az ?? 0.9, E = el ?? 0.25; const Y = yc ?? 0.25; cam.position.set(Math.sin(A) * D * Math.cos(E), Y + 0.05 + Math.sin(E) * D, Math.cos(A) * D * Math.cos(E)); cam.lookAt(0, Y, 0);
+  if (cache !== undefined) g.scene.traverse(o => { if (o.isBone && o.name === cache[0]) o.scale.setScalar(cache[1]); });   // (cacher une pièce : son os réduit à rien)
   r.render(scene, cam); return true;
 };
 window.pret = true;

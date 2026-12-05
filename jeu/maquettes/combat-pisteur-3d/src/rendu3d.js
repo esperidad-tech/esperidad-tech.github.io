@@ -22,7 +22,7 @@ const J = () => window.JEU;
 /* (4 décembre, Romain : « ils sont tout petits ») : environ 30 % plus grands qu'au 2 décembre ; le Pisteur fait 1,55 */
 const MOD3 = {
   chien: { f: 'rodeur', haut: 1.45, recul: 0.45, ombre: [2.3, 0.9] },   // (5 décembre : le rôdeur de Tripo, en pièces dures ; Romain : sa tête à peu près au niveau de celle du Pisteur)
-  dalle: { f: 'porte-dalle', haut: 1.9, dalle: true },
+  dalle: { f: 'g-porte-dalle', haut: 2.0, bipede: true, ombre: [2.6, 2.0] },   // (5 décembre : le porte-dalle de Tripo, en pièces dures, sa dalle dans les mains ; taille choisie par Romain)
   faucheur: { f: 'faucheur', haut: 2.1, faux: true },
   belier: { f: 'belier', haut: 1.75, fonce: true },
   colosse: { f: 'colosse', haut: 3.2 },
@@ -31,7 +31,7 @@ const MOD3 = {
   cuirasse: { f: 'colosse', haut: 2.2, provisoire: 0xc8d4e4 },                         // (idem)
   repare: { f: 'rodeur', haut: 1.6, provisoire: 0x6dffa8, recul: 0.5, ombre: [2.5, 1.0] },                            // (idem ; plus grand que le rôdeur : Romain veut le rôdeur le plus petit des golems)
 };
-const FICHIERS = { rodeur: 'attaque', 'porte-dalle': 'attaque', faucheur: 'attaque', belier: 'charge', colosse: 'attaque' };
+const FICHIERS = { rodeur: 'attaque', 'g-porte-dalle': 'leve', faucheur: 'attaque', belier: 'charge', colosse: 'attaque' };
 const modeles = {};
 const charger = f => new Promise((ok, ko) => M.charger(f + '.json', ok, ko));
 const peutEtre = f => charger(f).catch(() => null);
@@ -60,7 +60,7 @@ function surPlace(clip) {
   const x0 = k.values[0], z0 = k.values[2]; for (let i = 0; i < k.values.length; i += 3) { k.values[i] = x0; k.values[i + 2] = z0; } return clip;
 }
 const noms = Object.keys(FICHIERS);
-const PROPRES = new Set(['rodeur']);   // (ses mouvements sont dans son propre fichier, par leur nom ; calculés : essai-3d/outils/rodeur/mouvements.py)
+const PROPRES = new Set(['rodeur', 'g-porte-dalle']);   // (ses mouvements sont dans son propre fichier, par leur nom ; calculés : essai-3d/outils/rodeur/mouvements.py)
 /* le rôdeur : un mouvement par moment du jeu. marche / course (selon sa vitesse), repos, guette (la flèche rouge se remplit), saut (le plaquage),
    reception (il retombe sur sa proie), etale (plaquage raté), mord, bond (le petit bond), coup, mort. De combien il avance par tour de film : */
 const PAS_R = { course: 0.80, marche: 0.50 }, FILMS_R = ['repos', 'marche', 'course', 'guette', 'saut', 'reception', 'etale', 'mord', 'bond', 'coup', 'mort'];
@@ -73,7 +73,7 @@ Promise.all([
     const [g, m, coup, att, mort] = gs[i], base = g.scene;
     base.traverse(x => { if (x.isMesh) { x.frustumCulled = false; x.castShadow = true; if (x.material) { x.material.envMapIntensity = 0.6; x.material.metalness = Math.min(x.material.metalness || 0, 0.3); } } });
     const bb = new THREE.Box3().setFromObject(base);
-    modeles[n] = PROPRES.has(n) ? { base, h0: bb.max.y - bb.min.y, propre: true, marche: anim(g, 'marche'), mort: anim(g, 'mort'), films: Object.fromEntries(FILMS_R.map(f => [f, anim(g, f)])) }
+    modeles[n] = PROPRES.has(n) ? { base, h0: bb.max.y - bb.min.y, propre: true, marche: anim(g, 'marche'), mort: anim(g, 'mort'), films: Object.fromEntries(g.animations.map(a => [a.name, a])) }
       : { base, h0: bb.max.y - bb.min.y, marche: m.animations[0], repos: g.animations[0], coup: coup && coup.animations[0], attaque: att && (n === 'belier' ? surPlace(att.animations[0]) : att.animations[0]), mort: mort && mort.animations[0] };
     if (!modeles[n].propre) modeles[n].pas = mesurerPas(base, modeles[n].marche);
   });
@@ -113,7 +113,8 @@ function creer(g) {
   const R = { g, D, B, racine, tourne, o, mats, sh, A: {}, mx: null, etat: '', t: 0, flash: 0, att: null, mort: false };
   if (B.propre) {   // (le rôdeur : tous ses films tournent, arrêtés ; on les place à la main et on dose leur poids)
     const mx = R.mx = new THREE.AnimationMixer(o); R.propre = true;
-    for (const n of FILMS_R) if (B.films[n]) { const a = R.A[n] = mx.clipAction(B.films[n]); a.play(); a.timeScale = 0; a.setEffectiveWeight(n === 'repos' ? 1 : 0); }
+    for (const n in B.films) { const a = R.A[n] = mx.clipAction(B.films[n]); a.play(); a.timeScale = 0; a.setEffectiveWeight(n === 'repos' ? 1 : 0); }
+    R.osDalle = o.getObjectByName('Dalle') || null;
   } else if (B.marche) {
     const mx = R.mx = new THREE.AnimationMixer(o);
     for (const n of ['marche', 'repos', 'coup', 'attaque', 'mort']) if (B[n]) { const a = R.A[n] = mx.clipAction(B[n]); a.play(); a.setEffectiveWeight(0); }
@@ -143,6 +144,30 @@ function oublier(R) { monde.remove(R.racine); monde.remove(R.sh); R.sh.material.
 function poids(R, cibles, dt) { for (const n in R.A) { const a = R.A[n], w = a.getEffectiveWeight(), c = cibles[n] || 0; a.setEffectiveWeight(w + (c - w) * Math.min(1, dt * 10)); } }
 function uneFois(R, n, ts) { const a = R.A[n]; if (!a) return 0; a.reset(); a.timeScale = ts || 1; a.play(); return a.getClip().duration / a.timeScale; }
 const _c = new THREE.Color();
+/* les golems debout refaits en pièces dures (essai-3d/outils/golems) : un film par moment du jeu.
+   zone : le film suit la zone rouge qui se remplit, jusqu'à tant de secondes de film, puis le coup part et le film continue seul ;
+   fois : joué une fois quand l'état commence ; boucle : tourne tout seul pendant l'état ; pas : de combien il avance par tour de « marche ». */
+const FILMS_B = { dalle: { zone: { leve: ['leve', 1.2] }, fois: { base: 'frappe' }, boucle: { charge: 'charge' }, pas: 0.50 } };
+function majBipede(R, dt) {
+  const g = R.g, A = R.A, e = g.etat, F = FILMS_B[g.type] || {}, k = R.o.scale.x, fige = g.sonne > 0 || g.dort;
+  const dur = n => A[n].getClip().duration, poser = (n, t) => { A[n].time = Math.max(0, Math.min(dur(n) - 1e-3, t)); };
+  if (e !== R.etatJ) {
+    if (e === 'mort') { R.un = { n: 'mort', t: 0 }; R.mort = true; }
+    else if (F.fois && A[F.fois[e]]) R.un = { n: F.fois[e], t: 0 };
+    else if (e === 'recup' && F.zone && F.zone[R.etatJ]) R.un = { n: F.zone[R.etatJ][0], t: F.zone[R.etatJ][1] };   // (la zone est pleine : le coup part)
+    else if (F.zone && F.zone[e]) R.un = null;
+    R.etatJ = e;
+  }
+  let cibles, vite = 1.5;
+  if (R.un && R.un.n !== 'mort' && g.bouge && R.un.t > dur(R.un.n) * 0.75) R.un = null;   // (il repart : on ne finit pas le film)
+  if (R.un) { const n = R.un.n; if (!fige) R.un.t += dt * (n === 'mort' ? 1.2 : 1); poser(n, R.un.t); cibles = { [n]: 1 }; vite = 2.5; if (R.un.t >= dur(n) && n !== 'mort') R.un = null; }
+  else if (F.zone && F.zone[e] && A[F.zone[e][0]]) { const [n, a] = F.zone[e]; poser(n, (g.zone ? clamp(g.zone.p, 0, 1) : 1) * a); cibles = { [n]: 1 }; vite = 3; }
+  else if (F.boucle && A[F.boucle[e]]) { const n = F.boucle[e]; if (!fige) R.tB = ((R.tB || 0) + dt) % dur(n); poser(n, R.tB); cibles = { [n]: 1 }; vite = 2; }
+  else if (g.bouge || e === 'entre') { poser('marche', ((g.marche || 0) / ((F.pas || 0.5) * k)) % 1 * dur('marche')); cibles = { marche: 1 }; }
+  else { if (!fige) R.tRepos = ((R.tRepos || 0) + dt) % dur('repos'); poser('repos', R.tRepos); cibles = { repos: 1 }; }
+  poids(R, cibles, dt * vite); R.mx.update(0);
+  if (R.osDalle) R.osDalle.scale.setScalar(g.aDalle === false ? 0.0001 : 1);   // (sa dalle est plantée dans le sol : il ne l'a plus)
+}
 function majRodeur(R, dt) {
   const g = R.g, A = R.A, e = g.etat, k = R.o.scale.x, fige = g.sonne > 0 || g.dort;
   const dur = n => A[n].getClip().duration, poser = (n, t) => { A[n].time = Math.max(0, Math.min(dur(n) - 1e-3, t)); };
@@ -195,7 +220,7 @@ function majGolem(R, dt, t) {
     if (g.etat === 'mort') { R.racine.scale.setScalar(Math.max(0.01, 1 - (g.t || 0) * 1.6)); }
     return;
   }
-  if (R.propre) return majRodeur(R, dt);
+  if (R.propre) return (D.bipede ? majBipede : majRodeur)(R, dt);
   /* les mouvements */
   let cibles;
   if (g.etat === 'mort') {
