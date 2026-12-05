@@ -7653,10 +7653,10 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
     // la page peut être plus haute que l'écran : les fioles, tout en bas, sortaient de l'écran)
     var vv = window.visualViewport, hv = Math.min(window.innerHeight || 9999, vv && vv.height ? vv.height : 9999);
     // (5 déc., 17 h 32, Romain : « l'image est trop grande… les potions sont trop basses, ça sort de l'écran ») : dans l'appli Claude,
-    // la page est plus haute que ce qu'on voit (le bas passe sous la barre de l'appli). Là, le jeu ne dépasse pas 1,6 fois sa largeur,
-    // collé en haut : les fioles restent bien au-dessus du bas de l'écran. (Sur le site, en plein écran, rien ne change.)
+    // la page est plus haute que ce qu'on voit (le bas passe sous la barre de l'appli). Là, le jeu garde toute la largeur du téléphone
+    // (17 h 38 : « fais la largeur d'un téléphone, là c'est tout petit ») mais pas plus haut que l'écran moins la barre de l'appli.
     var dansCadre = false; try { dansCadre = window.self !== window.top; } catch (e) { dansCadre = true; }
-    if (dansCadre) hv = Math.min(hv, Math.round(box.clientWidth * 1.6) + 16);
+    if (dansCadre && screen && screen.height > 500 && screen.width < 700) hv = Math.min(hv, screen.height - 160);
     if (hv > 300 && hv < 9999) box.style.height = Math.round(hv - 16) + "px";
     var r = box.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
     L.s = r.width / W; L.H = r.height / L.s; L.dpr = dpr;
