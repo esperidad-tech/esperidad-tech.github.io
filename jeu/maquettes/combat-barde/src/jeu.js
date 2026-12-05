@@ -745,17 +745,17 @@ function soloY(dt) { const u = Math.max(-0.2, dt / R.APP), k = 1.6; return L.hit
 // ---------------- la fête : pendant le tube, des boutons pour faire de la musique (rien à gagner, juste pour le plaisir) ----------------
 // chaque son part en éclair, en aura, en rayon ou en notes, et va frapper le casque de Grosbec
 const FETE = [
-  { nom: 'Hé !', ico: '🙌', c1: '#ffe27a', c2: '#e0a400', col: '#ffd23f', noir: true, fx: 'aura',
-    son: (t) => { [52, 57, 61, 64].forEach((m, i) => I.voix(t + i * 0.008, m, 0.12, 0.17, 0, Son.N.sfx)); I.clap(t, 0.5); } },
-  { nom: 'Boum !', ico: '💥', c1: '#ff7a6a', c2: '#c0262e', col: '#ff5a5a', fx: 'eclair', gros: true,
+  { nom: 'Hé !', ico: '🙌', c1: '#ffe27a', c2: '#e0a400', col: '#ffd23f', noir: true, fx: 'aura', poids: 3, dur: 0.36,   // (trois voix au lieu de quatre : le son le plus cher)
+    son: (t) => { [52, 57, 64].forEach((m, i) => I.voix(t + i * 0.008, m, 0.12, 0.2, 0, Son.N.sfx)); I.clap(t, 0.5); } },
+  { nom: 'Boum !', ico: '💥', c1: '#ff7a6a', c2: '#c0262e', col: '#ff5a5a', fx: 'eclair', gros: true, poids: 2, dur: 0.5,
     son: (t, tons) => { I.kickDur(t, 1, 0.43); I.b808(t, tons[0] - 36, 0.7, 0.38, { de: tons[0] - 24, glisse: 0.45, grain: 0.9, bus: Son.N.sfx }); I.crash(t, 0.22); } },
-  { nom: 'Zap !', ico: '⚡', c1: '#6fe0ff', c2: '#1386b8', col: '#5ad1ff', fx: 'eclair',
+  { nom: 'Zap !', ico: '⚡', c1: '#6fe0ff', c2: '#1386b8', col: '#5ad1ff', fx: 'eclair', poids: 1, dur: 0.3,
     son: (t, tons) => { I.laser(t, 0.17); I.pluck(t + 0.02, tons[2] + 12, 0.17, 0.3, Son.N.sfx); } },
-  { nom: 'Accord', ico: '🎹', c1: '#c79cff', c2: '#6d2fc9', col: '#c08bff', fx: 'rayon',
+  { nom: 'Accord', ico: '🎹', c1: '#c79cff', c2: '#6d2fc9', col: '#c08bff', fx: 'rayon', poids: 2, dur: 0.5,
     son: (t, tons) => { I.supersaw(t, tons.slice(0, 3), 0.35, 0.045, 5500, true); I.pluck(t, tons[0] + 12, 0.14, -0.3, Son.N.sfx); } },
-  { nom: 'Corne', ico: '📯', c1: '#ffb36a', c2: '#d4600c', col: '#ff9a3c', fx: 'triple',
+  { nom: 'Corne', ico: '📯', c1: '#ffb36a', c2: '#d4600c', col: '#ff9a3c', fx: 'triple', poids: 2, dur: 0.75,
     son: (t) => { for (const [dt, d] of [[0, 0.1], [0.14, 0.1], [0.28, 0.35]]) I.corne(t + dt, 74, d, 0.09); } },
-  { nom: 'Note', ico: '🎵', c1: '#8ff08f', c2: '#23933c', col: '#9cff9c', fx: 'notes',
+  { nom: 'Note', ico: '🎵', c1: '#8ff08f', c2: '#23933c', col: '#9cff9c', fx: 'notes', poids: 1, dur: 0.35,
     son: (t, tons) => { const g6 = [tons[0], tons[1], tons[2], tons[0] + 12, tons[1] + 12, tons[2] + 12]; I.synthlead(t, g6[G.jamK++ % 6], 0.22, 0.09, 0, Son.N.sfx); } },
 ];
 (() => { // les six boutons
@@ -770,18 +770,25 @@ const FETE = [
   });
 })();
 function montrerFete() {
-  G.jam = []; G.jamK = 0; G.jamFait = false; G.jamDernier = {};
+  G.jam = []; G.jamK = 0; G.jamFait = false; G.jamDernier = {}; G.jamSons = [];
   const box = $('jam'); box.classList.remove('cache');
   for (const b of box.children) b.classList.add('neuf'); // le rond jaune, jusqu'au premier son
 }
+const FETE_CHARGE = 4;
 function jouerFete(i) {
   const f = FETE[i]; if (!f || !ac || $('jam').classList.contains('cache')) return;
   const ms = performance.now(); if (ms - (G.jamDernier[i] || 0) < 90) return; G.jamDernier[i] = ms; // pas plus de 11 fois par seconde
   if (!G.jamFait) { G.jamFait = true; for (const b of $('jam').children) b.classList.remove('neuf'); }
   const t = ac.currentTime + 0.005, now = entendu();
-  f.son(t, Musique.tonsChant(t));
+  // LA FÊTE À TOUTE VITESSE (Romain, 5 déc., 20 h 01 : « à la fin… on passe à 2, voire 4 images par seconde… comme s'il y avait
+  // une accumulation… après, il n'y a plus rien qui marche ») : les enfants tapent les six boutons des deux mains ; chaque son de
+  // fête fabrique des dizaines d'oscillateurs, par-dessus la musique la plus chargée du jeu ; le son prend du retard, et le jeu,
+  // réglé sur l'horloge du son, saccade puis se fige. Chaque son a un poids (ce qu'il coûte) ; les sons de fête qui sonnent encore
+  // ne pèsent jamais plus de FETE_CHARGE : au-delà, l'image seulement (mesure : `tests/fete-son.py`).
+  G.jamSons = (G.jamSons || []).filter(x => x.fin > t);
+  if (G.jamSons.reduce((a, x) => a + x.poids, 0) + f.poids <= FETE_CHARGE) { G.jamSons.push({ fin: t + f.dur, poids: f.poids }); f.son(t, Musique.tonsChant(t)); }
   G.tChante = now; Barde.jouer(f.gros ? 'repousse' : 'gratte', now);
-  if (G.jam.length > 40) G.jam.splice(0, G.jam.length - 40);
+  if (G.jam.length > 24) G.jam.splice(0, G.jam.length - 24);
   const dep = (k, d) => ({ fx: f.fx === 'triple' ? 'eclair' : f.fx, col: f.col, gros: !!f.gros, t0: now + d, tImpact: now + d + ({ aura: 0.34, rayon: 0.05, notes: 0.42 }[f.fx] || 0.03), k, fait: false, seed: Math.random() * 1000 });
   if (f.fx === 'triple') [0, 0.14, 0.28].forEach((d, k) => G.jam.push(dep(k, d)));
   else if (f.fx === 'notes') [0, 0.06, 0.12].forEach((d, k) => G.jam.push(dep(k, d)));
@@ -793,7 +800,10 @@ function impactFete(e, now) {
   G.tFlashCasque = now; G.secoue = Math.max(G.secoue, e.gros ? 0.75 : 0.25);
   if (now - (G.tSursaut || -9) > 0.3) { G.tSursaut = now; G.tGesteG = now; Gros.jouer('sursaut', now, Math.random() < 0.5 ? -1 : 1); I.grosMetal(ac.currentTime + 0.01, 0.4); }
   onde(tx, ty, e.col, e.gros ? 130 : 70, e.gros ? 0.55 : 0.4);
-  for (let i = 0; i < (e.gros ? 22 : 12); i++) {
+  // (moins d'éclats quand il y en a déjà beaucoup en l'air : jamais plus de 200)
+  const nb = Math.round((e.gros ? 22 : 12) * Math.max(0.15, 1 - G.eclats.length / 200));
+  if (G.eclats.length > 200) G.eclats.splice(0, G.eclats.length - 200);
+  for (let i = 0; i < nb; i++) {
     const a = Math.random() * TAU, v = 90 + Math.random() * (e.gros ? 260 : 170);
     G.eclats.push({ x: tx, y: ty, vx: Math.cos(a) * v, vy: Math.sin(a) * v, rot: 0, vr: 0, t0: now, col: i % 3 ? e.col : '#ffffff', taille: 2.5, etincelle: true });
   }
@@ -872,7 +882,7 @@ function ecranFin(gagne) {
 function texte(txt, x, y, col, taille, dur, retard = 0) {
   txt = txt.replace(/ ([!?:;»…])/g, '\u202f$1').replace(/« /g, '«\u202f');
   G.textes.push({ txt, x, y, col, taille, dur, t0: (ac ? entendu() : 0) + retard }); }
-function onde(x, y, col, rmax, dur) { G.ondes.push({ x, y, col, rmax, dur, t0: entendu() }); }
+function onde(x, y, col, rmax, dur) { if (G.ondes.length > 24) G.ondes.shift(); G.ondes.push({ x, y, col, rmax, dur, t0: entendu() }); }
 
 // ---------------- le robot (pour tester) ----------------
 function robot(now) {
@@ -958,7 +968,7 @@ function dessiner(now) {
   const etatG = { pul, phase, n: nTemps, mega: G.feteF, folie: folie && G.mode === 'combat', P: b ? b.P : 0.5, mode: G.mode, colere: G.mode === 'silence' ? 1 : colere, fissures: G.victoire ? 5 : G.fissures,
     oreilles: (G.mode === 'relance' && G.relance && G.relance.k === 4) || (G.victoire && !G.tMalTete), malTete: !!G.tMalTete, sonne: !!b && b.n < G.grosSonneFin && G.mode === 'combat' };
   const vif = folie || G.mode === 'silence' || etatG.oreilles || now - G.tGesteG < 1.4 || now - G.tFlashCasque < 0.6;
-  if (!SANS.includes('gros')) { Gros.rafraichir(now, etatG, (vif ? [10, 12, 15, 20] : [8, 9, 12, 15])[Q.n]); Gros.dessiner(g, W / 2, L.grosY); Decor.devantGros(g); }   // (les poteaux à brasero passent devant ses pieds)
+  if (!SANS.includes('gros')) { Gros.rafraichir(now, etatG, (vif ? [10, 12, 15, 20] : [8, 9, 12, 15])[Q.n]); Decor.ombreGros(g); Gros.dessiner(g, W / 2, L.grosY); Decor.devantGros(g); }   // (les poteaux à brasero passent devant ses pieds)
   if (Gros.orbe > 0.03) { // la décharge qui se charge entre ses mains
     const a = Gros.point('mainG', W / 2, L.grosY), c = Gros.point('mainD', W / 2, L.grosY), o = Gros.orbe, ox = (a.x + c.x) / 2, oy = (a.y + c.y) / 2 - 8;
     Ou.poser(g, Ou.lueur(60, '255,214,110', 1, 0.9, 1), ox, oy, (0.35 + o * 0.6) * (1 + 0.12 * Math.sin(now * 40)), 0.9);
@@ -1395,6 +1405,7 @@ window.__barde = {
   G, L, R, ACTES,
   robot(on, precision = 0.03, assiduite = 0.95, solo = 0.95) { G.robot = on ? { precision, assiduite, solo, dernier: -1 } : null; },
   nouvellePartie, pause, reprendre, relancer, coupure,
+  horloge() { return ac ? ac.currentTime : 0; },   // (pour les essais : l'horloge du son, sur laquelle le jeu est réglé)
   tuer(i) { const s = G.sbires[i]; if (s && !s.mort) tuer(s, entendu(), 60, true); },   // (pour les essais)
   frapper(i) { const s = G.sbires[i]; if (s && !s.mort) s.tFrappe = entendu(); },   // (pour les essais : le dessin du coup)
   qualite() { return { n: Q.n, ips: Q.ips, baisses: Q.bas, finesse: Math.round(K * 100) / 100, cuits: Golems.cuits, cuites: Golems.cuites }; },

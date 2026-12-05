@@ -210,3 +210,32 @@ par-dessus ses pieds ») ; « il faut refaire toutes les animations, mais vraime
 ## Pour les mesures
 - `?qualite=0` à `?qualite=3` à la fin de l'adresse : force un niveau de dessin (3 = le plus fin).
 - `?sans=gros,lum,golems` : enlève un morceau du dessin.
+
+## Grosbec posé, le cuirassé à 2 vies, la fin qui saccadait (5 décembre, 19 h 57 – 20 h 01 ; version 10)
+
+Romain (à la voix, après la version 9 : « c'est pas mal ») : « Grosbec… pas calé bien au sol… ses pieds, on a l'impression qu'il
+touche pas le sol » ; « est-ce que tu pourrais lui donner au moins 2 vies ? Parce que le cuirassé, il a combien de vies ? » (il en avait 1) ;
+« à un moment donné, le jeu se met à saccader… 2, voire 4 images par seconde… ça arrive à la fin, comme s'il y avait une
+accumulation… après, il n'y a plus rien qui marche… ça arrive toujours à la fin, tout à la fin ».
+
+- **Grosbec** (`decor.js`) : ses pieds passent de la ligne 1440 de l'image (le seuil de la porte, en pleine lumière) à **1468**
+  (les dalles du palier ; le bout des bottes derrière les poteaux de la rampe) ; un peu plus grand (832 au lieu de 820) ;
+  **son ombre** (`Decor.ombreGros`, peinte avant lui) : la porte blanche est derrière lui, donc le sol poli devant ses bottes est
+  dans son ombre, plus une ombre de contact serrée sous chaque botte. Contrôle : le gros plan des pieds, téléphone et tablette.
+- **Le cuirassé : 2 vies** (`golems.js`, `TYPES.danseur.pv`, 1 → 2).
+- **La fin qui saccadait** : mesuré ici (`tests/fete-son.py`) : à la fête de la fin (le tube, section TN, la musique la plus
+  chargée du jeu), les six boutons tapés à toute vitesse fabriquaient le son **moins vite que le temps réel** (0,87 fois à
+  25 appuis par seconde) : le son prend du retard, et le jeu, réglé sur l'horloge du son, saccade puis se fige. Les sons de fête
+  ont maintenant un **poids** (`FETE[i].poids`, `dur`) et ceux qui sonnent encore ne pèsent jamais plus de `FETE_CHARGE = 4` :
+  au-delà, l'image seulement (1,56 fois le temps réel). « Hé ! » : trois voix au lieu de quatre (le son le plus cher). Les éclats
+  de la fête : jamais plus de 200 (moins par coup quand il y en a déjà beaucoup) ; les ondes : 24 ; les effets en vol : 24.
+  (Pas vérifiable ici sur un vrai iPhone : c'est la seule chose qui s'effondre dans nos mesures, et seulement là.)
+- **Les planches des golems allégées** (`outils/films/reduire.py`) : à l'acte 4, les sept golems sont là ensemble ; leurs
+  planches décodées pesaient ≈ 190 Mo, l'une faisait 4324 points de haut. Maintenant : **jamais plus de 2048 × 2048** (sûr pour la
+  carte graphique d'un téléphone ou d'une vieille tablette), 12 images de marche, 12 d'attaque, 10 de mort (au lieu de 14, 14,
+  12), ≈ 124 Mo. Commande : `python3 outils/films/reduire.py images/golems src/films-data.js rodeur=330 belier=330
+  porte-dalle=330 mortier=320 faucheur=380 cuirasse=360 colosse=400 marche=12 attaque=12 mort=10` — **à relancer après chaque
+  `installer.py`** (qui remet les grandes planches). Planches chargées avec `?v=10`.
+- `__barde.horloge()` (l'horloge du son, pour les essais).
+- **⚠️ Le combat de l'Alchimiste relit `src/films-data.js`** : recopier toutes les planches `images/golems/*-face.webp`,
+  `porte-dalle-sans.webp` et `cuirasse-boule.webp` avant sa prochaine construction.

@@ -48,8 +48,11 @@ const Decor = (() => {
     F.chutes = [-1, 1].map(cote => ({ x: W / 2 + cote * 128, y: L.ruelleY, x0: W / 2 + cote * 128, y0: L.ruelleY, tOuv: -9, tAnn: -9 }));
     F.sources = SOURCES.map(q => ({ x: W / 2 + (q.u - IW / 2) * s, y: q.v * s, r: q.r * s, rgb: q.rgb, a: q.a }));
     F.cibles = [0, 1, 2, 3].map(() => ({ x: 0, y: 0, col: 0 }));
-    F.grosY = Math.round(1440 * s);                    // les pieds de Grosbec : le palier, devant la porte blanche
-    F.grosK = 820 * s / PANTINS.grosbec.haut;          // sa taille : 820 pixels de l'image du temple
+    // les pieds de Grosbec : sur le palier, devant la porte blanche. (Romain, 5 déc., 19 h 57 : « ses pieds, on a l'impression
+    // qu'il touche pas le sol » → 1440 → 1468 : avant, ses semelles étaient sur le seuil de la porte, en pleine lumière ;
+    // maintenant sur les dalles du palier, le bout des bottes derrière les poteaux ; et son ombre, `ombreGros`)
+    F.grosY = Math.round(1468 * s);
+    F.grosK = 832 * s / PANTINS.grosbec.haut;          // sa taille : 832 pixels de l'image du temple (820 au seuil, un peu plus près)
     peindre();
     if (!img) { img = new Image(); img.onload = () => { imgOk = true; peindre(); }; img.src = BASE + 'temple.jpg'; }
     return F;
@@ -73,6 +76,27 @@ const Decor = (() => {
     F.devant = { c: d, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   }
   function devantGros(g) { if (F && F.devant) g.drawImage(F.devant.c, F.devant.x, F.devant.y, F.devant.w, F.devant.h); }
+  // SON OMBRE SUR LE PALIER (peinte avant lui) : la porte blanche est derrière lui, donc il cache sa lumière ; le sol poli sous ses
+  // bottes et devant lui est sombre ; plus, sous chaque botte, une ombre de contact serrée (ce qui « pose » les pieds)
+  function ombreGros(g) {
+    if (!F) return;
+    const s = F.s, x = F.W / 2, y = F.grosY;
+    g.save();
+    // l'ombre portée : une nappe qui part de ses pieds vers nous, jusqu'au haut des marches (ligne 1540 de l'image)
+    const y1 = 1545 * s, gr = g.createLinearGradient(0, y - 6 * s, 0, y1);
+    gr.addColorStop(0, 'rgba(6,4,12,0.62)'); gr.addColorStop(0.45, 'rgba(6,4,12,0.3)'); gr.addColorStop(1, 'rgba(6,4,12,0)');
+    g.fillStyle = gr; g.beginPath();
+    g.moveTo(x - 215 * s, y - 6 * s); g.lineTo(x + 215 * s, y - 6 * s); g.lineTo(x + 250 * s, y1); g.lineTo(x - 250 * s, y1); g.closePath(); g.fill();
+    // le contact : sous chaque botte, une ombre ronde, serrée, presque noire au milieu
+    for (const c of [-1, 1]) {
+      const rx = 118 * s, ry = 20 * s;
+      g.save(); g.translate(x + c * 150 * s, y - 2 * s); g.scale(1, ry / rx);
+      const r = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+      r.addColorStop(0, 'rgba(0,0,0,0.75)'); r.addColorStop(0.6, 'rgba(0,0,0,0.45)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = r; g.fillRect(-rx, -rx, rx * 2, rx * 2); g.restore();
+    }
+    g.restore();
+  }
   // ---------- de la logique du jeu au dessin ----------
   // de la profondeur du jeu à la ligne de l'image, en perspective : 1 / (v − horizon) suit la distance au sol, calée sur deux points
   // (le fond du jeu → V0, le contact → vB − VC)
@@ -167,6 +191,6 @@ const Decor = (() => {
     const sw = hauteur / LH;
     return { url: BASE + 'temple.jpg', taille: `auto ${Math.round(hauteur)}px`, pos: `calc(50% + ${Math.round((LW / 2 - (LX + LL / 2)) * sw)}px) ${Math.round(top)}px` };
   }
-  return { construire, lumieres, porte, portailCote, portail, cercle, spots, faisceaux, ech, echV, taille, tailleV, vx, vy, TG, devantGros, COUL, bord, fondPage,
+  return { construire, lumieres, porte, portailCote, portail, cercle, spots, faisceaux, ech, echV, taille, tailleV, vx, vy, TG, devantGros, ombreGros, COUL, bord, fondPage,
     set base(b) { BASE = b; }, get F() { return F; } };
 })();

@@ -17,7 +17,7 @@ const Golems = (() => {
     trotteur: { r: 15, pv: 1, email: '#e6dccf', nom: 'le rôdeur', illu: 64 },
     soldat:   { r: 17, pv: 2, email: '#e6dccf', nom: 'le faucheur', illu: 110 },
     bouclier: { r: 18, pv: 2, email: '#d9b36a', nom: 'le porte-dalle', illu: 92 },
-    danseur:  { r: 14, pv: 1, email: '#3a4660', nom: 'le cuirassé', illu: 88 },
+    danseur:  { r: 14, pv: 2, email: '#3a4660', nom: 'le cuirassé', illu: 88 },   // (pv 1 → 2 : Romain, 5 déc., 19 h 58 : « donne-lui au moins 2 vies »)
     gros:     { r: 27, pv: 5, email: '#e8b0a8', nom: 'le colosse', illu: 140 },
     lanceur:  { r: 15, pv: 2, email: '#c98a5a', nom: 'le mortier', illu: 90 },
     fonceur:  { r: 18, pv: 3, email: '#e6dccf', nom: 'le bélier', illu: 80 },
@@ -77,7 +77,7 @@ const Golems = (() => {
   const filmes = {};
   function planchesFilm(nom) {
     if (!FD[nom]) return null;
-    if (!filmes[nom]) { filmes[nom] = {}; for (const vue in FD[nom]) { const im = new Image(); im.decoding = 'async'; const q = filmes[nom][vue] = { img: im, ok: false, err: false }; im.onload = () => { q.ok = true; }; im.onerror = () => { q.err = true; }; im.src = BASE + 'golems/' + nom + '-' + vue + '.webp?v=9'; } }   // (?v=9 : les planches filmées de face, 5 déc. au soir — pas l'ancienne, gardée par le navigateur)
+    if (!filmes[nom]) { filmes[nom] = {}; for (const vue in FD[nom]) { const im = new Image(); im.decoding = 'async'; const q = filmes[nom][vue] = { img: im, ok: false, err: false }; im.onload = () => { q.ok = true; }; im.onerror = () => { q.err = true; }; im.src = BASE + 'golems/' + nom + '-' + vue + '.webp?v=10'; } }   // (?v=10 : les planches filmées de face, allégées le 5 déc. au soir — pas une ancienne, gardée par le navigateur)
     return filmes[nom];
   }
   const filmPret = type => { const nom = FILM[type], f = nom && planchesFilm(nom); if (!f) return false; for (const v in f) if (!f[v].ok) return false; return true; };
