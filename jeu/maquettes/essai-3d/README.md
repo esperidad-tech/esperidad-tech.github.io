@@ -1115,6 +1115,53 @@ vif). Réglages : la teinte (1,28 ; 0,86 ; 0,66), la force du reflet (0,95), jus
 - Avec cette mise en ligne sont partis aussi `pisteur/sol.png` et `pisteur/prof.png` de l'autre conversation (ils vont avec le
   `salle.json` qui est dans `essai3d.js`).
 
+## Les réparateurs (5 décembre ; en ligne à 15 h 24, version `1796480648-7dbd`)
+
+Ce que Romain a dit à la voix (de 14 h 37 à 14 h 45) : « tu les fais arriver en 3D, par les côtés. Il y a des sortes d'escaliers avec
+alcôve sur les côtés, tu fais arriver les réparateurs par cet endroit-là » ; « quand ils arrivent devant Grosbec, ils font un rayon qui le
+soigne, mais ils le soignent sur la durée. Si on laisse les réparateurs agir, ils vont le soigner de plus en plus. Donc il faut vraiment
+les cibler et les tuer » ; 5 points par seconde chacun (« s'il y en a 2, ça fait 20 par seconde, ça fait beaucoup » → 5 : « ça peut être
+sympa ») ; « il faut qu'ils soient animés proprement » ; « j'aimais bien le modèle […] du réparateur. Est-ce que tu peux l'installer dans
+le jeu ? […] OK, donc tu m'installes ça ».
+Images : `captures/reparateurs-dans-le-jeu.jpg` (les cinq moments), `captures/reparateur-de-pres.jpg`, `captures/reparateurs-film.jpg`,
+`captures/reparateur-mouvements-pieces.jpg`.
+
+### Le modèle et ses mouvements
+
+`outils/reparateur/LISEZ-MOI.md`. En deux mots : le modèle de Tripo a **trois pattes et trois bras** (pas quatre pattes et deux bras comme
+dit à la voix) ; squelette posé à la main, peau en pièces dures (les boules des articulations d'un bloc, sommets dédoublés au bord des
+pièces), mouvements calculés : marche, rayon, attente, mort. **0 crédit** (la voix avait annoncé 8 crédits par mouvement : la bibliothèque
+de Higgsfield ne marche que pour les formes humaines). Fichier du jeu : `site/reparateur.json` (3,3 Mo).
+
+### Dans l'essai (`src/main.js`, le bloc « LES RÉPARATEURS » ; `REP`)
+
+- **Le bouton « 🔧 Réparateurs »** (à gauche) : 1 ou 2 au hasard, trois au plus en même temps ; un de chaque côté, le deuxième part 0,9 s
+  après le premier.
+- **Leur chemin** (`REP.chemins`, `REP.postes`) : le pied de l'escalier de leur côté (hors de la place, à gauche vers X −7,6 et à droite
+  vers X 28,6), l'entrée de la place, puis leur poste **au pied des marches de Grosbec** (X 8,3 et 12,9 ; un troisième au milieu). Ils
+  apparaissent en fondu. 1,6 m par seconde : environ 12 s pour arriver. Taille : 2,4 (1,6 fois le Barde, sa décision de 13 h 09).
+- **Le rayon** : arrivé, il se tourne vers Grosbec, lève sa lanterne (0,7 s), puis un ruban vert qui bat part du cristal de la lanterne
+  jusqu'au cœur de l'armure ; **5 points par seconde chacun tant qu'il est debout** (`REP.SOIN`). Sa lanterne luit tout le temps.
+- **La vie de l'armure** : l'essai n'en avait pas. Une barre toute simple en bas (700 sur 1000 au départ) : rouge, verte quand on le
+  soigne, avec « + 10 par seconde ». Un sort qui touche l'armure lui enlève 12 points.
+- **Viser** (§ 18.14) : on touche un réparateur n'importe où sur son corps (`viserAuDoigt`, avec de la marge) : un cercle doré tourne sous
+  lui, les sorts partent vers lui ; **un sort le casse** (`casserReparateur`) : il s'affale, s'efface, et la cible repasse sur l'armure.
+- Changé aussi : `partir` et `avancerTirs` (chaque note a sa cible), le `pointerdown` de la page (toucher un réparateur passe avant le pouce).
+
+### Vérifié / pas vérifié
+
+- **Vérifié** (`outils/essai_reparateurs.py photos|pres|regles`) : ils arrivent, les deux au rayon à 12 s ; **soin mesuré : 10,0 points par
+  seconde à deux, 5,0 après en avoir cassé un** ; touché à l'écran → visé ; un sort de feu le casse ; un sort sans viser enlève 12 à
+  l'armure ; aucune erreur. Le moteur de Safari (`essai_webkit_rep.py`) : aucune erreur. La page se charge toujours avec le Barde et avec
+  le Pisteur (`essai_fusion.py`). Film : `film_reparateurs.py` (envoyé à Romain : la fin de la marche, la lanterne levée, le rayon).
+- **Pas vérifié** : la vitesse sur un vrai téléphone (jusqu'à trois modèles de 40 000 triangles en plus) ; viser au doigt avec des enfants ;
+  les mouvements vus par Romain (la marche n'a été jugée que sur des images arrêtées et de loin).
+- **Inventé, à faire valider** : les postes au pied des marches ; 1,6 m par seconde (le § 18.14 disait « environ 5 s », dans une salle
+  bien plus petite) ; la barre de vie et ses chiffres (700 sur 1000, 12 par sort) ; l'allure du rayon ; pas de mouvement « coup reçu ».
+- **À dire franchement** : sur un téléphone, le haut des escaliers est hors de l'écran — on les voit entrer par les bords, pas descendre
+  les marches. Ils sont petits à l'écran quand ils sont au fond de la place.
+- **Pas fait** (§ 18.14) : un cristal qui leur tombe dessus ne les écrase pas, la vague ne les rougit pas ; le tirage des attaques ; les sons.
+
 ## L'ombre qui annonce un cristal dépasse le cratère (5 décembre, en ligne à 14 h 49, version `1796478530-9dda`)
 
 Romain, à la voix (vers 14 h 40) : « l'ombre des cristaux, je trouve qu'elle est trop petite. Je pense qu'il faudrait qu'elle dépasse
