@@ -20,7 +20,8 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-texte); fo
 button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--jaune); outline-offset: 2px; }
 svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.jeu { position: relative; width: 100%; max-width: 460px; margin: 0 auto; height: calc(100vh - 16px); height: calc(100dvh - 16px); border-radius: 18px; overflow: hidden; background: #1A1F1E; user-select: none; -webkit-user-select: none; }
+/* (5 déc. au soir) la place et la taille du jeu sont posées par redim() : la partie de l'écran qu'on voit vraiment, à l'échelle */
+.jeu { position: fixed; left: 8px; top: 8px; width: calc(100% - 16px); max-width: 460px; height: calc(100vh - 16px); height: calc(100dvh - 16px); transform-origin: 0 0; border-radius: 18px; overflow: hidden; background: #1A1F1E; user-select: none; -webkit-user-select: none; }
 .jeu canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 .haut { position: absolute; top: 6px; right: 8px; display: flex; gap: 6px; z-index: 3; }
 .rond-btn { width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(0,0,0,.45); color: #fff; display: grid; place-items: center; cursor: pointer; font-size: 15px; padding: 0; }
@@ -31,8 +32,8 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
 .bande::before { content: ""; position: absolute; left: 4px; right: 4px; bottom: 8px; height: 12px; border-radius: 3px;
   background: linear-gradient(#93613a, #6a4426 55%, #45291a); box-shadow: 0 3px 0 #22150c, inset 0 1px 0 rgba(255,220,170,.4); }
 .bande::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 13px; height: 1px; background: rgba(40,24,14,.6); }
-.potions { position: relative; display: flex; gap: clamp(2px, 1vw, 7px); align-items: flex-end; z-index: 1; }
-.pot { position: relative; width: clamp(48px, 13.6vw, 60px); height: 62px; border: 0; background: none; padding: 0; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; }
+.potions { position: relative; display: flex; gap: clamp(2px, calc(var(--lw, 390px) * .01), 7px); align-items: flex-end; z-index: 1; }
+.pot { position: relative; width: clamp(48px, calc(var(--lw, 390px) * .136), 60px); height: 62px; border: 0; background: none; padding: 0; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; }
 .pot svg.fiole { width: 100%; height: 58px; overflow: visible; filter: drop-shadow(0 3px 2px rgba(0,0,0,.55)); transition: transform .12s ease-out; transform-origin: 50% 90%; }
 .pot.saute svg.fiole { animation: saute .32s ease-out; }
 @keyframes saute { 0% { transform: translateY(0) rotate(0); } 40% { transform: translateY(-12px) rotate(-14deg); } 100% { transform: translateY(0) rotate(0); } }
@@ -44,7 +45,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
 .pot.etoile svg.fiole { filter: drop-shadow(0 0 7px rgba(242,194,48,.95)) drop-shadow(0 3px 2px rgba(0,0,0,.55)); }
 .pot .touche { position: absolute; left: 0; right: 0; bottom: -15px; text-align: center; font-size: 10px; color: #b9a98f; display: none; }
 @media (hover: hover) and (pointer: fine) { .pot .touche { display: block; } }
-.chaudron { position: relative; width: clamp(52px, 14vw, 62px); height: 62px; border: 0; background: none; padding: 0; cursor: pointer; flex: none; z-index: 1; }
+.chaudron { position: relative; width: clamp(52px, calc(var(--lw, 390px) * .14), 62px); height: 62px; border: 0; background: none; padding: 0; cursor: pointer; flex: none; z-index: 1; }
 .chaudron svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 2px rgba(0,0,0,.55)); }
 .mega { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); z-index: 3; border: 0; border-radius: 12px; padding: 5px 9px; font: 800 12px 'Alegreya Sans', sans-serif;
   background: var(--jaune); color: #111; box-shadow: 0 0 0 2px #111, 0 0 14px rgba(242,194,48,.9); cursor: pointer; animation: megaPulse 1s ease-in-out infinite; white-space: nowrap; }
@@ -100,6 +101,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
 <div class="jeu" id="jeu">
   <canvas id="cv" aria-label="La grande salle : touche un endroit pour lancer, fais glisser l'Alchimiste pour bouger, touche-le pour boire"></canvas>
   <div class="haut">
+    <button type="button" class="rond-btn" id="btn-ecran" aria-label="Remonter les fioles si elles sortent de l'écran" hidden>⇕</button>
     <button type="button" class="rond-btn" id="btn-son" aria-label="Couper les bruits et la musique">♪</button>
     <button type="button" class="rond-btn" id="btn-pause" aria-label="Pause, règles et combos">⏸</button>
   </div>
@@ -334,27 +336,71 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
   function sy(gy) { if (!Decor.F) return L.top + gy * FY; return Decor.ligne(vDe(gy)); }
   function gyDe(ly) { if (!Decor.F) return (ly - L.top) / FY; return (Decor.versLigne(ly) - V_FOND) / (Decor.versLigne(L.bot) - V_FOND) * L.D; }
   function portee() { return L.D * PORTEE_F; }
+  /* ---- LA PLACE DU JEU À L'ÉCRAN (5 déc., 22 h 44, Romain : « une version extensible, qui s'adapte à tous les téléphones… la petite
+     zone où il y a les potions reste toujours apparente quoi qu'il arrive » ; « et en version tablette ? ») ----
+     1. On mesure la partie de la page qu'on VOIT (ECRAN.vis) : dans l'appli Claude, la page peut être plus haute que l'écran (son bas
+        passe sous la barre de l'appli ou du navigateur). Un IntersectionObserver le dit, même depuis un cadre.
+     2. Le jeu se cale dans cette zone : toute la largeur sur un téléphone ; sur une tablette ou un ordinateur, toute la hauteur, en
+        gardant la forme d'un téléphone (hauteur = 1,5 à 2,25 fois la largeur). Tout grandit ensemble (transform: scale) : la salle,
+        les fioles, les textes.
+     3. Secours : le bouton ⇕ (en haut à droite, dans un cadre seulement) remonte le bas du jeu de 40 points à chaque appui ; retenu. */
+  var ECRAN = { vis: null, bas: 0, cadre: false }, CLE_ECRAN = "brumeval-alchimiste-ecran";
+  try { ECRAN.cadre = window.self !== window.top; } catch (e) { ECRAN.cadre = true; }
+  try { ECRAN.bas = Math.max(0, Math.min(200, +localStorage.getItem(CLE_ECRAN) || 0)); } catch (e) {}
+  function zoneVue() {
+    var de = document.documentElement, w = window.innerWidth || de.clientWidth || 360, h = window.innerHeight || de.clientHeight || 640, vv = window.visualViewport;
+    if (!ECRAN.cadre && vv && vv.height > 200) h = Math.min(h, vv.height);
+    var z = { x0: 0, y0: 0, x1: w, y1: h }, v = ECRAN.vis, coupe = false;
+    if (v) { coupe = v.y1 < h - 3 || v.y0 > 3; z.x0 = Math.max(0, v.x0); z.y0 = Math.max(0, v.y0); z.x1 = Math.min(w, v.x1); z.y1 = Math.min(h, v.y1); }
+    // (dernier recours, quand rien ne dit que la page est coupée : un cadre aussi haut que l'écran entier du téléphone ne peut pas
+    //  être vu en entier — il y a au moins la barre du haut et celle de l'appli)
+    if (!coupe && ECRAN.cadre && window.screen && screen.height > 500 && screen.width < 700 && h > screen.height - 60) z.y1 = Math.min(z.y1, screen.height - 160);
+    return z;
+  }
   function redim() {
-    // (5 déc., Romain : « il me manque toujours les potions ») : la hauteur vraiment visible, pas celle de la page (sur téléphone,
-    // la page peut être plus haute que l'écran : les fioles, tout en bas, sortaient de l'écran)
-    var vv = window.visualViewport, hv = Math.min(window.innerHeight || 9999, vv && vv.height ? vv.height : 9999);
-    // (5 déc., 17 h 32, Romain : « l'image est trop grande… les potions sont trop basses, ça sort de l'écran ») : dans l'appli Claude,
-    // la page est plus haute que ce qu'on voit (le bas passe sous la barre de l'appli). Là, le jeu garde toute la largeur du téléphone
-    // (17 h 38 : « fais la largeur d'un téléphone, là c'est tout petit ») mais pas plus haut que l'écran moins la barre de l'appli.
-    var dansCadre = false; try { dansCadre = window.self !== window.top; } catch (e) { dansCadre = true; }
-    if (dansCadre && screen && screen.height > 500 && screen.width < 700) hv = Math.min(hv, screen.height - 160);
-    if (hv > 300 && hv < 9999) box.style.height = Math.round(hv - 16) + "px";
-    var r = box.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    var z = zoneVue(), zw = z.x1 - z.x0, zh = z.y1 - z.y0, M = 8;
+    var aw = Math.max(200, zw - 2 * M), ah = Math.max(300, zh - 2 * M - ECRAN.bas);
+    var gw = Math.min(aw, ah / 1.5), gh = Math.min(ah, gw * 2.25);          // la forme d'un téléphone
+    var dw = clamp(gw, 320, 460), ke = gw / dw;                              // sa largeur « de dessin » (points CSS) et son échelle
+    box.style.left = (z.x0 + (zw - gw) / 2).toFixed(1) + "px"; box.style.top = (z.y0 + M) + "px";
+    box.style.width = dw.toFixed(1) + "px"; box.style.maxWidth = "none"; box.style.height = (gh / ke).toFixed(1) + "px";
+    box.style.transform = Math.abs(ke - 1) > 0.004 ? "scale(" + ke.toFixed(4) + ")" : "none";
+    box.style.setProperty("--lw", (dw + 16).toFixed(0) + "px");
+    // les voiles (règles, fin) : sur la partie qu'on voit, elles aussi (leur bouton jaune ne doit pas passer sous l'écran)
+    ["regles", "fin"].forEach(function (id) { var v = $(id); if (v) { v.style.top = z.y0 + "px"; v.style.bottom = Math.max(0, (window.innerHeight || zh) - z.y1) + "px"; } });
+    var r = box.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1, 1600 / Math.max(1, r.width));
     L.s = r.width / W; L.H = r.height / L.s; L.dpr = dpr;
     cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
     fond.width = cv.width; fond.height = cv.height;
-    var bdh = (document.querySelector(".bande") || {}).offsetHeight || BANDE;
+    var bde = document.querySelector(".bande"), bdh = bde ? bde.getBoundingClientRect().height : BANDE * ke;
     L.top = TOP; L.bot = L.H - bdh / L.s - 12; L.D = Math.max(200, (L.bot - L.top) / FY);
     peindreFond();
     if (S) { S.hero.y = L.D - 30; S.E.forEach(function (e) { e.y = Math.min(e.y, L.D - e.r); }); }
   }
   window.addEventListener("resize", redim);
   if (window.visualViewport) window.visualViewport.addEventListener("resize", redim);
+  // la vigie : un rectangle invisible grand comme la page ; le navigateur dit quelle part on en voit (re-demandé toutes les 2 s)
+  (function () {
+    if (!("IntersectionObserver" in window)) return;
+    var vigie = document.createElement("div"), io = null, seuils = [], i;
+    vigie.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;visibility:hidden;z-index:-1";
+    document.body.appendChild(vigie);
+    for (i = 0; i <= 50; i++) seuils.push(i / 50);
+    function vu(es) {
+      var en = es[es.length - 1], q = en.intersectionRect;
+      if (!en.isIntersecting || q.height < 240 || q.width < 200) return;   // (page cachée ou presque : on garde la dernière mesure)
+      var v = { x0: q.left, y0: q.top, x1: q.right, y1: q.bottom }, a = ECRAN.vis;
+      if (a && Math.abs(a.x0 - v.x0) < 1.5 && Math.abs(a.y0 - v.y0) < 1.5 && Math.abs(a.x1 - v.x1) < 1.5 && Math.abs(a.y1 - v.y1) < 1.5) return;
+      ECRAN.vis = v; redim();
+    }
+    function regarder() { try { if (io) io.disconnect(); io = new IntersectionObserver(vu, { threshold: seuils }); io.observe(vigie); } catch (e) {} }
+    regarder(); setInterval(regarder, 2000);
+  })();
+  // le bouton de secours ⇕ : seulement dans un cadre (l'appli Claude) ; sur le site, la page voit tout l'écran
+  (function () {
+    var b = $("btn-ecran"); if (!b) return; b.hidden = !ECRAN.cadre;
+    b.addEventListener("click", function () { ECRAN.bas = ECRAN.bas >= 200 ? 0 : ECRAN.bas + 40; try { localStorage.setItem(CLE_ECRAN, String(ECRAN.bas)); } catch (e) {} redim(); });
+  })();
   // (version 15) LA GRANDE SALLE de la ville d'en bas : le décor du combat du Barde (modeles/decor.js), peint une fois. Le mur du
   // fond et sa grande arche ouverte sur la ville floue, les deux portes de bronze (les golems sortent par là), les murs de côté et
   // leurs galeries (d'autres en sautent), le sol de dalles polies. Par-dessus : ce qui est à ce combat (la ligne des fioles, le muret).
@@ -555,7 +601,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     S.fontaine = null;
     $("fin").hidden = true; $("regles").hidden = true; $("btn-go").textContent = "Reprendre";
     if (alchi) { alchi.geste = null; alchi.capVise = 180; alchi.capAff = 180; alchi.capT = 0; alchi.prochain = maintenant() + 4; }
-    GolemsA.prevoir(["rapide", "bouclier"], PREVOIR);
+    prevoirGolems(["rapide", "bouclier"]);
     dire("Grosbec t'attend au fond de la grande salle… ses golems vont sortir.", "");
     S.phaseMus = 0;
     if (window.SonsCombat && window.SonsCombat.pret()) { window.SonsCombat.musique(false); window.SonsCombat.phase(0); window.SonsCombat.musique(true); }
@@ -563,6 +609,8 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     dernierT = performance.now(); rafId = requestAnimationFrame(boucle);
   }
   var PERF = { av: 0, de: 0, im: 16, lent: 0 }, LEGER = false, PREVOIR = { sauteur: { ressort: 1 }, porteur: { porte: 1 } };
+  // (version 17) un golem qui a son film n'a plus besoin de son ancien modèle dessiné (ni de sa mémoire) : on charge sa planche
+  function prevoirGolems(types) { var sans = types.filter(function (t) { if (typeof GFILMS !== "undefined" && GFILMS[t]) { planche(t); return false; } return true; }); if (sans.length) GolemsA.prevoir(sans, PREVOIR); }
   function boucle(now) {
     if (!S || !S.enCours) return;
     // l'appareil peine-t-il ? (l'écart entre deux images, lissé)
@@ -685,7 +733,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
   // il lance une salve : on le voit donner l'ordre (le bras levé ; les deux bras et des coups de pied par terre pour les grosses)
   function lancerSalve(def) {
     son(def.grande ? "tambours" : "crie");
-    GolemsA.prevoir(def.g.map(function (x) { return x[0]; }), PREVOIR);
+    prevoirGolems(def.g.map(function (x) { return x[0]; }));
     S.GA = { nom: def.grande ? "grande" : "salve", t: 0, dur: def.grande ? 2.3 : 1.5, lache: def.grande ? 1.3 : 0.55, def: def, fait: false };
   }
   function lacherSalve(def) {
@@ -885,7 +933,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     var I = BOSS_INFO[t], deja = S.bossVus[t]; S.bossVus[t] = (deja || 0) + 1;
     S.file.unshift({ t: t, porte: S.nBossApp++ % 2 ? 2 : 1, lane: null, vite: true });
     S.portesT[1] = S.portesT[2] = 1.6;
-    GolemsA.prevoir([t], PREVOIR);
+    prevoirGolems([t]);
     S.banniere = { txt: I.nom, t: 3.2 }; son("bossArrive"); S.shake = Math.max(S.shake, 0.4);
     dire(deja ? I.revoila : I.intro, "mal");
     if (!S.GA) S.GA = { nom: "salve", t: 0, dur: 1.5, lache: 99, fait: true };   // il le montre du doigt : « à toi ! »
@@ -2738,12 +2786,14 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
   // l'appel d'un portail (retourné pour l'autre côté), la grosse salve, la colère, le grand cri, le coup encaissé, la garde, la défaite.
   // Les gestes du jeu ne changent pas : chaque « Gros.jouer » choisit aussi son film. Tant que la planche n'est pas chargée, l'ancien modèle.
   var GBF = { nom: null, t0: 0, cote: 1, fin: 0 }, GBF_IMG = null, GBF_OK = false, GB_HAUT = 150;
+  function chargerGrosbec() { if (!GBF_IMG) { GBF_IMG = new Image(); GBF_IMG.onload = function () { GBF_OK = true; }; GBF_IMG.onerror = function () { GBF_ERR = true; }; GBF_IMG.src = "images/golems/grosbec-face.webp?v=17"; } }
+  var GBF_ERR = false;
   var GBF_MAP = { envoi: "appel", grande: "salve", rage: "colere", silence: "cri", garde: "garde", touche: "touche" };
   var GBF_DUR = { appel: 1.7, salve: 2.4, colere: 2.0, cri: 2.0, garde: 1.5, touche: 1.1, attente: 4.0 };
   (function () { var j = Gros.jouer; Gros.jouer = function (nom, quand, cote) { if (GBF_MAP[nom]) { GBF.nom = GBF_MAP[nom]; GBF.t0 = quand; GBF.cote = cote || 1; } return j.apply(this, arguments); }; })();
   function filmGrosbec(tps, x, Y) {
     if (typeof FILMS === "undefined" || !FILMS.grosbec) return false;
-    if (!GBF_IMG) { GBF_IMG = new Image(); GBF_IMG.onload = function () { GBF_OK = true; }; GBF_IMG.src = "images/golems/grosbec-face.webp"; }
+    chargerGrosbec();
     if (!GBF_OK) return false;
     var V = FILMS.grosbec.face, nom = "attente", u = (tps % GBF_DUR.attente) / GBF_DUR.attente, mir = 1;
     if (S.B.pv <= 0) { if (!GBF.fin) GBF.fin = performance.now(); nom = "defaite"; u = Math.min(0.999, (performance.now() - GBF.fin) / 1300); }
@@ -3165,30 +3215,86 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     return null;
   }
   // (version 16) LE RÔDEUR ANIMÉ du combat du Barde (même temple, même vue) : repeint par Higgsfield vu un peu de dessus, de face,
-  // animé par ses vidéos (marche, attaque) dont on a tiré les images (combat-barde/outils/films ; images/golems/rodeur-face.webp).
-  // De face seulement, retourné en miroir selon le côté d'où il vient vers l'Alchimiste (Romain, 5 déc., 15 h 12).
-  var FILM_IMG = null, FILM_OK = false, FILM_TMP = null;
-  var FILM_TEINTES = { mouille: "rgba(40,95,170,.3)", farine: "rgba(248,244,236,.55)", statue: "rgba(184,104,60,.84)", feu: "rgba(255,120,40,.32)", elec: "rgba(200,240,255,.5)", poison: "rgba(120,200,70,.32)", boue: "rgba(110,76,44,.5)" };
+  // animé par ses vidéos (marche, attaque) dont on a tiré les images. De face seulement, retourné en miroir selon le côté d'où il
+  // vient vers l'Alchimiste (Romain, 5 déc., 15 h 12).
+  // (version 17, 5 déc. au soir) TOUS LES GOLEMS ANIMÉS : GFILMS (films-alchimiste.js, fabriqué par outils/golems/planches.py) —
+  // six repris des vidéos du combat du Barde (rôdeur, porte-dalle, colosse de roche, mortier, bélier, cuirassé), les autres animés
+  // ici à partir de leur image Higgsfield (outils/golems/anime.py). Une planche par type : images/golems/a-<type>.webp.
+  var GF = typeof GFILMS === "undefined" ? {} : GFILMS, GF_IMG = {}, FILM_TMP = null, V_IMG = "17";
+  var FILM_TEINTES = { mouille: "rgba(40,95,170,.3)", farine: "rgba(248,244,236,.55)", statue: "rgba(184,104,60,.84)", feu: "rgba(255,120,40,.32)", elec: "rgba(200,240,255,.5)", poison: "rgba(120,200,70,.32)", boue: "rgba(110,76,44,.5)", grille: "rgba(12,12,14,.5)" };
+  function planche(t) {
+    var D = GF[t]; if (!D) return null;
+    var q = GF_IMG[t];
+    if (!q) { q = GF_IMG[t] = { img: new Image(), ok: false, err: false }; q.img.decoding = "async"; q.img.onload = function () { q.ok = true; }; q.img.onerror = function () { q.err = true; }; q.img.src = "images/golems/" + D.img + "?v=" + V_IMG; }
+    return q.ok ? q.img : null;
+  }
+  // quelle image d'un film : son nom et son numéro (u : 0 à 1)
+  function imDe(F, nom, u) { var L = F[nom], n = L.length, i = Math.max(0, Math.min(n - 1, Math.floor(u * n))); while (i > 0 && !L[i]) i--; return { nom: nom, i: i }; }
+  function imageFilm(e, o, t, g) {
+    var D = GF[e.t], F = D.films, suf = "", E = o.etats, u;
+    if (e.t === "bouclier" && g.sansBouclier) suf = "-sans";
+    else if (e.t === "porteur" && !g.porte) suf = "-vide";
+    else if (e.t === "colosse" && g.denude) suf = "-nu";
+    var nm = function (n) { return F[n + suf] ? n + suf : F[n] ? n : "marche"; };
+    var MA = nm("marche"), AT = nm("attaque"), n = F[AT].length;
+    var c = D.coup ? (D.coup[AT] != null ? D.coup[AT] : D.coup.attaque) : null; if (c == null) c = Math.floor(n * 0.45); c = clamp(c, 1, n - 1);
+    var debout = e.etat === "debout" && !E.statue, et = debout ? g.etat : "marche";
+    // --- les gestes à eux des quatre boss (films « dort », « mange », « digere », « saut », « balance » : anime.py)
+    if (e.t === "glouton" && debout) {
+      if (g.dort && F.dort) return imDe(F, "dort", (t * 0.35) % 1);
+      if (e.mangeT > 0 && F.mange) return imDe(F, "mange", (t * 2.2) % 1);
+      if (g.gonfle && F.digere) return imDe(F, "digere", (t * 0.8) % 1);
+    }
+    if (e.t === "sauteur" && F.saut && (e.etat === "vol" || (debout && !e.rebond && et !== "frappe" && et !== "arme"))) {
+      // ses ressorts : serrés au sol, détendus en l'air (la même cadence que son petit bond : dessinerAuto)
+      return imDe(F, "saut", e.etat === "vol" ? 0.999 : Math.abs(Math.sin(t * 7 + e.id * (1 - 0.37 * 7))) * 0.999);
+    }
+    if (e.t === "singe" && e.balance && F.balance) return imDe(F, "balance", (t * 1.6) % 1);
+    // --- frapper : il arme (les images d'avant le coup), puis le coup et le retour
+    if (et === "frappe") {
+      if (e.t === "cracheur") u = 1 - (e.tirT - (e.T.tir - 0.28)) / 0.28;
+      else if (e.t === "souffleur") u = 1 - (e.souffleAnim - 0.12) / 0.48;
+      else if (e.t === "porteur" && e.plante > 0) u = (e.plante * 6) % 1;
+      else u = e.coupT !== undefined ? (S.temps - e.coupT) / 0.28 : (t * 3.5) % 1;
+      return { nom: AT, i: Math.min(n - 1, c + Math.floor(clamp(u, 0, 0.999) * (n - c))) };
+    }
+    if (et === "arme") {
+      if (e.t === "souffleur") u = 1 - e.souffleT / 0.5;
+      else if (e.t === "porteur" && e.plante > 0) u = (e.plante * 6) % 1;
+      else if (e.cd !== undefined && e.cd < 0.4 && e.cd > 0) u = 1 - e.cd / 0.4;
+      else u = (t * 3) % 1;
+      return { nom: AT, i: Math.min(c - 1, Math.floor(clamp(u, 0, 0.999) * c)) };
+    }
+    if (e.t === "cracheur" && debout && e.tirT < 0.45 && e.tirT > 0 && !(e.mouille > 0)) return { nom: AT, i: Math.min(c - 1, Math.floor((1 - e.tirT / 0.45) * c)) };   // le mortier bande son bras avant de tirer
+    if (et === "charge") return imDe(F, MA, (t * 2.6) % 1);
+    if (o.marche > 0.15 && !E.statue) return imDe(F, MA, (t / Math.max(0.55, 1.1 - o.vit / 300)) % 1);
+    if (F[nm("attente")] && nm("attente") !== "marche") return imDe(F, nm("attente"), E.statue ? 0 : (t * 0.5) % 1);
+    return { nom: MA, i: 0 };
+  }
   function dessinerFilm(e, o, t, g, teinte) {
-    if (typeof FILMS === "undefined" || !FILMS.rodeur) return false;
-    if (!FILM_IMG) { FILM_IMG = new Image(); FILM_IMG.onload = function () { FILM_OK = true; }; FILM_IMG.src = "images/golems/rodeur-face.webp"; }
-    if (!FILM_OK) return false;
-    var V = FILMS.rodeur.face, A = V.films.attaque, M = V.films.marche, c = (V.coup && V.coup.attaque) || 6, r;
-    if (g.etat === "frappe") r = A[Math.min(A.length - 1, c + Math.floor(((t * 7) % 1) * (A.length - c)))];
-    else if (g.etat === "arme") r = A[Math.min(c - 1, Math.floor(((t * 3) % 1) * c))];
-    else if (o.marche > 0.15 && !o.etats.statue) r = M[Math.floor(((t / Math.max(0.55, 1.1 - o.vit / 300)) % 1) * M.length)];
-    else r = M[0];
-    if (!r) return false;
+    var D = GF[e.t]; if (!D) return false;
+    var img = planche(e.t); if (!img) return false;
+    var q = imageFilm(e, o, t, g), r = D.films[q.nom][q.i] || D.films[q.nom][0]; if (!r) return false;
     var dx = S.hero.x - e.x; if (e.mirL === undefined || Math.abs(dx) > 14) e.mirL = dx > 0 ? -1 : 1;   // (la vue de face a la tête vers la gauche)
-    var f = e.T.h * o.pf / V.haut, k = L.s * L.dpr;
-    if (!teinte) { ctx.save(); ctx.scale(e.mirL * f, f); ctx.drawImage(FILM_IMG, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]); ctx.restore(); return true; }
-    // teinté (trempé, en feu, enfariné…) : l'image recopiée dans une petite toile, puis la couleur par-dessus, seulement sur le rôdeur
-    var w = Math.max(1, Math.ceil(r[2] * f * k)), h = Math.max(1, Math.ceil(r[3] * f * k));
+    var mir = e.mirL * (D.sens || 1), f = e.T.h * o.pf / D.haut, k = L.s * L.dpr;
+    // (le Frileux : de la glace au rouge — la même image en version chaude, fondue par-dessus selon sa chaleur)
+    var rc = e.t === "frileux" && g.chaud > 0 && D.films[q.nom + "-chaud"] ? D.films[q.nom + "-chaud"][q.i] : null;
+    if (!teinte && g.grille) teinte = "grille";
+    ctx.save();
+    // immobile : il respire un peu (sauf le rôdeur, validé tel quel, les statues, celui qui dort)
+    if (e.t !== "rapide" && e.etat === "debout" && !o.etats.statue && !(o.marche > 0.15) && !g.dort && !o.geste) { var rs = Math.sin(t * 2.3) * 0.016; ctx.scale(1 - rs * 0.6, 1 + rs); }
+    if (!teinte) {
+      ctx.scale(mir * f, f); ctx.drawImage(img, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]);
+      if (rc) { ctx.globalAlpha *= Math.min(1, g.chaud); ctx.drawImage(img, rc[0], rc[1], rc[2], rc[3], rc[4], rc[5], rc[2], rc[3]); }
+      ctx.restore(); return true;
+    }
+    // teinté (trempé, en feu, enfariné…) : l'image recopiée dans une petite toile, puis la couleur par-dessus, seulement sur le golem
+    var w = Math.max(1, Math.min(700, Math.ceil(r[2] * f * k))), h = Math.max(1, Math.min(700, Math.ceil(r[3] * f * k)));
     if (!FILM_TMP) FILM_TMP = document.createElement("canvas");
     if (FILM_TMP.width < w) FILM_TMP.width = w; if (FILM_TMP.height < h) FILM_TMP.height = h;
-    var x2 = FILM_TMP.getContext("2d"); x2.globalCompositeOperation = "source-over"; x2.clearRect(0, 0, w, h); x2.drawImage(FILM_IMG, r[0], r[1], r[2], r[3], 0, 0, w, h);
+    var x2 = FILM_TMP.getContext("2d"); x2.globalCompositeOperation = "source-over"; x2.clearRect(0, 0, w, h); x2.drawImage(img, r[0], r[1], r[2], r[3], 0, 0, w, h);
     x2.globalCompositeOperation = "source-atop"; x2.fillStyle = FILM_TEINTES[teinte] || "rgba(0,0,0,0)"; x2.fillRect(0, 0, w, h); x2.globalCompositeOperation = "source-over";
-    ctx.save(); ctx.scale(e.mirL, 1); ctx.drawImage(FILM_TMP, 0, 0, w, h, r[4] * f, r[5] * f, r[2] * f, r[3] * f); ctx.restore();
+    ctx.scale(mir, 1); ctx.drawImage(FILM_TMP, 0, 0, w, h, r[4] * f, r[5] * f, r[2] * f, r[3] * f); ctx.restore();
     return true;
   }
   function dessinAutomate(e, tps, o) {
@@ -3206,7 +3312,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     var EB = o.eb;
     if (EB) { if (e.t === "glouton") { g.dort = EB.dort; g.bouche = EB.bouche; g.gonfle = EB.gonfle; } else if (e.t === "frileux") g.chaud = EB.chaud; else if (e.t === "sauteur") g.ressort = EB.ressort; }
     var teinte = E.statue ? "statue" : E.farine ? "farine" : E.boue ? "boue" : E.elec && Math.floor(t * 14) % 2 ? "elec" : E.feu ? "feu" : e.poison > 0 ? "poison" : E.mouille ? "mouille" : null;
-    if (!(e.t === "rapide" && dessinerFilm(e, o, t, g, teinte))) GolemsA.dessiner(ctx, e.t, 0, 0, pf, g, teinte);
+    if (!dessinerFilm(e, o, t, g, teinte)) GolemsA.dessiner(ctx, e.t, 0, 0, pf, g, teinte);
     // par-dessus : ce qui bouge
     var H = e.T.h * pf, r = e.r, j;
     if (E.feu) for (j = 0; j < 3; j++) { var hf = H * (0.36 + 0.14 * Math.abs(Math.sin(t * 11 + j * 1.9))); ctx.drawImage(FLAMME, (j - 1) * r * 0.75 - hf * 0.3, -H * (j === 1 ? 0.8 : 0.42) - hf, hf * 0.6, hf); }
@@ -3342,6 +3448,24 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     else if (ev.key === " " && S.slots.length) { boire(); ev.preventDefault(); }
   });
   document.addEventListener("keyup", function (ev) { if (TOUCHES[ev.key]) clavier[TOUCHES[ev.key]] = false; });
+  // (version 17) LE BOUTON JAUNE ATTEND LES IMAGES (Romain, 5 déc. : « j'ai toujours les anciens chiens… la salle noire ») : tant que
+  // le temple, Grosbec, le décor et les golems n'ont pas fini d'arriver, il dit « Chargement… » ; 12 secondes au plus.
+  var PRET = { ok: false, t0: performance.now() };
+  function toutPret() {
+    var n = 0, k = 0, t;
+    for (t in GF) { planche(t); n++; if (GF_IMG[t].ok || GF_IMG[t].err) k++; }
+    ["fontaine", "charrette", "tonneau"].forEach(function (d) { imgDecor(d); n++; if (DECOR_IMG[d].ok) k++; });
+    if (typeof FILMS !== "undefined" && FILMS.grosbec) { chargerGrosbec(); n++; if (GBF_OK || GBF_ERR) k++; }
+    n++; if (PRET.temple) k++;
+    return { n: n, k: k };
+  }
+  Decor.pret(function () { PRET.temple = true; });
+  (function attendre() {
+    var q = toutPret(), b = $("btn-go"), tard = performance.now() - PRET.t0 > 12000;
+    if (q.k >= q.n || tard) { PRET.ok = true; b.disabled = false; b.style.opacity = ""; if (!(S && S.enCours)) b.textContent = "Commencer"; return; }
+    if (!(S && S.enCours)) { b.disabled = true; b.style.opacity = ".55"; b.textContent = "Chargement… " + Math.round(q.k / q.n * 100) + " %"; }
+    setTimeout(attendre, 150);
+  })();
   $("btn-go").addEventListener("click", function () {
     initAudio();
     if (S && S.enCours) { S.pause = false; $("regles").hidden = true; dernierT = performance.now(); }

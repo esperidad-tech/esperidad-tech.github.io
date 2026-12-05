@@ -21,7 +21,8 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-texte); fo
 button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--jaune); outline-offset: 2px; }
 svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.jeu { position: relative; width: 100%; max-width: 460px; margin: 0 auto; height: calc(100vh - 16px); height: calc(100dvh - 16px); border-radius: 18px; overflow: hidden; background: #1A1F1E; user-select: none; -webkit-user-select: none; }
+/* (5 déc. au soir) la place et la taille du jeu sont posées par redim() : la partie de l'écran qu'on voit vraiment, à l'échelle */
+.jeu { position: fixed; left: 8px; top: 8px; width: calc(100% - 16px); max-width: 460px; height: calc(100vh - 16px); height: calc(100dvh - 16px); transform-origin: 0 0; border-radius: 18px; overflow: hidden; background: #1A1F1E; user-select: none; -webkit-user-select: none; }
 .jeu canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 .haut { position: absolute; top: 6px; right: 8px; display: flex; gap: 6px; z-index: 3; }
 .rond-btn { width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(0,0,0,.45); color: #fff; display: grid; place-items: center; cursor: pointer; font-size: 15px; padding: 0; }
@@ -32,8 +33,8 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
 .bande::before { content: ""; position: absolute; left: 4px; right: 4px; bottom: 8px; height: 12px; border-radius: 3px;
   background: linear-gradient(#93613a, #6a4426 55%, #45291a); box-shadow: 0 3px 0 #22150c, inset 0 1px 0 rgba(255,220,170,.4); }
 .bande::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 13px; height: 1px; background: rgba(40,24,14,.6); }
-.potions { position: relative; display: flex; gap: clamp(2px, 1vw, 7px); align-items: flex-end; z-index: 1; }
-.pot { position: relative; width: clamp(48px, 13.6vw, 60px); height: 62px; border: 0; background: none; padding: 0; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; }
+.potions { position: relative; display: flex; gap: clamp(2px, calc(var(--lw, 390px) * .01), 7px); align-items: flex-end; z-index: 1; }
+.pot { position: relative; width: clamp(48px, calc(var(--lw, 390px) * .136), 60px); height: 62px; border: 0; background: none; padding: 0; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; }
 .pot svg.fiole { width: 100%; height: 58px; overflow: visible; filter: drop-shadow(0 3px 2px rgba(0,0,0,.55)); transition: transform .12s ease-out; transform-origin: 50% 90%; }
 .pot.saute svg.fiole { animation: saute .32s ease-out; }
 @keyframes saute { 0% { transform: translateY(0) rotate(0); } 40% { transform: translateY(-12px) rotate(-14deg); } 100% { transform: translateY(0) rotate(0); } }
@@ -45,7 +46,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
 .pot.etoile svg.fiole { filter: drop-shadow(0 0 7px rgba(242,194,48,.95)) drop-shadow(0 3px 2px rgba(0,0,0,.55)); }
 .pot .touche { position: absolute; left: 0; right: 0; bottom: -15px; text-align: center; font-size: 10px; color: #b9a98f; display: none; }
 @media (hover: hover) and (pointer: fine) { .pot .touche { display: block; } }
-.chaudron { position: relative; width: clamp(52px, 14vw, 62px); height: 62px; border: 0; background: none; padding: 0; cursor: pointer; flex: none; z-index: 1; }
+.chaudron { position: relative; width: clamp(52px, calc(var(--lw, 390px) * .14), 62px); height: 62px; border: 0; background: none; padding: 0; cursor: pointer; flex: none; z-index: 1; }
 .chaudron svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 2px rgba(0,0,0,.55)); }
 .mega { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); z-index: 3; border: 0; border-radius: 12px; padding: 5px 9px; font: 800 12px 'Alegreya Sans', sans-serif;
   background: var(--jaune); color: #111; box-shadow: 0 0 0 2px #111, 0 0 14px rgba(242,194,48,.9); cursor: pointer; animation: megaPulse 1s ease-in-out infinite; white-space: nowrap; }
@@ -101,6 +102,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
 <div class="jeu" id="jeu">
   <canvas id="cv" aria-label="La grande salle : touche un endroit pour lancer, fais glisser l'Alchimiste pour bouger, touche-le pour boire"></canvas>
   <div class="haut">
+    <button type="button" class="rond-btn" id="btn-ecran" aria-label="Remonter les fioles si elles sortent de l'écran" hidden>⇕</button>
     <button type="button" class="rond-btn" id="btn-son" aria-label="Couper les bruits et la musique">♪</button>
     <button type="button" class="rond-btn" id="btn-pause" aria-label="Pause, règles et combos">⏸</button>
   </div>
@@ -4423,8 +4425,9 @@ const Decor = (() => {
   return { construire, lumieres, porte, portail, pret, ligne, colonne, versLigne, ech, VH, IH, get F() { return F; }, set BASE(b) { BASE = b; } };
 })();
 
-// (fabriqué par outils/films/films.py : les images des golems animés par les vidéos Higgsfield ; ne pas modifier à la main)
-const FILMS = {"rodeur":{"face":{"haut":330,"films":{"marche":[[519,1500,272,314,-117.4,-332.2],[793,1500,267,307,-118.1,-330.7],[0,1500,263,317,-118.8,-329.3],[1141,838,258,328,-118.1,-327.8],[688,469,256,335,-116.7,-330.0],[428,469,258,336,-116.0,-330.7],[307,838,260,331,-113.8,-330.7],[0,1172,265,326,-113.1,-330.0],[527,1172,271,321,-112.3,-330.0],[1595,1172,283,318,-120.3,-331.4],[833,838,306,329,-140.5,-334.3],[0,838,305,332,-139.8,-336.5],[1401,838,295,327,-131.8,-335.8],[800,1172,283,320,-123.2,-333.6]],"attaque":[[946,469,262,335,-115.0,-332.1],[569,838,262,331,-115.0,-327.9],[1698,838,260,327,-112.9,-323.8],[267,1172,258,323,-110.9,-319.6],[1085,1172,254,319,-106.7,-315.4],[1341,1172,252,319,-104.6,-315.4],[265,1500,252,316,-104.6,-313.3],[352,0,452,432,-317.0,-294.6],[0,0,350,467,-248.3,-330.0],[0,469,426,367,-253.5,-230.1],[1269,0,432,376,-253.5,-238.4],[806,0,461,405,-247.2,-267.5],[1062,1500,331,306,-125.4,-300.9],[1210,469,262,335,-115.0,-332.1],[1474,469,264,335,-117.1,-332.1],[1740,469,264,335,-117.1,-332.1]],"mort":[[1395,1500,308,305,-149.2,-310.9],[1705,1500,308,305,-149.9,-309.4],[0,1819,336,299,-179.3,-288.1],[708,2120,352,247,-180.5,-235.8],[1400,1819,352,254,-180.5,-243.2],[354,2120,352,251,-180.5,-241.7],[0,2120,352,252,-180.5,-242.1],[1046,1819,352,262,-180.5,-251.3],[338,1819,352,270,-180.5,-259.4],[692,1819,352,268,-180.5,-257.5],[354,2374,352,227,-180.5,-217.1],[1062,2120,352,232,-180.5,-221.8],[0,2374,352,230,-180.5,-219.6],[1416,2120,352,231,-180.5,-220.7],[708,2374,352,214,-180.5,-203.4],[1062,2374,352,213,-180.5,-202.3]]},"coup":{"attaque":9}}},"faucheur":{"face":{"haut":380,"films":{"marche":[[637,1785,318,363,-158.6,-382.5],[1464,1785,321,358,-161.1,-384.1],[1248,1407,323,372,-163.6,-385.0],[1268,1020,323,378,-164.4,-384.1],[0,1020,323,385,-166.9,-379.2],[1593,1020,322,376,-167.7,-377.5],[315,1785,320,367,-167.7,-379.2],[957,1785,317,363,-166.1,-382.5],[0,2155,313,357,-162.8,-384.1],[625,1407,307,375,-157.8,-385.0],[627,1020,302,379,-152.9,-385.0],[325,1020,300,385,-150.4,-381.7],[0,1407,306,376,-152.0,-379.2],[0,1785,313,368,-155.3,-380.0]],"attaque":[[997,591,303,386,-148.7,-382.3],[934,1407,312,374,-160.2,-370.8],[739,2514,317,326,-194.6,-322.6],[1276,1785,186,363,-151.0,-329.5],[683,591,312,406,-295.6,-403.0],[1123,0,264,505,-155.6,-501.7],[0,591,335,427,-171.6,-423.6],[931,1020,335,379,-151.0,-375.4],[1573,1407,335,370,-146.4,-366.2],[337,591,344,425,-187.7,-421.3],[523,0,598,552,-322.0,-460.4],[0,0,521,589,-187.7,-497.1],[1389,0,253,498,-139.5,-494.8],[1644,0,232,448,-116.5,-444.3],[1302,591,305,386,-151.0,-382.3],[1609,591,303,386,-148.7,-382.3]],"mort":[[308,1407,315,376,-158.3,-370.7],[315,2155,325,353,-166.8,-347.0],[0,2514,355,329,-187.0,-323.4],[1444,2514,380,308,-205.6,-302.2],[0,2845,386,307,-212.4,-295.9],[1058,2514,384,312,-214.1,-300.5],[357,2514,380,328,-214.9,-315.8],[1416,2155,371,331,-214.1,-318.3],[1034,2155,380,340,-223.4,-327.6],[642,2155,390,344,-227.2,-331.8],[388,2845,397,274,-228.0,-261.2],[1193,2845,401,262,-228.0,-249.4],[787,2845,404,264,-228.0,-251.1],[0,3154,404,257,-228.0,-244.7],[1596,2845,389,258,-228.0,-245.6],[406,3154,370,169,-216.6,-156.8]]},"coup":{"attaque":10}}},"porte-dalle":{"face":{"haut":330,"films":{"marche":[[1368,1549,324,321,-74.4,-333.0],[0,1212,325,335,-75.9,-330.0],[1348,869,327,336,-78.9,-324.0],[986,1212,327,333,-79.6,-323.3],[327,1212,327,334,-80.4,-326.3],[1677,869,328,336,-81.1,-330.7],[656,1212,328,334,-81.1,-331.5],[1315,1212,327,331,-81.1,-331.5],[713,1549,327,327,-81.1,-330.0],[1694,1549,326,321,-79.6,-325.5],[326,1882,324,316,-77.4,-324.0],[0,1882,324,318,-75.9,-326.3],[1042,1549,324,322,-74.4,-330.0],[387,1549,324,330,-73.6,-333.0]],"attaque":[[343,869,333,337,-82.8,-332.1],[1644,1212,333,331,-80.7,-325.8],[1281,470,344,354,-86.9,-348.7],[708,0,348,466,-103.6,-461.2],[0,0,350,468,-105.7,-463.2],[352,0,354,468,-41.1,-463.2],[1478,0,427,397,-41.1,-286.3],[0,470,425,397,-41.1,-286.3],[427,470,425,397,-41.1,-286.3],[854,470,425,397,-41.1,-286.3],[1058,0,418,398,-41.1,-298.8],[0,1549,385,331,-57.8,-325.8],[1627,470,348,348,-76.5,-342.5],[0,869,341,341,-80.7,-336.2],[678,869,333,337,-82.8,-332.1],[1013,869,333,337,-82.8,-332.1]]},"coup":{"attaque":6}},"sans":{"haut":330,"films":{"marche":[[1698,1131,327,330,-170.2,-329.3],[0,1467,330,330,-169.5,-328.5],[332,1467,334,330,-170.2,-332.2],[668,1467,340,330,-173.9,-336.0],[1010,1467,343,330,-176.9,-336.7],[1355,1467,346,330,-179.9,-336.7],[0,1799,347,330,-182.9,-335.2],[339,1131,345,332,-184.3,-328.5],[686,1131,342,332,-183.6,-328.5],[0,1131,337,334,-181.4,-330.7],[1348,435,331,339,-178.4,-336.0],[1017,435,329,340,-176.2,-337.4],[1681,435,327,339,-173.9,-336.7],[0,791,327,338,-172.4,-336.0]],"attaque":[[1663,791,333,335,-174.4,-332.1],[329,791,335,337,-174.4,-334.2],[676,435,339,346,-172.3,-340.4],[337,435,337,352,-172.3,-346.7],[1506,0,316,418,-178.5,-413.3],[596,0,300,431,-178.5,-425.8],[0,0,296,433,-178.5,-427.9],[298,0,296,433,-178.5,-427.9],[1200,0,304,425,-170.2,-419.5],[1030,1131,333,332,-174.4,-323.8],[0,435,335,354,-174.4,-348.7],[898,0,300,431,-178.5,-425.8],[685,1799,335,324,-172.3,-311.3],[1332,791,329,336,-172.3,-327.9],[666,791,331,337,-172.3,-332.1],[999,791,331,337,-172.3,-332.1]],"mort":[[1365,1131,331,332,-172.1,-330.7],[349,1799,334,327,-171.4,-326.3],[1022,1799,340,324,-172.9,-319.5],[1364,1799,352,312,-185.6,-299.3],[0,2131,359,287,-192.0,-273.1],[1083,2131,359,244,-192.0,-229.6],[0,2660,359,206,-192.0,-191.4],[361,2660,359,204,-192.0,-186.2],[1083,2420,359,221,-192.0,-202.6],[361,2420,359,231,-192.0,-213.1],[1444,2131,359,240,-192.0,-222.1],[722,2131,359,249,-192.0,-231.1],[361,2131,359,257,-192.0,-238.6],[0,2420,359,238,-192.0,-220.2],[722,2420,359,230,-192.0,-212.4],[1444,2420,359,221,-192.0,-203.4]]},"coup":{"attaque":6}}},"colosse":{"face":{"haut":420,"films":{"marche":[[0,2738,402,402,-261.9,-418.2],[404,2738,412,402,-265.5,-418.2],[768,555,417,438,-265.5,-418.2],[1187,555,407,433,-258.4,-418.2],[1596,555,398,430,-251.4,-421.8],[1299,1469,391,423,-246.1,-423.5],[0,2320,380,416,-239.1,-421.8],[1115,2320,368,407,-232.0,-421.8],[0,3142,363,398,-230.3,-420.0],[382,2320,363,410,-233.8,-418.2],[747,2320,366,408,-240.8,-419.1],[1485,2320,370,405,-244.3,-420.0],[818,2738,379,402,-249.6,-422.6],[365,3142,391,398,-256.7,-420.0]],"attaque":[[554,1038,394,426,-249.6,-421.8],[950,1038,405,426,-267.2,-421.8],[381,1897,410,419,-288.4,-414.7],[0,555,356,481,-233.8,-476.4],[683,0,347,548,-196.8,-543.3],[0,0,335,553,-179.2,-548.6],[337,0,344,551,-190.6,-546.8],[1032,0,844,483,-475.0,-361.9],[358,555,408,457,-324.5,-367.2],[793,1897,336,419,-253.1,-367.2],[950,1469,347,424,-249.6,-390.1],[0,1897,379,421,-254.9,-416.5],[1357,1038,393,426,-251.4,-421.8],[0,1469,394,426,-249.6,-421.8]],"mort":[[758,3142,433,394,-216.3,-392.3],[1193,3142,415,384,-209.4,-369.3],[554,3542,463,332,-232.5,-300.2],[0,3913,552,251,-282.6,-208.0],[1019,3542,552,304,-282.6,-252.9],[0,3542,552,369,-282.6,-315.1],[1199,2738,552,400,-282.6,-346.3],[1131,1897,552,417,-282.6,-363.5],[396,1469,552,426,-282.6,-372.8],[0,1038,552,429,-282.6,-375.1],[554,3913,552,222,-282.6,-168.8],[1108,3913,552,222,-282.6,-168.8]]},"coup":{"attaque":7}}},"belier":{"face":{"haut":330,"films":{"marche":[[307,444,311,342,-173.2,-330.0],[318,798,313,334,-171.6,-331.6],[1723,1135,314,326,-169.9,-331.6],[794,1466,316,321,-169.9,-331.6],[1404,1466,303,314,-168.3,-331.6],[1139,1135,290,328,-166.6,-331.6],[1703,444,288,337,-166.6,-328.4],[1431,1135,290,328,-168.3,-330.0],[1112,1466,290,318,-168.3,-330.0],[1709,1466,292,314,-169.9,-331.6],[297,1794,295,306,-171.6,-331.6],[0,1794,295,310,-171.6,-331.6],[633,798,300,334,-173.2,-331.6],[0,444,305,352,-173.2,-328.4]],"attaque":[[935,798,314,334,-172.4,-331.6],[620,444,310,340,-167.5,-331.6],[1053,1794,319,293,-169.1,-334.9],[932,444,310,339,-167.5,-331.6],[328,2106,314,283,-162.5,-331.6],[1433,2106,265,265,-120.0,-313.6],[0,1135,357,329,-219.9,-488.9],[980,0,490,423,-408.2,-264.5],[0,0,488,442,-408.2,-284.1],[490,0,488,442,-408.2,-308.7],[1472,0,419,393,-337.8,-315.3],[0,1466,334,326,-192.0,-323.4],[1251,798,314,334,-172.4,-331.6],[1567,798,314,334,-172.4,-331.6]],"mort":[[0,798,316,335,-175.7,-331.4],[359,1135,319,329,-177.2,-325.7],[0,2106,326,291,-178.6,-284.2],[1083,2106,348,266,-180.0,-248.4],[644,2106,437,272,-230.1,-248.4],[594,1794,457,302,-247.3,-277.0],[336,1466,456,325,-245.9,-298.5],[1244,444,457,338,-246.6,-311.4],[680,1135,457,329,-246.6,-302.1],[1374,1794,456,292,-245.9,-267.0],[0,2399,457,230,-247.3,-205.4],[459,2399,457,206,-247.3,-181.1]]},"coup":{"attaque":7}}},"mortier":{"face":{"haut":300,"films":{"marche":[[313,1031,304,291,-183.2,-302.5],[1647,1031,301,286,-179.4,-300.0],[0,1325,296,286,-175.7,-300.0],[867,1325,289,282,-171.9,-301.3],[1158,1325,286,281,-168.2,-301.3],[583,1325,282,283,-163.2,-302.5],[929,1031,282,288,-160.6,-303.8],[1260,0,281,308,-155.6,-305.0],[0,425,279,304,-153.1,-302.5],[1697,425,278,301,-149.4,-300.0],[868,731,286,294,-154.4,-297.5],[1593,731,298,292,-168.2,-297.5],[619,1031,308,291,-178.2,-298.7],[0,1031,311,292,-185.7,-302.5]],"attaque":[[281,425,281,303,-151.9,-301.3],[298,1325,283,286,-151.9,-283.7],[867,1613,287,262,-151.9,-259.9],[0,0,388,423,-151.9,-421.5],[0,731,304,298,-202.0,-268.7],[665,0,292,328,-189.5,-298.7],[390,0,273,418,-165.7,-416.5],[306,731,279,296,-151.9,-293.7],[587,731,279,296,-151.9,-293.7],[959,0,299,327,-151.9,-325.1],[1543,0,281,306,-151.9,-304.4],[564,425,281,303,-151.9,-301.3],[847,425,279,303,-151.9,-301.3],[1128,425,281,303,-151.9,-301.3]],"mort":[[1411,425,284,303,-152.8,-300.0],[1446,1325,305,274,-162.3,-258.4],[432,1889,358,218,-185.0,-190.2],[1156,1613,413,254,-209.6,-214.8],[0,1613,430,274,-217.2,-231.9],[1213,1031,432,288,-217.2,-243.2],[1156,731,435,293,-217.2,-248.9],[432,1613,433,267,-217.2,-222.4],[1571,1613,430,220,-217.2,-175.1],[0,1889,430,220,-217.2,-175.1],[792,1889,430,218,-217.2,-173.2],[1224,1889,430,218,-217.2,-173.2]]},"coup":{"attaque":3}}},"cuirasse":{"face":{"haut":320,"films":{"marche":[[1701,1840,239,300,-168.4,-317.9],[0,2159,241,300,-170.5,-322.1],[243,2159,256,298,-181.0,-326.3],[1194,1840,264,308,-187.3,-328.4],[0,1840,273,317,-191.5,-328.4],[873,854,277,325,-193.6,-328.4],[0,854,281,332,-195.7,-326.3],[594,854,277,329,-191.5,-320.0],[1152,854,273,325,-187.3,-322.1],[1427,854,266,325,-183.1,-326.3],[715,1515,254,321,-176.8,-328.4],[701,1840,246,315,-172.6,-326.3],[949,1840,243,311,-170.5,-326.3],[1460,1840,239,304,-166.3,-322.1]],"attaque":[[1695,854,273,325,-187.3,-322.1],[844,1188,279,323,-195.7,-320.0],[1125,1188,298,323,-225.0,-320.0],[1397,0,264,401,-191.5,-397.6],[279,0,264,464,-166.3,-460.6],[0,0,277,478,-160.0,-475.3],[545,0,254,460,-170.5,-456.4],[801,0,594,422,-346.8,-324.2],[971,1515,520,321,-300.6,-305.3],[1493,1515,518,319,-298.5,-305.3],[1425,1188,424,323,-248.1,-311.6],[0,1188,290,325,-195.7,-322.1],[292,1188,275,325,-187.3,-322.1],[569,1188,273,325,-187.3,-322.1]],"mort":[[0,1515,390,323,-267.1,-321.3],[283,854,309,331,-207.2,-329.4],[1732,480,313,335,-209.9,-333.5],[392,1515,321,323,-216.6,-322.7],[501,2159,362,296,-246.2,-295.7],[275,1840,424,317,-273.2,-310.6],[1299,480,431,353,-273.2,-328.1],[0,480,431,372,-273.2,-342.9],[866,480,431,354,-273.2,-325.4],[433,480,431,358,-273.2,-329.4],[865,2159,431,181,-273.2,-151.6],[1298,2159,431,150,-273.2,-120.6]]},"coup":{"attaque":7}},"boule":{"haut":387,"films":{"boule":[[0,0,233,240,-116.5,-240]]}}}};
+const FILMS = {};
+// (fabriqué par outils/golems/planches.py : les images des golems animés de ce combat ; ne pas modifier à la main)
+const GFILMS = {"rapide":{"img":"a-rapide.webp","haut":96.0,"sens":1,"coup":{"attaque":4},"films":{"marche":[[162,124,79,104,-59.8,-107.0],[417,124,78,102,-59.8,-107.0],[471,0,78,112,-59.8,-106.4],[551,0,80,112,-60.4,-105.3],[721,0,81,110,-60.4,-105.3],[888,0,83,107,-60.4,-105.3],[76,124,84,105,-60.4,-105.9],[330,124,85,103,-59.8,-106.4],[243,124,85,104,-59.8,-107.0],[215,0,86,114,-61.5,-106.4],[385,0,84,113,-60.4,-106.4],[804,0,82,110,-59.8,-106.4]],"attaque":[[497,124,73,98,-7.2,-96.5],[572,124,73,98,-7.2,-96.5],[722,124,73,97,-6.2,-95.0],[949,124,73,79,-2.3,-92.1],[0,0,112,122,-47.7,-104.8],[114,0,99,116,-38.2,-98.9],[633,0,86,112,-25.5,-96.0],[303,0,80,114,-18.9,-97.5],[0,124,74,106,-11.1,-97.9],[797,124,75,96,-8.2,-94.5],[874,124,73,96,-7.2,-95.0],[647,124,73,98,-7.2,-96.5]]}},"bouclier":{"img":"a-bouclier.webp","haut":135.0,"sens":-1,"coup":{"attaque":7,"attaque-sans":7},"films":{"marche":[[268,654,133,131,-86.9,-133.8],[538,654,132,130,-86.9,-133.8],[607,515,133,135,-87.5,-132.5],[742,515,132,133,-87.5,-131.3],[876,515,132,133,-88.1,-131.9],[0,654,132,133,-88.1,-133.2],[134,654,132,132,-88.1,-133.8],[403,654,133,131,-88.1,-133.8],[672,654,131,130,-87.1,-133.8],[0,789,132,127,-87.5,-131.9],[134,789,132,127,-86.9,-131.9],[805,654,132,129,-86.9,-132.5]],"attaque":[[140,374,141,137,-33.5,-136.3],[813,195,140,140,-31.2,-139.0],[135,195,142,169,-31.5,-168.0],[142,0,139,191,-39.4,-189.8],[283,0,139,191,-40.1,-190.5],[0,0,140,193,-40.4,-191.8],[424,0,141,189,-26.9,-187.8],[279,195,185,166,-52.0,-117.2],[466,195,183,166,-52.0,-117.2],[283,374,145,137,-28.2,-135.0],[430,374,141,137,-33.5,-135.7],[573,374,141,137,-33.5,-136.3]],"marche-sans":[[667,789,132,124,-60.5,-130.3],[401,918,133,122,-61.1,-130.8],[536,918,133,121,-61.1,-131.4],[132,918,132,123,-60.5,-132.4],[801,789,132,124,-60.1,-132.4],[400,789,132,125,-58.5,-131.9],[671,918,133,121,-58.5,-132.9],[806,918,132,121,-58.0,-133.4],[266,918,133,123,-58.5,-133.4],[534,789,131,125,-58.5,-133.4],[0,918,130,124,-58.5,-132.9],[268,789,130,126,-59.0,-131.4]],"attaque-sans":[[716,374,150,137,-75.4,-136.2],[868,374,149,137,-74.9,-135.5],[0,515,149,137,-74.2,-135.0],[651,195,160,159,-78.9,-157.9],[567,0,151,177,-74.9,-175.5],[720,0,143,177,-70.2,-175.5],[865,0,137,177,-67.2,-175.5],[0,195,133,177,-64.2,-175.5],[0,374,138,139,-70.2,-126.2],[151,515,150,137,-75.4,-135.5],[303,515,150,137,-75.4,-136.2],[455,515,150,137,-75.4,-136.2]]}},"lourd":{"img":"a-lourd.webp","haut":174.0,"sens":1,"coup":{"attaque":8},"films":{"marche":[[522,607,179,174,-114.3,-179.8],[542,426,180,177,-115.9,-179.8],[182,426,179,178,-116.7,-178.1],[570,238,178,182,-117.6,-175.6],[363,426,177,178,-119.2,-175.6],[724,426,178,177,-120.9,-177.3],[177,786,181,173,-123.3,-179.8],[703,607,181,174,-123.3,-179.8],[0,426,180,179,-121.7,-178.9],[390,238,178,183,-119.0,-177.3],[211,238,177,184,-116.7,-174.8],[750,238,177,181,-115.1,-176.5]],"attaque":[[0,607,173,177,-51.3,-175.6],[0,786,175,174,-57.0,-173.2],[360,786,178,173,-57.8,-171.5],[455,0,153,232,-39.2,-230.7],[149,0,151,233,-37.3,-231.6],[302,0,151,233,-37.5,-232.4],[0,0,147,236,-35.1,-234.8],[0,238,209,186,-78.1,-138.3],[610,0,227,188,-78.1,-139.9],[839,0,162,188,-49.7,-170.7],[350,607,170,176,-51.3,-174.8],[175,607,173,177,-51.3,-175.6]]}},"cracheur":{"img":"a-cracheur.webp","haut":150.0,"sens":1,"coup":{"attaque":6},"films":{"marche":[[258,0,120,163,-28.1,-164.8],[380,0,120,161,-28.1,-165.5],[367,182,120,158,-28.1,-166.9],[122,182,120,159,-28.1,-167.6],[244,182,121,159,-28.1,-167.6],[502,0,125,161,-28.1,-166.9],[751,0,124,160,-28.8,-164.8],[489,182,124,158,-28.8,-165.5],[615,182,123,158,-28.8,-166.9],[877,0,121,160,-28.8,-167.6],[0,182,120,160,-28.8,-167.6],[629,0,120,161,-28.8,-167.6]],"attaque":[[740,182,119,152,-60.6,-150.7],[861,182,120,152,-61.6,-150.7],[0,344,120,152,-61.6,-151.4],[486,344,120,150,-60.9,-149.3],[608,344,120,148,-60.9,-146.6],[730,344,120,147,-60.9,-146.0],[0,0,132,180,-70.0,-167.1],[134,0,122,179,-63.6,-170.8],[852,344,120,146,-61.6,-145.3],[122,344,120,152,-61.6,-150.7],[244,344,119,152,-60.6,-150.7],[365,344,119,152,-60.6,-150.7]]}},"berserker":{"img":"a-berserker.webp","haut":120.0,"sens":1,"coup":{"attaque":7},"films":{"marche":[[0,263,91,118,-19.5,-125.2],[368,137,90,121,-20.1,-125.2],[111,0,91,130,-20.1,-123.6],[497,0,91,125,-20.7,-122.9],[91,137,91,123,-21.2,-124.0],[460,137,91,121,-21.2,-124.6],[826,137,90,119,-21.2,-125.2],[809,0,91,124,-20.7,-125.2],[204,0,91,130,-20.7,-123.5],[404,0,91,127,-20.1,-122.9],[590,0,91,125,-19.5,-124.0],[275,137,91,122,-19.5,-125.2]],"attaque":[[553,137,89,121,-63.1,-120.6],[184,137,89,123,-62.5,-121.1],[902,0,89,124,-64.8,-118.4],[0,137,89,124,-64.3,-120.0],[187,263,88,116,-63.1,-114.3],[918,137,92,119,-64.8,-122.8],[0,0,109,135,-73.9,-108.1],[683,0,124,125,-82.4,-98.4],[297,0,105,128,-72.2,-101.9],[93,263,92,117,-65.5,-114.3],[735,137,89,120,-62.7,-119.4],[644,137,89,121,-63.1,-120.6]]}},"chevalier":{"img":"a-chevalier.webp","haut":180.0,"sens":1,"coup":{"attaque":4},"films":{"marche":[[163,228,161,184,-80.4,-182.8],[163,415,161,182,-81.8,-185.0],[162,600,160,181,-82.5,-187.2],[490,228,159,183,-81.8,-187.2],[646,600,158,180,-80.4,-186.5],[324,600,158,181,-78.9,-184.3],[651,228,160,183,-74.6,-183.6],[484,600,160,181,-72.9,-185.8],[806,600,161,179,-73.2,-187.2],[326,415,161,182,-73.2,-187.2],[813,228,161,183,-73.2,-186.5],[489,415,160,182,-74.6,-183.6]],"attaque":[[0,415,161,183,-71.6,-181.4],[0,228,161,185,-71.6,-180.7],[326,228,162,184,-72.0,-180.0],[0,0,152,226,-68.7,-222.6],[154,0,151,226,-68.0,-222.6],[307,0,155,224,-71.6,-202.0],[627,0,161,200,-74.5,-172.0],[464,0,161,201,-74.5,-172.0],[790,0,158,195,-72.7,-174.2],[651,415,161,182,-71.6,-181.4],[814,415,160,182,-71.6,-181.4],[0,600,160,182,-71.6,-181.4]]}}};
 
 FILMS.grosbec = {"face":{"haut":170,"films":{"attente":[[1441,0,128,171,-63.6,-170.3],[1571,0,128,171,-63.6,-170.6],[659,0,128,172,-63.6,-171.3],[789,0,129,172,-64.2,-171.9],[129,0,130,173,-64.5,-172.2],[261,0,130,173,-64.5,-172.2],[393,0,131,173,-64.8,-172.2],[526,0,131,173,-64.8,-172.2],[920,0,131,172,-64.8,-171.9],[1053,0,129,172,-64.2,-171.3],[1701,0,128,171,-63.9,-170.9],[1184,0,126,172,-63.6,-171.1],[1831,0,126,171,-63.6,-170.9],[0,176,126,171,-63.6,-170.8],[128,176,126,171,-63.3,-170.3],[1164,176,128,170,-63.3,-170.0],[256,176,128,171,-62.0,-170.6],[386,176,127,171,-61.4,-170.9],[515,176,127,171,-61.4,-170.9],[1312,0,127,172,-61.1,-171.1],[644,176,127,171,-61.4,-170.9],[773,176,128,171,-62.0,-170.6],[903,176,128,171,-62.9,-170.6],[1033,176,129,171,-63.6,-170.9]],"appel":[[1527,176,108,165,-54.8,-170.3],[1637,176,108,165,-55.1,-170.0],[1747,176,111,165,-56.4,-169.7],[111,683,118,164,-57.0,-169.7],[231,683,121,164,-55.4,-169.4],[1860,176,120,165,-54.5,-170.3],[0,349,121,165,-59.2,-170.3],[123,349,121,165,-59.5,-170.3],[246,349,122,165,-56.4,-170.3],[370,349,117,165,-53.3,-170.6],[489,349,120,165,-53.9,-170.6],[611,349,120,165,-54.5,-170.6],[733,349,117,165,-54.8,-170.3],[852,349,121,165,-54.8,-169.7],[975,349,121,165,-55.1,-169.7],[1098,349,114,165,-55.1,-169.7],[1214,349,109,165,-55.1,-170.0],[1325,349,109,165,-55.1,-170.0]],"salve":[[968,1172,102,151,-51.7,-160.3],[1072,1172,103,151,-52.0,-160.3],[1177,1172,108,150,-54.2,-159.4],[1813,1172,122,149,-61.1,-158.1],[1287,1172,129,150,-63.9,-159.7],[1593,1013,126,153,-63.4,-161.9],[1697,850,131,158,-64.8,-167.3],[1436,349,130,165,-64.8,-173.8],[354,683,130,164,-64.8,-173.4],[1568,349,127,165,-64.8,-173.8],[1697,349,131,165,-64.8,-173.8],[1830,349,124,165,-58.3,-173.8],[0,516,111,165,-45.0,-173.8],[113,516,114,165,-47.6,-173.8],[229,516,113,165,-47.0,-173.8],[0,0,127,174,-64.8,-173.8],[474,1013,131,155,-64.8,-154.2],[1418,1172,131,150,-64.8,-150.0],[218,1172,129,152,-64.8,-151.5],[0,1013,129,157,-64.8,-156.2],[358,850,117,160,-64.8,-159.7],[1925,683,115,161,-64.8,-160.6]],"colere":[[344,516,109,165,-55.1,-170.3],[455,516,110,165,-56.1,-170.3],[567,516,112,165,-56.7,-170.0],[707,683,109,163,-55.1,-168.1],[477,850,102,160,-51.7,-164.7],[1247,850,99,159,-50.1,-164.4],[1348,850,106,159,-53.6,-164.1],[1456,850,106,159,-53.9,-164.4],[581,850,107,160,-54.5,-165.6],[690,850,107,160,-53.3,-165.6],[131,1013,125,157,-58.9,-162.2],[1830,850,131,158,-64.8,-163.1],[1564,850,131,159,-64.8,-164.1],[0,850,113,161,-58.9,-165.9],[818,683,107,163,-53.9,-167.8],[486,683,107,164,-53.9,-169.4],[681,516,108,165,-54.8,-170.0],[791,516,109,165,-55.1,-170.3]],"cri":[[902,516,108,165,-55.1,-170.0],[1012,516,109,165,-55.4,-170.0],[927,683,117,163,-59.2,-167.8],[607,1013,112,155,-57.6,-159.7],[799,850,112,160,-60.8,-165.3],[115,850,114,161,-61.4,-166.6],[1551,1172,131,150,-64.8,-150.0],[1721,1013,131,153,-64.8,-152.5],[1061,1013,131,154,-64.8,-153.1],[1194,1013,131,154,-64.8,-153.4],[1327,1013,131,154,-64.8,-153.1],[1854,1013,131,153,-64.8,-152.8],[349,1172,131,152,-64.8,-151.9],[721,1013,131,155,-64.8,-155.0],[231,850,125,161,-63.6,-165.3],[595,683,110,164,-56.4,-168.7],[1123,516,108,165,-54.8,-169.7],[1233,516,109,165,-55.1,-170.0]],"touche":[[1344,516,109,165,-55.1,-170.3],[1455,516,109,165,-55.1,-170.3],[1294,176,122,166,-63.3,-171.3],[1460,1013,131,154,-64.8,-160.9],[1684,1172,127,150,-62.3,-159.1],[482,1172,123,152,-61.1,-161.6],[607,1172,124,152,-61.4,-161.6],[733,1172,118,152,-61.4,-161.2],[853,1172,113,152,-62.0,-158.7],[358,1013,114,156,-50.4,-160.9],[913,850,116,160,-52.0,-165.0],[1046,683,112,163,-57.3,-167.8],[1566,516,109,165,-55.8,-169.7],[1677,516,109,165,-55.1,-170.0]],"garde":[[1788,516,109,165,-55.1,-170.3],[1899,516,109,165,-55.4,-170.0],[1160,683,110,163,-55.8,-167.5],[0,1172,109,153,-53.3,-152.2],[111,1327,131,143,-64.8,-142.2],[244,1327,114,143,-56.1,-142.8],[360,1327,106,143,-52.3,-142.8],[468,1327,109,143,-53.6,-142.8],[579,1327,109,143,-53.6,-142.8],[690,1327,109,143,-53.6,-142.8],[801,1327,109,143,-53.6,-142.8],[0,1327,109,144,-53.6,-143.1],[1937,1172,106,149,-52.3,-148.7],[1031,850,108,160,-54.8,-159.7],[1418,176,107,166,-54.8,-168.4],[0,683,109,165,-55.1,-170.0]],"defaite":[[1272,683,107,163,-54.5,-168.7],[1381,683,107,163,-54.5,-168.7],[1490,683,108,163,-54.8,-168.7],[1600,683,108,163,-54.5,-168.7],[1710,683,106,163,-53.9,-168.1],[1818,683,105,162,-52.9,-167.5],[1141,850,104,160,-52.6,-165.9],[258,1013,98,157,-48.6,-162.5],[854,1013,100,155,-48.9,-160.6],[956,1013,103,155,-50.7,-160.3],[111,1172,105,153,-52.6,-158.4],[912,1327,117,142,-58.9,-147.5],[1031,1327,131,109,-64.8,-110.9],[1563,1327,131,108,-64.8,-109.6],[1164,1327,131,109,-64.8,-110.9],[1297,1327,131,109,-64.8,-110.3],[1696,1327,131,108,-64.8,-109.6],[1430,1327,131,109,-64.8,-109.9]]},"coup":{}}};
 
@@ -7648,27 +7651,71 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
   function sy(gy) { if (!Decor.F) return L.top + gy * FY; return Decor.ligne(vDe(gy)); }
   function gyDe(ly) { if (!Decor.F) return (ly - L.top) / FY; return (Decor.versLigne(ly) - V_FOND) / (Decor.versLigne(L.bot) - V_FOND) * L.D; }
   function portee() { return L.D * PORTEE_F; }
+  /* ---- LA PLACE DU JEU À L'ÉCRAN (5 déc., 22 h 44, Romain : « une version extensible, qui s'adapte à tous les téléphones… la petite
+     zone où il y a les potions reste toujours apparente quoi qu'il arrive » ; « et en version tablette ? ») ----
+     1. On mesure la partie de la page qu'on VOIT (ECRAN.vis) : dans l'appli Claude, la page peut être plus haute que l'écran (son bas
+        passe sous la barre de l'appli ou du navigateur). Un IntersectionObserver le dit, même depuis un cadre.
+     2. Le jeu se cale dans cette zone : toute la largeur sur un téléphone ; sur une tablette ou un ordinateur, toute la hauteur, en
+        gardant la forme d'un téléphone (hauteur = 1,5 à 2,25 fois la largeur). Tout grandit ensemble (transform: scale) : la salle,
+        les fioles, les textes.
+     3. Secours : le bouton ⇕ (en haut à droite, dans un cadre seulement) remonte le bas du jeu de 40 points à chaque appui ; retenu. */
+  var ECRAN = { vis: null, bas: 0, cadre: false }, CLE_ECRAN = "brumeval-alchimiste-ecran";
+  try { ECRAN.cadre = window.self !== window.top; } catch (e) { ECRAN.cadre = true; }
+  try { ECRAN.bas = Math.max(0, Math.min(200, +localStorage.getItem(CLE_ECRAN) || 0)); } catch (e) {}
+  function zoneVue() {
+    var de = document.documentElement, w = window.innerWidth || de.clientWidth || 360, h = window.innerHeight || de.clientHeight || 640, vv = window.visualViewport;
+    if (!ECRAN.cadre && vv && vv.height > 200) h = Math.min(h, vv.height);
+    var z = { x0: 0, y0: 0, x1: w, y1: h }, v = ECRAN.vis, coupe = false;
+    if (v) { coupe = v.y1 < h - 3 || v.y0 > 3; z.x0 = Math.max(0, v.x0); z.y0 = Math.max(0, v.y0); z.x1 = Math.min(w, v.x1); z.y1 = Math.min(h, v.y1); }
+    // (dernier recours, quand rien ne dit que la page est coupée : un cadre aussi haut que l'écran entier du téléphone ne peut pas
+    //  être vu en entier — il y a au moins la barre du haut et celle de l'appli)
+    if (!coupe && ECRAN.cadre && window.screen && screen.height > 500 && screen.width < 700 && h > screen.height - 60) z.y1 = Math.min(z.y1, screen.height - 160);
+    return z;
+  }
   function redim() {
-    // (5 déc., Romain : « il me manque toujours les potions ») : la hauteur vraiment visible, pas celle de la page (sur téléphone,
-    // la page peut être plus haute que l'écran : les fioles, tout en bas, sortaient de l'écran)
-    var vv = window.visualViewport, hv = Math.min(window.innerHeight || 9999, vv && vv.height ? vv.height : 9999);
-    // (5 déc., 17 h 32, Romain : « l'image est trop grande… les potions sont trop basses, ça sort de l'écran ») : dans l'appli Claude,
-    // la page est plus haute que ce qu'on voit (le bas passe sous la barre de l'appli). Là, le jeu garde toute la largeur du téléphone
-    // (17 h 38 : « fais la largeur d'un téléphone, là c'est tout petit ») mais pas plus haut que l'écran moins la barre de l'appli.
-    var dansCadre = false; try { dansCadre = window.self !== window.top; } catch (e) { dansCadre = true; }
-    if (dansCadre && screen && screen.height > 500 && screen.width < 700) hv = Math.min(hv, screen.height - 160);
-    if (hv > 300 && hv < 9999) box.style.height = Math.round(hv - 16) + "px";
-    var r = box.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    var z = zoneVue(), zw = z.x1 - z.x0, zh = z.y1 - z.y0, M = 8;
+    var aw = Math.max(200, zw - 2 * M), ah = Math.max(300, zh - 2 * M - ECRAN.bas);
+    var gw = Math.min(aw, ah / 1.5), gh = Math.min(ah, gw * 2.25);          // la forme d'un téléphone
+    var dw = clamp(gw, 320, 460), ke = gw / dw;                              // sa largeur « de dessin » (points CSS) et son échelle
+    box.style.left = (z.x0 + (zw - gw) / 2).toFixed(1) + "px"; box.style.top = (z.y0 + M) + "px";
+    box.style.width = dw.toFixed(1) + "px"; box.style.maxWidth = "none"; box.style.height = (gh / ke).toFixed(1) + "px";
+    box.style.transform = Math.abs(ke - 1) > 0.004 ? "scale(" + ke.toFixed(4) + ")" : "none";
+    box.style.setProperty("--lw", (dw + 16).toFixed(0) + "px");
+    // les voiles (règles, fin) : sur la partie qu'on voit, elles aussi (leur bouton jaune ne doit pas passer sous l'écran)
+    ["regles", "fin"].forEach(function (id) { var v = $(id); if (v) { v.style.top = z.y0 + "px"; v.style.bottom = Math.max(0, (window.innerHeight || zh) - z.y1) + "px"; } });
+    var r = box.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1, 1600 / Math.max(1, r.width));
     L.s = r.width / W; L.H = r.height / L.s; L.dpr = dpr;
     cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
     fond.width = cv.width; fond.height = cv.height;
-    var bdh = (document.querySelector(".bande") || {}).offsetHeight || BANDE;
+    var bde = document.querySelector(".bande"), bdh = bde ? bde.getBoundingClientRect().height : BANDE * ke;
     L.top = TOP; L.bot = L.H - bdh / L.s - 12; L.D = Math.max(200, (L.bot - L.top) / FY);
     peindreFond();
     if (S) { S.hero.y = L.D - 30; S.E.forEach(function (e) { e.y = Math.min(e.y, L.D - e.r); }); }
   }
   window.addEventListener("resize", redim);
   if (window.visualViewport) window.visualViewport.addEventListener("resize", redim);
+  // la vigie : un rectangle invisible grand comme la page ; le navigateur dit quelle part on en voit (re-demandé toutes les 2 s)
+  (function () {
+    if (!("IntersectionObserver" in window)) return;
+    var vigie = document.createElement("div"), io = null, seuils = [], i;
+    vigie.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;visibility:hidden;z-index:-1";
+    document.body.appendChild(vigie);
+    for (i = 0; i <= 50; i++) seuils.push(i / 50);
+    function vu(es) {
+      var en = es[es.length - 1], q = en.intersectionRect;
+      if (!en.isIntersecting || q.height < 240 || q.width < 200) return;   // (page cachée ou presque : on garde la dernière mesure)
+      var v = { x0: q.left, y0: q.top, x1: q.right, y1: q.bottom }, a = ECRAN.vis;
+      if (a && Math.abs(a.x0 - v.x0) < 1.5 && Math.abs(a.y0 - v.y0) < 1.5 && Math.abs(a.x1 - v.x1) < 1.5 && Math.abs(a.y1 - v.y1) < 1.5) return;
+      ECRAN.vis = v; redim();
+    }
+    function regarder() { try { if (io) io.disconnect(); io = new IntersectionObserver(vu, { threshold: seuils }); io.observe(vigie); } catch (e) {} }
+    regarder(); setInterval(regarder, 2000);
+  })();
+  // le bouton de secours ⇕ : seulement dans un cadre (l'appli Claude) ; sur le site, la page voit tout l'écran
+  (function () {
+    var b = $("btn-ecran"); if (!b) return; b.hidden = !ECRAN.cadre;
+    b.addEventListener("click", function () { ECRAN.bas = ECRAN.bas >= 200 ? 0 : ECRAN.bas + 40; try { localStorage.setItem(CLE_ECRAN, String(ECRAN.bas)); } catch (e) {} redim(); });
+  })();
   // (version 15) LA GRANDE SALLE de la ville d'en bas : le décor du combat du Barde (modeles/decor.js), peint une fois. Le mur du
   // fond et sa grande arche ouverte sur la ville floue, les deux portes de bronze (les golems sortent par là), les murs de côté et
   // leurs galeries (d'autres en sautent), le sol de dalles polies. Par-dessus : ce qui est à ce combat (la ligne des fioles, le muret).
@@ -7869,7 +7916,7 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
     S.fontaine = null;
     $("fin").hidden = true; $("regles").hidden = true; $("btn-go").textContent = "Reprendre";
     if (alchi) { alchi.geste = null; alchi.capVise = 180; alchi.capAff = 180; alchi.capT = 0; alchi.prochain = maintenant() + 4; }
-    GolemsA.prevoir(["rapide", "bouclier"], PREVOIR);
+    prevoirGolems(["rapide", "bouclier"]);
     dire("Grosbec t'attend au fond de la grande salle… ses golems vont sortir.", "");
     S.phaseMus = 0;
     if (window.SonsCombat && window.SonsCombat.pret()) { window.SonsCombat.musique(false); window.SonsCombat.phase(0); window.SonsCombat.musique(true); }
@@ -7877,6 +7924,8 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
     dernierT = performance.now(); rafId = requestAnimationFrame(boucle);
   }
   var PERF = { av: 0, de: 0, im: 16, lent: 0 }, LEGER = false, PREVOIR = { sauteur: { ressort: 1 }, porteur: { porte: 1 } };
+  // (version 17) un golem qui a son film n'a plus besoin de son ancien modèle dessiné (ni de sa mémoire) : on charge sa planche
+  function prevoirGolems(types) { var sans = types.filter(function (t) { if (typeof GFILMS !== "undefined" && GFILMS[t]) { planche(t); return false; } return true; }); if (sans.length) GolemsA.prevoir(sans, PREVOIR); }
   function boucle(now) {
     if (!S || !S.enCours) return;
     // l'appareil peine-t-il ? (l'écart entre deux images, lissé)
@@ -7999,7 +8048,7 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
   // il lance une salve : on le voit donner l'ordre (le bras levé ; les deux bras et des coups de pied par terre pour les grosses)
   function lancerSalve(def) {
     son(def.grande ? "tambours" : "crie");
-    GolemsA.prevoir(def.g.map(function (x) { return x[0]; }), PREVOIR);
+    prevoirGolems(def.g.map(function (x) { return x[0]; }));
     S.GA = { nom: def.grande ? "grande" : "salve", t: 0, dur: def.grande ? 2.3 : 1.5, lache: def.grande ? 1.3 : 0.55, def: def, fait: false };
   }
   function lacherSalve(def) {
@@ -8199,7 +8248,7 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
     var I = BOSS_INFO[t], deja = S.bossVus[t]; S.bossVus[t] = (deja || 0) + 1;
     S.file.unshift({ t: t, porte: S.nBossApp++ % 2 ? 2 : 1, lane: null, vite: true });
     S.portesT[1] = S.portesT[2] = 1.6;
-    GolemsA.prevoir([t], PREVOIR);
+    prevoirGolems([t]);
     S.banniere = { txt: I.nom, t: 3.2 }; son("bossArrive"); S.shake = Math.max(S.shake, 0.4);
     dire(deja ? I.revoila : I.intro, "mal");
     if (!S.GA) S.GA = { nom: "salve", t: 0, dur: 1.5, lache: 99, fait: true };   // il le montre du doigt : « à toi ! »
@@ -10052,12 +10101,14 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
   // l'appel d'un portail (retourné pour l'autre côté), la grosse salve, la colère, le grand cri, le coup encaissé, la garde, la défaite.
   // Les gestes du jeu ne changent pas : chaque « Gros.jouer » choisit aussi son film. Tant que la planche n'est pas chargée, l'ancien modèle.
   var GBF = { nom: null, t0: 0, cote: 1, fin: 0 }, GBF_IMG = null, GBF_OK = false, GB_HAUT = 150;
+  function chargerGrosbec() { if (!GBF_IMG) { GBF_IMG = new Image(); GBF_IMG.onload = function () { GBF_OK = true; }; GBF_IMG.onerror = function () { GBF_ERR = true; }; GBF_IMG.src = "images/golems/grosbec-face.webp?v=17"; } }
+  var GBF_ERR = false;
   var GBF_MAP = { envoi: "appel", grande: "salve", rage: "colere", silence: "cri", garde: "garde", touche: "touche" };
   var GBF_DUR = { appel: 1.7, salve: 2.4, colere: 2.0, cri: 2.0, garde: 1.5, touche: 1.1, attente: 4.0 };
   (function () { var j = Gros.jouer; Gros.jouer = function (nom, quand, cote) { if (GBF_MAP[nom]) { GBF.nom = GBF_MAP[nom]; GBF.t0 = quand; GBF.cote = cote || 1; } return j.apply(this, arguments); }; })();
   function filmGrosbec(tps, x, Y) {
     if (typeof FILMS === "undefined" || !FILMS.grosbec) return false;
-    if (!GBF_IMG) { GBF_IMG = new Image(); GBF_IMG.onload = function () { GBF_OK = true; }; GBF_IMG.src = "images/golems/grosbec-face.webp"; }
+    chargerGrosbec();
     if (!GBF_OK) return false;
     var V = FILMS.grosbec.face, nom = "attente", u = (tps % GBF_DUR.attente) / GBF_DUR.attente, mir = 1;
     if (S.B.pv <= 0) { if (!GBF.fin) GBF.fin = performance.now(); nom = "defaite"; u = Math.min(0.999, (performance.now() - GBF.fin) / 1300); }
@@ -10479,30 +10530,86 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
     return null;
   }
   // (version 16) LE RÔDEUR ANIMÉ du combat du Barde (même temple, même vue) : repeint par Higgsfield vu un peu de dessus, de face,
-  // animé par ses vidéos (marche, attaque) dont on a tiré les images (combat-barde/outils/films ; images/golems/rodeur-face.webp).
-  // De face seulement, retourné en miroir selon le côté d'où il vient vers l'Alchimiste (Romain, 5 déc., 15 h 12).
-  var FILM_IMG = null, FILM_OK = false, FILM_TMP = null;
-  var FILM_TEINTES = { mouille: "rgba(40,95,170,.3)", farine: "rgba(248,244,236,.55)", statue: "rgba(184,104,60,.84)", feu: "rgba(255,120,40,.32)", elec: "rgba(200,240,255,.5)", poison: "rgba(120,200,70,.32)", boue: "rgba(110,76,44,.5)" };
+  // animé par ses vidéos (marche, attaque) dont on a tiré les images. De face seulement, retourné en miroir selon le côté d'où il
+  // vient vers l'Alchimiste (Romain, 5 déc., 15 h 12).
+  // (version 17, 5 déc. au soir) TOUS LES GOLEMS ANIMÉS : GFILMS (films-alchimiste.js, fabriqué par outils/golems/planches.py) —
+  // six repris des vidéos du combat du Barde (rôdeur, porte-dalle, colosse de roche, mortier, bélier, cuirassé), les autres animés
+  // ici à partir de leur image Higgsfield (outils/golems/anime.py). Une planche par type : images/golems/a-<type>.webp.
+  var GF = typeof GFILMS === "undefined" ? {} : GFILMS, GF_IMG = {}, FILM_TMP = null, V_IMG = "17";
+  var FILM_TEINTES = { mouille: "rgba(40,95,170,.3)", farine: "rgba(248,244,236,.55)", statue: "rgba(184,104,60,.84)", feu: "rgba(255,120,40,.32)", elec: "rgba(200,240,255,.5)", poison: "rgba(120,200,70,.32)", boue: "rgba(110,76,44,.5)", grille: "rgba(12,12,14,.5)" };
+  function planche(t) {
+    var D = GF[t]; if (!D) return null;
+    var q = GF_IMG[t];
+    if (!q) { q = GF_IMG[t] = { img: new Image(), ok: false, err: false }; q.img.decoding = "async"; q.img.onload = function () { q.ok = true; }; q.img.onerror = function () { q.err = true; }; q.img.src = "images/golems/" + D.img + "?v=" + V_IMG; }
+    return q.ok ? q.img : null;
+  }
+  // quelle image d'un film : son nom et son numéro (u : 0 à 1)
+  function imDe(F, nom, u) { var L = F[nom], n = L.length, i = Math.max(0, Math.min(n - 1, Math.floor(u * n))); while (i > 0 && !L[i]) i--; return { nom: nom, i: i }; }
+  function imageFilm(e, o, t, g) {
+    var D = GF[e.t], F = D.films, suf = "", E = o.etats, u;
+    if (e.t === "bouclier" && g.sansBouclier) suf = "-sans";
+    else if (e.t === "porteur" && !g.porte) suf = "-vide";
+    else if (e.t === "colosse" && g.denude) suf = "-nu";
+    var nm = function (n) { return F[n + suf] ? n + suf : F[n] ? n : "marche"; };
+    var MA = nm("marche"), AT = nm("attaque"), n = F[AT].length;
+    var c = D.coup ? (D.coup[AT] != null ? D.coup[AT] : D.coup.attaque) : null; if (c == null) c = Math.floor(n * 0.45); c = clamp(c, 1, n - 1);
+    var debout = e.etat === "debout" && !E.statue, et = debout ? g.etat : "marche";
+    // --- les gestes à eux des quatre boss (films « dort », « mange », « digere », « saut », « balance » : anime.py)
+    if (e.t === "glouton" && debout) {
+      if (g.dort && F.dort) return imDe(F, "dort", (t * 0.35) % 1);
+      if (e.mangeT > 0 && F.mange) return imDe(F, "mange", (t * 2.2) % 1);
+      if (g.gonfle && F.digere) return imDe(F, "digere", (t * 0.8) % 1);
+    }
+    if (e.t === "sauteur" && F.saut && (e.etat === "vol" || (debout && !e.rebond && et !== "frappe" && et !== "arme"))) {
+      // ses ressorts : serrés au sol, détendus en l'air (la même cadence que son petit bond : dessinerAuto)
+      return imDe(F, "saut", e.etat === "vol" ? 0.999 : Math.abs(Math.sin(t * 7 + e.id * (1 - 0.37 * 7))) * 0.999);
+    }
+    if (e.t === "singe" && e.balance && F.balance) return imDe(F, "balance", (t * 1.6) % 1);
+    // --- frapper : il arme (les images d'avant le coup), puis le coup et le retour
+    if (et === "frappe") {
+      if (e.t === "cracheur") u = 1 - (e.tirT - (e.T.tir - 0.28)) / 0.28;
+      else if (e.t === "souffleur") u = 1 - (e.souffleAnim - 0.12) / 0.48;
+      else if (e.t === "porteur" && e.plante > 0) u = (e.plante * 6) % 1;
+      else u = e.coupT !== undefined ? (S.temps - e.coupT) / 0.28 : (t * 3.5) % 1;
+      return { nom: AT, i: Math.min(n - 1, c + Math.floor(clamp(u, 0, 0.999) * (n - c))) };
+    }
+    if (et === "arme") {
+      if (e.t === "souffleur") u = 1 - e.souffleT / 0.5;
+      else if (e.t === "porteur" && e.plante > 0) u = (e.plante * 6) % 1;
+      else if (e.cd !== undefined && e.cd < 0.4 && e.cd > 0) u = 1 - e.cd / 0.4;
+      else u = (t * 3) % 1;
+      return { nom: AT, i: Math.min(c - 1, Math.floor(clamp(u, 0, 0.999) * c)) };
+    }
+    if (e.t === "cracheur" && debout && e.tirT < 0.45 && e.tirT > 0 && !(e.mouille > 0)) return { nom: AT, i: Math.min(c - 1, Math.floor((1 - e.tirT / 0.45) * c)) };   // le mortier bande son bras avant de tirer
+    if (et === "charge") return imDe(F, MA, (t * 2.6) % 1);
+    if (o.marche > 0.15 && !E.statue) return imDe(F, MA, (t / Math.max(0.55, 1.1 - o.vit / 300)) % 1);
+    if (F[nm("attente")] && nm("attente") !== "marche") return imDe(F, nm("attente"), E.statue ? 0 : (t * 0.5) % 1);
+    return { nom: MA, i: 0 };
+  }
   function dessinerFilm(e, o, t, g, teinte) {
-    if (typeof FILMS === "undefined" || !FILMS.rodeur) return false;
-    if (!FILM_IMG) { FILM_IMG = new Image(); FILM_IMG.onload = function () { FILM_OK = true; }; FILM_IMG.src = "images/golems/rodeur-face.webp"; }
-    if (!FILM_OK) return false;
-    var V = FILMS.rodeur.face, A = V.films.attaque, M = V.films.marche, c = (V.coup && V.coup.attaque) || 6, r;
-    if (g.etat === "frappe") r = A[Math.min(A.length - 1, c + Math.floor(((t * 7) % 1) * (A.length - c)))];
-    else if (g.etat === "arme") r = A[Math.min(c - 1, Math.floor(((t * 3) % 1) * c))];
-    else if (o.marche > 0.15 && !o.etats.statue) r = M[Math.floor(((t / Math.max(0.55, 1.1 - o.vit / 300)) % 1) * M.length)];
-    else r = M[0];
-    if (!r) return false;
+    var D = GF[e.t]; if (!D) return false;
+    var img = planche(e.t); if (!img) return false;
+    var q = imageFilm(e, o, t, g), r = D.films[q.nom][q.i] || D.films[q.nom][0]; if (!r) return false;
     var dx = S.hero.x - e.x; if (e.mirL === undefined || Math.abs(dx) > 14) e.mirL = dx > 0 ? -1 : 1;   // (la vue de face a la tête vers la gauche)
-    var f = e.T.h * o.pf / V.haut, k = L.s * L.dpr;
-    if (!teinte) { ctx.save(); ctx.scale(e.mirL * f, f); ctx.drawImage(FILM_IMG, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]); ctx.restore(); return true; }
-    // teinté (trempé, en feu, enfariné…) : l'image recopiée dans une petite toile, puis la couleur par-dessus, seulement sur le rôdeur
-    var w = Math.max(1, Math.ceil(r[2] * f * k)), h = Math.max(1, Math.ceil(r[3] * f * k));
+    var mir = e.mirL * (D.sens || 1), f = e.T.h * o.pf / D.haut, k = L.s * L.dpr;
+    // (le Frileux : de la glace au rouge — la même image en version chaude, fondue par-dessus selon sa chaleur)
+    var rc = e.t === "frileux" && g.chaud > 0 && D.films[q.nom + "-chaud"] ? D.films[q.nom + "-chaud"][q.i] : null;
+    if (!teinte && g.grille) teinte = "grille";
+    ctx.save();
+    // immobile : il respire un peu (sauf le rôdeur, validé tel quel, les statues, celui qui dort)
+    if (e.t !== "rapide" && e.etat === "debout" && !o.etats.statue && !(o.marche > 0.15) && !g.dort && !o.geste) { var rs = Math.sin(t * 2.3) * 0.016; ctx.scale(1 - rs * 0.6, 1 + rs); }
+    if (!teinte) {
+      ctx.scale(mir * f, f); ctx.drawImage(img, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]);
+      if (rc) { ctx.globalAlpha *= Math.min(1, g.chaud); ctx.drawImage(img, rc[0], rc[1], rc[2], rc[3], rc[4], rc[5], rc[2], rc[3]); }
+      ctx.restore(); return true;
+    }
+    // teinté (trempé, en feu, enfariné…) : l'image recopiée dans une petite toile, puis la couleur par-dessus, seulement sur le golem
+    var w = Math.max(1, Math.min(700, Math.ceil(r[2] * f * k))), h = Math.max(1, Math.min(700, Math.ceil(r[3] * f * k)));
     if (!FILM_TMP) FILM_TMP = document.createElement("canvas");
     if (FILM_TMP.width < w) FILM_TMP.width = w; if (FILM_TMP.height < h) FILM_TMP.height = h;
-    var x2 = FILM_TMP.getContext("2d"); x2.globalCompositeOperation = "source-over"; x2.clearRect(0, 0, w, h); x2.drawImage(FILM_IMG, r[0], r[1], r[2], r[3], 0, 0, w, h);
+    var x2 = FILM_TMP.getContext("2d"); x2.globalCompositeOperation = "source-over"; x2.clearRect(0, 0, w, h); x2.drawImage(img, r[0], r[1], r[2], r[3], 0, 0, w, h);
     x2.globalCompositeOperation = "source-atop"; x2.fillStyle = FILM_TEINTES[teinte] || "rgba(0,0,0,0)"; x2.fillRect(0, 0, w, h); x2.globalCompositeOperation = "source-over";
-    ctx.save(); ctx.scale(e.mirL, 1); ctx.drawImage(FILM_TMP, 0, 0, w, h, r[4] * f, r[5] * f, r[2] * f, r[3] * f); ctx.restore();
+    ctx.scale(mir, 1); ctx.drawImage(FILM_TMP, 0, 0, w, h, r[4] * f, r[5] * f, r[2] * f, r[3] * f); ctx.restore();
     return true;
   }
   function dessinAutomate(e, tps, o) {
@@ -10520,7 +10627,7 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
     var EB = o.eb;
     if (EB) { if (e.t === "glouton") { g.dort = EB.dort; g.bouche = EB.bouche; g.gonfle = EB.gonfle; } else if (e.t === "frileux") g.chaud = EB.chaud; else if (e.t === "sauteur") g.ressort = EB.ressort; }
     var teinte = E.statue ? "statue" : E.farine ? "farine" : E.boue ? "boue" : E.elec && Math.floor(t * 14) % 2 ? "elec" : E.feu ? "feu" : e.poison > 0 ? "poison" : E.mouille ? "mouille" : null;
-    if (!(e.t === "rapide" && dessinerFilm(e, o, t, g, teinte))) GolemsA.dessiner(ctx, e.t, 0, 0, pf, g, teinte);
+    if (!dessinerFilm(e, o, t, g, teinte)) GolemsA.dessiner(ctx, e.t, 0, 0, pf, g, teinte);
     // par-dessus : ce qui bouge
     var H = e.T.h * pf, r = e.r, j;
     if (E.feu) for (j = 0; j < 3; j++) { var hf = H * (0.36 + 0.14 * Math.abs(Math.sin(t * 11 + j * 1.9))); ctx.drawImage(FLAMME, (j - 1) * r * 0.75 - hf * 0.3, -H * (j === 1 ? 0.8 : 0.42) - hf, hf * 0.6, hf); }
@@ -10656,6 +10763,24 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
     else if (ev.key === " " && S.slots.length) { boire(); ev.preventDefault(); }
   });
   document.addEventListener("keyup", function (ev) { if (TOUCHES[ev.key]) clavier[TOUCHES[ev.key]] = false; });
+  // (version 17) LE BOUTON JAUNE ATTEND LES IMAGES (Romain, 5 déc. : « j'ai toujours les anciens chiens… la salle noire ») : tant que
+  // le temple, Grosbec, le décor et les golems n'ont pas fini d'arriver, il dit « Chargement… » ; 12 secondes au plus.
+  var PRET = { ok: false, t0: performance.now() };
+  function toutPret() {
+    var n = 0, k = 0, t;
+    for (t in GF) { planche(t); n++; if (GF_IMG[t].ok || GF_IMG[t].err) k++; }
+    ["fontaine", "charrette", "tonneau"].forEach(function (d) { imgDecor(d); n++; if (DECOR_IMG[d].ok) k++; });
+    if (typeof FILMS !== "undefined" && FILMS.grosbec) { chargerGrosbec(); n++; if (GBF_OK || GBF_ERR) k++; }
+    n++; if (PRET.temple) k++;
+    return { n: n, k: k };
+  }
+  Decor.pret(function () { PRET.temple = true; });
+  (function attendre() {
+    var q = toutPret(), b = $("btn-go"), tard = performance.now() - PRET.t0 > 12000;
+    if (q.k >= q.n || tard) { PRET.ok = true; b.disabled = false; b.style.opacity = ""; if (!(S && S.enCours)) b.textContent = "Commencer"; return; }
+    if (!(S && S.enCours)) { b.disabled = true; b.style.opacity = ".55"; b.textContent = "Chargement… " + Math.round(q.k / q.n * 100) + " %"; }
+    setTimeout(attendre, 150);
+  })();
   $("btn-go").addEventListener("click", function () {
     initAudio();
     if (S && S.enCours) { S.pause = false; $("regles").hidden = true; dernierT = performance.now(); }
