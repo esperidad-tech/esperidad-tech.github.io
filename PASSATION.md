@@ -1,4 +1,4 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 5 décembre, 17 h)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 5 décembre, 17 h 05)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
@@ -17,6 +17,13 @@
 - **Pour la suite** : les golems animés du combat du Barde serviront aussi ici (même temple, même vue) : ne pas les refaire en double ; ici, seulement ce qui est propre à l'Alchimiste (4 boss, Colosse d'acier, souffleur, porte-pieux), avec la méthode du rôdeur (≈ 3 vidéos par golem, 28 crédits l'une). **Ne rien lancer sans son go.**
 
 **5 décembre, 15 h 25 — COMBAT DU BARDE : LE RÔDEUR SEULEMENT DE FACE, GOLEMS PLUS LOIN ET PLUS ÉCARTÉS (EN LIGNE : https://claude.ai/artifact/AQTR3occCQm8grWZXaPi3t, version 4, `1796480583-62f7`)** — Bible § 18.25 (fin, « Puis, le rôdeur seulement de face »), `jeu/maquettes/combat-barde/LISEZ-MOI.md`. Romain aime l'animation et la mort du rôdeur (une mort rapide mais réaliste, pour tous) ; il ne veut **qu'une vue de face, en miroir à gauche et à droite** (jamais de trois-quarts ni de profil) ; les golems sortent du pied des marches, 12 % plus petits, portails plus écartés (au dessin seulement : `Decor.vx`, `Decor.TG`, `V0 = 1975`). **Consigne : finir le rôdeur ; ne toucher à aucun autre golem avant sa validation.** Sources : branche `brumeval-sources`.
+
+**5 décembre, 17 h 05 — COMBAT DU PISTEUR EN 3D : LE RÔDEUR VALIDÉ ; LE PORTE-DALLE DE TRIPO EN PIÈCES DURES, EN LIGNE (https://claude.ai/artifact/LGe7KZ5EuYhc7imbQyw8P2, version `1796486460-0f79`) ; LE FAUCHEUR PAS FAIT ; LISEZ-MOI de `combat-pisteur-3d` (fin) et de `essai-3d/outils/golems/`**
+- [Romain, 16 h 35, par écrit] **« C'est validé pour le rôdeur. Tu vas pouvoir attaquer faucheur et porte-dalle. »**
+- **Fait** : la secousse de l'image quand le Pisteur prend un coup (`1796485015-fc0c`) ; **le porte-dalle** (taille 2,0 ; squelette à la main, pièces dures découpées aux coutures, sept films calculés, **zéro crédit** ; `majBipede`, `FILMS_B`). Outils pour tous les golems debout : `essai-3d/outils/golems/`.
+- **Pas fait : le faucheur.** Son modèle est en pleine pose de coup (jambes très écartées, torse tordu, tête tournée, faux à deux mains) : il faut d'abord le remettre debout ; voir le LISEZ-MOI des outils. Si le résultat est laid : proposer à Romain une nouvelle image du faucheur debout de face (quelques crédits + 12).
+- **Attendu de Romain** : son avis sur le porte-dalle en jouant (vague 2) ; la difficulté de la morsure à 10 ; la vibration ; le feu du colosse (rien de construit).
+- **Reste à faire sur le porte-dalle** : la dalle plantée (encore l'ancien modèle).
 
 **5 décembre, 15 h 45 — COMBAT DU PISTEUR EN 3D, APRÈS L'ESSAI DE ROMAIN : MORSURE À 10, VRAIE VIBRATION, LE TOUR DE LA CAISSE DE GAUCHE, BRASEROS PLUS SIMPLES — EN LIGNE (https://claude.ai/artifact/LGe7KZ5EuYhc7imbQyw8P2, version `1796481728-1ef6`) ; LISEZ-MOI de `combat-pisteur-3d`, dernière partie ; Bible § 18.21, fin**
 - [Romain, à la voix, 15 h 28, après avoir joué] Le rôdeur : « vraiment très impressionnant ». **Morsure : « au lieu de 3, tu mets 10 »** (fait ; une morsure = 18 avec le saignement ; un rôdeur collé prend 60 points en 7 s : **très dur pour la vague 1, lui redemander après son essai**). **« J'aimerais la vraie vibration »** (fait : Android oui ; iPhone par une astuce pas vérifiée ; iPad et ordinateur : impossible). **« Le chien ne peut pas faire le tour de la caisse de gauche »** (corrigé : il se glisse comme le Pisteur entre la caisse et la jardinière, `SERRES` dans `src/monde3d.js`). Les braseros simplifiés sont partis en ligne avec.

@@ -217,3 +217,18 @@ pas le combat plus dur ni plus facile pour lui.
 - **Les braseros en plus simple** : mis en ligne avec le reste (la page se rechargeait de toute façon).
 - Le rôdeur : pas de « je valide » en toutes lettres, mais « vraiment très impressionnant » après l'avoir joué.
 - Avant : `1796478621-6651` (rôdeur seul), `1796471387-5906` (ancien rôdeur).
+
+## Le porte-dalle de Tripo, en pièces dures (5 décembre, 17 h 05 ; EN LIGNE, version `1796486460-0f79` — attend l'avis de Romain en jouant, vague 2)
+
+- [Romain, 16 h 35, par écrit] « C'est validé pour le rôdeur. Tu vas pouvoir attaquer faucheur et porte-dalle. »
+- Fait : `essai-3d/outils/golems/` (LISEZ-MOI : la méthode pour tous les golems debout ; zéro crédit, pas de bibliothèque : la dalle et la
+  faux sont soudées au corps). Modèle du jeu : `modeles/g-porte-dalle.json` (2,6 Mo, ses films dedans). `MOD3.dalle` : taille **2,0**
+  (choisie par Romain). `majBipede` + `FILMS_B` dans `src/rendu3d.js` : `leve` suit le cercle rouge (1,2 s) puis s'abat, `frappe` pour
+  son coup, `charge`, `marche`, `repos`, `mort`. Sa dalle disparaît de ses mains quand elle est plantée.
+- Vérifié (`tests/golem_etats.py 8770 dalle x.jpg`, `tests/melange.py`) : seul puis avec javelot, rôdeur et un autre porte-dalle — il
+  charge, lève, abat, cogne, meurt, avec et sans dalle ; aucune erreur. Pas vérifié : la vraie vague 2 en entier, une tablette.
+- Retirés de la page : `porte-dalle.json` et ses quatre films (l'ancien modèle). Avant : `1796485015-fc0c`.
+- **À dire / à faire** : la dalle plantée dans le sol est encore l'ancienne (pas la même gravure) ; ses mains sans doigts quand il n'a
+  plus la dalle ; **le faucheur n'est pas fait** (voir le LISEZ-MOI des outils : sa pose demande un travail à part).
+- Aussi en ligne depuis `1796485015-fc0c` : **l'image tremble un instant** quand le Pisteur prend un coup (`cameraSalle`,
+  `essai-3d/src/main.js` : la secousse du jeu, pour les appareils qui ne vibrent pas ; Romain, 15 h 30 : « ouais, vas-y »).
