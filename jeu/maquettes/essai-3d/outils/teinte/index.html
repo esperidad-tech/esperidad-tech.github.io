@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><body><script>
+// la couleur que le navigateur rend pour la première image de chaque film, comparée à l'image d'origine (milieu du cristal, 60 × 120 points)
+async function couleur(src, video) {
+  const c = document.createElement('canvas'); c.width = 60; c.height = 120; const x = c.getContext('2d', { willReadFrequently: true });
+  if (video) { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = src;
+    await new Promise((ok, non) => { v.onloadeddata = ok; v.onerror = () => non(new Error('illisible')); setTimeout(() => non(new Error('trop long')), 8000); });
+    v.currentTime = 0; await new Promise(r => setTimeout(r, 400)); x.drawImage(v, 179, 410, 60, 120, 0, 0, 60, 120); }
+  else { const im = new Image(); im.src = src; await im.decode(); x.drawImage(im, 179, 410, 60, 120, 0, 0, 60, 120); }
+  const d = x.getImageData(0, 0, 60, 120).data; const s = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) { s[0] += d[i]; s[1] += d[i + 1]; s[2] += d[i + 2]; } return s.map(a => +(a / (d.length / 4)).toFixed(1));
+}
+window.mesurer = async () => { const R = {}; for (const [n, f, v] of [['image PNG d\'origine', 'ref.png', 0], ['image fixe du jeu (JPEG)', 'plante.jpg', 0], ['film ancien (sans étiquette)', 'c-ancien.mp4', 1], ['film mp4 709 / 709', 'a-709-709.mp4', 1], ['film mp4 709 / sRGB', 'b-709-srgb.mp4', 1], ['film webm 709 / sRGB', 'd-709-srgb.webm', 1], ['film webm 709 / 709', 'e-709-709.webm', 1]]) { try { R[n] = await couleur(f, v); } catch (e) { R[n] = String(e.message); } } return R; };
+</script>

@@ -1597,7 +1597,24 @@ const charge = () => { if (--aCharger === 0) vg.pret = true; };
 function videosJeu(chemin, n) {   // (lue d'un bloc, passée au lecteur par une adresse blob: : l'iPhone exige sinon un serveur qui sert les vidéos par morceaux ; n lecteurs du même fichier)
   const els = []; for (let i = 0; i < n; i++) { const el = document.createElement('video'); el.muted = true; el.loop = false; el.playsInline = true; el.setAttribute('playsinline', ''); el.preload = 'auto'; els.push(el); }
   aCharger++; fetch(els[0].canPlayType('video/mp4') ? chemin + '.mp4' : chemin + '.webm').then(r => r.blob()).then(b => { const u = URL.createObjectURL(b); for (const el of els) el.src = u; charge(); }).catch(e => { console.error(e); charge(); });
-  return els.map(el => { const tex = new THREE.VideoTexture(el); tex.colorSpace = THREE.NoColorSpace; return { el, tex, parti: false }; });
+  return els.map(el => { const tex = new THREE.VideoTexture(el); tex.colorSpace = THREE.NoColorSpace;
+    // (Romain, 5 déc. : « il y a une image où le cristal disparaît ». Le jeu passait au film avant que le film ait montré sa première image :
+    // on voyait un instant sa vieille dernière image, vide. Maintenant on sait quand le film a vraiment une image : « vue » = une image
+    // montrée depuis qu'on l'a lancé ; « image0 » = à l'arrêt sur sa première image, vérifiée — le cristal planté y est bien.)
+    const V = { el, tex, parti: false, vue: false, image0: false, rvfc: 'requestVideoFrameCallback' in el };
+    if (V.rvfc) { const f = () => { V.vue = true; el.requestVideoFrameCallback(f); }; el.requestVideoFrameCallback(f); }
+    V.poser = () => { if (!V.parti && !el.seeking && el.readyState >= 2 && el.currentTime < 0.03 && !window.__sansImage0 && image0Bonne(el)) { V.image0 = true; tex.needsUpdate = true; } };   // (__sansImage0 : pour les essais, comme un appareil qui ne donne pas cette image)
+    el.addEventListener('seeked', V.poser); el.addEventListener('loadeddata', V.poser);
+    return V; });
+}
+const _sondeV = document.createElement('canvas'); _sondeV.width = _sondeV.height = 8; const _sondeX = _sondeV.getContext('2d', { willReadFrequently: true });
+function image0Bonne(el) {   // (le film montre-t-il bien le cristal debout ? on lit le milieu du cristal, dans la moitié « opacité » de l'image)
+  try { const w = el.videoWidth, hh = el.videoHeight; if (!w) return false; _sondeX.clearRect(0, 0, 8, 8); _sondeX.drawImage(el, w * (0.5 + CR_AU / 2) - 4, hh * (470 / 768) - 4, 8, 8, 0, 0, 8, 8);
+    const d = _sondeX.getImageData(0, 0, 8, 8).data; let g = 0; for (let i = 1; i < d.length; i += 4) g += d[i]; return g / 64 > 150; } catch (_) { return false; }
+}
+function amorcer(V) {   // (iPhone, iPad : un film n'a aucune image tant qu'il n'a pas joué — on le lance et on l'arrête aussitôt, revenu sur sa première image)
+  if (V.parti || V.image0 || V.amorce || window.__pilote) return; V.amorce = true;
+  try { const pr = V.el.play(); if (pr && pr.then) pr.then(() => { V.amorce = false; if (!V.parti) { V.el.pause(); V.el.currentTime = 0; } }).catch(() => { V.amorce = false; }); else V.amorce = false; } catch (_) { V.amorce = false; }
 }
 const VID = NUIT ? { impact: videosJeu('nuit/cristaux/impact', CR.N), brise: videosJeu('nuit/cristaux/brise', 2), four: videosJeu('nuit/fournaise', 1)[0] } : null;
 const texJeu = (f, srgb) => (aCharger++, chargeur.load(f, t => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (!srgb) { t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; } else t.anisotropy = 4; charge(); }, undefined, charge));
@@ -1606,11 +1623,16 @@ if (NUIT) fondMat.uniforms.cratere.value = texJeu('nuit/cristaux/cratere.png', t
 let LUM_FOUR = null; if (NUIT) fetch('nuit/fournaise.json').then(r => r.json()).then(j => { LUM_FOUR = j.lumiere; }).catch(() => {});
 charge();
 function jouerV(V, t, debut) {   // une vidéo du jeu, à l'instant t (en s) de son film ; debut : la lancer
-  if (debut && !V.parti) { V.parti = true; try { V.el.currentTime = 0; if (!window.__pilote) V.el.play().catch(() => {}); } catch (_) {} }
+  if (debut && !V.parti) { V.parti = true; V.vue = false; try { if (V.el.currentTime > 0.02 || V.el.ended) V.el.currentTime = 0; if (!window.__pilote) V.el.play().catch(() => {}); } catch (_) {} }
   if (window.__pilote) { try { const d = (V.el.duration || 9) - 0.04; if (Math.abs(V.el.currentTime - Math.min(t, d)) > 0.03) V.el.currentTime = Math.min(t, d); } catch (_) {} }
-  return (V.el.readyState >= 2 || V.el.seeking) && (V.el.currentTime > 0.02 || t < 0.1);
+  if (V.image0) return true;   // (il attendait sur sa première image : la suite vient sans trou)
+  if (window.__pilote) return (V.el.readyState >= 2 || V.el.seeking) && (V.el.currentTime > 0.02 || t < 0.1);
+  return V.el.readyState >= 2 && (V.rvfc ? V.vue : !V.el.seeking && V.el.currentTime > 0.02);   // (sinon : seulement quand il a montré une image depuis son départ)
 }
-function arreter(V) { V.parti = false; try { V.el.pause(); } catch (_) {} }
+function arreter(V) {   // (arrêté et remis sur sa première image, pour la prochaine fois)
+  V.parti = false; V.image0 = false;
+  try { V.el.pause(); if (V.el.currentTime > 0.02 || V.el.ended) V.el.currentTime = 0; else V.poser(); } catch (_) {}
+}
 /* un panneau debout, tourné vers nous, de la profondeur de son pied : il cache ce qui est derrière lui, le héros devant le cache */
 const VS_PANNEAU = 'uniform vec3 ancre; varying vec2 vU; void main(){ vU = uv; vec4 cp = projectionMatrix * modelViewMatrix * vec4(position, 1.0); vec4 ca = projectionMatrix * viewMatrix * vec4(ancre, 1.0); gl_Position = vec4(cp.xy, clamp(ca.z / ca.w, -1.0, 1.0) * cp.w, cp.w); }';
 const GLSL_LIN = 'vec3 lin(vec3 c){ return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }\n';
@@ -1639,7 +1661,14 @@ function matCristal(miroir, pied) {   // (ses vidéos : la couleur à gauche, l'
           vec3 ratio = mix(vec3(1.0), teinte * gain, vague * smoothstep(1.0, 1.3, gain));
           float mx = max(c.r, max(c.g, c.b)), sat = (mx - min(c.r, min(c.g, c.b))) / max(mx, 0.001);
           float roc = clamp((0.3 - sat) / 0.12, 0.0, 1.0) * clamp((0.45 - mx) / 0.2, 0.0, 1.0);
-          c *= mix(vec3(1.0), ratio, mix(0.12, 0.8, roc));
+          // (Romain, 5 déc. : « le cristal ne change pas du tout de couleur avec l'arrivée de la vague » — il ne prenait que 12 % de la lumière.
+          // Maintenant, un reflet chaud : fort au pied, il s'efface vers la pointe ; son violet tire vers le rose orangé et ses facettes
+          // claires renvoient le feu. Les cailloux, comme avant. Le film du bris passe par ce même calcul : la même teinte, au point près.)
+          float force = vague * smoothstep(1.0, 1.3, gain), hb = (vU.y - ${CR_AV.toFixed(4)}) / ${(340 / 768).toFixed(4)}, hc = clamp(hb, 0.0, 1.0), basC = mix(1.0, 0.08, smoothstep(0.0, 0.9, hc));
+          vec3 cri = c * mix(vec3(1.0), vec3(1.28, 0.86, 0.66), force * basC) + teinte * (0.03 + dot(c, vec3(0.2126, 0.7152, 0.0722))) * (gain - 1.0) * 0.95 * force * basC;
+          // (le cristal : ce qui est au-dessus du tas de cailloux, ou bien violet vif ; le tas de cailloux garde exactement son calcul d'avant)
+          float estCri = (1.0 - smoothstep(0.0, 0.35, roc)) * max(smoothstep(0.05, 0.15, hb), smoothstep(0.42, 0.6, sat) * smoothstep(0.1, 0.22, mx));
+          c = mix(c * mix(vec3(1.0), ratio, mix(0.12, 0.8, roc)), cri, estCri);
           // les flammes passent sur son pied, une fois que le bord des flammes l'a atteint (la vidéo, là où est ce point de l'écran)
           vec2 e = gl_FragCoord.xy / ecran, q = vec2(mix(fen.x, fen.z, e.x), mix(fen.w, fen.y, e.y));
           vec3 vf = lin(texture2D(vid, uvVid(q)).rgb);
@@ -1744,6 +1773,7 @@ function etatBoutons() { const met = (id, ok) => { const b = $(id); if (b && b.c
 function lancerCristaux() {
   if (!peutCristaux()) return;
   vg.tc = 0; vg.touche = 0; for (const V of [...VID.impact, ...VID.brise]) arreter(V);
+  for (const V of VID.brise) amorcer(V);
   const ordre = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - 0.5);
   tirerPlaces().forEach(([x, y], k) => {
     const miroir = k % 2 === 1, pied = imgDe(x, y, 0);
@@ -1962,7 +1992,10 @@ function avancerCristaux(dt, t) {   // le sort des cristaux, puis les cristaux t
     if (T > 1 && vg.actifs.every(c => c.etat === 'plante')) vg.tc = -1;   // (le sort est fini : les cristaux restent jusqu'à la vague)
   }
   const cri = fondMat.uniforms.cri.value;
-  vg.actifs.forEach(c => { if (debout(c) && c.etat !== 'brise') cri[c.k].set(c.x, c.y, CR.abri, 1); else cri[c.k].w = 0; });
+  vg.actifs.forEach(c => { if (debout(c) && c.etat !== 'brise') cri[c.k].set(c.x, c.y, CR.abri, 1); else cri[c.k].w = 0;
+    // (Romain, 5 déc. : « quand le cristal se brise, il faut qu'il ait la même teinte, exactement pareil » : planté, il montre déjà la
+    // première image du film de son bris, à l'arrêt ; quand il casse, le film repart de là. Sans cette image : l'image fixe, comme avant.)
+    if (c.etat === 'plante') { const Vb = VID.brise[c.grp]; c.mesh.material.uniforms.t.value = Vb.image0 && !Vb.parti ? Vb.tex : texPlante; } });
 }
 function avancerVague(dt, t) {
   fondMat.uniforms.temps.value = t;
@@ -2020,7 +2053,7 @@ function avancerVague(dt, t) {
     }
     if (c.etat === 'plante' && c.tb >= 0) c.etat = 'brise';
     if (c.etat === 'brise') {   // il se brise : ses morceaux tombent, restent un instant, disparaissent ; le cratère s'efface avec eux
-      if (okB[c.grp]) { m.t.value = VID.brise[c.grp].tex; m.op.value = 1; } else { m.t.value = texPlante; m.op.value = Math.max(0, 1 - c.tb / 0.5); }
+      if (okB[c.grp]) { m.t.value = VID.brise[c.grp].tex; m.op.value = 1; } else { m.t.value = texPlante; m.op.value = Math.max(0, 1 - Math.max(0, c.tb - 0.6) / 0.5); }   // (en attendant la première image du film, il reste là, entier ; sans film du tout, il s'efface)
       cra.w = 1 - doux((c.tb - (BRISE_FIN - 0.55)) / 0.55);
       if (!c.casse && c.tb >= BRISE_CASSE - 0.35) { c.casse = true; const l = prendre(0xd0b0ff, 25, 6); if (l) { l.position.copy(G(c.x, c.y + 0.5, 1.0)); eclats.push({ lum: l, t: 0, vie: 0.35, I: 25 }); } }
       if (c.tb >= BRISE_FIN) { c.etat = 'fini'; nettoyer(c); }
