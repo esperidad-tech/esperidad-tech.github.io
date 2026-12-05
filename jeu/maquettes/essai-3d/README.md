@@ -1056,6 +1056,65 @@ coude), le corps sombre sous les plaques, et le mouvement du tissu.
 - **Réglages faciles si Romain le demande** : `part` des suiveurs, la taille ou la place d'une pièce, la couleur du corps
   (`corps.couleur`), la couleur et la largeur du tissu (`main.js`), ce qui brille (`lueurs`).
 
+## Les retouches du 5 décembre sur les cristaux : l'image qui manquait au bris, le reflet du feu, la même teinte (en ligne à 13 h 06, version `1796472407-ac0d` ; Romain, à la voix vers 12 h 15, puis : « OK, fais-moi ça et moi je m'occupe de te donner la vidéo de la zone du centre »)
+
+Ce que Romain a dit : « quand les cristaux éclatent après la flamme […] il y a une image où le cristal disparaît » ; « le cristal ne
+change pas du tout de couleur avec l'arrivée de la vague » (proposé à la voix et accepté, « ce sera plus réaliste comme ça » : un
+reflet chaud, fort en bas, qui s'efface vers la pointe) ; « quand le cristal se brise, il faut qu'il ait la même teinte, exactement
+pareil ». Et une **troisième zone du coup de poing, au centre** (gauche, droite, centre) : voir la passation (ses deux vidéos sont
+arrivées à 13 h 06).
+
+Images : `captures/cristaux-reflet-avant-apres.jpg` (à gauche avant, à droite après, à quatre moments de la vague),
+`captures/cristaux-bris-suite.jpg` (du feu qui s'éteint au bris : aucun saut).
+
+### 1. L'image où le cristal disparaissait
+
+- **La cause, retrouvée en faisant vraiment jouer les vidéos** (`outils/essai_bris_reel.py` : à chaque image dessinée, il lit la couleur
+  de l'écran au milieu de chaque cristal ; plusieurs tours de suite) : au début du bris, le jeu passait de l'image fixe du cristal au
+  film **avant que le film ait montré sa première image**. À partir de la deuxième vague, on voyait donc pendant deux images la
+  dernière image du film d'avant — vide : le cristal n'était plus là (le sol : 47, 45, 57 au lieu du violet 115, 80, 144). Puis
+  l'image fixe revenait, à moitié effacée (66 à 76 %), puis le film. Même défaut, plus discret, au premier tour.
+- **Corrigé** (`src/main.js`, `videosJeu`, `jouerV`, `arreter`) : chaque film du jeu sait maintenant s'il a vraiment une image —
+  `vue` (une image montrée depuis qu'on l'a lancé) et `image0` (à l'arrêt sur sa première image, **vérifiée** : `image0Bonne` lit le
+  milieu du cristal dans la moitié « opacité »). Un film arrêté est remis sur sa première image (`arreter`). Et surtout :
+  **le cristal planté montre déjà la première image du film de son bris, à l'arrêt** ; quand il casse, le film repart de là — plus
+  aucun changement d'image à cet instant. Sur iPhone et iPad, un film n'a aucune image tant qu'il n'a pas joué : `amorcer` le lance et
+  l'arrête aussitôt, au moment où l'on lance les cristaux.
+- **Si cette première image n'est pas là** (appareil qui ne la donne pas ; essai : `window.__sansImage0 = true`) : l'image fixe reste,
+  entière, jusqu'à ce que le film ait montré une image ; sans film du tout, elle s'efface après 0,6 s.
+- Mesuré après : trois tours de suite, six cristaux, **zéro image manquante** ; la couleur au milieu du cristal est la même avant et
+  après le début du bris (112, 78, 138 → 112, 78, 138). Le chemin de secours : zéro image manquante aussi.
+
+### 2. Le reflet du feu sur le cristal
+
+Avant, le cristal ne prenait que 12 % de la lumière du feu (Romain avait dit « le cristal, pas trop ») : on ne voyait rien. Maintenant
+(`matCristal`) : son pied prend un reflet chaud, qui s'efface vers la pointe (`basC`) — le violet tire vers le rose orangé et les
+facettes claires renvoient le feu ; il arrive avec le bord des flammes et bouge avec elles (c'est la lumière de la vidéo au pied du
+cristal). **Le tas de cailloux garde exactement son calcul d'avant** (`estCri` : est « cristal » ce qui est au-dessus du tas, ou violet
+vif). Réglages : la teinte (1,28 ; 0,86 ; 0,66), la force du reflet (0,95), jusqu'où il monte (0,9).
+
+### 3. La même teinte quand il casse
+
+- Le film du bris passe par le même calcul de lumière que le cristal planté (c'est le même panneau).
+- **Les films n'avaient pas la même teinte que l'image fixe** : ils n'avaient pas d'étiquette de couleur, chaque navigateur devinait, et
+  Chrome devinait mal (mesuré avec `outils/essai_teinte.py` : + 2 de rouge, + 6 de vert sur le cristal). Refaits avec
+  `outils/cristaux/encoder.sh` (couleurs BT.709 écrites dans le film, courbe sRGB) : moins de 2 d'écart. `brise.mp4/.webm`,
+  `impact.mp4/.webm`.
+- Et comme le cristal planté est maintenant la première image du film lui-même, il n'y a plus rien à raccorder à cet instant. Mesuré
+  sur le cristal entier, image d'avant / première image du bris : écart moyen de couleur 0,02 (avant : − 1,4 de vert).
+
+### Vérifié / pas vérifié
+
+- **Vérifié** : en temps réel sous Chrome (trois tours) ; image par image de près (`outils/essai_reflet.py` ; le port 8767 sert
+  l'ancienne version pour comparer) ; toute la suite des deux sorts (`essai_sorts2.py`) et le moteur de Safari
+  (`essai_webkit_cristaux.py`) : aucune erreur ; la fournaise s'allume toujours ; après la fusion avec l'autre conversation, la page se
+  charge avec le Barde et avec le Pisteur (`outils/essai_fusion.py`).
+- **Pas vérifié** : un vrai iPhone ou iPad (le moteur de Safari de l'atelier ne lit pas les vidéos) ; c'est pour eux qu'il y a
+  `amorcer` et le chemin de secours.
+- **Pas touché** : les autres films (vague, coup de poing, fournaise, éclairs) n'ont toujours pas d'étiquette de couleur.
+- Avec cette mise en ligne sont partis aussi `pisteur/sol.png` et `pisteur/prof.png` de l'autre conversation (ils vont avec le
+  `salle.json` qui est dans `essai3d.js`).
+
 ## Ce qui n'est pas fait
 
 - L'armure de Grosbec n'est pas en 3D (la création de son image de référence a été bloquée

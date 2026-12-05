@@ -1586,1028 +1586,440 @@ const Ou = (() => {
   return { TAU, toile, alea, lin, rad, poly, trait, ell, sprite, poser, poserXY, lueur, oublier, mel, borne, doux };
 })();
 
-// ===== LE DÉCOR : la grande salle de la ville d'en bas (version 9 — Romain, 24 nov., 21 h : « plus d'effets de lumière, le fond un peu
-// flou, de la perspective, des jolis éclairages ; une salle et un sol dans le style des textures de Grosbec et du Barde ») =====
-// Une salle vue en perspective (tout fuit vers le même point, loin au-dessus) : le mur du fond, sa grande arche ouverte sur la ville
-// (peinte petite puis agrandie : elle est FLOUE, comme en photo), deux portes de bronze par où sortent les golems, les murs de côté,
-// un sol de dalles polies qui reflète les lumières. Tout est peint UNE FOIS dans une grande toile ; ensuite on la recopie.
-const Decor = (() => {
-  const { TAU, toile, alea, lin, rad, poly, trait, ell, sprite, poser, lueur, mel, borne } = Ou;
-  const COUL = ['255,90,140', '90,210,255', '255,210,63', '170,125,255', '120,255,170', '255,150,60'];
-  const BRONZE = ['#b3925c', '#5d4831', '#1f1711'], OR = '#f4d27c';
-  let F = null;
-  const ech = y => F ? borne(0.72 + 0.32 * (y - F.y0) / F.D, 0.62, 1.16) : 1; // la taille de ce qui est posé sur le sol, selon sa profondeur
+// (fabriqué par exporter.py : les mesures des pantins découpés ; ne pas modifier à la main)
+const PANTINS = {"golems":{"rodeur":{"haut":450,"sens":1,"morceaux":[{"nom":"corps","r":[0,0,421,261],"o":[-269.37,-426.76],"z":0},{"nom":"q1","r":[81,263,72,49],"o":[-374.3,-337.32],"z":-1,"parent":"corps","pivot":[-310.21,-318.31]},{"nom":"q2","r":[1492,0,50,72],"o":[-405.99,-374.65],"z":-1,"parent":"q1","pivot":[-365.14,-318.31]},{"nom":"q3","r":[1848,0,63,60],"o":[-408.8,-417.61],"z":-1,"parent":"q2","pivot":[-393.31,-365.49]},{"nom":"q4","r":[1913,0,114,53],"o":[-375.7,-450.0],"z":-1,"parent":"q3","pivot":[-355.99,-408.45]},{"nom":"tete","r":[423,0,153,204],"o":[113.73,-350.0],"z":1,"parent":"corps","pivot":[127.82,-285.21]},{"nom":"arH","r":[694,0,97,132],"o":[-309.51,-364.08],"z":2,"parent":"corps","pivot":[-244.01,-339.44]},{"nom":"arM","r":[1544,0,134,67],"o":[-370.07,-256.34],"z":2,"parent":"arH","pivot":[-284.15,-242.25]},{"nom":"arB","r":[793,0,63,123],"o":[-401.06,-225.35],"z":2,"parent":"arM","pivot":[-360.92,-209.86]},{"nom":"arP","r":[1680,0,81,65],"o":[-408.8,-123.94],"z":2,"parent":"arB","pivot":[-391.9,-112.68]},{"nom":"fH1","r":[1412,0,78,78],"o":[-218.66,-307.04],"z":-2,"parent":"corps","pivot":[-201.76,-295.77]},{"nom":"fH2","r":[1763,0,83,61],"o":[-225.0,-250.7],"z":-2,"parent":"fH1","pivot":[-165.85,-238.73]},{"nom":"fH3","r":[1255,0,61,91],"o":[-226.41,-214.79],"z":-2,"parent":"fH2","pivot":[-215.85,-200.0]},{"nom":"fH4","r":[0,263,79,51],"o":[-192.61,-149.3],"z":-2,"parent":"fH3","pivot":[-175.7,-133.8]},{"nom":"avH","r":[1318,0,92,89],"o":[-136.27,-284.51],"z":3,"parent":"corps","pivot":[-65.85,-273.24]},{"nom":"avM","r":[578,0,114,144],"o":[-145.42,-223.94],"z":3,"parent":"avH","pivot":[-127.11,-205.63]},{"nom":"avP","r":[858,0,125,118],"o":[-71.48,-114.79],"z":3,"parent":"avM","pivot":[-47.54,-90.14]},{"nom":"fA1","r":[985,0,127,101],"o":[34.86,-198.59],"z":-1,"parent":"corps","pivot":[52.46,-185.21]},{"nom":"fA2","r":[1114,0,139,98],"o":[129.23,-130.99],"z":-1,"parent":"fA1","pivot":[151.76,-108.45]}]},"faucheur":{"haut":780,"sens":0,"morceaux":[{"nom":"corps","r":[0,0,291,586],"o":[-370.05,-686.12],"z":0},{"nom":"faux","r":[293,0,787,544],"o":[-632.92,-780.0],"z":1,"parent":"corps","pivot":[-143.17,-396.65]},{"nom":"brasHaut","r":[1334,0,90,113],"o":[-104.83,-640.74],"z":2,"parent":"corps","pivot":[-112.66,-559.38],"vise":{"cible":"faux","bout":[-46.16,-614.14]}},{"nom":"gCuisse","r":[1755,0,66,93],"o":[-373.18,-319.2],"z":-1,"parent":"corps","pivot":[-294.16,-318.42]},{"nom":"gJambe","r":[1633,0,120,94],"o":[-454.54,-257.39],"z":-1,"parent":"gCuisse","pivot":[-359.88,-237.05]},{"nom":"gPied","r":[1426,0,105,105],"o":[-518.7,-204.19],"z":-1,"parent":"gJambe","pivot":[-444.37,-174.46]},{"nom":"dCuisse","r":[1533,0,98,102],"o":[-168.2,-337.19],"z":-1,"parent":"corps","pivot":[-180.72,-318.42]},{"nom":"dJambe","r":[1082,0,95,176],"o":[-112.66,-273.82],"z":-1,"parent":"dCuisse","pivot":[-81.36,-246.44]},{"nom":"dPied","r":[1179,0,153,143],"o":[-75.89,-141.6],"z":-1,"parent":"dJambe","pivot":[-28.16,-108.75]}]},"porte-dalle":{"haut":630,"sens":0,"morceaux":[{"nom":"corps","r":[0,0,663,580],"o":[-314.34,-630.0],"z":0},{"nom":"gJ","r":[927,0,166,213],"o":[-303.75,-211.1],"z":-1,"parent":"corps","pivot":[-234.93,-178.01]},{"nom":"dJ","r":[1095,0,196,89],"o":[150.88,-117.13],"z":-1,"parent":"corps","pivot":[221.69,-85.37]}],"dalle":{"r":[665,0,260,219]}},"porte-dalle-nu":{"haut":630,"sens":0,"morceaux":[{"nom":"corps","r":[0,0,570,483],"o":[-313.68,-630.0],"z":0},{"nom":"gJ","r":[1025,0,253,221],"o":[-303.1,-219.48],"z":-1,"parent":"corps","pivot":[-161.63,-212.2]},{"nom":"dJ","r":[727,0,296,227],"o":[51.23,-239.31],"z":-1,"parent":"corps","pivot":[135.85,-225.42]},{"nom":"bD","r":[572,0,153,278],"o":[185.43,-386.73],"z":1,"parent":"corps","pivot":[218.48,-374.17]}]},"mortier":{"haut":700,"sens":-1,"morceaux":[{"nom":"corps","r":[0,0,579,448],"o":[-307.37,-541.66],"z":0},{"nom":"bras","r":[581,0,330,239],"o":[-6.45,-700.0],"z":-1,"parent":"corps","pivot":[24.36,-475.74]},{"nom":"gAv","r":[1113,0,165,171],"o":[-376.87,-262.23],"z":1,"parent":"corps","pivot":[-281.58,-240.74]},{"nom":"dAv","r":[913,0,198,221],"o":[-83.11,-218.53],"z":2,"parent":"corps","pivot":[24.36,-201.33]},{"nom":"dArr","r":[1280,0,124,153],"o":[223.54,-272.26],"z":-1,"parent":"corps","pivot":[253.63,-255.07]}]},"belier":{"haut":570,"sens":1,"morceaux":[{"nom":"corps","r":[0,0,540,399],"o":[-286.32,-570.0],"z":0},{"nom":"tete","r":[542,0,343,322],"o":[22.73,-497.51],"z":1,"parent":"corps","pivot":[144.64,-293.24]},{"nom":"arCuisse","r":[1387,0,105,121],"o":[-261.28,-396.69],"z":1,"parent":"corps","pivot":[-198.02,-375.61]},{"nom":"arJambe","r":[1494,0,125,112],"o":[-292.25,-303.78],"z":1,"parent":"arCuisse","pivot":[-238.21,-285.33]},{"nom":"arSabot","r":[0,401,72,78],"o":[-294.88,-218.12],"z":1,"parent":"arJambe","pivot":[-282.36,-200.98]},{"nom":"fArr","r":[1767,0,63,97],"o":[-196.04,-254.36],"z":-1,"parent":"corps","pivot":[-168.36,-243.82]},{"nom":"avEpaule","r":[1046,0,142,147],"o":[-171.66,-371.65],"z":2,"parent":"corps","pivot":[-105.76,-349.25]},{"nom":"avAvant","r":[887,0,157,167],"o":[-155.84,-266.22],"z":2,"parent":"avEpaule","pivot":[-125.53,-233.93]},{"nom":"avSabot","r":[1190,0,195,142],"o":[-111.69,-139.7],"z":2,"parent":"avAvant","pivot":[-75.45,-108.07]},{"nom":"fAv","r":[1621,0,144,107],"o":[78.09,-239.2],"z":-1,"parent":"corps","pivot":[118.28,-220.75]},{"nom":"fAvSabot","r":[1832,0,152,85],"o":[153.87,-158.81],"z":-1,"parent":"fAv","pivot":[181.54,-141.68]}]},"cuirasse":{"haut":720,"sens":1,"morceaux":[{"nom":"corps","r":[0,0,558,513],"o":[-276.19,-720.0],"z":0},{"nom":"bG","r":[983,0,169,271],"o":[-303.19,-462.38],"z":1,"parent":"corps","pivot":[-179.44,-423.0]},{"nom":"bD","r":[1154,0,146,248],"o":[167.06,-459.0],"z":1,"parent":"corps","pivot":[214.31,-416.25]},{"nom":"cuG","r":[1682,0,179,218],"o":[-161.44,-394.88],"z":-1,"parent":"corps","pivot":[-73.69,-379.12]},{"nom":"jG","r":[1302,0,182,244],"o":[-252.56,-241.88],"z":-1,"parent":"cuG","pivot":[-119.81,-202.5]},{"nom":"cuD","r":[1863,0,120,155],"o":[84.94,-366.75],"z":-1,"parent":"corps","pivot":[151.31,-362.25]},{"nom":"jD","r":[1486,0,194,227],"o":[61.31,-254.25],"z":-1,"parent":"cuD","pivot":[163.69,-227.25]}],"boule":{"r":[560,0,421,421]}},"colosse":{"haut":1000,"sens":0,"morceaux":[{"nom":"corps","r":[0,0,881,753],"o":[-421.56,-1000.0],"z":0},{"nom":"bG","r":[1241,0,230,484],"o":[-513.66,-514.17],"z":1,"parent":"corps","pivot":[-361.84,-478.74]},{"nom":"bD","r":[883,0,356,602],"o":[153.34,-600.2],"z":1,"parent":"corps","pivot":[341.6,-539.47]},{"nom":"jG","r":[1690,0,340,386],"o":[-422.57,-398.79],"z":-1,"parent":"corps","pivot":[-164.47,-377.53]},{"nom":"jD","r":[1473,0,215,434],"o":[-23.79,-436.23],"z":-1,"parent":"corps","pivot":[78.44,-392.71]}]}},"grosbec":{"k":0.5,"haut":569,"morceaux":{"corps":{"r":[0,0,342,496],"o":[-170.5,-488.0],"z":0},"tete":{"r":[869,0,108,148],"o":[-53.0,-572.0],"z":1,"pivot":[1.0,-434.0]},"b_corps":{"r":[558,0,309,154],"o":[-154.0,-541.5],"z":2},"b_hautG":{"r":[979,0,67,34],"o":[-146.5,-396.5],"z":1,"pivot":[-81.5,-411.5]},"b_avantG":{"r":[344,0,104,164],"o":[-186.0,-365.5],"z":3,"pivot":[-132.0,-345.0]},"b_hautD":{"r":[1048,0,69,34],"o":[79.0,-396.5],"z":1,"pivot":[81.5,-411.5]},"b_avantD":{"r":[450,0,106,164],"o":[83.0,-365.5],"z":3,"pivot":[132.0,-345.0]}},"points":{"epauleG":[-81.5,-411.5],"epauleD":[81.5,-411.5],"coudeG":[-132.0,-345.0],"coudeD":[132.0,-345.0],"mainG":[-149.0,-234.0],"mainD":[153.5,-234.0],"tete":[1.0,-476.5],"yeuxG":[-18.5,-488.0],"yeuxD":[20.0,-488.0],"lanG":[-105.5,-499.0],"lanD":[106.0,-499.0],"coeur":[1.0,-391.5],"cou":[1.0,-434.0]}}};
 
-  // un vantail de porte (la moitié gauche ; l'autre est son reflet) : du bronze sombre, des clous d'or, des ferrures
-  function vantail(x, w, h) {
-    x.beginPath(); x.moveTo(0, h); x.lineTo(0, w * 0.9); x.quadraticCurveTo(0, 0, w, 0); x.lineTo(w, h); x.closePath();
-    x.fillStyle = lin(x, 0, 0, w, h, ['#6d5638', '#3a2c1f', '#17110c']); x.fill(); x.save(); x.clip();
-    x.fillStyle = 'rgba(255,255,255,.07)'; x.fillRect(0, 0, w * 0.35, h); x.fillStyle = 'rgba(255,70,20,.22)'; x.fillRect(w - 3, 0, 3, h);
-    x.strokeStyle = 'rgba(0,0,0,.5)'; x.lineWidth = 1; for (let i = 1; i < 4; i++) { trait(x, [[w * i / 4, 0], [w * i / 4, h]]); x.stroke(); }
-    for (const yy of [0.3, 0.58, 0.86]) { x.fillStyle = lin(x, 0, h * yy - 4, 0, h * yy + 4, BRONZE); x.fillRect(0, h * yy - 3.5, w, 7); x.strokeStyle = 'rgba(0,0,0,.6)'; x.strokeRect(0, h * yy - 3.5, w, 7); for (let i = 0; i < 4; i++) ell(x, w * (i + 0.5) / 4, h * yy, 1.3, 1.3, OR); }
-    x.restore(); x.strokeStyle = '#05070a'; x.lineWidth = 1.4; x.stroke();
-  }
+// ===== LE DÉCOR (version 10 — 5 décembre) : le temple de Romain (son image, Higgsfield, 28 nov.) =====
+// Debout, l'image du temple remplit la hauteur de l'écran ; plus large (tablette couchée, ordinateur), la salle large continue sur
+// les côtés (son milieu EST l'image debout : rien ne bouge quand on tourne l'écran). Grosbec est en haut des marches, devant la
+// porte blanche ; les golems sortent de portails d'énergie rouge, sur le parvis.
+// LA LOGIQUE DU JEU NE CHANGE PAS : ses positions (x, y) restent celles du jeu d'avant. Seul le DESSIN les pose sur le parvis
+// peint : x reste x (la fuite des dalles de l'image est celle de l'ancienne place) ; y est ramené entre le pied des marches et le
+// Barde ; la taille suit la perspective de l'image (proportionnelle à la distance à l'horizon).
+const Decor = (() => {
+  const { TAU, toile, lueur, poser, sprite, rad, mel } = Ou;
+  const COUL = ['255,90,140', '90,210,255', '255,210,63', '170,125,255', '120,255,170', '255,150,60'];
+  // l'image debout : 2160 × 3840 ; l'horizon des dalles (v = 264) ; le fond du parvis, au pied des marches, à côté des portails (v0)
+  const IW = 2160, IH = 3840, VH = 264, V0 = 2247;
+  // la salle large (3822 × 2150) : l'image debout y est recollée à x = 1306, largeur 1210, toute la hauteur
+  const LW = 3822, LH = 2150, LX = 1306, LL = 1210;
+  let F = null, img = null, imgOk = false, BASE = 'images/';
+  // les lumières du temple (dans l'image debout) : les braseros, les cristaux, la porte blanche
+  const SOURCES = [
+    { u: 1075, v: 1120, r: 150, rgb: '255,236,190', a: 0.5 },   // la porte blanche
+    { u: 838, v: 1830, r: 60, rgb: '255,170,70', a: 0.8 }, { u: 1312, v: 1830, r: 60, rgb: '255,170,70', a: 0.8 },   // les braseros
+    { u: 575, v: 1850, r: 70, rgb: '190,120,255', a: 0.7 }, { u: 1560, v: 1850, r: 70, rgb: '190,120,255', a: 0.7 },  // cristaux violets
+    { u: 285, v: 1720, r: 90, rgb: '90,200,255', a: 0.6 }, { u: 1960, v: 1960, r: 50, rgb: '90,255,220', a: 0.5 },     // cristaux bleus
+  ];
 
   function construire(L, W, H, K) {
-    if (F) for (const s of [F.fond, F.Vt && F.Vt.c, F.dedans && F.dedans.c, F.nappe && F.nappe.c, ...(F.flaque || []).map(q => q.c)]) if (s) s.width = s.height = 0; // (les anciennes toiles : on rend leur mémoire)
-    const c = toile(W * K, H * K), g = c.getContext('2d'); g.scale(K, K);
-    const r = alea(11), cx = W / 2, y0 = L.placeY0 - 10, D = L.bardeY - y0, yv = y0 - 2.25 * D, hw0 = W * 0.425;
-    const S = y => (y - yv) / (y0 - yv), X = (u, y) => cx + u * hw0 * S(y);            // la perspective : tout fuit vers (cx, yv)
-    const gk = L.gk, aw = 90 * gk, as = y0 - 150 * gk, ab = y0 - 18, mur = cx - hw0;   // l'arche : demi-largeur, naissance, bas ; le coin du mur
-    const yCote = y0 + (cx / hw0 - 1) * 2.25 * D;                                                     // où le mur de côté sort de l'écran
-    const arche = () => { g.beginPath(); g.moveTo(cx - aw, ab); g.lineTo(cx - aw, as); g.arc(cx, as, aw, Math.PI, 0); g.lineTo(cx + aw, ab); g.closePath(); };
-
-    // ---------- la ville, au loin : peinte petite, puis agrandie → floue ----------
-    function ville(w, h, graine) {
-      const q = 0.5, a = toile(w * K * q, h * K * q), x = a.getContext('2d'), rr = alea(graine); x.scale(K * q, K * q);
-      x.fillStyle = lin(x, 0, 0, 0, h, ['#051626', '#0b3048', '#1b6a82', '#86dcdc']); x.fillRect(0, 0, w, h);
-      x.fillStyle = rad(x, w * 0.5, h * 0.08, 2, h * 0.95, ['rgba(225,255,250,.9)', 'rgba(125,232,236,.4)', 'rgba(60,160,190,0)']); x.fillRect(0, 0, w, h); // le grand cristal du plafond
-      for (let rang = 0; rang < 3; rang++) {                                           // trois rangs de tours, du plus loin (dans la brume) au plus près
-        const base = h * (0.6 + rang * 0.15);
-        for (let i = 0; i < 9; i++) {
-          const tw = (9 + rr() * 15) * (1 + rang * 0.35), tx = (i + rr() * 0.8) * w / 8 - tw / 2, th = (26 + rr() * 64) * (1 + rang * 0.25);
-          x.fillStyle = ['#479aaa', '#1f5c74', '#0c2c42'][rang]; x.fillRect(tx, base - th, tw, th + h);
-          if (rr() < 0.6) { poly(x, [[tx - 2, base - th], [tx + tw / 2, base - th - tw * (0.6 + rr())], [tx + tw + 2, base - th]]); x.fill(); } else { x.beginPath(); x.arc(tx + tw / 2, base - th, tw / 2, Math.PI, 0); x.fill(); }
-          x.fillStyle = rang === 2 ? 'rgba(255,214,120,.95)' : 'rgba(195,250,255,.8)'; for (let k = 0; k < 7; k++) if (rr() < 0.55) x.fillRect(tx + 2 + rr() * (tw - 5), base - th + 6 + rr() * (th - 8), 1.8, 2.6);
-        }
-        x.fillStyle = `rgba(115,222,228,${0.18 - rang * 0.05})`; x.fillRect(0, base - 34, w, 68);
-      }
-      for (let i = 0; i < 4; i++) { const fx = w * (0.1 + 0.26 * i + rr() * 0.08); x.fillStyle = lin(x, 0, h * 0.15, 0, h * 0.8, ['rgba(205,255,250,.75)', 'rgba(120,230,240,0)']); x.fillRect(fx, h * 0.15, 2.4, h * 0.65); } // les cascades de lumière
-      for (let i = 0; i < 18; i++) { const bx = rr() * w, by = h * (0.25 + rr() * 0.65), br = 3 + rr() * 7; x.fillStyle = rad(x, bx, by, 0, br, [rr() < 0.5 ? 'rgba(255,222,135,.75)' : 'rgba(175,250,255,.65)', 'rgba(255,255,255,0)']); x.fillRect(bx - br, by - br, br * 2, br * 2); }
-      const b = toile(a.width * 0.42, a.height * 0.42); b.getContext('2d').drawImage(a, 0, 0, b.width, b.height);
-      const o = toile(w * K, h * K), ox = o.getContext('2d'); ox.imageSmoothingEnabled = true; ox.drawImage(b, 0, 0, o.width, o.height);
-      a.width = a.height = b.width = b.height = 0; return o;
-    }
-
-    // ---------- le mur du fond : de grandes pierres bleu nuit, des bandeaux de bronze ----------
-    g.fillStyle = lin(g, 0, 0, 0, y0, ['#070f17', '#12222f', '#1b3242']); g.fillRect(0, 0, W, y0 + 2);
-    for (let yy = y0 - 22, k = 0; yy > -22; yy -= 22, k++) for (let xx = mur - 30 + (k % 2) * 23; xx < W - mur + 30; xx += 46) {
-      g.fillStyle = r() < 0.5 ? `rgba(255,255,255,${r() * 0.045})` : `rgba(0,0,0,${r() * 0.16})`; g.fillRect(xx, yy, 46, 22);
-      g.strokeStyle = 'rgba(2,6,10,.6)'; g.lineWidth = 1; g.strokeRect(xx, yy, 46, 22); g.strokeStyle = 'rgba(150,215,235,.07)'; trait(g, [[xx + 1, yy + 21], [xx + 1, yy + 1], [xx + 45, yy + 1]]); g.stroke();
-    }
-    const hv = ab - (as - aw), V = ville(aw * 2, hv, 5);
-    g.save(); arche(); g.clip(); g.drawImage(V, cx - aw, as - aw, aw * 2, hv);
-    g.fillStyle = lin(g, 0, ab - 60, 0, ab, ['rgba(8,20,30,0)', 'rgba(8,20,30,.55)']); g.fillRect(cx - aw, ab - 60, aw * 2, 60); g.restore();
-    g.save(); g.translate(cx, as); g.scale(1, 1.25); g.fillStyle = rad(g, 0, 0, aw * 0.9, aw * 2.1, ['rgba(140,235,245,.30)', 'rgba(120,220,235,.10)', 'rgba(120,220,235,0)']); g.fillRect(-W, -aw * 2.2, W * 2, aw * 4.4); g.restore();   // la lueur de la ville, sur le mur
-    // l'encadrement de l'arche : un grand arc de bronze, ses claveaux, ses cristaux
-    arche(); g.strokeStyle = '#05080b'; g.lineWidth = 15; g.stroke(); g.strokeStyle = lin(g, cx - aw, as - aw, cx + aw, ab, ['#8a7046', '#4a3a28', '#2a2018']); g.lineWidth = 11.5; g.stroke();
-    g.strokeStyle = 'rgba(244,210,124,.7)'; g.lineWidth = 1; g.beginPath(); g.arc(cx, as, aw + 5, Math.PI, 0); g.stroke(); g.beginPath(); g.arc(cx, as, aw - 5, Math.PI, 0); g.stroke();
-    g.strokeStyle = 'rgba(0,0,0,.55)'; for (let i = 0; i <= 16; i++) { const a = Math.PI + i * Math.PI / 16; trait(g, [[cx + Math.cos(a) * (aw - 5), as + Math.sin(a) * (aw - 5)], [cx + Math.cos(a) * (aw + 5), as + Math.sin(a) * (aw + 5)]]); g.stroke(); }
-    const sources = [];
-    for (let i = 0; i < 5; i++) {                                                      // cinq cristaux sur l'arc : de là partent les spots des refrains
-      const a = Math.PI + (i + 0.5) * Math.PI / 5, qx = cx + Math.cos(a) * aw, qy = as + Math.sin(a) * aw;
-      g.save(); g.translate(qx, qy); g.rotate(a + Math.PI / 2); g.shadowColor = 'rgba(150,245,255,1)'; g.shadowBlur = 9; poly(g, [[0, -7], [4.5, 0], [0, 7], [-4.5, 0]]); g.fillStyle = lin(g, -4, -6, 4, 6, ['#f2ffff', '#8fe8f2', '#2b8fa8']); g.fill(); g.shadowBlur = 0; g.strokeStyle = '#05080b'; g.lineWidth = 1; g.stroke(); g.restore();
-      sources.push({ x: qx, y: qy, r: 22, rgb: '170,245,255', a: 0.8 });
-    }
-    // le garde-corps, au pied de l'arche
-    g.fillStyle = lin(g, 0, ab - 4, 0, y0, ['#3c2f20', '#17110c']); g.fillRect(cx - aw - 7, ab - 4, aw * 2 + 14, y0 - ab + 6); g.fillStyle = OR; g.globalAlpha = 0.6; g.fillRect(cx - aw - 7, ab - 4, aw * 2 + 14, 1.2); g.globalAlpha = 1;
-    // deux pilastres, de chaque côté de l'arche
-    for (const c2 of [-1, 1]) {
-      const px = cx + c2 * (aw + 17);
-      g.fillStyle = lin(g, px - 8, 0, px + 8, 0, ['#0b1620', '#2f4a5c', '#3f6276', '#1a2c3a', '#0a131b']); g.fillRect(px - 8, 0, 16, y0);
-      g.strokeStyle = 'rgba(2,6,10,.8)'; g.lineWidth = 1.2; g.strokeRect(px - 8, -2, 16, y0 + 2);
-      for (const yy of [y0 - 12, y0 - 150 * gk, y0 - 150 * gk - 9]) { g.fillStyle = lin(g, 0, yy - 4, 0, yy + 4, BRONZE); g.fillRect(px - 10, yy - 4, 20, 8); g.strokeRect(px - 10, yy - 4, 20, 8); g.fillStyle = OR; g.globalAlpha = 0.7; g.fillRect(px - 10, yy - 4, 20, 1); g.globalAlpha = 1; }
-    }
-    // ---------- les deux portes de bronze (les golems sortent par là) et leur lanterne ----------
-    const bande = cx - aw - 27 - mur, pw = Math.min(54, bande - 8), ph = pw * 2.05, portes = [];
-    for (const c2 of [-1, 1]) {
-      const px = cx + c2 * (aw + 27 + bande / 2), py = y0;
-      g.fillStyle = '#05080b'; g.beginPath(); g.moveTo(px - pw / 2 - 5, py); g.lineTo(px - pw / 2 - 5, py - ph + pw * 0.4); g.quadraticCurveTo(px - pw / 2 - 5, py - ph - 6, px, py - ph - 6); g.quadraticCurveTo(px + pw / 2 + 5, py - ph - 6, px + pw / 2 + 5, py - ph + pw * 0.4); g.lineTo(px + pw / 2 + 5, py); g.closePath(); g.fill();
-      g.strokeStyle = lin(g, px - pw, py - ph, px + pw, py, ['#8a7046', '#3c2f20']); g.lineWidth = 3; g.stroke(); g.strokeStyle = 'rgba(244,210,124,.55)'; g.lineWidth = 0.9; g.stroke();
-      g.save(); g.translate(px - pw / 2, py - ph); vantail(g, pw / 2, ph); g.restore(); g.save(); g.translate(px + pw / 2, py - ph); g.scale(-1, 1); vantail(g, pw / 2, ph); g.restore();
-      g.shadowColor = '#ff3a10'; g.shadowBlur = 6; g.strokeStyle = 'rgba(255,90,40,.75)'; g.lineWidth = 1.2; trait(g, [[px, py - ph + 6], [px, py]]); g.stroke(); g.shadowBlur = 0;           // le rouge qui filtre entre les vantaux
-      const ly = py - ph - 22;                                                         // la lanterne, au-dessus
-      g.strokeStyle = '#05080b'; g.lineWidth = 2; trait(g, [[px, ly - 16], [px, ly - 7]]); g.stroke();
-      g.shadowColor = 'rgba(255,200,90,1)'; g.shadowBlur = 12; poly(g, [[px - 6, ly - 6], [px + 6, ly - 6], [px + 4.5, ly + 8], [px - 4.5, ly + 8]]); g.fillStyle = lin(g, 0, ly - 6, 0, ly + 8, ['#fff6cf', '#ffc75a', '#e07a1c']); g.fill(); g.shadowBlur = 0;
-      g.strokeStyle = '#17110c'; g.lineWidth = 1.2; g.stroke(); poly(g, [[px - 8, ly - 6], [px, ly - 12], [px + 8, ly - 6]]); g.fillStyle = BRONZE[1]; g.fill(); g.stroke(); g.fillStyle = BRONZE[1]; g.fillRect(px - 6, ly + 8, 12, 2.5);
-      g.fillStyle = rad(g, px, ly, 2, 70, ['rgba(255,200,100,.30)', 'rgba(255,170,70,.08)', 'rgba(255,170,70,0)']); g.fillRect(px - 70, ly - 70, 140, 140);
-      const fy = ly - 26, fw = pw * 0.38, fh = Math.min(74, fy - 8);                    // au-dessus : une fenêtre haute, ouverte sur la ville floue
-      if (fh > 30) {
-        const fen = () => { g.beginPath(); g.moveTo(px - fw, fy); g.lineTo(px - fw, fy - fh + fw); g.arc(px, fy - fh + fw, fw, Math.PI, 0); g.lineTo(px + fw, fy); g.closePath(); };
-        g.save(); fen(); g.clip(); g.drawImage(V, V.width * (c2 < 0 ? 0.05 : 0.6), 0, V.width * 0.35, V.height * 0.8, px - fw, fy - fh, fw * 2, fh); g.restore();
-        fen(); g.strokeStyle = '#05080b'; g.lineWidth = 5; g.stroke(); g.strokeStyle = BRONZE[1]; g.lineWidth = 3; g.stroke(); g.strokeStyle = 'rgba(244,210,124,.6)'; g.lineWidth = 0.8; g.stroke();
-        g.fillStyle = rad(g, px, fy - fh / 2, 4, 60, ['rgba(140,235,245,.20)', 'rgba(140,235,245,0)']); g.fillRect(px - 60, fy - fh / 2 - 60, 120, 120);
-      }
-      const zy = py - ph - 10; g.fillStyle = lin(g, 0, zy - 4, 0, zy + 4, BRONZE); g.fillRect(px - bande / 2, zy - 4, bande, 8); g.strokeStyle = 'rgba(2,6,10,.8)'; g.lineWidth = 1; g.strokeRect(px - bande / 2, zy - 4, bande, 8);   // la frise de bronze
-      g.strokeStyle = 'rgba(244,210,124,.7)'; g.lineWidth = 0.9; g.beginPath(); for (let zx = px - bande / 2 + 3; zx < px + bande / 2 - 3; zx += 6) { g.moveTo(zx, zy + 2.5); g.lineTo(zx + 3, zy - 2.5); g.lineTo(zx + 6, zy + 2.5); } g.stroke();
-      portes.push({ x: px, y: py, w: pw, h: ph }); sources.push({ x: px, y: ly, r: 24, rgb: '255,200,100', a: 1 });
-    }
-
-    // ---------- les murs de côté, qui viennent vers nous (le droit est le reflet du gauche) ----------
-    const cote = () => {
-      poly(g, [[-2, -2], [mur, -2], [mur, y0], [-2, yCote]]); g.fillStyle = lin(g, 0, 0, mur, 0, ['#04090e', '#0c1822', '#142736']); g.fill(); g.save(); g.clip();
-      g.strokeStyle = 'rgba(2,6,10,.7)'; g.lineWidth = 1.1; for (let yc = y0 - 26; yc > -700; yc -= 26) { trait(g, [[mur, yc], [0, yv + 1.25 * (yc - yv)]]); g.stroke(); }        // les rangs de pierres fuient vers nous
-      const ya = y0 - 96, yb = y0 - 86;                                                // la galerie : un trou sombre et rouge, sa corniche de bronze
-      poly(g, [[mur - 4, y0 - 170], [0, yv + 1.25 * (y0 - 170 - yv)], [0, yv + 1.25 * (ya - yv)], [mur - 4, ya]]); g.fillStyle = lin(g, 0, 0, mur, 0, ['#1a0806', '#070406']); g.fill();
-      poly(g, [[mur, ya], [0, yv + 1.25 * (ya - yv)], [0, yv + 1.25 * (yb - yv)], [mur, yb]]); g.fillStyle = lin(g, 0, 0, mur, 0, [BRONZE[2], BRONZE[1], BRONZE[0]]); g.fill(); g.strokeStyle = '#05080b'; g.stroke();
-      g.restore();
-      // la colonne du coin, ronde, cerclée de bronze, et sa lanterne
-      g.fillStyle = lin(g, mur - 11, 0, mur + 11, 0, ['#070e15', '#243c4c', '#4a7186', '#1c3040', '#070e15']); g.fillRect(mur - 11, -2, 22, y0 + 4);
-      g.strokeStyle = 'rgba(2,6,10,.85)'; g.lineWidth = 1.3; g.strokeRect(mur - 11, -2, 22, y0 + 4);
-      for (let yy = y0 - 6; yy > 0; yy -= 58) { g.fillStyle = lin(g, mur - 13, 0, mur + 13, 0, [BRONZE[2], BRONZE[0], BRONZE[1], BRONZE[2]]); g.fillRect(mur - 13, yy - 5, 26, 9); g.strokeRect(mur - 13, yy - 5, 26, 9); g.fillStyle = OR; g.globalAlpha = 0.7; g.fillRect(mur - 13, yy - 5, 26, 1); g.globalAlpha = 1; }
-    };
-    cote(); g.save(); g.translate(W, 0); g.scale(-1, 1); cote(); g.restore();
-    for (const c2 of [-1, 1]) { const lx = cx + c2 * (hw0 - 1), ly = y0 - 128; g.shadowColor = 'rgba(150,245,255,1)'; g.shadowBlur = 10; poly(g, [[lx, ly - 8], [lx + 5, ly], [lx, ly + 8], [lx - 5, ly]]); g.fillStyle = '#c9fbff'; g.fill(); g.shadowBlur = 0; g.strokeStyle = '#05080b'; g.lineWidth = 1; g.stroke(); sources.push({ x: lx, y: ly, r: 22, rgb: '170,245,255', a: 0.8 }); }
-
-    // ---------- le sol : de grandes dalles polies, en perspective ----------
-    g.save(); poly(g, [[mur, y0], [W - mur, y0], [W + 2, yCote], [W + 2, H + 2], [-2, H + 2], [-2, yCote]]); g.clip();
-    g.fillStyle = lin(g, 0, y0, 0, H, ['#2a5262', '#1a3646', '#0e1f2b', '#070f17']); g.fillRect(0, y0, W, H - y0);
-    g.save(); g.translate(cx, y0 + 10); g.scale(1, 0.8); g.fillStyle = rad(g, 0, 0, 10, D * 0.95, ['rgba(150,238,246,.42)', 'rgba(110,210,228,.16)', 'rgba(110,210,228,0)']); g.fillRect(-W, -20, W * 2, D * 1.3); g.restore();
-    const rangs = []; for (let y = y0; y < H + 40; y += 30 * S(y)) rangs.push(y);
-    for (let i = 0; i < rangs.length - 1; i++) for (let j = -9; j < 9; j++) {
-      const ya = rangs[i], yb = rangs[i + 1], q = [[X(j / 5, ya), ya], [X((j + 1) / 5, ya), ya], [X((j + 1) / 5, yb), yb], [X(j / 5, yb), yb]];
-      if (q[1][0] < -10 || q[0][0] > W + 10) continue;
-      const s = S(ya), mx = (q[0][0] + q[2][0]) / 2, my = (ya + yb) / 2;
-      poly(g, q); g.fillStyle = (i + j) % 2 ? `rgba(255,255,255,${0.015 + r() * 0.04})` : `rgba(0,0,0,${0.05 + r() * 0.12})`; g.fill();
-      g.strokeStyle = 'rgba(2,7,11,.8)'; g.lineWidth = 1.1 * s; g.stroke(); g.strokeStyle = `rgba(175,236,246,${0.08 + 0.3 * Math.max(0, 1 - Math.hypot((mx - cx) / (W * 0.55), (my - y0) / (D * 0.8)))})`; g.lineWidth = 0.9; trait(g, [[q[3][0] + 1.2, q[3][1] - 1], [q[0][0] + 1.2, q[0][1] + 1.2], [q[1][0] - 1, q[1][1] + 1.2]]); g.stroke();
-      if ((i + j) % 2 === 0) { const w = 7 * s, h = 3.2 * s; poly(g, [[mx, my - h], [mx + w, my], [mx, my + h], [mx - w, my]]); g.fillStyle = 'rgba(93,72,49,.6)'; g.fill(); g.strokeStyle = 'rgba(244,210,124,.35)'; g.lineWidth = 0.8; g.stroke(); }   // un losange de bronze incrusté
-      else if (r() < 0.3) { g.strokeStyle = 'rgba(2,7,11,.6)'; g.lineWidth = 0.9; const p0 = [mx + (r() - 0.5) * 20 * s, ya + 2]; trait(g, [p0, [p0[0] + (r() - 0.5) * 12, my], [p0[0] + (r() - 0.5) * 18, yb - 2]]); g.stroke(); }   // une fêlure
-      for (let k = 0; k < 6; k++) { g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.14)'; g.fillRect(mel(q[3][0], q[2][0], r()), mel(ya, yb, r()), 1.4 * s, 0.9); }   // le grain
-    }
-    // l'allée de bronze, du trône au Barde, bordée d'or (ses bords sont les « rigoles » qui battent avec la musique)
-    const yR = L.bardeY - 30, ua = 0.2;
-    poly(g, [[X(-ua, y0), y0], [X(ua, y0), y0], [X(ua, yR), yR], [X(-ua, yR), yR]]); g.fillStyle = 'rgba(60,44,28,.22)'; g.fill();
-    g.strokeStyle = 'rgba(244,210,124,.28)'; g.lineWidth = 1; for (let i = 1; i < rangs.length && rangs[i] < yR; i++) { const y = rangs[i], s = S(y); trait(g, [[X(-ua * 0.8, y + 6 * s), y + 6 * s], [cx, y - 4 * s], [X(ua * 0.8, y + 6 * s), y + 6 * s]]); g.stroke(); }
-    // les reflets : la lueur de la ville, tout droit sous l'arche ; les deux lanternes des portes
-    for (let i = -11; i < 11; i++) { const u = (i + 0.5) / 22, a = 0.26 * Math.exp(-u * u * 22), yb = y0 + D * 0.9; poly(g, [[X(u - 0.03, y0), y0], [X(u + 0.03, y0), y0], [X(u + 0.03, yb), yb], [X(u - 0.03, yb), yb]]); g.fillStyle = lin(g, 0, y0, 0, yb, [`rgba(170,242,248,${a})`, `rgba(170,242,248,${a * 0.35})`, 'rgba(170,242,248,0)']); g.fill(); }
-    for (const p of portes) { g.fillStyle = lin(g, 0, y0, 0, y0 + D * 0.36, ['rgba(255,190,95,.24)', 'rgba(255,190,95,0)']); g.fillRect(p.x - p.w * 0.42, y0, p.w * 0.84, D * 0.36); g.save(); g.translate(p.x, y0 + 18); g.scale(1, 0.38); g.fillStyle = rad(g, 0, 0, 2, 62, ['rgba(255,200,110,.30)', 'rgba(255,170,70,0)']); g.fillRect(-64, -64, 128, 128); g.restore(); }
-    // la rosace du Barde : des cercles d'or gravés, des rayons ; une nappe de lumière dorée l'éclaire, comme un projecteur
-    const bx = L.bardeX, by = L.bardeY + 4, rx = 70, ry = 29;
-    g.save(); g.translate(bx, by); g.scale(1, 0.5); g.fillStyle = rad(g, 0, 0, 6, 190, ['rgba(255,222,140,.30)', 'rgba(255,210,120,.10)', 'rgba(255,210,120,0)']); g.fillRect(-200, -200, 400, 400); g.restore();
-    ell(g, bx, by, rx, ry, 'rgba(93,72,49,.5)'); g.strokeStyle = 'rgba(244,210,124,.55)'; g.lineWidth = 1.3; g.stroke(); ell(g, bx, by, rx * 0.72, ry * 0.72); g.stroke(); ell(g, bx, by, rx * 0.34, ry * 0.34, 'rgba(20,40,52,.7)'); g.stroke();
-    g.lineWidth = 0.9; for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; trait(g, [[bx + Math.cos(a) * rx * 0.34, by + Math.sin(a) * ry * 0.34], [bx + Math.cos(a) * rx * (i % 2 ? 0.72 : 1), by + Math.sin(a) * ry * (i % 2 ? 0.72 : 1)]]); g.stroke(); }
-    // l'estrade de Grosbec : trois marches rondes, cerclées d'or
-    for (let k = 0; k < 3; k++) { const ey = L.grosY + 10 - k * 5, er = (128 - k * 12) * gk; ell(g, cx, ey + 4, er, er * 0.2, '#070b10'); ell(g, cx, ey, er, er * 0.2); g.fillStyle = lin(g, cx - er, 0, cx + er, 0, ['#1a2a36', '#3d5b6c', '#2a4352', '#111d27']); g.fill(); g.strokeStyle = 'rgba(244,210,124,.5)'; g.lineWidth = 1.1; g.stroke(); }
-    // la lumière : les rayons qui tombent de l'arche, puis l'ombre qui gagne vers nous et sur les côtés
-    g.restore();
-    for (let i = 0; i < 6; i++) { const a0 = -0.62 + i * 0.25 + (r() - 0.5) * 0.06, la = 0.07 + r() * 0.05, len = D * (0.75 + r() * 0.3), sx = cx + Math.sin(a0) * aw * 0.5, sy = as - aw * 0.2; poly(g, [[sx - 5, sy], [sx + 5, sy], [sx + Math.sin(a0 + la) * len, sy + len], [sx + Math.sin(a0 - la) * len, sy + len]]); g.fillStyle = lin(g, 0, sy, 0, sy + len, ['rgba(190,250,250,.13)', 'rgba(170,240,246,.05)', 'rgba(170,240,246,0)']); g.fill(); }
-    g.fillStyle = lin(g, 0, y0 + D * 0.35, 0, H, ['rgba(2,6,10,0)', 'rgba(2,6,10,.36)']); g.fillRect(0, y0 + D * 0.35, W, H - y0);
-    g.fillStyle = lin(g, 0, 0, W, 0, [[0, 'rgba(2,6,10,.42)'], [0.2, 'rgba(2,6,10,0)'], [0.8, 'rgba(2,6,10,0)'], [1, 'rgba(2,6,10,.42)']]); g.fillRect(0, 0, W, H);
-    g.fillStyle = lin(g, 0, 0, 0, 70, ['rgba(2,5,9,.75)', 'rgba(2,5,9,0)']); g.fillRect(0, 0, W, 70);
-
-    // ---------- ce qui bouge par-dessus, préparé une fois ----------
-    const p0 = portes[0];
-    const Vt = sprite(p0.w / 2, p0.h, 0, 0, K, x => vantail(x, p0.w / 2, p0.h));
-    const dedans = sprite(p0.w, p0.h, p0.w / 2, p0.h, K, x => {                        // l'intérieur de la porte ouverte : le rouge des forges
-      x.beginPath(); x.moveTo(-p0.w / 2, 0); x.lineTo(-p0.w / 2, -p0.h + p0.w * 0.45); x.quadraticCurveTo(-p0.w / 2, -p0.h, 0, -p0.h); x.quadraticCurveTo(p0.w / 2, -p0.h, p0.w / 2, -p0.h + p0.w * 0.45); x.lineTo(p0.w / 2, 0); x.closePath();
-      x.fillStyle = rad(x, 0, -p0.h * 0.25, 2, p0.h * 0.9, ['#fff0c0', '#ff9a3a', '#c8300c', '#3a0804']); x.fill();
-    });
-    const nappe = sprite(150, 120, 75, 6, K, x => {                                     // la lumière rouge qui sort par la porte et s'étale sur le sol
-      poly(x, [[-p0.w * 0.45, 0], [p0.w * 0.45, 0], [70, 110], [-70, 110]]); x.fillStyle = lin(x, 0, 0, 0, 110, ['rgba(255,150,70,.55)', 'rgba(255,90,40,.18)', 'rgba(255,90,40,0)']); x.fill();
-    });
-    const flaque = COUL.map(rgb => sprite(190, 80, 95, 40, Math.min(K, 1.2), x => { x.scale(1, 0.42); x.fillStyle = rad(x, 0, 0, 2, 92, [`rgba(${rgb},.55)`, `rgba(${rgb},.22)`, `rgba(${rgb},0)`]); x.fillRect(-95, -95, 190, 190); }));
-    const chemin = c2 => {                                                              // les rigoles d'or : les bords de l'allée, le tour de la rosace
-      c2.beginPath(); for (const u of [-ua, ua]) { c2.moveTo(X(u, y0 + 20), y0 + 20); c2.lineTo(X(u, yR), yR); }
-      c2.moveTo(bx + rx, by); c2.ellipse(bx, by, rx, ry, 0, 0, TAU);
-    };
-    const bord = y => Math.max(16, cx - hw0 * S(y) + 14);                               // jusqu'où un golem peut aller vers la gauche, à cette profondeur (le mur)
-    const chutes = [-1, 1].map(c2 => ({ x: cx + c2 * (cx - bord(L.ruelleY) - 12), y: L.ruelleY, x0: cx + c2 * (cx + 30), y0: y0 - 120 }));   // où retombent ceux qui sautent des galeries
-    V.width = V.height = 0;
-    F = { fond: c, L, W, H, y0, D, portes, sources, chutes, Vt, dedans, nappe, flaque, chemin, bord, cibles: [0, 1, 2, 3].map(() => ({ x: 0, y: 0, col: 0 })), cercles: portes, as, aw };
+    if (F && F.fond) F.fond.width = F.fond.height = 0;
+    const c = toile(W * K, H * K), s = H / IH, vB = L.bardeY / s;
+    F = { fond: c, L, W, H, K, s, vB, y0: L.placeY0, D: L.bardeY - L.placeY0 };
+    F.portes = [-1, 1].map(cote => ({ x: W / 2 + cote * 92, y: L.placeY0, w: 60, h: 120 }));
+    F.chutes = [-1, 1].map(cote => ({ x: W / 2 + cote * 128, y: L.ruelleY, x0: W / 2 + cote * 128, y0: L.ruelleY, tOuv: -9, tAnn: -9 }));
+    F.sources = SOURCES.map(q => ({ x: W / 2 + (q.u - IW / 2) * s, y: q.v * s, r: q.r * s, rgb: q.rgb, a: q.a }));
+    F.cibles = [0, 1, 2, 3].map(() => ({ x: 0, y: 0, col: 0 }));
+    F.grosY = Math.round(1440 * s);                    // les pieds de Grosbec : le palier, devant la porte blanche
+    F.grosK = 820 * s / PANTINS.grosbec.haut;          // sa taille : 820 pixels de l'image du temple
+    peindre();
+    if (!img) { img = new Image(); img.onload = () => { imgOk = true; peindre(); }; img.src = BASE + 'temple.jpg'; }
     return F;
   }
+  function peindre() {
+    if (!F) return;
+    const g = F.fond.getContext('2d'), { W, H, K } = F;
+    g.setTransform(K, 0, 0, K, 0, 0); g.fillStyle = '#0b0818'; g.fillRect(0, 0, W, H);
+    if (!imgOk) return;
+    const sw = H / LH, cx = (LX + LL / 2) * sw;        // le milieu de l'image debout, au milieu de l'écran
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(img, W / 2 - cx, 0, LW * sw, H);
+  }
+  // ---------- de la logique du jeu au dessin ----------
+  const vv = y => { if (!F) return y; const L = F.L; return V0 + (y - L.placeY0) / (L.bardeY - L.placeY0) * (F.vB - V0); };
+  const vx = x => x;
+  const vy = y => F ? vv(y) * F.s : y;
+  const ech = y => F ? Math.max(0.35, (vv(y) - VH) / (F.vB - VH)) : 1;          // la taille de ce qui est posé à cette profondeur
+  const echV = Y => F ? Math.max(0.35, (Y / F.s - VH) / (F.vB - VH)) : 1;       // la même, pour un point déjà sur le dessin
+  const bord = () => 26;
 
-  // les lueurs calmes, juste après le fond : les cristaux, les lanternes, les rigoles d'or, la rosace du Barde
-  // niv : 0 à 3 (les instruments) ; mega : 0 à 1 ; q : la qualité (0 à 3)
+  // ---------- les lumières calmes du temple ----------
   function lumieres(g, now, pul, niv, mega, q) {
-    const L = F.L, a = 0.3 + niv * 0.08 + pul * (0.2 + niv * 0.06) + mega * 0.3;
-    for (const s of F.sources) poser(g, lueur(s.r, s.rgb, 1, 0.7, 1), s.x, s.y, 0.85 + pul * 0.25 + mega * 0.3, Math.min(1, a * s.a));
-    g.lineCap = 'round'; F.chemin(g); g.strokeStyle = `rgba(255,214,120,${0.08 + pul * 0.13 + mega * 0.2})`; g.lineWidth = 4; g.stroke();
-    g.strokeStyle = `rgba(255,244,200,${0.22 + pul * 0.36 + mega * 0.3})`; g.lineWidth = 1.2; g.stroke(); g.lineCap = 'butt';
-    poser(g, lueur(70, '255,214,120', 0.42, 0.3, 1), L.bardeX, L.bardeY + 4, 1 + pul * 0.12, 0.3 + pul * 0.3 + mega * 0.3);
-    if (q >= 2) for (let i = 0; i < 9; i++) {                                           // des poussières d'or qui montent dans les rayons
-      const u = (now * (0.05 + i * 0.006) + i * 0.37) % 1, x = F.W / 2 + Math.sin(i * 2.4 + now * 0.3) * (30 + u * 110), y = F.y0 + F.D * 0.75 * (1 - u) - 40;
-      poser(g, lueur(5, '230,255,250', 1, 1, 1), x, y, 0.8, Math.sin(u * Math.PI) * 0.75);
+    if (!F) return;
+    const a = 0.35 + niv * 0.07 + pul * (0.15 + niv * 0.05) + mega * 0.3;
+    for (let i = 0; i < F.sources.length; i++) {
+      const s = F.sources[i], f = 0.85 + 0.15 * Math.sin(now * (1.3 + i * 0.37) + i);   // les braseros vacillent
+      poser(g, lueur(48, s.rgb, 1, 0.5, 1), s.x, s.y, s.r / 48 * (f + pul * 0.15 + mega * 0.3), Math.min(1, a * s.a * f));
+    }
+    const L = F.L;
+    poser(g, lueur(70, '255,214,120', 0.36, 0.3, 1), L.bardeX, L.bardeY + 4, 1 + pul * 0.12, 0.28 + pul * 0.3 + mega * 0.3);
+    if (q >= 2) for (let i = 0; i < 9; i++) {                                // des poussières d'or qui montent devant la porte
+      const u = (now * (0.05 + i * 0.006) + i * 0.37) % 1, x = F.W / 2 + Math.sin(i * 2.4 + now * 0.3) * (30 + u * 90), y = F.grosY + 60 - u * 200;
+      poser(g, lueur(5, '255,240,210', 1, 1, 1), x, y, 0.8, Math.sin(u * Math.PI) * 0.6);
     }
   }
-  // UNE PORTE QUI S'OUVRE (i : 0 à gauche, 1 à droite ; ouv : 0 fermée … 1 grande ouverte) : le rouge des forges, les vantaux qui
-  // s'écartent, la lumière qui s'étale sur le sol
-  function porte(g, i, ouv) {
+  // ---------- un portail d'énergie rouge, debout sur le parvis ----------
+  // (X, Y) : son pied sur le dessin ; ouv : 0 fermé … 1 grand ouvert ; k : la taille (perspective)
+  function portail(g, X, Y, ouv, k, now) {
+    const hp = 150 * k, rx = hp * 0.3, ry = hp * 0.5, cy = Y - ry * 0.96;
+    // fermé : un cercle de runes, à peine rouge, sur les dalles
+    g.strokeStyle = `rgba(255,70,40,${0.16 + 0.5 * Math.min(1, ouv * 3)})`; g.lineWidth = 1.4;
+    g.beginPath(); g.ellipse(X, Y, rx * 1.25, rx * 0.36, 0, 0, TAU); g.stroke();
     if (ouv <= 0.01) return;
-    const p = F.portes[i], w = p.w / 2, k = 1 - 0.8 * ouv;
-    poser(g, F.dedans, p.x, p.y, 1, Math.min(1, ouv * 1.6));
-    g.drawImage(F.Vt.c, p.x - w, p.y - p.h, w * k, p.h);
-    g.save(); g.translate(p.x + w, p.y - p.h); g.scale(-1, 1); g.drawImage(F.Vt.c, 0, 0, w * k, p.h); g.restore();
-    poser(g, F.nappe, p.x, p.y, 1, ouv * 0.9); poser(g, lueur(46, '255,120,50', 1, 0.5, 1), p.x, p.y - p.h * 0.45, 1.2, ouv * 0.7);
+    const o = Math.min(1, ouv), w = rx * (0.15 + 0.85 * o);
+    poser(g, lueur(50, '255,60,30', 0.32, 0.3, 1), X, Y, rx * 2.2 / 50, 0.8 * o);                  // sa lueur sur les dalles
+    poser(g, lueur(50, '255,50,20', 1.4, 0.2, 1), X, cy, ry * 1.5 / 70, 0.55 * o);                 // le halo autour
+    g.save(); g.translate(X, cy); g.scale(1, ry / w);
+    g.fillStyle = rad(g, 0, 0, 0, w, ['rgba(20,0,2,.95)', 'rgba(60,4,6,.95)', 'rgba(150,18,10,.92)', 'rgba(255,90,40,.95)', 'rgba(255,60,30,0)']);
+    g.beginPath(); g.arc(0, 0, w, 0, TAU); g.fill();
+    // l'énergie qui tourne dedans
+    g.lineWidth = 1.6 / (ry / w); g.lineCap = 'round';
+    for (let i = 0; i < 4; i++) {
+      const a0 = now * (2.2 + i * 0.5) * (i % 2 ? -1 : 1) + i * 1.6, r = w * (0.35 + i * 0.15);
+      g.strokeStyle = `rgba(255,${120 + i * 30},${60 + i * 20},${0.55 * o})`; g.beginPath(); g.arc(0, 0, r, a0, a0 + 1.9); g.stroke();
+    }
+    g.strokeStyle = `rgba(255,170,90,${0.9 * o})`; g.lineWidth = 2.2 / (ry / w); g.beginPath(); g.arc(0, 0, w * 0.97, 0, TAU); g.stroke();
+    g.restore(); g.lineCap = 'butt';
+    for (let i = 0; i < 6; i++) { const a = now * 2.6 + i * TAU / 6; poser(g, lueur(6, '255,200,120', 1, 1, 1), X + Math.cos(a) * w * 1.05, cy + Math.sin(a) * ry * 1.02, 0.9 * k, 0.8 * o); }
   }
-  // l'endroit où un golem retombe : un éclat sur les dalles
-  function cercle(g, x, y, f) { if (f > 0.01) poser(g, lueur(60, '255,120,60', 0.4, 0.5, 1), x, y, (1.4 - f * 0.6) * ech(y), f * 0.9); }
+  // les deux portails du fond (i : 0 à gauche, 1 à droite)
+  function porte(g, i, ouv) {
+    if (!F) return; const p = F.portes[i], y = p.y + 16;
+    portail(g, vx(p.x), vy(y), ouv, ech(y), performance.now() / 1000);
+  }
+  // les deux portails de côté
+  function portailCote(g, i, ouv) {
+    if (!F) return; const c = F.chutes[i];
+    portail(g, vx(c.x), vy(c.y), ouv, ech(c.y), performance.now() / 1000);
+  }
+  // là où un golem vient de sortir : un éclat rouge sur les dalles
+  function cercle(g, x, y, f) { if (f > 0.01) poser(g, lueur(60, '255,120,60', 0.34, 0.5, 1), vx(x), vy(y), (1.4 - f * 0.6) * ech(y), f * 0.9); }
 
-  // LES SPOTS DES REFRAINS, dans l'image : chaque spot pose une flaque de couleur sur les dalles (AVANT les personnages)…
+  // LES SPOTS DES REFRAINS : chaque spot pose une flaque de couleur sur les dalles (AVANT les personnages)…
+  const flaques = {};
+  const flaque = c => flaques[c] || (flaques[c] = sprite(190, 70, 95, 35, 1.2, x => { x.scale(1, 0.36); x.fillStyle = rad(x, 0, 0, 2, 92, [`rgba(${COUL[c]},.55)`, `rgba(${COUL[c]},.22)`, `rgba(${COUL[c]},0)`]); x.fillRect(-95, -95, 190, 190); }));
   function spots(g, now, pul, f, q, n) {
-    if (f <= 0) return;
+    if (f <= 0 || !F) return;
     const L = F.L, W = F.W, cx = W / 2, nb = q >= 2 ? 4 : 2;
     for (let i = 0; i < nb; i++) {
       const c = F.cibles[i];
-      c.x = cx + Math.sin(now * (0.9 + i * 0.23) + i * 1.7) * W * 0.36; c.y = mel(F.y0 + 60, L.bardeY - 6, 0.5 + 0.5 * Math.sin(now * (0.7 + i * 0.17) + i * 2.3));
+      c.x = cx + Math.sin(now * (0.9 + i * 0.23) + i * 1.7) * W * 0.36; c.y = mel(L.placeY0 + 30, L.bardeY - 6, 0.5 + 0.5 * Math.sin(now * (0.7 + i * 0.17) + i * 2.3));
       c.col = (i + (n >> 1)) % 6;
-      poser(g, F.flaque[c.col], c.x, c.y, ech(c.y) * (0.95 + pul * 0.2), 0.9 * f);
+      poser(g, flaque(c.col), vx(c.x), vy(c.y), ech(c.y) * (0.95 + pul * 0.2), 0.9 * f);
     }
   }
-  // … et son faisceau, qui descend d'un cristal du décor (APRÈS les personnages) : deux triangles pleins, presque rien à dessiner
+  // … et son faisceau, qui descend d'une lumière du temple (APRÈS les personnages)
   function faisceaux(g, f, q) {
-    if (f <= 0) return;
+    if (f <= 0 || !F) return;
     const nb = q >= 2 ? 4 : 2;
     for (let i = 0; i < nb; i++) {
-      const c = F.cibles[i], s = F.sources[(i * 2 + 1) % 5], w = 46 * ech(c.y);
-      for (const [k, a] of [[1, 0.07], [0.5, 0.09]]) { g.fillStyle = `rgba(${COUL[c.col]},${a * f})`; g.beginPath(); g.moveTo(s.x - 2, s.y); g.lineTo(s.x + 2, s.y); g.lineTo(c.x + w * k, c.y); g.lineTo(c.x - w * k, c.y); g.closePath(); g.fill(); }
+      const c = F.cibles[i], s = F.sources[1 + (i * 2 + 1) % (F.sources.length - 1)], X = vx(c.x), Y = vy(c.y), w = 46 * ech(c.y);
+      for (const [k, a] of [[1, 0.07], [0.5, 0.09]]) { g.fillStyle = `rgba(${COUL[c.col]},${a * f})`; g.beginPath(); g.moveTo(s.x - 2, s.y); g.lineTo(s.x + 2, s.y); g.lineTo(X + w * k, Y); g.lineTo(X - w * k, Y); g.closePath(); g.fill(); }
     }
   }
-  return { construire, lumieres, porte, cercle, spots, faisceaux, ech, COUL, bord: y => F ? F.bord(y) : 16, get F() { return F; } };
+  // pour la page : où poser la salle large derrière le cadre (paysage) — sa hauteur, en points de la page = celle du dessin
+  function fondPage(top, hauteur) {
+    const sw = hauteur / LH;
+    return { url: BASE + 'temple.jpg', taille: `auto ${Math.round(hauteur)}px`, pos: `calc(50% + ${Math.round((LW / 2 - (LX + LL / 2)) * sw)}px) ${Math.round(top)}px` };
+  }
+  return { construire, lumieres, porte, portailCote, portail, cercle, spots, faisceaux, ech, echV, vx, vy, COUL, bord, fondPage,
+    set base(b) { BASE = b; }, get F() { return F; } };
 })();
 
-// ===== LE BESTIAIRE : les golems de Grosbec (version 9 — Romain, 24 nov., 21 h : « plus effrayants, agressifs, un peu mécaniques,
-// moitié roche, moitié métal, un peu comme son armure ; des jambes terrifiantes ; un pas après l'autre, en rythme ») =====
-// De la roche sombre, du fer et du bronze à liseré d'or (comme l'armure de Grosbec), des griffes, des dents, des pointes, des yeux en
-// fente de braise, un fourneau rouge dans la poitrine (le feu de Raban). Chaque golem est peint sous trois angles (yaw -1, 0, 1) et
-// chaque image n'est peinte QU'UNE FOIS (« cuite »), puis recopiée : rien ne rame.
+// ===== LES GOLEMS (version 10 — 5 décembre) : les images validées par Romain (4 déc., 16 h 19), découpées en morceaux comme des
+// marionnettes de papier, puis animées en rythme. Chaque golem : une planche WebP (tous ses morceaux) + ses mesures (pantins-data.js,
+// fabriqué par exporter.py). Un morceau tourne autour de son articulation ; un bras peut « suivre » un manche (vise).
+// Romain (5 déc.) : « je veux qu'ils soient bien plus grands que le barde » → TAILLE, en hauteurs de Barde.
 const Golems = (() => {
-  const { TAU, toile, alea, lin, rad, poly, trait, ell, sprite, mel } = Ou;
-  // r : sa place sur le sol ; pv : ses vies ; haut : sa hauteur ; boite : la toile [largeur, hauteur, pied x, pied y]
+  const { TAU, toile, sprite, rad, ell } = Ou;
+  const BARDE_H = 118;                                   // la hauteur du Barde dans le jeu (Barde.HAUT)
+  // (en hauteurs de Barde, la boîte du golem découpé, des pieds au plus haut) Romain, 5 déc., 13 h 09, sur la maquette des tailles :
+  // le rôdeur, le bélier et le porte-dalle sont bien ; le CORPS du mortier (sans sa catapulte) aussi grand que le porte-dalle ; le
+  // cuirassé entre le faucheur et le colosse, un peu plus petit que le colosse ; le colosse un tout petit peu plus grand.
+  const TAILLE = { trotteur: 1.05, soldat: 2.0, bouclier: 1.5, lanceur: 2.68, fonceur: 1.35, danseur: 2.7, gros: 3.2 };
+  const PANTIN = { trotteur: 'rodeur', soldat: 'faucheur', bouclier: 'porte-dalle', lanceur: 'mortier', fonceur: 'belier', danseur: 'cuirasse', gros: 'colosse' };
+  // r : sa place sur le sol (la logique du jeu, inchangée) ; pv : ses vies ; haut : sa hauteur (unités du jeu, à la profondeur du Barde)
+  // illu : sa hauteur dans les petites images d'explication
   const TYPES = {
-    trotteur: { r: 15, pv: 1, haut: 64, email: '#8b929c', boite: [124, 112, 62, 94], nom: 'le rôdeur' },
-    soldat:   { r: 17, pv: 2, haut: 104, email: '#a88a58', boite: [156, 176, 70, 158], nom: 'le lancier' },
-    bouclier: { r: 18, pv: 2, haut: 92, email: '#a88a58', boite: [150, 142, 75, 124], nom: 'le porte-dalle' },
-    danseur:  { r: 14, pv: 1, haut: 88, email: '#8b929c', boite: [170, 136, 85, 118], nom: 'le tourbillon' },
-    gros:     { r: 27, pv: 5, haut: 140, email: '#6f7a80', boite: [220, 204, 110, 184], nom: 'le colosse' },
-    lanceur:  { r: 15, pv: 2, haut: 90, email: '#a88a58', boite: [150, 146, 75, 126], nom: 'le frondeur' },
-    fonceur:  { r: 18, pv: 3, haut: 80, email: '#5a5d66', boite: [176, 134, 88, 114], nom: 'le bélier' },
+    trotteur: { r: 15, pv: 1, email: '#e6dccf', nom: 'le rôdeur', illu: 64 },
+    soldat:   { r: 17, pv: 2, email: '#e6dccf', nom: 'le faucheur', illu: 110 },
+    bouclier: { r: 18, pv: 2, email: '#d9b36a', nom: 'le porte-dalle', illu: 92 },
+    danseur:  { r: 14, pv: 1, email: '#3a4660', nom: 'le cuirassé', illu: 88 },
+    gros:     { r: 27, pv: 5, email: '#e8b0a8', nom: 'le colosse', illu: 140 },
+    lanceur:  { r: 15, pv: 2, email: '#c98a5a', nom: 'le mortier', illu: 90 },
+    fonceur:  { r: 18, pv: 3, email: '#e6dccf', nom: 'le bélier', illu: 80 },
   };
-  const BRONZE = ['#b3925c', '#5d4831', '#1f1711'], FER = ['#939aa4', '#444a54', '#15171c'], ROC = ['#737e84', '#373f47', '#11151a'], OS = ['#e3ddcc', '#958e7d', '#3b372f'], OR = '#f4d27c', NOIR = '#06080b';
-  const PAL = { gris: ROC, fer: FER, bronze: BRONZE };
+  for (const t in TYPES) TYPES[t].haut = TAILLE[t] * BARDE_H;
 
-  // ---------- les matières ----------
-  // une plaque de métal : son dégradé, la lumière d'en haut à gauche, le rouge qui monte du sol, son liseré d'or, ses rivets, ses gravures
-  function plaque(x, pts, pal = BRONZE, o = {}) {
-    let y0 = 1e9, y1 = -1e9, x0 = 1e9, x1 = -1e9; for (const p of pts) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); }
-    poly(x, pts); x.fillStyle = lin(x, x0, y0, x0 * 0.6 + x1 * 0.4, y1, pal); x.fill();
-    x.save(); x.clip();
-    x.fillStyle = 'rgba(255,255,255,.10)'; x.fillRect(x0, y0, (x1 - x0) * 0.4, y1 - y0);
-    x.fillStyle = 'rgba(255,60,20,.15)'; x.fillRect(x0, y1 - (y1 - y0) * 0.3, x1 - x0, (y1 - y0) * 0.3);
-    if (o.grav) { x.lineWidth = 0.8; x.strokeStyle = 'rgba(0,0,0,.5)'; for (const l of o.grav) { trait(x, l); x.stroke(); } x.translate(0.6, 0.7); x.strokeStyle = 'rgba(255,220,150,.2)'; for (const l of o.grav) { trait(x, l); x.stroke(); } }
-    x.restore();
-    poly(x, pts); x.strokeStyle = NOIR; x.lineWidth = o.lw || 1.5; x.lineJoin = 'round'; x.stroke();
-    if (o.or !== 0) { x.strokeStyle = OR; x.globalAlpha = o.or || 0.75; x.lineWidth = 1; trait(x, o.bord || pts.slice(0, 2)); x.stroke(); x.globalAlpha = 1; }
-    if (o.riv) for (const r of o.riv) { ell(x, r[0], r[1], 1.3, 1.3, '#17110c'); ell(x, r[0] - 0.3, r[1] - 0.3, 0.75, 0.75, OR); }
+  // ---------- les définitions (une fois) ----------
+  const DEF = {};
+  function definir(nom, d) {
+    const par = {}; for (const m of d.morceaux) par[m.nom] = m;
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9;
+    for (const m of d.morceaux) { x0 = Math.min(x0, m.o[0]); x1 = Math.max(x1, m.o[0] + m.r[2]); y0 = Math.min(y0, m.o[1]); }
+    DEF[nom] = { ...d, par, ordre: [...d.morceaux].sort((a, b) => a.z - b.z), boite: [x0, y0, x1 - x0, -y0] };
   }
-  // un rocher taillé à facettes, avec son grain
-  function roc(x, cx, cy, rx, ry, seed, pal = ROC, n = 9) {
-    const r = alea(seed), pts = [];
-    for (let i = 0; i < n; i++) { const a = i / n * TAU + (r() - 0.5) * 0.5, k = 0.78 + r() * 0.3; pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]); }
-    poly(x, pts); x.fillStyle = lin(x, cx - rx, cy - ry, cx + rx * 0.4, cy + ry, pal); x.fill();
-    x.save(); x.clip();
-    for (let i = 0; i < 5; i++) { const a = pts[(r() * n) | 0], b = pts[(r() * n) | 0]; poly(x, [a, b, [cx + (r() - 0.5) * rx, cy + (r() - 0.5) * ry]]); x.fillStyle = r() < 0.5 ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.22)'; x.fill(); }
-    for (let i = 0; i < rx * ry / 7; i++) { x.fillStyle = r() < 0.5 ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.25)'; x.fillRect(cx + (r() * 2 - 1) * rx, cy + (r() * 2 - 1) * ry, 0.9, 0.9); }
-    x.fillStyle = 'rgba(255,60,20,.14)'; x.fillRect(cx - rx, cy + ry * 0.3, rx * 2, ry);
-    x.restore();
-    poly(x, pts); x.strokeStyle = NOIR; x.lineWidth = 1.5; x.lineJoin = 'round'; x.stroke();
-  }
-  // les fissures rouges : le feu de Raban qui court dans la roche
-  function veines(x, lignes, w = 1.2) {
-    x.save(); x.lineCap = 'round'; x.lineJoin = 'round';
-    x.strokeStyle = 'rgba(40,0,0,.85)'; x.lineWidth = w + 1.6; for (const l of lignes) { trait(x, l); x.stroke(); }
-    x.shadowColor = '#ff2a00'; x.shadowBlur = 5; x.strokeStyle = '#ff5a22'; x.lineWidth = w; for (const l of lignes) { trait(x, l); x.stroke(); }
-    x.shadowBlur = 0; x.strokeStyle = '#ffd9a0'; x.lineWidth = w * 0.35; for (const l of lignes) { trait(x, l); x.stroke(); }
-    x.restore();
-  }
-  // un œil : une fente de braise, penchée vers le nez (méchante), au fond d'un trou noir. cote : -1 l'œil de gauche, 1 celui de droite
-  function oeil(x, ex, ey, w, cote, k = 1, fort = 1) {
-    if (k < 0.15) return;
-    x.save(); x.translate(ex, ey); x.rotate(-cote * 0.4); x.scale(k, 1);
-    poly(x, [[-w, -w * 0.5], [w, -w * 0.28], [w * 0.9, w * 0.42], [-w * 0.85, w * 0.3]]); x.fillStyle = '#020203'; x.fill();
-    x.shadowColor = '#ff1a00'; x.shadowBlur = 7 * fort; poly(x, [[-w * 0.72, -w * 0.2], [w * 0.7, -w * 0.04], [w * 0.55, w * 0.22], [-w * 0.6, w * 0.1]]); x.fillStyle = '#ff3a10'; x.fill();
-    x.shadowBlur = 0; ell(x, -cote * w * 0.12, w * 0.02, w * 0.2, w * 0.1, '#fff0c0');
-    x.restore();
-  }
-  // des dents de fer, en scie (h > 0 : elles pendent ; h < 0 : elles montent)
-  function dents(x, x0, x1, y, h, n, pal = OS) {
-    for (let i = 0; i < n; i++) { const a = x0 + (x1 - x0) * i / n, b = x0 + (x1 - x0) * (i + 1) / n; poly(x, [[a, y], [b, y], [(a + b) / 2, y + h * (i % 2 ? 1 : 0.7)]]); x.fillStyle = lin(x, 0, y, 0, y + h, [pal[0], pal[1]]); x.fill(); x.strokeStyle = NOIR; x.lineWidth = 0.8; x.lineJoin = 'round'; x.stroke(); }
-  }
-  // une pointe (une corne, une griffe, une lame) : sa base, sa direction, sa longueur, sa largeur
-  function pointe(x, bx, by, ang, len, w, pal = FER) {
-    const c = Math.cos(ang), s = Math.sin(ang), px = -s * w / 2, py = c * w / 2;
-    poly(x, [[bx + px, by + py], [bx + c * len, by + s * len], [bx - px, by - py]]); x.fillStyle = lin(x, bx + px, by + py, bx - px, by - py, pal); x.fill(); x.strokeStyle = NOIR; x.lineWidth = 1.2; x.lineJoin = 'round'; x.stroke();
-    x.strokeStyle = 'rgba(255,255,255,.4)'; x.lineWidth = 0.7; trait(x, [[bx + px * 0.45, by + py * 0.45], [bx + c * len * 0.85, by + s * len * 0.85]]); x.stroke();
-  }
-  // le fourneau : le feu derrière une grille, dans la poitrine. k : écrasé quand le golem tourne
-  function fourneau(x, cx, cy, w, h, k = 1, barres = 3) {
-    if (k < 0.2) return;
-    x.save(); x.translate(cx, cy); x.scale(k, 1);
-    const f = [[-w, -h], [w, -h], [w * 0.7, h], [-w * 0.7, h]];
-    x.shadowColor = '#ff2a00'; x.shadowBlur = 12; poly(x, f); x.fillStyle = rad(x, 0, h * 0.3, 1, w * 1.4, ['#fff3c4', '#ffa23a', '#e8300c', '#5a0a02']); x.fill(); x.shadowBlur = 0;
-    x.strokeStyle = '#0b0806'; x.lineWidth = 2; for (let i = 1; i <= barres; i++) { const u = -1 + 2 * i / (barres + 1); trait(x, [[u * w, -h], [u * w * 0.72, h]]); x.stroke(); }
-    poly(x, f); x.lineWidth = 2.2; x.stroke(); x.strokeStyle = OR; x.lineWidth = 0.9; x.globalAlpha = 0.85; trait(x, [[-w - 1, -h - 1.5], [w + 1, -h - 1.5]]); x.stroke();
-    x.restore();
-  }
-  // un segment de membre : large en a, fin en b, rond comme un tuyau
-  function membre(x, ax, ay, bx, by, wa, wb, pal) {
-    const an = Math.atan2(by - ay, bx - ax), nx = -Math.sin(an), ny = Math.cos(an);
-    poly(x, [[ax + nx * wa, ay + ny * wa], [bx + nx * wb, by + ny * wb], [bx - nx * wb, by - ny * wb], [ax - nx * wa, ay - ny * wa]]);
-    x.fillStyle = lin(x, ax - nx * wa, ay - ny * wa, ax + nx * wa, ay + ny * wa, [pal[2], pal[1], pal[0], pal[1]]); x.fill(); x.strokeStyle = NOIR; x.lineWidth = 1.4; x.lineJoin = 'round'; x.stroke();
-  }
-  const coude = (ax, ay, bx, by, L1, L2, sens) => { // où plie un membre de deux os (le genou, le coude), du côté « sens »
-    const dx = bx - ax, dy = by - ay, d = Math.min(L1 + L2 - 0.5, Math.max(3, Math.hypot(dx, dy)));
-    const a = Math.atan2(dy, dx), b = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))));
-    return [ax + Math.cos(a - sens * b) * L1, ay + Math.sin(a - sens * b) * L1];
-  };
-  // UNE PATTE DE MACHINE : la hanche (hx, hy), où se pose le pied (fx, fy), sa longueur L, le genou vers « sens », sa grosseur t.
-  // Une cuisse de bronze et son piston, un gros boulon au genou avec sa pointe, un tibia de fer avec son ergot, un pied à trois griffes.
-  function patte(x, hx, hy, fx, fy, L, sens, t, pal = FER) {
-    const ay = fy - 5 * t, g = coude(hx, hy, fx, ay, L * 0.6, L * 0.62, sens), gx = g[0], gy = g[1], ext = sens > 0 ? 0 : Math.PI;
-    membre(x, gx, gy, fx, ay, 4.2 * t, 2.7 * t, pal);
-    pointe(x, mel(gx, fx, 0.42) + sens * 2.4 * t, mel(gy, ay, 0.42), ext - sens * 0.6, 8 * t, 4 * t, pal);
-    membre(x, hx, hy, gx, gy, 6 * t, 4.4 * t, BRONZE);
-    x.strokeStyle = OR; x.globalAlpha = 0.7; x.lineWidth = 0.9; trait(x, [[hx - sens * 3 * t, hy + 2], [gx - sens * 2 * t, gy - 2]]); x.stroke(); x.globalAlpha = 1;
-    x.strokeStyle = '#c3ccd6'; x.lineWidth = 1.3 * t; trait(x, [[hx + sens * 4.6 * t, hy + 3], [gx + sens * 3.5 * t, gy]]); x.stroke();
-    pointe(x, gx + sens * 3 * t, gy - 1.5 * t, ext - sens * 0.9, 9 * t, 4.6 * t, pal);
-    ell(x, gx, gy, 4.7 * t, 4.7 * t, '#17110c'); ell(x, gx, gy, 3.5 * t, 3.5 * t, BRONZE[0]); ell(x, gx, gy, 1.6 * t, 1.6 * t, '#17110c');
-    poly(x, [[fx - 4.6 * t, ay - 1], [fx + 4.6 * t, ay - 1], [fx + 6.6 * t, fy - 1.5 * t], [fx - 6.6 * t, fy - 1.5 * t]]); x.fillStyle = lin(x, 0, ay, 0, fy, [pal[0], pal[2]]); x.fill(); x.strokeStyle = NOIR; x.lineWidth = 1.3; x.stroke();
-    for (const u of [-1, 1, 0]) pointe(x, fx + u * 4.6 * t, fy - 3.4 * t, Math.PI / 2 - u * 0.55, (u ? 6.5 : 7.5) * t, 4.4 * t, OS);
-  }
-  // UN BRAS : l'épaule, la main, sa longueur, le coude vers « sens » ; au bout : trois griffes, ou rien (il tient quelque chose)
-  function bras(x, sx, sy, mx, my, L, sens, t, pal = FER, griffes = true) {
-    const c = coude(sx, sy, mx, my, L * 0.55, L * 0.55, sens);
-    membre(x, sx, sy, c[0], c[1], 5 * t, 3.7 * t, pal); membre(x, c[0], c[1], mx, my, 4.5 * t, 3.1 * t, BRONZE);
-    ell(x, c[0], c[1], 3.7 * t, 3.7 * t, '#17110c'); ell(x, c[0], c[1], 2.5 * t, 2.5 * t, BRONZE[0]);
-    const an = Math.atan2(my - c[1], mx - c[0]);
-    if (griffes) for (const u of [-1, 1, 0]) pointe(x, mx + Math.cos(an + u * 1.2) * 1.6 * t, my + Math.sin(an + u * 1.2) * 1.6 * t, an + u * 0.42, (u ? 10 : 12.5) * t, 3.6 * t, OS);
-    return an;
-  }
-  function sol(x, r) { // son ombre, et le rouge qu'il pose sur les dalles
-    ell(x, 0, 2, r * 1.5, r * 0.5, 'rgba(0,0,0,.5)');
-    x.save(); x.translate(0, 2); x.scale(1, 0.36); x.fillStyle = rad(x, 0, 0, 1, r * 1.9, ['rgba(255,60,20,.32)', 'rgba(255,60,20,0)']); x.fillRect(-r * 2, -r * 2, r * 4, r * 4); x.restore();
-  }
-  function glace(x, T) { // figé par le point d'orgue du Barde : pris dans un cristal bleu
-    const [w, h, ox, oy] = T.boite;
-    x.save(); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(120,200,255,.55)'; x.fillRect(-ox, -oy, w, h); x.restore();
-    x.strokeStyle = 'rgba(210,240,255,.9)'; x.lineWidth = 1.2; x.fillStyle = 'rgba(150,215,255,.16)';
-    const r = T.r * 1.5, H = T.haut; poly(x, [[-r, 0], [-r * 1.15, -H * 0.5], [-r * 0.5, -H * 1.04], [r * 0.4, -H * 1.1], [r * 1.15, -H * 0.55], [r, 0]]); x.fill(); x.stroke();
-    x.strokeStyle = 'rgba(255,255,255,.7)'; trait(x, [[-r * 0.6, -H * 0.2], [-r * 0.2, -H * 0.8]]); x.stroke();
-  }
-  // LE PAS. k : 0 le pied vient de taper (le corps s'écrase), 2 debout, 3 l'autre pied se lève, 4 il est en l'air, prêt à taper.
-  // pied : lequel vient de taper (0 celui de gauche à l'écran, 1 celui de droite). Rend : de combien chaque pied est levé, l'écrasement, le balancement.
-  function allure(o, H) {
-    const k = o.etat === 'marche' ? o.k : 2, a = o.pied ? 1 : 0, lev = [0, 0];
-    if (k === 3) lev[1 - a] = H * 0.5; if (k === 4) lev[1 - a] = H;
-    return { lev, ecr: k === 0 ? 3 : k === 4 ? -1.5 : 0, bal: k >= 3 ? (a ? 2.5 : -2.5) : 0 };
-  }
-  // les deux pattes d'un marcheur (écart e, hanches à hh, longueur L) : celle du fond d'abord, celle de devant ensuite
-  function pattes(x, s, al, e, hh, L, t, pal) {
-    const P = [-1, 1].map((c, i) => { const fond = s && c * s > 0; return { fond, c, hx: c * e * (fond ? 0.45 : s ? 0.85 : 0.8) + al.bal, fx: c * e * (fond ? 0.8 : 1.15) + s * (fond ? 5 : 1), lev: al.lev[i], t: fond ? t * 0.88 : t }; });
-    const une = p => patte(x, p.hx, -hh + al.ecr, p.fx, -p.lev, L, p.c, p.t, pal);
-    return { fond: () => P.filter(p => p.fond).forEach(une), devant: () => P.filter(p => !p.fond).forEach(une) };
-  }
+  for (const nom in PANTINS.golems) definir(nom, PANTINS.golems[nom]);
 
-  // ================= les sept golems =================
-  // o : { yaw (-1, 0, 1), etat ('marche', 'arme', 'frappe', 'gratte', 'charge', 'tourne'), k, pied, sansBouclier, gele }
-  const PEINTRES = {
-    // --- le rôdeur : une gueule de piège à loups sur deux longues pattes. Rapide, fragile. Il mord.
-    trotteur(x, T, o) {
-      const s = o.yaw, al = allure(o, 13), arme = o.etat === 'arme', frappe = o.etat === 'frappe';
-      const P = pattes(x, s, al, 13, 30, 27, 0.85), by = -40 + al.ecr - (arme ? 4 : 0) + (frappe ? 5 : 0), bx = al.bal + s * 3;
-      sol(x, 15); P.fond();
-      for (const u of [-1, 0, 1]) pointe(x, bx - s * 6 + u * 9, by - 9, -Math.PI / 2 + u * 0.35 - s * 0.3, 15 - Math.abs(u) * 3, 6);   // l'échine de pointes
-      roc(x, bx, by, 20, 15, 21);
-      veines(x, [[[bx - 15, by - 2], [bx - 9, by - 8], [bx - 3, by - 6]], [[bx + 14, by - 3], [bx + 8, by - 9]], [[bx - 12, by + 6], [bx - 17, by + 10]]], 1);
-      P.devant();
-      const fx = bx + s * 7, ouv = arme ? 13 : frappe ? 2 : 6;                                                                         // la gueule
-      plaque(x, [[fx - 17, by - 6], [fx + 17, by - 6], [fx + 19, by + 3], [fx - 19, by + 3]], BRONZE, { riv: [[fx - 14, by - 2], [fx + 14, by - 2]], bord: [[fx - 17, by - 6], [fx + 17, by - 6]] });
-      poly(x, [[fx - 17, by + 3], [fx + 17, by + 3], [fx + 14, by + 3 + ouv], [fx - 14, by + 3 + ouv]]); x.fillStyle = rad(x, fx, by + 3 + ouv * 0.5, 1, 18, ['#ff7a2a', '#a01204', '#120202']); x.fill();
-      dents(x, fx - 17, fx + 17, by + 3, 6.5, 7);
-      plaque(x, [[fx - 15, by + 3 + ouv], [fx + 15, by + 3 + ouv], [fx + 11, by + 10 + ouv], [fx - 11, by + 10 + ouv]], FER, { or: 0 });
-      dents(x, fx - 14, fx + 14, by + 3 + ouv, -5.5, 6);
-      oeil(x, fx - 8, by - 1, 4.6, -1, s > 0 ? 0.75 : 1); oeil(x, fx + 8, by - 1, 4.6, 1, s < 0 ? 0.75 : 1);
-      for (const c of [-1, 1]) pointe(x, fx + c * 18, by + 2, Math.PI / 2 - c * 0.5 + (arme ? c * 0.5 : 0), 13, 5, OS);            // ses deux crocs
-      if (o.gele) glace(x, T);
-    },
-    // --- le lancier : un soldat de roche et de bronze, un heaume à crête, une grande faux de fer. Il avance un temps sur deux.
-    soldat(x, T, o) {
-      const s = o.yaw, al = allure(o, 14), arme = o.etat === 'arme', frappe = o.etat === 'frappe';
-      const P = pattes(x, s, al, 12, 46, 42, 1), cx = al.bal + s * 2, cy = -64 + al.ecr, cote = s < 0 ? -1 : 1;
-      sol(x, 17); P.fond();
-      bras(x, cx - cote * 17, cy - 12, cx - cote * 24, cy + 22, 36, -cote, 0.9);                                                        // le bras du fond, griffes ouvertes
-      plaque(x, [[cx - 13, cy + 12], [cx + 13, cy + 12], [cx + 10, cy + 24], [cx - 10, cy + 24]], FER, { or: 0 });                     // le bassin
-      roc(x, cx, cy, 18, 18, 33);
-      veines(x, [[[cx - 14, cy + 6], [cx - 9, cy + 12]], [[cx + 13, cy + 4], [cx + 8, cy + 11]]], 1);
-      plaque(x, [[cx - 15 + s * 2, cy - 15], [cx + 15 + s * 2, cy - 15], [cx + 11 + s * 3, cy + 5], [cx + s * 4, cy + 11], [cx - 11 + s * 3, cy + 5]], BRONZE, { bord: [[cx - 15 + s * 2, cy - 15], [cx + 15 + s * 2, cy - 15]], riv: [[cx - 11 + s * 2, cy - 11], [cx + 11 + s * 2, cy - 11]], grav: [[[cx - 9, cy - 9], [cx + s * 4, cy + 6], [cx + 9, cy - 9]]] });
-      fourneau(x, cx + s * 5, cy - 4, 5.5, 6, s ? 0.8 : 1, 2);
-      P.devant();
-      for (const c of [-1, 1]) { const ex = cx + c * 19 - s * 2, ey = cy - 15; plaque(x, [[ex - 9, ey - 5], [ex + 9, ey - 5], [ex + 10, ey + 5], [ex - 10, ey + 5]], BRONZE, { riv: [[ex, ey + 1]] }); pointe(x, ex + c * 3, ey - 4, -Math.PI / 2 + c * 0.5, 13, 6); }  // les épaulières à pointe
-      const hx = cx + s * 6, hy = cy - 30;                                                                                              // le heaume
-      for (const u of [-2, -1, 0, 1, 2]) pointe(x, hx + u * 3.6, hy - 9, -Math.PI / 2 + u * 0.16, 15 - Math.abs(u) * 3, 4.2, BRONZE);
-      plaque(x, [[hx - 10, hy - 10], [hx + 10, hy - 10], [hx + 11, hy + 6], [hx + s * 3, hy + 13], [hx - 11, hy + 6]], FER, { bord: [[hx - 10, hy - 10], [hx + 10, hy - 10]] });
-      poly(x, [[hx - 9 + s, hy - 4], [hx + 9 + s, hy - 4], [hx + 8 + s, hy + 1], [hx + 1.5 + s * 2, hy + 1], [hx + s * 3, hy + 9], [hx - 1.5 + s * 2, hy + 1], [hx - 8 + s, hy + 1]]); x.fillStyle = '#020203'; x.fill();
-      oeil(x, hx - 4.6 + s * 1.5, hy - 1.4, 3.6, -1, s > 0 ? 0.7 : 1); oeil(x, hx + 4.6 + s * 1.5, hy - 1.4, 3.6, 1, s < 0 ? 0.7 : 1);
-      // sa faux, dans la main de devant : levée quand il arme, abattue quand il frappe
-      const mx = cx + cote * (arme ? 30 : frappe ? 20 : 25), my = cy + (arme ? -18 : frappe ? 10 : 14), an = arme ? -1.2 * cote - Math.PI / 2 : frappe ? Math.PI / 2 - cote * 0.85 : -Math.PI / 2 + cote * 0.12;
-      const ca = Math.cos(an), sa = Math.sin(an), tx = mx + ca * 56, ty = my + sa * 56;
-      x.strokeStyle = NOIR; x.lineWidth = 5; x.lineCap = 'round'; trait(x, [[mx - ca * 18, my - sa * 18], [tx, ty]]); x.stroke(); x.strokeStyle = '#6b5a45'; x.lineWidth = 2.6; x.stroke(); x.lineCap = 'butt';
-      x.save(); x.translate(tx, ty); x.rotate(an);
-      poly(x, [[-10, -2], [2, -3], [8, cote * 10], [4, cote * 30], [-3, cote * 38], [-1, cote * 22], [-5, cote * 9]]); x.fillStyle = lin(x, -6, 0, 8, cote * 20, FER); x.fill(); x.strokeStyle = NOIR; x.lineWidth = 1.3; x.lineJoin = 'round'; x.stroke();
-      x.shadowColor = '#ff2a00'; x.shadowBlur = 5; x.strokeStyle = '#ff6a2a'; x.lineWidth = 1.1; trait(x, [[8, cote * 10], [4, cote * 30], [-3, cote * 38]]); x.stroke(); x.shadowBlur = 0;
-      x.restore();
-      bras(x, cx + cote * 17, cy - 12, mx, my, 38, cote, 1, FER, false); ell(x, mx, my, 4.6, 4.6, BRONZE[1]); x.strokeStyle = NOIR; x.lineWidth = 1.2; x.stroke();
-      if (o.gele) glace(x, T);
-    },
-    // --- le porte-dalle : un golem trapu derrière une grande dalle bardée de bronze et de pointes, où les notes rebondissent.
-    bouclier(x, T, o) {
-      const s = o.yaw, al = allure(o, 11), arme = o.etat === 'arme', frappe = o.etat === 'frappe', nu = o.sansBouclier;
-      const P = pattes(x, s, al, 15, 38, 34, 1.15), cx = al.bal + s * 2, cy = -58 + al.ecr;
-      sol(x, 18); P.fond();
-      roc(x, cx, cy, 24, 21, 45); veines(x, [[[cx - 19, cy - 4], [cx - 13, cy - 10]], [[cx + 18, cy + 2], [cx + 12, cy + 9], [cx + 15, cy + 14]]], 1.1);
-      for (const c of [-1, 1]) { roc(x, cx + c * 24, cy - 12, 10, 9, 46 + c, FER, 7); pointe(x, cx + c * 27, cy - 18, -Math.PI / 2 + c * 0.6, 12, 6); }
-      const hx = cx + s * 5, hy = cy - 20;                                                                                              // la tête, enfoncée : un heaume à fente
-      for (const c of [-1, 1]) pointe(x, hx + c * 8, hy - 6, -Math.PI / 2 + c * 0.75, 14, 5.5, OS);
-      plaque(x, [[hx - 11, hy - 8], [hx + 11, hy - 8], [hx + 12, hy + 7], [hx - 12, hy + 7]], FER, { bord: [[hx - 11, hy - 8], [hx + 11, hy - 8]], riv: [[hx - 8, hy + 4], [hx + 8, hy + 4]] });
-      x.fillStyle = '#020203'; x.fillRect(hx - 9 + s, hy - 3.5, 18, 5.5);
-      oeil(x, hx - 4.5 + s * 1.5, hy - 0.8, 3.6, -1, s > 0 ? 0.7 : 1); oeil(x, hx + 4.5 + s * 1.5, hy - 0.8, 3.6, 1, s < 0 ? 0.7 : 1);
-      P.devant();
-      if (nu) {                                                                                                                         // sans sa dalle : le fourneau à nu, les griffes dehors
-        fourneau(x, cx + s * 4, cy + 3, 8, 8, s ? 0.8 : 1);
-        for (const c of [-1, 1]) bras(x, cx + c * 23, cy - 8, cx + c * (arme && c > 0 ? 34 : 29), cy + (arme && c > 0 ? -22 : frappe && c > 0 ? 34 : 26), 40, c, 1.05);
-      } else {
-        const dx = cx + s * 9, dy = cy + 4 + (arme ? -8 : frappe ? 9 : 0);
-        bras(x, cx - 23, cy - 8, dx - 20, dy - 4, 34, -1, 1, FER, false); bras(x, cx + 23, cy - 8, dx + 20, dy - 4, 34, 1, 1, FER, false);
-        roc(x, dx, dy + 6, 25, 34, 47, ROC, 11);
-        plaque(x, [[dx - 23, dy - 28], [dx + 23, dy - 28], [dx + 23, dy - 20], [dx - 23, dy - 20]], BRONZE, { riv: [[dx - 18, dy - 24], [dx - 6, dy - 24], [dx + 6, dy - 24], [dx + 18, dy - 24]] });
-        plaque(x, [[dx - 25, dy + 14], [dx + 25, dy + 14], [dx + 22, dy + 24], [dx, dy + 46], [dx - 22, dy + 24]], BRONZE, { riv: [[dx - 16, dy + 19], [dx + 16, dy + 19], [dx, dy + 36]] });
-        x.shadowColor = 'rgba(255,214,110,1)'; x.shadowBlur = 7; x.strokeStyle = '#ffe08a'; x.lineWidth = 1.8; x.lineCap = 'round'; x.lineJoin = 'round';
-        trait(x, [[dx - 9, dy - 6], [dx, dy - 15], [dx + 9, dy - 6]]); x.stroke(); trait(x, [[dx, dy - 15], [dx, dy + 10]]); x.stroke(); trait(x, [[dx - 7, dy + 3], [dx + 7, dy - 2]]); x.stroke(); x.shadowBlur = 0; x.lineCap = 'butt';
-        for (const q of [[-17, -9], [17, -9], [-17, 8], [17, 8]]) pointe(x, dx + q[0], dy + q[1], Math.PI / 2 + (q[0] > 0 ? -0.5 : 0.5), 9, 5, FER);
+  // ---------- les planches (chargées quand on en a besoin) ----------
+  let BASE = 'images/';
+  const planches = {};
+  function planche(nom) {
+    if (planches[nom]) return planches[nom];
+    const p = planches[nom] = { img: new Image(), ok: false, err: false };
+    p.img.decoding = 'async';
+    p.img.onload = () => { p.ok = true; };
+    p.img.onerror = () => { p.err = true; };
+    p.img.src = BASE + 'golems/' + nom + '.webp';
+    return p;
+  }
+  const pret = nom => planches[nom] && planches[nom].ok;
+  function prevoir(types) { for (const t of types) { if (PANTIN[t]) planche(PANTIN[t]); if (t === 'bouclier' && DEF['porte-dalle-nu']) planche('porte-dalle-nu'); } }
+
+  // ---------- les matrices (comme celles de la toile : x' = a x + c y + e ; y' = b x + d y + f) ----------
+  const mul = (A, B) => [A[0] * B[0] + A[2] * B[1], A[1] * B[0] + A[3] * B[1], A[0] * B[2] + A[2] * B[3], A[1] * B[2] + A[3] * B[3], A[0] * B[4] + A[2] * B[5] + A[4], A[1] * B[4] + A[3] * B[5] + A[5]];
+  const app = (M, x, y) => [M[0] * x + M[2] * y + M[4], M[1] * x + M[3] * y + M[5]];
+  const inv = M => { const d = M[0] * M[3] - M[1] * M[2]; return [M[3] / d, -M[1] / d, -M[2] / d, M[0] / d, (M[2] * M[5] - M[3] * M[4]) / d, (M[1] * M[4] - M[0] * M[5]) / d]; };
+  // tourner de a (radians) autour de (px, py), agrandir de k, puis décaler de (dx, dy)
+  const tour = (a, px, py, k = 1, dx = 0, dy = 0) => { const c = Math.cos(a) * k, s = Math.sin(a) * k; return [c, s, -s, c, px + dx - c * px + s * py, py + dy - s * px - c * py]; };
+  // le corps entier, autour des pieds (0, 0) : décalé, penché (degrés), écrasé
+  const C = (dx = 0, dy = 0, r = 0, sx = 1, sy = 1) => { const a = r * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [c * sx, s * sx, -s * sy, c * sy, dx, dy]; };
+  const DEG = Math.PI / 180;
+
+  function matrices(def, pose) {
+    const M = {}, par = def.par, A = pose.a || {}, Dd = pose.d || {}, Kk = pose.k || {};
+    const T = nom => {
+      if (M[nom]) return M[nom];
+      const m = par[nom];
+      if (!m.parent) return (M[nom] = pose.corps || [1, 0, 0, 1, 0, 0]);
+      const P = T(m.parent), px = m.pivot[0], py = m.pivot[1], d = Dd[nom] || [0, 0];
+      let a = (A[nom] || 0) * DEG, k = Kk[nom] || 1;
+      if (m.vise) { // le bras qui tient le manche : il suit le point du manche où est sa main
+        const bx = m.vise.bout[0], by = m.vise.bout[1], q = app(T(m.vise.cible), bx, by), t = app(inv(P), q[0], q[1]);
+        a = Math.atan2(t[1] - py, t[0] - px) - Math.atan2(by - py, bx - px); k = Math.hypot(t[0] - px, t[1] - py) / Math.hypot(bx - px, by - py);
       }
-      if (o.gele) glace(x, T);
-    },
-    // --- le frondeur : une bouche à feu de bronze sur des pattes de crabe. Il reste loin et crache des éclats de braise.
-    lanceur(x, T, o) {
-      const s = o.yaw, al = allure(o, 10), tire = o.etat === 'frappe';
-      const P = pattes(x, s, al, 18, 30, 29, 1.05), cx = al.bal + s * 2, cy = -40 + al.ecr + (tire ? 4 : 0);
-      sol(x, 16); P.fond();
-      const bx = cx - s * 5, by = cy - 10, bh = tire ? 30 : 36;                                                                         // le canon, sur son dos
-      plaque(x, [[bx - 12, by - bh], [bx + 12, by - bh], [bx + 14, by + 4], [bx - 14, by + 4]], BRONZE, { bord: [[bx - 12, by - bh], [bx + 12, by - bh]], riv: [[bx - 9, by - 4], [bx + 9, by - 4]], grav: [[[bx - 13, by - bh * 0.45], [bx + 13, by - bh * 0.45]], [[bx - 13, by - bh * 0.7], [bx + 13, by - bh * 0.7]]] });
-      x.shadowColor = '#ff2a00'; x.shadowBlur = tire ? 22 : 9; ell(x, bx, by - bh, 12.5, 5, '#150a06'); ell(x, bx, by - bh, 9.5, 3.4, tire ? '#fff3c4' : '#ff6a22'); x.shadowBlur = 0;
-      plaque(x, [[bx - 14, by - bh - 2], [bx + 14, by - bh - 2], [bx + 13, by - bh + 4], [bx - 13, by - bh + 4]], BRONZE, { or: 0.9 }); ell(x, bx, by - bh - 1, 9, 3, tire ? '#fff3c4' : '#ff5a1c');
-      for (let i = 0; i < 3; i++) braise(x, bx - 5 + i * 5, by - bh + 1, 9 + (i % 2) * 3, 3.6, (i - 1) * 0.3);
-      if (tire) for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + (i - 2.5) * 0.3; x.strokeStyle = 'rgba(255,220,150,.9)'; x.lineWidth = 1.6; trait(x, [[bx + Math.cos(a) * 12, by - bh + Math.sin(a) * 6], [bx + Math.cos(a) * 24, by - bh + Math.sin(a) * 18]]); x.stroke(); }
-      roc(x, cx, cy, 23, 15, 57); veines(x, [[[cx - 18, cy + 2], [cx - 11, cy + 8]], [[cx + 17, cy], [cx + 11, cy + 7]]], 1);
-      plaque(x, [[cx - 20, cy - 13], [cx + 20, cy - 13], [cx + 22, cy - 6], [cx - 22, cy - 6]], BRONZE, { riv: [[cx - 15, cy - 9.5], [cx, cy - 9.5], [cx + 15, cy - 9.5]] });
-      P.devant();
-      const fx = cx + s * 8, fy = cy + 3;                                                                                               // le masque, à l'avant
-      plaque(x, [[fx - 13, fy - 8], [fx + 13, fy - 8], [fx + 10, fy + 8], [fx - 10, fy + 8]], FER, { bord: [[fx - 13, fy - 8], [fx + 13, fy - 8]] });
-      x.fillStyle = '#020203'; x.fillRect(fx - 10, fy - 4.5, 20, 5.5);
-      oeil(x, fx - 5, fy - 1.8, 3.8, -1, s > 0 ? 0.7 : 1); oeil(x, fx + 5, fy - 1.8, 3.8, 1, s < 0 ? 0.7 : 1);
-      dents(x, fx - 8, fx + 8, fy + 3, 5, 5);
-      for (const c of [-1, 1]) bras(x, cx + c * 20, cy - 2, cx + c * 27, cy + 20, 26, c, 0.75);
-      if (o.gele) glace(x, T);
-    },
-    // --- le bélier : une bête de roche à tête de fer, deux cornes enroulées, une échine de lames. Il gratte le sol, puis il fonce.
-    fonceur(x, T, o) {
-      const s = o.yaw, gratte = o.etat === 'gratte', charge = o.etat === 'charge', al = allure(gratte ? { etat: 'marche', k: o.k % 2 ? 4 : 2, pied: 0 } : o, 12);
-      const baisse = gratte ? 7 : charge ? 11 : 0, cx = al.bal + s * 2, cy = -50 + al.ecr + (charge ? 4 : 0);
-      sol(x, 19);
-      for (const c of [-1, 1]) patte(x, cx + c * 9 - s * 8, cy + 8, c * 12 - s * 12, -3, 37, c, 0.85, ROC);                             // les pattes de derrière
-      const P = pattes(x, s, al, 16, 36, 31, 1.2); P.fond();
-      for (const u of [-2, -1, 0, 1, 2]) pointe(x, cx - s * 7 + u * 7, cy - 15 + Math.abs(u) * 2.5, -Math.PI / 2 + u * 0.22 - s * 0.35, 20 - Math.abs(u) * 4, 7);   // l'échine de lames
-      roc(x, cx - s * 3, cy, 26, 21, 68, ['#666a74', '#32353d', '#101116']);
-      veines(x, [[[cx - 20, cy - 3], [cx - 13, cy - 10], [cx - 7, cy - 8]], [[cx + 19, cy - 1], [cx + 12, cy - 9]], [[cx - 6, cy + 12], [cx + 4, cy + 16]]], 1.2);
-      P.devant();
-      const hx = cx + s * 12, hy = cy + 12 + baisse;                                                                                    // la tête, basse
-      for (const c of [-1, 1]) {                                                                                                        // les cornes enroulées
-        const ox = hx + c * 15, oy = hy - 7;
-        x.lineCap = 'round'; x.strokeStyle = NOIR; x.lineWidth = 10.5; x.beginPath(); x.arc(ox, oy, 10, c > 0 ? -2.5 : -0.64, c > 0 ? 1.5 : -4.64, c < 0); x.stroke();
-        x.strokeStyle = lin(x, ox - 12, oy - 12, ox + 12, oy + 12, OS); x.lineWidth = 7.5; x.stroke();
-        x.strokeStyle = 'rgba(0,0,0,.4)'; x.lineWidth = 1; for (let i = 0; i < 6; i++) { const a = (c > 0 ? -2.5 : -0.64) + (c > 0 ? 1 : -1) * i * 0.62; trait(x, [[ox + Math.cos(a) * 6.5, oy + Math.sin(a) * 6.5], [ox + Math.cos(a) * 13.5, oy + Math.sin(a) * 13.5]]); x.stroke(); }
-        x.lineCap = 'butt'; pointe(x, ox + c * 1, oy + 9.5, Math.PI / 2 + c * 1.1, 11, 6, OS);
-      }
-      plaque(x, [[hx - 13, hy - 14], [hx + 13, hy - 14], [hx + 9, hy + 6], [hx + 5, hy + 15], [hx - 5, hy + 15], [hx - 9, hy + 6]], FER, { bord: [[hx - 13, hy - 14], [hx + 13, hy - 14]], riv: [[hx, hy - 10]], grav: [[[hx, hy - 8], [hx, hy + 5]]] });
-      oeil(x, hx - 6.5, hy - 4, 4.4, -1, s > 0 ? 0.75 : 1, 1.3); oeil(x, hx + 6.5, hy - 4, 4.4, 1, s < 0 ? 0.75 : 1, 1.3);
-      x.fillStyle = '#020203'; x.fillRect(hx - 4.5, hy + 8, 9, 3.2); dents(x, hx - 4.5, hx + 4.5, hy + 8, 3.6, 4);
-      if (gratte || charge) { x.fillStyle = 'rgba(235,240,240,.5)'; ell(x, hx - 9, hy + 13 + (o.k % 2) * 2, 5, 3); ell(x, hx + 10, hy + 14 - (o.k % 2) * 2, 5.6, 3.2); }   // il souffle
-      if (charge) { x.strokeStyle = 'rgba(255,200,120,.8)'; x.lineWidth = 1.5; for (const c of [-1, 1]) { trait(x, [[c * 22, -3], [c * 31, -9]]); x.stroke(); trait(x, [[c * 16, -1], [c * 26, -3]]); x.stroke(); } }
-      if (o.gele) glace(x, T);
-    },
-    // --- le tourbillon : un œil de braise dans une cage de bronze, sur deux échasses, quatre grandes lames. Il tourne un temps sur deux.
-    danseur(x, T, o) {
-      const s = o.yaw, tourne = o.etat === 'tourne', al = allure(o, 15), arme = o.etat === 'arme', frappe = o.etat === 'frappe';
-      const P = pattes(x, s, al, 9, 42, 39, 0.72), cx = al.bal + s * 2, cy = -58 + al.ecr;
-      sol(x, 14); P.fond();
-      const lame = (ang, L) => { x.save(); x.translate(cx, cy); x.rotate(ang); poly(x, [[10, -3], [L * 0.6, -6], [L, 4], [L * 0.55, 3], [12, 4]]); x.fillStyle = lin(x, 10, -5, L * 0.7, 5, FER); x.fill(); x.strokeStyle = NOIR; x.lineWidth = 1.2; x.lineJoin = 'round'; x.stroke(); x.shadowColor = '#ff2a00'; x.shadowBlur = 4; x.strokeStyle = '#ff6a2a'; x.lineWidth = 0.9; trait(x, [[L * 0.6, -6], [L, 4]]); x.stroke(); x.restore(); };
-      if (tourne) {                                                                                                                     // il tourne : les lames à l'horizontale, floues
-        x.strokeStyle = 'rgba(210,225,240,.5)'; x.lineWidth = 3; for (const r of [44, 36]) { x.beginPath(); x.ellipse(cx, cy + 2, r, r * 0.3, 0, 0, TAU); x.stroke(); }
-        x.save(); x.translate(0, cy * 0.7); x.scale(1, 0.34); x.translate(0, -cy * 0.7); for (let i = 0; i < 2; i++) lame(o.k * 0.8 + i * Math.PI, 46); x.restore();
-      } else for (const c of [-1, 1]) { lame(-Math.PI / 2 + c * (arme ? 0.5 : frappe ? 2.2 : 1.0), 40); lame(Math.PI / 2 - c * (frappe ? 0.2 : 0.75), 30); }
-      for (const u of [-1, 0, 1]) pointe(x, cx + u * 6, cy - 14, -Math.PI / 2 + u * 0.3, 15 - Math.abs(u) * 4, 5, BRONZE);
-      roc(x, cx, cy, 14, 14, 79);
-      x.strokeStyle = NOIR; x.lineWidth = 5; x.beginPath(); x.ellipse(cx, cy, 17, 6.5, 0.35, 0, TAU); x.stroke(); x.strokeStyle = BRONZE[0]; x.lineWidth = 2.6; x.stroke();          // la cage de bronze
-      x.strokeStyle = NOIR; x.lineWidth = 5; x.beginPath(); x.ellipse(cx, cy, 17, 6.5, -0.35, 0, TAU); x.stroke(); x.strokeStyle = BRONZE[1]; x.lineWidth = 2.6; x.stroke();
-      const ex = cx + s * 4, k = tourne ? 0.5 + 0.5 * Math.abs(Math.cos(o.k * 0.8)) : 1;                                                // son œil unique : une pupille en fente
-      x.save(); x.translate(ex, cy); x.scale(k, 1); ell(x, 0, 0, 8.6, 7.6, '#020203'); x.shadowColor = '#ff1a00'; x.shadowBlur = 10; ell(x, 0, 0, 6.6, 5.6, '#ff3a10'); x.shadowBlur = 0; ell(x, 0, 0, 3.6, 3, '#ffb060'); poly(x, [[0, -5.2], [1.5, 0], [0, 5.2], [-1.5, 0]]); x.fillStyle = '#120000'; x.fill(); x.restore();
-      plaque(x, [[ex - 10, cy - 9], [ex + 10, cy - 9], [ex + 9, cy - 3.5], [ex, cy - 1.5], [ex - 9, cy - 3.5]], FER, { or: 0.8 });   // la paupière de fer, froncée
-      P.devant();
-      if (o.gele) glace(x, T);
-    },
-    // --- le colosse : une chaudière de roche et de fer, deux cheminées, des poings à pointes. Lent, il cogne très fort.
-    gros(x, T, o) {
-      const s = o.yaw, al = allure(o, 12), arme = o.etat === 'arme', frappe = o.etat === 'frappe';
-      const P = pattes(x, s, al, 20, 54, 47, 1.6), cx = al.bal + s * 2, cy = -88 + al.ecr, cote = s < 0 ? -1 : 1;
-      sol(x, 28); P.fond();
-      const poing = (px, py, g) => { roc(x, px, py, 13 * g, 12 * g, 91 + (px > cx ? 1 : 0), ROC, 8); for (const u of [-1, 0, 1]) pointe(x, px + u * 6 * g, py + 7 * g, Math.PI / 2 - u * 0.3, 8 * g, 5 * g); veines(x, [[[px - 7 * g, py - 3 * g], [px + 5 * g, py + 1 * g]]], 1); };
-      const fb = [cx - cote * 44, cy + 40]; bras(x, cx - cote * 31, cy - 14, fb[0], fb[1], 62, -cote, 1.6, FER, false); poing(fb[0], fb[1] + 6, 0.92);   // le bras du fond
-      for (const c of [-1, 1]) {                                                                                                        // les deux cheminées, sur les épaules
-        const qx = cx + c * 24 - s * 3, qy = cy - 30;
-        x.fillStyle = 'rgba(120,120,130,.35)'; ell(x, qx + 3, qy - 34, 9, 6); ell(x, qx - 2, qy - 44, 7, 5);
-        plaque(x, [[qx - 7, qy - 24], [qx + 7, qy - 24], [qx + 8, qy + 6], [qx - 8, qy + 6]], FER, { bord: [[qx - 7, qy - 24], [qx + 7, qy - 24]], grav: [[[qx - 8, qy - 10], [qx + 8, qy - 10]]] });
-        x.shadowColor = '#ff2a00'; x.shadowBlur = 8; ell(x, qx, qy - 24, 6.5, 2.6, '#ff5a1c'); x.shadowBlur = 0;
-      }
-      plaque(x, [[cx - 22, cy + 26], [cx + 22, cy + 26], [cx + 17, cy + 42], [cx - 17, cy + 42]], FER, { or: 0, riv: [[cx - 12, cy + 33], [cx, cy + 35], [cx + 12, cy + 33]] });
-      roc(x, cx, cy, 36, 32, 92, ROC, 12);
-      veines(x, [[[cx - 30, cy - 6], [cx - 22, cy - 16], [cx - 14, cy - 12]], [[cx + 29, cy - 2], [cx + 21, cy - 14]], [[cx - 26, cy + 14], [cx - 18, cy + 22]], [[cx + 24, cy + 16], [cx + 15, cy + 24]]], 1.5);
-      plaque(x, [[cx - 34, cy - 4], [cx + 34, cy - 4], [cx + 34, cy + 3], [cx - 34, cy + 3]], BRONZE, { riv: [[cx - 27, cy - 0.5], [cx - 14, cy - 0.5], [cx + 14, cy - 0.5], [cx + 27, cy - 0.5]] });   // les cercles de la chaudière
-      plaque(x, [[cx - 30, cy + 17], [cx + 30, cy + 17], [cx + 28, cy + 23], [cx - 28, cy + 23]], BRONZE, { riv: [[cx - 20, cy + 20], [cx + 20, cy + 20]] });
-      const fx = cx + s * 9; plaque(x, [[fx - 15, cy - 20], [fx + 15, cy - 20], [fx + 12, cy + 12], [fx - 12, cy + 12]], FER, { bord: [[fx - 15, cy - 20], [fx + 15, cy - 20]], riv: [[fx - 11, cy - 16], [fx + 11, cy - 16], [fx - 9, cy + 8], [fx + 9, cy + 8]] });
-      fourneau(x, fx, cy - 4, 10, 11, s ? 0.82 : 1, 4);
-      P.devant();
-      for (const c of [-1, 1]) { const ex = cx + c * 35 - s * 2, ey = cy - 20; roc(x, ex, ey, 15, 13, 93 + c, ROC, 8); for (const u of [-1, 0, 1]) pointe(x, ex + u * 6, ey - 8, -Math.PI / 2 + u * 0.35 + c * 0.25, 13, 6); }
-      const hx = cx + s * 7, hy = cy - 34;                                                                                              // la tête : un masque de fer, deux grandes cornes
-      for (const c of [-1, 1]) { x.lineCap = 'round'; x.strokeStyle = NOIR; x.lineWidth = 8.5; x.beginPath(); x.moveTo(hx + c * 9, hy - 3); x.quadraticCurveTo(hx + c * 27, hy - 6, hx + c * 25, hy - 27); x.stroke(); x.strokeStyle = lin(x, hx, hy, hx + c * 26, hy - 26, OS); x.lineWidth = 5.6; x.stroke(); x.lineCap = 'butt'; pointe(x, hx + c * 25, hy - 24, -Math.PI / 2 - c * 0.1, 10, 5.6, OS); }
-      plaque(x, [[hx - 12, hy - 11], [hx + 12, hy - 11], [hx + 13, hy + 5], [hx + 8, hy + 14], [hx - 8, hy + 14], [hx - 13, hy + 5]], FER, { bord: [[hx - 12, hy - 11], [hx + 12, hy - 11]], riv: [[hx, hy - 7]] });
-      x.fillStyle = '#020203'; x.fillRect(hx - 10 + s, hy - 4.5, 20, 6);
-      oeil(x, hx - 5 + s * 1.5, hy - 1.6, 4.2, -1, s > 0 ? 0.7 : 1, 1.3); oeil(x, hx + 5 + s * 1.5, hy - 1.6, 4.2, 1, s < 0 ? 0.7 : 1, 1.3);
-      x.fillStyle = '#020203'; x.fillRect(hx - 7, hy + 5, 14, 6); dents(x, hx - 7, hx + 7, hy + 5, 4, 5); dents(x, hx - 7, hx + 7, hy + 11, -3.4, 4);
-      const fp = arme ? [cx + cote * 46, cy - 46] : frappe ? [cx + cote * 30, cy + 62] : [cx + cote * 46, cy + 42];                      // le bras de devant : levé, puis abattu
-      bras(x, cx + cote * 33, cy - 14, fp[0], fp[1], 66, cote, 1.7, FER, false); poing(fp[0], fp[1] + (arme ? -4 : 6), 1.08);
-      if (o.gele) glace(x, T);
-    },
-  };
-  function braise(x, cx, cy, h, w, ang) { // un éclat de braise (ce que crache le frondeur)
-    x.save(); x.translate(cx, cy); x.rotate(ang);
-    x.shadowColor = '#ff3a00'; x.shadowBlur = 8; poly(x, [[0, -h], [w, -h * 0.25], [w * 0.5, 0], [-w * 0.55, 0], [-w, -h * 0.35]]); x.fillStyle = lin(x, 0, -h, 0, 0, ['#fff0b0', '#ff9a30', '#d8300a']); x.fill();
-    x.shadowBlur = 0; x.strokeStyle = '#5a1206'; x.lineWidth = 0.9; x.lineJoin = 'round'; x.stroke();
-    x.restore();
-  }
-  function peindre(x, type, o) { PEINTRES[type](x, TYPES[type], o); }
-
-  // ---------- la cuisson : chaque image est peinte une fois, puis gardée ----------
-  // (24 nov., 22 h 25 — l'iPhone de Romain ramait à l'acte III : la réserve d'images était trop petite (260) pour six sortes de golems ;
-  //  les images étaient jetées puis repeintes sans arrêt, et Safari ne rend pas tout de suite la mémoire d'une toile jetée.
-  //  Maintenant : assez de place pour TOUTES les images du jeu (au plus 261), plus d'images à part pour un golem figé, des toiles un peu
-  //  moins fines, et une toile jetée est vidée tout de suite.)
-  let K = 1.5, cuites = 0; const cuits = new Map(), file = [], glacons = {};
-  const cle = (type, o) => type + '/' + o.yaw + '/' + o.etat + '/' + o.k + '/' + (o.pied ? 1 : 0) + '/' + (o.sansBouclier ? 'n' : '');
-  const vider = sp => { if (sp && sp.c && (sp.seule || sp.sx == null)) sp.c.width = sp.c.height = 0; };
-  // (24 nov., 23 h 23 — ça ramait encore à l'acte IV sur l'iPhone de Romain, comme à l'acte III avant : le souci suit LE NOMBRE d'images
-  //  gardées (plus de 200 à l'acte III en version 9, 174 à l'acte IV en version 10). Safari supporte mal des centaines de petites
-  //  toiles séparées. Maintenant, toutes les images d'une sorte de golem sont peintes dans UNE SEULE grande toile (une « planche »),
-  //  case par case : 7 planches au lieu de 174 toiles.)
-  const PLACES = { trotteur: 24, soldat: 24, bouclier: 48, danseur: 30, gros: 24, lanceur: 24, fonceur: 30 }, planches = {};
-  function caseLibre(type) {
-    const [w, h] = TYPES[type].boite; let A = planches[type];
-    if (!A) { const col = 6, lig = Math.ceil(PLACES[type] / col), cw = Math.ceil(w * K), ch = Math.ceil(h * K); A = planches[type] = { c: toile(col * cw, lig * ch), n: 0, col, lig, cw, ch }; A.x = A.c.getContext('2d'); }
-    if (A.n >= A.col * A.lig) return null;
-    const i = A.n++; return { A, sx: (i % A.col) * A.cw, sy: Math.floor(i / A.col) * A.ch };
-  }
-  function cuire(type, o) {
-    const [w, h, ox, oy] = TYPES[type].boite, q = caseLibre(type); let sp; cuites++;
-    if (q) { const x = q.A.x; x.save(); x.beginPath(); x.rect(q.sx, q.sy, q.A.cw, q.A.ch); x.clip(); x.translate(q.sx, q.sy); x.scale(K, K); x.translate(ox, oy); peindre(x, type, o); x.restore(); sp = { c: q.A.c, sx: q.sx, sy: q.sy, sw: q.A.cw, sh: q.A.ch, w, h, ox, oy }; }
-    else { sp = sprite(w, h, ox, oy, K, x => peindre(x, type, o)); sp.sx = 0; sp.sy = 0; sp.sw = sp.c.width; sp.sh = sp.c.height; sp.seule = true; }   // (plus de case : ne devrait pas arriver)
-    cuits.set(cle(type, o), sp); return sp;
-  }
-  // le cristal bleu d'un golem figé : une seule image par sorte de golem, posée par-dessus lui
-  const glacon = type => glacons[type] || (glacons[type] = (() => { const T = TYPES[type], [w, h, ox, oy] = T.boite; return sprite(w, h, ox, oy, K, x => {
-    const r = T.r * 1.7, H = T.haut, c = [[-r, 2], [-r * 1.15, -H * 0.5], [-r * 0.5, -H * 1.04], [r * 0.4, -H * 1.1], [r * 1.15, -H * 0.55], [r, 2]];
-    poly(x, c); x.fillStyle = lin(x, -r, -H, r, 0, ['rgba(190,235,255,.5)', 'rgba(110,190,250,.4)', 'rgba(70,150,230,.5)']); x.fill(); x.strokeStyle = 'rgba(225,245,255,.95)'; x.lineWidth = 1.4; x.lineJoin = 'round'; x.stroke();
-    x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 1.1; trait(x, [[-r * 0.6, -H * 0.2], [-r * 0.2, -H * 0.8]]); x.stroke(); trait(x, [[r * 0.5, -H * 0.3], [r * 0.2, -H * 0.9]]); x.stroke(); trait(x, [[-r * 1.15, -H * 0.5], [-r * 0.2, -H * 0.55], [r * 0.4, -H * 1.1]]); x.stroke();
-  }); })());
-  // (le pas n'a que quatre images : 0 il tape, 2 debout, 3 et 4 l'autre pied se lève ; hors de la marche, le pied ne compte pas)
-  const normal = o => { const etat = o.etat || 'marche', m = etat === 'marche', k = o.k || 0; return { yaw: o.yaw || 0, etat, k: m && k === 1 ? 2 : k, pied: m && o.pied ? 1 : 0, sansBouclier: !!o.sansBouclier }; };
-  function image(type, o) { o = normal(o); return cuits.get(cle(type, o)) || cuire(type, o); }
-  // (on ne repeint tout que si la finesse change beaucoup : une simple baisse d'un cran garde les images déjà peintes)
-  function regler(k) { k = Math.min(1.5, Math.max(1, k)); if (cuits.size ? (k < K * 0.72 || k > K * 1.3) : Math.abs(k - K) > 0.01) { K = k; cuits.forEach(vider); cuits.clear(); for (const t in planches) { planches[t].c.width = planches[t].c.height = 0; delete planches[t]; } for (const t in glacons) { vider(glacons[t]); delete glacons[t]; } dalle.s = eclat.s = null; } }
-  // préparer d'avance la marche des golems d'un acte (un peu à chaque image, quand le jeu a du temps)
-  function prevoir(types) {
-    for (const type of types) for (const yaw of [0, 1]) {
-      for (const pied of [0, 1]) for (const k of [0, 2, 3, 4]) file.push([type, { yaw, etat: 'marche', k, pied }]);
-      file.push([type, { yaw, etat: 'arme', k: 0, pied: 0 }], [type, { yaw, etat: 'frappe', k: 0, pied: 0 }]);
-      if (type === 'danseur') for (const k of [0, 1, 2, 3]) file.push([type, { yaw, etat: 'tourne', k }]);
-      if (type === 'fonceur') file.push([type, { yaw, etat: 'gratte', k: 0 }], [type, { yaw, etat: 'gratte', k: 1 }], [type, { yaw, etat: 'charge', k: 0 }]);
-      if (type === 'bouclier') { for (const pied of [0, 1]) for (const k of [0, 2, 3, 4]) file.push([type, { yaw, etat: 'marche', k, pied, sansBouclier: true }]); file.push([type, { yaw, etat: 'arme', k: 0, sansBouclier: true }], [type, { yaw, etat: 'frappe', k: 0, sansBouclier: true }]); }
-    }
-  }
-  function precuire(ms) { const t0 = performance.now(); while (file.length && performance.now() - t0 < ms) { const [type, o] = file.shift(), n = normal(o); if (!cuits.has(cle(type, n))) cuire(type, n); } return file.length; }
-  // dessiner un golem : (x, y) ses pieds ; sc sa taille ; leve : il sort du sol (0 à 1) — gardé pour les essais ; le jeu les fait entrer par les portes
-  function dessiner(g, type, x, y, sc, o, leve = 1) {
-    // (tourné à gauche : c'est le reflet exact du golem tourné à droite — ils sont symétriques, et l'autre pied tape ; un tiers d'images en moins à peindre et à garder)
-    const T = TYPES[type];
-    if (o.yaw < 0) {
-      const sp = image(type, { ...o, yaw: 1, pied: o.pied ? 0 : 1 });
-      g.save(); g.translate(x, y); g.scale(-sc, sc); g.drawImage(sp.c, sp.sx, sp.sy, sp.sw, sp.sh, -sp.ox, -sp.oy, sp.w, sp.h); if (o.gele) { const gl = glacon(type); g.drawImage(gl.c, -gl.ox, -gl.oy, gl.w, gl.h); } g.restore();
-      return y - T.haut * sc;
-    }
-    const sp = image(type, o);
-    g.drawImage(sp.c, sp.sx, sp.sy, sp.sw, sp.sh, x - sp.ox * sc, y - sp.oy * sc, sp.w * sc, sp.h * sc);
-    if (o.gele && leve >= 1) { const gl = glacon(type); g.drawImage(gl.c, x - gl.ox * sc, y - gl.oy * sc, gl.w * sc, gl.h * sc); }
-    return y - T.haut * sc * Math.min(1, leve);
-  }
-  const dalle = () => dalle.s || (dalle.s = sprite(70, 46, 35, 30, K, x => { // la dalle lâchée par terre
-    ell(x, 0, 5, 30, 9, 'rgba(0,0,0,.45)'); x.save(); x.scale(1, 0.46); roc(x, 0, -4, 26, 30, 47, ROC, 11); x.restore();
-    plaque(x, [[-22, -16], [22, -16], [24, -11], [-24, -11]], BRONZE, { riv: [[-14, -13.5], [14, -13.5]] });
-    x.shadowColor = 'rgba(255,214,110,1)'; x.shadowBlur = 5; x.strokeStyle = '#ffe08a'; x.lineWidth = 1.4; x.beginPath(); x.ellipse(0, -1, 9, 3.6, 0, 0, TAU); x.stroke();
-  }));
-  const eclat = () => eclat.s || (eclat.s = sprite(40, 40, 20, 20, K, x => braise(x, 0, 9, 19, 8, 0)));
-  return { TYPES, PAL, peindre, image, dessiner, regler, prevoir, precuire, dalle, eclat, get cuits() { return cuits.size; }, get cuites() { return cuites; }, get planches() { return Object.keys(planches).length; }, get file() { return file.length; } };
-})();
-
-// ===== GROSBEC : la grande armure de lumière (le modèle de l'enquête 10) =====
-// Un pantin décrit EN VOLUME, comme les héros : le buste, les hanches, la tête et les lanternes sont des « tours »
-// (des corps ronds) habillés d'une texture déroulée ; quand il se tourne, la texture glisse autour du corps, ce qui
-// est derrière disparaît derrière le bord — jamais une image retournée ou écrasée. Les bras et les jambes sont des os
-// dans l'espace (on dit où poser la main, le coude se place tout seul) ; le bec et la crête sont de vrais points 3D.
-// Tout est peint dans SA toile, une vingtaine de fois par seconde, et recopié à chaque image du jeu.
-const Gros = (() => {
-  const { TAU, alea, lin, rad, poly, trait, ell, sprite, lueur, toile, borne, mel, doux } = Ou;
-  const E = 0.2, Y0 = -132, HAUT = 286;            // la vue d'un peu au-dessus ; la taille (le pivot du buste) ; sa hauteur
-  const BOITE = { x0: -212, y0: -306, w: 424, h: 342 };
-  let K = 2, gk = 1, kc = 2, T = null, cv = null, g = null, tDessin = -9, S = null, R = null, zone = null, cadre = null;
-
-  // ================= les matières (peintes une fois) =================
-  function tex(w, h, peindre) { const c = toile(w * K * 2, h * K), x = c.getContext('2d'); x.scale(K, K); peindre(x); x.translate(w, 0); peindre(x); return { c, pw: w * K, k: K, w, h }; }
-  function acier(x, w, h, seed, tons = ['#3d4a5a', '#262e3a', '#141920']) {
-    x.fillStyle = lin(x, 0, 0, 0, h, tons); x.fillRect(0, 0, w, h);
-    const rnd = alea(seed);
-    for (let i = 0; i < w * h / 5; i++) { x.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,.055)' : 'rgba(0,0,0,.12)'; x.fillRect(rnd() * w, rnd() * h, 0.5 + rnd() * 0.4, 1 + rnd() * 3.5); } // l'acier brossé
-    for (let i = 0; i < w * h / 160; i++) { x.strokeStyle = 'rgba(200,225,255,.10)'; x.lineWidth = 0.35; const sx = rnd() * w, sy = rnd() * h; x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx + (rnd() - 0.5) * 9, sy + (rnd() - 0.5) * 4); x.stroke(); } // de fines rayures
-  }
-  const OR = ['#fff6cc', '#eac566', '#a87a22', '#5c3e0c'];
-  function or(x, x0, y0, w, h) { x.fillStyle = lin(x, 0, y0, 0, y0 + h, OR); x.fillRect(x0, y0, w, h); }
-  function rivet(x, cx, cy, r = 1.15) { ell(x, cx, cy, r, r, '#4a3008'); ell(x, cx - r * 0.25, cy - r * 0.3, r * 0.62, r * 0.62, '#ffeeb0'); }
-  function frise(x, x0, x1, y, h) { // la frise des anciens, gravée dans l'or
-    x.strokeStyle = 'rgba(64,38,6,.9)'; x.lineWidth = 0.55; x.lineJoin = 'miter';
-    for (let px = x0; px < x1 - h; px += h * 1.7) { x.beginPath(); x.moveTo(px, y + h); x.lineTo(px, y); x.lineTo(px + h * 1.1, y); x.lineTo(px + h * 1.1, y + h * 0.68); x.lineTo(px + h * 0.42, y + h * 0.68); x.lineTo(px + h * 0.42, y + h * 0.36); x.stroke(); }
-  }
-  function veine(x, pts, w = 1) { // un filet d'énergie : la lumière d'or, et le rouge de Raban qui court à côté
-    x.save(); x.lineCap = 'round'; x.lineJoin = 'round';
-    x.strokeStyle = '#06080b'; x.lineWidth = 2.6 * w; trait(x, pts); x.stroke();
-    x.shadowColor = '#ff9a22'; x.shadowBlur = 4; x.strokeStyle = '#ffbe50'; x.lineWidth = 1.3 * w; trait(x, pts); x.stroke(); x.shadowBlur = 0;
-    x.strokeStyle = '#fff8dc'; x.lineWidth = 0.45 * w; trait(x, pts); x.stroke();
-    x.strokeStyle = 'rgba(255,58,26,.85)'; x.lineWidth = 0.5 * w; trait(x, pts.map(p => [p[0], p[1] + 1.5 * w])); x.stroke();
-    x.restore();
-  }
-  function plaque(x, pts, tons = ['#4a586c', '#2b3442', '#191f28']) { // une plaque d'armure, bombée, avec son biseau
-    const ys = pts.map(p => p[1]), y0 = Math.min(...ys), y1 = Math.max(...ys), xs = pts.map(p => p[0]), xm = (Math.min(...xs) + Math.max(...xs)) / 2;
-    poly(x, pts); x.fillStyle = lin(x, 0, y0, 0, y1, tons); x.fill();
-    x.strokeStyle = '#06090d'; x.lineWidth = 1.2; x.lineJoin = 'round'; x.stroke();
-    x.save(); poly(x, pts); x.clip(); x.strokeStyle = 'rgba(190,215,240,.30)'; x.lineWidth = 1.4; poly(x, pts.map(p => [p[0] + (p[0] < xm ? 1.1 : -1.1), p[1] + 1.1])); x.stroke(); x.restore();
-  }
-  function lanterneRonde(x, cx, cy, r) { // une Lanterne d'Or sertie dans l'armure
-    x.fillStyle = rad(x, cx, cy, r, r * 2.6, ['rgba(255,196,84,.42)', 'rgba(255,196,84,0)']); x.fillRect(cx - r * 2.6, cy - r * 2.6, r * 5.2, r * 5.2);
-    ell(x, cx, cy, r + 3.4, r + 3.4, lin(x, cx - r, cy - r - 3, cx + r, cy + r + 3, OR)); ell(x, cx, cy, r + 0.9, r + 0.9, '#2c1c04');
-    ell(x, cx, cy, r, r, rad(x, cx - r * 0.2, cy - r * 0.25, 0.5, r * 1.05, ['#ffffff', '#fff3b8', '#ffc24a', '#e07a14']));
-    x.strokeStyle = 'rgba(70,40,4,.85)'; x.lineWidth = 0.9; for (const k of [-0.5, 0, 0.5]) { x.beginPath(); x.moveTo(cx + k * r, cy - r * Math.sqrt(1 - k * k)); x.lineTo(cx + k * r, cy + r * Math.sqrt(1 - k * k)); x.stroke(); }
-    x.beginPath(); x.moveTo(cx - r, cy); x.lineTo(cx + r, cy); x.stroke(); ell(x, cx, cy, r * 0.55, r * 0.55); x.stroke();
-    for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + 0.26; rivet(x, cx + Math.cos(a) * (r + 2.1), cy + Math.sin(a) * (r + 2.1), 0.75); }
-  }
-  function glyphes(x, x0, x1, y, pas, seed, col = 'rgba(120,235,255,.75)') { // des signes de la ville d'en bas, qui luisent
-    const rnd = alea(seed); x.strokeStyle = col; x.lineWidth = 0.55; x.lineCap = 'round';
-    for (let px = x0; px < x1; px += pas) { x.beginPath(); for (let i = 0; i < 3; i++) { const a = (rnd() * 4 | 0) * Math.PI / 4, l = 1.3 + rnd() * 1.4, qx = px + (rnd() - 0.5) * 2, qy = y + (rnd() - 0.5) * 2; x.moveTo(qx - Math.cos(a) * l, qy - Math.sin(a) * l); x.lineTo(qx + Math.cos(a) * l, qy + Math.sin(a) * l); } x.stroke(); }
-  }
-
-  function matieres() {
-    T = { ombres: {} };
-    // --- le plastron (le haut du buste) : 300 de tour, le devant au milieu ---
-    T.plastron = tex(300, 40, x => {
-      acier(x, 300, 40, 1);
-      for (const [a, b] of [[0, 90], [210, 300]]) for (let yy = 12; yy < 38; yy += 9) { x.fillStyle = 'rgba(0,0,0,.5)'; x.fillRect(a, yy, b - a, 1.1); x.fillStyle = 'rgba(190,215,240,.20)'; x.fillRect(a, yy + 1.1, b - a, 0.6); for (let px = a + 6; px < b; px += 14) rivet(x, px, yy + 4.6, 0.8); } // les lames des côtés et du dos
-      plaque(x, [[92, 5], [208, 5], [216, 26], [198, 38.5], [102, 38.5], [84, 26]]);
-      x.strokeStyle = 'rgba(8,10,14,.7)'; x.lineWidth = 0.9; x.beginPath(); x.moveTo(98, 12); x.quadraticCurveTo(124, 30, 150, 33); x.quadraticCurveTo(176, 30, 202, 12); x.stroke(); // le creux des pectoraux
-      x.strokeStyle = 'rgba(226,185,85,.8)'; x.lineWidth = 0.6; for (let i = 0; i < 20; i++) { const a = i * TAU / 20, r1 = i % 2 ? 23 : 29; x.beginPath(); x.moveTo(150 + Math.cos(a) * 17.5, 21 + Math.sin(a) * 17.5); x.lineTo(150 + Math.cos(a) * r1, 21 + Math.sin(a) * r1); x.stroke(); } // le soleil gravé autour du cœur
-      veine(x, [[133, 20], [120, 14], [108, 20], [92, 15], [70, 21], [46, 16], [22, 21], [0, 18]]); veine(x, [[167, 20], [180, 14], [192, 20], [208, 15], [230, 21], [254, 16], [278, 21], [300, 18]]);
-      veine(x, [[142, 32], [134, 36], [128, 40]], 0.8); veine(x, [[158, 32], [166, 36], [172, 40]], 0.8); veine(x, [[150, 34], [150, 40]], 0.9);
-      lanterneRonde(x, 150, 21, 12.5);
-      glyphes(x, 96, 132, 9, 6, 3); glyphes(x, 170, 206, 9, 6, 4);
-      or(x, 0, 0, 300, 4.4); frise(x, 0, 300, 0.8, 2.8); or(x, 0, 37.6, 300, 2.4);
-    });
-    // --- le bas du buste et le ventre : des lames qui se recouvrent ---
-    T.ventre = tex(260, 36, x => {
-      acier(x, 260, 36, 2, ['#364250', '#222a34', '#12161c']);
-      for (let j = 0; j < 3; j++) { const yy = j * 12; x.fillStyle = lin(x, 0, yy, 0, yy + 12, ['#44526a', '#273040', '#161b23']); x.fillRect(0, yy, 260, 11); x.fillStyle = 'rgba(190,215,240,.26)'; x.fillRect(0, yy, 260, 0.8); x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(0, yy + 10.6, 260, 1.4);
-        for (let px = 8 + j * 5; px < 260; px += 17) rivet(x, px, yy + 8.2, 0.75); glyphes(x, 20 + j * 7, 250, yy + 4.5, 26, 10 + j, 'rgba(120,235,255,.5)'); }
-      plaque(x, [[112, 0], [148, 0], [143, 30], [130, 35.5], [117, 30]], ['#55647a', '#2f3948', '#1b212b']); // l'arête du milieu
-      veine(x, [[130, 0], [130, 10], [127, 18], [130, 27], [130, 36]], 1); veine(x, [[130, 12], [112, 16], [96, 12], [70, 18]], 0.7); veine(x, [[130, 12], [148, 16], [164, 12], [190, 18]], 0.7);
-    });
-    // --- la ceinture : la quatrième Lanterne d'Or, et l'écharpe rouge du maire ---
-    T.ceinture = tex(250, 16, x => {
-      x.fillStyle = lin(x, 0, 0, 0, 16, ['#8a1a22', '#c0303a', '#6a0f18']); x.fillRect(0, 0, 250, 16); // l'écharpe
-      const rnd = alea(7); for (let i = 0; i < 60; i++) { x.strokeStyle = rnd() < 0.5 ? 'rgba(255,170,150,.16)' : 'rgba(40,0,6,.28)'; x.lineWidth = 0.6; const px = rnd() * 250; x.beginPath(); x.moveTo(px, 2); x.quadraticCurveTo(px + 3, 8, px - 2 + rnd() * 4, 14); x.stroke(); }
-      or(x, 0, 0, 250, 2.2); or(x, 0, 13.8, 250, 2.2);
-      for (let px = 12; px < 250; px += 25) if (Math.abs(px - 125) > 20) { plaque(x, [[px - 5.5, 3.4], [px + 5.5, 3.4], [px + 5.5, 12.6], [px - 5.5, 12.6]], OR.slice(1)); rivet(x, px, 8, 1.1); }
-      lanterneRonde(x, 125, 8, 5.2);
-    });
-    // --- les tassettes : la jupe de plaques pointues ---
-    T.tassettes = tex(300, 46, x => {
-      for (let i = 0; i < 12; i++) {
-        const px = i * 25 + 12.5, long = i % 2 ? 38 : 45;
-        plaque(x, [[px - 12.4, 0], [px + 12.4, 0], [px + 12.4, long - 12], [px, long], [px - 12.4, long - 12]], i % 2 ? ['#3c4858', '#232b36', '#12161c'] : ['#4a586c', '#2b3442', '#171c24']);
-        x.strokeStyle = lin(x, 0, 0, 0, long, OR); x.lineWidth = 1.5; trait(x, [[px - 10.6, 2], [px - 10.6, long - 12.6], [px, long - 2.4], [px + 10.6, long - 12.6], [px + 10.6, 2]]); x.stroke();
-        x.strokeStyle = 'rgba(8,10,14,.6)'; x.lineWidth = 0.7; trait(x, [[px, 3], [px, long - 5]]); x.stroke();
-        veine(x, [[px, 4], [px - 2, long * 0.4], [px, long - 10]], 0.6); rivet(x, px - 7, 5, 0.8); rivet(x, px + 7, 5, 0.8);
-        glyphes(x, px - 5, px + 6, long * 0.56, 5, 20 + i, 'rgba(120,235,255,.6)');
-      }
-      or(x, 0, 0, 300, 2);
-    });
-    // --- le gorgerin (le col) et le bas du casque ---
-    T.col = tex(130, 14, x => { acier(x, 130, 14, 5, ['#4a586c', '#2a3340', '#161b22']); for (let px = 0; px < 130; px += 13) { x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(px, 0, 1, 14); x.fillStyle = 'rgba(190,215,240,.22)'; x.fillRect(px + 1, 0, 0.6, 14); rivet(x, px + 7, 10, 0.75); } or(x, 0, 0, 130, 2.6); or(x, 0, 12, 130, 2); });
-    T.nuque = tex(140, 12, x => { acier(x, 140, 12, 6, ['#2c3642', '#1a2028', '#0e1116']); for (let px = 0; px < 140; px += 7) { x.fillStyle = 'rgba(0,0,0,.5)'; x.fillRect(px, 0, 0.8, 12); } for (let px = 3.5; px < 140; px += 14) rivet(x, px, 8, 0.7); or(x, 0, 9.8, 140, 2.2); });
-    // --- le verre d'une lanterne d'épaule : six montants de bronze, un treillis, la lumière dedans ---
-    T.verre = tex(126, 30, x => {
-      x.fillStyle = lin(x, 0, 0, 0, 30, ['#ffb445', '#fff2b4', '#ffe07a', '#ff9a2a']); x.fillRect(0, 0, 126, 30);
-      for (let i = 0; i < 6; i++) { const px = i * 21 + 10.5; x.fillStyle = rad(x, px, 15, 0.5, 13, ['rgba(255,255,255,.95)', 'rgba(255,255,255,0)']); x.fillRect(px - 10.5, 0, 21, 30);
-        x.strokeStyle = 'rgba(120,58,0,.42)'; x.lineWidth = 0.5; for (let k = -2; k < 4; k++) { x.beginPath(); x.moveTo(px - 10.5, k * 9); x.lineTo(px + 10.5, k * 9 + 12); x.moveTo(px + 10.5, k * 9); x.lineTo(px - 10.5, k * 9 + 12); x.stroke(); }
-        x.strokeStyle = 'rgba(120,58,0,.55)'; x.lineWidth = 0.7; ell(x, px, 15, 4.2, 6.5); x.stroke(); }
-      for (let i = 0; i <= 6; i++) { const px = i * 21; x.fillStyle = lin(x, px - 2, 0, px + 2, 0, ['#2e1c04', '#c99a3c', '#fff0b0', '#8a6018', '#2e1c04']); x.fillRect(px - 2, 0, 4, 30); rivet(x, px, 3, 0.7); rivet(x, px, 27, 0.7); }
-      x.fillStyle = '#3a2406'; x.fillRect(0, 8.6, 126, 1.2); x.fillRect(0, 20.4, 126, 1.2);
-      or(x, 0, 0, 126, 2.4); or(x, 0, 27.6, 126, 2.4);
-    });
-    // --- les membres (dessinés couchés, de gauche à droite) ---
-    const membre = (L, ep, f) => sprite(L + 10, ep + 6, 5, ep / 2 + 3, K, x => f(x, L, ep));
-    const tube = (x, L, e0, e1, tons) => { // un tronc de cône d'acier, la lumière au-dessus
-      const p = [[-3, -e0 / 2], [L + 3, -e1 / 2], [L + 3, e1 / 2], [-3, e0 / 2]];
-      poly(x, p); x.fillStyle = lin(x, 0, -e0 / 2, 0, e0 / 2, tons || [[0, '#0b0e12'], [0.14, '#55667c'], [0.34, '#2f3a48'], [0.8, '#171c24'], [0.95, '#2a5a6c'], [1, '#0b0e12']]); x.fill();
-      x.strokeStyle = '#06090d'; x.lineWidth = 1.1; x.stroke();
+      return (M[nom] = mul(P, tour(a, px, py, k, d[0], d[1])));
     };
-    const anneau = (x, px, e, l = 3) => { x.fillStyle = lin(x, 0, -e / 2, 0, e / 2, ['#5c3e0c', '#fff6cc', '#eac566', '#a87a22', '#5c3e0c']); x.fillRect(px, -e / 2 - 0.4, l, e + 0.8); x.strokeStyle = 'rgba(40,24,2,.8)'; x.lineWidth = 0.5; x.strokeRect(px, -e / 2 - 0.4, l, e + 0.8); };
-    T.brassard = membre(46, 25, (x, L, e) => { tube(x, L, e, e * 0.9); anneau(x, 4, e); anneau(x, L - 9, e * 0.9); veine(x, [[8, -2], [18, 1], [28, -2], [38, 1]], 0.7); for (let px = 12; px < 36; px += 8) rivet(x, px, e * 0.3, 0.7); glyphes(x, 12, 36, -e * 0.26, 6, 31, 'rgba(120,235,255,.6)'); });
-    T.canon = membre(44, 32, (x, L, e) => { // l'avant-bras : un gantelet à ailettes, et le conduit de lumière vers la main
-      for (const px of [6, 16, 26]) { x.fillStyle = lin(x, 0, -e / 2 - 8, 0, -e / 2 + 3, OR); poly(x, [[px, -e / 2 + 3], [px + 4, -e / 2 - 7.5], [px + 12, -e / 2 + 3]]); x.fill(); x.strokeStyle = '#2c1c04'; x.lineWidth = 0.7; x.stroke(); }
-      tube(x, L, e, e * 0.66); anneau(x, -1, e, 4); anneau(x, L - 5, e * 0.68, 4);
-      plaque(x, [[8, -e * 0.3], [34, -e * 0.24], [36, e * 0.16], [8, e * 0.24]], ['#55647a', '#2f3948', '#1b212b']);
-      veine(x, [[10, 0], [20, -2.5], [30, 0], [42, -1]], 0.9);
-      ell(x, 22, 0, 4.6, 4.6, lin(x, 18, -4, 26, 4, OR)); ell(x, 22, 0, 3.1, 3.1, rad(x, 21.5, -0.5, 0.2, 3.2, ['#ffffff', '#ffe08a', '#e07a14']));
-    });
-    T.coude = sprite(30, 30, 15, 15, K, x => { x.fillStyle = lin(x, 0, -14, 0, 0, OR); poly(x, [[-4, -6], [0, -14.5], [4, -6]]); x.fill(); ell(x, 0, 0, 10.5, 10.5, rad(x, -3, -4, 1, 13, ['#6a7c94', '#2a3340', '#0e1116'])); x.strokeStyle = '#06090d'; x.lineWidth = 1.1; x.stroke(); x.strokeStyle = lin(x, -8, -8, 8, 8, OR); x.lineWidth = 1.6; ell(x, 0, 0, 7, 7); x.stroke(); ell(x, 0, 0, 3, 3, rad(x, -0.5, -0.5, 0.2, 3.2, ['#fff', '#ffd76a', '#c9741a'])); });
-    const doigt = (x, bx, by, ang, l, w) => { x.save(); x.translate(bx, by); x.rotate(ang); for (let k = 0; k < 3; k++) { const yy = -k * l / 3, ww = w * (1 - k * 0.14); x.fillStyle = lin(x, -ww, 0, ww, 0, ['#0e1116', '#5a6b82', '#2a3340', '#0e1116']); x.beginPath(); x.roundRect ? x.roundRect(-ww / 2, yy - l / 3, ww, l / 3 + 0.6, 1.4) : x.rect(-ww / 2, yy - l / 3, ww, l / 3 + 0.6); x.fill(); x.strokeStyle = '#06090d'; x.lineWidth = 0.7; x.stroke(); } x.fillStyle = lin(x, 0, -l - 4, 0, -l, OR); poly(x, [[-w * 0.36, -l + 0.5], [0, -l - 4.6], [w * 0.36, -l + 0.5]]); x.fill(); x.restore(); };
-    T.paume = sprite(52, 60, 26, 48, K, x => { // la main ouverte, la paume vers nous : c'est de là que part la lumière
-      for (const [bx, a, l] of [[-9.5, -0.34, 17], [-3.4, -0.11, 20], [3.2, 0.1, 19.5], [9.3, 0.32, 16]]) doigt(x, bx, -17, a, l, 6.2);
-      doigt(x, -12.5, -6, -1.15, 13, 6.4);
-      plaque(x, [[-12.5, -19], [12.5, -19], [14, -4], [9, 4], [-9, 4], [-14, -4]], ['#55647a', '#2b3442', '#161b22']);
-      or(x, -9.5, 2, 19, 3); ell(x, 0, -8, 7.6, 7.6, lin(x, -7, -15, 7, -1, OR)); ell(x, 0, -8, 5.6, 5.6, rad(x, -1, -9, 0.3, 6, ['#ffffff', '#fff2b4', '#ffc24a', '#e07a14']));
-    });
-    T.poing = sprite(34, 34, 17, 20, K, x => { // le poing fermé
-      plaque(x, [[-10, -12], [10, -12], [12.5, 2], [8, 9], [-8, 9], [-12.5, 2]], ['#5a6b82', '#2b3442', '#161b22']);
-      for (let i = 0; i < 4; i++) { const px = -8.4 + i * 5.6; x.fillStyle = lin(x, 0, 2, 0, 11, ['#55667c', '#1a2028']); x.beginPath(); x.roundRect ? x.roundRect(px - 2.5, 3, 5, 9, 2) : x.rect(px - 2.5, 3, 5, 9); x.fill(); x.strokeStyle = '#06090d'; x.lineWidth = 0.7; x.stroke(); x.fillStyle = lin(x, 0, 2, 0, 5, OR); poly(x, [[px - 1.6, 4.4], [px, 1], [px + 1.6, 4.4]]); x.fill(); }
-      or(x, -10, -13.5, 20, 3); ell(x, 0, -4, 3.6, 3.6, rad(x, -0.5, -4.5, 0.2, 3.8, ['#fff', '#ffd76a', '#c9741a']));
-    });
-    T.cuisse = membre(50, 34, (x, L, e) => { tube(x, L, e, e * 0.8); anneau(x, L - 7, e * 0.82, 3.4); veine(x, [[6, 2], [20, -2], [34, 2], [44, -1]], 0.8); glyphes(x, 8, 40, -e * 0.26, 7, 41, 'rgba(120,235,255,.55)'); });
-    T.greve = membre(52, 32, (x, L, e) => { tube(x, L, e * 0.92, e * 0.62); plaque(x, [[4, -e * 0.34], [40, -e * 0.24], [46, 0], [40, e * 0.2], [4, e * 0.26]], ['#55647a', '#2f3948', '#1b212b']); veine(x, [[6, 0], [18, -2], [30, 0], [44, 0]], 0.8); anneau(x, L - 4, e * 0.64, 3.4); for (let px = 10; px < 40; px += 10) rivet(x, px, e * 0.14, 0.7); });
-    T.genou = sprite(34, 36, 17, 18, K, x => { x.fillStyle = lin(x, 0, -17, 0, -4, OR); poly(x, [[-5, -7], [0, -17], [5, -7]]); x.fill(); x.strokeStyle = '#2c1c04'; x.lineWidth = 0.6; x.stroke(); plaque(x, [[-11, -8], [11, -8], [12.5, 4], [0, 13], [-12.5, 4]], ['#6a7c94', '#2f3948', '#151a21']); x.strokeStyle = lin(x, -8, -8, 8, 8, OR); x.lineWidth = 1.4; trait(x, [[-8.4, -5.4], [-9.6, 3], [0, 9.6], [9.6, 3], [8.4, -5.4]]); x.stroke(); ell(x, 0, -0.5, 3.4, 3.4, rad(x, -0.5, -1, 0.2, 3.6, ['#fff', '#aef0ff', '#3fa8c8'])); });
-    T.pied = sprite(44, 34, 22, 10, K, x => { // le soleret, vu de devant : la pointe vers nous
-      ell(x, 0, 14, 19, 5.5, 'rgba(0,0,0,.45)');
-      plaque(x, [[-11, -8], [11, -8], [14.5, 6], [8, 15], [0, 19.5], [-8, 15], [-14.5, 6]], ['#5a6b82', '#2b3442', '#12161c']);
-      x.strokeStyle = 'rgba(6,9,13,.8)'; x.lineWidth = 0.8; for (const yy of [-1, 5, 10.5]) { x.beginPath(); x.moveTo(-13 + yy * 0.35, yy); x.quadraticCurveTo(0, yy + 3.4, 13 - yy * 0.35, yy); x.stroke(); }
-      x.strokeStyle = lin(x, 0, -8, 0, 19, OR); x.lineWidth = 1.3; trait(x, [[-9, -6], [-12, 6], [0, 17.4], [12, 6], [9, -6]]); x.stroke(); or(x, -11, -9.6, 22, 3);
-    });
-    T.cape = sprite(220, 206, 110, 6, K, x => {
-      const n = 8, bas = []; for (let i = 0; i <= n; i++) bas.push([mel(-96, 96, i / n), 186 + (i % 2 ? 6 : 0) - Math.abs(i - 4) * 1.5]);
-      x.beginPath(); x.moveTo(-56, 0); x.bezierCurveTo(-84, 56, -104, 120, bas[0][0], bas[0][1]);
-      for (let i = 1; i <= n; i++) x.quadraticCurveTo((bas[i - 1][0] + bas[i][0]) / 2, Math.max(bas[i - 1][1], bas[i][1]) + 6, bas[i][0], bas[i][1]);
-      x.bezierCurveTo(104, 120, 84, 56, 56, 0); x.closePath();
-      x.fillStyle = lin(x, 0, 0, 0, 192, [[0, '#96182a'], [0.5, '#600d18'], [1, '#2c050c']]); x.fill(); x.strokeStyle = '#12020a'; x.lineWidth = 1.4; x.stroke();
-      x.save(); x.clip();
-      for (let i = 0; i <= n; i++) { const tx = mel(-52, 52, i / n); x.strokeStyle = i % 2 ? 'rgba(20,0,6,.5)' : 'rgba(255,130,130,.14)'; x.lineWidth = i % 2 ? 6 : 2.6; x.beginPath(); x.moveTo(tx, 8); x.quadraticCurveTo(mel(tx, bas[i][0], 0.45), 90, bas[i][0], bas[i][1]); x.stroke(); } // les plis
-      const rnd = alea(91); for (let i = 0; i < 500; i++) { x.fillStyle = rnd() < 0.5 ? 'rgba(255,160,150,.05)' : 'rgba(20,0,4,.10)'; x.fillRect(-100 + rnd() * 200, rnd() * 190, 0.7, 2 + rnd() * 3); } // le velours
-      x.fillStyle = lin(x, 0, 150, 0, 196, ['rgba(255,70,30,0)', 'rgba(255,90,40,.30)']); x.fillRect(-110, 150, 220, 50); // la lueur rouge du sol
-      x.strokeStyle = lin(x, -96, 0, 96, 0, ['#7a5414', '#eac566', '#fff6cc', '#eac566', '#7a5414']); x.lineWidth = 3.2; x.beginPath(); x.moveTo(bas[0][0], bas[0][1] - 4);
-      for (let i = 1; i <= n; i++) x.quadraticCurveTo((bas[i - 1][0] + bas[i][0]) / 2, Math.max(bas[i - 1][1], bas[i][1]) + 2, bas[i][0], bas[i][1] - 4); x.stroke(); // le galon d'or
-      x.lineWidth = 0.9; x.strokeStyle = 'rgba(234,197,102,.75)'; x.beginPath(); for (let i = 0; i < n; i++) { const xa = bas[i][0], xb = bas[i + 1][0], ya = Math.min(bas[i][1], bas[i + 1][1]) - 13; x.moveTo(xa + 4, ya); x.lineTo((xa + xb) / 2, ya - 9); x.lineTo(xb - 4, ya); x.moveTo((xa + xb) / 2 - 2.5, ya - 15); x.lineTo((xa + xb) / 2, ya - 19); x.lineTo((xa + xb) / 2 + 2.5, ya - 15); x.lineTo((xa + xb) / 2, ya - 11); x.closePath(); } x.stroke(); // la broderie
-      x.restore();
-    });
-    // --- le casque : la boule d'acier sombre (la lumière ne tourne pas avec lui) ---
-    T.dome = sprite(60, 64, 30, 32, K, x => {
-      ell(x, 0, 0, 25, 27, rad(x, -9, -12, 2, 36, [[0, '#8496ac'], [0.25, '#46566a'], [0.6, '#1f2832'], [1, '#07090c']]));
-      const rnd = alea(77); x.save(); ell(x, 0, 0, 25, 27); x.clip();
-      for (let i = 0; i < 260; i++) { x.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.12)'; x.fillRect((rnd() * 2 - 1) * 25, (rnd() * 2 - 1) * 27, 0.6, 1 + rnd() * 3); }
-      x.strokeStyle = 'rgba(130,235,255,.55)'; x.lineWidth = 2.2; ell(x, 0, 0, 24.2, 26.2); x.stroke(); // le liseré de la lumière du portail
-      x.restore(); x.strokeStyle = '#05070a'; x.lineWidth = 1.3; ell(x, 0, 0, 25, 27); x.stroke();
-    });
-    T.toit = sprite(60, 34, 30, 30, K, x => { // le toit d'une lanterne : une petite pagode d'or
-      poly(x, [[-25, 0], [-17, -9], [-9, -12], [-6, -21], [0, -29], [6, -21], [9, -12], [17, -9], [25, 0], [0, 4]]); x.fillStyle = lin(x, -25, 0, 25, 0, ['#3a2606', '#b8892c', '#fff3c0', '#d6a544', '#7a5414', '#2c1c04']); x.fill(); x.strokeStyle = '#2c1c04'; x.lineWidth = 0.9; x.stroke();
-      x.strokeStyle = 'rgba(60,36,4,.7)'; x.lineWidth = 0.6; for (const k of [-0.62, -0.3, 0, 0.3, 0.62]) { x.beginPath(); x.moveTo(k * 8, -12); x.lineTo(k * 34, 1); x.stroke(); }
-      ell(x, 0, -29, 2.6, 2.6, rad(x, -0.5, -29.5, 0.2, 2.8, ['#fff', '#aef0ff', '#3fa8c8']));
-    });
+    for (const m of def.morceaux) T(m.nom);
+    return M;
   }
-  function ombre(rx, rz, h) { // le volume d'un corps rond : sombre sur les bords, un reflet, le liseré froid du portail
-    const cle = rx + '/' + rz + '/' + h; if (T.ombres[cle]) return T.ombres[cle];
-    return (T.ombres[cle] = sprite(rx * 2 + 2, h + rz * E + 2, rx + 1, 1, K, x => {
-      for (let i = -rx; i < rx; i += 0.5) {
-        const t = (i + 0.25) / rx, a = Math.abs(t), yo = Math.sqrt(Math.max(0, 1 - t * t)) * rz * E;
-        x.fillStyle = `rgba(0,0,0,${0.8 * Math.pow(a, 2.4)})`; x.fillRect(i, yo, 0.56, h);
-        const sp = 0.24 * Math.exp(-Math.pow((t + 0.36) / 0.15, 2)); if (sp > 0.01) { x.fillStyle = `rgba(235,245,255,${sp})`; x.fillRect(i, yo, 0.56, h); }
-        if (a > 0.82) { x.fillStyle = `rgba(130,235,255,${0.6 * (a - 0.82) / 0.18})`; x.fillRect(i, yo, 0.56, h); }
-        if (a > 0.968) { x.fillStyle = 'rgba(5,7,10,.92)'; x.fillRect(i, yo, 0.56, h); }
+  // poser un pantin : (x, y) ses pieds sur la toile ; f : unités du jeu par pixel de planche ; miroir : -1 pour le retourner
+  function poser(g, nom, pose, x, y, f, miroir) {
+    const def = DEF[nom], p = planches[nom]; if (!def || !p || !p.ok) return false;
+    const M = matrices(def, pose), R0 = [f * miroir, 0, 0, f, x, y];
+    for (const m of def.ordre) {
+      const Mm = mul(R0, M[m.nom]), r = m.r;
+      g.save(); g.transform(Mm[0], Mm[1], Mm[2], Mm[3], Mm[4], Mm[5]);
+      g.drawImage(p.img, r[0], r[1], r[2], r[3], m.o[0], m.o[1], r[2], r[3]);
+      g.restore();
+    }
+    return true;
+  }
+
+  // ---------- les mouvements ----------
+  const lisse = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+  // le pas, en musique : tout le monde tape du même pied pile sur le temps ; la paire « pied » vient de taper, l'autre se lève
+  // pendant le temps pour taper au suivant. [levée de la paire 0, levée de la paire 1]
+  function levees(o) {
+    if (o.etat !== 'marche' || o.fige) return [0, 0];
+    const monte = lisse((o.phi - 0.25) / 0.62), tombe = Math.max(0, 1 - o.phi / 0.1);
+    return o.pied ? [monte, tombe] : [tombe, monte];
+  }
+  const impact = o => o.etat === 'marche' && !o.fige ? Math.max(0, 1 - o.phi / 0.12) : 0;
+  const cloche = u => Math.sin(Math.max(0, Math.min(1, u)) * Math.PI);
+  const ANIM = {
+    rodeur(o, h) {
+      const [lA, lB] = levees(o), imp = impact(o), a = {}, w = o.t * 5 + o.id;
+      a.avH = -10 * lA; a.avM = -35 * lA; a.avP = 20 * lA; a.fH1 = -6 * lA; a.fH2 = 18 * lA; a.fH3 = -25 * lA; a.fH4 = 12 * lA;
+      a.fA1 = -25 * lB; a.fA2 = 15 * lB; a.arH = -6 * lB; a.arM = 18 * lB; a.arB = -25 * lB; a.arP = 12 * lB;
+      if (!o.fige) { a.q1 = 8 * Math.sin(w); a.q2 = 10 * Math.sin(w - 0.7); a.q3 = 10 * Math.sin(w - 1.4); a.q4 = 8 * Math.sin(w - 2.1); }
+      a.tete = 4 * imp - 3 * Math.max(lA, lB);
+      let dx = 0, dy = -0.03 * h * Math.max(lA, lB) + 0.015 * h * imp, r = 0;
+      if (o.etat === 'arme') { dy += 0.05 * h; r = 4; Object.assign(a, { tete: 10, avH: 12, avM: -18, fA1: -10, arH: 10, q1: -20, q2: -10 }); }
+      if (o.etat === 'frappe') { const s = cloche(o.u); dx = 0.12 * h * s; r = 7 * s; Object.assign(a, { tete: 14 * s, avH: -30 * s, avM: -35 * s, fA1: -35 * s, fA2: 20 * s }); }
+      return { a, corps: C(dx, dy, r) };
+    },
+    belier(o, h) {
+      const [lA, lB] = levees(o), imp = impact(o), a = {};
+      a.avEpaule = -6 * lA; a.avAvant = -22 * lA; a.avSabot = 25 * lA; a.fArr = 14 * lA;
+      a.fAv = -18 * lB; a.fAvSabot = 20 * lB; a.arCuisse = -6 * lB; a.arJambe = 25 * lB; a.arSabot = -15 * lB;
+      a.tete = 3 * imp;
+      let dx = 0, dy = -0.02 * h * Math.max(lA, lB) + 0.012 * h * imp, r = 0;
+      if (o.etat === 'gratte') { const k = Math.floor(o.t * 7) % 2; Object.assign(a, { tete: 9, avEpaule: 0, avAvant: k ? -28 : 12, avSabot: k ? 25 : -8, fAv: 0, fAvSabot: 0 }); r = 3; dy = 0.01 * h; }
+      if (o.etat === 'charge') {
+        const w = o.t * 14, g1 = Math.abs(Math.sin(w)), g2 = Math.abs(Math.cos(w));
+        Object.assign(a, { tete: 14, avEpaule: -8 * g1, avAvant: -30 * g1, avSabot: 25 * g1, fArr: 18 * g1, fAv: -24 * g2, fAvSabot: 22 * g2, arJambe: 28 * g2, arSabot: -15 * g2 });
+        r = 5; dy = -0.03 * h * Math.max(g1, g2);
       }
+      if (o.etat === 'arme') { a.tete = -8; dy = 0.02 * h; r = -2; }
+      if (o.etat === 'frappe') { const s = cloche(o.u); a.tete = 18 * s; dx = 0.08 * h * s; r = 4 * s; }
+      return { a, corps: C(dx, dy, r) };
+    },
+    mortier(o, h) {
+      const [lA, lB] = levees(o), imp = impact(o), a = {};
+      a.gAv = 14 * lA; a.dArr = 10 * lA; a.dAv = 12 * lB;
+      const d = { gAv: [0, -0.05 * h * lA], dArr: [0, -0.04 * h * lA], dAv: [0, -0.06 * h * lB] };
+      a.bras = 2 * imp;
+      let dy = -0.015 * h * Math.max(lA, lB) + 0.012 * h * imp, r = 0;
+      if (o.etat === 'arme') { a.bras = 18 + 2 * Math.sin(o.t * 40); dy += 0.02 * h; }
+      if (o.tf < 0.7) { const u = o.tf / 0.7; a.bras = u < 0.25 ? 18 - 73 * lisse(u / 0.25) : -55 + 55 * lisse((u - 0.25) / 0.75); r = -3 * cloche(u * 2); }
+      return { a, d, corps: C(0, dy, r) };
+    },
+    faucheur(o, h) {
+      const [lA, lB] = levees(o), imp = impact(o), a = {};
+      a.gCuisse = 15 * lA; a.gJambe = -20 * lA; a.gPied = 5 * lA; a.dCuisse = -15 * lB; a.dJambe = 20 * lB; a.dPied = -5 * lB;
+      a.faux = o.fige ? 0 : 3 * Math.sin(o.t * 1.3 + o.id) - 2 * imp;
+      let dy = -0.02 * h * Math.max(lA, lB) + 0.01 * h * imp, r = 2 * (lA - lB);
+      if (o.etat === 'arme') { a.faux = 18 + 1.5 * Math.sin(o.t * 40); r = -3; }
+      if (o.tf < 0.5) { const u = o.tf / 0.5; a.faux = u < 0.3 ? 18 - 50 * lisse(u / 0.3) : -32 + 32 * lisse((u - 0.3) / 0.7); r = 4 * cloche(u); }
+      return { a, corps: C(0, dy, r) };
+    },
+    'porte-dalle'(o, h) {
+      const [lA, lB] = levees(o), imp = impact(o), a = { gJ: 8 * lA, dJ: -8 * lB };
+      const d = { gJ: [0, -0.05 * h * lA], dJ: [0, -0.05 * h * lB] };
+      let dy = -0.02 * h * Math.max(lA, lB) + 0.012 * h * imp, r = 2.5 * (lB - lA), s = 1;
+      if (o.etat === 'arme') dy -= 0.04 * h;
+      if (o.etat === 'frappe') { const c = cloche(o.u); dy += 0.03 * h * c; s = 1 + 0.06 * c; }
+      return { a, d, corps: C(0, dy, r, s, s) };
+    },
+    'porte-dalle-nu'(o, h) { return ANIM_NU(o, h); },
+    cuirasse(o, h) {
+      const [lA, lB] = levees(o), imp = impact(o), a = {};
+      a.cuG = 12 * lA; a.jG = -18 * lA; a.cuD = -12 * lB; a.jD = 18 * lB; a.bG = 8 * (lB - lA); a.bD = 8 * (lB - lA);
+      let dy = -0.02 * h * Math.max(lA, lB) + 0.012 * h * imp, r = 3 * (lA - lB);
+      if (o.etat === 'arme') { a.bG = 35; a.bD = -35; dy += 0.02 * h; }
+      if (o.etat === 'frappe') { const c = cloche(o.u); a.bG = -15 * c; a.bD = 15 * c; dy += 0.02 * h * c; }
+      return { a, corps: C(0, dy, r), boule: o.etat === 'tourne' };
+    },
+    colosse(o, h) {
+      const [lA, lB] = levees(o), imp = impact(o), a = {};
+      a.jG = 5 * lA; a.jD = -5 * lB; a.bG = -6 * lA + 4 * lB; a.bD = 6 * lB - 4 * lA;
+      const d = { jG: [0, -0.04 * h * lA], jD: [0, -0.04 * h * lB], bG: [0, -0.02 * h * lA], bD: [0, -0.02 * h * lB] };
+      let dy = -0.012 * h * Math.max(lA, lB) + 0.014 * h * imp, r = 1.5 * (lB - lA), sy = 1;
+      if (o.etat === 'arme') { a.bG = 28 + Math.sin(o.t * 30); a.bD = -a.bG; dy -= 0.02 * h; }
+      if (o.etat === 'frappe') { const c = cloche(o.u); a.bG = 28 - 36 * lisse(o.u * 2.5); a.bD = -a.bG; dy += 0.04 * h * c; sy = 1 - 0.04 * c; }
+      return { a, d, corps: C(0, dy, r, 1, sy) };
+    },
+  };
+  // le porte-dalle sans sa dalle (si son pantin existe) : il marche, les poings serrés
+  function ANIM_NU(o, h) {
+    const [lA, lB] = levees(o), imp = impact(o), a = {};
+    const def = DEF['porte-dalle-nu'], noms = def ? def.morceaux.map(m => m.nom) : [];
+    const d = {};
+    if (noms.includes('gJ')) { a.gJ = 8 * lA; d.gJ = [0, -0.05 * h * lA]; }
+    if (noms.includes('dJ')) { a.dJ = -8 * lB; d.dJ = [0, -0.05 * h * lB]; }
+    if (noms.includes('bG')) a.bG = 6 * (lB - lA) + (o.etat === 'arme' ? 25 : 0);
+    if (noms.includes('bD')) a.bD = 6 * (lB - lA) - (o.etat === 'arme' ? 25 : 0);
+    const dy = -0.02 * h * Math.max(lA, lB) + 0.012 * h * imp;
+    return { a, d, corps: C(0, dy, 2.5 * (lB - lA)) };
+  }
+
+  // ---------- le dessin ----------
+  let hors = null, horsG = null;                      // une toile à part, pour teinter un golem (gelé, ou qui sort du portail)
+  function normal(o) {
+    return { etat: o.etat || 'marche', phi: o.phi == null ? 0.4 : o.phi, pied: o.pied ? 1 : 0, t: o.t || 0, id: o.id || 0, u: o.u || 0,
+      tf: o.tf == null ? 9 : o.tf, fige: !!(o.gele || o.fige), k: o.k || 0 };
+  }
+  function choisir(type, o) {
+    let nom = PANTIN[type];
+    if (type === 'bouclier' && o.sansBouclier && DEF['porte-dalle-nu'] && pret('porte-dalle-nu')) nom = 'porte-dalle-nu';
+    return nom;
+  }
+  function brut(g, type, nom, x, y, sc, o) {
+    const T = TYPES[type], def = DEF[nom], f = T.haut * sc / def.haut, oo = normal(o);
+    const miroir = def.sens && o.yaw && def.sens * o.yaw < 0 ? -1 : 1;
+    const pose = ANIM[nom](oo, def.haut);
+    if (pose.boule && def.boule) { boule(g, nom, def, x, y, f, miroir, oo); return; }
+    if (o.grandit != null && o.grandit < 1) { const k = o.grandit; pose.corps = mul([k, 0, 0, k, 0, 0], pose.corps); }
+    poser(g, nom, pose, x, y, f, miroir);
+  }
+  // le cuirassé roulé en boule : il tourne sur lui-même
+  function boule(g, nom, def, x, y, f, miroir, o) {
+    const p = planches[nom], r = def.boule.r; f *= 1.3; const R = r[3] / 2 * f;
+    g.save(); g.translate(x, y - R * 0.98); g.scale(miroir, 0.97 + 0.03 * Math.sin(o.t * 30)); g.rotate((o.k * 0.5 + o.t * 3) * Math.PI);
+    g.drawImage(p.img, r[0], r[1], r[2], r[3], -r[2] / 2 * f, -r[3] / 2 * f, r[2] * f, r[3] * f); g.restore();
+  }
+  // dessiner un golem : (x, y) ses pieds sur la toile ; sc sa taille (1 : à la profondeur du Barde)
+  // o : { yaw, etat, k, pied, phi, t, id, u, tf, sansBouclier, gele, teinte, alpha, grandit }
+  function dessiner(g, type, x, y, sc, o, leve = 1) {
+    const T = TYPES[type], nom = choisir(type, o), top = y - T.haut * sc;
+    if (!DEF[nom] || !pret(nom)) { planche(nom); return top; }
+    const teinte = o.gele ? 'rgba(150,225,255,.45)' : o.teinte, alpha = o.alpha == null ? 1 : o.alpha;
+    if (!teinte) { if (alpha < 1) g.globalAlpha = alpha; brut(g, type, nom, x, y, sc, o); if (alpha < 1) g.globalAlpha = 1; return top; }
+    // teinté : on le peint à part, on le colore, puis on le pose
+    const def = DEF[nom], f = T.haut * sc / def.haut, b = def.boite, m = g.getTransform(), K = Math.max(0.5, Math.hypot(m.a, m.b));
+    const marge = 0.25, hw = Math.max(-b[0], b[0] + b[2]) * (1 + marge) * f, bw = 2 * hw, bh = b[3] * (1 + 2 * marge) * f, bx = x - hw, by = y - b[3] * (1 + marge) * f;
+    const cw = Math.ceil(bw * K), ch = Math.ceil(bh * K);
+    if (!hors) { hors = toile(cw, ch); horsG = hors.getContext('2d'); }
+    if (hors.width < cw || hors.height < ch) { hors.width = Math.max(hors.width, cw); hors.height = Math.max(hors.height, ch); }
+    horsG.setTransform(1, 0, 0, 1, 0, 0); horsG.globalCompositeOperation = 'source-over'; horsG.clearRect(0, 0, cw + 2, ch + 2);
+    horsG.setTransform(K, 0, 0, K, -bx * K, -by * K);
+    brut(horsG, type, nom, x, y, sc, o);
+    horsG.setTransform(1, 0, 0, 1, 0, 0); horsG.globalCompositeOperation = 'source-atop'; horsG.fillStyle = teinte; horsG.fillRect(0, 0, cw, ch);
+    horsG.globalCompositeOperation = 'source-over';
+    if (alpha < 1) g.globalAlpha = alpha;
+    g.drawImage(hors, 0, 0, cw, ch, bx, by, cw / K, ch / K);
+    if (alpha < 1) g.globalAlpha = 1;
+    return top;
+  }
+  // un golem qui vole en morceaux : t (secondes depuis sa mort), graine (pour que chaque mort soit différente)
+  function eclater(g, type, x, y, sc, o, t, graine = 1) {
+    const T = TYPES[type], nom = choisir(type, o), def = DEF[nom], p = planches[nom];
+    if (!def || !p || !p.ok || t > 1.1) return;
+    const f = T.haut * sc / def.haut, oo = normal({ ...o, etat: 'marche', phi: 0.5 });
+    const miroir = def.sens && o.yaw && def.sens * o.yaw < 0 ? -1 : 1;
+    const M = matrices(def, ANIM[nom](oo, def.haut)), R0 = [f * miroir, 0, 0, f, x, y], Hh = T.haut * sc;
+    let s = (graine * 9301 + 49297) % 233280; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+    g.globalAlpha = Math.max(0, 1 - t / 1.1);
+    for (const m of def.ordre) {
+      const Mm = mul(R0, M[m.nom]), r = m.r, c = app(Mm, m.o[0] + r[2] / 2, m.o[1] + r[3] / 2);
+      const vx = (rnd() - 0.5) * 2.2 * Hh, vy = -(0.4 + rnd() * 0.9) * 1.6 * Hh, vr = (rnd() - 0.5) * 12;
+      const dx = vx * t, dy = vy * t + 4.2 * Hh * t * t, F = mul([1, 0, 0, 1, dx, dy], mul(tour(vr * t, c[0], c[1]), Mm));
+      g.save(); g.transform(F[0], F[1], F[2], F[3], F[4], F[5]); g.drawImage(p.img, r[0], r[1], r[2], r[3], m.o[0], m.o[1], r[2], r[3]); g.restore();
+    }
+    g.globalAlpha = 1;
+  }
+
+  // la dalle lâchée par terre (une petite toile faite une fois, quand l'image du porte-dalle est là)
+  function dalle() {
+    if (dalle.s) return dalle.s;
+    const nom = 'porte-dalle', def = DEF[nom], p = planches[nom];
+    if (!def || !def.dalle || !p || !p.ok) return { c: toile(1, 1), w: 0, h: 0, ox: 0, oy: 0 };
+    const r = def.dalle.r, w = TYPES.bouclier.haut * 0.78, h = w * r[3] / r[2];
+    return (dalle.s = sprite(w + 10, h * 0.42 + 14, w / 2 + 5, h * 0.21 + 7, 2, x => {
+      ell(x, 0, 3, w * 0.52, h * 0.2, 'rgba(0,0,0,.45)');
+      x.save(); x.scale(1, 0.38); x.rotate(-0.04); x.drawImage(p.img, r[0], r[1], r[2], r[3], -w / 2, -h / 2 - 6, w, h); x.restore();
     }));
   }
+  // la pierre de lave du mortier, en vol
+  const eclat = () => eclat.s || (eclat.s = sprite(40, 40, 20, 20, 2, x => {
+    x.fillStyle = rad(x, -3, -4, 1, 16, ['#fff2b0', '#ffb347', '#e0521a', '#7a1606', '#2a0603']);
+    x.beginPath(); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, rr = 12 + (i % 3) * 1.8; i ? x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : x.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } x.closePath(); x.fill();
+    x.strokeStyle = 'rgba(255,214,120,.9)'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(-7, -2); x.lineTo(-1, 1); x.lineTo(5, -4); x.moveTo(-1, 1); x.lineTo(1, 8); x.stroke();
+  }));
 
-  // ================= le squelette =================
+  return {
+    TYPES, TAILLE, PANTIN, DEF, dessiner, eclater, prevoir, dalle, eclat,
+    regler() {}, precuire() {}, image() { return null; },
+    set base(b) { BASE = b; }, pret,
+    get file() { let n = 0; for (const k in planches) if (!planches[k].ok && !planches[k].err) n++; return n; },
+    get cuits() { let n = 0; for (const k in planches) if (planches[k].ok) n++; return n; }, get cuites() { return Object.keys(planches).length; },
+  };
+})();
+
+// ===== GROSBEC EN 2D (version 10 — 5 décembre) : l'image A validée (Higgsfield), découpée : son corps sans bras (une 2ᵉ image
+// Higgsfield, recalée au pixel), sa tête, ses deux épaulières-lanternes, ses bras (le haut, l'avant-bras et le poing). Il garde
+// TOUS ses gestes d'avant (les mêmes images clés, la même mécanique) : on dit où poser la main, le coude se place tout seul.
+// Romain (5 déc.) : « Grosbec en 2D, animé, très grand, qui fait bien peur », devant la porte blanche, en haut des marches.
+const Gros = (() => {
+  const { TAU, lueur, mel, doux } = Ou;
+  const D0 = PANTINS.grosbec, P = D0.points, MO = D0.morceaux;
+  const HAUT = D0.haut;                           // sa hauteur, en pixels de sa planche
+  let K = 2, gk = 0.3, S = null, img = null, ok = false, BASE = 'images/';
   const REPOS = { cap: 0, tors: 0, tete: 0, penche: 0.04, roulis: 0, bas: 0, hoche: 0, cape: 0, pied: 0,
     gx: -76, gy: 26, gz: 6, go: 0, dx: 76, dy: 26, dz: 6, do_: 0,   // les mains (g : à gauche de l'écran), dans le repère du buste ; ouverte ou non
     lumG: 1, lumD: 1, lumC: 1, yeux: 1, orbe: 0 };
   const VIT = { cap: 9, tors: 11, tete: 13, penche: 13, roulis: 9, bas: 13, hoche: 12, cape: 5, pied: 22, gx: 17, gy: 17, gz: 17, dx: 17, dy: 17, dz: 17, go: 30, do_: 30, lumG: 16, lumD: 16, lumC: 16, yeux: 16, orbe: 16 };
-  const pr = q => { const p = 1 + q[2] * 0.0025; return [q[0] * p, -150 + (q[1] + q[2] * E + 150) * p, p, q[2]]; };
-  function reperes(S) {
-    const a = S.cap + S.tors, cc = Math.cos(a), sc = Math.sin(a), cl = Math.cos(S.penche), sl = Math.sin(S.penche), cr = Math.cos(S.roulis), sr = Math.sin(S.roulis);
-    const bu = (lx, ly, lz) => { const x1 = lx * cc + lz * sc, z1 = -lx * sc + lz * cc, y2 = ly * cl + z1 * sl, z2 = z1 * cl - ly * sl; return [x1 * cr - y2 * sr, Y0 + S.bas + x1 * sr + y2 * cr, z2]; };
-    const hc = Math.cos(S.cap), hs = Math.sin(S.cap), ha = (lx, y, lz) => [lx * hc + lz * hs, y + S.bas, -lx * hs + lz * hc];
-    const ct = Math.cos(S.tete), st = Math.sin(S.tete), cn = Math.cos(S.hoche), sn = Math.sin(S.hoche);
-    const te = (hx, hy, hz) => { const x1 = hx * ct + hz * st, z1 = -hx * st + hz * ct; return bu(x1, -96 + hy * cn + z1 * sn, z1 * cn - hy * sn); };
-    return { bu, ha, te, psiB: a, psiH: S.cap, psiT: a + S.tete };
-  }
-  function ik(A, H, a, b, pole) { // deux os : où est le coude (ou le genou) ?
-    let d = [H[0] - A[0], H[1] - A[1], H[2] - A[2]]; const L = Math.hypot(d[0], d[1], d[2]) || 1, Lc = borne(L, Math.abs(a - b) + 1, a + b - 0.4); d = d.map(v => v / L);
-    const m = (a * a - b * b + Lc * Lc) / (2 * Lc), h = Math.sqrt(Math.max(0, a * a - m * m)), dp = pole[0] * d[0] + pole[1] * d[1] + pole[2] * d[2];
-    let q = [pole[0] - d[0] * dp, pole[1] - d[1] * dp, pole[2] - d[2] * dp]; const ql = Math.hypot(q[0], q[1], q[2]) || 1; q = q.map(v => v / ql);
-    return [[A[0] + d[0] * m + q[0] * h, A[1] + d[1] * m + q[1] * h, A[2] + d[2] * m + q[2] * h], [A[0] + d[0] * Lc, A[1] + d[1] * Lc, A[2] + d[2] * Lc]];
-  }
-
-  // ================= le dessin =================
-  function bande(tx, sy, sh, C, rx, rz, psi, h, n = 14) { // un corps rond habillé de sa texture, vu sous l'angle psi
-    const p = C[2], RX = rx * p; let f0 = -Math.PI / 2, x0 = -RX;
-    for (let i = 1; i <= n; i++) {
-      const f1 = -Math.PI / 2 + i * Math.PI / n, x1 = Math.sin(f1) * RX; let u0 = ((f0 - psi + Math.PI) / TAU) % 1; if (u0 < 0) u0 += 1;
-      g.drawImage(tx.c, u0 * tx.pw, sy * tx.k, tx.pw / (2 * n), sh * tx.k, C[0] + x0 - 0.25, C[1] + Math.cos((f0 + f1) / 2) * rz * E * p, x1 - x0 + 0.5, h * p);
-      f0 = f1; x0 = x1;
-    }
-    const o = ombre(rx, rz, h); g.drawImage(o.c, C[0] - o.ox * p, C[1] - o.oy * p, o.w * p, o.h * p);
-  }
-  function cercle(C, rx, rz, lw = 2, col) { // le bord roulé d'une pièce : un arc d'or, côté devant
-    g.strokeStyle = col || lin(g, C[0] - rx, 0, C[0] + rx, 0, ['#4a300a', '#eac566', '#fff6cc', '#c99a3c', '#3a2606']); g.lineWidth = lw * C[2];
-    g.beginPath(); g.ellipse(C[0], C[1], rx * C[2], rz * E * C[2], 0, 0, Math.PI); g.stroke();
-  }
-  function couvercle(C, rx, rz, tons) { g.fillStyle = lin(g, C[0] - rx, 0, C[0] + rx, 0, tons); g.beginPath(); g.ellipse(C[0], C[1], rx * C[2], rz * E * C[2], 0, 0, TAU); g.fill(); g.strokeStyle = '#05070a'; g.lineWidth = 1; g.stroke(); }
-  function os(sp, A, B) { // un membre posé entre deux points
-    const dx = B[0] - A[0], dy = B[1] - A[1], len = Math.max(6, Math.hypot(dx, dy)), pm = (A[2] + B[2]) / 2, L0 = sp.w - 10, sx = len / L0;
-    g.save(); g.translate(A[0], A[1]); g.rotate(Math.atan2(dy, dx)); if (dx < 0) g.scale(1, -1);
-    g.drawImage(sp.c, -sp.ox * sx, -sp.oy * pm, sp.w * sx, sp.h * pm); g.restore();
-  }
-  function pose(sp, C, rot = 0, k = 1, miroir = 1) { g.save(); g.translate(C[0], C[1]); g.rotate(rot); g.scale(miroir * k * C[2], k * C[2]); g.drawImage(sp.c, -sp.ox, -sp.oy, sp.w, sp.h); g.restore(); }
-  function halo(C, r, rgb, a, aplati = 1) { if (a <= 0.01) return; const s = lueur(64, rgb, aplati, 0.6, 1), k = r / 64 * C[2]; g.globalAlpha = Math.min(1, a); g.drawImage(s.c, C[0] - s.ox * k, C[1] - s.oy * k, s.w * k, s.h * k); g.globalAlpha = 1; }
-
-  function cape(S, R, now) { // la cape rouge du maire, derrière lui : peinte une fois, elle suit les épaules, se penche et s'ouvre
-    const eG = pr(R.bu(-50, -62, -14)), eD = pr(R.bu(50, -62, -14)), mx = (eG[0] + eD[0]) / 2, my = (eG[1] + eD[1]) / 2;
-    const sw = Math.sin(now * 1.3) * 5 + S.cape * -8 - Math.sin(R.psiB) * 30, ouv = 1 + Math.max(0, S.cape) * 0.28 + Math.sin(now * 2.1) * 0.012, lev = Math.max(0, S.cape) * 30 + Math.max(0, -S.cape) * 6, hc = -4 - lev - my;
-    g.save(); g.transform(ouv, 0, (sw - mx) / 190, hc / 190, mx, my); g.drawImage(T.cape.c, -T.cape.ox, -T.cape.oy, T.cape.w, T.cape.h); g.restore();
-  }
-  function jambes(S, R) {
-    const l = [];
-    for (const sd of [-1, 1]) {
-      const H = R.ha(sd * 21, -108, 0), lev = sd < 0 ? S.pied : 0, F = [sd * 30, -15 - lev * 26, 4 + lev * 10], [G] = ik(H, F, 50, 50, [sd * 0.35, 0, 1]);
-      l.push({ sd, H: pr(H), G: pr(G), F: pr(F), z: H[2], lev });
-    }
-    l.sort((a, b) => a.z - b.z);
-    for (const j of l) {
-      os(T.cuisse, j.H, j.G); os(T.greve, j.G, j.F); pose(T.genou, j.G, 0, 1.15);
-      pose(T.pied, [j.F[0], j.F[1] + 13 * j.F[2], j.F[2]], j.sd * 0.16 + Math.sin(R.psiH) * 0.3, 1.25);
-    }
-  }
-  function unBras(S, R, sd) {
-    const m = sd < 0 ? 'g' : 'd', ouv = S[sd < 0 ? 'go' : 'do_'] > 0.5, Ep = [sd * 55, -58, 0], Hd = [S[m + 'x'], S[m + 'y'], S[m + 'z']];
-    const [Co, Ma] = ik(Ep, Hd, 46, 44, [sd * 0.85, 0.45, -0.5]);
-    const A = pr(R.bu(...Ep)), B = pr(R.bu(...Co)), C = pr(R.bu(...Ma));
-    return { sd, A, B, C, ouv, z: Math.max(B[3], C[3]), lum: S[sd < 0 ? 'lumG' : 'lumD'] };
-  }
-  function dessinBras(b) {
-    os(T.brassard, b.A, b.B); os(T.canon, b.B, b.C); pose(T.coude, b.B, 0, 1);
-    const ang = Math.atan2(b.C[1] - b.B[1], b.C[0] - b.B[0]);
-    if (b.ouv) { pose(T.paume, [b.C[0], b.C[1] + 4 * b.C[2], b.C[2]], b.sd * 0.2 + Math.max(-0.7, Math.min(0.7, (ang + Math.PI / 2) * 0.5)), 1.12, b.sd < 0 ? -1 : 1); halo([b.C[0], b.C[1] - 6 * b.C[2], b.C[2]], 26, '255,214,110', 0.5 * b.lum); }
-    else pose(T.poing, [b.C[0] + Math.cos(ang) * 7 * b.C[2], b.C[1] + Math.sin(ang) * 7 * b.C[2], b.C[2]], ang - Math.PI / 2, 1.05, b.sd < 0 ? -1 : 1);
-  }
-  function lanterne(S, R, sd, pul) { // une épaulière-lanterne
-    const C0 = R.bu(sd * 68, -65, 0), c = pr(C0), p = c[2], lum = S[sd < 0 ? 'lumG' : 'lumD'];
-    halo(c, 58, '255,196,84', 0.34 * lum + pul * 0.12);
-    const spa = pr(R.bu(sd * 61, -49, 0)); // la spalière : la plaque qui la porte, sur l'épaule
-    g.fillStyle = lin(g, spa[0] - 26, 0, spa[0] + 26, 0, ['#0b0e12', '#55667c', '#2f3a48', '#12161c']); g.beginPath(); g.ellipse(spa[0], spa[1], 27 * p, 11 * p, sd * 0.2, 0, TAU); g.fill(); g.strokeStyle = '#05070a'; g.lineWidth = 1.1; g.stroke();
-    g.strokeStyle = lin(g, spa[0] - 26, 0, spa[0] + 26, 0, ['#4a300a', '#eac566', '#fff6cc', '#3a2606']); g.lineWidth = 1.7 * p; g.beginPath(); g.ellipse(spa[0], spa[1], 23 * p, 8.4 * p, sd * 0.2, 0, Math.PI); g.stroke();
-    const top = [c[0], c[1] - 15 * p, p];
-    bande(T.verre, 0, 30, top, 19, 19, R.psiB, 30, 10);
-    cercle([c[0], c[1] + 15 * p, p], 20.5, 20.5, 2.6); cercle([c[0], c[1] + 15 * p, p], 14, 14, 1.4);
-    pose(T.toit, [c[0], c[1] - 13.5 * p, p], 0, 0.98);
-    halo(c, 30, '255,236,170', (0.34 + pul * 0.22) * lum);
-    return c;
-  }
-  function casque(S, R, pul, E0) {
-    const Hc = pr(R.te(0, 0, 0)), p = Hc[2], psi = R.psiT, P = (hx, hy, hz) => pr(R.te(hx, hy, hz));
-    const surf = (a, hy) => { const rr = 25 * Math.sqrt(Math.max(0.02, 1 - (hy / 27) * (hy / 27))); return [Math.sin(a) * rr, hy, Math.cos(a) * rr]; };
-    const vu = a => Math.cos(a + S.tete + S.cap + S.tors);
-    // la crête : un éventail de lames de bronze, d'une oreille à l'autre (de face on la voit en grand, de côté par la tranche)
-    const lames = [];
-    for (let r = 0; r < 2; r++) for (let i = 0; i < (r ? 10 : 11); i++) {
-      const b = (i - (r ? 4.5 : 5)) * 0.2, L = (r ? 20 : 29) - Math.abs(b) * (r ? 5 : 9) + (i % 2 ? 2.5 : 0), z = r ? -9 : -3;
-      const A = P(Math.sin(b) * 19, -Math.cos(b) * 21, z), B = P(Math.sin(b) * (26 + L), -Math.cos(b) * (27 + L), z - 5), M = P(Math.sin(b) * (23 + L * 0.5), -Math.cos(b) * (24 + L * 0.5), z - 2);
-      lames.push({ A, B, M, r, z: A[3] - r, b, i });
-    }
-    const lame = l => {
-      const dx = l.B[0] - l.A[0], dy = l.B[1] - l.A[1], d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d, w = (l.r ? 4.4 : 5.4) * p * Math.max(0.3, Math.abs(Math.cos(psi)) * 0.8 + 0.2);
-      poly(g, [[l.A[0] + nx * w * 0.6, l.A[1] + ny * w * 0.6], [l.M[0] + nx * w, l.M[1] + ny * w], l.B, [l.M[0] - nx * w, l.M[1] - ny * w], [l.A[0] - nx * w * 0.6, l.A[1] - ny * w * 0.6]]);
-      g.fillStyle = l.r ? '#8a6018' : (l.i % 2 ? '#e2b955' : '#d0a040'); g.fill(); g.strokeStyle = '#1e1202'; g.lineWidth = 0.9; g.stroke();
-      if (!l.r) { g.fillStyle = 'rgba(255,246,204,.75)'; poly(g, [l.M, [l.M[0] + nx * w, l.M[1] + ny * w], l.B]); g.fill(); } // la moitié qui prend la lumière
-      g.strokeStyle = l.r ? 'rgba(255,240,190,.3)' : 'rgba(110,64,6,.8)'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(l.A[0], l.A[1]); g.lineTo(l.B[0], l.B[1]); g.stroke();
-    };
-    lames.sort((a, b) => a.z - b.z);
-    for (const l of lames) if (l.z < 0) lame(l);
-    bande(T.nuque, 0, 12, pr(R.te(0, 14, 0)), 21, 21, psi, 12, 8);
-    g.drawImage(T.dome.c, Hc[0] - T.dome.ox * p, Hc[1] - T.dome.oy * p, T.dome.w * p, T.dome.h * p);
-    for (const l of lames) if (l.z >= 0) lame(l);
-    // le masque : la plaque sombre du visage, cerclée d'or
-    const tour = []; for (const [a, hy] of [[-1.25, -10], [-0.7, -13], [0, -9], [0.7, -13], [1.25, -10], [1.3, 2], [1.05, 14], [0.5, 22], [0, 25], [-0.5, 22], [-1.05, 14], [-1.3, 2]]) { const q = surf(a, hy); tour.push(P(q[0], q[1], q[2] * 1.02)); }
-    if (Math.cos(psi) > -0.2) {
-      poly(g, tour); g.fillStyle = lin(g, Hc[0] - 22, Hc[1] - 12, Hc[0] + 18, Hc[1] + 24, ['#2a333f', '#12161c', '#06080b']); g.fill();
-      g.strokeStyle = lin(g, Hc[0] - 24, 0, Hc[0] + 24, 0, ['#4a300a', '#eac566', '#fff6cc', '#c99a3c', '#3a2606']); g.lineWidth = 1.8 * p; g.lineJoin = 'round'; g.stroke();
-    }
-    // les yeux : deux fentes de braise
-    for (const e of [-1, 1]) {
-      const a0 = e * 0.2, a1 = e * 0.86, pts = [], bas = [];
-      for (let k = 0; k <= 5; k++) { const u = k / 5, a = mel(a0, a1, u), q = surf(a, 0); if (vu(a) < 0.08) continue; const up = P(q[0], -1 - u * 5.5 - Math.sin(u * Math.PI) * 2.2, q[2] * 1.03), dn = P(q[0], 2.2 - u * 4.4 + Math.sin(u * Math.PI) * 1.2, q[2] * 1.03); pts.push(up); bas.unshift(dn); }
-      if (pts.length < 2) continue;
-      const m = P(...surf(e * 0.5, -1).map((v, i) => i === 2 ? v * 1.03 : v));
-      halo(m, 20 + S.yeux * 7, '255,56,20', 0.42 * S.yeux + pul * 0.14);
-      poly(g, [...pts, ...bas]); g.fillStyle = '#ff3a14'; g.fill(); g.strokeStyle = '#05070a'; g.lineWidth = 0.9; g.stroke();
-      const c0 = pts[Math.floor(pts.length / 2)], c1 = bas[Math.floor(bas.length / 2)]; ell(g, (c0[0] + c1[0]) / 2, (c0[1] + c1[1]) / 2, 2.6 * p * Math.max(0.3, vu(e * 0.5)), 1.5 * p, '#fff2c4');
-    }
-    // l'arcade : une barre d'or en V, qui lui fait un regard mauvais ; et ses rivets
-    const arc = []; for (let k = -6; k <= 6; k++) { const a = k * 0.21, q = surf(a, -9 + Math.abs(k) * -0.6 + (k === 0 ? 5 : 0)); if (vu(a) > 0.02) arc.push(P(q[0], q[1], q[2] * 1.05)); }
-    if (arc.length > 1) { g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#1e1202'; g.lineWidth = 5.4 * p; trait(g, arc); g.stroke(); g.strokeStyle = lin(g, Hc[0] - 24, 0, Hc[0] + 24, 0, ['#5c3e0c', '#eac566', '#fff6cc', '#d6a544', '#5c3e0c']); g.lineWidth = 3.6 * p; trait(g, arc); g.stroke(); }
-    for (let k = -5; k <= 5; k++) { const a = k * 0.27 + 0.13; if (vu(a) > 0.2) { const q = surf(a, -17), c = P(q[0], q[1], q[2]); rivet(g, c[0], c[1], 1.1 * p); } }
-    // les fissures du casque (quand ses décharges lui reviennent dessus)
-    const nf = Math.min(5, E0.fissures || 0);
-    if (nf) { g.lineCap = 'round'; for (let i = 0; i < nf; i++) { const rnd = alea(40 + i * 7); let a = (i - 2) * 0.42 + (rnd() - 0.5) * 0.2, hy = -24 + rnd() * 4; const l = []; for (let k = 0; k < 5; k++) { if (vu(a) > 0.05) { const q = surf(a, hy); l.push(P(q[0], q[1], q[2] * 1.02)); } a += (rnd() - 0.5) * 0.3; hy += 3 + rnd() * 4; }
-      if (l.length > 1) { g.strokeStyle = 'rgba(255,120,40,.9)'; g.lineWidth = 2.2 * p; trait(g, l); g.stroke(); g.strokeStyle = '#fff6d8'; g.lineWidth = 0.8 * p; trait(g, l); g.stroke(); } } }
-    // LE BEC : un grand bec de bronze, crochu. Ses points sont dans l'espace : de face il plonge vers nous, de côté on voit son profil.
-    const AR = [[-3, 23, 13.5], [5, 42, 11.5], [17, 57, 8.2], [31, 63, 4.6], [45, 55, 0.4]], DS = [[13, 20], [19, 38], [28, 51], [38, 55]];
-    const cote = sd => { const haut = AR.map(([hy, hz]) => P(0, hy, hz)), bord = AR.map(([hy, hz, w], i) => P(sd * w, hy + w * 0.75, hz - w * 0.42)), bas = DS.map(([hy, hz]) => P(0, hy, hz)); return { haut, bord, bas }; };
-    const pres = Math.sin(psi) >= 0 ? -1 : 1; // le côté du bec tourné vers nous
-    for (const sd of [-pres, pres]) {
-      const c = cote(sd), clair = sd === pres ? (Math.abs(Math.sin(psi)) > 0.12 ? 1 : (sd < 0 ? 1 : 0.55)) : 0.45;
-      poly(g, [...c.haut, ...c.bord.slice().reverse()]);
-      g.fillStyle = lin(g, c.haut[0][0], c.haut[0][1], c.haut[4][0], c.haut[4][1], clair > 0.8 ? ['#fff3c0', '#eac566', '#b8892c', '#6a4810'] : clair > 0.5 ? ['#d6a544', '#a87a22', '#6a4810', '#3a2606'] : ['#8a6018', '#5c3e0c', '#3a2606', '#1e1202']); g.fill(); g.strokeStyle = '#1e1202'; g.lineWidth = 1.1; g.lineJoin = 'round'; g.stroke();
-      poly(g, [...c.bord, ...c.bas.slice().reverse()]); g.fillStyle = clair > 0.8 ? '#7a5414' : '#2e1c04'; g.fill(); g.stroke(); // le dessous
-      g.strokeStyle = 'rgba(40,22,2,.6)'; g.lineWidth = 0.7; for (const f of [0.4, 0.72]) { trait(g, c.haut.map((h, i) => [mel(h[0], c.bord[i][0], f), mel(h[1], c.bord[i][1], f)])); g.stroke(); } // les gravures
-      const n = P(sd * 5.5, 4, 31); ell(g, n[0], n[1], 1.8 * p * Math.max(0.3, Math.abs(Math.cos(psi))), 1.1 * p, '#120a02'); // la narine
-    }
-    const ar = AR.map(([hy, hz]) => P(0, hy, hz)); g.strokeStyle = '#fffbe6'; g.lineWidth = 1.5 * p; g.lineCap = 'round'; trait(g, ar); g.stroke(); // l'arête, qui brille
-    const men = [P(0, 16, 20), P(0, 24, 37), P(0, 36, 47)], mb = [P(-7, 22, 17), P(7, 22, 17)]; // la mandibule du bas
-    poly(g, [mb[0], men[0], mb[1], men[1], men[2], men[1]]); g.fillStyle = '#3a2606'; g.fill(); g.strokeStyle = '#1e1202'; g.lineWidth = 0.9; g.stroke();
-    return Hc;
-  }
-
-  function dessin(now, E0) {
-    const pul = E0.pul || 0, c = g;
-    c.setTransform(1, 0, 0, 1, 0, 0); if (zone) c.clearRect(zone[0], zone[1], zone[2], zone[3]); else c.clearRect(0, 0, cv.width, cv.height);
-    c.setTransform(kc, 0, 0, kc, -BOITE.x0 * kc, -BOITE.y0 * kc);
-    R = reperes(S);
-    c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.ellipse(0, 6, 96, 13, 0, 0, TAU); c.fill();
-    cape(S, R, now);
-    jambes(S, R);
-    const bras = [unBras(S, R, -1), unBras(S, R, 1)], sB = Math.sin(R.psiB);
-    const loin = sB >= 0 ? 1 : -1; // l'épaule qui part derrière quand il tourne
-    const derriere = b => b.z < 6 && (b.sd === loin || b.z < -14);
-    for (const b of bras) if (derriere(b) && b.sd === loin) dessinBras(b);
-    const lumL = lanterne(S, R, loin, pul);
-    for (const b of bras) if (derriere(b) && b.sd !== loin) dessinBras(b);
-    // les hanches : la jupe de plaques, puis la ceinture
-    const hY = y => pr(R.ha(0, y, 0));
-    bande(T.tassettes, 0, 24, hY(-112), 41, 28, R.psiH, 24); bande(T.tassettes, 24, 22, hY(-88), 50, 34, R.psiH, 26);
-    // le buste, de bas en haut (il penche : chaque étage a son milieu)
-    const bY = ly => pr(R.bu(0, ly, 0));
-    bande(T.ventre, 12, 24, bY(-8), 32, 23, R.psiB, 22);
-    bande(T.ceinture, 0, 16, hY(-126), 36, 25, R.psiH, 16); cercle(hY(-126), 36.6, 25.4, 1.6);
-    bande(T.ventre, 0, 12, bY(-22), 40, 27, R.psiB, 14); cercle(bY(-22), 40.6, 27.4, 1.4);
-    const Pl = bY(-66);
-    bande(T.plastron, 0, 40, Pl, 52, 33, R.psiB, 44);
-    { const q = Pl[2], x0 = Pl[0], y0 = Pl[1]; // le joug : les épaules bombées, jusqu'au col
-      g.beginPath(); g.moveTo(x0 - 52 * q, y0); g.bezierCurveTo(x0 - 50 * q, y0 - 12 * q, x0 - 30 * q, y0 - 17 * q, x0 - 17 * q, y0 - 18 * q); g.lineTo(x0 + 17 * q, y0 - 18 * q); g.bezierCurveTo(x0 + 30 * q, y0 - 17 * q, x0 + 50 * q, y0 - 12 * q, x0 + 52 * q, y0);
-      g.ellipse(x0, y0, 52 * q, 33 * E * q, 0, 0, Math.PI); g.closePath();
-      g.fillStyle = lin(g, x0 - 52 * q, 0, x0 + 52 * q, 0, [[0, '#07090c'], [0.1, '#2a5a6c'], [0.2, '#55667c'], [0.36, '#6f829a'], [0.5, '#333e4c'], [0.85, '#161b22'], [0.94, '#2a5a6c'], [1, '#07090c']]); g.fill(); g.strokeStyle = '#05070a'; g.lineWidth = 1.1; g.stroke();
-      g.strokeStyle = 'rgba(8,10,14,.55)'; g.lineWidth = 0.9 * q; for (const k of [-1, 1]) { g.beginPath(); g.moveTo(x0 + k * 22 * q, y0 - 17 * q); g.quadraticCurveTo(x0 + k * 30 * q, y0 - 4 * q, x0 + k * 26 * q, y0 + 5 * q); g.stroke(); }
-      cercle(Pl, 52, 33, 2.4); }
-    // un point posé sur le plastron (angle autour du buste, hauteur sous son bord) : là où la texture l'a mis
-    const surP = (a, dy) => [Pl[0] + Math.sin(a + R.psiB) * 52 * Pl[2], Pl[1] + (dy + Math.cos(a + R.psiB) * 33 * E) * Pl[2], Pl[2]];
-    const kC = Math.cos(R.psiB), coeurC = surP(0, 23);
-    if (kC > 0.1) halo(coeurC, 46, '255,206,96', (0.26 + pul * 0.2) * S.lumC * kC);
-    bande(T.col, 0, 14, bY(-78), 20, 16, R.psiB, 14, 8); cercle(bY(-78), 20.4, 16.4, 1.6);
-    // l'énergie qui circule : des étincelles qui courent des épaules vers le cœur, le long des veines
-    for (let i = 0; i < 6; i++) { const u = (now * 0.9 + i / 6) % 1, sd = i % 2 ? 1 : -1, a = sd * mel(1.5, 0.12, u); if (Math.cos(a + R.psiB) > 0.1) halo(surP(a, 21 + Math.sin(u * 16) * 2.5), 7, '255,240,190', 0.95 * Math.sin(u * Math.PI)); }
-    const tete = casque(S, R, pul, E0);
-    const lumP = lanterne(S, R, -loin, pul);
-    const devant = bras.filter(b => !derriere(b)).sort((a, b) => a.z - b.z);
-    for (const b of devant) dessinBras(b);
-    // sa colère : le rouge de Raban monte dans l'armure
-    S._pts = { mainG: bras[0].C, mainD: bras[1].C, tete, lanG: loin < 0 ? lumL : lumP, lanD: loin < 0 ? lumP : lumL, coeur: coeurC };
-    // la partie de la toile où il est vraiment (ses mains, ses coudes, ses lanternes, sa crête, sa cape)
-    let x0 = -128, x1 = 128, y0 = tete[1] - 78, y1 = 24;
-    for (const b of bras) for (const q of [b.B, b.C]) { x0 = Math.min(x0, q[0] - 42 * q[2]); x1 = Math.max(x1, q[0] + 42 * q[2]); y0 = Math.min(y0, q[1] - 58 * q[2]); y1 = Math.max(y1, q[1] + 30 * q[2]); }
-    for (const q of [lumL, lumP]) { x0 = Math.min(x0, q[0] - 62); x1 = Math.max(x1, q[0] + 62); y0 = Math.min(y0, q[1] - 62); }
-    x0 = Math.max(BOITE.x0, x0 - Math.abs(S.cape) * 30 - 12); x1 = Math.min(BOITE.x0 + BOITE.w, x1 + Math.abs(S.cape) * 30 + 12); y0 = Math.max(BOITE.y0, y0); y1 = Math.min(BOITE.y0 + BOITE.h, y1);
-    cadre = [x0, y0, x1 - x0, y1 - y0];
-    zone = [Math.floor((x0 - BOITE.x0) * kc) - 2, Math.floor((y0 - BOITE.y0) * kc) - 2, Math.ceil((x1 - x0) * kc) + 4, Math.ceil((y1 - y0) * kc) + 4];
-  }
 
   // ================= ses gestes =================
   // un geste = des images clés [quand (en secondes depuis son moment), ce qui change] ; entre deux, tout glisse
@@ -2680,21 +2092,80 @@ const Gros = (() => {
     for (const k in REPOS) S[k] += (C[k] - S[k]) * (1 - Math.exp(-VIT[k] * Math.min(0.1, dt)));
   }
 
+
+  // EN 2D, il ENVOIE ses golems en tendant le bras vers le portail qui s'ouvre (Romain, 5 déc. : « il tend la main du côté du
+  // portail ») : il lève le poing bien haut sur le côté, puis il jette le bras tendu vers le portail, et le garde tendu un instant.
+  G.envoi = (sd, P) => { const lum = sd < 0 ? 'lumG' : 'lumD'; return [[-0.98 * P, {}],
+    [-0.5 * P, { cap: 0.18 * sd, tete: 0.35 * sd, bas: 4, penche: -0.08, ...main(sd, sd * 118, -150, 0, 0), [lum]: 1.9, yeux: 1.5 }],
+    [-0.14 * P, { cap: 0.22 * sd, tete: 0.42 * sd, bas: 6, penche: -0.12, ...main(sd, sd * 126, -166, 0, 0), [lum]: 2.3, yeux: 1.8 }],
+    [-0.03, { cap: -0.12 * sd, tete: 0.55 * sd, penche: 0.18, bas: 11, ...main(sd, sd * 160, -36, 24, 1), [lum]: 2.4, yeux: 2.2 }],
+    [0.4 * P, { cap: -0.08 * sd, tete: 0.45 * sd, penche: 0.12, bas: 8, ...main(sd, sd * 152, -30, 16, 1), yeux: 1.6 }],
+    [0.98 * P, {}]]; };
+
+  // ================= son dessin =================
+  const mul = (A, B) => [A[0] * B[0] + A[2] * B[1], A[1] * B[0] + A[3] * B[1], A[0] * B[2] + A[2] * B[3], A[1] * B[2] + A[3] * B[3], A[0] * B[4] + A[2] * B[5] + A[4], A[1] * B[4] + A[3] * B[5] + A[5]];
+  const app = (M, x, y) => [M[0] * x + M[2] * y + M[4], M[1] * x + M[3] * y + M[5]];
+  const tour = (a, px, py, k = 1, dx = 0, dy = 0) => { const c = Math.cos(a) * k, s = Math.sin(a) * k; return [c, s, -s, c, px + dx - c * px + s * py, py + dy - s * px - c * py]; };
+  // ses mains : les positions d'avant (dans le repère de son buste, en unités d'avant) → sa planche. Calé pour que ses mains au
+  // repos tombent pile où l'image les a.
+  const KS = 2.2, OS = { g: [-55, -58], d: [55, -58] }, EP = { g: P.epauleG, d: P.epauleD }, CO = { g: P.coudeG, d: P.coudeD }, MA = { g: P.mainG, d: P.mainD };
+  const L1 = { g: Math.hypot(CO.g[0] - EP.g[0], CO.g[1] - EP.g[1]), d: Math.hypot(CO.d[0] - EP.d[0], CO.d[1] - EP.d[1]) };
+  const L2 = { g: Math.hypot(MA.g[0] - CO.g[0], MA.g[1] - CO.g[1]), d: Math.hypot(MA.d[0] - CO.d[0], MA.d[1] - CO.d[1]) };
+  const DEC = {}; for (const m of ['g', 'd']) DEC[m] = [MA[m][0] - (EP[m][0] + KS * (REPOS[m + 'x'] - OS[m][0])), MA[m][1] - (EP[m][1] + KS * (REPOS[m + 'y'] - OS[m][1]))];
+  function bras(m, Sx, Sy, Sz) {
+    const s = EP[m], c0 = CO[m], h0 = MA[m], l1 = L1[m], l2 = L2[m], sd = m === 'g' ? -1 : 1;
+    const tx = s[0] + KS * (Sx - OS[m][0]) + DEC[m][0], ty = s[1] + KS * (Sy - OS[m][1]) + DEC[m][1] + (Sz - REPOS[m + 'z']) * 0.2 * KS;
+    const dx = tx - s[0], dy = ty - s[1], d = Math.hypot(dx, dy) || 1;
+    const dd = Math.max(Math.abs(l1 - l2) + 2, Math.min(l1 + l2 - 0.5, d));
+    const base = Math.atan2(dy, dx), A = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + dd * dd - l2 * l2) / (2 * l1 * dd))));
+    const e1 = [s[0] + l1 * Math.cos(base + A), s[1] + l1 * Math.sin(base + A)], e2 = [s[0] + l1 * Math.cos(base - A), s[1] + l1 * Math.sin(base - A)];
+    const e = (e1[0] - e2[0]) * sd > 0 ? e1 : e2;                       // le coude, vers l'extérieur
+    const vx = tx - e[0], vy = ty - e[1], vn = Math.hypot(vx, vy) || 1, h = [e[0] + vx / vn * l2, e[1] + vy / vn * l2];
+    const a1 = Math.atan2(e[1] - s[1], e[0] - s[0]) - Math.atan2(c0[1] - s[1], c0[0] - s[0]);
+    const a2 = Math.atan2(h[1] - e[1], h[0] - e[0]) - Math.atan2(h0[1] - c0[1], h0[0] - c0[0]);
+    const kz = 1 + Math.max(-40, Math.min(120, Sz - REPOS[m + 'z'])) * 0.0022;   // la main qui vient vers nous grossit un peu
+    return { haut: tour(a1, s[0], s[1]), avant: tour(a2, c0[0], c0[1], kz, e[0] - c0[0], e[1] - c0[1]), main: h };
+  }
+  let cadre = null;   // ce qu'on dessine : la matrice de chaque morceau (repère de sa planche, ses pieds en 0, 0)
+  function calculer() {
+    if (!S) return;
+    const sy = (1 - S.bas * 0.006) * (1 - Math.abs(S.penche) * 0.08), sx = 1 + S.penche * 0.03, sh = (S.cap + S.tors) * 0.18, r = S.roulis;
+    const c = Math.cos(r), s = Math.sin(r);
+    const B = mul([c, s, -s, c, 0, 0], mul([1, 0, -sh, 1, 0, 0], [sx, 0, 0, sy, 0, 0]));
+    const bg = bras('g', S.gx, S.gy, S.gz), bd = bras('d', S.dx, S.dy, S.dz);
+    const tete = tour(S.tete * 0.1 + S.roulis * 0.4, P.cou[0], P.cou[1], 1, S.tete * 16, S.hoche * 22);
+    const M = { corps: B, tete: mul(B, tete), b_corps: B, b_hautG: mul(B, bg.haut), b_hautD: mul(B, bd.haut), b_avantG: mul(B, bg.avant), b_avantD: mul(B, bd.avant) };
+    const pts = { mainG: app(B, ...bg.main), mainD: app(B, ...bd.main), tete: app(M.tete, ...P.tete), yeuxG: app(M.tete, ...P.yeuxG), yeuxD: app(M.tete, ...P.yeuxD),
+      lanG: app(B, ...P.lanG), lanD: app(B, ...P.lanD), coeur: app(B, ...P.coeur) };
+    S._pts = {}; for (const k in pts) S._pts[k] = [pts[k][0], pts[k][1], 1];
+    cadre = M;
+  }
+  const ORDRE = Object.keys(MO).sort((a, b) => MO[a].z - MO[b].z);
+  function dessiner(c, x, y) {
+    if (!ok || !cadre) return;
+    const R0 = [gk, 0, 0, gk, x, y];
+    for (const nom of ORDRE) {
+      const m = MO[nom], Mm = mul(R0, cadre[nom] || cadre.corps), r = m.r;
+      c.save(); c.transform(Mm[0], Mm[1], Mm[2], Mm[3], Mm[4], Mm[5]); c.drawImage(img, r[0], r[1], r[2], r[3], m.o[0], m.o[1], r[2], r[3]); c.restore();
+    }
+    // ses lumières : les yeux (sa colère), les deux lanternes, le soleil de sa poitrine
+    const q = S._pts, pt = n => [x + q[n][0] * gk, y + q[n][1] * gk], k = gk / 0.36;
+    const yx = Math.min(2.6, S.yeux);
+    for (const n of ['yeuxG', 'yeuxD']) { const [a, b] = pt(n); Ou.poser(c, lueur(16, '255,40,24', 1, 0.6, 1), a, b, k * (0.55 + yx * 0.3), Math.min(1, 0.35 + yx * 0.3)); }
+    for (const [n, l] of [['lanG', S.lumG], ['lanD', S.lumD]]) { const [a, b] = pt(n); Ou.poser(c, lueur(40, '255,190,80', 1, 0.4, 1), a, b, k * (0.7 + l * 0.25), Math.min(1, 0.25 + l * 0.3)); }
+    { const [a, b] = pt('coeur'); Ou.poser(c, lueur(40, '255,170,60', 1, 0.5, 1), a, b, k * (0.6 + S.lumC * 0.3), Math.min(1, 0.2 + S.lumC * 0.3)); }
+  }
+
   // ================= pour le jeu =================
-  function construire(K0, gk0) { K = Math.min(2, Math.max(1, K0)); gk = gk0; kc = Math.min(2.3, K0 * gk0); matieres(); cv = toile(BOITE.w * kc, BOITE.h * kc); g = cv.getContext('2d'); tDessin = -9; zone = null; cadre = null; }
+  function construire(K0, gk0) {
+    K = K0; gk = gk0;
+    if (!img) { img = new Image(); img.decoding = 'async'; img.onload = () => { ok = true; }; img.src = BASE + 'grosbec.webp'; }
+  }
   let tMaj = 0;
-  function rafraichir(now, E0, ips = 20) { // à appeler à chaque image : il ne se redessine que « ips » fois par seconde
-    if (!cv) return; const dt = Math.max(0, now - tMaj); tMaj = now; maj(now, E0, dt);
-    if (now - tDessin >= 1 / ips || now < tDessin) { tDessin = now; dessin(now, E0); }
-  }
-  function dessiner(c, x, y) { // on ne recopie que la partie utile
-    if (!cv || !cadre) return; const [a, b, w, h] = cadre;
-    c.drawImage(cv, (a - BOITE.x0) * kc, (b - BOITE.y0) * kc, w * kc, h * kc, x + a * gk, y + b * gk, w * gk, h * gk);
-  }
-  function point(nom, x, y) { const q = S && S._pts && S._pts[nom]; return q ? { x: x + q[0] * gk, y: y + q[1] * gk, p: q[2] } : { x, y: y - 150 * gk, p: 1 }; }
-  // une seule image, pour une planche ou une illustration (o : une pose, E0 : son état)
-  function image(c, o, E0 = {}, now = 0) { S = { ...REPOS, ...o }; zone = null; dessin(now, { pul: 0, ...E0 }); c.drawImage(cv, BOITE.x0, BOITE.y0, BOITE.w, BOITE.h); }
-  return { construire, rafraichir, dessiner, point, jouer, image, geste, G, REPOS, HAUT, get S() { return S; }, get orbe() { return S ? S.orbe : 0; }, get gk() { return gk; } };
+  function rafraichir(now, E0) { const dt = Math.max(0, now - tMaj); tMaj = now; maj(now, E0, dt); calculer(); }
+  function point(nom, x, y) { const q = S && S._pts && S._pts[nom]; return q ? { x: x + q[0] * gk, y: y + q[1] * gk, p: q[2] } : { x, y: y - HAUT * 0.75 * gk, p: 1 }; }
+  function image() {}
+  return { construire, rafraichir, dessiner, point, jouer, image, geste, G, REPOS, HAUT, get S() { return S; }, get orbe() { return S ? S.orbe : 0; }, get gk() { return gk; }, set base(b) { BASE = b; }, get pret() { return ok; } };
 })();
 
 // ===== LES HÉROS EN VOLUME (moteur du jeu : jeu/heros-vues/src, repris tel quel de la maquette du combat de l'Alchimiste) =====
@@ -6807,7 +6278,8 @@ const Dessin = (() => {
   const TYPES = Golems.TYPES;
   function automate(g, type, x, y, o = {}) {
     const etat = o.bras === 1 ? 'arme' : o.bras === 2 ? 'frappe' : o.gratte ? 'gratte' : o.tourne ? 'tourne' : 'marche';
-    return { tete: Golems.dessiner(g, type, x, y - (o.hop ? 2 : 0), 1, { yaw: 0, etat, k: o.hop ? 4 : etat === 'marche' ? 2 : 1, pied: 0, sansBouclier: o.sansBouclier, gele: o.gele }) };
+    const sc = TYPES[type].illu / TYPES[type].haut; // (les golems sont bien plus grands en jeu : ici, à la taille des petites images)
+    return { tete: Golems.dessiner(g, type, x, y - (o.hop ? 2 : 0), sc, { yaw: 0, etat, k: o.hop ? 4 : etat === 'marche' ? 2 : 1, pied: 0, phi: o.hop ? 0.9 : 0.5, sansBouclier: o.sansBouclier, gele: o.gele, u: 0.5, tf: etat === 'frappe' && type === 'lanceur' ? 0.15 : 9 }) };
   }
   function boulon(g, x, y, rot) { const e = Golems.eclat(); g.save(); g.translate(x, y); g.rotate(rot); g.drawImage(e.c, -e.ox, -e.oy, e.w, e.h); g.restore(); }
   function bouclierSol(g, x, y) { const d = Golems.dalle(); g.drawImage(d.c, x - d.ox, y - d.oy, d.w, d.h); }
@@ -6895,9 +6367,9 @@ const ROMAIN = ['I', 'II', 'III', 'IV'];
 const DEG = { trotteur: 1, soldat: 1, bouclier: 1, danseur: 1, lanceur: 1, fonceur: 2, gros: 2 };
 const ASTUCE = {
   bouclier: 'Un porte-dalle ! Tes notes rebondissent sur sa dalle. Repousse-le : il la lâchera.',
-  lanceur: 'Un frondeur, au fond, hors de portée. Ses éclats de braise ? La Vague les lui renvoie.',
+  lanceur: 'Un mortier, au fond, hors de portée. Ses pierres de lave ? La Vague les lui renvoie.',
   fonceur: 'Le bélier gratte le sol… il va foncer ! Stop, et il est figé net.',
-  danseur: 'Le tourbillon tourne un temps sur deux : ta note passe à côté. Vise l\'autre temps.',
+  danseur: 'Le cuirassé se roule en boule un temps sur deux : ta note glisse dessus. Vise l\'autre temps.',
   gros: 'Le colosse ne recule presque pas. Fige-le avant qu\'il cogne.',
 };
 const COULOIRS = ['#3fbf5f', '#e5484d', '#3b82f6', '#b05cf0'];
@@ -6931,7 +6403,7 @@ function remise() {
   Object.assign(G, {
     etat: 'intro', mode: 'combat', acte: 0, coeurs: R.COEURS, combo: 0, mult: 1,
     sbires: [], proj: [], frappes: [], textes: [], ondes: [], eclats: [], notesVol: [], sols: [], jam: [], jamK: 0, jamFait: false,
-    pouss: [], tPorte: [-9, -9], tAnnonce: -9, chocs: [], tGemit: 0, nParle: 0, tGesteG: -9, feteF: 0,
+    pouss: [], tPorte: [-9, -9], tAnnonce: -9, tAnnP: [-9, -9], debris: [], chocs: [], tGemit: 0, nParle: 0, tGesteG: -9, feteF: 0,
     temps: [], passes: [], beat: null, dejaAgi: -1, recharge: { note: -99, repousse: -99, stop: -99, vague: -99 },
     vague: null, relance: null, relanceIdx: 0, vus: new Set(), neufs: new Set(), boutons: [],
     grosSonneFin: -1, finAstuce: 0, fete: false, tMalTete: 0, ferveur: 0, enMega: false, megaDemande: false, tMega: -9, confettis: [], grosLance: null, tPointe: -9, tFlashCasque: -9, fissures: 0, idS: 0, victoire: false, tChute: 0,
@@ -6976,7 +6448,9 @@ function taille() {
   L.metroX = 50; L.metroY = L.bardeY + 12;
   L.soloY0 = L.placeY0 + 10; L.hitY = H - cmdH + 8;
   fondC = Decor.construire(L, W, H, K).fond; Barde.construire(K);
+  L.grosY = Decor.F.grosY; L.gk = L.gs = Decor.F.grosK;   // Grosbec : sur le palier, devant la porte blanche (version 10)
   Golems.regler(K); Gros.construire(K, L.gk);
+  { const fp = Decor.fondPage(Math.round((vh - H * S) / 2), H * S); document.body.style.background = `#07050f url(${fp.url}) no-repeat`; document.body.style.backgroundSize = fp.taille; document.body.style.backgroundPosition = fp.pos; }
 }
 function baisserQualite() { // l'appareil peine : on allège (moins fin, moins d'effets) et on s'en souvient
   if (Q.n <= 0 || Q.fige) return;
@@ -7186,7 +6660,7 @@ function directeur(b) {
   grp.forEach((type, i) => {
     const ip = type === 'lanceur' ? 0 : (i + b.n) % 3; let p, entree;
     if (ip === 0) { const k = (b.n + i) % 2, d = F.portes[k]; p = [d.x, d.y + 16]; entree = { porte: k }; G.tPorte[k] = b.t; }
-    else { const c = F.chutes[ip - 1]; p = [c.x, c.y]; entree = { chute: c }; }
+    else { const c = F.chutes[ip - 1]; p = [c.x, c.y]; entree = { chute: c }; c.tOuv = b.t; }
     const s = { id: ++G.idS, type, entree, x: p[0] + (Math.random() * 22 - 11), y: p[1] + (Math.random() * 16 - 4), px: 0, py: 0,
       pv: D.TYPES[type].pv, pvMax: D.TYPES[type].pv, etat: 'marche', armeN: -9, frappeN: -9, sonneFin: -9, geleFin: -9, tBouge: -9,
       tNe: b.t, tFlash: -9, tCoeur: b.t, par: Math.random() < 0.5 ? 0 : 1, zig: 1, mort: false, n0: b.n + i };
@@ -7208,7 +6682,9 @@ function annoncerEnvoi(b) {
   const vivants = G.sbires.filter(s => !s.mort).length;
   if (b.n + 1 < G.grosSonneFin || (vivants > 0 && (V.bars + 1) % 2 === 0) || vivants >= A.max) return;
   Gros.jouer('envoi', b.t + b.P, coteEnvoi(b.n + 1), b.P); G.tGesteG = b.t;
-  G.tAnnonce = b.t; I.grosMetal(ac.currentTime + 0.05, 0.6); I.porte(ac.currentTime + 0.08, 0.8); // les portes s'entrouvrent, son armure grince
+  G.tAnnonce = b.t;
+  const grp = V.groupes[V.i]; if (grp) grp.forEach((type, i) => { const ip = type === 'lanceur' ? 0 : (i + b.n + 1) % 3; if (ip === 0) G.tAnnP[(b.n + 1 + i) % 2] = b.t; else Decor.F.chutes[ip - 1].tAnn = b.t; });
+  I.grosMetal(ac.currentTime + 0.05, 0.6); I.porte(ac.currentTime + 0.08, 0.8); // les portes s'entrouvrent, son armure grince
 }
 // ce que dit Grosbec quand il envoie ses golems (sa voix à chaque fois ; les mots, une fois sur deux)
 const MOTS_GROS = ['« Allez, allez ! »', '« Écrasez-le ! »', '« Allez ! Plus vite ! »', '« Faites-le taire ! »', '« Allez, allez, allez ! »'];
@@ -7218,12 +6694,21 @@ function grosParle() {
 }
 // une porte : entrouverte dès que Grosbec arme son geste, grande ouverte quand un golem en sort, puis elle se referme
 function ouverture(k, now) {
-  const u = now - G.tPorte[k], a = now - G.tAnnonce;
+  const u = now - G.tPorte[k], a = now - G.tAnnP[k];
   const grand = u < 0 ? 0 : u < 0.12 ? u / 0.12 : u < 0.9 ? 1 : Math.max(0, 1 - (u - 0.9) / 0.35), peu = a < 0 ? 0 : a < 0.15 ? a / 0.15 * 0.28 : a < 0.75 ? 0.28 : Math.max(0, 0.28 * (1 - (a - 0.75) / 0.3));
   return Math.max(grand, peu);
 }
+// un portail de côté (là où ils sautaient des galeries, avant) : même chose
+function ouvertureCote(i, now) {
+  const c = Decor.F.chutes[i], u = now - c.tOuv, a = now - c.tAnn;
+  const grand = u < 0 ? 0 : u < 0.12 ? u / 0.12 : u < 0.9 ? 1 : Math.max(0, 1 - (u - 0.9) / 0.35), peu = a < 0 ? 0 : a < 0.15 ? a / 0.15 * 0.28 : a < 0.75 ? 0.28 : Math.max(0, 0.28 * (1 - (a - 0.75) / 0.3));
+  return Math.max(grand, peu);
+}
+// ce qui est posé sur le parvis : où le dessiner (la logique garde ses x, y ; voir le décor)
+const VX = x => Decor.vx(x), VY = y => Decor.vy(y), VK = y => Decor.ech(y);
+const hautDe = s => D.TYPES[s.type].haut * VK(s.y);
 function lancer(s, b) {
-  const p = { type: 'boulon', x0: s.x, y0: s.y - 30, x1: L.bardeX, y1: L.bardeY - 50, pas: 4, k: 0, etat: 'aller', source: s, tBouge: b.t };
+  const p = { type: 'boulon', x0: VX(s.x) + (s.dernierO && s.dernierO.yaw > 0 ? 1 : -1) * hautDe(s) * 0.25, y0: VY(s.y) - hautDe(s) * 0.85, x1: L.bardeX, y1: L.bardeY - 50, pas: 4, k: 0, etat: 'aller', source: s, tBouge: b.t };
   p.x = p.px = p.x0; p.y = p.py = p.y0; G.proj.push(p); I.lancer(ac.currentTime); s.tFrappe = b.t;
 }
 function aller(s, t, cible) {
@@ -7272,7 +6757,7 @@ function protege(s, n) { // ce temps-là, une note ne lui fait rien
   if (s.gele || s.sonne) return false;
   if (s.type === 'bouclier' && !s.sansBouclier) return 'Bong !';
   if (s.type === 'fonceur') return 'Bong !';
-  if (s.type === 'danseur' && n % 2 === 0) return 'Il tourne !';
+  if (s.type === 'danseur' && n % 2 === 0) return 'En boule !';
   return false;
 }
 
@@ -7321,7 +6806,7 @@ function note(j, q, cible, tJoue) {
     for (const pool of ordre) if (pool.length) { s = pool.sort((a, b) => dist(a) - dist(b))[0]; break; }
   }
   if (!s) { texte(G.sbires.some(o => !o.mort) ? 'Trop loin…' : '♪', L.bardeX + 24, L.bardeY - 96, '#fff', 16, 0.6); return; }
-  const tx = drawX(s, now), ty = drawY(s, now) - D.TYPES[s.type].haut * 0.6 * Decor.ech(s.y);
+  const tx = VX(drawX(s, now)), ty = VY(drawY(s, now)) - D.TYPES[s.type].haut * 0.55 * VK(drawY(s, now));
   G.notesVol.push({ x0: L.bardeX - 4, y0: L.bardeY - 62, x1: tx, y1: ty, t0: now, d: 0.11, q });
   const pr = protege(s, j.n);
   if (pr) { if (pr === 'Bong !') I.bong(tJoue + 0.05); texte(pr, tx, ty - 18, '#e8b558', 17, 0.7); s.tFlash = now; return; }
@@ -7339,7 +6824,7 @@ function repousse(j, q, cible, tJoue) {
   let k = 0;
   for (const s of G.sbires) {
     if (s.mort || distB(drawX(s, now), drawY(s, now)) > R.R_REPOUSSE) continue;
-    if (s.type === 'fonceur' && (s.etat === 'charge' || s.etat === 'gratte') && !s.gele) { texte('Trop lourd !', drawX(s, now), drawY(s, now) - 50, '#ffb3a0', 15, 0.8); continue; }
+    if (s.type === 'fonceur' && (s.etat === 'charge' || s.etat === 'gratte') && !s.gele) { texte('Trop lourd !', VX(drawX(s, now)), VY(drawY(s, now)) - hautDe(s) - 8, '#ffb3a0', 15, 0.8); continue; }
     k++;
     for (const f of G.frappes) if (f.s === s && f.n >= j.n) f.pare = true;
     s.etat = 'marche'; s.sonneFin = Math.max(s.sonneFin, j.n + 2); s.sonne = true;
@@ -7347,7 +6832,7 @@ function repousse(j, q, cible, tJoue) {
     if (s.type === 'bouclier' && !s.sansBouclier) {
       s.sansBouclier = true; s.sansBouclierFin = j.n + 10;
       G.sols.push({ s, x: drawX(s, now) + (Math.random() < 0.5 ? -26 : 26), y: s.y + 4 });
-      texte('Il lâche sa dalle !', s.x, s.y - 60, '#ffe28a', 15, 1);
+      texte('Il lâche sa dalle !', VX(s.x), VY(s.y) - hautDe(s) - 8, '#ffe28a', 15, 1);
     }
   }
   if (!k) texte('Personne à repousser', L.bardeX, L.bardeY - 104, '#cbbbe8', 14, 0.6);
@@ -7364,8 +6849,8 @@ function stop(j, q, cible, tJoue) {
   if (!s) { texte('Personne à figer', L.bardeX, L.bardeY - 104, '#cbbbe8', 14, 0.6); return; }
   s.gele = true; s.geleFin = j.n + 5; s.etat = 'marche';
   for (const f of G.frappes) if (f.s === s && f.n >= j.n) f.pare = true;
-  G.notesVol.push({ x0: L.bardeX - 4, y0: L.bardeY - 62, x1: drawX(s, now), y1: drawY(s, now) - 30, t0: now, d: 0.12, q: 4 });
-  texte('Figé !', drawX(s, now), drawY(s, now) - 64, '#bff4ff', 18, 0.9);
+  G.notesVol.push({ x0: L.bardeX - 4, y0: L.bardeY - 62, x1: VX(drawX(s, now)), y1: VY(drawY(s, now)) - hautDe(s) * 0.5, t0: now, d: 0.12, q: 4 });
+  texte('Figé !', VX(drawX(s, now)), VY(drawY(s, now)) - hautDe(s) - 8, '#bff4ff', 18, 0.9);
 }
 function vagueSort(j, q, cible, tJoue) {
   Barde.jouer('vague', entendu());
@@ -7389,7 +6874,8 @@ function tuer(s, t, m, muet) {
   s.mort = true; G.st.tues++;
   if (!muet) sons().tue(t + 0.06, m + 12);
   G.sols = G.sols.filter(x => x.s !== s);
-  const x = s.x, y = s.y - D.TYPES[s.type].haut * 0.5, r = D.TYPES[s.type].r;
+  const x = VX(s.x), y = VY(s.y) - hautDe(s) * 0.5, r = D.TYPES[s.type].r;
+  G.debris.push({ type: s.type, x: s.x, y: s.y, o: { ...(s.dernierO || {}), teinte: null, alpha: 1, grandit: null }, t0: entendu(), graine: s.id * 7 + 3 }); // il vole en morceaux
   for (let i = 0; i < 12 + r; i++) {
     const a = Math.random() * TAU, v = 60 + Math.random() * 160;
     G.eclats.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14,
@@ -7427,7 +6913,7 @@ function logiqueCombat(now) {
       I.clang(ac.currentTime, 0.3); I.bong(ac.currentTime + 0.02);
       texte('En plein dans le casque !', W / 2, L.grosY - 40, '#ffd23f', 18, 1.4);
     } else if (p.source && !p.source.mort) {
-      p.source.pv -= 2; p.source.tFlash = now; texte('Renvoyé !', p.source.x, p.source.y - 50, '#9fd0ff', 16, 0.8);
+      p.source.pv -= 2; p.source.tFlash = now; texte('Renvoyé !', VX(p.source.x), VY(p.source.y) - hautDe(p.source) - 8, '#9fd0ff', 16, 0.8);
       if (p.source.pv <= 0) tuer(p.source, ac.currentTime, 69);
     }
   }
@@ -7437,15 +6923,15 @@ function logiqueCombat(now) {
 // ---------------- le silence et la relance ----------------
 const CARTES = [
   { titre: 'Silence !', texte: 'Grosbec a coupé la musique. Sans elle, le Barde ne peut rien… et Grosbec en profite pour appeler de nouveaux automates.',
-    ennemis: [['lanceur', 'Le lanceur', 'Il reste au fond, hors de portée de ta voix, et lance des boulons.']],
+    ennemis: [['lanceur', 'Le mortier', 'Il reste au fond, hors de portée de ta voix, et lance des pierres de lave.']],
     bouton: ['vague', 'Nouveau : la Vague.', 'Quand un boulon arrive près de toi, elle le renvoie à son lanceur. Sur le temps, bien sûr.'] },
   { titre: 'Encore le silence !', texte: 'Grosbec tape du pied. Il sort ses automates les plus vicieux.',
-    ennemis: [['fonceur', 'Le fonceur', 'Il gratte le sol… puis fonce tout droit. Ta voix rebondit sur sa tête de bélier.'],
-      ['danseur', 'Le danseur', 'Il tourne sur lui-même un temps sur deux : ta note passe à côté.']],
+    ennemis: [['fonceur', 'Le bélier', 'Il gratte le sol… puis fonce tout droit. Ta voix rebondit sur ses cornes.'],
+      ['danseur', 'Le cuirassé', 'Il se roule en boule un temps sur deux : ta note glisse dessus.']],
     bouton: ['stop', 'Nouveau : Stop.', 'Le point d\'orgue fige un golem net. Et un golem figé prend deux fois plus cher.'],
     plus: 'Et Grosbec commence à lancer ses plumes de bronze. La Vague les lui renvoie… dans le casque.' },
   { titre: 'Grosbec est furieux', texte: 'Plus de musique, plus de pitié.',
-    ennemis: [['gros', 'Le gros', 'Il cogne pour deux cœurs et ne recule presque pas.']],
+    ennemis: [['gros', 'Le colosse', 'Il cogne pour deux cœurs et ne recule presque pas.']],
     plus: 'La musique va repartir plus vite… et plus haut. Les plumes volent plus souvent.' },
   { titre: 'Le dernier silence', texte: 'Grosbec n\'a plus un seul golem. Il coupe la musique une dernière fois, de toutes ses forces. Si elle repart, son casque n\'y résistera pas.', ennemis: [] },
 ];
@@ -7790,13 +7276,14 @@ function dessiner(now) {
   const eclat = (G.enMega || G.fete) && G.etat !== 'intro', dtF = Math.min(0.1, Math.max(0, now - (dessiner.t || now))); dessiner.t = now;
   G.feteF = Math.max(0, Math.min(1, (G.feteF || 0) + (eclat ? dtF * 2.2 : -dtF * 1.6)));
   if (!SANS.includes('lum')) Decor.lumieres(g, now, pul, G.mode === 'combat' || G.fete ? nv : 0, G.feteF, Q.n);
-  for (let k = 0; k < 2; k++) Decor.porte(g, k, ouverture(k, now)); // les portes de bronze : le rouge des forges quand elles s'ouvrent
+  for (let k = 0; k < 2; k++) Decor.porte(g, k, ouverture(k, now)); // les portails rouges du fond : ils s'ouvrent quand un golem en sort
+  for (let i = 0; i < 2; i++) Decor.portailCote(g, i, ouvertureCote(i, now));
   G.chocs = G.chocs.filter(c => now - c.t0 < 0.45); for (const c of G.chocs) Decor.cercle(g, c.x, c.y, 1 - (now - c.t0) / 0.45); // là où un golem vient de retomber
   Decor.spots(g, now, pul, G.feteF, Q.n, b ? b.n : 0);
   // la portée de la voix
   if (G.mode === 'combat' && G.etat === 'jeu') {
     g.strokeStyle = `rgba(255,236,170,${0.16 + pul * 0.1})`; g.lineWidth = 2; g.setLineDash([4, 10]);
-    g.beginPath(); g.arc(L.bardeX, L.bardeY - 30, L.portee, Math.PI * 1.02, Math.PI * 1.98); g.stroke(); g.setLineDash([]);
+    g.beginPath(); for (let i = 0; i <= 40; i++) { const a = Math.PI * (1.02 + 0.96 * i / 40), x = L.bardeX + Math.cos(a) * L.portee, y = VY(L.bardeY - 30 + Math.sin(a) * L.portee); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.setLineDash([]); // (posée sur le parvis)
   }
   // Grosbec : son état, puis sa toile recopiée
   const V = G.vague, colere = G.victoire ? 1 : V ? Math.min(1, V.i / Math.max(1, V.groupes.length)) * (0.5 + G.acte * 0.17) : 0;
@@ -7814,8 +7301,8 @@ function dessiner(now) {
   if (now - G.tFlashCasque < 0.45) { const q = Gros.point('tete', W / 2, L.grosY); Ou.poser(g, Ou.lueur(60, '255,240,200', 1, 0.9, 1), q.x, q.y, 1.1, 1 - (now - G.tFlashCasque) / 0.45); }
   // la poussière sous les grands pieds
   G.pouss = G.pouss.filter(p => now - p.t0 < 0.3);
-  if (Q.n >= 1) for (const p of G.pouss) { const u = (now - p.t0) / 0.3; if (u >= 0) Ou.poser(g, Ou.lueur(40, '190,200,200', 0.42, 0.25, 1), p.x, p.y + 2, (0.35 + u * 0.75) * p.r / 16 * Decor.ech(p.y), 0.55 * (1 - u)); }
-  for (const sl of G.sols) { const dl = Golems.dalle(), k = Decor.ech(sl.y); g.drawImage(dl.c, sl.x - dl.ox * k, sl.y - dl.oy * k, dl.w * k, dl.h * k); }
+  if (Q.n >= 1) for (const p of G.pouss) { const u = (now - p.t0) / 0.3; if (u >= 0) Ou.poser(g, Ou.lueur(40, '190,200,200', 0.34, 0.25, 1), VX(p.x), VY(p.y) + 2, (0.35 + u * 0.75) * p.r / 16 * VK(p.y) * 1.6, 0.55 * (1 - u)); }
+  for (const sl of G.sols) { const dl = Golems.dalle(), k = VK(sl.y), X = VX(sl.x), Y = VY(sl.y); if (dl.w) g.drawImage(dl.c, X - dl.ox * k, Y - dl.oy * k, dl.w * k, dl.h * k); }
   // les personnages, du fond vers le devant (plus de métronome : Romain, 24 nov., 21 h)
   const liste = G.sbires.map(s => ({ y: drawY(s, now), s }));
   liste.push({ y: L.bardeY, barde: true });
@@ -7833,14 +7320,17 @@ function dessiner(now) {
     }
     dessinerSbire(it.s, it.y, now, pul);
   }
-  // les projectiles : l'éclat de braise du frondeur, la décharge de lumière de Grosbec
+  // ceux qui viennent de tomber : leurs morceaux volent
+  G.debris = G.debris.filter(d => now - d.t0 < 1.1);
+  for (const d of G.debris) Golems.eclater(g, d.type, VX(d.x), VY(d.y), VK(d.y), d.o, now - d.t0, d.graine);
+  // les projectiles : la pierre de lave du mortier, la décharge de lumière de Grosbec
   for (const p of G.proj) {
     let x, y; const tete = Gros.point('tete', W / 2, L.grosY);
     if (p.etat === 'retour') {
-      const u = Math.min(1, (now - p.tRetour) / 0.32), sx = p.source === 'grosbec' ? tete.x : p.source.x, sy = p.source === 'grosbec' ? tete.y : p.source.y - 30;
+      const u = Math.min(1, (now - p.tRetour) / 0.32), sx = p.source === 'grosbec' ? tete.x : VX(p.source.x), sy = p.source === 'grosbec' ? tete.y : VY(p.source.y) - hautDe(p.source) * 0.6;
       x = p.rx + (sx - p.rx) * u; y = p.ry + (sy - p.ry) * u;
     } else { x = drawPX(p, now); y = drawPY(p, now); }
-    const k = Decor.ech(y);
+    const k = Decor.echV(y);
     if (p.etat === 'aller' && distB(x, y) < R.R_VAGUE) { g.strokeStyle = `rgba(120,190,255,${0.4 + 0.4 * pul})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 16 * k, 0, TAU); g.stroke(); }
     if (p.type === 'plume') { // une boule de lumière, de plus en plus grosse en approchant, avec sa traîne
       const av = Math.min(1, p.k / p.pas), gr = (0.55 + av * 0.75) * (1 + 0.1 * Math.sin(now * 38));
@@ -7921,41 +7411,41 @@ function dessinerMetronome(now, b, joue) {
   g.restore();
 }
 function dessinerSbire(s, yy, now, pul) {
-  const b = G.beat, T = D.TYPES[s.type], sc = Decor.ech(yy) * 1.45, u = (now - s.tBouge) / 0.16;
-  let x = drawX(s, now), y = yy - (u > 0 && u < 1 ? Math.sin(u * Math.PI) * 3 : 0);
-  // le pas : tout le monde tape du même pied, pile sur le temps (0 : le pied vient de taper… 4 : l'autre pied est levé, prêt pour le temps suivant)
+  const b = G.beat, T = D.TYPES[s.type], u = (now - s.tBouge) / 0.16;
+  let x = drawX(s, now), y = yy;
+  // le pas : tout le monde tape du même pied, pile sur le temps (phi : où on en est dans le temps ; pied : celui qui vient de taper)
   const phi = b ? Math.max(0, Math.min(0.999, (now - b.t) / b.P)) : 0.4;
-  let k = phi < 0.12 ? 0 : phi < 0.3 ? 1 : phi < 0.55 ? 2 : phi < 0.8 ? 3 : 4, etat = 'marche';
-  const pied = b ? b.n % 2 : 0;
-  if (G.mode !== 'combat' || s.sonne || s.gele) k = 2;
+  let k = phi < 0.12 ? 0 : phi < 0.3 ? 1 : phi < 0.55 ? 2 : phi < 0.8 ? 3 : 4, etat = 'marche', uu = 0;
+  const pied = b ? b.n % 2 : 0, fige = G.mode !== 'combat' || !!s.sonne || !!s.gele;
   if (s.etat === 'arme' && !s.sonne && !s.gele) { etat = 'arme'; k = 0; x += Math.sin(now * 46) * 0.8; }
-  if (s.etat === 'frappe' && now - s.tFrappe < 0.28) { etat = 'frappe'; k = 0; const kk = 1 - (now - s.tFrappe) / 0.28; const dx = L.bardeX - x, dy = L.bardeY - y, d = Math.hypot(dx, dy) || 1; x += dx / d * 10 * kk; y += dy / d * 10 * kk; }
+  if (s.etat === 'frappe' && now - s.tFrappe < 0.28) { etat = 'frappe'; k = 0; uu = (now - s.tFrappe) / 0.28; const kk = 1 - uu; const dx = L.bardeX - x, dy = L.bardeY - y, d = Math.hypot(dx, dy) || 1; x += dx / d * 10 * kk; y += dy / d * 10 * kk; }
   if (s.type === 'lanceur' && now - (s.tFrappe || -9) < 0.25) { etat = 'frappe'; k = 0; }
   if (s.type === 'fonceur' && !s.gele) { if (s.etat === 'gratte') { etat = 'gratte'; k = Math.floor(now * 7) % 2; } else if (s.etat === 'charge') { etat = 'charge'; k = 0; } }
-  if (s.type === 'danseur' && s.tourne && !s.gele && b && now - b.t < 0.35 && G.mode === 'combat') { etat = 'tourne'; k = Math.floor((now - b.t) / 0.35 * 4) % 4; }
+  // le cuirassé (à la place du tourbillon) : un temps sur deux, il se roule en boule — ta note glisse dessus
+  if (s.type === 'danseur' && s.tourne && !s.gele && b && G.mode === 'combat') { etat = 'tourne'; k = Math.floor((now - b.t) / 0.35 * 4) % 4; }
   const versBarde = L.bardeX - x, yaw = versBarde > 64 ? 1 : versBarde < -64 ? -1 : 0; // il se tourne vers le Barde
-  const o = { yaw, etat, k, pied, sansBouclier: s.sansBouclier, gele: s.gele };
   if (s.sonne && !s.gele) x += Math.sin(now * 24 + s.id) * 1.4;
-  // il arrive : par une porte (il sort du rouge des forges), ou d'en haut (il saute de la galerie et retombe sur les dalles)
-  const ne = (now - s.tNe) / 0.42, leve = 1; let voile = 1;
-  if (ne < 1 && s.entree) {
-    const u = Math.max(0, ne);
-    if (s.entree.chute) { const c = s.entree.chute; D.ell(g, x, y + 2, T.r * 1.4 * sc * u, T.r * 0.45 * sc * u, `rgba(0,0,0,${0.5 * u})`); x = c.x0 + (x - c.x0) * u; y = c.y0 + (y - c.y0) * u * u - Math.sin(u * Math.PI) * 46; o.etat = 'arme'; o.k = 0; }
-    else { y -= 16 * (1 - u); voile = 0.25 + 0.75 * u; }
-  } else if (s.entree) { if (s.entree.chute) { G.chocs.push({ x: s.x, y: s.y, t0: now }); G.secoue = Math.max(G.secoue, 0.35); if (ac) I.choc(ac.currentTime + 0.01, T.r / 18); } s.entree = null; }
-  if (voile < 1) g.globalAlpha = voile;
-  const haut = SANS.includes('golems') ? y - 40 : Golems.dessiner(g, s.type, x, y, sc, o, leve);
-  if (voile < 1) g.globalAlpha = 1;
+  // on le pose sur le parvis peint
+  const sc = VK(y), X = VX(x), Y = VY(y) - (u > 0 && u < 1 ? Math.sin(u * Math.PI) * 3 * sc : 0);
+  const o = { yaw, etat, k, pied, phi, t: now, id: s.id, u: uu, tf: now - (s.tFrappe == null ? -9 : s.tFrappe), sansBouclier: s.sansBouclier, gele: s.gele, fige };
+  // il sort de son portail : rouge sombre, il grandit et s'allume
+  const ne = (now - s.tNe) / 0.55;
+  if (ne < 1 && s.entree) { const e = Math.max(0, ne); o.grandit = 0.3 + 0.7 * ease(e); o.alpha = Math.min(1, 0.15 + e * 1.3); o.teinte = `rgba(110,4,0,${(0.9 * (1 - e)).toFixed(3)})`; }
+  else if (s.entree) { G.chocs.push({ x: s.x, y: s.y, t0: now }); if (T.r >= 18) { G.secoue = Math.max(G.secoue, T.r >= 25 ? 0.45 : 0.2); if (ac) I.choc(ac.currentTime + 0.01, T.r / 18); } s.entree = null; }
+  s.dernierO = o;
+  Ou.poser(g, Ou.lueur(40, '0,0,0', 0.3, 0, 1), X, Y + 1, T.haut * sc * 0.34 / 40 * (o.grandit || 1), 0.5 * (o.alpha == null ? 1 : o.alpha)); // son ombre
+  const haut = SANS.includes('golems') ? Y - 40 : Golems.dessiner(g, s.type, X, Y, sc, o);
   const flash = Math.max(0, 1 - (now - s.tFlash) / 0.12);
-  if (flash > 0.05) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = flash * 0.8; Golems.dessiner(g, s.type, x, y, sc, o, leve); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } // touché : il s'illumine
+  if (flash > 0.05) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = flash * 0.8; Golems.dessiner(g, s.type, X, Y, sc, { ...o, teinte: null, alpha: 1 }); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } // touché : il s'illumine
+  x = X; y = Y;
   const pos = { tete: haut + 6 * sc };
   const alerte = (s.etat === 'arme' && !s.sonne && !s.gele) || (s.type === 'fonceur' && s.etat === 'gratte' && !s.gele);
   if (alerte && G.mode === 'combat') {
     const k = Math.max(0, Math.min(1, (now - (s.tArme || s.tBouge)) / (s.P || 0.5)));
     const col = s.type === 'lanceur' ? '255,170,60' : '255,60,60';
     g.strokeStyle = `rgba(${col},${0.5 + 0.5 * k})`; g.lineWidth = 2.5;
-    const rr = D.TYPES[s.type].r * Decor.ech(y);
-    g.beginPath(); g.ellipse(x, y, rr * (2.4 - k * 1.2), rr * (0.9 - k * 0.45), 0, 0, TAU); g.stroke();
+    const rr = D.TYPES[s.type].r * sc * 1.5;
+    g.beginPath(); g.ellipse(x, y, rr * (2.4 - k * 1.2), rr * (0.75 - k * 0.38), 0, 0, TAU); g.stroke();
     g.fillStyle = `rgb(${col})`; D.rr(g, x - 11, pos.tete - 30, 22, 22, 8); g.fill();
     g.fillStyle = '#fff'; g.font = '700 17px Fredoka'; g.textAlign = 'center'; g.fillText(s.type === 'fonceur' ? '!!' : '!', x, pos.tete - 13);
   }
@@ -8110,7 +7600,7 @@ cv.addEventListener('pointerdown', e => {
   const p = pointLogique(e), now = entendu();
   if (G.mode === 'relance') { if (p.y > L.soloY0 - 40) frapperCouloir(laneDepuisX(p.x), e.timeStamp); return; }
   let best = null, bd = 44;
-  for (const s of G.sbires) { if (s.mort) continue; const d = Math.hypot(p.x - drawX(s, now), p.y - (drawY(s, now) - D.TYPES[s.type].haut * 0.5 * Decor.ech(s.y))); if (d < bd) { bd = d; best = s; } }
+  for (const s of G.sbires) { if (s.mort) continue; const d = Math.hypot(p.x - VX(drawX(s, now)), p.y - (VY(drawY(s, now)) - hautDe(s) * 0.5)); if (d < bd) { bd = d; best = s; } }
   agir('note', best, e.timeStamp);
 });
 function bouton(id, f) {
