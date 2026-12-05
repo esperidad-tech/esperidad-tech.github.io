@@ -76,6 +76,41 @@ un peu de côté), **en miroir** selon son côté. Et l'écran était « submerg
 - Reste (franchement) : le porte-dalle encombre quand deux arrivent côte à côte (à revoir quand on le refera) ; sur téléphone,
   l'écran étroit limite l'écart.
 
+## La mort immédiate, les portails au fond (5 décembre, 16 h 18 – 16 h 45 ; en ligne, version 5, `1796484736-0d99`)
+
+Romain (16 h 18) : le rôdeur « c'est pas mal », mais quand il prend la note, **qu'il s'écroule tout de suite** (on croyait qu'il
+vivait encore) ; **« on voit que c'est coupé » dans la vidéo où il s'écroule : cacher ce défaut « avec des artifices »** ; les
+portails **« bien collés le plus loin possible dans la zone de la cour du bas… il faut que ça reste dans la salle »** ; les golems
+**« arrivent plus petits et grossissent au fur et à mesure »** (la perspective).
+
+- La mort : la vidéo restait debout 2,7 s, puis s'écroulait entre ses images 66 et 80 — que l'ancien tirage (une image sur six)
+  sautait. `outils/films/rodeur/rodeur.json` : `mort` tirée **de l'image 66 à 96, une sur deux** (`de`, `a`) ; `doux: 50` :
+  `films.py` n'efface plus la poussière d'un coup à 3 points du golem, elle s'estompe sur 50 points (plus de bords coupés).
+  `src/golems.js` : la mort jouée en `MORT_F` = 0,85 s, chaque image **fondue dans la suivante** ; un **éclair blanc** au coup ;
+  `poussiere()` : une bouffée de poussière et neuf éclats de pierre ; les gravats s'effacent jusqu'à `MORT_T` = 1,2 s (`jeu.js` garde
+  les débris 1,25 s : avant, ils disparaissaient d'un coup à 1,1 s). Contrôle : `tests/rodeur10.py mort` (24 photos sur 1 s).
+- Les portails : `src/decor.js`, `V0 = 1935` (le fond de la cour du bas, au pied des marches et des murets ; avant 1975) ; la
+  profondeur **en vraie perspective** (`vv` : 1 / (v − horizon) suit la distance ; loin, un pas fait peu de chemin à l'écran) ;
+  `taille(y)` = TG × perspective × (perspective / celle du contact)^EX, EX = 0,6 : petits au fond, ils grossissent en venant, la
+  même taille qu'avant au contact. Les portails de côté restent à mi-chemin (les reculer = ces golems arrivent plus tard : à Romain).
+- `__barde.tuer(i)` (pour les essais).
+
+## Le faucheur et le porte-dalle filmés (5 décembre, 16 h 20 – 16 h 55 ; en ligne, version 6, `1796485302-ad78`)
+
+Romain (16 h 20) : « tu fais le porte-dalle et le faucheur… pas les autres… la même technique : des vidéos avec la bonne perspective ;
+on va tester avec ces trois-là ». Même chemin que le rôdeur (`outils/films/faucheur/`, `outils/films/porte-dalle/`) :
+- une image repeinte par Higgsfield (Nano Banana 2.1, 2k, fond vert) d'après l'image validée, vue d'en haut comme le rôdeur
+  (`vue-face.png` ; le porte-dalle aussi sans sa dalle : `vue-nu.png`) ; puis des vidéos Seedance 2.5 (720p, 4 s, première image =
+  dernière pour la marche et l'attaque ; la mort demandée « immédiate ») ; `films.py <nom>.json` en tire les planches.
+- **Le faucheur** : `faucheur-face.webp` (marche, attaque — avec la traînée lumineuse du coup —, mort : de l'image 24 à 72).
+- **Le porte-dalle** : deux vues, `porte-dalle-face.webp` (avec sa dalle : marche, attaque — il l'abat devant lui) et
+  `porte-dalle-sans.webp` (sans dalle : marche, attaque des deux poings, mort de l'image 14 à 62). La vue s'appelle « sans » (le nom
+  `porte-dalle-nu.webp` est celui de la marionnette). `golems.js` : `vueDe` (sans sa dalle → « sans »), `vueMort` (la vue qui a un
+  film de mort) ; la dalle par terre vient toujours de la planche de la marionnette `porte-dalle.webp` (encore chargée pour ça).
+- Contrôle : `tests/films10.py` (les quatre posés) et `tests/films10.py mort` (trois morts en même temps).
+- Reste (franchement) : à l'attaque du porte-dalle, la dalle levée (et les poings, sans dalle) sort un instant du cadre de la vidéo :
+  coupée en haut une fraction de seconde ; le passage avec / sans dalle se fait d'un coup ; le porte-dalle reste presque de face.
+
 ## Refaire les découpes (outils/pantins)
 - `barde2d/detoure/*.png` : les golems validés, détourés (Higgsfield). `barde2d/grosbec/` : Grosbec A et B (896 × 1200), ses bras.
 - `barde2d/rigs/<nom>.json` : les **coupes** (des traits, tracés à l'œil sur une grille) et les **graines** (un point dans chaque

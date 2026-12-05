@@ -54,7 +54,12 @@ const Golems = (() => {
   // Romain (5 déc., 15 h 12) : « il est jamais de profil… on est censé le voir uniquement de face » ; « un seul angle, ça devrait
   // suffire » ; « tu le mets en miroir, d'un côté gauche et d'un côté droit » → la vue de face seule (plus de trois-quarts), en
   // miroir pour ceux qui sortent à gauche du Barde (o.cote = 1) : tous marchent vers lui. ----------
-  const FILM = { trotteur: 'rodeur' };
+  // Puis (16 h 20) : « tu fais le porte-dalle et le faucheur… la même technique… des vidéos avec la bonne perspective ; on va tester
+  // avec ces trois-là » (pas les autres). Le porte-dalle a deux vues : avec sa dalle (face) et sans (sans : marche, attaque, mort).
+  const FILM = { trotteur: 'rodeur', soldat: 'faucheur', bouclier: 'porte-dalle' };
+  // la vue d'un golem filmé (le porte-dalle qui a lâché sa dalle : « sans ») ; celle de sa mort (la première qui a un film « mort »)
+  const vueDe = (type, o) => type === 'bouclier' && o.sansBouclier && FD[FILM[type]].sans ? 'sans' : 'face';
+  const vueMort = type => { const F = FD[FILM[type]]; for (const v in F) if (F[v].films.mort) return v; return 'face'; };
   const FD = typeof FILMS === 'undefined' ? {} : FILMS;
   for (const nom in FD) for (const vue in FD[nom]) {          // sa boîte (pour le teinter) : tout ce que ses images couvrent
     const V = FD[nom][vue]; let x0 = 1e9, x1 = -1e9, y0 = 1e9;
@@ -70,10 +75,16 @@ const Golems = (() => {
   const filmPret = type => { const nom = FILM[type], f = nom && planchesFilm(nom); if (!f) return false; for (const v in f) if (!f[v].ok) return false; return true; };
   // quelle vue, quelle image : (o : comme pour les pantins, plus ta, P : le temps depuis qu'il arme, la durée d'un temps)
   function imageFilm(type, o, mort) {
-    const nom = FILM[type], F = FD[nom], vue = 'face', V = F.face, mir = o.cote > 0 ? -1 : 1;   // (la vue de face a la tête vers la gauche : à gauche du Barde, on la retourne)
+    const nom = FILM[type], F = FD[nom], vue = mort != null ? vueMort(type) : vueDe(type, o), V = F[vue], mir = o.cote > 0 ? -1 : 1;   // (la vue de face a la tête vers la gauche : à gauche du Barde, on la retourne)
     const ch = (film, u) => { const L = V.films[film] || V.films.marche; let i = Math.max(0, Math.min(L.length - 1, Math.floor(u * L.length))); while (i > 0 && !L[i]) i--; return L[i] || L[0]; };
-    let r;
-    if (mort != null) r = ch('mort', Math.min(0.999, mort / 1.0));
+    let r, r2 = null, mix = 0;
+    // la mort — Romain (5 déc., 16 h 18) : « que l'animation du chien qui s'écroule soit immédiate » ; « on voit que c'est coupé…
+    // cache ce défaut ». Le film part de l'effondrement (films.py : de l'image 66 de la vidéo, une sur deux), joué vite (MORT_F
+    // secondes), chaque image fondue dans la suivante : plus de saut. (Valable pour tous : « assez rapide, mais réaliste ».)
+    if (mort != null) {
+      const L = V.films.mort, n = L.length, p = Math.min(n - 1, Math.max(0, mort) / MORT_F * (n - 1)), i = Math.floor(p);
+      r = L[i] || L[0]; r2 = L[Math.min(n - 1, i + 1)]; mix = p - i;
+    }
     else {
       const A = V.films.attaque, c = (V.coup && V.coup.attaque) || Math.floor((A ? A.length : 1) * 0.45), n = A ? A.length : 1;
       if (A && o.tf < 0.6) r = A[Math.min(n - 1, Math.max(c - 2, 0) + Math.floor(o.tf / 0.6 * (n - Math.max(c - 2, 0))))];   // le coup, puis le retour
@@ -82,14 +93,40 @@ const Golems = (() => {
       else r = ch('marche', ((o.pied ? 1 : 0) + o.phi) / 2 % 1);   // un pas complet tous les deux temps
       r = r || ch('marche', 0);
     }
-    return { img: filmes[nom][vue] ? filmes[nom][vue].img : null, r, V, mir };
+    return { img: filmes[nom][vue] ? filmes[nom][vue].img : null, r, r2, mix, V, mir };
   }
   function brutFilm(g, type, x, y, sc, o, mort) {
     const q = imageFilm(type, o, mort); if (!q.img || !q.r) return;
-    const T = TYPES[type], f = T.haut * sc / q.V.haut * (o.grandit != null && o.grandit < 1 ? o.grandit : 1), r = q.r;
-    g.save(); g.translate(x, y); g.scale(q.mir * f, f); g.drawImage(q.img, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]); g.restore();
+    const T = TYPES[type], f = T.haut * sc / q.V.haut * (o.grandit != null && o.grandit < 1 ? o.grandit : 1), r = q.r, a0 = g.globalAlpha;
+    g.save(); g.translate(x, y); g.scale(q.mir * f, f);
+    if (q.r2 && q.mix > 0.02 && q.r2 !== r) {   // fondu d'une image à l'autre (la mort)
+      g.globalAlpha = a0 * Math.min(1, (1 - q.mix) * 1.3); g.drawImage(q.img, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]);
+      const s = q.r2; g.globalAlpha = a0 * Math.min(1, q.mix * 1.3); g.drawImage(q.img, s[0], s[1], s[2], s[3], s[4], s[5], s[2], s[3]);
+    } else g.drawImage(q.img, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]);
+    if (o.eclair > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = a0 * o.eclair; g.drawImage(q.img, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]); }
+    g.restore(); g.globalAlpha = a0;
   }
-  function prevoir(types) { for (const t of types) { if (FILM[t] && FD[FILM[t]]) planchesFilm(FILM[t]); else if (PANTIN[t]) planche(PANTIN[t]); if (t === 'bouclier' && DEF['porte-dalle-nu']) planche('porte-dalle-nu'); } }
+  const MORT_F = 0.85, MORT_T = 1.2;
+  // la bouffée de poussière et les éclats de pierre d'un golem qui s'écroule (h : sa hauteur à l'écran)
+  function poussiere(g, x, y, h, t, graine) {
+    if (t > 0.95) return;
+    let s = (graine * 9301 + 49297) % 233280; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+    const u = t / 0.95, a = Math.sin(Math.min(1, u * 1.6) * Math.PI / 2) * (1 - u) * 0.75;
+    for (let k = 0; k < 4; k++) {
+      const dx = (k - 1.5) * h * 0.22 + (rnd() - 0.5) * h * 0.1, R = h * (0.16 + 0.34 * Math.sqrt(u)) * (0.8 + rnd() * 0.4);
+      Ou.poser(g, Ou.lueur(48, '118,102,88', 0.6, 0, 1), x + dx * (0.6 + u), y - h * (0.08 + 0.1 * u), R / 48, a * (0.7 + rnd() * 0.3));
+    }
+    if (t > 0.6) return;
+    g.fillStyle = '#6b5a4c';
+    for (let k = 0; k < 9; k++) {
+      const vx = (rnd() - 0.5) * 2.4 * h, vy = -(0.5 + rnd()) * 1.9 * h, w = h * (0.03 + rnd() * 0.035), tt = t;
+      const px = x + vx * tt, py = y - h * 0.35 + vy * tt + 5.5 * h * tt * tt;
+      if (py > y + 4) continue;
+      g.save(); g.translate(px, py); g.rotate((rnd() - 0.5) * 14 * tt); g.globalAlpha = Math.min(1, (0.6 - t) / 0.2); g.fillRect(-w / 2, -w / 2, w, w * 0.8); g.restore();
+    }
+    g.globalAlpha = 1;
+  }
+  function prevoir(types) { for (const t of types) { if (FILM[t] && FD[FILM[t]]) planchesFilm(FILM[t]); else if (PANTIN[t]) planche(PANTIN[t]); if (t === 'bouclier' && !FILM[t] && DEF['porte-dalle-nu']) planche('porte-dalle-nu'); if (t === 'bouclier' && FILM[t]) planche('porte-dalle') /* sa dalle par terre */; } }
 
   // ---------- les matrices (comme celles de la toile : x' = a x + c y + e ; y' = b x + d y + f) ----------
   const mul = (A, B) => [A[0] * B[0] + A[2] * B[1], A[1] * B[0] + A[3] * B[1], A[0] * B[2] + A[2] * B[3], A[1] * B[2] + A[3] * B[3], A[0] * B[4] + A[2] * B[5] + A[4], A[1] * B[4] + A[3] * B[5] + A[5]];
@@ -264,7 +301,7 @@ const Golems = (() => {
     const teinte = o.gele ? 'rgba(150,225,255,.45)' : o.teinte, alpha = o.alpha == null ? 1 : o.alpha;
     if (!teinte) { if (alpha < 1) g.globalAlpha = alpha; peindre(g); if (alpha < 1) g.globalAlpha = 1; return top; }
     // teinté : on le peint à part, on le colore, puis on le pose
-    const VF = film ? FD[FILM[type]].face : null;
+    const VF = film ? FD[FILM[type]][vueDe(type, o)] : null;
     const def = film ? { haut: VF.haut, boite: VF.boite } : DEF[nom], f = T.haut * sc / def.haut, b = def.boite, m = g.getTransform(), K = Math.max(0.5, Math.hypot(m.a, m.b));
     const marge = 0.25, hw = Math.max(-b[0], b[0] + b[2]) * (1 + marge) * f, bw = 2 * hw, bh = b[3] * (1 + 2 * marge) * f, bx = x - hw, by = y - b[3] * (1 + marge) * f;
     const cw = Math.ceil(bw * K), ch = Math.ceil(bh * K);
@@ -283,8 +320,12 @@ const Golems = (() => {
   // un golem qui vole en morceaux : t (secondes depuis sa mort), graine (pour que chaque mort soit différente)
   function eclater(g, type, x, y, sc, o, t, graine = 1) {
     if (FILM[type] && FD[FILM[type]]) {
-      if (!filmPret(type) || t > 1.25) return;
-      g.globalAlpha = Math.max(0, Math.min(1, (1.25 - t) / 0.3)); brutFilm(g, type, x, y, sc, o, t); g.globalAlpha = 1; return;
+      if (!filmPret(type) || t > MORT_T) return;
+      // le coup qui l'achève : un éclair blanc (0,12 s) ; il s'écroule ; une bouffée de poussière et quelques éclats cachent le
+      // passage du golem debout aux gravats ; les gravats s'effacent à la fin (MORT_T)
+      g.globalAlpha = Math.max(0, Math.min(1, (MORT_T - t) / 0.3));
+      brutFilm(g, type, x, y, sc, { ...o, eclair: Math.max(0, 1 - t / 0.12) * 0.75 }, t); g.globalAlpha = 1;
+      poussiere(g, x, y, TYPES[type].haut * sc, t, graine); return;
     }
     const T = TYPES[type], nom = choisir(type, o), def = DEF[nom], p = planches[nom];
     if (!def || !p || !p.ok || t > 1.1) return;

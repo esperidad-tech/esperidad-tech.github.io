@@ -29,7 +29,10 @@
     "mort": {
      "video": "face-mort.mp4",
      "type": "film",
-     "n": 16
+     "n": 16,
+     "de": 66,
+     "a": 96,
+     "doux": 50
     }
    }
   }

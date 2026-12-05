@@ -371,7 +371,7 @@ function ouvertureCote(i, now) {
   return Math.max(grand, peu);
 }
 // ce qui est posé sur le parvis : où le dessiner (la logique garde ses x, y ; voir le décor)
-const VX = x => Decor.vx(x), VY = y => Decor.vy(y), VK = y => Decor.ech(y) * Decor.TG;   // (TG : les golems un peu plus petits)
+const VX = x => Decor.vx(x), VY = y => Decor.vy(y), VK = y => Decor.taille(y);   // (la perspective, un peu accentuée : petits au fond, ils grossissent en venant)
 const hautDe = s => D.TYPES[s.type].haut * VK(s.y);
 function lancer(s, b) {
   const p = { type: 'boulon', x0: VX(s.x) + (s.dernierO && s.dernierO.yaw > 0 ? 1 : -1) * hautDe(s) * 0.25, y0: VY(s.y) - hautDe(s) * 0.85, x1: L.bardeX, y1: L.bardeY - 50, pas: 4, k: 0, etat: 'aller', source: s, tBouge: b.t };
@@ -987,7 +987,7 @@ function dessiner(now) {
     dessinerSbire(it.s, it.y, now, pul);
   }
   // ceux qui viennent de tomber : leurs morceaux volent
-  G.debris = G.debris.filter(d => now - d.t0 < 1.1);
+  G.debris = G.debris.filter(d => now - d.t0 < 1.25);
   for (const d of G.debris) Golems.eclater(g, d.type, VX(d.x), VY(d.y), VK(d.y), d.o, now - d.t0, d.graine);
   // les projectiles : la pierre de lave du mortier, la décharge de lumière de Grosbec
   for (const p of G.proj) {
@@ -996,7 +996,7 @@ function dessiner(now) {
       const u = Math.min(1, (now - p.tRetour) / 0.32), sx = p.source === 'grosbec' ? tete.x : VX(p.source.x), sy = p.source === 'grosbec' ? tete.y : VY(p.source.y) - hautDe(p.source) * 0.6;
       x = p.rx + (sx - p.rx) * u; y = p.ry + (sy - p.ry) * u;
     } else { x = drawPX(p, now); y = drawPY(p, now); }
-    const k = Decor.echV(y) * Decor.TG;
+    const k = Decor.tailleV(y);
     if (p.etat === 'aller' && distB(x, y) < R.R_VAGUE) { g.strokeStyle = `rgba(120,190,255,${0.4 + 0.4 * pul})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 16 * k, 0, TAU); g.stroke(); }
     if (p.type === 'plume') { // une boule de lumière, de plus en plus grosse en approchant, avec sa traîne
       const av = Math.min(1, p.k / p.pas), gr = (0.55 + av * 0.75) * (1 + 0.1 * Math.sin(now * 38));
@@ -1393,6 +1393,7 @@ window.__barde = {
   G, L, R, ACTES,
   robot(on, precision = 0.03, assiduite = 0.95, solo = 0.95) { G.robot = on ? { precision, assiduite, solo, dernier: -1 } : null; },
   nouvellePartie, pause, reprendre, relancer, coupure,
+  tuer(i) { const s = G.sbires[i]; if (s && !s.mort) tuer(s, entendu(), 60, true); },   // (pour les essais)
   qualite() { return { n: Q.n, ips: Q.ips, baisses: Q.bas, finesse: Math.round(K * 100) / 100, cuits: Golems.cuits, cuites: Golems.cuites }; },
   etat() { return { etat: G.etat, mode: G.mode, acte: G.acte, coeurs: G.coeurs, combo: G.combo, mult: G.mult, sbires: G.sbires.length,
     groupe: G.vague ? G.vague.i + '/' + G.vague.groupes.length : '', proj: G.proj.length, bpm: Musique.M.bpm, sec: Musique.M.sec,

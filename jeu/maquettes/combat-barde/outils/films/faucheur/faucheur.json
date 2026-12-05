@@ -1,0 +1,6 @@
+{"nom": "faucheur", "nuit": {"haut": 0.9, "bas": 0.66, "gamma": 1.1, "teinte": [0.9, 0.92, 1.0]},
+ "vues": {
+  "face": {"haut": 380, "repos": "marche", "ref": "vue-face.png", "films": {
+      "marche": {"video": "face-marche.mp4", "type": "boucle", "n": 14},
+      "attaque": {"video": "face-attaque.mp4", "type": "attaque", "n": 16},
+      "mort": {"video": "face-mort.mp4", "type": "film", "n": 16, "de": 24, "a": 72, "doux": 50}}}}}
