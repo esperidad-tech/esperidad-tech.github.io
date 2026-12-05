@@ -1,6 +1,8 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 5 décembre, 17 h 40)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 5 décembre, 17 h 20)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**5 décembre, 17 h 20 — COMBAT DU BARDE, version 8 (`1796487305-abe9`)** : un golem qui s'écroule est peint à sa place, du fond vers le devant (Romain, 17 h 14 : son tas passait devant les golems qui avançaient). Bible § 18.25 (fin).
 
 **5 décembre, 17 h 40 — COMBAT DU BARDE : LES SEPT GOLEMS FILMÉS (EN LIGNE : https://claude.ai/artifact/AQTR3occCQm8grWZXaPi3t, version 7, `1796486802-e997`)** — Bible § 18.25 (fin, « Puis, les sept golems filmés »), `jeu/maquettes/combat-barde/LISEZ-MOI.md`, jobs : `claude/combat-barde-2d-higgsfield.md`. Tous les golems du combat animés par des vidéos Higgsfield (`outils/films/<nom>/`, `marge.py` pour l'image de départ avec de la marge, `films.py` — calage par vidéo, bords adoucis —, `boule.py`, `installer.py`) ; porte-dalle retourné (`SENS`). **Crédits Higgsfield : 12,7 ; les vidéos 480p passent par le cashback (795), pas les 720p.** Ouvert : l'avis de Romain, le halo jaune-vert des lueurs, les portails de côté. Sources : branche `brumeval-sources`.
 
