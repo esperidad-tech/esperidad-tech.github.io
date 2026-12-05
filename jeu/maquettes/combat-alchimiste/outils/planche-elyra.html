@@ -1,0 +1,58 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#111">
+<canvas id="c"></canvas><canvas id="c2"></canvas><canvas id="f"></canvas>
+<script src="../modeles/outils.js"></script>
+<script src="../golems-elyra.js"></script>
+<script>
+// La planche pour Romain : (1) tous les golems sur le parvis du temple, à leur taille, en perspective ; (2) la fiche de chacun.
+const W = 3822, H = 2150, VH = 264 * H / 3840, YH = 1655, HH = 300;   // l'horizon ; le héros (au premier plan) : 300 pixels
+const ech = y => (y - VH) / (YH - VH);
+function golem(g, type, X, Y, o = {}, dir = 1, nuit = 0.5) {
+  const k = ech(Y) * HH / 100, b = Elyra.BOITE[type], s = Elyra.TAILLES[type] * 100 / Elyra.DESSIN[type];
+  const w = b[0] * s * k * 1.6, h = b[1] * s * k * 1.25, ox = w / 2, oy = h * 0.93;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  x.translate(ox, oy); x.scale(k, k); Elyra.peindre(x, type, o, dir);
+  // la nuit du temple sur lui, un peu de lumière chaude de devant
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = `rgba(28,22,60,${nuit})`; x.fillRect(0, 0, w, h);
+  const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,200,140,0)'); gr.addColorStop(1, 'rgba(255,170,90,.10)'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+  // son ombre sur les dalles
+  const r = Elyra.BOITE[type][0] * s * k * 0.32; g.save(); g.translate(X, Y); g.scale(1, 0.32); const sh = g.createRadialGradient(0, 0, 0, 0, 0, r); sh.addColorStop(0, 'rgba(0,0,0,.6)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.restore();
+  g.drawImage(c, X - ox, Y - oy);
+}
+function heros(g, X, Y) {   // un héros, en silhouette, pour la taille
+  const k = ech(Y) * HH / 100; g.save(); g.translate(X, Y); g.scale(k, k);
+  g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.ellipse(0, 0, 22, 7, 0, 0, 7); g.fill();
+  g.fillStyle = '#cfd8e8'; g.strokeStyle = '#1a2233'; g.lineWidth = 2;
+  for (const p of [[[-10, 0], [-6, -46], [6, -46], [10, 0]], [[-16, -44], [16, -44], [12, -80], [-12, -80]]]) { g.beginPath(); p.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.closePath(); g.fill(); g.stroke(); }
+  g.beginPath(); g.arc(0, -90, 10, 0, 7); g.fill(); g.stroke(); g.restore();
+}
+function etiquette(g, t, X, Y, taille = 34) { g.font = `bold ${taille}px sans-serif`; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(t, X, Y); g.fillStyle = '#ffe9a8'; g.fillText(t, X, Y); }
+const img = new Image(); img.onload = () => {
+  const c = document.getElementById('c'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(img, 0, 0, W, H);
+  const P = [
+    ['cracheur', 1180, 1330, {}, 1], ['chevalier', 2650, 1340, {}, -1],
+    ['lourd', 1560, 1560, {}, 1], ['souffleur', 2260, 1580, {}, -1], ['porteur', 2880, 1600, {}, -1],
+    ['bouclier', 1240, 1880, {}, 1], ['berserker', 1700, 1950, { etat: 'arme' }, 1], ['rapide', 2480, 1940, {}, -1],
+  ];
+  for (const [t, x, y, o, d] of P) golem(g, t, x, y, o, d);
+  heros(g, 2060, 1990); etiquette(g, 'un héros', 2060, 2050, 30);
+  for (const [t, x, y] of P) etiquette(g, Elyra.NOMS[t] + ' ' + Elyra.TAILLES[t].toString().replace('.', ','), x, y + 44, 30);
+  const c2 = document.getElementById('c2'); c2.width = W; c2.height = H; const g2 = c2.getContext('2d'); g2.drawImage(img, 0, 0, W, H);
+  const P2 = [['colosse', 1240, 1300, {}, 1], ['glouton', 2600, 1310, {}, -1], ['frileux', 1780, 1480, {}, 1], ['singe', 3030, 1560, {}, -1], ['sauteur', 1130, 1720, {}, 1], ['rapide', 2280, 1820, {}, -1], ['rapide', 2480, 1870, {}, -1]];
+  for (const [t, x, y, o, d] of P2) golem(g2, t, x, y, o, d);
+  heros(g2, 2060, 1990); etiquette(g2, 'un héros', 2060, 2050, 30);
+  for (const [t, x, y] of P2) etiquette(g2, Elyra.NOMS[t] + ' ' + Elyra.TAILLES[t].toString().replace('.', ','), x, y + 44, 30);
+  // la fiche : chacun seul, sur fond neutre, à la même échelle (héros = 120 px)
+  const f = document.getElementById('f'), FW = 3000, FH = 1520; f.width = FW; f.height = FH; const x = f.getContext('2d');
+  x.fillStyle = '#c9c6cc'; x.fillRect(0, 0, FW, FH);
+  const L = [['rapide', {}], ['berserker', {}], ['bouclier', {}], ['bouclier', { sansBouclier: true }], ['souffleur', {}], ['porteur', {}], ['lourd', {}], ['cracheur', {}], ['chevalier', {}], ['chevalier', { grille: true }],
+    ['colosse', {}], ['colosse', { denude: true }], ['glouton', {}], ['frileux', {}], ['frileux', { chaud: 1 }], ['singe', {}], ['sauteur', {}]];
+  const rang = [[0, 8], [8, 12], [12, 17]], hauteurs = [430, 960, 1460];
+  rang.forEach(([a, b], ri) => { let X = 140; for (let i = a; i < b; i++) { const [t, o] = L[i], s = Elyra.TAILLES[t] * 100 / Elyra.DESSIN[t], k = 1.2, w = Elyra.BOITE[t][0] * s * k;
+    const kk = ri ? 0.85 : 1.2; x.save(); x.translate(X + w * 0.45 * kk / k, hauteurs[ri]); x.scale(kk, kk); x.fillStyle = 'rgba(0,0,0,.25)'; x.beginPath(); x.ellipse(0, 0, w * 0.32 / k, 8, 0, 0, 7); x.fill(); Elyra.peindre(x, t, o, 1); x.restore();
+    const nom = Elyra.NOMS[t] + (o.sansBouclier ? ' (sans dalle)' : o.grille ? ' (grillé)' : o.denude ? ' (sans armure)' : o.chaud ? ' (chaud)' : '');
+    x.font = 'bold 22px sans-serif'; x.textAlign = 'center'; x.fillStyle = '#201418'; x.fillText(nom, X + w * 0.45 * kk / k, hauteurs[ri] + 40); X += Math.max(150, (w * 0.95 + 20) * kk / k + 30); } });
+  x.save(); x.translate(60, 430); x.scale(1.2, 1.2); x.fillStyle = '#6a7488'; x.fillRect(-8, -100, 16, 100); x.beginPath(); x.arc(0, -108, 9, 0, 7); x.fill(); x.restore(); x.font = 'bold 20px sans-serif'; x.fillStyle = '#201418'; x.textAlign = 'center'; x.fillText('héros', 60, 470);
+  document.title = 'pret';
+};
+img.src = 'temple.jpg';
+</script>
