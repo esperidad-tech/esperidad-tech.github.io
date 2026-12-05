@@ -1115,6 +1115,140 @@ vif). Réglages : la teinte (1,28 ; 0,86 ; 0,66), la force du reflet (0,95), jus
 - Avec cette mise en ligne sont partis aussi `pisteur/sol.png` et `pisteur/prof.png` de l'autre conversation (ils vont avec le
   `salle.json` qui est dans `essai3d.js`).
 
+## Le deuxième tiers de la phase 2 : la main glacée, la main brûlante, les orbes (5 décembre ; en ligne à 18 h 29, version 1796491798-820d)
+
+Romain, à la voix (16 h 49) : « tu vas pouvoir attaquer le deuxième tiers » ; « il faut générer une image de la salle glacée » ; « pour le
+sort de feu, on a une salle en feu, tu peux récupérer ça » ; « tu fais des bordures un peu animées, un truc joli » ; « les effets sur
+Grosbec, il faut qu'ils soient bien visibles : tu génères une animation, avec une arrivée, un début, une fin » ; « pour les orbes, tu
+trouves aussi une jolie animation ». Puis, dans la conversation du chantier (17 h 02) : les effets sur Grosbec, « tu peux faire les deux »
+(son geste, et ce qui lui arrive quand nos sorts le touchent) ; les orbes « avant ou après les deux mains, c'est pas grave » ; sa liste est
+complète ; « oui, tu peux y aller » ; « tu peux refaire la génération d'images sur Higgsfield pour la salle gelée ».
+Les règles : Bible § 18.14 (deuxième tiers) ; dans le code : `src/main.js`, le bloc « LE DEUXIÈME TIERS DE LA PHASE 2 ».
+Images : `captures/tiers2/`.
+
+**⚠ Les crédits Higgsfield.** À 17 h : 209 crédits. Ce chantier en a dépensé 10,5 (la place glacée 2,5 ; un mouvement 8). À 17 h 13, il
+n'en restait que 2 : le reste est parti ailleurs pendant ce temps (les conversations du Barde et de l'Alchimiste, sans doute). **Pas faits
+faute de crédits** : deux mouvements « coup reçu » (`Hit_Reaction_1` n° 179, `Hit_Reaction_to_Waist` n° 171 : 16 crédits), deux vidéos
+d'effets pour sa main (glace, feu : ≈ 60 crédits). À la place, sans rien dépenser : sa vidéo de fournaise réutilisée (en bleu pour le
+froid), et ses coups reçus calculés. **À refaire en vidéo si Romain le veut, quand il aura des crédits.**
+
+### La place glacée (`outils/salle-nuit/glace/glace.py` → `site/nuit/glace.jpg`)
+
+- **L'image** : Higgsfield, Seedream 5.5, 4k, d'après la peinture du jeu `site/nuit/fond.jpg` ; travail `e96f65cc` ;
+  `origine/nuit/place-glacee-e96f65cc.jpg` (4384 × 1872, la taille de la peinture). Le sol gelé, les mêmes dalles dessous, des fougères de
+  givre, des fissures ; rien d'autre ne change.
+- **Le calage** (sa règle : tout est calé au pixel) : mesuré pavé par pavé (corrélation de phase, 119 pavés sûrs) — l'image sort déjà en
+  place : **écart médian 0,11 pixel, 9 pavés sur 10 sous 0,24**. Elle n'est donc pas déformée (déformer « finement » un sol qui a changé
+  de matière ferait pire). Le script remesure à chaque fois et s'arrête au-dessus de 0,6 pixel. Contrôle : `captures/glace/calage-controle.jpg`
+  (peinture | glace | moitié-moitié : les joints des dalles se continuent).
+- **Hors du sol : la peinture, au pixel près** (écart 0,000) ; **les deux lanternes** restent celles de la peinture.
+- **La bande de dalles autour** : Higgsfield n'a gelé que le grand rectangle du milieu (77 % du sol où le héros marche). La bande autour
+  (23 %) est gelée par le script : les couleurs de la peinture passées par la transformation « dalle → dalle gelée » mesurée au milieu,
+  plus du givre en grain. C'est moins riche que le milieu (pas de fougères de givre). Le bord du givre s'effiloche (un bruit), il ne coupe
+  plus les dalles en ligne droite.
+- `glace.jpg` : 3288 × 1404 (les trois quarts de la peinture : le givre a du détail fin), 600 ko.
+
+### Les deux mains (`MAINS`, `ZN`, `lancerMain`, `avancerMains`)
+
+| | La main glacée (❄️, touche G) | La main brûlante (🔥, touche B) |
+|---|---|---|
+| Sa main | la gauche | la droite |
+| Remplit la place en | 10 s | 6 s |
+| Dedans | ralenti de 60 % (4,0 → 1,6 pas par seconde) | 5 points par seconde |
+| Le sort qui l'arrête | la note de **feu** | la note **glacée** |
+| Sinon, la place pleine | elle éclate : 60 points | elle explose : 60 points (90 en tout) |
+| L'image du sol | `nuit/glace.jpg` | `nuit/feu.jpg` (sa place en feu), adoucie : les dalles restent |
+
+- **Le déroulé** : il lève la main (1,2 s) ; quand elle est en haut, **la zone part des pieds du héros** (là où il était à ce moment) et
+  grandit à vitesse régulière jusqu'à couvrir toute la place, coins compris ; il tient la main en haut 0,7 s, puis la redescend : **la zone
+  continue pendant ses autres sorts** (cristaux, vague, coup de poing : § 18.14, « très embêtant pour esquiver les colonnes »). Seuls les
+  3 à 4 s de son geste bloquent les autres sorts. À la fin, s'il ne fait rien d'autre, il relève la main plus vite et ça éclate quand elle
+  est en haut. **Jamais les deux mains à la fois.**
+- **Le bon sort** sur l'armure (pas contre un cristal : les cristaux arrêtent toujours les sorts) : « Contré ! », ses dégâts normaux (50
+  ou 10, pas plus), sa main s'éteint, il recule fort, **la zone fond par plaques, du bord vers le milieu** (1,2 s). Ça marche aussi pendant
+  qu'il lève la main, avant que la zone parte.
+- **Le bord** (dans le fond de la nuit, `bordZ` ; « des bordures un peu animées ») : le givre avance en doigts de cristal, un liseré bleu
+  pâle qui scintille, une brume froide juste devant lui, du givre plus blanc tout près du bord, des paillettes, des flocons qui s'envolent
+  le long du bord ; la pierre rougit devant le bord, qui est une petite flamme qui ondule, avec des braises.
+- **« Dans la zone » est vrai là où on la voit** : la forme du bord est faite de grandes ondes calculées pareil dans le dessin (`bordZ`)
+  et dans le jeu (`bordZone`) ; le bruit fin (les doigts de cristal) ne sert qu'à l'œil (moins de 0,4 pas).
+- **Les ombres des cristaux se voient toujours** sur le givre et sur la pierre (demandé au § 18.14) : `captures/tiers2/givre-et-cristaux.jpg`.
+- **Sur le héros** : dans le givre, ses jambes ralentissent avec lui (ses pieds ne glissent pas), des flocons à ses pieds, une lumière
+  froide ; sur la pierre, « − 5 » chaque seconde, des petites flammes à ses pieds, une lumière orange.
+
+### Grosbec (`gesteMain`, `preparerMain`, `avancerLueurMain`, `toucheArmure`, `chocArmure`)
+
+- **Son geste** : `mage_soell_cast` (n° 129 de la bibliothèque de Higgsfield, 8 crédits, travail `729af07f`) : il arme, lève une main
+  au-dessus de sa tête, la redescend. Transféré sur son squelette par `recaler.mjs` (`origine/glb/armure-main-anim.glb` →
+  `armure-main-recale.glb` → `site/armure-main-d.json` : la main droite). **La main gauche : le même mouvement dans un miroir**
+  (`outils/miroir.mjs` → `armure-main-miroir.glb` → `site/armure-main-g.json`) : un seul mouvement payé au lieu de deux. Joué à 0,7 (il est
+  lourd), tenu 0,7 s en haut (`GESTE_M`).
+- **Dans sa main — une arrivée, un début, une fin** : une flamme qui naît, enfle et retombe (sa vidéo de fournaise, un deuxième lecteur
+  du même film ; **en bleu et blanc pour le froid**), un cœur de lumière, un halo de la couleur du sort, des éclairs (la vidéo d'éclairs de
+  son gant), des flocons ou des braises aspirés en spirale ; sa main reste chargée tant que la zone grandit ; quand la zone éclate, la
+  flamme repart, plus vite, avec une bouffée ; contré : tout s'éteint d'un coup dans une bouffée de l'autre élément.
+- **Un sort le touche** : le chiffre des dégâts monte à côté de lui, à hauteur d'épaule (« − 50 » orange, « − 10 » bleu pâle ; doré et
+  doublé avec l'orbe) ; **la même flamme éclate sur son buste** (en vrai feu, en givre pour la note glacée, verdâtre pour l'acide ; un
+  troisième lecteur du film, trois fois plus vite) ; des braises montent ou des flocons tombent ; **il encaisse** : le buste et la tête
+  partent en arrière (vers le temple), un peu de côté, et reviennent comme une masse — **calculé** (`appliquerChoc` : quatre os tournés
+  dans le repère de la place, la pose du mouvement remise avant chaque mise à jour, comme pour ses bras). Mesuré : la tête recule d'environ
+  20 cm pour la note de feu, moitié moins pour la note glacée, plus pour un sort contré ; revenue en une demi-seconde.
+
+### Les orbes (`ORBE`, `OR`, `lancerOrbe`, `avancerOrbes` ; bouton 🟡, touche O)
+
+- L'armure en lâche une, **dorée ou rouge au hasard**, qui tombe en cloche devant elle (X 4,5 à 16,5 ; Y 2,6 à 6,8 : ni au milieu ni au
+  fond). Une seule à la fois. Elle explose **10 s** après être sortie, au sol ou dans les mains : une auréole de 3,4 pas qui passe à travers
+  les cristaux, **20 points**.
+- **Son dessin** (un petit programme, 0 crédit) : un cœur presque blanc, des filaments d'énergie qui tournent dans les deux sens, une
+  aura de sa couleur, des étincelles ; **de plus en plus instable** : elle grossit, bat de plus en plus vite, crache de plus en plus
+  d'étincelles, tremble sur la fin ; une lueur au sol et une vraie lumière sur le héros.
+- On marche dessus : **elle flotte au-dessus de la tête**, on peut tout faire en la portant.
+- **Les lanternes : la dorée à gauche, la rouge à droite**, jamais échangées. La lanterne de droite **vire au rouge à la première orbe**
+  et le reste (son verre peint, son halo, sa lampe — avant, la place validée du premier tiers ne change pas). La lanterne de la couleur de
+  l'orbe bat pour appeler.
+- **La bonne lanterne** : l'orbe y file, la lanterne déborde, **un jet de sa lumière va de la lanterne au héros** (le trop-plein), « × 2 » :
+  **sorts deux fois plus forts pendant 15 s** (la note est plus grosse, le chiffre doré), un cercle de la couleur de l'orbe tourne sous
+  ses pieds et pâlit sur la fin. **La mauvaise lanterne** : elle explose, 20 points, pas de bonus.
+- La vague ne la détruit pas ; **un cristal qui lui tombe dessus la propulse sur le côté** (2,9 pas).
+
+### La vie du héros (`blesser`, `soignerHeros`, `majVie` ; `#vieHeros`)
+
+L'essai n'avait pas de vie pour le héros : il en fallait une pour voir les 5 par seconde et les 60. Une barre au-dessus de celle de
+l'armure, avec son chiffre : **verte, orange de 61 à 70, rouge à 60 et moins** (§ 18.14). Le soin rend 50. Le chiffre des dégâts monte
+au-dessus du héros (il remplace « Touché ! », les deux se marchaient dessus). **Le premier tiers est branché dessus, avec les chiffres du
+§ 18.14** : un cristal sur la tête 60, le coup de poing 60, la vague 30 par seconde (90 au plus pour une vague). **À zéro** : il tombe, se
+relève à 100 après 2,6 s, intouchable 4 s — c'est un pis-aller : l'essai ne juge pas la mort (10 s de réapparition dans le § 18.14).
+
+### Changé au passage
+
+- « Coup » et « Vague » (boutons d'essai) rangés à droite sous « héros » : en haut au milieu, ils cachaient Grosbec et sa main.
+- `CP.vuCentre` retiré : le coup de poing est tiré au hasard entre les trois zones dès le premier (le premier tiers est validé).
+- Pas d'autre sort (ni « Grosbec parle ») pendant qu'il lève une main.
+
+### Vérifié / pas vérifié
+
+- **Vérifié** : `outils/essai_tiers2.py regles` — **32 règles, toutes bonnes** (le givre part des pieds, couvre les coins à 9,8 s, 1,60 pas
+  par seconde dedans et 4,00 dehors, éclate à 10 s pour 60 ; le mauvais sort n'arrête rien ; le bon : ses dégâts normaux, la zone fond ;
+  5 par seconde puis 60 = 90 ; la barre et ses couleurs ; le soin ; à terre ; les orbes : une seule, la bonne et la mauvaise lanterne,
+  × 2 pendant 15 s, l'explosion à 10 s au sol et dans les mains, le cristal qui la propulse, la vague qui ne la détruit pas ; le recul de
+  Grosbec). Les anciens essais repassent (`essai_sorts_cristaux.py`, `essai_fusion.py` : le Pisteur se charge toujours, `essai_enchaine.py`,
+  `essai_centre.py`, `essai_reparateurs.py`, `essai_cible.py`). **Le moteur de Safari** (`essai_webkit_tiers2.py`) : aucune erreur, le
+  givre et la pierre s'affichent.
+- **Le processeur** (`mesure_cpu_tiers2.py`, ralenti six fois) : 17 à 31 ms par image selon la scène (au repos : 25 ; les mesures bougent
+  beaucoup sur cette machine) ; il faut moins de 41,7. Jusqu'à 78 dessins par image avec une note en vol (20 au repos) : chaque flocon,
+  chaque braise est un dessin.
+- **Pas vérifié** : un vrai téléphone, une vraie tablette (le calcul du sol est plus lourd pendant une zone : six bruits par point près du
+  bord, presque rien loin du bord ; **demander à Romain le chiffre en haut à gauche pendant le givre**) ; trois lecteurs de la vidéo de
+  fournaise en même temps sur un iPhone (la vague, sa main, un coup reçu) ; si c'est amusant.
+- **Inventé, attend son avis** : la zone naît là où le héros était quand la main arrive en haut et ne le suit pas ; elle grandit à vitesse
+  régulière ; **le saut n'est pas ralenti par le givre** ; l'explosion touche partout sur la place, même en sautant ; le contre marche
+  dès qu'il lève la main ; quelle main est laquelle ; le geste refait à la fin ; l'orbe : où elle tombe, 0,95 pas pour la prendre, 1,9 pas
+  de la lanterne pour la déposer, l'auréole de 3,4 pas, pas de minuteur affiché (on lit l'instabilité) ; la lanterne de droite rouge
+  seulement à partir de la première orbe ; la barre de vie, sa place, « à terre ».
+- **Pas fait** : le tirage des attaques toutes les 4 s et les trois tiers enchaînés (l'essai a toujours un bouton par sort) ; la bulle
+  et le code ; le Pisteur (ses orbes, ses lanternes) ; les sons ; les réparateurs retirés au deuxième tiers (leur bouton d'essai est
+  toujours là) ; la note d'acide n'arrête aucune main.
+
 ## Le cercle de cible ; le soin et le saut échangés (5 décembre, en ligne à 16 h 44, version `1796485462-6afd`)
 
 Romain (écrit, 16 h 41) : « on doit pouvoir voir qui est sélectionné […] quand on est sur Grosbec, une sorte de petit cercle autour de ses

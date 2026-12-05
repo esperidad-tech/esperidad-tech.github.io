@@ -197,20 +197,26 @@ if (!PEINT) {
   var jourTex = tex('nuit/jour.jpg', 'jour', true);   // (la place de jour peinte par Romain, calée au pixel sur la nuit : là où tombe la lumière de son gant, ses vraies couleurs éclairées)
   var refD = tex('nuit/coup-d-ref.jpg', 'refD', false), refG = tex('nuit/coup-g-ref.jpg', 'refG', false), refCe = tex('nuit/coup-c-ref.jpg', 'refCe', false), refV = tex('nuit/vague-ref.jpg', 'refV', false);   // (l'image de l'explosion de la vidéo du coup : si sa vidéo ne défile pas)   // (la dernière image de sa vidéo, la place en lave : si la vidéo ne défile pas)
   const arrTex = tex('nuit/arrivee.png', 'arrivee', false); arrTex.minFilter = arrTex.magFilter = THREE.LinearFilter; arrTex.generateMipmaps = false;   // (quand le feu de la vidéo arrive à chaque endroit)
+  var glaceTex = tex('nuit/glace.jpg', 'glace', true);   // (le deuxième tiers : la place glacée — Higgsfield, calée au pixel sur la peinture ; outils/salle-nuit/glace/glace.py)
   fondMat = new THREE.ShaderMaterial({
     uniforms: { fond: { value: fondNuit }, crev: { value: crevTex }, crevA: { value: crevA }, fen: { value: new THREE.Vector4(0, 0, IMW, IMH) },
       img: { value: new THREE.Vector2(IMW, IMH) }, rc: { value: new THREE.Vector4(...NJ.crev) }, ouvre: { value: 0 }, lueur: { value: 0 },
       feu: { value: feuTex }, arr: { value: arrTex }, vid: { value: feuTex }, camA: { value: new THREE.Vector4(NJ.f, NJ.cx, NJ.cy, NJ.phi) }, camB: { value: new THREE.Vector3(NJ.camH, NJ.xoff, NJ.dmax) },
       vague: { value: 0 }, tw: { value: 0 }, secours: { value: 0 }, src: { value: new THREE.Vector2(ARM.x, ARM.y) }, temps: { value: 0 }, cri: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector4()) }, cra: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector4()) }, crb: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector4(1, 0, 0, 0)) }, cratere: { value: null }, cratT: { value: new THREE.Color(0xa8a3b4) }, cratN: { value: 0 },
+      glace: { value: glaceTex }, zn: { value: new THREE.Vector4(0, 0, 0, 1) }, zp: { value: new THREE.Vector4(0, 0, 0, 0) },
       vidC: { value: feuTex }, coup: { value: 0 }, coupSec: { value: 0 }, coupImg: { value: coupTex }, refC: { value: refD }, refV: { value: refV }, coupO: { value: new THREE.Vector2(2190, 640) }, coupR: { value: 0 }, jour: { value: jourTex }, jourO: { value: new THREE.Vector2(2190, 500) }, jourR: { value: 600 }, jourA: { value: 0 }, jourT: { value: new THREE.Color(1, 0.85, 0.6) } },
     vertexShader: 'varying vec2 vU; void main(){ vU = position.xy*0.5+0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: `uniform sampler2D fond; uniform sampler2D crev; uniform sampler2D crevA; uniform vec4 fen; uniform vec2 img; uniform vec4 rc; uniform float ouvre; uniform float lueur; varying vec2 vU;
       uniform sampler2D feu; uniform sampler2D arr; uniform sampler2D vid; uniform vec4 camA; uniform vec3 camB; uniform float vague; uniform float tw; uniform float secours; uniform vec2 src; uniform float temps; uniform vec4 cri[6]; uniform vec4 cra[6]; uniform vec4 crb[6]; uniform sampler2D cratere; uniform vec3 cratT; uniform float cratN;
+      uniform sampler2D glace; uniform vec4 zn; uniform vec4 zp;
       uniform sampler2D vidC; uniform float coup; uniform float coupSec; uniform sampler2D coupImg; uniform sampler2D refC; uniform sampler2D refV; uniform vec2 coupO; uniform float coupR; uniform sampler2D jour; uniform vec2 jourO; uniform float jourR; uniform float jourA; uniform vec3 jourT;
       float change(vec3 a, vec3 b) { vec3 d = abs(a - b); return smoothstep(0.035, 0.11, max(d.r, max(d.g, d.b))); }   // (là où la vidéo diffère de sa première image)
       float bruit(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
       float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(bruit(i), bruit(i + vec2(1.0, 0.0)), f.x), mix(bruit(i + vec2(0.0, 1.0)), bruit(i + vec2(1.0, 1.0)), f.x), f.y); }
       vec3 lin(vec3 c){ return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
+      // (le bord du givre et de la pierre brûlante : de grandes ondes, les MÊMES que dans le jeu — bordZone, plus bas —, pour que « dans la zone » soit
+      //  vrai là où on la voit ; le bruit fin, lui, ne sert qu'à l'œil)
+      float bordZ(vec2 g){ return 0.55 * sin(g.x * 0.83 + 1.3) * sin(g.y * 0.71 + 0.6) + 0.35 * sin(g.x * 1.9 - g.y * 1.37 + 2.1) + 0.2 * sin(g.x * 3.1 + g.y * 2.6 - 0.8); }
       void main(){
         vec2 p = vec2(mix(fen.x, fen.z, vU.x), mix(fen.w, fen.y, vU.y));   // (en pixels de la peinture, y vers le bas)
         vec2 uv = clamp(p / img, vec2(0.0005), vec2(0.9995));
@@ -228,6 +234,46 @@ if (!PEINT) {
         float s_ = sin(camA.w), co_ = cos(camA.w), Zr_ = -camB.x, kk_ = camA.z - p.y, den_ = kk_ * co_ - camA.x * s_, D_ = Zr_ * (camA.x * co_ + kk_ * s_) / den_;
         bool solOk = den_ < 0.0 && D_ > 0.0; vec2 g = vec2(0.0);
         if (solOk) { float zc_ = D_ * co_ - Zr_ * s_; g = vec2((p.x - camA.y) * zc_ / camA.x + camB.y, camB.z - D_); }
+        // LE DEUXIÈME TIERS : la main glacée (le givre) et la main brûlante (la pierre bouillante). La zone part des pieds du héros et grandit
+        // jusqu'à remplir la place. Dedans : la place glacée (Higgsfield, calée au pixel) ou sa place en feu. Son bord est vivant (Romain,
+        // 5 déc. : « des bordures un peu animées, un truc joli ») : le givre avance en doigts de cristal, avec un liseré qui scintille et une
+        // brume froide devant lui ; la pierre rougit devant le bord, qui est une petite flamme.
+        if (zp.x > 0.001 && solOk) {
+          float pl = smoothstep(-1.5, -1.0, g.x) * (1.0 - smoothstep(21.4, 21.9, g.x)) * smoothstep(0.0, 0.5, g.y) * (1.0 - smoothstep(19.4, 19.9, g.y));   // (le sol de la place, pas les murets)
+          float dist = length(g - zn.xy), ampl = min(1.0, zn.z * 0.45), froid = step(zn.w, 1.5);
+          float d = dist - zn.z - bordZ(g) * 0.9 * ampl;   // (< 0 : dans la zone)
+          if (pl > 0.001 && d < 1.8) {   // (loin devant le bord : rien à calculer — des images plus légères)
+            if (d > -1.4) {   // (près du bord : les doigts de cristal du givre, la flamme qui ondule)
+              float fin = vn(g * 4.7 - 3.3) - 0.5;
+              if (froid > 0.5) { float veine = 1.0 - abs(2.0 * vn(g * 1.5 + 7.3) - 1.0); d -= (veine * veine * veine * 0.55 + fin * 0.18) * ampl; }
+              else d -= ((vn(g * 2.6 + vec2(temps * 0.35, -temps * 0.25)) - 0.5) * 0.45 + fin * 0.2) * ampl;
+            }
+            // (elle fond ou s'éteint par plaques, du bord vers le milieu)
+            float reste = 1.0, ff = -1.0, tenu = 1.0;
+            if (zp.y > 0.001) { reste = 0.55 * vn(g * 2.2 + 11.0) + 0.45 * clamp(1.0 - dist / max(zn.z, 0.01), 0.0, 1.0); ff = zp.y * 1.16 - 0.08; tenu = smoothstep(ff - 0.07, ff + 0.07, reste); }
+            float k = (1.0 - smoothstep(-0.05, 0.03, d)) * tenu * zp.x * pl;
+            float lisere = exp(-abs(d + 0.02) * 9.0) * tenu * zp.x * pl, devant = (1.0 - smoothstep(0.0, 1.0, d)) * step(0.0, d) * tenu * zp.x * pl;
+            float fonte = exp(-abs(reste - ff) * 26.0) * step(0.02, zp.y) * (1.0 - smoothstep(-0.05, 0.03, d)) * zp.x * pl;   // (le bord de ce qui fond)
+            if (froid > 0.5) {
+              vec3 gl = texture2D(glace, vec2(uv.x, 1.0 - uv.y)).rgb; float frais = exp(min(d, 0.0) * 1.3);   // (tout près du bord : du givre frais, plus blanc)
+              gl = mix(gl, gl * 0.6 + vec3(0.30, 0.40, 0.48), frais * 0.5);
+              c = mix(c, gl, k);
+              if (k > 0.01) { float scint = smoothstep(0.86, 0.98, vn(g * 17.0 + vec2(temps * 0.9, -temps * 0.6))) * smoothstep(0.5, 0.9, vn(g * 31.0 - temps * 1.3)); c += vec3(0.75, 0.93, 1.0) * scint * k * (0.2 + 0.8 * frais) * 0.7; }   // (des paillettes)
+              if (lisere > 0.01) c += vec3(0.5, 0.82, 1.0) * lisere * (0.36 + 0.34 * vn(g * 9.0 + temps * 1.7));
+              c = mix(c, c * vec3(0.7, 0.9, 1.15) + vec3(0.004, 0.012, 0.022), devant * 0.75);   // (le froid qui arrive)
+              c += vec3(0.6, 0.85, 1.0) * (zp.z * k * 0.5 + fonte * 0.16);
+            } else {
+              vec3 lv = texture2D(feu, vec2(uv.x, 1.0 - uv.y)).rgb; float chaud = exp(min(d, 0.0) * 1.1);
+              lv *= 1.0 + 0.14 * sin(temps * 7.0 + p.x * 0.013 + p.y * 0.021) * smoothstep(0.05, 0.4, max(lv.r, lv.g));
+              lv = mix(lv, max(lv, c * vec3(2.6, 0.9, 0.35) + vec3(0.07, 0.012, 0.0)), 0.6);   // (de la pierre qui rougeoie, pas un lac de lave : les dalles restent là)
+              c = mix(c, lv * (0.9 + 0.35 * chaud), k);
+              float fl = 0.72 + 0.28 * sin(temps * 13.0 + p.x * 0.031) * sin(temps * 7.3 - p.y * 0.027);
+              c += vec3(1.0, 0.45, 0.1) * lisere * fl * 0.85;   // (la flamme du bord)
+              c += (c * vec3(1.8, 0.4, 0.06) + vec3(0.035, 0.006, 0.0)) * devant * 0.8;   // (la pierre rougit devant le bord)
+              c += vec3(1.0, 0.55, 0.22) * (zp.z * k * 0.6 + fonte * 0.18);
+            }
+          }
+        }
         // les cratères des cristaux, dans le sol même (Romain : posés en image, ils ne prenaient pas la lueur rouge de la vague) : la peinture
         // avec le cratère ; et de combien il l'assombrit (rCr), pour assombrir de même le sol rougi par le feu
         float rCr = 1.0;
@@ -474,15 +520,18 @@ if (NUIT) for (const P of NJ.piliers) {
   const x = P.x + NJ.xoff, y = NJ.dmax - P.d, larg = (P.droite - P.gauche) + 1.4, haut = P.haut + 0.6;
   const masque = tex('nuit/pilier-' + P.nom + '.png', 'pilier-' + P.nom, false);
   const m = new THREE.ShaderMaterial({
-    uniforms: { fond: { value: fondNuit }, masque: { value: masque }, fen: fondMat.uniforms.fen, img: fondMat.uniforms.img, ecran: { value: new THREE.Vector2(1, 1) }, rect: { value: new THREE.Vector4(...P.rect) } },
+    uniforms: { fond: { value: fondNuit }, masque: { value: masque }, fen: fondMat.uniforms.fen, img: fondMat.uniforms.img, ecran: { value: new THREE.Vector2(1, 1) }, rect: { value: new THREE.Vector4(...P.rect) }, rougeur: { value: 0 } },
     vertexShader: 'void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `uniform sampler2D fond; uniform sampler2D masque; uniform vec4 fen; uniform vec2 img; uniform vec2 ecran; uniform vec4 rect;
+    fragmentShader: `uniform sampler2D fond; uniform sampler2D masque; uniform vec4 fen; uniform vec2 img; uniform vec2 ecran; uniform vec4 rect; uniform float rougeur;
       void main(){
         vec2 e = gl_FragCoord.xy / ecran, p = vec2(mix(fen.x, fen.z, e.x), mix(fen.w, fen.y, e.y)), q = (p - rect.xy) / rect.zw;
         if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0) discard;
         float a = texture2D(masque, vec2(q.x, 1.0 - q.y)).r;
         if (a < 0.08) discard;
-        gl_FragColor = vec4(texture2D(fond, vec2(p.x / img.x, 1.0 - p.y / img.y)).rgb, smoothstep(0.08, 0.6, a));
+        vec3 c = texture2D(fond, vec2(p.x / img.x, 1.0 - p.y / img.y)).rgb;
+        // (le deuxième tiers : la lanterne de droite est la lanterne ROUGE des orbes — son verre, ce qui est clair et chaud dans le haut de la peinture, vire au rouge)
+        if (rougeur > 0.001) { float verre = smoothstep(0.10, 0.45, c.r) * smoothstep(0.02, 0.2, c.r - c.b) * (1.0 - smoothstep(0.32, 0.42, q.y)); c = mix(c, vec3(c.r * 1.15 + 0.05, c.g * 0.2, c.b * 0.14), rougeur * verre); }
+        gl_FragColor = vec4(c, smoothstep(0.08, 0.6, a));
         #include <colorspace_fragment>
       }`,
     transparent: true, depthWrite: true, toneMapped: false, side: THREE.DoubleSide
@@ -559,7 +608,8 @@ function avancerHeros(dt, mx, my) {
       h.derap = { t: 0, rz0: barde.rotation.z, da, a1: dirA, aOld: h.a }; loco.v *= 0.65; poussiere(h.x, h.y, h.a);
     }
   }
-  const vc = veut === 'garde' ? 0 : veut === 'marche' ? ALLURE.marche.vitesse + (ALLURE.marche.max - ALLURE.marche.vitesse) * clamp((m - 0.15) / 0.7, 0, 1) : ALLURE.course.vitesse;
+  // (le deuxième tiers : dans le givre, il est ralenti de 60 % — h.ral = 0,4 ; ses jambes ralentissent avec lui, ses pieds ne glissent pas)
+  const vc = (veut === 'garde' ? 0 : veut === 'marche' ? ALLURE.marche.vitesse + (ALLURE.marche.max - ALLURE.marche.vitesse) * clamp((m - 0.15) / 0.7, 0, 1) : ALLURE.course.vitesse) * (h.ral || 1);
   loco.v += clamp(vc - loco.v, -14 * dt, 10 * dt);
   if (veut !== 'garde') h.a = dirA;
   loco.allure = veut === 'course' ? 'course' : veut === 'marche' ? (loco.allure === 'course' && loco.v > 1.6 ? 'course' : 'marche') : (loco.v > 1.6 && loco.allure === 'course' ? 'course' : loco.v > 0.05 ? (loco.allure === 'garde' ? 'marche' : loco.allure) : 'garde');
@@ -569,8 +619,9 @@ function locomotion(dt) {
   const k = Math.min(1, dt * 10); let somme = 0;
   for (const n of LOCO) { loco[n] += ((loco.allure === n ? 1 : 0) - loco[n]) * k; somme += loco[n]; }
   for (const n of LOCO) loco[n] /= somme || 1;
-  loco.tm += dt * clamp(loco.v / ALLURE.marche.vitesse, 0.8, 1.7);
-  loco.tc += dt * Math.max(0.85, loco.v / ALLURE.course.vitesse);
+  const lent = (h.ral || 1) < 1;
+  loco.tm += dt * clamp(loco.v / ALLURE.marche.vitesse, lent ? 0.3 : 0.8, 1.7);
+  loco.tc += dt * Math.max(lent ? 0.3 : 0.85, loco.v / ALLURE.course.vitesse);
   if (ALLURE.furtif) loco.tf += dt * clamp(loco.v / ALLURE.furtif.vitesse, 0.8, 1.7);
   const ws = poidsSaut(), wc = PIST ? poidsCoup() : 0, wp = poidsProj(), wx = Math.max(ws, wc, wp);
   if (actions.projete) { const a = actions.projete; if (!a.__lance) { a.play(); a.__lance = true;   // (projeté : le film suit son temps ; on garde sa hauteur, pas son glissement de côté)
@@ -760,7 +811,8 @@ function partir(q, d) {
   gr.position.copy(main); monde.add(gr);
   const halo = sprite(T_LUEUR[q], 1.1, true); halo.material.opacity = 0.45; halo.renderOrder = 3; gr.add(halo);
   /* la note : sa tête ronde posée pile sur la ligne du milieu de la portée (le centre du dessin, c'est la tête) ; toujours dessinée par-dessus les lignes */
-  const n = sprite(NOTE_SORT[q], S.taille, false); n.center.set(46 / 128, 1 - 94 / 128); n.renderOrder = 4; gr.add(n);
+  const n = sprite(NOTE_SORT[q], S.taille * (NUIT && OR.bonus > 0 ? 1.4 : 1), false); n.center.set(46 / 128, 1 - 94 / 128); n.renderOrder = 4; gr.add(n);   // (l'orbe : les sorts frappent deux fois plus fort, la note est plus grosse)
+  if (NUIT && OR.bonus > 0) { halo.material.color.setHex(ORBE.coul[OR.bonusQ]); halo.scale.set(2.2, 2.2, 1); halo.material.opacity = 0.75; }
   // la traînée : cinq lignes de partition qui ondulent derrière la note, toujours tournées vers la caméra
   const N = 30, geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 2 * 3), 3));
@@ -778,7 +830,7 @@ function avancerTirs(dt) {
   for (let i = tirs.length - 1; i >= 0; i--) {
     const s = tirs[i], S = SORTS[s.q]; s.t += dt; if (s.cible && s.cible.etat === 'mort') s.cible = null;   // (son réparateur est déjà cassé : la note continue vers l'armure)
     const C = s.cible, dx = (C ? C.x : ARM.x) - s.x, dy = (C ? C.y : ARM.y + ARM.dy) - s.y, dd = Math.hypot(dx, dy), v = S.v * (NUIT ? 1.6 : 1), surPlace = NUIT && s.y > 1.5, zc = C ? C.z + 1.0 : surPlace ? 1.5 : ARM.zc;   // (la nuit, l'armure est plus loin : les notes vont plus vite ; elles traversent la place à hauteur d'homme — un cristal les arrête — et ne montent qu'au pied des marches)
-    if (dd < 0.5) { if (C) casserReparateur(C); else if (NUIT) blesserArmure(S.degats); rendreL(s.l); boum(s); monde.remove(s.gr); monde.remove(s.sol); scene.remove(s.ruban); s.ruban.geometry.dispose(); s.ruban.material.dispose(); tirs.splice(i, 1); continue; }
+    if (dd < 0.5) { if (C) casserReparateur(C); else if (NUIT) toucheArmure(s); rendreL(s.l); boum(s); monde.remove(s.gr); monde.remove(s.sol); scene.remove(s.ruban); s.ruban.geometry.dispose(); s.ruban.material.dispose(); tirs.splice(i, 1); continue; }
     const xa = s.x, ya = s.y; s.x += dx / dd * v * dt; s.y += dy / dd * v * dt; s.z += (zc - s.z) * Math.min(1, dt * (C ? 4 : NUIT && !surPlace ? 3.5 : 2));
     // LES CRISTAUX ARRÊTENT LES SORTS (Romain, 5 déc., 16 h ; comme les colonnes du § 18.14) : la note éclate contre le cristal, y laisse un moment sa
     // lueur de feu ou de givre, et ne touche ni l'armure ni le réparateur caché derrière — il faut se décaler ou s'avancer pour tirer.
@@ -891,6 +943,7 @@ function avancerNotes(dt) {
 /* ---------- le soin : il gratte 2 s, puis des notes vert doux s'allument tout autour de lui et montent en brillant ---------- */
 const soins = [];
 function soigner() {
+  if (NUIT) soignerHeros(50);   // (§ 18.14 : le soin rend 50 points)
   const l = prendre(0x8dffb0, 0, 4.5);
   const anneau = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: T_LUEUR.soin, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); monde.add(anneau);
   const aura = sprite(T_LUEUR.soin, 2.4, true); aura.material.opacity = 0; monde.add(aura);   // (une lueur verte tout autour de lui)
@@ -1237,6 +1290,10 @@ if ($('bEnchaine')) $('bEnchaine').addEventListener('click', e => { e.preventDef
 if ($('bVague')) $('bVague').addEventListener('click', e => { e.preventDefault(); lancerVague(); });
 if ($('bCoup')) $('bCoup').addEventListener('click', e => { e.preventDefault(); coupDePoing(); });
 if ($('bRepare')) $('bRepare').addEventListener('click', e => { e.preventDefault(); lancerReparateurs(); });
+if ($('bMainG')) $('bMainG').addEventListener('click', e => { e.preventDefault(); lancerMain('glace'); });
+if ($('bMainF')) $('bMainF').addEventListener('click', e => { e.preventDefault(); lancerMain('feu'); });
+if ($('bOrbe')) $('bOrbe').addEventListener('click', e => { e.preventDefault(); lancerOrbe(); });
+if (NUIT) addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k === 'g') lancerMain('glace'); if (k === 'b') lancerMain('feu'); if (k === 'o') lancerOrbe(); });
 $('pSaut').addEventListener('pointerdown', e => { e.preventDefault(); sauter(h.mx, h.my); });
 $('pDague').addEventListener('pointerdown', e => { e.preventDefault(); frapper('dague'); });
 $('pAssomme').addEventListener('pointerdown', e => { e.preventDefault(); frapper('assomme'); });
@@ -1510,6 +1567,9 @@ if (NUIT) {
     // la vague : il tape du pied (Angry_Ground_Stomp_2, n° 257, 8 crédits ; Romain : « ça sort de ses pieds » — « il tape des pieds »)
     charger('armure-pied.json', p => { if (p.animations[0] && armure.mix) { const c = p.animations[0]; aligner(c);
       armure.pied = armure.mix.clipAction(c); armure.pied.setLoop(THREE.LoopOnce, 1); armure.pied.clampWhenFinished = false; armure.pied.timeScale = 0.9; } }, e => console.error(e));
+    // le deuxième tiers : il lève une main et la tient (mage_soell_cast, n° 129 ; la main gauche : le même mouvement dans un miroir)
+    for (const [nom, fic] of [['mainG', 'armure-main-g.json'], ['mainD', 'armure-main-d.json']]) charger(fic, p => { if (p.animations[0] && armure.mix) { const c = p.animations[0]; aligner(c);
+      armure[nom] = armure.mix.clipAction(c); armure[nom].setLoop(THREE.LoopOnce, 1); armure[nom].clampWhenFinished = false; armure[nom].timeScale = 0.7; } }, e => console.error(e));
     charger('armure-sort.json', p => { if (p.animations[0] && armure.mix) { const c = p.animations[0]; aligner(c);
       armure.sort = armure.mix.clipAction(c); armure.sort.setLoop(THREE.LoopOnce, 1); armure.sort.clampWhenFinished = false; armure.sort.timeScale = 0.8; } }, e => console.error(e));
     charger('armure-parle.json', p => { if (p.animations[0] && armure.mix) { const c = THREE.AnimationUtils.subclip(p.animations[0], 'parle', 0, 180, 30); c.tracks = c.tracks.filter(t => !t.name.startsWith('Hips.position'));   // (son film dure 21 s : on garde les 6 premières, environ 11 s à l'écran)
@@ -1519,7 +1579,7 @@ if (NUIT) {
 }
 const TEX_CONTACT = toile(128, 128, x => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,.92)'); g.addColorStop(0.45, 'rgba(0,0,0,.7)'); g.addColorStop(0.75, 'rgba(0,0,0,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
 const _vp = new THREE.Vector3(), _vh = new THREE.Vector3(), _dp = new THREE.Vector3(), _va = new THREE.Vector3(), _b1 = new THREE.Vector3(), _b2 = new THREE.Vector3(), _d1 = new THREE.Vector3(), _d2 = new THREE.Vector3(), _bas = new THREE.Vector3(0, 0, -1), _qw = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qp = new THREE.Quaternion();
-function parleGrosbec() { if (!armure.parle || CP.t >= 0) return; armure.retourDe = armure.parle; armure.parle.reset().setEffectiveWeight(1).fadeIn(0.4).play(); armure.attente.fadeOut(0.4); armure.retour = armure.parle.getClip().duration / armure.parle.timeScale - 0.6; }   // (le retour à l'attente se compte avec le temps du jeu, plus avec une minuterie à part)
+function parleGrosbec() { if (!armure.parle || CP.t >= 0 || ZN.geste >= 0) return; armure.retourDe = armure.parle; armure.parle.reset().setEffectiveWeight(1).fadeIn(0.4).play(); armure.attente.fadeOut(0.4); armure.retour = armure.parle.getClip().duration / armure.parle.timeScale - 0.6; }   // (le retour à l'attente se compte avec le temps du jeu, plus avec une minuterie à part)
 if ($('bParle')) $('bParle').addEventListener('click', e => { e.preventDefault(); parleGrosbec(); });
 // Les deux bandes de tissu : une chaîne de points qui tombent, retenus l'un à l'autre (chaque point garde son élan, la longueur du tissu
 // est tenue, il ne traverse ni le corps ni le palier). Le haut est cousu au dos de la cuirasse.
@@ -1554,8 +1614,10 @@ function avancerArmure(dt, t) {
   //  le mouvement l'a laissé avant de mettre à jour, et on corrige après.)
   if (armure.bras) for (const B of armure.bras) if (B[2]) B[0].quaternion.copy(B[2]);
   if (armure.pieds) for (const p of armure.pieds) if (p.brut) p.os.position.copy(p.brut);
+  if (armure.chocOk) for (const B of armure.chocOs) B.os.quaternion.copy(B.q);   // (le choc de l'image d'avant : retiré, comme pour les bras)
   if (armure.retour !== undefined && (armure.retour -= dt) <= 0) { armure.retour = undefined; armure.attente.reset().fadeIn(0.6).play(); (armure.retourDe || armure.parle).fadeOut(0.6); }
   if (armure.mix) armure.mix.update(dt);
+  if (armure.choc) appliquerChoc(dt);   // (un sort l'a touché : il encaisse)
   if (armure.suiveurs) for (const [o, c, q0, k] of armure.suiveurs) o.quaternion.copy(q0).slerp(c.quaternion, k);   // (l'épaulière ne suit qu'en partie l'épaule, les lamelles la cuisse)
   armure.m.updateMatrixWorld(true);
   if (armure.bras) for (const B of armure.bras) (B[2] || (B[2] = new THREE.Quaternion())).copy(B[0].quaternion);
@@ -1632,7 +1694,8 @@ function amorcer(V) {   // (iPhone, iPad : un film n'a aucune image tant qu'il n
   if (V.parti || V.image0 || V.amorce || window.__pilote) return; V.amorce = true;
   try { const pr = V.el.play(); if (pr && pr.then) pr.then(() => { V.amorce = false; if (!V.parti) { V.el.pause(); V.el.currentTime = 0; } }).catch(() => { V.amorce = false; }); else V.amorce = false; } catch (_) { V.amorce = false; }
 }
-const VID = NUIT ? { impact: videosJeu('nuit/cristaux/impact', CR.N), brise: videosJeu('nuit/cristaux/brise', 2), four: videosJeu('nuit/fournaise', 1)[0] } : null;
+const _fours = NUIT ? videosJeu('nuit/fournaise', 3) : null;   // (trois lecteurs du même film : la fournaise de la vague ; la flamme dans la main de Grosbec et celle des sorts qui le touchent — deuxième tiers)
+const VID = NUIT ? { impact: videosJeu('nuit/cristaux/impact', CR.N), brise: videosJeu('nuit/cristaux/brise', 2), four: _fours[0], fourM: _fours[1], fourT: _fours[2] } : null;
 const texJeu = (f, srgb) => (aCharger++, chargeur.load(f, t => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (!srgb) { t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; } else t.anisotropy = 4; charge(); }, undefined, charge));
 const texPlante = NUIT ? texJeu('nuit/cristaux/cristal-plante.jpg', false) : null, texTombe = NUIT ? texJeu('nuit/cristaux/tomber.jpg', false) : null;
 if (NUIT) fondMat.uniforms.cratere.value = texJeu('nuit/cristaux/cratere.png', true);
@@ -1789,9 +1852,9 @@ function tirerPlaces() {   // six places au hasard sur la place : sur le sol lib
   return pris;
 }
 /* ce qui est permis, et quand (les boutons suivent) */
-const peutCristaux = () => NUIT && vg.pret && vg.tc < 0 && vg.t < 0 && !vg.actifs.length && CP.t < 0;
-const peutVague = () => NUIT && vg.t < 0 && vg.tc < 0 && vg.actifs.length > 0 && vg.actifs.every(c => c.etat === 'plante') && CP.t < 0;
-const peutCoup = () => NUIT && CP.t < 0 && vg.tc < 0 && !!CP.zones && !!armure.coup && vg.actifs.every(c => c.etat === 'fini' || (c.etat === 'brise' && c.tb >= BRISE_FIN - 3 / 24));
+const peutCristaux = () => NUIT && vg.pret && vg.tc < 0 && vg.t < 0 && !vg.actifs.length && CP.t < 0 && ZN.geste < 0;   // (ZN.geste : il lève une main — deuxième tiers ; la zone, elle, continue pendant ses autres sorts)
+const peutVague = () => NUIT && vg.t < 0 && vg.tc < 0 && vg.actifs.length > 0 && vg.actifs.every(c => c.etat === 'plante') && CP.t < 0 && ZN.geste < 0;
+const peutCoup = () => NUIT && CP.t < 0 && vg.tc < 0 && ZN.geste < 0 && !!CP.zones && !!armure.coup && vg.actifs.every(c => c.etat === 'fini' || (c.etat === 'brise' && c.tb >= BRISE_FIN - 3 / 24));
 function etatBoutons() { const met = (id, ok) => { const b = $(id); if (b && b.classList.contains('fait') === ok) b.classList.toggle('fait', !ok); };
   met('bCristaux', peutCristaux()); met('bVague', peutVague()); met('bCoup', peutCoup()); met('bEnchaine', !vg.enchaine && peutCristaux()); }
 function lancerCristaux() {
@@ -1816,7 +1879,7 @@ function lancerCristaux() {
 }
 function lancerVague() {
   if (!peutVague()) return;
-  vg.t = 0; vg.tw = -1; vg.passe = false; vg.secours = false; vg.tv = -1; vg.tvT = 0; vg.frappe = false; vg.lance = false;
+  vg.t = 0; vg.tw = -1; vg.pris = 0; vg.passe = false; vg.secours = false; vg.tv = -1; vg.tvT = 0; vg.frappe = false; vg.lance = false;
   for (const c of vg.actifs) { c.ta = Infinity; c.mesh.material.uniforms.tPied.value = Math.min(254, arriveFeu(c.x, c.y - 0.6) * 24); }
   // il tape du pied : la fournaise part de là
   if (armure.pied) { armure.retourDe = armure.pied; armure.pied.reset().setEffectiveWeight(1).fadeIn(0.25).play(); armure.attente.fadeOut(0.25); if (armure.parle && armure.parle.isRunning()) armure.parle.fadeOut(0.3);
@@ -1873,9 +1936,9 @@ function coupDePoing(cote) {
   if (!peutCoup()) return;   // (pas tant qu'un cristal est planté ; dès les trois dernières images de son bris, oui)
   // (trois zones depuis le 5 décembre — Romain : « une version gauche, droite et au centre » ; au centre, ses deux vidéos montées : l'étincelle,
   //  les fissures, la colonne de lumière qui jaillit, enfle, éclaire toute la place et retombe ; outils/salle-nuit/centre/)
-  //  POUR LA REVUE de Romain : le premier coup d'une visite est celui du centre (le nouveau), ensuite au hasard entre les trois — à retirer quand il l'aura vu.
-  const cotes = Object.keys(CP.zones), neuf = !CP.vuCentre && cotes.includes('centre') ? 'centre' : null;
-  CP.cote = cotes.includes(cote) ? cote : neuf || cotes[Math.floor(Math.random() * cotes.length)]; if (CP.cote === 'centre') CP.vuCentre = true; const Z = CP.Z = CP.zones[CP.cote];
+  //  (5 déc., 17 h : le premier tiers est validé — le premier coup d'une visite n'est plus forcé au centre : toujours au hasard entre les trois.)
+  const cotes = Object.keys(CP.zones);
+  CP.cote = cotes.includes(cote) ? cote : cotes[Math.floor(Math.random() * cotes.length)]; const Z = CP.Z = CP.zones[CP.cote];
   CP.halo.material.color.copy(Z.teinteC); fondMat.uniforms.jourT.value.copy(Z.teinteC);
   fondMat.uniforms.vidC.value = Z.tex; fondMat.uniforms.coupImg.value = Z.img; fondMat.uniforms.refC.value = Z.ref; fondMat.uniforms.coupR.value = 0; CP.ecl.mesh.material.uniforms.teinte.value.copy(Z.teinteC); CP.lumGant.color.copy(Z.teinteC);
   CP.t = 0; CP.lance = false; CP.frappe = false; CP.touche = false; CP.tf = undefined; armure.retourDe = armure.coup;
@@ -1927,7 +1990,7 @@ function avancerPoing(dt) {
   const ex = vt - I.explosion;   // (la lumière qui jaillit éclaire les héros et l'armure)
   CP.lum.color.copy(I.teinteC); CP.lum.position.copy(G(I.centre[0], I.centre[1], 1.6)); CP.lum.intensity = ex > 0 ? 90 * Math.exp(-ex * 1.5) * Math.min(1, ex / 0.25) : vt > 0 ? 10 * Math.min(1, vt / 0.6) : 0;
   if (ex > 0 && ex < 0.5) fen.bouge = Math.max(fen.bouge, 0.45);
-  if (!CP.touche && ex >= 0 && ex < (I.fenetre || 0.6) && dansZoneCoup(h.x, h.y)) { CP.touche = true; projeter(); }   // (fenetre : au centre, la colonne dure plus longtemps — on est touché tant qu'elle est là)   // (encore dans la zone quand ça jaillit : projeté)
+  if (!CP.touche && ex >= 0 && ex < (I.fenetre || 0.6) && dansZoneCoup(h.x, h.y)) { CP.touche = true; projeter(); blesser(60); }   // (fenetre : au centre, la colonne dure plus longtemps — on est touché tant qu'elle est là)   // (encore dans la zone quand ça jaillit : projeté)
   if (vt >= I.fin) { CP.t = -1; CP.tf = undefined; CP.eclat.material.opacity = 0; CP.lumPoing.intensity = 0; fondMat.uniforms.coup.value = 0; CP.lum.intensity = 0; CP.ecl.mesh.visible = false; CP.lumGant.intensity = 0; CP.coeur.material.opacity = 0; CP.halo.material.opacity = 0; fondMat.uniforms.jourA.value = 0;
     try { I.el.pause(); CP.ecl.el.pause(); } catch (_) {} const b = $('bCoup'); if (b) b.classList.remove('fait'); }
 }
@@ -1938,7 +2001,7 @@ function bulle(texte, coul) {   // un petit mot au-dessus du héros (« Touché 
   notes.push({ sp, x: h.x, y: h.y, z: 2.2, vx: 0, vy: 0, vz: 0.5, t: 0, vie: 1.3, fixe: true });
 }
 function toucher() {
-  if (vg.touche > 0) return; vg.touche = 1.0; bulle('Touché !', '#ff6a4a');
+  if (vg.touche > 0) return; vg.touche = 1.0;   // (5 déc. : plus de « Touché ! » — le chiffre des dégâts monte à sa place, voir blesser)
   const v = $('rouge'); if (v) { v.style.transition = 'none'; v.style.opacity = '1'; requestAnimationFrame(() => { v.style.transition = 'opacity .6s'; v.style.opacity = '0'; }); }
 }
 function nettoyer(c) { monde.remove(c.mesh, c.tombe, c.ombre); c.mesh.material.dispose(); c.tombe.material.dispose(); c.ombre.material.dispose(); c.ombre.geometry.dispose(); fondMat.uniforms.cra.value[c.k].w = 0; }
@@ -2009,7 +2072,8 @@ function avancerCristaux(dt, t) {   // le sort des cristaux, puis les cristaux t
           c.etat = 'impact'; c.tombe.visible = false; c.mesh.visible = true; c.ti = T;
           fen.bouge = Math.max(fen.bouge, 0.5);
           const l = prendre(0xb98cff, 45, 8); if (l) { l.position.copy(G(c.x, c.y + 0.5, 1.2)); eclats.push({ lum: l, t: 0, vie: 0.45, I: 45 }); }
-          const d = Math.hypot(h.x - c.x, h.y - c.y); if (d < 1.15) { toucher(); const a = Math.atan2(h.y - c.y, h.x - c.x); h.pousse = { x: c.x + Math.cos(a) * 1.5, y: c.y + Math.sin(a) * 1.5 }; }
+          orbeSousCristal(c);
+          const d = Math.hypot(h.x - c.x, h.y - c.y); if (d < 1.15) { toucher(); blesser(60); const a = Math.atan2(h.y - c.y, h.x - c.x); h.pousse = { x: c.x + Math.cos(a) * 1.5, y: c.y + Math.sin(a) * 1.5 }; }
         }
       }
       if (c.etat === 'impact') {
@@ -2065,7 +2129,7 @@ function avancerVague(dt, t) {
   /* 3. le héros : le bord des flammes arrive sous lui ; à l'abri derrière un cristal, rien ; la lumière de la vague sur lui */
   const ta = arriveFeu(h.x, h.y), brule = tw >= ta && tw < FIN, abri = abrite(h.x, h.y);
   if (brule && !vg.passe) { vg.passe = true; if (abri) bulle('À l’abri !', '#8dffb0'); }
-  if (brule && !abri && !h.saut) toucher();
+  if (brule && !abri && !h.saut) { toucher(); const pris = Math.min(30 * dt, 90 - (vg.pris || 0)); if (pris > 0) { vg.pris = (vg.pris || 0) + pris; blesser(pris, 'continu'); vg.aff = (vg.aff || 0) + pris; if (vg.aff >= 9.99) { vg.aff -= 10; mot('−10', '#ff6a4a', h.x + (Math.random() - 0.5) * 0.5, h.y, 2.3, 0.85); } } }   // (30 points par seconde, 90 au plus pour une vague : § 18.14)
   let I = 0;
   const pp = imgDe(h.x, h.y, 0), lu = V > 0.01 && !vg.secours ? lumiereVague(pp.u, pp.v) : null;
   if (lu) {   // (la couleur de la vidéo sous ses pieds ; plus elle s'est allumée par rapport à la nuit, plus il prend sa lumière ; dans l'abri, beaucoup moins)
@@ -2096,6 +2160,334 @@ function avancerVague(dt, t) {
     if (videoEl) videoEl.pause();
   }
 }
+
+/* ================= LE DEUXIÈME TIERS DE LA PHASE 2 : LA MAIN GLACÉE, LA MAIN BRÛLANTE, LES ORBES =================
+   (5 décembre ; Romain, à la voix, 16 h 49 : « tu vas pouvoir attaquer le deuxième tiers » ; 17 h 02 : « oui, tu peux y aller ». Bible § 18.14.)
+   LA MAIN GLACÉE (bouton « ❄️ Main glacée », touche G) : Grosbec lève sa main gauche ; quand elle est en haut, une flaque de givre part des pieds
+   du héros et grandit jusqu'à remplir la place en 10 s. Dans le givre : ralenti de 60 %, pas de dégâts. La note de FEU sur l'armure l'arrête
+   (ses 50 points, pas plus). Sinon, la place pleine, il fait éclater le givre : 60 points.
+   LA MAIN BRÛLANTE (« 🔥 Main brûlante », touche B) : sa main droite ; la pierre devient bouillante sous les pieds, remplit la place en 6 s ;
+   dedans : 5 points par seconde ; la note GLACÉE l'arrête ; sinon elle explose : 60 points (90 en tout si on ne fait rien). Jamais les deux à la fois.
+   Les images : la place glacée (Higgsfield, calée au pixel : outils/salle-nuit/glace/) ; pour la pierre brûlante, sa place en feu (« on a une
+   salle en feu, tu peux récupérer ça »). Le bord de la zone est dans le fond (« des bordures un peu animées, un truc joli »).
+   GROSBEC (« les effets sur Grosbec, il faut qu'ils soient bien visibles […] une arrivée, un début, une fin » ; les deux : son geste, et ce
+   qui lui arrive quand nos sorts le touchent) : il lève la main (mage_soell_cast, n° 129 de la bibliothèque de Higgsfield, 8 crédits ; l'autre
+   main : le même mouvement dans un miroir, outils/miroir.mjs) et la tient en haut ; dans sa main, une flamme qui naît, enfle et retombe (sa
+   vidéo de fournaise ; en bleu et blanc pour le froid), un cœur de lumière, des éclairs, des flocons ou des braises aspirés. Quand un sort le
+   touche : il encaisse (le buste et la tête partent en arrière puis reviennent — calculé : plus de crédits Higgsfield pour un mouvement), le
+   chiffre des dégâts monte au-dessus de lui, des flammes ou du givre restent un instant sur l'armure. Le bon sort : « Contré ! », sa main
+   s'éteint d'un coup, il recule fort, la zone fond du bord vers le milieu.
+   LES ORBES (« 🟡 Orbe », touche O ; « pour les orbes, tu trouves aussi une jolie animation ») : voir plus bas.
+   LA VIE DU HÉROS : l'essai n'en avait pas ; il en faut une pour voir les 5 par seconde et les 60. Une barre avec son chiffre (verte, orange
+   de 61 à 70, rouge à 60 et moins : § 18.14) ; le soin rend 50 ; à zéro, il tombe, se relève à 100, intouchable 4 s (l'essai ne juge pas la mort). */
+const MAINS = {
+  glace: { type: 1, duree: 10, contre: 'feu', clip: 'mainG', os: 'LeftHand', coul: 0x8fdcff, lueur: 'glace', tic: 0, ral: 0.4, eclat: 60, I: 6 },
+  feu: { type: 2, duree: 6, contre: 'glace', clip: 'mainD', os: 'RightHand', coul: 0xff7a2a, lueur: 'feu', tic: 5, ral: 1, eclat: 60, I: 11 },
+};
+const GESTE_M = { v: 0.7, haut: 0.83, tenue: 0.7 };   // (son mouvement : la main est tout en haut à 0,83 s du film ; joué à 0,7 — il est lourd —, tenu 0,7 s en haut)
+const ZN = { q: null, etat: null, t: 0, x: 0, y: 0, r: 0, rmax: 0, force: 0, fonte: 0, eclat: 0, geste: -1, gv: 1, gTenue: 0, gAct: null, fin: false, tic: 0, part: 0, pied: 0, contres: 0, eclats: 0 };
+const HM = { pret: false };   // (ce qu'il a dans la main)
+const bordZone = (x, y) => 0.55 * Math.sin(x * 0.83 + 1.3) * Math.sin(y * 0.71 + 0.6) + 0.35 * Math.sin(x * 1.9 - y * 1.37 + 2.1) + 0.2 * Math.sin(x * 3.1 + y * 2.6 - 0.8);   // (les mêmes ondes que dans le fond : bordZ)
+const distZone = (x, y) => Math.hypot(x - ZN.x, y - ZN.y) - ZN.r - bordZone(x, y) * 0.9 * Math.min(1, ZN.r * 0.45);
+const dansZone = (x, y) => ZN.etat === 'grandit' && distZone(x, y) < 0;
+/* un mot ou un chiffre qui monte (les dégâts, « Contré ! ») */
+function mot(texte, coul, x, y, z, k) {
+  const cle = texte + '|' + coul; if (!MSG[cle]) MSG[cle] = toile(256, 64, c => { c.font = 'bold 40px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 7; c.strokeStyle = 'rgba(0,0,0,.85)'; c.strokeText(texte, 128, 34); c.fillStyle = coul; c.fillText(texte, 128, 34); });
+  const sp = sprite(MSG[cle], 1.6, false); sp.scale.set(1.9 * (k || 1), 0.48 * (k || 1), 1); sp.material.depthTest = false; sp.renderOrder = 10; monde.add(sp);
+  notes.push({ sp, x, y, z, vx: 0, vy: 0, vz: 0.5 * (k || 1), t: 0, vie: 1.3, fixe: true });
+}
+/* la vie du héros */
+h.vie = 100; h.vieMax = 100; h.terre = 0; h.protege = 0; h.ral = 1;
+function blesser(n, quoi) {   // (quoi : 'tic' = les petits dégâts qui durent, sans « Touché ! »)
+  if (!NUIT || h.terre > 0 || h.protege > 0 || n <= 0) return 0;
+  h.vie = Math.max(0, h.vie - n);
+  if (quoi !== 'continu') mot('−' + Math.round(n), quoi === 'tic' ? '#ffb070' : '#ff6a4a', h.x + (Math.random() - 0.5) * 0.5, h.y, 2.3, quoi === 'tic' ? 0.75 : 1);
+  if (quoi === 'tic') { const v = $('rouge'); if (v) { v.style.transition = 'none'; v.style.opacity = '0.45'; requestAnimationFrame(() => { v.style.transition = 'opacity .5s'; v.style.opacity = '0'; }); } }
+  if (h.vie <= 0) { h.terre = 2.6; bulle('À terre !', '#ff6a4a'); projeter(); }
+  return n;
+}
+function soignerHeros(n) { if (h.terre > 0) return; const v = Math.min(h.vieMax, h.vie + n); if (v > h.vie) mot('+' + Math.round(v - h.vie), '#8dffb0', h.x, h.y, 2.3); h.vie = v; }
+function majVie(dt) {
+  if (h.protege > 0) h.protege -= dt;
+  if (h.terre > 0) { h.terre -= dt; if (h.terre <= 0) { h.terre = 0; h.vie = h.vieMax; h.protege = 4; } }
+  const b = $('vieHeros'), v = Math.round(h.vie); if (!b || majVie.v === v) return; majVie.v = v;
+  b.firstElementChild.style.width = (100 * h.vie / h.vieMax).toFixed(1) + '%'; b.lastElementChild.textContent = '♥ ' + v;
+  b.className = v > 70 ? '' : v > 60 ? 'orange' : 'rouge';
+}
+/* Grosbec encaisse (calculé : le buste et la tête partent en arrière, d'un côté, puis reviennent comme une masse) */
+const _axeX = new THREE.Vector3(1, 0, 0), _axeZ = new THREE.Vector3(0, 0, 1), _qC = new THREE.Quaternion(), _qT = new THREE.Quaternion(), _qP = new THREE.Quaternion(), _qI = new THREE.Quaternion();
+function chocArmure(force, cote) { if (!armure.m) return; if (armure.choc && armure.choc.f > force && armure.choc.t < 0.25) return; armure.choc = { t: 0, f: force, lat: cote || (Math.random() < 0.5 ? -1 : 1) }; }
+function appliquerChoc(dt) {
+  const C = armure.choc; C.t += dt;
+  if (!armure.chocOs) armure.chocOs = [['Spine02', 0.28], ['Spine01', 0.3], ['Spine', 0.42], ['Head', 0.55]].map(([n, k]) => ({ os: armure.m.getObjectByName(n), k, q: new THREE.Quaternion() })).filter(B => B.os);
+  for (const B of armure.chocOs) B.q.copy(B.os.quaternion);   // (la pose du mouvement, sans le choc : on la remet avant la mise à jour suivante)
+  armure.chocOk = true; if (C.t > 1.5) { armure.choc = null; armure.chocOk = false; return; }
+  const u = Math.max(0, C.t - 0.08), e = Math.sin(Math.min(1, C.t / 0.08) * Math.PI / 2) * Math.exp(-u * 3.2) * Math.cos(u * 4.6), ang = 0.36 * C.f * e;
+  for (const B of armure.chocOs) {
+    _qC.setFromAxisAngle(_axeX, -ang * B.k); _qT.setFromAxisAngle(_axeZ, C.lat * ang * 0.55 * B.k); _qT.multiply(_qC);   // (autour de l'axe de ses épaules, dans ce sens : le haut du corps part vers le temple, loin des héros)
+    B.os.parent.getWorldQuaternion(_qP); _qI.copy(_qP).invert();
+    B.os.quaternion.premultiply(_qP).premultiply(_qT).premultiply(_qI);   // (le tour est fait dans le repère de la place : en arrière, c'est en arrière)
+  }
+}
+/* un sort touche l'armure : les dégâts (doublés par l'orbe), le chiffre, le choc, ce qui reste sur elle ; le bon sort arrête sa main */
+function toucheArmure(s) {
+  const S = SORTS[s.q], n = S.degats * (OR.bonus > 0 ? 2 : 1), feu = s.q === 'feu';
+  blesserArmure(n); T2.touches++;
+  // (le chiffre : à côté de lui, à hauteur d'épaule — au-dessus de sa crête, il sortait de l'écran d'un téléphone)
+  mot('−' + n, OR.bonus > 0 ? '#ffe27a' : feu ? '#ffb070' : s.q === 'acide' ? '#d6ff70' : '#bfeaff', ARM.x + (Math.random() < 0.5 ? -1 : 1) * (1.9 + Math.random() * 0.5), ARM.y + 0.4, ARM.z + 2.3 + Math.random() * 0.5, feu || OR.bonus > 0 ? 2.6 : 1.9);
+  chocArmure(feu ? 1 : 0.5, s.x < ARM.x ? 1 : -1);
+  // ce qui éclate sur l'armure : la flamme (en givre pour la note glacée, verdâtre pour l'acide) ; puis des braises qui montent, ou des flocons qui tombent
+  preparerMain(); if (HM.pret) { arreter(VID.fourT); HM.tt = 0; HM.tk = feu ? 1 : 0.62; const U = HM.touche.material.uniforms; U.froid.value = s.q === 'glace' ? 1 : 0; U.teinte.value.setRGB(...(s.q === 'acide' ? [0.55, 1.25, 0.25] : [1, 1, 1])); try { VID.fourT.el.playbackRate = 3; } catch (_) {} }
+  for (let i = 0; i < (feu ? 16 : 9); i++) {
+    const x = ARM.x + (Math.random() - 0.5) * 1.6, z = ARM.z + 1.1 + Math.random() * 1.9, sp = sprite(s.q === 'glace' ? texFlocon : T_LUEUR[s.q], 0.2, true);
+    sp.material.depthTest = false; sp.renderOrder = 8; sp.position.copy(G(x, ARM.y + 0.5, z)); monde.add(sp);
+    eclats.push({ sp, vx: (Math.random() - 0.5) * 0.9, vy: 0, vz: s.q === 'glace' ? -0.5 - Math.random() * 0.8 : 1.6 + Math.random() * 2, vie: 0.6 + Math.random() * 0.6, t: 0, s0: s.q === 'glace' ? 0.3 : 0.15 });
+  }
+  { const sp = sprite(T_LUEUR[s.q], 1, true); sp.material.depthTest = false; sp.renderOrder = 8; sp.position.copy(G(ARM.x, ARM.y + 0.5, ARM.z + 2.2)); monde.add(sp); eclats.push({ sp, vx: 0, vy: 0, vz: 0, vie: 0.35, t: 0, s0: feu ? 3.2 : 2.2 }); }
+  if (ZN.q && (ZN.etat === 'leve' || ZN.etat === 'grandit') && MAINS[ZN.q].contre === s.q) contrer();
+}
+const T2 = { touches: 0 };
+/* ce qu'il a dans la main : la flamme (sa vidéo de fournaise — en bleu et blanc pour le froid), un cœur, un halo, des éclairs, ce qui est aspiré */
+function preparerMain() {
+  if (HM.pret || !armure.m || !CP.ecl) return; HM.pret = true;
+  HM.flamme = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 1.7).translate(0, (0.5 - 0.3) * 1.7, 0), new THREE.ShaderMaterial({
+    uniforms: { t: { value: VID.fourM.tex }, force: { value: 0 }, froid: { value: 0 }, teinte: { value: new THREE.Color(1, 1, 1) } },
+    vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: GLSL_LIN + `uniform sampler2D t; uniform float force; uniform float froid; uniform vec3 teinte; varying vec2 vU;
+      void main(){
+        vec3 f = lin(texture2D(t, vU).rgb); float L = max(f.r, max(f.g, f.b));
+        vec3 gl = mix(vec3(0.03, 0.2, 0.85), vec3(0.5, 0.85, 1.0), smoothstep(0.1, 0.95, L)) * L * 1.05;   // (la même flamme, en froid : bleu profond au bord, bleu pâle au cœur)
+        vec3 c = mix(f * 1.15 * teinte, gl, froid) * force; if (max(c.r, max(c.g, c.b)) < 0.003) discard;
+        gl_FragColor = vec4(c, 1.0);
+        #include <colorspace_fragment>
+      }`,
+    transparent: true, depthWrite: false, depthTest: false, toneMapped: false, blending: THREE.AdditiveBlending }));
+  HM.flamme.frustumCulled = false; HM.flamme.visible = false; HM.flamme.renderOrder = 6; scene.add(HM.flamme);
+  HM.ecl = new THREE.Mesh(CP.ecl.mesh.geometry, CP.ecl.mesh.material.clone()); HM.ecl.material.uniforms.t.value = CP.ecl.mesh.material.uniforms.t.value; HM.ecl.frustumCulled = false; HM.ecl.visible = false; HM.ecl.renderOrder = 6; scene.add(HM.ecl);
+  HM.halo = sprite(texLueur('rgba(255,255,255,.85)'), 1, true); HM.coeur = sprite(texLueur('rgba(255,255,250,1)'), 1, true);
+  for (const S of [HM.halo, HM.coeur]) { S.material.depthTest = false; S.renderOrder = 7; S.material.opacity = 0; scene.add(S); }
+  HM.aspire = []; HM.tourne = 0; HM.quand = 0; HM.taille = 1; HM.tv = -1;
+  // (un sort le touche : la même flamme, en vrai feu ou en givre, éclate sur son buste — bien plus beau que des petites flammes dessinées)
+  HM.touche = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 2.6).translate(0, (0.5 - 0.3) * 2.6, 0), HM.flamme.material.clone()); HM.touche.material.uniforms.t.value = VID.fourT.tex; HM.touche.material.uniforms.force.value = 0.85;
+  HM.touche.frustumCulled = false; HM.touche.visible = false; HM.touche.renderOrder = 6; scene.add(HM.touche); HM.tt = -1; HM.tk = 1;
+}
+function avancerTouche(dt) {
+  if (!HM.pret || HM.tt < 0) return; HM.tt += dt * 3;   // (son film, trois fois plus vite : une bouffée)
+  const ok = HM.tt < 4.3 && jouerV(VID.fourT, HM.tt, true), os = armure.m.getObjectByName('Spine02') || armure.m.getObjectByName('Hips'); os.getWorldPosition(_va);
+  HM.touche.visible = ok; HM.touche.position.copy(_va); HM.touche.quaternion.copy(cam.quaternion); HM.touche.scale.setScalar(HM.tk);
+  if (HM.tt >= 4.3) { HM.tt = -1; arreter(VID.fourT); HM.touche.visible = false; }
+}
+const peutMain = () => !!(NUIT && !ZN.q && CP.t < 0 && vg.tc < 0 && !(vg.t >= 0 && vg.t < 2.4) && armure.mainG && armure.mainD && glaceTex.image && !(armure.parle && armure.parle.isRunning()));
+function gesteMain(q, v, tenue) {
+  const a = armure[MAINS[q].clip]; if (!a) return;
+  a.timeScale = v; armure.retourDe = a; a.reset().setEffectiveWeight(1).fadeIn(0.3).play(); armure.attente.fadeOut(0.3);
+  Object.assign(ZN, { geste: 0, gv: v, gTenue: tenue, gAct: a }); armure.retour = a.getClip().duration / v + tenue - 0.5;
+}
+function lancerMain(q) {
+  if (!peutMain() || !MAINS[q]) return; preparerMain();
+  Object.assign(ZN, { q, etat: 'leve', t: 0, r: 0, force: 0, fonte: 0, eclat: 0, fin: false, tic: 0, part: 0, pied: 0 });
+  gesteMain(q, GESTE_M.v, GESTE_M.tenue);
+  if (HM.pret) { HM.tv = 0; arreter(VID.fourM); HM.flamme.material.uniforms.froid.value = q === 'glace' ? 1 : 0; HM.ecl.material.uniforms.teinte.value.setHex(MAINS[q].coul); HM.halo.material.color.setHex(MAINS[q].coul);
+    try { VID.fourM.el.playbackRate = 1; CP.ecl.el.currentTime = 0; if (!window.__pilote) CP.ecl.el.play().catch(() => {}); } catch (_) {} }
+}
+function contrer() {   // le bon sort a touché l'armure : sa main s'éteint, il recule fort, la zone fond
+  const M = MAINS[ZN.q]; ZN.contres++;
+  mot('Contré !', '#8dffb0', h.x, h.y, 2.25, 1.15); chocArmure(1.5);
+  if (ZN.geste >= 0) { ZN.gAct.timeScale = ZN.gv; ZN.geste = -1; armure.retour = 0.01; }   // (il lâche son geste)
+  bouffeeMain(M.contre === 'feu' ? 'feu' : 'glace', 26);
+  ZN.etat = 'fond'; ZN.t = 0; h.ral = 1;
+}
+function exploser() {   // la place est pleine : il fait éclater le givre (ou la pierre) — 60 points, où qu'on soit sur la place
+  const M = MAINS[ZN.q]; ZN.etat = 'eclate'; ZN.t = 0; ZN.eclat = 1; ZN.eclats++; h.ral = 1;
+  fen.bouge = Math.max(fen.bouge, 0.95);
+  toucher(); blesser(M.eclat);
+  const l = prendre(M.coul, 34, 14); if (l) { l.position.copy(G(h.x, h.y, 1.4)); eclats.push({ lum: l, t: 0, vie: 0.6, I: 34 }); }
+  for (let i = 0; i < 60; i++) {   // des éclats de glace (ou des braises) qui jaillissent du sol, tout autour
+    const a = Math.random() * 6.283, r = 0.6 + Math.random() * 8.5, x = h.x + Math.cos(a) * r, y = h.y + Math.sin(a) * r * 0.8; if (caseDe(GR.libre, x, y) !== 1) continue;
+    const feu = ZN.q === 'feu', braise = feu && i % 3 > 0, sp = sprite(feu ? (braise ? T_LUEUR.feu : texFlamme) : texFlocon, 0.3, true); sp.position.copy(G(x, y, 0.1)); monde.add(sp);   // (le feu : surtout des braises qui filent, quelques flammes)
+    eclats.push({ sp, vx: Math.cos(a) * 1.2, vy: Math.sin(a) * 0.9, vz: (braise ? 3.5 : 2.2) + Math.random() * 3.2, vie: 0.6 + Math.random() * 0.6, t: -Math.random() * 0.12, s0: feu ? (braise ? 0.16 : 0.38) : 0.42 });
+  }
+  if (HM.pret) { arreter(VID.fourM); HM.tv = 0; try { VID.fourM.el.playbackRate = 1.6; } catch (_) {} }
+  bouffeeMain(ZN.q, 22);
+}
+function bouffeeMain(q, n) {   // une bouffée qui part de sa main (la fin de son sort, ou le sort contré)
+  if (!HM.pret) return; const p = HM.pos || G(ARM.x, ARM.y, ARM.z + 4);
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 1.5 + Math.random() * 3.5, sp = sprite(q === 'feu' ? T_LUEUR.feu : texFlocon, 0.3, true);
+    sp.material.depthTest = false; sp.renderOrder = 8; sp.position.copy(p); monde.add(sp); eclats.push({ sp, vx: Math.cos(a) * v, vy: 0, vz: Math.sin(a) * v, vie: 0.5 + Math.random() * 0.5, t: 0, s0: q === 'feu' ? 0.18 : 0.34 }); }
+  const sp = sprite(T_LUEUR[q === 'feu' ? 'feu' : 'glace'], 1, true); sp.material.depthTest = false; sp.renderOrder = 8; sp.position.copy(p); monde.add(sp); eclats.push({ sp, vx: 0, vy: 0, vz: 0, vie: 0.5, t: 0, s0: 3.2 });
+}
+function finMain() { ZN.q = null; ZN.etat = null; ZN.force = 0; ZN.fonte = 0; ZN.eclat = 0; h.ral = 1; fondMat.uniforms.zp.value.set(0, 0, 0, 0); }
+function avancerMains(dt, t) {
+  const b1 = $('bMainG'), b2 = $('bMainF'), ok = peutMain(); if (b1) b1.classList.toggle('fait', !ok); if (b2) b2.classList.toggle('fait', !ok);
+  if (ZN.geste >= 0) {   // son geste : la main monte, il la tient en haut, elle redescend
+    ZN.geste += dt; const tH = GESTE_M.haut / ZN.gv;
+    ZN.gAct.timeScale = ZN.geste >= tH && ZN.geste < tH + ZN.gTenue ? 0 : ZN.gv;
+    if (ZN.geste > ZN.gAct.getClip().duration / ZN.gv + ZN.gTenue) ZN.geste = -1;
+  }
+  if (!ZN.q) { avancerLueurMain(dt, 0); return; }
+  const M = MAINS[ZN.q]; ZN.t += dt; let niveau = 0;
+  if (ZN.etat === 'leve') {
+    const tH = GESTE_M.haut / GESTE_M.v; niveau = 0.2 + 0.8 * doux(ZN.t / tH);
+    if (ZN.t >= tH) {   // la main est en haut : la zone part des pieds du héros
+      ZN.etat = 'grandit'; ZN.t = 0; ZN.x = h.x; ZN.y = h.y; ZN.r = 0;
+      ZN.rmax = Math.max(...[[-0.8, 0.4], [21.2, 0.4], [-0.8, 19.2], [21.2, 19.2]].map(([x, y]) => Math.hypot(x - h.x, y - h.y))) + 1.8;
+    }
+  } else if (ZN.etat === 'grandit') {
+    niveau = 0.85 + 0.15 * Math.sin(t * 7);
+    ZN.force = Math.min(1, ZN.t / 0.2); ZN.r = Math.min(ZN.rmax, 0.9 * doux(ZN.t / 0.3) + (ZN.rmax - 0.9) * ZN.t / M.duree);
+    const dedans = dansZone(h.x, h.y) && !h.proj;
+    h.ral = dedans ? M.ral : 1;
+    if (dedans && M.tic && !h.saut) { ZN.tic += dt; if (ZN.tic >= 1) { ZN.tic -= 1; blesser(M.tic, 'tic'); } }   // (5 points par seconde)
+    if (dedans) { ZN.pied -= dt; if (ZN.pied <= 0) { ZN.pied = 0.16;   // autour de ses pieds : des flocons, ou des petites flammes
+        const sp = sprite(M.type === 1 ? texFlocon : texFlamme, 0.2, true), x = h.x + (Math.random() - 0.5) * 0.9, y = h.y + (Math.random() - 0.5) * 0.6; sp.position.copy(G(x, y, 0.08)); monde.add(sp);
+        eclats.push({ sp, vx: (Math.random() - 0.5) * 0.3, vy: 0, vz: M.type === 1 ? 0.5 + Math.random() * 0.4 : 1 + Math.random() * 0.8, vie: 0.6 + Math.random() * 0.4, t: 0, s0: M.type === 1 ? 0.2 : 0.3 }); } }
+    ZN.part -= dt; if (ZN.part <= 0 && ZN.r < ZN.rmax - 0.5) { ZN.part = 0.05;   // le long du bord : des flocons qui s'envolent, ou des braises
+      for (let e = 0; e < 4; e++) { const a = Math.random() * 6.283; let x = ZN.x + Math.cos(a) * ZN.r, y = ZN.y + Math.sin(a) * ZN.r; const d = distZone(x, y); x -= Math.cos(a) * d; y -= Math.sin(a) * d;
+        if (caseDe(GR.libre, x, y) !== 1) continue; const sp = sprite(M.type === 1 ? texFlocon : Math.random() < 0.5 ? texFlamme : T_LUEUR.feu, 0.2, true); sp.position.copy(G(x, y, 0.06)); monde.add(sp);
+        eclats.push({ sp, vx: Math.cos(a) * 0.5, vy: Math.sin(a) * 0.4, vz: M.type === 1 ? 0.5 + Math.random() * 0.5 : 0.9 + Math.random() * 0.9, vie: 0.7 + Math.random() * 0.5, t: 0, s0: M.type === 1 ? 0.24 : 0.26 }); break; } }
+    // il la fait éclater : s'il ne fait rien d'autre, il relève la main, plus vite, et ça éclate quand elle est en haut
+    if (!ZN.fin && ZN.t >= M.duree - GESTE_M.haut / 1.15 - 0.05) { ZN.fin = true; if (ZN.geste < 0 && CP.t < 0 && vg.tc < 0 && !(vg.t >= 0 && vg.t < 2.4) && !(armure.parle && armure.parle.isRunning())) gesteMain(ZN.q, 1.15, 0.2); }
+    if (ZN.t >= M.duree) exploser();
+  } else if (ZN.etat === 'eclate') {
+    niveau = 1.7 * Math.exp(-ZN.t * 3.5); ZN.eclat = Math.exp(-ZN.t * 5); ZN.fonte = doux((ZN.t - 0.2) / 1.0); if (ZN.t > 1.35) finMain();
+  } else if (ZN.etat === 'fond') {
+    niveau = Math.exp(-ZN.t * 7); ZN.fonte = doux(ZN.t / 1.2); ZN.eclat = 0.35 * Math.exp(-ZN.t * 6); if (ZN.t > 1.3) finMain();
+  }
+  if (ZN.q) { fondMat.uniforms.zn.value.set(ZN.x, ZN.y, ZN.r, M.type); fondMat.uniforms.zp.value.set(ZN.force, ZN.fonte, ZN.eclat, 0); }
+  // la lumière de la zone sur le héros (la lampe de la vague, quand la vague ne s'en sert pas)
+  if (vg.t < 0) { const sur = dansZone(h.x, h.y); if (sur) vg.feuL.color.setHex(M.coul); vg.feuL.position.copy(G(h.x, h.y + 0.3, 0.35)); vg.feuL.intensity += ((sur ? M.I : 0) - vg.feuL.intensity) * Math.min(1, dt * 6); }
+  avancerLueurMain(dt, niveau);
+}
+function avancerLueurMain(dt, niveau) {
+  if (!HM.pret) return; const M = ZN.q ? MAINS[ZN.q] : null;
+  if (!M || niveau <= 0.004) { if (HM.halo.material.opacity > 0 || HM.flamme.visible) { HM.halo.material.opacity = HM.coeur.material.opacity = 0; HM.ecl.visible = HM.flamme.visible = false; if (CP.t < 0) CP.lumGant.intensity = 0; arreter(VID.fourM); HM.tv = -1; for (const A of HM.aspire) scene.remove(A.sp); HM.aspire.length = 0; try { if (CP.t < 0 && vg.tc < 0) CP.ecl.el.pause(); } catch (_) {} } return; }
+  const os = armure.m.getObjectByName(M.os); if (!os) return; os.getWorldPosition(_vh); (HM.pos || (HM.pos = new THREE.Vector3())).copy(_vh); monde.worldToLocal(HM.pos);
+  const vac = 0.88 + 0.12 * Math.random();
+  HM.coeur.position.copy(_vh); HM.coeur.scale.setScalar(0.4 + 0.3 * niveau); HM.coeur.material.opacity = Math.min(0.8, 0.7 * niveau) * vac;
+  HM.halo.position.copy(_vh); HM.halo.scale.setScalar(1.1 + 1.1 * niveau); HM.halo.material.opacity = Math.min(0.75, 0.55 * niveau) * vac;
+  HM.quand -= dt; if (HM.quand <= 0) { HM.quand = 0.1 + Math.random() * 0.12; HM.tourne = Math.random() * 6.283; HM.taille = 0.85 + Math.random() * 0.35; }
+  HM.ecl.position.copy(_vh); HM.ecl.quaternion.copy(cam.quaternion); HM.ecl.rotateZ(HM.tourne); HM.ecl.scale.setScalar((1.3 + 1.3 * Math.min(1.2, niveau)) * HM.taille); HM.ecl.material.uniforms.force.value = niveau * (0.7 + 0.4 * Math.random()); HM.ecl.visible = true;
+  if (window.__pilote && CP.ecl.el.readyState >= 2) { try { const d = CP.ecl.el.duration || 4, c = tSim % (d - 0.1); if (Math.abs(CP.ecl.el.currentTime - c) > 0.05) CP.ecl.el.currentTime = c; } catch (_) {} }
+  if (CP.t < 0) { CP.lumGant.color.setHex(M.coul); CP.lumGant.position.copy(_vh); CP.lumGant.intensity = 16 * Math.min(1.3, niveau); }
+  // la flamme dans sa main : sa vidéo part quand il lève la main (elle naît, enfle, retombe), et repart quand il fait éclater la zone
+  if (HM.tv >= 0) { HM.tv += dt * (VID.fourM.el.playbackRate || 1); const okF = HM.tv < 5 && jouerV(VID.fourM, HM.tv, true);
+    HM.flamme.visible = okF; HM.flamme.position.copy(_vh); HM.flamme.quaternion.copy(cam.quaternion); HM.flamme.material.uniforms.force.value = 0.8; if (HM.tv >= 5) { HM.tv = -1; arreter(VID.fourM); HM.flamme.visible = false; } }
+  // ce que sa main aspire : des flocons (ou des braises) qui tournent autour et y tombent
+  if (ZN.etat === 'grandit' || ZN.etat === 'leve') { HM.asp = (HM.asp || 0) - dt; if (HM.asp <= 0 && HM.aspire.length < 14) { HM.asp = 0.09; const sp = sprite(M.type === 1 ? texFlocon : texFlamme, 0.3, true); sp.material.depthTest = false; sp.renderOrder = 7; scene.add(sp); HM.aspire.push({ sp, a: Math.random() * 6.283, r: 1.5 + Math.random() * 0.9, t: 0, vie: 0.7 + Math.random() * 0.4, s: Math.random() < 0.5 ? 1 : -1 }); } }
+  cam.matrixWorld.extractBasis(_b1, _b2, _d1);
+  for (let i = HM.aspire.length - 1; i >= 0; i--) { const A = HM.aspire[i]; A.t += dt; const u = A.t / A.vie; if (u >= 1) { scene.remove(A.sp); A.sp.material.dispose(); HM.aspire.splice(i, 1); continue; }
+    const r = A.r * (1 - u) * (1 - u), a = A.a + A.s * u * 5; A.sp.position.copy(_vh).addScaledVector(_b1, Math.cos(a) * r).addScaledVector(_b2, Math.sin(a) * r); A.sp.material.opacity = Math.sin(Math.PI * u) * Math.min(1, niveau); const k = 0.3 * (1 - 0.5 * u); A.sp.scale.set(k, k, 1); }
+}
+
+/* ---------- LES ORBES (§ 18.14 ; Romain, 26 nov. et 5 déc.) ----------
+   L'armure, à moitié cassée, ne retient plus l'énergie : elle lâche une orbe, dorée (Elyra) ou rouge (Raban), au hasard, qui tombe devant
+   elle (pas au milieu, pas au fond de la place). Une seule à la fois. Elle devient de plus en plus instable (elle bat de plus en plus vite,
+   grossit, crache des étincelles) ; 10 s après être sortie, elle explose : une auréole qui passe à travers les cristaux, 20 points.
+   On marche dessus pour la prendre : elle flotte au-dessus de la tête, on peut tout faire en la portant. On la rapporte à la lanterne de sa
+   couleur — la lanterne DORÉE à gauche, la lanterne ROUGE à droite, elles ne changent jamais de côté — : la lanterne, déjà pleine, déborde, et
+   le trop-plein passe dans le héros : ses sorts frappent deux fois plus fort pendant 15 s. À la mauvaise lanterne : elle explose, pas de bonus.
+   La vague ne la détruit pas ; un cristal qui lui tombe dessus la propulse sur le côté. */
+const ORBE = { vie: 10, bonus: 15, degats: 20, rayon: 3.4, prise: 0.95, depot: 1.9, coul: { or: 0xffc94a, rouge: 0xff3a24 } };
+const OR = { etat: null, q: null, x: 0, y: 0, z: 0, t: 0, tv: 0, bonus: 0, bonusQ: null, rouge: 0, voulu: 0, m: null, prises: 0, bons: 0, mauvais: 0, explosees: 0 };
+function preparerOrbe() {
+  if (OR.m) return;
+  OR.mat = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, coul: { value: new THREE.Color(1, 0.8, 0.3) }, inst: { value: 0 }, force: { value: 1 } },
+    vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform float t; uniform vec3 coul; uniform float inst; uniform float force; varying vec2 vU;
+      float hh(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      void main(){
+        vec2 q = vU * 2.0 - 1.0; float r = length(q); if (r > 1.0) discard; float a = atan(q.y, q.x);
+        // des filaments d'énergie qui tournent autour du cœur, dans les deux sens ; le cœur presque blanc ; l'aura
+        float f1 = 0.5 + 0.5 * sin(a * 3.0 + t * 3.1 + r * 9.0), f2 = 0.5 + 0.5 * sin(a * 5.0 - t * 4.3 + r * 6.0 + 1.7), f3 = 0.5 + 0.5 * sin(a * 2.0 - t * 1.9 - r * 13.0);
+        float fil = pow(f1 * f2, 2.2) * 1.9 + pow(f3, 6.0) * 0.6; fil *= smoothstep(0.95, 0.3, r) * smoothstep(0.08, 0.3, r);
+        float coeur = exp(-r * r * 22.0), aura = exp(-r * r * 4.0), bat = 0.82 + 0.18 * sin(t * (5.0 + 22.0 * inst * inst));
+        // (les étincelles : des petits points ronds qui s'allument et s'éteignent, de plus en plus nombreux quand elle devient instable)
+        vec2 ce = floor(q * 7.0), tk = vec2(floor(t * 9.0)); float al = hh(ce + tk * 1.7), ph = fract(t * 9.0);
+        vec2 oc = fract(q * 7.0) - 0.5 - (vec2(hh(ce * 1.3 + tk + 4.1), hh(ce * 2.1 - tk + 9.7)) - 0.5) * 0.6;
+        float et = smoothstep(0.2, 0.0, length(oc)) * step(0.93 - 0.2 * inst, al) * sin(3.14159 * ph) * smoothstep(1.0, 0.5, r) * (0.5 + 1.2 * inst);
+        vec3 c = coul * (aura * 0.85 + fil * 0.9) * bat + vec3(1.0, 0.96, 0.88) * (coeur * 1.9 + et);
+        gl_FragColor = vec4(c * force, 1.0);
+      }`, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false });
+  OR.m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), OR.mat); OR.m.frustumCulled = false; OR.m.renderOrder = 9; OR.m.visible = false; scene.add(OR.m);
+  OR.sol = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texLueur('rgba(255,255,255,.9)'), transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false })); OR.sol.renderOrder = -6; monde.add(OR.sol);
+  OR.anneau = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: toile(256, 256, x => { const g = x.createRadialGradient(128, 128, 60, 128, 128, 128); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.72, 'rgba(255,255,255,.15)'); g.addColorStop(0.9, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); }), transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false })); OR.anneau.renderOrder = -5; monde.add(OR.anneau);
+  OR.aura = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texCercle, transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false })); OR.aura.renderOrder = -5; monde.add(OR.aura);
+  OR.auraH = sprite(texLueur('rgba(255,255,255,.8)'), 2.2, true); OR.auraH.material.opacity = 0; OR.auraH.renderOrder = 2; monde.add(OR.auraH);
+  OR.halos = { or: sprite(texLueur('rgba(255,205,90,.95)'), 3, true), rouge: sprite(texLueur('rgba(255,70,40,.95)'), 3, true) };
+  for (const q of ['or', 'rouge']) { const L = RECEP[q], H = OR.halos[q]; H.position.copy(G(L.x, L.y + 0.1, L.z)); H.material.opacity = 0; H.material.depthTest = false; H.renderOrder = 5; monde.add(H); }
+  const texJet = toile(8, 64, x => { const g = x.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.3, 'rgba(255,255,255,.45)'); g.addColorStop(0.5, 'rgba(255,255,255,1)'); g.addColorStop(0.7, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 8, 64); });
+  OR.jet = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texJet, transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide })); OR.jet.frustumCulled = false; OR.jet.renderOrder = 8; OR.jet.visible = false; scene.add(OR.jet);
+}
+const RECEP = NUIT ? { or: nuit.lanternes[0], rouge: nuit.lanternes[1] } : null;   // (la lanterne de gauche : dorée ; celle de droite : rouge)
+const peutOrbe = () => !!(NUIT && !OR.etat && armure.m);
+function lancerOrbe(q) {
+  if (!peutOrbe()) return; preparerOrbe();
+  OR.q = q === 'or' || q === 'rouge' ? q : Math.random() < 0.5 ? 'or' : 'rouge'; OR.voulu = 1;   // (la lanterne de droite vire au rouge à la première orbe, et le reste)
+  let cx = 10.6, cy = 4.5; for (let e = 0; e < 60; e++) { const x = 4.5 + Math.random() * 12, y = 2.6 + Math.random() * 4.2; if (libre(x, y) && Math.hypot(x - h.x, y - h.y) > 1.6) { cx = x; cy = y; break; } }   // (devant lui : ni au milieu, ni au fond de la place)
+  if (window.__orbe) { cx = window.__orbe[0]; cy = window.__orbe[1]; }   // (pour les essais)
+  Object.assign(OR, { etat: 'vol', t: 0, tv: 0, x0: ARM.x, y0: ARM.y + 0.7, z0: ARM.z + 1.9, cx, cy, x: ARM.x, y: ARM.y + 0.7, z: ARM.z + 1.9 });
+  OR.mat.uniforms.coul.value.setHex(ORBE.coul[OR.q]); OR.sol.material.color.setHex(ORBE.coul[OR.q]); OR.m.visible = true; OR.lum = prendre(ORBE.coul[OR.q], 0, 6);
+  chocArmure(0.7); { const sp = sprite(T_LUEUR[OR.q], 1, true); sp.material.depthTest = false; sp.renderOrder = 8; sp.position.copy(G(ARM.x, ARM.y + 0.6, ARM.z + 1.9)); monde.add(sp); eclats.push({ sp, vx: 0, vy: 0, vz: 0, vie: 0.5, t: 0, s0: 4 }); }
+}
+function exploserOrbe(bon) {   // (bon : rapportée à la bonne lanterne — pas d'auréole, c'est la lanterne qui déborde)
+  const c = ORBE.coul[OR.q], x = OR.x, y = OR.y;
+  if (!bon) { OR.explosees++; OR.ex = { t: 0, x, y }; OR.anneau.material.color.setHex(c); fen.bouge = Math.max(fen.bouge, 0.55);
+    if (Math.hypot(h.x - x, h.y - y) < ORBE.rayon) { toucher(); blesser(ORBE.degats); }
+    for (let i = 0; i < 20; i++) { const a = Math.random() * 6.283, v = 2 + Math.random() * 3, sp = sprite(T_LUEUR[OR.q], 0.3, true); sp.position.copy(G(x, y, Math.max(0.4, OR.z))); monde.add(sp); eclats.push({ sp, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: 1 + Math.random() * 2, vie: 0.5 + Math.random() * 0.4, t: 0, s0: 0.34 }); } }
+  const l = prendre(c, 55, 10); if (l) { l.position.copy(G(x, y, Math.max(0.6, OR.z))); eclats.push({ lum: l, t: 0, vie: 0.5, I: 55 }); }
+  rendreL(OR.lum); OR.lum = null; OR.etat = null; OR.m.visible = false; OR.sol.material.opacity = 0;
+}
+function orbeSousCristal(c) {   // un cristal lui tombe dessus : elle n'est pas écrasée, elle est propulsée sur le côté
+  if (OR.etat !== 'sol' && OR.etat !== 'vol') return; if (Math.hypot(OR.x - c.x, OR.y - c.y) > 1.5) return;
+  let a = Math.atan2(OR.y - c.y, OR.x - c.x); if (Math.hypot(OR.x - c.x, OR.y - c.y) < 0.05) a = Math.random() * 6.283;
+  for (let e = 0; e < 12; e++) { const x = c.x + Math.cos(a) * 2.9, y = c.y + Math.sin(a) * 2.9; if (libre(x, y)) { Object.assign(OR, { etat: 'vol', tv: 0, x0: OR.x, y0: OR.y, z0: Math.max(0.5, OR.z), cx: x, cy: y }); return; } a += 0.55; }
+}
+function avancerOrbes(dt, t) {
+  const bt = $('bOrbe'); if (bt) bt.classList.toggle('fait', !peutOrbe());
+  // la lanterne de droite vire au rouge (sa lampe, son halo, son verre peint) ; les deux lanternes appellent l'orbe de leur couleur
+  if (OR.voulu && OR.rouge < 1) { OR.rouge = Math.min(1, OR.rouge + dt / 1.2); const L = RECEP.rouge, k = doux(OR.rouge); L.l.color.setHex(0xffb468).lerp(_rougeL, k); L.pt.color.setHex(0xffb060).lerp(_rougeL, k); if (piliers[1]) { piliers[1].halo.material.color.setRGB(1, 1 - 0.75 * k, 1 - 0.8 * k); piliers[1].m.uniforms.rougeur.value = k; } }
+  if (OR.halos) for (const q of ['or', 'rouge']) { const veut = OR.etat && OR.q === q ? 0.55 + 0.3 * Math.sin(t * 6) : OR.debord && OR.debord.q === q ? 1 : 0, H = OR.halos[q]; H.material.opacity += (veut - H.material.opacity) * Math.min(1, dt * 6); const k = 2.6 + 1.6 * H.material.opacity; H.scale.set(k, k, 1); }
+  if (OR.bonus > 0) {   // le trop-plein dans le héros : une aura de la couleur de l'orbe, qui pâlit sur la fin
+    OR.bonus -= dt; const f = Math.min(1, OR.bonus / 2.5), c = ORBE.coul[OR.bonusQ];
+    OR.aura.material.color.setHex(c); OR.aura.position.copy(G(h.x, h.y, 0.03)); OR.aura.rotation.z += dt * 2.2; const k = 2.3 + 0.2 * Math.sin(t * 5); OR.aura.scale.set(k, k, 1); OR.aura.material.opacity = 0.85 * f;
+    OR.auraH.material.color.setHex(c); OR.auraH.position.copy(G(h.x, h.y, 1.0)); OR.auraH.material.opacity = (0.3 + 0.08 * Math.sin(t * 7)) * f;
+    if (Math.random() < dt * 9) { const sp = sprite(T_LUEUR[OR.bonusQ], 0.14, true), a = Math.random() * 6.283; sp.position.copy(G(h.x + Math.cos(a) * 0.5, h.y + Math.sin(a) * 0.35, 0.2)); monde.add(sp); eclats.push({ sp, vx: 0, vy: 0, vz: 1.4 + Math.random(), vie: 0.6 + Math.random() * 0.4, t: 0, s0: 0.16 }); }
+    if (OR.bonus <= 0) { OR.bonus = 0; OR.aura.material.opacity = 0; OR.auraH.material.opacity = 0; }
+  }
+  if (OR.ex) { const E = OR.ex; E.t += dt; const u = E.t / 0.45; if (u >= 1) { OR.ex = null; OR.anneau.material.opacity = 0; } else { const k = 2 * ORBE.rayon * (0.15 + 0.85 * (1 - (1 - u) * (1 - u))); OR.anneau.position.copy(G(E.x, E.y, 0.05)); OR.anneau.scale.set(k, k, 1); OR.anneau.material.opacity = 1 - u; } }   // (l'auréole de l'explosion)
+  if (OR.debord) {   // la lanterne déborde : un jet de sa lumière va de la lanterne au héros
+    const D = OR.debord; D.t += dt; const u = D.t / 0.55, L = RECEP[D.q];
+    if (u >= 1) { OR.debord = null; OR.jet.visible = false; }
+    else { _ra.copy(G(L.x, L.y, L.z)).applyMatrix4(monde.matrixWorld); _rb.copy(G(h.x, h.y, 1.2)).applyMatrix4(monde.matrixWorld); _rc.subVectors(_rb, _ra); const Lg = _rc.length(); _rc.normalize(); _rd.subVectors(cam.position, _ra).cross(_rc).normalize(); _re.crossVectors(_rc, _rd); _rm.makeBasis(_rc, _rd, _re);
+      const a = Math.min(1, u * 2.2), b = Math.max(0, u * 2.2 - 1.2);   // (la tête du jet part de la lanterne, sa queue la suit)
+      OR.jet.visible = true; OR.jet.material.color.setHex(ORBE.coul[D.q]); OR.jet.quaternion.setFromRotationMatrix(_rm); OR.jet.position.copy(_ra).addScaledVector(_rc, Lg * (a + b) / 2); OR.jet.scale.set(Math.max(0.01, Lg * (a - b)), 0.9, 1); OR.jet.material.opacity = 1; }
+  }
+  if (!OR.etat) return;
+  OR.t += dt; const U = clamp(OR.t / ORBE.vie, 0, 1);
+  if (OR.etat === 'vol') {   // elle tombe de l'armure en cloche, rebondit un peu
+    OR.tv += dt; const u = Math.min(1, OR.tv / 0.95); OR.x = OR.x0 + (OR.cx - OR.x0) * u; OR.y = OR.y0 + (OR.cy - OR.y0) * u; OR.z = OR.z0 + (0.55 - OR.z0) * u + 2.6 * Math.sin(Math.PI * u) * (1 - 0.35 * u);
+    if (u >= 1) { OR.etat = 'sol'; OR.tv = 0; poussiere(OR.x, OR.y, Math.random() * 6.283); }
+  } else if (OR.etat === 'sol') {
+    OR.tv += dt; OR.z = 0.55 + 0.25 * Math.abs(Math.sin(OR.tv * 5)) * Math.exp(-OR.tv * 2.5) + 0.06 * Math.sin(t * 2.4);
+    if (!h.proj && h.terre <= 0 && Math.hypot(h.x - OR.x, h.y - OR.y) < ORBE.prise) { OR.etat = 'portee'; OR.tv = 0; OR.prises++; }   // on marche dessus : on la prend
+  } else if (OR.etat === 'portee') {   // au-dessus de la tête ; on peut tout faire
+    OR.tv += dt; const k = Math.min(1, dt * 12); OR.x += (h.x - OR.x) * k; OR.y += (h.y - OR.y) * k; OR.z += (2.12 + 0.06 * Math.sin(t * 3) + corps.position.z - OR.z) * k;
+    for (const q of ['or', 'rouge']) { const L = RECEP[q]; if (Math.hypot(h.x - L.x, h.y - L.y) < ORBE.depot) { OR.etat = 'depot'; OR.tv = 0; OR.vers = q; OR.x0 = OR.x; OR.y0 = OR.y; OR.z0 = OR.z; break; } }
+  } else if (OR.etat === 'depot') {   // elle file dans la lanterne
+    OR.tv += dt; const u = Math.min(1, OR.tv / 0.3), L = RECEP[OR.vers]; OR.x = OR.x0 + (L.x - OR.x0) * u; OR.y = OR.y0 + (L.y - OR.y0) * u; OR.z = OR.z0 + (L.z - OR.z0) * u;
+    if (u >= 1) { if (OR.vers === OR.q) { OR.bons++; OR.bonus = ORBE.bonus; OR.bonusQ = OR.q; OR.debord = { t: 0, q: OR.q }; exploserOrbe(true); mot('× 2', '#ffe27a', h.x, h.y, 2.7, 1.3); } else { OR.mauvais++; exploserOrbe(false); } return; }
+  }
+  if (OR.etat !== 'depot' && OR.t >= ORBE.vie) { exploserOrbe(false); return; }   // trop tard : elle explose (dans les mains aussi)
+  // son dessin : de plus en plus instable
+  OR.mat.uniforms.t.value = t; OR.mat.uniforms.inst.value = U;
+  _ra.copy(G(OR.x, OR.y, OR.z)).applyMatrix4(monde.matrixWorld); OR.m.position.copy(_ra); OR.m.quaternion.copy(cam.quaternion);
+  const tremble = U > 0.6 ? (U - 0.6) * 0.16 : 0, s = (1.7 + 0.9 * U) * (1 + 0.06 * Math.sin(t * (5 + 22 * U * U))); OR.m.scale.set(s, s, 1); OR.m.position.x += (Math.random() - 0.5) * tremble; OR.m.position.z += (Math.random() - 0.5) * tremble;
+  OR.sol.position.copy(G(OR.x, OR.y, 0.02)); const ks = 2.2 + 1.6 * U; OR.sol.scale.set(ks, ks * 0.8, 1); OR.sol.material.opacity = (0.35 + 0.35 * U) * (0.8 + 0.2 * Math.sin(t * (5 + 22 * U * U)));
+  if (OR.lum) { OR.lum.position.copy(G(OR.x, OR.y, OR.z)); OR.lum.intensity = (10 + 22 * U) * (0.85 + 0.15 * Math.sin(t * (5 + 22 * U * U))); }
+  if (Math.random() < dt * (3 + 22 * U)) { const a = Math.random() * 6.283, v = 0.6 + 2 * U, sp = sprite(T_LUEUR[OR.q], 0.12, true); sp.position.copy(G(OR.x, OR.y, OR.z)); monde.add(sp); eclats.push({ sp, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: (Math.random() - 0.3) * v, vie: 0.35 + Math.random() * 0.3, t: 0, s0: 0.14 }); }
+}
+const _rougeL = new THREE.Color(0xff3a20);
+function avancerTiers2(dt, t) { majVie(dt); avancerMains(dt, t); avancerTouche(dt); avancerOrbes(dt, t); }
 
 /* ---------- la boucle ---------- */
 const attendu = new Set(NUIT ? ['fond', 'crev', 'crevA', 'feu', 'arrivee', 'pilier-g', 'pilier-d', 'barde', 'armure'] : PIST && PEINT ? ['fond', 'prof', 'portes', 'anim', 'sol', 'barde'].concat(COMBAT ? ['golems'] : []) : ['fond', 'prof', 'barde']); let demarre = false;
@@ -2264,7 +2656,7 @@ function etape(dt, t) {
   if (NUIT) avancerArmure(dt, t);
   redresser();
   barde.updateMatrixWorld(true); animerLuth(dt, t);
-  if (NUIT) { avancerCrevasses(dt, t); avancerVague(dt, t); avancerPoing(dt); avancerReparateurs(dt); }
+  if (NUIT) { avancerCrevasses(dt, t); avancerVague(dt, t); avancerPoing(dt); avancerReparateurs(dt); avancerTiers2(dt, t); }
   avancerTirs(dt); avancerEclats(dt); avancerNotes(dt); avancerEclairs(dt); avancerPoussiere(dt); avancerGouttes(dt); avancerSoins(dt); if (PIST) avancerPisteur(dt, t);
   /* les flammes, les lumières qui vacillent */
   for (const f of flammes) { const k = 0.85 + 0.15 * Math.sin(t * 11 + f.b[0] + f.i * 2) + 0.08 * Math.sin(t * 27 + f.i); const w = (0.42 - f.i * 0.09) * k; f.f.scale.set(w, w * 1.6, 1); f.f.position.x = Math.sin(t * 7 + f.i * 2.1) * 0.04 + (f.i - 1) * 0.06; }
@@ -2297,7 +2689,7 @@ function poser(nom, t) {   // (essai) un seul mouvement, à un instant donné
   for (const n in actions) { actions[n].play(); actions[n].setEffectiveWeight(n === nom ? 1 : 0); actions[n].timeScale = 0; }
   actions[nom].time = t; melangeur.update(0); MOD.updateMatrixWorld(true); const r = piedsModele(); for (const n of ['LeftUpLeg', 'LeftLeg', 'Hips']) { const o = MOD.getObjectByName(n); r[n + '_q'] = o.quaternion.toArray(); r[n + '_p'] = o.position.toArray(); } r.pistes = actions[nom].getClip().tracks.slice(0, 6).map(k => k.name); r.nbPistes = actions[nom].getClip().tracks.length; r.duree = actions[nom].getClip().duration; return r;
 }
-window.__essai = { THREE, rendu, scene, etape, QUAL, regler, armure, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
+window.__essai = { THREE, rendu, scene, etape, QUAL, regler, armure, ZN, MAINS, OR, ORBE, HM, T2, RECEP, lancerMain, lancerOrbe, peutMain, peutOrbe, dansZone, distZone, blesser, chocArmure, piliersM: piliers, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
 /* le combat du Pisteur en 3D (2 décembre) : ce que combat-pisteur-3d/src/rendu3d.js utilise du moteur de l'essai */
 if (COMBAT) {
   window.V3 = { ecran: window.__essai.ecran,

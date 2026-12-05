@@ -37,11 +37,23 @@ html,body{margin:0;height:100%;background:#030406;overflow:hidden;touch-action:n
 #vieArmure i{display:block;height:100%;background:linear-gradient(#e2573f,#a8271c);transition:background .2s}
 #vieArmure.soin i{background:linear-gradient(#7dff9a,#2fb85a)}
 #vieArmure b{position:absolute;inset:0;font:600 11px/16px system-ui,sans-serif;color:#fff;text-align:center;text-shadow:0 1px 2px #000}
-body:not(.barde) #bRepare,body:not(.barde) #vieArmure{display:none}
+/* (5 déc., le deuxième tiers) la vie du héros, avec son chiffre : verte, orange de 61 à 70, rouge à 60 et moins (§ 18.14) */
+#vieHeros{position:fixed;left:50%;bottom:calc(32px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(30vw,230px);height:18px;z-index:5;background:rgba(10,12,20,.7);border:1px solid rgba(255,255,255,.55);border-radius:9px;overflow:hidden;pointer-events:none}
+#vieHeros i{display:block;width:100%;height:100%;background:linear-gradient(#6fe08a,#2c9a4e);transition:width .15s}
+#vieHeros.orange i{background:linear-gradient(#ffb347,#d9781a)}
+#vieHeros.rouge i{background:linear-gradient(#f0604a,#a8271c)}
+#vieHeros b{position:absolute;inset:0;font:700 12px/18px system-ui,sans-serif;color:#fff;text-align:center;text-shadow:0 1px 2px #000}
+#bMainG,#bMainF,#bOrbe{position:fixed;left:calc(150px + env(safe-area-inset-left));z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border-radius:12px;padding:6px 10px;font-size:.95rem}
+#bMainG{top:8px;border:1px solid rgba(140,220,255,.8)}
+#bMainF{top:52px;border:1px solid rgba(255,140,60,.8)}
+#bOrbe{top:96px;border:1px solid rgba(255,215,100,.8)}
+#bMainG.fait,#bMainF.fait,#bOrbe.fait{opacity:.35;pointer-events:none}
+body:not(.barde) #bRepare,body:not(.barde) #vieArmure,body:not(.barde) #vieHeros,body:not(.barde) #bMainG,body:not(.barde) #bMainF,body:not(.barde) #bOrbe{display:none}
 #bCristaux{position:fixed;left:calc(34px + env(safe-area-inset-left));top:52px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(190,140,255,.75);border-radius:12px;padding:6px 10px;font-size:.95rem}
 #bEnchaine{position:fixed;left:calc(34px + env(safe-area-inset-left));top:96px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(255,255,255,.45);border-radius:12px;padding:6px 10px;font-size:.95rem}
-#bCoup{position:fixed;right:calc(352px + env(safe-area-inset-right));top:8px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(255,205,110,.75);border-radius:12px;padding:6px 10px;font-size:.95rem}
-#bVague{position:fixed;right:calc(232px + env(safe-area-inset-right));top:8px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(255,140,60,.7);border-radius:12px;padding:6px 10px;font-size:.95rem}
+/* (5 déc. : « Coup » et « Vague » rangés à droite, sous « héros » — en haut au milieu, ils cachaient Grosbec et ce qu'il a dans la main) */
+#bCoup{position:fixed;right:calc(10px + env(safe-area-inset-right));top:96px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(255,205,110,.75);border-radius:12px;padding:6px 10px;font-size:.95rem}
+#bVague{position:fixed;right:calc(10px + env(safe-area-inset-right));top:52px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(255,140,60,.7);border-radius:12px;padding:6px 10px;font-size:.95rem}
 #bParle{position:fixed;left:calc(34px + env(safe-area-inset-left));top:8px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(255,210,120,.7);border-radius:12px;padding:6px 10px;font-size:.95rem}
 body:not(.barde) #bFissure,body:not(.barde) #bVague,body:not(.barde) #bCoup,body:not(.barde) #bParle,body:not(.barde) #bCristaux,body:not(.barde) #bEnchaine{display:none}
 #bPortes{position:fixed;right:calc(104px + env(safe-area-inset-right));top:8px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(255,90,60,.7);border-radius:12px;padding:6px 10px;font-size:.95rem}
@@ -82,6 +94,10 @@ body.ombre #voile{opacity:1}
 <button id="bVague" class="fait">🔥 Vague</button>
 <button id="bCoup">👊 Coup</button>
 <button id="bRepare" class="fait">🔧 Réparateurs</button>
+<button id="bMainG" class="fait">❄️ Main glacée</button>
+<button id="bMainF" class="fait">🔥 Main brûlante</button>
+<button id="bOrbe" class="fait">🟡 Orbe</button>
+<div id="vieHeros"><i></i><b>♥ 100</b></div>
 <div id="vieArmure"><i></i><b></b></div>
 <button id="bParle">🗣 Grosbec</button>
 <button id="bPortes">🚪 Renforts</button>
