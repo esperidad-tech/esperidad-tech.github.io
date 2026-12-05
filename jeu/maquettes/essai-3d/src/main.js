@@ -145,11 +145,11 @@ if (!PEINT) {
           vec2 d = (p - cr[i].xy) / cr[i].z; float g = exp(-dot(d, d) * 1.2);
           c += crc[i] * g * (0.07 + 0.07 * sin(temps * 1.5 + cr[i].w));
         }
-        // les braseros : une lueur orange qui vacille autour de chaque flamme
+        // les braseros : une lueur orange, douce, qui respire lentement comme celle des cristaux
+        // (5 décembre, Romain : celle qui vacillait vite, « des lueurs bizarres… pas très joli » ; « plus simple »)
         for (int i = 0; i < 4; i++) {
-          float n = 0.5 + 0.3 * sin(temps * 11.0 + fl[i].w) + 0.2 * sin(temps * 6.7 + fl[i].w * 2.1);
           vec2 d = (p - fl[i].xy) / (fl[i].z * vec2(2.6, 3.0)); float g = exp(-dot(d, d));
-          c += vec3(1.0, 0.5, 0.16) * g * (0.05 + 0.10 * n);
+          c += vec3(1.0, 0.5, 0.16) * g * (0.08 + 0.025 * sin(temps * 1.3 + fl[i].w));
         }
         // l'eau des fontaines, calme : de petits reflets qui glissent, une lueur bleutée qui respire
         if (an.g > 0.01) {
@@ -296,24 +296,26 @@ if (!PEINT) {
 const fondQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), fondMat); fondQuad.frustumCulled = false; fondQuad.renderOrder = -10;
 scene.add(fondQuad);
 /* salle du Pisteur : les flammes des braseros, redessinées PAR-DESSUS le Pisteur en transparence (quand il passe derrière
-   un feu, on voit sa tête à travers les flammes ; la pierre, elle, le cache). Elles vacillent. */
+   un feu, on voit sa tête à travers les flammes ; la pierre, elle, le cache).
+   (5 décembre, Romain : « plus simple, qui prenne moins de ressources ») quatre petits carrés autour des quatre flammes, au lieu d'un
+   deuxième passage sur tout l'écran (environ cent fois moins de points à calculer) ; les flammes ne vacillent plus : celles de la peinture. */
 if (PIST && PEINT) {
+  const pos = [], idx = [];
+  fondMat.uniforms.fl.value.forEach((L, i) => { const r = L.z * 1.6; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) pos.push(L.x + a * r, L.y + b * r, 0); idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); });
+  const flGeo = new THREE.BufferGeometry(); flGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); flGeo.setIndex(idx);
   const flMat = new THREE.ShaderMaterial({
-    uniforms: { fond: fondMat.uniforms.fond, anim: fondMat.uniforms.anim, fen: fondMat.uniforms.fen, img: fondMat.uniforms.img, temps: fondMat.uniforms.temps, fl: fondMat.uniforms.fl },
-    vertexShader: 'varying vec2 vU; void main(){ vU = position.xy*0.5+0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-    fragmentShader: `uniform sampler2D fond; uniform sampler2D anim; uniform vec4 fen; uniform vec2 img; uniform float temps; uniform vec4 fl[4]; varying vec2 vU;
+    uniforms: { fond: fondMat.uniforms.fond, anim: fondMat.uniforms.anim, fen: fondMat.uniforms.fen, img: fondMat.uniforms.img },
+    vertexShader: 'uniform vec4 fen; varying vec2 vP; void main(){ vP = position.xy; gl_Position = vec4((position.x - fen.x) / (fen.z - fen.x) * 2.0 - 1.0, 1.0 - (position.y - fen.y) / (fen.w - fen.y) * 2.0, 0.0, 1.0); }',
+    fragmentShader: `uniform sampler2D fond; uniform sampler2D anim; uniform vec2 img; varying vec2 vP;
       void main(){
-        vec2 p = vec2(mix(fen.x, fen.z, vU.x), mix(fen.w, fen.y, vU.y)); vec2 uv = clamp(p / img, vec2(0.0005), vec2(0.9995));
+        vec2 uv = clamp(vP / img, vec2(0.0005), vec2(0.9995));
         float a = texture2D(anim, vec2(uv.x, 1.0 - uv.y)).r; if (a < 0.02) discard;
-        float n = 0.5;
-        for (int i = 0; i < 4; i++) { if (distance(p, fl[i].xy) < fl[i].z * 2.0) n = 0.5 + 0.3 * sin(temps * 11.0 + fl[i].w + p.y * 0.08) + 0.2 * sin(temps * 6.7 + fl[i].w * 2.1); }
-        vec3 c = texture2D(fond, vec2(uv.x, 1.0 - uv.y)).rgb * (0.88 + 0.22 * n) + vec3(0.06, 0.02, 0.0) * n;
-        gl_FragColor = vec4(c, a * 0.78);
+        gl_FragColor = vec4(texture2D(fond, vec2(uv.x, 1.0 - uv.y)).rgb * 0.99 + vec3(0.03, 0.01, 0.0), a * 0.78);
         #include <colorspace_fragment>
       }`,
-    transparent: true, depthTest: false, depthWrite: false, toneMapped: false
+    transparent: true, depthTest: false, depthWrite: false, toneMapped: false, side: THREE.DoubleSide
   });
-  const flQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), flMat); flQuad.frustumCulled = false; flQuad.renderOrder = 1000; scene.add(flQuad);
+  const flQuad = new THREE.Mesh(flGeo, flMat); flQuad.frustumCulled = false; flQuad.renderOrder = 1000; scene.add(flQuad);
 }
 
 /* ---------- les lumières : les mêmes que dans Blender (decor3d/salle.py, REG) ; la nuit : celles de la peinture ---------- */

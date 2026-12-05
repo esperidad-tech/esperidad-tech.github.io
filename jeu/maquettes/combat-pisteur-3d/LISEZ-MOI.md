@@ -191,5 +191,10 @@ pas le combat plus dur ni plus facile pour lui.
   place un petit feu qui bouge (deux ou trois images plates qui vacillent, comme les lueurs du décor) ; le four de son ventre : faire
   battre sa lueur. Lui montrer le colosse sans ses flammes avant d'aller plus loin.
 - **Les lueurs du décor** : celles des cristaux, « c'est bien » ; celles des **braseros**, « bizarres… pas très joli » : il veut « plus
-  simple, qui prenne moins de ressources » (« j'ai l'impression que ça va ramer »). Code : `essai-3d/src/main.js` (la lueur orange qui
-  vacille autour de chaque flamme ; les flammes redessinées par-dessus le Pisteur). Mesurer avant et après.
+  simple, qui prenne moins de ressources » (« j'ai l'impression que ça va ramer »).
+  **FAIT DANS LES SOURCES ET LE SITE DU DÉPÔT, PAS EN LIGNE (5 décembre, 15 h 15 ; film `braseros-avant-apres.mp4` envoyé ; attend son
+  « oui » pour la mise en ligne — ça recharge la page, donc pas pendant qu'il essaie le rôdeur)** : dans `essai-3d/src/main.js`,
+  (1) la lueur orange ne vacille plus vite : elle respire lentement, comme celle des cristaux ; (2) les flammes redessinées par-dessus
+  le Pisteur : quatre petits carrés autour des quatre flammes au lieu d'un deuxième passage sur tout l'écran (environ cent fois moins
+  de points), et elles ne vacillent plus. Vérifié : la scène se charge, aucune erreur (`tests/braseros_film.py`). Pas mesuré sur une
+  tablette. **Fichier à publier : `combat3d.js`** (en ligne : `1796478621-6651`).
