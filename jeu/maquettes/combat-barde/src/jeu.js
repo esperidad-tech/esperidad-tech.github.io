@@ -33,9 +33,9 @@ const ROMAIN = ['I', 'II', 'III', 'IV'];
 const DEG = { trotteur: 1, soldat: 1, bouclier: 1, danseur: 1, lanceur: 1, fonceur: 2, gros: 2 };
 const ASTUCE = {
   bouclier: 'Un porte-dalle ! Tes notes rebondissent sur sa dalle. Repousse-le : il la lâchera.',
-  lanceur: 'Un frondeur, au fond, hors de portée. Ses éclats de braise ? La Vague les lui renvoie.',
+  lanceur: 'Un mortier, au fond, hors de portée. Ses pierres de lave ? La Vague les lui renvoie.',
   fonceur: 'Le bélier gratte le sol… il va foncer ! Stop, et il est figé net.',
-  danseur: 'Le tourbillon tourne un temps sur deux : ta note passe à côté. Vise l\'autre temps.',
+  danseur: 'Le cuirassé se roule en boule un temps sur deux : ta note glisse dessus. Vise l\'autre temps.',
   gros: 'Le colosse ne recule presque pas. Fige-le avant qu\'il cogne.',
 };
 const COULOIRS = ['#3fbf5f', '#e5484d', '#3b82f6', '#b05cf0'];
@@ -69,7 +69,7 @@ function remise() {
   Object.assign(G, {
     etat: 'intro', mode: 'combat', acte: 0, coeurs: R.COEURS, combo: 0, mult: 1,
     sbires: [], proj: [], frappes: [], textes: [], ondes: [], eclats: [], notesVol: [], sols: [], jam: [], jamK: 0, jamFait: false,
-    pouss: [], tPorte: [-9, -9], tAnnonce: -9, chocs: [], tGemit: 0, nParle: 0, tGesteG: -9, feteF: 0,
+    pouss: [], tPorte: [-9, -9], tAnnonce: -9, tAnnP: [-9, -9], debris: [], chocs: [], tGemit: 0, nParle: 0, tGesteG: -9, feteF: 0,
     temps: [], passes: [], beat: null, dejaAgi: -1, recharge: { note: -99, repousse: -99, stop: -99, vague: -99 },
     vague: null, relance: null, relanceIdx: 0, vus: new Set(), neufs: new Set(), boutons: [],
     grosSonneFin: -1, finAstuce: 0, fete: false, tMalTete: 0, ferveur: 0, enMega: false, megaDemande: false, tMega: -9, confettis: [], grosLance: null, tPointe: -9, tFlashCasque: -9, fissures: 0, idS: 0, victoire: false, tChute: 0,
@@ -114,7 +114,9 @@ function taille() {
   L.metroX = 50; L.metroY = L.bardeY + 12;
   L.soloY0 = L.placeY0 + 10; L.hitY = H - cmdH + 8;
   fondC = Decor.construire(L, W, H, K).fond; Barde.construire(K);
+  L.grosY = Decor.F.grosY; L.gk = L.gs = Decor.F.grosK;   // Grosbec : sur le palier, devant la porte blanche (version 10)
   Golems.regler(K); Gros.construire(K, L.gk);
+  { const fp = Decor.fondPage(Math.round((vh - H * S) / 2), H * S); document.body.style.background = `#07050f url(${fp.url}) no-repeat`; document.body.style.backgroundSize = fp.taille; document.body.style.backgroundPosition = fp.pos; }
 }
 function baisserQualite() { // l'appareil peine : on allège (moins fin, moins d'effets) et on s'en souvient
   if (Q.n <= 0 || Q.fige) return;
@@ -324,7 +326,7 @@ function directeur(b) {
   grp.forEach((type, i) => {
     const ip = type === 'lanceur' ? 0 : (i + b.n) % 3; let p, entree;
     if (ip === 0) { const k = (b.n + i) % 2, d = F.portes[k]; p = [d.x, d.y + 16]; entree = { porte: k }; G.tPorte[k] = b.t; }
-    else { const c = F.chutes[ip - 1]; p = [c.x, c.y]; entree = { chute: c }; }
+    else { const c = F.chutes[ip - 1]; p = [c.x, c.y]; entree = { chute: c }; c.tOuv = b.t; }
     const s = { id: ++G.idS, type, entree, x: p[0] + (Math.random() * 22 - 11), y: p[1] + (Math.random() * 16 - 4), px: 0, py: 0,
       pv: D.TYPES[type].pv, pvMax: D.TYPES[type].pv, etat: 'marche', armeN: -9, frappeN: -9, sonneFin: -9, geleFin: -9, tBouge: -9,
       tNe: b.t, tFlash: -9, tCoeur: b.t, par: Math.random() < 0.5 ? 0 : 1, zig: 1, mort: false, n0: b.n + i };
@@ -346,7 +348,9 @@ function annoncerEnvoi(b) {
   const vivants = G.sbires.filter(s => !s.mort).length;
   if (b.n + 1 < G.grosSonneFin || (vivants > 0 && (V.bars + 1) % 2 === 0) || vivants >= A.max) return;
   Gros.jouer('envoi', b.t + b.P, coteEnvoi(b.n + 1), b.P); G.tGesteG = b.t;
-  G.tAnnonce = b.t; I.grosMetal(ac.currentTime + 0.05, 0.6); I.porte(ac.currentTime + 0.08, 0.8); // les portes s'entrouvrent, son armure grince
+  G.tAnnonce = b.t;
+  const grp = V.groupes[V.i]; if (grp) grp.forEach((type, i) => { const ip = type === 'lanceur' ? 0 : (i + b.n + 1) % 3; if (ip === 0) G.tAnnP[(b.n + 1 + i) % 2] = b.t; else Decor.F.chutes[ip - 1].tAnn = b.t; });
+  I.grosMetal(ac.currentTime + 0.05, 0.6); I.porte(ac.currentTime + 0.08, 0.8); // les portes s'entrouvrent, son armure grince
 }
 // ce que dit Grosbec quand il envoie ses golems (sa voix à chaque fois ; les mots, une fois sur deux)
 const MOTS_GROS = ['« Allez, allez ! »', '« Écrasez-le ! »', '« Allez ! Plus vite ! »', '« Faites-le taire ! »', '« Allez, allez, allez ! »'];
@@ -356,12 +360,21 @@ function grosParle() {
 }
 // une porte : entrouverte dès que Grosbec arme son geste, grande ouverte quand un golem en sort, puis elle se referme
 function ouverture(k, now) {
-  const u = now - G.tPorte[k], a = now - G.tAnnonce;
+  const u = now - G.tPorte[k], a = now - G.tAnnP[k];
   const grand = u < 0 ? 0 : u < 0.12 ? u / 0.12 : u < 0.9 ? 1 : Math.max(0, 1 - (u - 0.9) / 0.35), peu = a < 0 ? 0 : a < 0.15 ? a / 0.15 * 0.28 : a < 0.75 ? 0.28 : Math.max(0, 0.28 * (1 - (a - 0.75) / 0.3));
   return Math.max(grand, peu);
 }
+// un portail de côté (là où ils sautaient des galeries, avant) : même chose
+function ouvertureCote(i, now) {
+  const c = Decor.F.chutes[i], u = now - c.tOuv, a = now - c.tAnn;
+  const grand = u < 0 ? 0 : u < 0.12 ? u / 0.12 : u < 0.9 ? 1 : Math.max(0, 1 - (u - 0.9) / 0.35), peu = a < 0 ? 0 : a < 0.15 ? a / 0.15 * 0.28 : a < 0.75 ? 0.28 : Math.max(0, 0.28 * (1 - (a - 0.75) / 0.3));
+  return Math.max(grand, peu);
+}
+// ce qui est posé sur le parvis : où le dessiner (la logique garde ses x, y ; voir le décor)
+const VX = x => Decor.vx(x), VY = y => Decor.vy(y), VK = y => Decor.ech(y);
+const hautDe = s => D.TYPES[s.type].haut * VK(s.y);
 function lancer(s, b) {
-  const p = { type: 'boulon', x0: s.x, y0: s.y - 30, x1: L.bardeX, y1: L.bardeY - 50, pas: 4, k: 0, etat: 'aller', source: s, tBouge: b.t };
+  const p = { type: 'boulon', x0: VX(s.x) + (s.dernierO && s.dernierO.yaw > 0 ? 1 : -1) * hautDe(s) * 0.25, y0: VY(s.y) - hautDe(s) * 0.85, x1: L.bardeX, y1: L.bardeY - 50, pas: 4, k: 0, etat: 'aller', source: s, tBouge: b.t };
   p.x = p.px = p.x0; p.y = p.py = p.y0; G.proj.push(p); I.lancer(ac.currentTime); s.tFrappe = b.t;
 }
 function aller(s, t, cible) {
@@ -410,7 +423,7 @@ function protege(s, n) { // ce temps-là, une note ne lui fait rien
   if (s.gele || s.sonne) return false;
   if (s.type === 'bouclier' && !s.sansBouclier) return 'Bong !';
   if (s.type === 'fonceur') return 'Bong !';
-  if (s.type === 'danseur' && n % 2 === 0) return 'Il tourne !';
+  if (s.type === 'danseur' && n % 2 === 0) return 'En boule !';
   return false;
 }
 
@@ -459,7 +472,7 @@ function note(j, q, cible, tJoue) {
     for (const pool of ordre) if (pool.length) { s = pool.sort((a, b) => dist(a) - dist(b))[0]; break; }
   }
   if (!s) { texte(G.sbires.some(o => !o.mort) ? 'Trop loin…' : '♪', L.bardeX + 24, L.bardeY - 96, '#fff', 16, 0.6); return; }
-  const tx = drawX(s, now), ty = drawY(s, now) - D.TYPES[s.type].haut * 0.6 * Decor.ech(s.y);
+  const tx = VX(drawX(s, now)), ty = VY(drawY(s, now)) - D.TYPES[s.type].haut * 0.55 * VK(drawY(s, now));
   G.notesVol.push({ x0: L.bardeX - 4, y0: L.bardeY - 62, x1: tx, y1: ty, t0: now, d: 0.11, q });
   const pr = protege(s, j.n);
   if (pr) { if (pr === 'Bong !') I.bong(tJoue + 0.05); texte(pr, tx, ty - 18, '#e8b558', 17, 0.7); s.tFlash = now; return; }
@@ -477,7 +490,7 @@ function repousse(j, q, cible, tJoue) {
   let k = 0;
   for (const s of G.sbires) {
     if (s.mort || distB(drawX(s, now), drawY(s, now)) > R.R_REPOUSSE) continue;
-    if (s.type === 'fonceur' && (s.etat === 'charge' || s.etat === 'gratte') && !s.gele) { texte('Trop lourd !', drawX(s, now), drawY(s, now) - 50, '#ffb3a0', 15, 0.8); continue; }
+    if (s.type === 'fonceur' && (s.etat === 'charge' || s.etat === 'gratte') && !s.gele) { texte('Trop lourd !', VX(drawX(s, now)), VY(drawY(s, now)) - hautDe(s) - 8, '#ffb3a0', 15, 0.8); continue; }
     k++;
     for (const f of G.frappes) if (f.s === s && f.n >= j.n) f.pare = true;
     s.etat = 'marche'; s.sonneFin = Math.max(s.sonneFin, j.n + 2); s.sonne = true;
@@ -485,7 +498,7 @@ function repousse(j, q, cible, tJoue) {
     if (s.type === 'bouclier' && !s.sansBouclier) {
       s.sansBouclier = true; s.sansBouclierFin = j.n + 10;
       G.sols.push({ s, x: drawX(s, now) + (Math.random() < 0.5 ? -26 : 26), y: s.y + 4 });
-      texte('Il lâche sa dalle !', s.x, s.y - 60, '#ffe28a', 15, 1);
+      texte('Il lâche sa dalle !', VX(s.x), VY(s.y) - hautDe(s) - 8, '#ffe28a', 15, 1);
     }
   }
   if (!k) texte('Personne à repousser', L.bardeX, L.bardeY - 104, '#cbbbe8', 14, 0.6);
@@ -502,8 +515,8 @@ function stop(j, q, cible, tJoue) {
   if (!s) { texte('Personne à figer', L.bardeX, L.bardeY - 104, '#cbbbe8', 14, 0.6); return; }
   s.gele = true; s.geleFin = j.n + 5; s.etat = 'marche';
   for (const f of G.frappes) if (f.s === s && f.n >= j.n) f.pare = true;
-  G.notesVol.push({ x0: L.bardeX - 4, y0: L.bardeY - 62, x1: drawX(s, now), y1: drawY(s, now) - 30, t0: now, d: 0.12, q: 4 });
-  texte('Figé !', drawX(s, now), drawY(s, now) - 64, '#bff4ff', 18, 0.9);
+  G.notesVol.push({ x0: L.bardeX - 4, y0: L.bardeY - 62, x1: VX(drawX(s, now)), y1: VY(drawY(s, now)) - hautDe(s) * 0.5, t0: now, d: 0.12, q: 4 });
+  texte('Figé !', VX(drawX(s, now)), VY(drawY(s, now)) - hautDe(s) - 8, '#bff4ff', 18, 0.9);
 }
 function vagueSort(j, q, cible, tJoue) {
   Barde.jouer('vague', entendu());
@@ -527,7 +540,8 @@ function tuer(s, t, m, muet) {
   s.mort = true; G.st.tues++;
   if (!muet) sons().tue(t + 0.06, m + 12);
   G.sols = G.sols.filter(x => x.s !== s);
-  const x = s.x, y = s.y - D.TYPES[s.type].haut * 0.5, r = D.TYPES[s.type].r;
+  const x = VX(s.x), y = VY(s.y) - hautDe(s) * 0.5, r = D.TYPES[s.type].r;
+  G.debris.push({ type: s.type, x: s.x, y: s.y, o: { ...(s.dernierO || {}), teinte: null, alpha: 1, grandit: null }, t0: entendu(), graine: s.id * 7 + 3 }); // il vole en morceaux
   for (let i = 0; i < 12 + r; i++) {
     const a = Math.random() * TAU, v = 60 + Math.random() * 160;
     G.eclats.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14,
@@ -565,7 +579,7 @@ function logiqueCombat(now) {
       I.clang(ac.currentTime, 0.3); I.bong(ac.currentTime + 0.02);
       texte('En plein dans le casque !', W / 2, L.grosY - 40, '#ffd23f', 18, 1.4);
     } else if (p.source && !p.source.mort) {
-      p.source.pv -= 2; p.source.tFlash = now; texte('Renvoyé !', p.source.x, p.source.y - 50, '#9fd0ff', 16, 0.8);
+      p.source.pv -= 2; p.source.tFlash = now; texte('Renvoyé !', VX(p.source.x), VY(p.source.y) - hautDe(p.source) - 8, '#9fd0ff', 16, 0.8);
       if (p.source.pv <= 0) tuer(p.source, ac.currentTime, 69);
     }
   }
@@ -575,15 +589,15 @@ function logiqueCombat(now) {
 // ---------------- le silence et la relance ----------------
 const CARTES = [
   { titre: 'Silence !', texte: 'Grosbec a coupé la musique. Sans elle, le Barde ne peut rien… et Grosbec en profite pour appeler de nouveaux automates.',
-    ennemis: [['lanceur', 'Le lanceur', 'Il reste au fond, hors de portée de ta voix, et lance des boulons.']],
+    ennemis: [['lanceur', 'Le mortier', 'Il reste au fond, hors de portée de ta voix, et lance des pierres de lave.']],
     bouton: ['vague', 'Nouveau : la Vague.', 'Quand un boulon arrive près de toi, elle le renvoie à son lanceur. Sur le temps, bien sûr.'] },
   { titre: 'Encore le silence !', texte: 'Grosbec tape du pied. Il sort ses automates les plus vicieux.',
-    ennemis: [['fonceur', 'Le fonceur', 'Il gratte le sol… puis fonce tout droit. Ta voix rebondit sur sa tête de bélier.'],
-      ['danseur', 'Le danseur', 'Il tourne sur lui-même un temps sur deux : ta note passe à côté.']],
+    ennemis: [['fonceur', 'Le bélier', 'Il gratte le sol… puis fonce tout droit. Ta voix rebondit sur ses cornes.'],
+      ['danseur', 'Le cuirassé', 'Il se roule en boule un temps sur deux : ta note glisse dessus.']],
     bouton: ['stop', 'Nouveau : Stop.', 'Le point d\'orgue fige un golem net. Et un golem figé prend deux fois plus cher.'],
     plus: 'Et Grosbec commence à lancer ses plumes de bronze. La Vague les lui renvoie… dans le casque.' },
   { titre: 'Grosbec est furieux', texte: 'Plus de musique, plus de pitié.',
-    ennemis: [['gros', 'Le gros', 'Il cogne pour deux cœurs et ne recule presque pas.']],
+    ennemis: [['gros', 'Le colosse', 'Il cogne pour deux cœurs et ne recule presque pas.']],
     plus: 'La musique va repartir plus vite… et plus haut. Les plumes volent plus souvent.' },
   { titre: 'Le dernier silence', texte: 'Grosbec n\'a plus un seul golem. Il coupe la musique une dernière fois, de toutes ses forces. Si elle repart, son casque n\'y résistera pas.', ennemis: [] },
 ];
@@ -928,13 +942,14 @@ function dessiner(now) {
   const eclat = (G.enMega || G.fete) && G.etat !== 'intro', dtF = Math.min(0.1, Math.max(0, now - (dessiner.t || now))); dessiner.t = now;
   G.feteF = Math.max(0, Math.min(1, (G.feteF || 0) + (eclat ? dtF * 2.2 : -dtF * 1.6)));
   if (!SANS.includes('lum')) Decor.lumieres(g, now, pul, G.mode === 'combat' || G.fete ? nv : 0, G.feteF, Q.n);
-  for (let k = 0; k < 2; k++) Decor.porte(g, k, ouverture(k, now)); // les portes de bronze : le rouge des forges quand elles s'ouvrent
+  for (let k = 0; k < 2; k++) Decor.porte(g, k, ouverture(k, now)); // les portails rouges du fond : ils s'ouvrent quand un golem en sort
+  for (let i = 0; i < 2; i++) Decor.portailCote(g, i, ouvertureCote(i, now));
   G.chocs = G.chocs.filter(c => now - c.t0 < 0.45); for (const c of G.chocs) Decor.cercle(g, c.x, c.y, 1 - (now - c.t0) / 0.45); // là où un golem vient de retomber
   Decor.spots(g, now, pul, G.feteF, Q.n, b ? b.n : 0);
   // la portée de la voix
   if (G.mode === 'combat' && G.etat === 'jeu') {
     g.strokeStyle = `rgba(255,236,170,${0.16 + pul * 0.1})`; g.lineWidth = 2; g.setLineDash([4, 10]);
-    g.beginPath(); g.arc(L.bardeX, L.bardeY - 30, L.portee, Math.PI * 1.02, Math.PI * 1.98); g.stroke(); g.setLineDash([]);
+    g.beginPath(); for (let i = 0; i <= 40; i++) { const a = Math.PI * (1.02 + 0.96 * i / 40), x = L.bardeX + Math.cos(a) * L.portee, y = VY(L.bardeY - 30 + Math.sin(a) * L.portee); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.setLineDash([]); // (posée sur le parvis)
   }
   // Grosbec : son état, puis sa toile recopiée
   const V = G.vague, colere = G.victoire ? 1 : V ? Math.min(1, V.i / Math.max(1, V.groupes.length)) * (0.5 + G.acte * 0.17) : 0;
@@ -952,8 +967,8 @@ function dessiner(now) {
   if (now - G.tFlashCasque < 0.45) { const q = Gros.point('tete', W / 2, L.grosY); Ou.poser(g, Ou.lueur(60, '255,240,200', 1, 0.9, 1), q.x, q.y, 1.1, 1 - (now - G.tFlashCasque) / 0.45); }
   // la poussière sous les grands pieds
   G.pouss = G.pouss.filter(p => now - p.t0 < 0.3);
-  if (Q.n >= 1) for (const p of G.pouss) { const u = (now - p.t0) / 0.3; if (u >= 0) Ou.poser(g, Ou.lueur(40, '190,200,200', 0.42, 0.25, 1), p.x, p.y + 2, (0.35 + u * 0.75) * p.r / 16 * Decor.ech(p.y), 0.55 * (1 - u)); }
-  for (const sl of G.sols) { const dl = Golems.dalle(), k = Decor.ech(sl.y); g.drawImage(dl.c, sl.x - dl.ox * k, sl.y - dl.oy * k, dl.w * k, dl.h * k); }
+  if (Q.n >= 1) for (const p of G.pouss) { const u = (now - p.t0) / 0.3; if (u >= 0) Ou.poser(g, Ou.lueur(40, '190,200,200', 0.34, 0.25, 1), VX(p.x), VY(p.y) + 2, (0.35 + u * 0.75) * p.r / 16 * VK(p.y) * 1.6, 0.55 * (1 - u)); }
+  for (const sl of G.sols) { const dl = Golems.dalle(), k = VK(sl.y), X = VX(sl.x), Y = VY(sl.y); if (dl.w) g.drawImage(dl.c, X - dl.ox * k, Y - dl.oy * k, dl.w * k, dl.h * k); }
   // les personnages, du fond vers le devant (plus de métronome : Romain, 24 nov., 21 h)
   const liste = G.sbires.map(s => ({ y: drawY(s, now), s }));
   liste.push({ y: L.bardeY, barde: true });
@@ -971,14 +986,17 @@ function dessiner(now) {
     }
     dessinerSbire(it.s, it.y, now, pul);
   }
-  // les projectiles : l'éclat de braise du frondeur, la décharge de lumière de Grosbec
+  // ceux qui viennent de tomber : leurs morceaux volent
+  G.debris = G.debris.filter(d => now - d.t0 < 1.1);
+  for (const d of G.debris) Golems.eclater(g, d.type, VX(d.x), VY(d.y), VK(d.y), d.o, now - d.t0, d.graine);
+  // les projectiles : la pierre de lave du mortier, la décharge de lumière de Grosbec
   for (const p of G.proj) {
     let x, y; const tete = Gros.point('tete', W / 2, L.grosY);
     if (p.etat === 'retour') {
-      const u = Math.min(1, (now - p.tRetour) / 0.32), sx = p.source === 'grosbec' ? tete.x : p.source.x, sy = p.source === 'grosbec' ? tete.y : p.source.y - 30;
+      const u = Math.min(1, (now - p.tRetour) / 0.32), sx = p.source === 'grosbec' ? tete.x : VX(p.source.x), sy = p.source === 'grosbec' ? tete.y : VY(p.source.y) - hautDe(p.source) * 0.6;
       x = p.rx + (sx - p.rx) * u; y = p.ry + (sy - p.ry) * u;
     } else { x = drawPX(p, now); y = drawPY(p, now); }
-    const k = Decor.ech(y);
+    const k = Decor.echV(y);
     if (p.etat === 'aller' && distB(x, y) < R.R_VAGUE) { g.strokeStyle = `rgba(120,190,255,${0.4 + 0.4 * pul})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 16 * k, 0, TAU); g.stroke(); }
     if (p.type === 'plume') { // une boule de lumière, de plus en plus grosse en approchant, avec sa traîne
       const av = Math.min(1, p.k / p.pas), gr = (0.55 + av * 0.75) * (1 + 0.1 * Math.sin(now * 38));
@@ -1059,41 +1077,41 @@ function dessinerMetronome(now, b, joue) {
   g.restore();
 }
 function dessinerSbire(s, yy, now, pul) {
-  const b = G.beat, T = D.TYPES[s.type], sc = Decor.ech(yy) * 1.45, u = (now - s.tBouge) / 0.16;
-  let x = drawX(s, now), y = yy - (u > 0 && u < 1 ? Math.sin(u * Math.PI) * 3 : 0);
-  // le pas : tout le monde tape du même pied, pile sur le temps (0 : le pied vient de taper… 4 : l'autre pied est levé, prêt pour le temps suivant)
+  const b = G.beat, T = D.TYPES[s.type], u = (now - s.tBouge) / 0.16;
+  let x = drawX(s, now), y = yy;
+  // le pas : tout le monde tape du même pied, pile sur le temps (phi : où on en est dans le temps ; pied : celui qui vient de taper)
   const phi = b ? Math.max(0, Math.min(0.999, (now - b.t) / b.P)) : 0.4;
-  let k = phi < 0.12 ? 0 : phi < 0.3 ? 1 : phi < 0.55 ? 2 : phi < 0.8 ? 3 : 4, etat = 'marche';
-  const pied = b ? b.n % 2 : 0;
-  if (G.mode !== 'combat' || s.sonne || s.gele) k = 2;
+  let k = phi < 0.12 ? 0 : phi < 0.3 ? 1 : phi < 0.55 ? 2 : phi < 0.8 ? 3 : 4, etat = 'marche', uu = 0;
+  const pied = b ? b.n % 2 : 0, fige = G.mode !== 'combat' || !!s.sonne || !!s.gele;
   if (s.etat === 'arme' && !s.sonne && !s.gele) { etat = 'arme'; k = 0; x += Math.sin(now * 46) * 0.8; }
-  if (s.etat === 'frappe' && now - s.tFrappe < 0.28) { etat = 'frappe'; k = 0; const kk = 1 - (now - s.tFrappe) / 0.28; const dx = L.bardeX - x, dy = L.bardeY - y, d = Math.hypot(dx, dy) || 1; x += dx / d * 10 * kk; y += dy / d * 10 * kk; }
+  if (s.etat === 'frappe' && now - s.tFrappe < 0.28) { etat = 'frappe'; k = 0; uu = (now - s.tFrappe) / 0.28; const kk = 1 - uu; const dx = L.bardeX - x, dy = L.bardeY - y, d = Math.hypot(dx, dy) || 1; x += dx / d * 10 * kk; y += dy / d * 10 * kk; }
   if (s.type === 'lanceur' && now - (s.tFrappe || -9) < 0.25) { etat = 'frappe'; k = 0; }
   if (s.type === 'fonceur' && !s.gele) { if (s.etat === 'gratte') { etat = 'gratte'; k = Math.floor(now * 7) % 2; } else if (s.etat === 'charge') { etat = 'charge'; k = 0; } }
-  if (s.type === 'danseur' && s.tourne && !s.gele && b && now - b.t < 0.35 && G.mode === 'combat') { etat = 'tourne'; k = Math.floor((now - b.t) / 0.35 * 4) % 4; }
+  // le cuirassé (à la place du tourbillon) : un temps sur deux, il se roule en boule — ta note glisse dessus
+  if (s.type === 'danseur' && s.tourne && !s.gele && b && G.mode === 'combat') { etat = 'tourne'; k = Math.floor((now - b.t) / 0.35 * 4) % 4; }
   const versBarde = L.bardeX - x, yaw = versBarde > 64 ? 1 : versBarde < -64 ? -1 : 0; // il se tourne vers le Barde
-  const o = { yaw, etat, k, pied, sansBouclier: s.sansBouclier, gele: s.gele };
   if (s.sonne && !s.gele) x += Math.sin(now * 24 + s.id) * 1.4;
-  // il arrive : par une porte (il sort du rouge des forges), ou d'en haut (il saute de la galerie et retombe sur les dalles)
-  const ne = (now - s.tNe) / 0.42, leve = 1; let voile = 1;
-  if (ne < 1 && s.entree) {
-    const u = Math.max(0, ne);
-    if (s.entree.chute) { const c = s.entree.chute; D.ell(g, x, y + 2, T.r * 1.4 * sc * u, T.r * 0.45 * sc * u, `rgba(0,0,0,${0.5 * u})`); x = c.x0 + (x - c.x0) * u; y = c.y0 + (y - c.y0) * u * u - Math.sin(u * Math.PI) * 46; o.etat = 'arme'; o.k = 0; }
-    else { y -= 16 * (1 - u); voile = 0.25 + 0.75 * u; }
-  } else if (s.entree) { if (s.entree.chute) { G.chocs.push({ x: s.x, y: s.y, t0: now }); G.secoue = Math.max(G.secoue, 0.35); if (ac) I.choc(ac.currentTime + 0.01, T.r / 18); } s.entree = null; }
-  if (voile < 1) g.globalAlpha = voile;
-  const haut = SANS.includes('golems') ? y - 40 : Golems.dessiner(g, s.type, x, y, sc, o, leve);
-  if (voile < 1) g.globalAlpha = 1;
+  // on le pose sur le parvis peint
+  const sc = VK(y), X = VX(x), Y = VY(y) - (u > 0 && u < 1 ? Math.sin(u * Math.PI) * 3 * sc : 0);
+  const o = { yaw, etat, k, pied, phi, t: now, id: s.id, u: uu, tf: now - (s.tFrappe == null ? -9 : s.tFrappe), sansBouclier: s.sansBouclier, gele: s.gele, fige };
+  // il sort de son portail : rouge sombre, il grandit et s'allume
+  const ne = (now - s.tNe) / 0.55;
+  if (ne < 1 && s.entree) { const e = Math.max(0, ne); o.grandit = 0.3 + 0.7 * ease(e); o.alpha = Math.min(1, 0.15 + e * 1.3); o.teinte = `rgba(110,4,0,${(0.9 * (1 - e)).toFixed(3)})`; }
+  else if (s.entree) { G.chocs.push({ x: s.x, y: s.y, t0: now }); if (T.r >= 18) { G.secoue = Math.max(G.secoue, T.r >= 25 ? 0.45 : 0.2); if (ac) I.choc(ac.currentTime + 0.01, T.r / 18); } s.entree = null; }
+  s.dernierO = o;
+  Ou.poser(g, Ou.lueur(40, '0,0,0', 0.3, 0, 1), X, Y + 1, T.haut * sc * 0.34 / 40 * (o.grandit || 1), 0.5 * (o.alpha == null ? 1 : o.alpha)); // son ombre
+  const haut = SANS.includes('golems') ? Y - 40 : Golems.dessiner(g, s.type, X, Y, sc, o);
   const flash = Math.max(0, 1 - (now - s.tFlash) / 0.12);
-  if (flash > 0.05) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = flash * 0.8; Golems.dessiner(g, s.type, x, y, sc, o, leve); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } // touché : il s'illumine
+  if (flash > 0.05) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = flash * 0.8; Golems.dessiner(g, s.type, X, Y, sc, { ...o, teinte: null, alpha: 1 }); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } // touché : il s'illumine
+  x = X; y = Y;
   const pos = { tete: haut + 6 * sc };
   const alerte = (s.etat === 'arme' && !s.sonne && !s.gele) || (s.type === 'fonceur' && s.etat === 'gratte' && !s.gele);
   if (alerte && G.mode === 'combat') {
     const k = Math.max(0, Math.min(1, (now - (s.tArme || s.tBouge)) / (s.P || 0.5)));
     const col = s.type === 'lanceur' ? '255,170,60' : '255,60,60';
     g.strokeStyle = `rgba(${col},${0.5 + 0.5 * k})`; g.lineWidth = 2.5;
-    const rr = D.TYPES[s.type].r * Decor.ech(y);
-    g.beginPath(); g.ellipse(x, y, rr * (2.4 - k * 1.2), rr * (0.9 - k * 0.45), 0, 0, TAU); g.stroke();
+    const rr = D.TYPES[s.type].r * sc * 1.5;
+    g.beginPath(); g.ellipse(x, y, rr * (2.4 - k * 1.2), rr * (0.75 - k * 0.38), 0, 0, TAU); g.stroke();
     g.fillStyle = `rgb(${col})`; D.rr(g, x - 11, pos.tete - 30, 22, 22, 8); g.fill();
     g.fillStyle = '#fff'; g.font = '700 17px Fredoka'; g.textAlign = 'center'; g.fillText(s.type === 'fonceur' ? '!!' : '!', x, pos.tete - 13);
   }
@@ -1248,7 +1266,7 @@ cv.addEventListener('pointerdown', e => {
   const p = pointLogique(e), now = entendu();
   if (G.mode === 'relance') { if (p.y > L.soloY0 - 40) frapperCouloir(laneDepuisX(p.x), e.timeStamp); return; }
   let best = null, bd = 44;
-  for (const s of G.sbires) { if (s.mort) continue; const d = Math.hypot(p.x - drawX(s, now), p.y - (drawY(s, now) - D.TYPES[s.type].haut * 0.5 * Decor.ech(s.y))); if (d < bd) { bd = d; best = s; } }
+  for (const s of G.sbires) { if (s.mort) continue; const d = Math.hypot(p.x - VX(drawX(s, now)), p.y - (VY(drawY(s, now)) - hautDe(s) * 0.5)); if (d < bd) { bd = d; best = s; } }
   agir('note', best, e.timeStamp);
 });
 function bouton(id, f) {

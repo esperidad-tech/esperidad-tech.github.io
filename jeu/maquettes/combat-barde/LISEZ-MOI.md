@@ -1,7 +1,46 @@
 # Maquette « Combat du Barde contre Grosbec » (enquête 10) — les sources
 
-Maquette de test, pas le vrai jeu. Elle se joue ici : https://claude.ai/artifact/5vCVNgJnhYV3aRgUY2ttT1
-Version 11 (nuit du 24 au 25 novembre) : les images regroupées en planches (l'iPhone qui rame à l'acte IV), la danse folle du dernier acte. Version 10 (24 novembre, 22 h 58) : le souci de l'acte III sur iPhone, Grosbec et le Barde bougent en rythme. Version 9 (21 h 46) : les golems refaits, la grande salle, le Barde de dos en volume, les portes, la voix de Grosbec.
+Maquette de test, pas le vrai jeu.
+- **Version 12 — le temple, en 2D (5 décembre)** : https://claude.ai/artifact/AQTR3occCQm8grWZXaPi3t — le combat se joue dans le temple
+  de Romain ; Grosbec en 2D (l'image A, découpée) devant la porte blanche ; les sept golems validés le 4 décembre, découpés comme des
+  marionnettes et animés en rythme, sortent de portails rouges. **La façon de jouer n'a pas bougé** (les mêmes règles, les mêmes
+  positions dans le code : seul le dessin les pose sur le parvis peint).
+- Version 11 (nuit du 24 au 25 novembre, l'ancienne place dessinée par le code) : https://claude.ai/artifact/5vCVNgJnhYV3aRgUY2ttT1
+
+## La version 12 (5 décembre) : ce qui a changé
+- **Le décor** (`src/decor.js`, tout neuf ; l'ancien est dans `src/ancien/`) : `images/temple.jpg` = la salle large du temple
+  (3822 × 2150, son milieu est l'image debout, voir `essai-3d/origine/salle-barde/temple-romain/LISEZMOI.md`). Debout, elle remplit la
+  hauteur ; couché ou sur ordinateur, elle continue derrière le cadre (le fond de la page, posé par `taille()`).
+  **Du jeu au dessin** : `Decor.vx(x) = x` ; `Decor.vy(y)` ramène y entre le fond du parvis (v0 = 2247 dans l'image debout) et le
+  Barde ; `Decor.ech(y)` = la taille à cette profondeur (proportionnelle à la distance à l'horizon des dalles, v = 264).
+  Grosbec : ses pieds en v = 1440 (le palier), 820 pixels de l'image de haut. Quatre portails rouges : deux au fond (x = 210 ± 92),
+  deux sur les côtés (x = 210 ± 128, là où ils sautaient des galeries avant) ; ils s'entrouvrent un temps avant, s'ouvrent quand un golem
+  sort (il sort rouge sombre, il grandit et s'allume).
+- **Les golems** (`src/golems.js`, tout neuf) : chaque golem = une planche WebP de ses morceaux (`images/golems/`) + ses mesures
+  (`src/pantins-data.js`, fabriqué). Les types du jeu gardent leurs noms dans le code : trotteur = **rôdeur**, soldat = **faucheur**,
+  bouclier = **porte-dalle** (et `porte-dalle-nu` quand il a lâché sa dalle, une image Higgsfield à part), lanceur = **mortier**,
+  fonceur = **bélier**, danseur = **cuirassé** (il remplace le tourbillon : un temps sur deux il se roule en boule et la note glisse
+  dessus), gros = **colosse**. Tailles (en hauteurs de Barde, la boîte du golem découpé, `Golems.TAILLE`), **décidées par Romain le
+  5 déc. à 13 h 09** sur la maquette des tailles : rôdeur 1,05 (bien) · faucheur 2 · porte-dalle 1,5 (bien) · mortier 2,68 (son CORPS,
+  sans la catapulte, aussi grand que le porte-dalle) · bélier 1,35 (bien) · cuirassé 2,7 (entre le faucheur et le colosse, un peu plus
+  petit que le colosse) · colosse 3,2 (« un tout petit peu plus grand »). Hors de ce combat : le réparateur un peu plus grand (1,6 au
+  lieu de 1,35), le javelot 1,9. Test : `tests/tailles10.py` (les sept côte à côte avec le Barde). Ils marchent en tapant du pied sur le temps (pattes en diagonale pour les bêtes),
+  arment, frappent (la faux, la tête du bélier, les poings du colosse, la dalle), le mortier lance sa pierre de lave avec son bras de
+  catapulte, le bélier gratte puis charge ; gelés, ils deviennent bleu glace ; tués, **leurs morceaux volent**.
+- **Grosbec** (`src/grosbec.js`) : tous ses gestes d'avant sont gardés (mêmes images clés) ; le dessin est neuf : son corps sans bras
+  (une 2ᵉ image Higgsfield recalée au pixel), sa tête, ses épaulières-lanternes, ses bras (on dit où est la main, le coude se place
+  tout seul). Le geste « envoi » est refait en 2D : il lève le poing sur le côté puis tend le bras vers le portail qui s'ouvre.
+- **Les noms dans les textes** : mortier, bélier, cuirassé, colosse (les astuces, les cartes du silence).
+
+## Refaire les découpes (outils/pantins)
+- `barde2d/detoure/*.png` : les golems validés, détourés (Higgsfield). `barde2d/grosbec/` : Grosbec A et B (896 × 1200), ses bras.
+- `barde2d/rigs/<nom>.json` : les **coupes** (des traits, tracés à l'œil sur une grille) et les **graines** (un point dans chaque
+  morceau) ; un morceau = ce qui touche sa graine sans traverser de coupe. Les pivots = les articulations (les boules de bronze).
+- `scripts/rig2.py <outils/pantins> <nom> [vue]` : découpe (avec `vue` : seulement l'image des étiquettes, pour régler les coupes ;
+  les fuites sont écrites, `fuite.py` montre le chemin). `controle.py` : remonté au repos + quelques poses. `exporter.py <outils/pantins>
+  <images> <src/pantins-data.js>` : les planches WebP et les mesures. (Lancer depuis le dossier `outils/pantins`, avec `-I`.)
+- Tests : `tests/voir10.py <secondes> <iphone|tablette|tabdebout|pc>` (le robot joue, photos), `tests/voir-pantins.py` (tous les golems
+  dans tous leurs états), `tests/voir-gros10.py` (les gestes de Grosbec).
 
 ## Ce qu'il y a ici
 - `combat-barde.html` : la maquette, en un seul fichier (c'est aussi l'`index.html` du canevas).
@@ -10,9 +49,9 @@ Version 11 (nuit du 24 au 25 novembre) : les images regroupées en planches (l'i
 - `src/son.js` : les instruments (tout le son est fabriqué par la page).
 - `src/musique.js` : les quatre chansons et le tube de la fin.
 - `src/outils.js` : les outils de dessin (toiles peintes une fois, lueurs).
-- `src/decor.js` : la grande salle (l'arche et la ville floue, les portes, le sol poli), et la lumière (rigoles, portes qui s'ouvrent, spots, faisceaux).
-- `src/golems.js` : le bestiaire, sept golems de roche et de métal.
-- `src/grosbec.js` : Grosbec en armure, en volume, et ses gestes. **Le modèle à reprendre.**
+- `src/decor.js` : le temple (version 12) ; `src/golems.js` : les golems découpés ; `src/grosbec.js` : Grosbec en 2D ;
+  `src/pantins-data.js` : leurs mesures (fabriqué par `outils/pantins/scripts/exporter.py`) ; `images/` : le temple et les planches.
+- `src/ancien/` : le décor, les golems et Grosbec de la version 11 (dessinés par le code), gardés pour mémoire.
 - `src/heros-vues.js` : le moteur des héros en volume du jeu (`jeu/heros-vues/src`), repris tel quel de la maquette du combat de l'Alchimiste.
 - `src/barde.js` : le Barde de dos (le héros en volume, cuit image par image), son chapeau à plume, son luth et son synthé.
 - `src/dessins.js` : les icônes ; l'ancien dessin du Barde (il ne sert plus qu'aux petites images des règles).

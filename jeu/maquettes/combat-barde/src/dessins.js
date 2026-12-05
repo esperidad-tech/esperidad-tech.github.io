@@ -70,7 +70,8 @@ const Dessin = (() => {
   const TYPES = Golems.TYPES;
   function automate(g, type, x, y, o = {}) {
     const etat = o.bras === 1 ? 'arme' : o.bras === 2 ? 'frappe' : o.gratte ? 'gratte' : o.tourne ? 'tourne' : 'marche';
-    return { tete: Golems.dessiner(g, type, x, y - (o.hop ? 2 : 0), 1, { yaw: 0, etat, k: o.hop ? 4 : etat === 'marche' ? 2 : 1, pied: 0, sansBouclier: o.sansBouclier, gele: o.gele }) };
+    const sc = TYPES[type].illu / TYPES[type].haut; // (les golems sont bien plus grands en jeu : ici, à la taille des petites images)
+    return { tete: Golems.dessiner(g, type, x, y - (o.hop ? 2 : 0), sc, { yaw: 0, etat, k: o.hop ? 4 : etat === 'marche' ? 2 : 1, pied: 0, phi: o.hop ? 0.9 : 0.5, sansBouclier: o.sansBouclier, gele: o.gele, u: 0.5, tf: etat === 'frappe' && type === 'lanceur' ? 0.15 : 9 }) };
   }
   function boulon(g, x, y, rot) { const e = Golems.eclat(); g.save(); g.translate(x, y); g.rotate(rot); g.drawImage(e.c, -e.ox, -e.oy, e.w, e.h); g.restore(); }
   function bouclierSol(g, x, y) { const d = Golems.dalle(); g.drawImage(d.c, x - d.ox, y - d.oy, d.w, d.h); }

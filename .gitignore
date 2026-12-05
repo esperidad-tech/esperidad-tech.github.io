@@ -71,3 +71,6 @@ jeu/test/mimi-grosplan/
 jeu/heros-vues/sortie/
 # les captures du robot de « Mes amis », tools/amis.py (refaites à chaque fois)
 jeu/test/amis/
+jeu/maquettes/combat-barde/tests/captures10/
+jeu/maquettes/combat-barde/tests/vues/
+jeu/maquettes/essai-3d/outils/node_modules/
