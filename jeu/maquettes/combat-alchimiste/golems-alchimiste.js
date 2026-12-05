@@ -314,20 +314,21 @@ const GolemsA = (() => {
 
   // ================= du jeu au modèle =================
   // m : le modèle ; sc : sa taille dans le jeu (le bestiaire est peint grand : ici, la place est petite et il y a foule)
+  // (version 16, 5 déc.) les hauteurs : celles de la version 15 (« les tailles étaient pas mal »), un peu plus écartées entre elles
   const MODELE = {
     rapide:    { m: 'trotteur', sc: 0.5 },    // le rôdeur
-    bouclier:  { m: 'bouclier', sc: 0.47 },   // le porte-dalle
-    lourd:     { m: 'gros', sc: 0.42 },       // le colosse de roche du bestiaire (ici : « le gros »)
-    cracheur:  { m: 'lanceur', sc: 0.47 },    // le frondeur
-    berserker: { m: 'fonceur', sc: 0.52 },    // le bélier
-    souffleur: { m: 'soufflet', sc: 0.5 },
-    chevalier: { m: 'cuirasse', sc: 0.46 },
-    porteur:   { m: 'porteur', sc: 0.46 },
-    colosse:   { m: 'colosseA', sc: 0.53 },
-    glouton:   { m: 'glouton', sc: 0.62 },
-    frileux:   { m: 'frileux', sc: 0.6 },
-    singe:     { m: 'singe', sc: 0.68 },
-    sauteur:   { m: 'sauteur', sc: 0.6 },
+    bouclier:  { m: 'bouclier', sc: 0.489 },   // le porte-dalle
+    lourd:     { m: 'gros', sc: 0.414 },       // le colosse de roche du bestiaire (ici : « le gros »)
+    cracheur:  { m: 'lanceur', sc: 0.556 },    // le frondeur
+    berserker: { m: 'fonceur', sc: 0.5 },    // le bélier
+    souffleur: { m: 'soufflet', sc: 0.523 },
+    chevalier: { m: 'cuirasse', sc: 0.536 },
+    porteur:   { m: 'porteur', sc: 0.48 },
+    colosse:   { m: 'colosseA', sc: 0.537 },
+    glouton:   { m: 'glouton', sc: 0.667 },
+    frileux:   { m: 'frileux', sc: 0.652 },
+    singe:     { m: 'singe', sc: 0.816 },
+    sauteur:   { m: 'sauteur', sc: 0.618 },
   };
   const TEINTES = { mouille: 'rgba(40,95,170,.26)', farine: 'rgba(248,244,236,.55)', statue: 'rgba(184,104,60,.84)', feu: 'rgba(255,120,40,.3)', grille: 'rgba(12,12,14,.5)', elec: 'rgba(200,240,255,.5)', rouge: 'rgba(255,70,20,.3)', poison: 'rgba(120,200,70,.3)' };
   let dens = 2; const cuits = new Map(), file = [], MAXI = 300;

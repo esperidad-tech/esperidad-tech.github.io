@@ -16,6 +16,8 @@ def golems_ouverts(t):
 mod = os.path.join(ici, 'modeles')
 for f in ['outils', 'decor', 'golems', 'grosbec']:
     t = open(os.path.join(mod, f + '.js'), encoding='utf8').read()
+    if f == 'decor':   # (version 16) le temple de Romain à la place de la grande salle ; et les images du rôdeur animé (combat du Barde)
+        t = open(os.path.join(ici, 'decor-temple.js'), encoding='utf8').read() + '\n' + open(os.path.join(ici, '..', 'combat-barde', 'src', 'films-data.js'), encoding='utf8').read()
     if f == 'golems':
         t = golems_ouverts(t) + '\n' + open(os.path.join(ici, 'golems-alchimiste.js'), encoding='utf8').read()
     scripts += '<script>/* modèles du combat du Barde (modeles/' + f + '.js) */\n' + t + '\n</script>\n'

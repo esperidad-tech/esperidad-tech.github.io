@@ -326,7 +326,12 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
   var fond = document.createElement("canvas"), fx2 = fond.getContext("2d");
   var L = { H: 640, top: TOP, bot: 530, D: 580, s: 1, dpr: 1 };
   var S = null, dernierT = 0, clavier = {}, rafId = 0;
-  function sy(gy) { return L.top + gy * FY; }
+  // (version 16) LE TEMPLE : la profondeur du jeu (0 au fond, L.D au muret) est posée sur le parvis peint, du pied des marches
+  // (ligne V_FOND de l'image debout) jusqu'au muret. La logique du jeu ne change pas : seul le dessin (et le doigt) passe par ici.
+  var V_FOND = 1935;
+  function vDe(gy) { return V_FOND + gy / L.D * (Decor.versLigne(L.bot) - V_FOND); }
+  function sy(gy) { if (!Decor.F) return L.top + gy * FY; return Decor.ligne(vDe(gy)); }
+  function gyDe(ly) { if (!Decor.F) return (ly - L.top) / FY; return (Decor.versLigne(ly) - V_FOND) / (Decor.versLigne(L.bot) - V_FOND) * L.D; }
   function portee() { return L.D * PORTEE_F; }
   function redim() {
     var r = box.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -345,10 +350,11 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     var K = L.s * L.dpr, Ld = { W: W, H: L.H, placeY0: L.top + 10, bardeY: sy(L.D - 30), bardeX: W / 2, grosY: sy(B_Y) - 6, gk: G_DECOR };
     Ld.ruelleY = Math.round((Ld.placeY0 + Ld.bardeY) / 2 - 20);
     var F = Decor.construire(Ld, W, L.H, K), c = fx2;
+    if (!peindreFond.prevenu) { peindreFond.prevenu = true; Decor.pret(function () { peindreFond(); }); }   // (une seule fois : quand l'image du temple arrive)
     c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(F.fond, 0, 0, fond.width, fond.height);
     F.fond.width = F.fond.height = 0;   // recopiée dans notre toile : on rend sa mémoire tout de suite (iPhone)
     c.setTransform(K, 0, 0, K, 0, 0);
-    PORTES = [34, F.portes[0].x, F.portes[1].x, W - 34];
+    PORTES = [44, F.portes[0].x, F.portes[1].x, W - 44];
     // la ligne au-delà de laquelle les fioles ne vont pas
     var yp = sy(portee());
     c.strokeStyle = "rgba(242,194,48,.4)"; c.lineWidth = 1.5; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(0, yp); c.lineTo(W, yp); c.stroke(); c.setLineDash([]);
@@ -366,7 +372,8 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
   // jusqu'où le mur de côté avance sur les dalles, à cette profondeur (0 : il est sorti de l'écran)
   function bordX(y) { var F = Decor.F; if (!F) return 0; var b = F.bord(sy(y)); return b <= 16 ? 0 : b - 14; }
   // plus c'est près de nous, plus c'est grand (la salle est en perspective)
-  function prof(y) { return 0.84 + 0.22 * clamp(y / L.D, 0, 1); }
+  // (version 16) la vraie perspective du temple : la taille suit la distance à l'horizon des dalles (1 : là où est l'Alchimiste)
+  function prof(y) { if (!Decor.F) return 0.84 + 0.22 * clamp(y / L.D, 0, 1); return Decor.ech(vDe(clamp(y, -60, L.D)), vDe(L.D - 30)); }
 
   /* ================= l'aide aux potions (version 10) ================= */
   // Romain, 24 nov. 11 h 46 : « quand on clique sur une potion, on peut avoir une petite orientation vers quelle potion aller. Et quand
@@ -649,13 +656,12 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     sortir(t, true);
     var e = S.E[S.E.length - 1];
     e.form = lane === null || lane === undefined ? null : lane;
-    if ((porte === 0 || porte === 3) && !e.T.lourd && !e.boss) {
+    if (false) {   // (version 16) plus de galeries : tout le monde sort d'un des quatre portails rouges du parvis
       // (version 15) il saute de la galerie du mur de côté, et retombe sur les dalles
       var c2 = porte ? 1 : -1, ax = W / 2 + c2 * (W / 2 - 46 - Math.random() * 16);
       e.x = ax + c2 * 30; e.y = L.D * (0.03 + Math.random() * 0.07); e.z = 96; e.vz = 60; e.vx = -c2 * 46; e.vy = 14;
       e.etat = "vol"; e.leger = true; e.volT = 0; e.touche = {}; e.app = 0.2; e.cote = -c2;
     } else {
-      if (porte === 0) porte = 1; else if (porte === 3) porte = 2;   // les gros passent par les portes de bronze
       e.x = PORTES[porte] + (Math.random() - 0.5) * 10; e.y = 9; e.app = 0.4;
     }
     S.portesT[porte] = Math.max(S.portesT[porte], 1.3);
@@ -2452,12 +2458,8 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     var DF = Decor.F;
     if (DF) {
       Decor.lumieres(ctx, tps, Math.pow(Math.max(0, Math.sin(tps * 5.86)), 2) * 0.6, Math.min(3, S.phaseMus || 0), S.megaArme ? 0.5 : 0, LEGER ? 1 : 2);
-      S.portesT.forEach(function (pt, i) {
-        if (pt <= 0) return;
-        var al = Math.min(1, pt / 0.5);
-        if (i === 1 || i === 2) Decor.porte(ctx, i - 1, al);
-        else { var c2 = i ? 1 : -1; Ou.poser(ctx, Ou.lueur(46, "255,120,50", 1, 0.5, 1), W / 2 + c2 * (W / 2 - 8), DF.y0 - 130, 1.3, al * 0.85); }
-      });
+      // (version 16) les quatre portails rouges, au fond du parvis : ils s'ouvrent quand un golem en sort
+      PORTES.forEach(function (px, i) { var pt = S.portesT[i] || 0; Decor.portail(ctx, px, sy(9), Math.min(1, pt / 0.5), prof(9) * 0.42, tps); });
     }
     dessinerVagues(tps);
     // la tornade de feu : des anneaux de flammes qui tournent autour de l'Alchimiste
@@ -3092,6 +3094,33 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     if (e.contactT !== undefined && t - e.contactT < 0.12 && e.cd < 0.4) return "arme";
     return null;
   }
+  // (version 16) LE RÔDEUR ANIMÉ du combat du Barde (même temple, même vue) : repeint par Higgsfield vu un peu de dessus, de face,
+  // animé par ses vidéos (marche, attaque) dont on a tiré les images (combat-barde/outils/films ; images/golems/rodeur-face.webp).
+  // De face seulement, retourné en miroir selon le côté d'où il vient vers l'Alchimiste (Romain, 5 déc., 15 h 12).
+  var FILM_IMG = null, FILM_OK = false, FILM_TMP = null;
+  var FILM_TEINTES = { mouille: "rgba(40,95,170,.3)", farine: "rgba(248,244,236,.55)", statue: "rgba(184,104,60,.84)", feu: "rgba(255,120,40,.32)", elec: "rgba(200,240,255,.5)", poison: "rgba(120,200,70,.32)", boue: "rgba(110,76,44,.5)" };
+  function dessinerFilm(e, o, t, g, teinte) {
+    if (typeof FILMS === "undefined" || !FILMS.rodeur) return false;
+    if (!FILM_IMG) { FILM_IMG = new Image(); FILM_IMG.onload = function () { FILM_OK = true; }; FILM_IMG.src = "images/golems/rodeur-face.webp"; }
+    if (!FILM_OK) return false;
+    var V = FILMS.rodeur.face, A = V.films.attaque, M = V.films.marche, c = (V.coup && V.coup.attaque) || 6, r;
+    if (g.etat === "frappe") r = A[Math.min(A.length - 1, c + Math.floor(((t * 7) % 1) * (A.length - c)))];
+    else if (g.etat === "arme") r = A[Math.min(c - 1, Math.floor(((t * 3) % 1) * c))];
+    else if (o.marche > 0.15 && !o.etats.statue) r = M[Math.floor(((t / Math.max(0.55, 1.1 - o.vit / 300)) % 1) * M.length)];
+    else r = M[0];
+    if (!r) return false;
+    var dx = S.hero.x - e.x; if (e.mirL === undefined || Math.abs(dx) > 14) e.mirL = dx > 0 ? -1 : 1;   // (la vue de face a la tête vers la gauche)
+    var f = e.T.h * o.pf / V.haut, k = L.s * L.dpr;
+    if (!teinte) { ctx.save(); ctx.scale(e.mirL * f, f); ctx.drawImage(FILM_IMG, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]); ctx.restore(); return true; }
+    // teinté (trempé, en feu, enfariné…) : l'image recopiée dans une petite toile, puis la couleur par-dessus, seulement sur le rôdeur
+    var w = Math.max(1, Math.ceil(r[2] * f * k)), h = Math.max(1, Math.ceil(r[3] * f * k));
+    if (!FILM_TMP) FILM_TMP = document.createElement("canvas");
+    if (FILM_TMP.width < w) FILM_TMP.width = w; if (FILM_TMP.height < h) FILM_TMP.height = h;
+    var x2 = FILM_TMP.getContext("2d"); x2.globalCompositeOperation = "source-over"; x2.clearRect(0, 0, w, h); x2.drawImage(FILM_IMG, r[0], r[1], r[2], r[3], 0, 0, w, h);
+    x2.globalCompositeOperation = "source-atop"; x2.fillStyle = FILM_TEINTES[teinte] || "rgba(0,0,0,0)"; x2.fillRect(0, 0, w, h); x2.globalCompositeOperation = "source-over";
+    ctx.save(); ctx.scale(e.mirL, 1); ctx.drawImage(FILM_TMP, 0, 0, w, h, r[4] * f, r[5] * f, r[2] * f, r[3] * f); ctx.restore();
+    return true;
+  }
   function dessinAutomate(e, tps, o) {
     var E = o.etats, t = tps + e.id * 0.37, pf = o.pf;
     // tourné à gauche, de face ou à droite (avec un peu de mou, pour qu'il ne clignote pas entre deux)
@@ -3107,7 +3136,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     var EB = o.eb;
     if (EB) { if (e.t === "glouton") { g.dort = EB.dort; g.bouche = EB.bouche; g.gonfle = EB.gonfle; } else if (e.t === "frileux") g.chaud = EB.chaud; else if (e.t === "sauteur") g.ressort = EB.ressort; }
     var teinte = E.statue ? "statue" : E.farine ? "farine" : E.boue ? "boue" : E.elec && Math.floor(t * 14) % 2 ? "elec" : E.feu ? "feu" : e.poison > 0 ? "poison" : E.mouille ? "mouille" : null;
-    GolemsA.dessiner(ctx, e.t, 0, 0, pf, g, teinte);
+    if (!(e.t === "rapide" && dessinerFilm(e, o, t, g, teinte))) GolemsA.dessiner(ctx, e.t, 0, 0, pf, g, teinte);
     // par-dessus : ce qui bouge
     var H = e.T.h * pf, r = e.r, j;
     if (E.feu) for (j = 0; j < 3; j++) { var hf = H * (0.36 + 0.14 * Math.abs(Math.sin(t * 11 + j * 1.9))); ctx.drawImage(FLAMME, (j - 1) * r * 0.75 - hf * 0.3, -H * (j === 1 ? 0.8 : 0.42) - hf, hf * 0.6, hf); }
@@ -3184,7 +3213,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
   function versSol(ev) {
     var r = cv.getBoundingClientRect();
     var lx = (ev.clientX - r.left) / L.s, ly = (ev.clientY - r.top) / L.s;
-    return { x: clamp(lx, 0, W), y: clamp((ly - L.top) / FY, 0, L.D), sx: lx, sy: ly };
+    return { x: clamp(lx, 0, W), y: clamp(gyDe(ly), 0, L.D), sx: lx, sy: ly };
   }
   function viser(p) { return { x: p.x, y: Math.max(p.y, portee()), sx: p.sx, sy: p.sy }; }
   function surHeros(p) { var h = S.hero; return Math.abs(p.sx - h.x) < 30 && p.sy > sy(h.y) - 50 && p.sy < sy(h.y) + 26; }
