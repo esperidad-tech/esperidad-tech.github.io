@@ -259,3 +259,33 @@ pas le combat plus dur ni plus facile pour lui.
   l'après-midi : vidéos Seedance, etc. ; ici, aujourd'hui : 96 pour les huit modèles + 2 pour cette image). À faire dès qu'il y a des
   crédits : `tripo_h3_1_image_to_3d`, `texture_quality: detailed`, **`face_limit: 20000`**, l'image = le travail ci-dessus (12 crédits) ;
   puis `outils/golems` comme le porte-dalle.
+
+## Fluide et net (6 décembre, 0 h 20 ; EN LIGNE, version `1796512766-f2e8` — ⚠ PAS VÉRIFIÉ SUR UN VRAI TÉLÉPHONE : attendre Romain)
+
+Romain, 5 décembre, 23 h 26-23 h 32, iPhone 16 Pro : « c'est tout flou… un problème de fluidité vraiment énorme. Donc il faut revoir tout ça » ; « malgré l'écran flou, on est à moins de 20 images par seconde… il faut que ça reste net, et toujours à plus de 30 images ».
+
+**Ce qui pesait à chaque image** (mesuré : `tests/fluidite_mesure.py`, où chaque chose est éteinte à son tour) :
+- 24 lumières ponctuelles et 6 projecteurs de three.js dans la salle : chaque point de chaque personnage calculait les 31 lumières ;
+- les 6 projecteurs redessinaient le Pisteur 6 fois (son ombre), même loin d'eux, où elle ne se voit pas ;
+- les 78 formes invisibles qui reçoivent son ombre : dessinées 2 fois chacune, 6 × 16 lectures d'ombre par point, sur tout l'écran ;
+- 30 000 triangles par golem (31 000 pour le Pisteur), pour 60 à 120 points de haut à l'écran ;
+- le dessin du sol (zones rouges, regards), retourné et recalculé point par point avant d'être envoyé à la carte graphique : la plus grosse part du temps du programme (`tests/fluidite_script.py`).
+
+**Ce qui est fait** (le moteur : `essai-3d/src/main.js`, chercher « une lumière LÉGÈRE » ; ici : `src/rendu3d.js`, `src/vue.js`, `construire.py`) :
+1. **Les lampes légères (`LAMPES`)**. Les lampes de la salle sont des nombres (`lampeS`), three.js ne les connaît plus. Un personnage = `U = salle.eclairage()` ; chaque matière « standard » : `salle.eclairer(matière, U)`, une fois, **après** les autres retouches (`lueur`) ; à chaque image : `salle.majEclairage(U, x, y, z)` (un point vers sa poitrine). Les 4 lampes les plus fortes à cet endroit sont calculées avec la formule de three.js (lumière et reflets) ; les autres sont fondues (0,25 + 0,5 × le cosinus). Les lampes à ombre (4 cristaux des piliers, 2 grandes torches) n'éclairent que dans leur cône, qui suit le Pisteur, comme avant. **Une matière « standard » qui ne passe pas par `salle.eclairer` est presque noire.** Fait pour : le Pisteur et sa matière d'ombre, sa dague, les golems et ce qu'ils tiennent, javelots, obus, dalle plantée (`eclaire`, `fabJavelot`, `fabObus`, `fabDalle`), le mannequin de l'essai.
+2. **L'ombre du Pisteur** : 2 projecteurs éteints (`salle.proj`), posés à chaque image sur les 2 lampes à ombre les plus proches ; la force de la 3e est retirée aux deux autres, pour qu'un échange ne se voie pas ; recalculés seulement quand leur ombre se voit. Seul le Pisteur fait une ombre. Les formes qui la reçoivent : une seule, dessinée une fois (`forceSinglePass`), cachée quand aucune ombre ne se voit ; la carte ne lit l'ombre qu'à moins de 6,5 pas du Pisteur (`uHeros`).
+3. **Les modèles allégés** : `construire.py`, table `LEGER` → `essai-3d/outils/alleger-anime.mjs <entrée.json> <sortie.json> <triangles>`. Pisteur 14 000 ; rôdeur, porte-dalle (et le futur `g-faucheur`) 10 000 ; anciens modèles (faucheur, bélier, colosse, frondeur) 13 000 à 16 000 — leurs coutures empêchent de descendre ; ils seront remplacés par ceux de Tripo. `site/<nom>.leger` : la marque « déjà allégé » (date, taille, nombre). Les modèles d'origine ne changent pas. Comparé à l'œil à la taille du jeu : pas de différence.
+4. **Le dessin du sol** : `solTex` part tel quel (`flipY = false`, `premultiplyAlpha = true`, pas d'espace de couleur) et une petite matière le pose (haut et bas remis, mélange « déjà multiplié »). L'image à l'écran est la même. 6,3 → 2,7 ms par image ici.
+5. **Hors de l'image, un golem n'est pas dessiné** (`R.o.visible`).
+6. **Le réglage automatique** (`regler`, dans le moteur) : voir la passation ; il ne rend plus l'image floue pour rien, et il rend la finesse.
+7. **Rien n'est préparé pendant le jeu** : `preparerDessins` (golems vus et pas encore vus, javelot, obus, dalle plantée, lueur d'obus) ; l'ombre, pendant les 3 premières images. `tests/fluidite_dessins.py` doit ne rien afficher.
+
+**Mesuré ici** (pas de carte graphique : le dessin est calculé par le processeur, ce qui pèse surtout les triangles) — mêlée de 5 golems, finesse 1 : 427 → 158 ms par image ; 97 → 20 dessins ; 179 000 → 77 000 triangles ; 31 → 4 lumières ; programme 11,9 → 7 ms. Neuf golems : 160 000 triangles au pire.
+
+**Les essais** : `tests/fluidite_mesure.py [finesse]` (le coût d'une image, 4 situations) ; `fluidite_script.py` (où part le temps du programme) ; `fluidite_dessins.py` (ce qui est préparé en plein jeu) ; `fluidite_melee.py` (9 golems, 40 s : erreurs, triangles) ; `fluidite_vues.py <nom>` (5 photos de la salle, pour comparer avant / après) ; `ombres_pisteur.py` (son ombre à 4 endroits).
+
+**Si ça rame encore chez Romain** : lui demander le chiffre en haut à gauche et le moment. Leviers restants, du plus sûr au moins sûr : envoyer le dessin du sol une image sur deux ; baisser encore les anciens modèles ; une ombre plus simple (4 lectures au lieu de 16) ; plafonner la finesse à 1,5 sur téléphone.
+
+## La salle : le tas du haut enlevé, les jardinières traversables (6 décembre, 0 h 20 ; EN LIGNE, même version)
+
+Romain, 23 h 27 : « le tas de débris qui est en haut, il faudrait l'enlever » ; « les massifs de fleurs, il faudrait pouvoir marcher dessus… tout le monde ». Fait dans `essai-3d/outils/salle-pisteur/` : `retirer_tas.py` (la peinture sans le tas : `origine/salle-pisteur/nuit2-droite-sans-tas.png`), `trace.py` (`PEINTURE`, `SOL_REBOUCHE`, `MARCHABLES`), `generer.py` relancé (16 obstacles au lieu de 19). Essai : `tests/marche_fleurs.py`. **La retouche de la peinture est calculée, pas peinte par Higgsfield (plus de crédits) : Romain ne l'a pas encore vue.**
