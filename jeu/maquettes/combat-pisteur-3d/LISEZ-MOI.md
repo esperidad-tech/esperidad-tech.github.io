@@ -198,3 +198,22 @@ pas le combat plus dur ni plus facile pour lui.
   le Pisteur : quatre petits carrés autour des quatre flammes au lieu d'un deuxième passage sur tout l'écran (environ cent fois moins
   de points), et elles ne vacillent plus. Vérifié : la scène se charge, aucune erreur (`tests/braseros_film.py`). Pas mesuré sur une
   tablette. **Fichier à publier : `combat3d.js`** (en ligne : `1796478621-6651`).
+
+## Après son essai du rôdeur (5 décembre, 15 h 28 ; EN LIGNE, version `1796481728-1ef6`)
+
+- [Romain, à la voix, après avoir joué] « Le chien est vraiment très impressionnant… si on se fait attraper par ce chien, ça doit faire
+  très mal. » → **la morsure : « au lieu de 3, tu mets 10 »** (`REG.chien.morsure`, `combat-pisteur/src/pisteur.js` ; le saignement ne
+  change pas : 2 par seconde pendant 4 s ; une morsure = 18 en tout, avant 11). Mesuré (`tests/morsure.py`) : un rôdeur collé au Pisteur
+  immobile lui prend 60 points en 7 secondes. **Dit à Romain : c'est très dur pour la vague 1 ; à revoir après son essai.**
+- **« J'aimerais la vraie vibration »** : `vibrer()` dans `pisteur.js` — l'appareil vibre quand le Pisteur prend un coup (plus fort
+  selon les dégâts), quand il est plaqué, quand il tombe. Android : oui. iPhone : une astuce (un interrupteur caché qu'on bascule),
+  **pas vérifiée**. iPad, ordinateur : rien (pas de moteur de vibration, et Safari ne sait pas le faire). **Dit à Romain.**
+- **« Sur la caisse de gauche, le chien ne peut pas faire le tour de la caisse »** : le Pisteur se glisse entre le coin de la caisse
+  (`caisse_av_g`) et le coin de la jardinière (`jardiniere_g`) : un demi-pas de large ; le rôdeur (rayon 0,38) y était repoussé et
+  devait refaire tout le tour. Corrigé : `SERRES` dans `src/monde3d.js` (dans ce passage, les petits golems se font plus minces : rayon
+  0,24 pour les heurts, le chemin et la vue libre). Vérifié (`tests/tour_caisse.py`) : il passe par le coin dans les deux sens et mord,
+  d'où qu'il parte. Pas vérifié : un tour complet en courant (mes essais automatiques butaient sur le Pisteur lui-même).
+  S'il trouve un autre endroit pareil : ajouter une ligne à `SERRES` (`tests/trou.py` mesure la largeur d'un passage).
+- **Les braseros en plus simple** : mis en ligne avec le reste (la page se rechargeait de toute façon).
+- Le rôdeur : pas de « je valide » en toutes lettres, mais « vraiment très impressionnant » après l'avoir joué.
+- Avant : `1796478621-6651` (rôdeur seul), `1796471387-5906` (ancien rôdeur).

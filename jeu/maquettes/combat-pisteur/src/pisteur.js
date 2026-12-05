@@ -21,7 +21,7 @@ const REG={
      sorte de golem a la sienne. « lien » : s'ils voient le Pisteur moins de 4 s après qu'un des leurs a été frappé, ils ont compris. */
   colere:{lien:4},                                /* (C) */
   ruee:2.5,                                       /* (R) un golem blessé sans être tué : tout son groupe se rue sur le Pisteur (les autres groupes ne bougent pas) ; (C) pendant 2,5 s */
-  chien:{morsure:3,ramasse:0.5,cdMorsure:1.6,plaqT:1.1,plaqFige:0.4,plaqDur:1.5,plaqL:4.2,cdPlaq:8,entrePlaq:3.5,
+  chien:{morsure:10,/* (R, 5 décembre, après avoir joué contre le nouveau rôdeur : « s'il nous attrape, ça doit faire très mal… au lieu de 3, tu mets 10 ») */ramasse:0.5,cdMorsure:1.6,plaqT:1.1,plaqFige:0.4,plaqDur:1.5,plaqL:4.2,cdPlaq:8,entrePlaq:3.5,
     flair:3.6,nez:1.2},                           /* (R) en colère, la meute flaire la piste, même dans l'ombre ; (R, 25 novembre, 22 h) sur la piste elle va aussi vite que la course
                                                      du Pisteur à découvert (3,6) : on ne la sème plus en marchant, il faut sauter un mur ; (C) elle le trouve à 1,2 pas */
   javelot:{lancer:40,sonne:0.5,armeT:1.0,figeT:0.5,v:12,cdLancer:5,recul:3,cdRecul:6,pique:5},
@@ -385,6 +385,21 @@ function majJoueur(dt){
 }
 
 /* ======================= prendre un coup ======================= */
+/* la VRAIE vibration de l'appareil quand le Pisteur prend un coup (R, 5 décembre : « j'aimerais la vraie vibration »).
+   Android : oui. iPhone : Safari ne sait pas vibrer ; une astuce (un interrupteur caché qu'on bascule : l'iPhone fait un petit « toc »)
+   qui ne marche que sur les iPhone récents — pas vérifiée. iPad, ordinateur : rien (pas de moteur). Jamais d'erreur si ça ne marche pas. */
+function vibrer(ms){
+  try{
+    if(typeof navigator==='undefined'||typeof document==='undefined')return;
+    if(navigator.vibrate){navigator.vibrate(ms);return;}
+    if(!/iPhone/.test(navigator.userAgent||''))return;
+    const tot=Array.isArray(ms)?ms.reduce((a,b)=>a+b,0):ms,n=Math.max(1,Math.min(4,Math.round(tot/70)));
+    for(let k=0;k<n;k++)setTimeout(()=>{try{
+      const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.display='none';
+      const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);
+      document.head.appendChild(l);l.click();document.head.removeChild(l);}catch(e){}},k*50);
+  }catch(e){}
+}
 /* opt : {sx,sy d'où vient le coup, sonne, plaque (durées), vol:{a,L}, saigne, nom} */
 function blesserP(dmg,opt){
   opt=opt||{};
@@ -396,16 +411,16 @@ function blesserP(dmg,opt){
   if(invincible){dmg=0;}
   sortirOmbre('coup');
   if(P.etat==='bandage')bandagePerdu();
-  if(dmg){P.hp=Math.max(0,P.hp-dmg);stats.recus+=dmg;stats.par[opt.nom||'?']=(stats.par[opt.nom||'?']||0)+dmg;texte(P.x,P.y,1.9,'−'+dmg,'#ff5566');flashR=Math.min(0.7,0.25+dmg/70);secousse(3+dmg/6);son('aie');}
+  if(dmg){P.hp=Math.max(0,P.hp-dmg);stats.recus+=dmg;stats.par[opt.nom||'?']=(stats.par[opt.nom||'?']||0)+dmg;texte(P.x,P.y,1.9,'−'+dmg,'#ff5566');flashR=Math.min(0.7,0.25+dmg/70);secousse(3+dmg/6);son('aie');vibrer(Math.min(240,50+dmg*9));}
   P.touchT=tReel;stats.coups++;
   if(opt.saigne){P.saigne.push({n:REG.saigne.fois,t:1});}
   if(P.hp<=0){tomber();return true;}
   const coupe=()=>{P.tampon=0;P.z=0;};
   if(opt.vol){coupe();P.etat='vol';P.t=0;P.dur=0.45;P.vx=Math.cos(opt.vol.a)*opt.vol.L/P.dur;P.vy=Math.sin(opt.vol.a)*opt.vol.L/P.dur;}
-  else if(opt.plaque){coupe();P.etat='plaque';P.t=0;P.dur=opt.plaque;}
+  else if(opt.plaque){coupe();P.etat='plaque';P.t=0;P.dur=opt.plaque;vibrer(200);}
   else if(opt.sonne){coupe();P.etat='sonne';P.t=0;P.dur=opt.sonne;}
   return true;
 }
 function tomber(){
-  P.hp=0;P.etat='aterre';P.t=0;P.z=0;P.tampon=0;P.saigne=[];P.capeT=0;defaiteDans=1.3;son('chute');stats.chutes++;
+  P.hp=0;P.etat='aterre';P.t=0;P.z=0;P.tampon=0;P.saigne=[];P.capeT=0;defaiteDans=1.3;son('chute');stats.chutes++;vibrer([160,70,260]);
 }

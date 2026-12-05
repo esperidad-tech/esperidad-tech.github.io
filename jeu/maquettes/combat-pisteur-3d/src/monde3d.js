@@ -41,8 +41,15 @@ function versValide(e,enLair){
 function gradChamp(f,x,y){const h=0.12;let gx=f(x+h,y)-f(x-h,y),gy=f(x,y+h)-f(x,y-h),n=hyp(gx,gy);
   if(n<1e-6){let b=-1,bx=0,by=0;for(let k=0;k<12;k++){const a=k/12*TAU,v=f(x+Math.cos(a)*0.3,y+Math.sin(a)*0.3);if(v>b){b=v;bx=Math.cos(a);by=Math.sin(a);}}return [bx,by];}
   return [gx/n,gy/n];}
+/* (5 décembre, Romain : « sur la caisse de gauche, le chien ne peut pas faire le tour de la caisse ») Le Pisteur se glisse entre le coin
+   de la caisse de gauche et le coin de la jardinière (un demi-pas de large) ; le rôdeur, lui, était repoussé : il devait refaire tout le
+   tour par l'autre côté, et le Pisteur tournait autour de la caisse sans risque. Dans ces passages serrés, les petits golems (le rôdeur,
+   le javelot…) se font plus minces : [x0, x1, y0, y1, leur rayon là]. */
+const SERRES=[[10.95,12.15,18.15,19.15,0.24]];
+function serre(x,y){for(const z of SERRES)if(x>z[0]&&x<z[1]&&y>z[2]&&y<z[3])return z[4];return 0;}
 function pousserHors(e,r,seulHauts){
   if(e===P)return versValide(e,!!seulHauts);
+  if(r<=0.42){const z=serre(e.x,e.y);if(z)r=Math.min(r,z);}
   let heurt=null;
   for(let k=0;k<3;k++){
     const d=dObs(e.x,e.y),id=idObs(e.x,e.y);if(!id||d>=r)break;

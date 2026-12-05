@@ -1144,8 +1144,15 @@ function versValide(e,enLair){
 function gradChamp(f,x,y){const h=0.12;let gx=f(x+h,y)-f(x-h,y),gy=f(x,y+h)-f(x,y-h),n=hyp(gx,gy);
   if(n<1e-6){let b=-1,bx=0,by=0;for(let k=0;k<12;k++){const a=k/12*TAU,v=f(x+Math.cos(a)*0.3,y+Math.sin(a)*0.3);if(v>b){b=v;bx=Math.cos(a);by=Math.sin(a);}}return [bx,by];}
   return [gx/n,gy/n];}
+/* (5 décembre, Romain : « sur la caisse de gauche, le chien ne peut pas faire le tour de la caisse ») Le Pisteur se glisse entre le coin
+   de la caisse de gauche et le coin de la jardinière (un demi-pas de large) ; le rôdeur, lui, était repoussé : il devait refaire tout le
+   tour par l'autre côté, et le Pisteur tournait autour de la caisse sans risque. Dans ces passages serrés, les petits golems (le rôdeur,
+   le javelot…) se font plus minces : [x0, x1, y0, y1, leur rayon là]. */
+const SERRES=[[10.95,12.15,18.15,19.15,0.24]];
+function serre(x,y){for(const z of SERRES)if(x>z[0]&&x<z[1]&&y>z[2]&&y<z[3])return z[4];return 0;}
 function pousserHors(e,r,seulHauts){
   if(e===P)return versValide(e,!!seulHauts);
+  if(r<=0.42){const z=serre(e.x,e.y);if(z)r=Math.min(r,z);}
   let heurt=null;
   for(let k=0;k<3;k++){
     const d=dObs(e.x,e.y),id=idObs(e.x,e.y);if(!id||d>=r)break;
@@ -1205,7 +1212,8 @@ function majGrille(){
     let k0=0;
     MARGES.forEach((m,c)=>{
       let libre=false;
-      if(!dur[n])for(let k=k0;k<SOUS.length;k++){const xx=x+SOUS[k][0]*CEL,yy=y+SOUS[k][1]*CEL;if(!horsSalle(xx,yy,m)&&!obsEn(xx,yy,m,false)){libre=true;PTX[c][n]=xx;PTY[c][n]=yy;k0=k;break;}}
+      if(!dur[n])for(let k=k0;k<SOUS.length;k++){const xx=x+SOUS[k][0]*CEL,yy=y+SOUS[k][1]*CEL,mm=c===0?(serre(xx,yy)||m):m;   /* (les passages serrés : src/monde3d.js) */
+        if(!horsSalle(xx,yy,mm)&&!obsEn(xx,yy,mm,false)){libre=true;PTX[c][n]=xx;PTY[c][n]=yy;k0=k;break;}}
       if(!libre)k0=SOUS.length;   /* (plus large : pas libre non plus) */
       GRILLES[c][n]=libre?0:1;
     });
@@ -1225,7 +1233,7 @@ function majGrille(){
    En chasse, un golem allait tout droit vers le Pisteur (comme dans la salle 2D, faite de blocs simples) et glissait contre ce qui le
    gênait. Dans la salle peinte, il restait collé derrière une caisse. Maintenant : tout droit si la voie est libre, sinon il suit le
    chemin (le même pour tous, refait quand le Pisteur bouge), en coupant au plus court dès qu'il voit plus loin. Ses règles ne changent pas. */
-function voieLibre(x0,y0,x1,y1,m){const d=hyp(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/0.2));for(let k=1;k<=n;k++){const u=k/n,x=x0+(x1-x0)*u,y=y0+(y1-y0)*u;if(horsSalle(x,y,m)||obsEn(x,y,m,false))return false;}return true;}
+function voieLibre(x0,y0,x1,y1,m){const d=hyp(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/0.2));for(let k=1;k<=n;k++){const u=k/n,x=x0+(x1-x0)*u,y=y0+(y1-y0)*u,mm=m<=0.34?Math.min(m,serre(x,y)||m):m;if(horsSalle(x,y,mm)||obsEn(x,y,mm,false))return false;}return true;}
 const chPs=MARGES.map(()=>({D:null,x:-99,y:-99,t:-9}));
 function suivreP(g,v,dt){grilleDe(g);try{suivreP0(g,v,dt);}finally{bloque=GRILLES[0];}}
 function suivreP0(g,v,dt){
@@ -1305,7 +1313,7 @@ const REG={
      sorte de golem a la sienne. « lien » : s'ils voient le Pisteur moins de 4 s après qu'un des leurs a été frappé, ils ont compris. */
   colere:{lien:4},                                /* (C) */
   ruee:2.5,                                       /* (R) un golem blessé sans être tué : tout son groupe se rue sur le Pisteur (les autres groupes ne bougent pas) ; (C) pendant 2,5 s */
-  chien:{morsure:3,ramasse:0.5,cdMorsure:1.6,plaqT:1.1,plaqFige:0.4,plaqDur:1.5,plaqL:4.2,cdPlaq:8,entrePlaq:3.5,
+  chien:{morsure:10,/* (R, 5 décembre, après avoir joué contre le nouveau rôdeur : « s'il nous attrape, ça doit faire très mal… au lieu de 3, tu mets 10 ») */ramasse:0.5,cdMorsure:1.6,plaqT:1.1,plaqFige:0.4,plaqDur:1.5,plaqL:4.2,cdPlaq:8,entrePlaq:3.5,
     flair:3.6,nez:1.2},                           /* (R) en colère, la meute flaire la piste, même dans l'ombre ; (R, 25 novembre, 22 h) sur la piste elle va aussi vite que la course
                                                      du Pisteur à découvert (3,6) : on ne la sème plus en marchant, il faut sauter un mur ; (C) elle le trouve à 1,2 pas */
   javelot:{lancer:40,sonne:0.5,armeT:1.0,figeT:0.5,v:12,cdLancer:5,recul:3,cdRecul:6,pique:5},
@@ -1669,6 +1677,21 @@ function majJoueur(dt){
 }
 
 /* ======================= prendre un coup ======================= */
+/* la VRAIE vibration de l'appareil quand le Pisteur prend un coup (R, 5 décembre : « j'aimerais la vraie vibration »).
+   Android : oui. iPhone : Safari ne sait pas vibrer ; une astuce (un interrupteur caché qu'on bascule : l'iPhone fait un petit « toc »)
+   qui ne marche que sur les iPhone récents — pas vérifiée. iPad, ordinateur : rien (pas de moteur). Jamais d'erreur si ça ne marche pas. */
+function vibrer(ms){
+  try{
+    if(typeof navigator==='undefined'||typeof document==='undefined')return;
+    if(navigator.vibrate){navigator.vibrate(ms);return;}
+    if(!/iPhone/.test(navigator.userAgent||''))return;
+    const tot=Array.isArray(ms)?ms.reduce((a,b)=>a+b,0):ms,n=Math.max(1,Math.min(4,Math.round(tot/70)));
+    for(let k=0;k<n;k++)setTimeout(()=>{try{
+      const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.display='none';
+      const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);
+      document.head.appendChild(l);l.click();document.head.removeChild(l);}catch(e){}},k*50);
+  }catch(e){}
+}
 /* opt : {sx,sy d'où vient le coup, sonne, plaque (durées), vol:{a,L}, saigne, nom} */
 function blesserP(dmg,opt){
   opt=opt||{};
@@ -1680,18 +1703,18 @@ function blesserP(dmg,opt){
   if(invincible){dmg=0;}
   sortirOmbre('coup');
   if(P.etat==='bandage')bandagePerdu();
-  if(dmg){P.hp=Math.max(0,P.hp-dmg);stats.recus+=dmg;stats.par[opt.nom||'?']=(stats.par[opt.nom||'?']||0)+dmg;texte(P.x,P.y,1.9,'−'+dmg,'#ff5566');flashR=Math.min(0.7,0.25+dmg/70);secousse(3+dmg/6);son('aie');}
+  if(dmg){P.hp=Math.max(0,P.hp-dmg);stats.recus+=dmg;stats.par[opt.nom||'?']=(stats.par[opt.nom||'?']||0)+dmg;texte(P.x,P.y,1.9,'−'+dmg,'#ff5566');flashR=Math.min(0.7,0.25+dmg/70);secousse(3+dmg/6);son('aie');vibrer(Math.min(240,50+dmg*9));}
   P.touchT=tReel;stats.coups++;
   if(opt.saigne){P.saigne.push({n:REG.saigne.fois,t:1});}
   if(P.hp<=0){tomber();return true;}
   const coupe=()=>{P.tampon=0;P.z=0;};
   if(opt.vol){coupe();P.etat='vol';P.t=0;P.dur=0.45;P.vx=Math.cos(opt.vol.a)*opt.vol.L/P.dur;P.vy=Math.sin(opt.vol.a)*opt.vol.L/P.dur;}
-  else if(opt.plaque){coupe();P.etat='plaque';P.t=0;P.dur=opt.plaque;}
+  else if(opt.plaque){coupe();P.etat='plaque';P.t=0;P.dur=opt.plaque;vibrer(200);}
   else if(opt.sonne){coupe();P.etat='sonne';P.t=0;P.dur=opt.sonne;}
   return true;
 }
 function tomber(){
-  P.hp=0;P.etat='aterre';P.t=0;P.z=0;P.tampon=0;P.saigne=[];P.capeT=0;defaiteDans=1.3;son('chute');stats.chutes++;
+  P.hp=0;P.etat='aterre';P.t=0;P.z=0;P.tampon=0;P.saigne=[];P.capeT=0;defaiteDans=1.3;son('chute');stats.chutes++;vibrer([160,70,260]);
 }
 
 /* ===== golems ===== */

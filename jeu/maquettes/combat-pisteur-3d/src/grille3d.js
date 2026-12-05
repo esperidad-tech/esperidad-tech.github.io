@@ -22,7 +22,8 @@ function majGrille(){
     let k0=0;
     MARGES.forEach((m,c)=>{
       let libre=false;
-      if(!dur[n])for(let k=k0;k<SOUS.length;k++){const xx=x+SOUS[k][0]*CEL,yy=y+SOUS[k][1]*CEL;if(!horsSalle(xx,yy,m)&&!obsEn(xx,yy,m,false)){libre=true;PTX[c][n]=xx;PTY[c][n]=yy;k0=k;break;}}
+      if(!dur[n])for(let k=k0;k<SOUS.length;k++){const xx=x+SOUS[k][0]*CEL,yy=y+SOUS[k][1]*CEL,mm=c===0?(serre(xx,yy)||m):m;   /* (les passages serrés : src/monde3d.js) */
+        if(!horsSalle(xx,yy,mm)&&!obsEn(xx,yy,mm,false)){libre=true;PTX[c][n]=xx;PTY[c][n]=yy;k0=k;break;}}
       if(!libre)k0=SOUS.length;   /* (plus large : pas libre non plus) */
       GRILLES[c][n]=libre?0:1;
     });
@@ -42,7 +43,7 @@ function majGrille(){
    En chasse, un golem allait tout droit vers le Pisteur (comme dans la salle 2D, faite de blocs simples) et glissait contre ce qui le
    gênait. Dans la salle peinte, il restait collé derrière une caisse. Maintenant : tout droit si la voie est libre, sinon il suit le
    chemin (le même pour tous, refait quand le Pisteur bouge), en coupant au plus court dès qu'il voit plus loin. Ses règles ne changent pas. */
-function voieLibre(x0,y0,x1,y1,m){const d=hyp(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/0.2));for(let k=1;k<=n;k++){const u=k/n,x=x0+(x1-x0)*u,y=y0+(y1-y0)*u;if(horsSalle(x,y,m)||obsEn(x,y,m,false))return false;}return true;}
+function voieLibre(x0,y0,x1,y1,m){const d=hyp(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/0.2));for(let k=1;k<=n;k++){const u=k/n,x=x0+(x1-x0)*u,y=y0+(y1-y0)*u,mm=m<=0.34?Math.min(m,serre(x,y)||m):m;if(horsSalle(x,y,mm)||obsEn(x,y,mm,false))return false;}return true;}
 const chPs=MARGES.map(()=>({D:null,x:-99,y:-99,t:-9}));
 function suivreP(g,v,dt){grilleDe(g);try{suivreP0(g,v,dt);}finally{bloque=GRILLES[0];}}
 function suivreP0(g,v,dt){
