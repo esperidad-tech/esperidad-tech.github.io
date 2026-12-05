@@ -81,8 +81,32 @@ Promise.all([
     const base = gl.scene; base.traverse(x => { if (x.isMesh) { x.frustumCulled = false; x.castShadow = true; } });
     const bb = new THREE.Box3().setFromObject(base); modeles[n] = { base, h0: bb.max.y - bb.min.y, manche: manche(base) };
   }
+  try { preparerDessins(); } catch (e) { console.error(e); }
   M.pret('golems');
 }).catch(e => { console.error(e); M.pret('golems'); });
+/* (5 décembre, Romain, sur son iPhone : « quand il rentre, ça fait de gros ralentissements et toute l'image devient un peu floue »)
+   La première fois qu'un golem d'une nouvelle sorte apparaissait, la carte graphique préparait son dessin et chargeait ses images en plein
+   jeu : un arrêt d'une demi-seconde par sorte (trois à la vague 2). Le jeu comptait alors moins de 27 images par seconde deux secondes de
+   suite, croyait l'appareil trop lent et rendait l'image moins fine (`regler`, dans l'essai). Maintenant : pendant le chargement, un golem de
+   chaque sorte est posé loin de tout, vu et « pas encore vu » (transparent), et dessiné une fois dans un seul point de l'écran. Plus rien à préparer pendant le jeu. */
+function preparerDessins() {
+  const E = window.__essai; if (!E || !E.rendu || !E.scene) return;
+  const tmp = [];
+  for (const type in MOD3) for (const fant of [false, true]) {
+    const R = creer({ type, x: 0, y: 0, r: 0.5, fa: 0, etat: 'normal', flash: 0 }); if (!R) continue;
+    R.racine.position.set(-400, -400, 0); R.sh.position.set(-400, -400, 0.03);
+    if (fant) for (const m of R.mats) { m.transparent = true; m.opacity = 0.32; m.depthWrite = false; m.needsUpdate = true; }
+    tmp.push(R);
+  }
+  if (!tmp.length) return;
+  E.scene.updateMatrixWorld(true);
+  const v = new THREE.Vector3(); tmp[0].racine.getWorldPosition(v);
+  const cam = new THREE.PerspectiveCamera(50, 1, 0.1, 100); cam.position.set(v.x + 6, v.y + 6, v.z + 6); cam.lookAt(v); cam.updateMatrixWorld(true);
+  /* (dessiné pour de bon à l'écran — dans une image à part, la carte préparerait d'autres dessins que ceux du jeu — mais dans un seul point, en bas à gauche) */
+  const ciseau = E.rendu.getScissorTest(), zone = new THREE.Vector4(); E.rendu.getScissor(zone);
+  E.rendu.setScissorTest(true); E.rendu.setScissor(0, 0, 1, 1); E.rendu.render(E.scene, cam); E.rendu.setScissor(zone); E.rendu.setScissorTest(ciseau);
+  for (const R of tmp) oublier(R);
+}
 
 /* un objet tenu (la faux, la dalle) : rattaché à la main (comme dans le combat du Barde) */
 function tenir(o, nomOs, Mo, { haut, prise, devant }) {

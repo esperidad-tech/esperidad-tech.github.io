@@ -16,7 +16,7 @@ for (const sem of prim.listSemantics()) {
 prim.getIndices().setArray(I2);
 const jo = new Uint16Array(n * 4), we = new Float32Array(n * 4); for (let i = 0; i < n; i++) { jo[i * 4] = J0[i]; we[i * 4] = 1; }
 prim.setAttribute('JOINTS_0', doc.createAccessor().setType('VEC4').setArray(jo).setBuffer(buf)); prim.setAttribute('WEIGHTS_0', doc.createAccessor().setType('VEC4').setArray(we).setBuffer(buf));
-if (prim.getMaterial()) prim.getMaterial().setDoubleSided(true);
+if (prim.getMaterial()) prim.getMaterial().setDoubleSided(false);   // (une seule face, comme tous les autres : deux faces = un dessin à part, en deux passes quand il est transparent)
 const os = {}, scene = root.listScenes()[0], arm = doc.createNode('Armature'); scene.addChild(arm);
 for (const o of rig.os) { const nd = doc.createNode(o.nom), p = o.parent ? rig.os.find(q => q.nom === o.parent).pos : [0, 0, 0]; nd.setTranslation([o.pos[0] - p[0], o.pos[1] - p[1], o.pos[2] - p[2]]); os[o.nom] = nd; (o.parent ? os[o.parent] : arm).addChild(nd); }
 const skin = doc.createSkin('golem'); skin.setSkeleton(os[rig.os[0].nom]); const ibm = new Float32Array(16 * rig.os.length);

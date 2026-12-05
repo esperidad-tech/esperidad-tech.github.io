@@ -1,4 +1,5 @@
 # Le porte-dalle (modèle de Tripo, ramassé derrière sa dalle) : son squelette, ses pièces dures, ses films.
+#   (modèle : origine/golems/tripo/porte-dalle-18.glb, 18 000 triangles — lire.py d'abord)
 #   python3 porte_dalle.py peau   → /tmp/gol/pd/os.npy (voir : python3 vues.py /tmp/gol/pd /tmp/gol/pd/os.npy)
 #   python3 porte_dalle.py films  → /tmp/gol/pd/rig.json, Pd.npy, Nd.npy, J0.npy (puis rodeur/construire_glb.mjs)
 import sys, numpy as np
