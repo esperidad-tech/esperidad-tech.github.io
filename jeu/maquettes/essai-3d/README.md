@@ -1115,6 +1115,14 @@ vif). Réglages : la teinte (1,28 ; 0,86 ; 0,66), la force du reflet (0,95), jus
 - Avec cette mise en ligne sont partis aussi `pisteur/sol.png` et `pisteur/prof.png` de l'autre conversation (ils vont avec le
   `salle.json` qui est dans `essai3d.js`).
 
+## L'ombre qui annonce un cristal dépasse le cratère (5 décembre, en ligne à 14 h 49, version `1796478530-9dda`)
+
+Romain, à la voix (vers 14 h 40) : « l'ombre des cristaux, je trouve qu'elle est trop petite. Je pense qu'il faudrait qu'elle dépasse
+légèrement le cratère extérieur, une fois qu'il est au sol. » Mesuré : le cratère fait 1,76 m de rayon (ses pointes : 2,2 m) ; l'ombre
+finissait à 1,2 m sur 1,0 m. Maintenant (`OMBRE_CR`, `avancerCristaux` dans `src/main.js`) : ronde, 2,45 m de rayon à la fin, encore bien
+sombre à 1,95 m. **Pas touché** : on n'est toujours écrasé que sous le cristal lui-même (à moins de 1,15 m de son pied), pas dans tout le
+cratère — l'ombre annonce donc plus large que le danger. Photo : `captures/cristaux-ombre-et-cratere.jpg` (`outils/essai_ombre_cr.py`).
+
 ## La zone du CENTRE du coup de poing (5 décembre ; en ligne à 14 h 05, version `1796475851-9d06` ; la zone refaite sur les éruptions à 14 h 42, version `1796478140-f75a`)
 
 Ce que Romain a demandé (à la voix vers 12 h 15 : « une version gauche, droite et au centre » ; par écrit à 13 h 06, avec ses deux
