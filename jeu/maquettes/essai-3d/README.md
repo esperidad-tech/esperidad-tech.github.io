@@ -1115,6 +1115,15 @@ vif). Réglages : la teinte (1,28 ; 0,86 ; 0,66), la force du reflet (0,95), jus
 - Avec cette mise en ligne sont partis aussi `pisteur/sol.png` et `pisteur/prof.png` de l'autre conversation (ils vont avec le
   `salle.json` qui est dans `essai3d.js`).
 
+## Le cercle de cible ; le soin et le saut échangés (5 décembre, en ligne à 16 h 44, version `1796485462-6afd`)
+
+Romain (écrit, 16 h 41) : « on doit pouvoir voir qui est sélectionné […] quand on est sur Grosbec, une sorte de petit cercle autour de ses
+pieds, assez discret ; dès qu'on appuie sur une bestiole, le cercle se met sur la bestiole » ; « échange le sort de soin et le sort de saut ».
+- **Le cercle** (`cercleArm`) : sous Grosbec, sur le palier, doré et pâle, quand c'est lui la cible ; on touche un réparateur → le cercle passe
+  sous lui (plus vif) ; on touche Grosbec, ou le réparateur est cassé → il revient sous Grosbec. (Le cercle du réparateur restait transparent
+  depuis 15 h 24 : corrigé.) Vérifié : `outils/essai_cible.py` ; photo `captures/cercle-de-cible.jpg`.
+- **Les boutons** (`src/index.html`) : le soin 💚 prend la place du saut (en bas, à gauche des sorts), le saut 💨 celle du soin (au-dessus du feu).
+
 ## Les dégâts des sorts ; les cristaux arrêtent les sorts (5 décembre, en ligne à 16 h 21, version `1796484072-de57`)
 
 Romain, à la voix (vers 16 h, après avoir essayé les réparateurs : « OK, c'est plutôt sympa ») : « quand on tire avec le gros sort de feu,

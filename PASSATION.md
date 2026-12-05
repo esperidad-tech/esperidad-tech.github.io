@@ -1,4 +1,4 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 5 décembre, 17 h)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 5 décembre, 16 h 45)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
@@ -24,6 +24,10 @@
 - **La vague 1 n'a que des rôdeurs ; la vague 2 a un porte-dalle, deux javelots et un rôdeur** (anciens modèles) : dit à Romain.
 - **15 h 15 — les braseros simplifiés : FAIT DANS LES SOURCES, PAS EN LIGNE** (sa demande de 14 h 45 ; film avant / après envoyé ; **attend son « oui »** pour publier `combat3d.js`) : la lueur orange respire lentement au lieu de vaciller ; les flammes par-dessus le Pisteur en quatre petits carrés au lieu de tout l'écran (`essai-3d/src/main.js`, partie `PIST && PEINT`). **⚠ Pour l'autre conversation : ce changement est dans `essai-3d/src/main.js` ; votre prochaine construction de l'essai le prendra pour la salle du Pisteur (rien d'autre ne change).**
 - **Ensuite (go donné : « après tu enchaînes avec les autres golems »)** : animer les golems, un par un, en pièces dures (**sauf le réparateur : l'autre conversation le fait pour la place de nuit, `essai-3d/outils/reparateur/` ; le reprendre de là**), aux tailles choisies (LISEZ-MOI de `combat-pisteur-3d`, fin). **Question posée à Romain, pas encore répondue** : pour ceux qui tiennent debout comme un homme (porte-dalle, faucheur, javelot, colosse), prendre les mouvements de la bibliothèque de Higgsfield (≈ 8 crédits par mouvement, ≈ 160 en tout ; il en reste ≈ 795) ou tout calculer (gratuit, moins naturel). **Ne pas dépenser sans sa réponse.**
+
+**5 décembre, 16 h 44 — ESSAI HORS DU JEU : LE CERCLE DE CIBLE (SOUS GROSBEC, PUIS SOUS LA BESTIOLE TOUCHÉE) ; LE SOIN ET LE SAUT ÉCHANGÉS ; https://claude.ai/artifact/4HpT1KZxu5ZvcuDkELP7rP (version `1796485462-6afd`) ; demandé par écrit à 16 h 41** — README de l'essai (« Le cercle de cible ») ; Bible § 18.21.
+- **Fait** : `cercleArm` dans `main.js` (toucher Grosbec rend la cible à l'armure : `viserAuDoigt`) ; le cercle du réparateur, transparent depuis 15 h 24, corrigé ; `#bSoin` et `#bSaut` échangés dans `src/index.html`. Vérifié : `outils/essai_cible.py`. Réuni avec la secousse de l'autre conversation (`320c750`).
+- **Toujours en attente** : son troisième point oublié ; son avis sur les mouvements des réparateurs ; `CP.vuCentre` à retirer.
 
 **5 décembre, 16 h 21 — ESSAI HORS DU JEU : LES BONS DÉGÂTS DES SORTS (10 LE RAPIDE, 50 LE GROS) ET LES CRISTAUX QUI ARRÊTENT LES SORTS ; https://claude.ai/artifact/4HpT1KZxu5ZvcuDkELP7rP (version `1796484072-de57`) ; à la voix vers 16 h, go : « Vas-y, lance le boulot »** — README de l'essai (« Les dégâts des sorts ; les cristaux arrêtent les sorts ») ; Bible § 18.21 (même titre).
 - **Romain, sur les réparateurs** : « OK, c'est plutôt sympa. Alors après, il y a plusieurs trucs à modifier » : (1) « le gros sort de feu, ça fait pas les bons dégâts » ; (2) « les cristaux arrêtent les sorts » (ils doivent les arrêter ; un réparateur caché derrière est protégé : « c'est exactement ça ») ; (3) **un troisième point qu'il a oublié — le lui redemander.**

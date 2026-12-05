@@ -2132,6 +2132,10 @@ const REP = { modele: null, clips: {}, actifs: [], cible: null, HAUT: 2.4, V: 1.
 const texRayon = toile(8, 64, x => { const g = x.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, 'rgba(120,255,140,0)'); g.addColorStop(0.35, 'rgba(120,255,140,.5)'); g.addColorStop(0.5, 'rgba(235,255,235,1)'); g.addColorStop(0.65, 'rgba(120,255,140,.5)'); g.addColorStop(1, 'rgba(120,255,140,0)'); x.fillStyle = g; x.fillRect(0, 0, 8, 64); });
 const texVert = texLueur('rgba(120,255,140,.95)');
 const texCercle = toile(128, 128, x => { x.strokeStyle = 'rgba(255,225,90,.95)'; x.lineWidth = 9; x.beginPath(); x.arc(64, 64, 52, 0, 6.283); x.stroke(); x.strokeStyle = 'rgba(255,225,90,.35)'; x.lineWidth = 3; x.beginPath(); x.arc(64, 64, 40, 0, 6.283); x.stroke(); });
+// (Romain, 5 déc., 16 h 41 : « on doit pouvoir voir qui est sélectionné […] quand on est sur Grosbec, une sorte de petit cercle autour de ses pieds,
+//  assez discret ; dès qu'on appuie sur une bestiole, le cercle se met sur la bestiole » : le même cercle doré, plus pâle, sous l'armure)
+const cercleArm = NUIT ? new THREE.Mesh(new THREE.PlaneGeometry(1, 1), matDecal(texCercle, 0xffffff)) : null;
+if (cercleArm) { cercleArm.renderOrder = -7; cercleArm.scale.set(3.4, 3.4, 1); cercleArm.position.copy(G(ARM.x, ARM.y, ARM.z + 0.03)); cercleArm.material.opacity = 0.45; monde.add(cercleArm); }
 if (NUIT) {
   armure.vieMax = 1000; armure.vie = 700;
   charger('reparateur.json', g => {
@@ -2170,7 +2174,10 @@ function versEcran(x, y, z) { _re.copy(G(x, y, z)).applyMatrix4(monde.matrixWorl
 function viserAuDoigt(px, py) {   // (on le touche n'importe où sur son corps, avec de la marge : c'est un petit truc qui bouge)
   let mieux = null, dm = 1e9;
   for (const r of REP.actifs) { if (r.etat === 'mort' || r.t < 0) continue; const e = versEcran(r.x, r.y, r.z + REP.HAUT * 0.5), bas = versEcran(r.x, r.y, r.z), ray = Math.max(34, Math.abs(bas.y - e.y) * 1.25), d = Math.hypot(px - e.x, py - e.y); if (d < ray && d < dm) { dm = d; mieux = r; } }
-  if (mieux) REP.cible = mieux; return !!mieux;
+  if (mieux) { REP.cible = mieux; return true; }
+  if (REP.cible) { const e = versEcran(ARM.x, ARM.y, ARM.z + 1.5), bas = versEcran(ARM.x, ARM.y, ARM.z), ray = Math.max(40, Math.abs(bas.y - e.y) * 1.3);   // (toucher Grosbec : le cercle revient sous lui)
+    if (Math.hypot(px - e.x, py - e.y) < ray) { REP.cible = null; return true; } }
+  return false;
 }
 function avancerReparateurs(dt) {
   if (!NUIT) return; let soin = 0;
@@ -2189,7 +2196,7 @@ function avancerReparateurs(dt) {
     let da = r.a0 - r.a; da = Math.atan2(Math.sin(da), Math.cos(da)); r.a += da * Math.min(1, dt * 5);
     r.gr.position.copy(G(r.x, r.y, r.z)); r.gr.rotation.z = Math.PI / 2 - r.a; r.m.traverse(o => { if (o.isMesh) o.material.opacity = r.op; });
     r.ombre.position.copy(G(r.x, r.y, r.z + 0.012)); r.ombre.material.opacity = 0.7 * r.op;
-    r.cercle.visible = REP.cible === r; if (r.cercle.visible) { r.cercle.position.copy(G(r.x, r.y, r.z + 0.02)); r.cercle.rotation.z += dt * 1.2; }
+    r.cercle.visible = REP.cible === r; if (r.cercle.visible) { r.cercle.position.copy(G(r.x, r.y, r.z + 0.02)); r.cercle.rotation.z += dt * 1.2; r.cercle.material.opacity = 0.9 * r.op; }
     // le rayon : de sa lanterne au cœur de l'armure, un ruban tourné vers la caméra, qui bat
     const luit = r.etat === 'rayon'; r.rayon.visible = r.tache.visible = luit; r.lueur.visible = r.etat !== 'mort' && r.op > 0.5;   // (sa lanterne verte luit tout le temps : on le voit venir)
     if (r.lant && r.etat !== 'mort') {
@@ -2206,6 +2213,7 @@ function avancerReparateurs(dt) {
   if (armure.vie !== undefined) { armure.vie = Math.min(armure.vieMax, armure.vie + soin); const b = $('vieArmure');
     if (b) { b.firstElementChild.style.width = (100 * armure.vie / armure.vieMax).toFixed(1) + '%'; b.classList.toggle('soin', soin > 0); b.lastElementChild.textContent = Math.round(armure.vie) + (soin > 0 ? '  +' + Math.round(soin / Math.max(dt, 1e-4)) + ' par seconde' : ''); } }
   const bt = $('bRepare'); if (bt) bt.classList.toggle('fait', !peutReparateurs());
+  if (cercleArm) { if (REP.cible && REP.cible.etat === 'mort') REP.cible = null; cercleArm.visible = !REP.cible; cercleArm.rotation.z += dt * 0.6; }
 }
 function boucle(maint) {
   if (!COMBAT) requestAnimationFrame(boucle);   // (le combat appelle window.V3TICK à chaque image, après ses règles)
