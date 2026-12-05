@@ -136,6 +136,12 @@ le faucheur, avant d'attaquer, « un grand mouvement avec sa faux, comme s'il pr
 - Reste (franchement) : un halo jaune-vert autour des lueurs (pierre de lave, traînée de la faux, onde du colosse) : le détourage
   garde la couleur mêlée au vert ; la mémoire : les planches font environ 45 millions de points (≈ 180 Mo décodées) à l'acte 4.
 
+## Les gravats à leur place (5 décembre, 17 h 20 ; version 8, `1796487305-abe9`)
+
+Romain (17 h 14) : le golem qui s'écroule passait par-dessus ceux qui avançaient devant lui. `src/jeu.js` : les débris (`G.debris`)
+entrent dans la liste des personnages triée du fond vers le devant, au lieu d'être peints après tous. Contrôle :
+`tests/films10.py mort derriere` (le faucheur meurt derrière le porte-dalle).
+
 ## Refaire les découpes (outils/pantins)
 - `barde2d/detoure/*.png` : les golems validés, détourés (Higgsfield). `barde2d/grosbec/` : Grosbec A et B (896 × 1200), ses bras.
 - `barde2d/rigs/<nom>.json` : les **coupes** (des traits, tracés à l'œil sur une grille) et les **graines** (un point dans chaque

@@ -970,7 +970,11 @@ function dessiner(now) {
   if (Q.n >= 1) for (const p of G.pouss) { const u = (now - p.t0) / 0.3; if (u >= 0) Ou.poser(g, Ou.lueur(40, '190,200,200', 0.34, 0.25, 1), VX(p.x), VY(p.y) + 2, (0.35 + u * 0.75) * p.r / 16 * VK(p.y) * 1.6, 0.55 * (1 - u)); }
   for (const sl of G.sols) { const dl = Golems.dalle(), k = VK(sl.y), X = VX(sl.x), Y = VY(sl.y); if (dl.w) g.drawImage(dl.c, X - dl.ox * k, Y - dl.oy * k, dl.w * k, dl.h * k); }
   // les personnages, du fond vers le devant (plus de métronome : Romain, 24 nov., 21 h)
+  // (ceux qui viennent de tomber aussi, à leur place : Romain, 5 déc., 17 h 14 — « le tas est censé être derrière, alors qu'il vient
+  // se mettre devant » ; avant, leurs gravats étaient peints après tous les autres)
+  G.debris = G.debris.filter(d => now - d.t0 < 1.25);
   const liste = G.sbires.map(s => ({ y: drawY(s, now), s }));
+  for (const d of G.debris) liste.push({ y: d.y, debris: d });
   liste.push({ y: L.bardeY, barde: true });
   liste.sort((a, c) => a.y - c.y);
   for (const it of liste) {
@@ -984,11 +988,9 @@ function dessiner(now) {
       if (mal > 0.05) Ou.poser(g, Ou.lueur(60, '255,70,60', 1, 0.3, 1), L.bardeX, L.bardeY - 60, 1.1, mal * 0.6);
       continue;
     }
+    if (it.debris) { const d = it.debris; Golems.eclater(g, d.type, VX(d.x), VY(d.y), VK(d.y), d.o, now - d.t0, d.graine); continue; }   // il s'écroule
     dessinerSbire(it.s, it.y, now, pul);
   }
-  // ceux qui viennent de tomber : leurs morceaux volent
-  G.debris = G.debris.filter(d => now - d.t0 < 1.25);
-  for (const d of G.debris) Golems.eclater(g, d.type, VX(d.x), VY(d.y), VK(d.y), d.o, now - d.t0, d.graine);
   // les projectiles : la pierre de lave du mortier, la décharge de lumière de Grosbec
   for (const p of G.proj) {
     let x, y; const tete = Gros.point('tete', W / 2, L.grosY);
