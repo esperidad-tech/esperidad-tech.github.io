@@ -1,4 +1,4 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 5 décembre, 16 h 45)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 5 décembre, 17 h)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
