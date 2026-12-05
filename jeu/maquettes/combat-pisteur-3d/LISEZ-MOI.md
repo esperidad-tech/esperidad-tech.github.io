@@ -183,3 +183,13 @@ pas le combat plus dur ni plus facile pour lui.
 - les côtés de l'escalier comme cachette (Romain, 28 novembre) : ils arrêtent déjà le regard (ce sont des murs du plan vert) ; à voir avec lui ;
 - un vrai téléphone, une vraie tablette (22 Mo à charger ; les golems n'ont qu'une tache d'ombre, pas d'ombre portée, pour alléger) ;
 - les polices Cinzel et Nunito ne se chargent pas dans la page Claude (comme le combat 2D).
+
+## Demandes de Romain en attente (5 décembre, 14 h 44 à 14 h 50, à la voix ; « déjà, occupe-toi de faire les rôdeurs ; après on verra »)
+
+- **Le colosse** : les flammes au-dessus de ses tuyaux sont modélisées en dur (« je ne sais pas comment tu vas faire »). Proposé :
+  couper ces flammes du modèle (`essai-3d/outils/separer.mjs`, à adapter : ici les morceaux se touchent), garder les tuyaux, poser à la
+  place un petit feu qui bouge (deux ou trois images plates qui vacillent, comme les lueurs du décor) ; le four de son ventre : faire
+  battre sa lueur. Lui montrer le colosse sans ses flammes avant d'aller plus loin.
+- **Les lueurs du décor** : celles des cristaux, « c'est bien » ; celles des **braseros**, « bizarres… pas très joli » : il veut « plus
+  simple, qui prenne moins de ressources » (« j'ai l'impression que ça va ramer »). Code : `essai-3d/src/main.js` (la lueur orange qui
+  vacille autour de chaque flamme ; les flammes redessinées par-dessus le Pisteur). Mesurer avant et après.
