@@ -2135,7 +2135,7 @@ const texCercle = toile(128, 128, x => { x.strokeStyle = 'rgba(255,225,90,.95)';
 // (Romain, 5 déc., 16 h 41 : « on doit pouvoir voir qui est sélectionné […] quand on est sur Grosbec, une sorte de petit cercle autour de ses pieds,
 //  assez discret ; dès qu'on appuie sur une bestiole, le cercle se met sur la bestiole » : le même cercle doré, plus pâle, sous l'armure)
 const cercleArm = NUIT ? new THREE.Mesh(new THREE.PlaneGeometry(1, 1), matDecal(texCercle, 0xffffff)) : null;
-if (cercleArm) { cercleArm.renderOrder = -7; cercleArm.scale.set(3.4, 3.4, 1); cercleArm.position.copy(G(ARM.x, ARM.y, ARM.z + 0.03)); cercleArm.material.opacity = 0.45; monde.add(cercleArm); }
+if (cercleArm) { cercleArm.renderOrder = -7; cercleArm.scale.set(3.6, 3.6, 1); cercleArm.position.copy(G(ARM.x, ARM.y, ARM.z + 0.03)); cercleArm.material.opacity = 0.9; monde.add(cercleArm); }   // (16 h 48, Romain : « un peu plus visible » : 0,45 → 0,9)
 if (NUIT) {
   armure.vieMax = 1000; armure.vie = 700;
   charger('reparateur.json', g => {

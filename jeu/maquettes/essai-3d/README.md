@@ -1122,6 +1122,7 @@ pieds, assez discret ; dès qu'on appuie sur une bestiole, le cercle se met sur 
 - **Le cercle** (`cercleArm`) : sous Grosbec, sur le palier, doré et pâle, quand c'est lui la cible ; on touche un réparateur → le cercle passe
   sous lui (plus vif) ; on touche Grosbec, ou le réparateur est cassé → il revient sous Grosbec. (Le cercle du réparateur restait transparent
   depuis 15 h 24 : corrigé.) Vérifié : `outils/essai_cible.py` ; photo `captures/cercle-de-cible.jpg`.
+- **16 h 51** (version `1796485868-32d6`), Romain : le cercle de Grosbec « un peu plus visible » → deux fois plus opaque (0,45 → 0,9), un peu plus grand. Photo `captures/cercle-de-grosbec.jpg`.
 - **Les boutons** (`src/index.html`) : le soin 💚 prend la place du saut (en bas, à gauche des sorts), le saut 💨 celle du soin (au-dessus du feu).
 
 ## Les dégâts des sorts ; les cristaux arrêtent les sorts (5 décembre, en ligne à 16 h 21, version `1796484072-de57`)
