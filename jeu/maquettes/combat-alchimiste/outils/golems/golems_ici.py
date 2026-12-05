@@ -250,7 +250,38 @@ def singe():
     finir(G, {'marche': M, 'attaque': A, 'balance': B}, coup={'attaque': 5})
 
 
-TOUS = dict(colosse=colosse, souffleur=souffleur, porteur=porteur, glouton=glouton, frileux=frileux, sauteur=sauteur, singe=singe)
+def grosbec():
+    # GROSBEC QUI ATTEND (6 déc.) : sa vidéo d'attente le cadrait de trop près (les pieds hors de l'image, d'où ses sauts de taille).
+    # Il attend maintenant animé à partir de son image de départ — celle d'où partent toutes ses vidéos de gestes : il respire,
+    # sa tête bouge un peu, ses lanternes et sa cape balancent. Mêmes mesures que ses gestes (outils/films/grosbec/grosbec.py) :
+    # 270 points du sommet du casque aux pieds, posé au milieu de ses pieds.
+    G = Golem('grosbec', os.path.join('..', 'grosbec', 'vue-face.png'), [
+        ('bassin', None, 'os', [(450, 640), (450, 580)], [(450, 620, 150, 45)]),
+        ('torse', 'bassin', 'os', [(450, 580), (450, 300)], [(450, 430, 180, 110), (250, 330, 60, 50), (650, 330, 60, 50)]),
+        ('tete', 'torse', 'os', [(450, 275), (450, 60)], [(450, 150, 108, 118)]),
+        ('lantG', 'torse', 'os', [(235, 250), (225, 95)], [(225, 175, 58, 84)]),
+        ('lantD', 'torse', 'os', [(660, 250), (665, 95)], [(662, 175, 58, 84)]),
+        ('capeG', 'torse', 'os', [(255, 520), (220, 700), (160, 880), (115, 990)], None),
+        ('capeD', 'torse', 'os', [(645, 520), (690, 700), (750, 880), (790, 1000)], None),
+        ('capeM', 'bassin', 'os', [(410, 800), (400, 1000)], [(420, 900, 55, 105)]),
+        ('brasG', 'torse', 'os', [(235, 380), (170, 500), (140, 720)], None),
+        ('brasD', 'torse', 'os', [(665, 380), (730, 500), (760, 720)], None),
+        ('piedG', None, 'pied', [(240, 1100), (220, 1165)], [(225, 1140, 92, 44)]),
+        ('jambeG', 'bassin', 'jambe:piedG', [(350, 790), (280, 890), (240, 1100)], None),
+        ('piedD', None, 'pied', [(655, 1100), (680, 1165)], [(675, 1140, 92, 44)]),
+        ('jambeD', 'bassin', 'jambe:piedD', [(550, 790), (620, 890), (655, 1100)], None),
+    ], tete=28, sol=1181, centre=457.5, h_jeu=112.5, sigmas={'capeG': 0.022, 'capeD': 0.022})
+    def repos(u):
+        b = sin(2 * pi * u)
+        return {'bassin': dict(tx=0.004 * sin(2 * pi * u - 0.3), ty=0.003 * (1 - cos(2 * pi * u))),
+                'torse': dict(s=1 + 0.011 * b, ty=-0.004 * b), 'tete': dict(rot=1.5 * sin(2 * pi * u - 0.8) + 0.8 * sin(4 * pi * u), ty=-0.003 * b),
+                'lantG': dict(rot=2.0 * sin(2 * pi * u - 1.2)), 'lantD': dict(rot=2.0 * sin(2 * pi * u - 1.5)),
+                'brasG': dict(rot=1.4 * b + 0.5), 'brasD': dict(rot=-1.4 * b - 0.5),
+                'capeG': dict(rot=2.4 * sin(2 * pi * u - 1.6)), 'capeD': dict(rot=2.4 * sin(2 * pi * u - 2.1)), 'capeM': dict(rot=3 * sin(2 * pi * u - 1.0))}
+    finir(G, {'attente': boucle(G, repos, n=20)})
+
+
+TOUS = dict(grosbec=grosbec, colosse=colosse, souffleur=souffleur, porteur=porteur, glouton=glouton, frileux=frileux, sauteur=sauteur, singe=singe)
 if __name__ == '__main__':
     for t in (sys.argv[1:] or list(TOUS)):
         t0 = time.time(); TOUS[t](); print('   ', round(time.time() - t0), 's')

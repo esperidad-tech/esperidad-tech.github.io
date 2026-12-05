@@ -21,7 +21,7 @@ for f in ['outils', 'decor', 'golems', 'grosbec']:
         # planches du combat du Barde (relues à chaque construction : elles changent souvent) et des golems animés ici
         import subprocess; subprocess.run([sys.executable, os.path.join(ici, 'outils', 'golems', 'planches.py')], check=True)
         t = open(os.path.join(ici, 'decor-temple.js'), encoding='utf8').read() + '\nconst FILMS = {};\n' + open(os.path.join(ici, 'films-alchimiste.js'), encoding='utf8').read()
-        gbj = os.path.join(ici, 'outils', 'films', 'grosbec', 'sortie', 'grosbec.json')   # (version 16) Grosbec filmé
+        gbj = os.path.join(ici, 'outils', 'films', 'grosbec', 'sortie', 'grosbec-gestes.json')   # (version 18) les gestes de Grosbec filmé (grosbec.py)
         if os.path.exists(gbj): t += '\nFILMS.grosbec = ' + open(gbj, encoding='utf8').read() + ';\n'
     if f == 'golems':
         t = golems_ouverts(t) + '\n' + open(os.path.join(ici, 'golems-alchimiste.js'), encoding='utf8').read()

@@ -30,7 +30,7 @@ REPRIS = dict(
     lourd=('colosse', {'': 'face'}, 1),
     cracheur=('mortier', {'': 'face'}, 1),
     berserker=('belier', {'': 'face'}, 1),
-    chevalier=('cuirasse', {'': 'face'}, 1),
+    chevalier=('cuirasse', {'': 'face', '=': 'boule'}, 1),     # ('=' : tous les films de cette vue, sous leur nom — sa boule)
 )
 FILMS_GARDES = ('marche', 'attaque')   # (la mort : ici, un golem détruit éclate ou s'envole ; pas de film)
 
@@ -87,15 +87,15 @@ def repris():
             V = FB[nom][vue]; atl = cv2.imread(os.path.join(BARDE, 'images', 'golems', f'{nom}-{vue}.webp'), cv2.IMREAD_UNCHANGED)
             assert atl is not None and atl.shape[2] == 4, (nom, vue)
             k = haut / V['haut']
-            for film in FILMS_GARDES:
+            for film in (list(V['films']) if suf == '=' else FILMS_GARDES):
                 if film not in V['films']: continue
                 L = []
                 for r in V['films'][film]:
                     if r is None: L.append(None); continue
                     sx, sy, w, h, ox, oy = r; im = atl[sy:sy + h, sx:sx + w]
                     L.append((premul_resize(im, max(1, round(w * k)), max(1, round(h * k))), ox * k, oy * k))
-                films[film + suf] = L
-                if film in V.get('coup', {}): coup[film + suf] = V['coup'][film]
+                nomf = film if suf == '=' else film + suf; films[nomf] = L
+                if film in V.get('coup', {}): coup[nomf] = V['coup'][film]
         out[type_] = ecrire(type_, haut, sens, films, coup)
     return out
 
