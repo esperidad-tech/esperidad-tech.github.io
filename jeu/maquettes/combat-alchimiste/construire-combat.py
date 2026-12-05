@@ -18,6 +18,8 @@ for f in ['outils', 'decor', 'golems', 'grosbec']:
     t = open(os.path.join(mod, f + '.js'), encoding='utf8').read()
     if f == 'decor':   # (version 16) le temple de Romain à la place de la grande salle ; et les images du rôdeur animé (combat du Barde)
         t = open(os.path.join(ici, 'decor-temple.js'), encoding='utf8').read() + '\n' + open(os.path.join(ici, '..', 'combat-barde', 'src', 'films-data.js'), encoding='utf8').read()
+        gbj = os.path.join(ici, 'outils', 'films', 'grosbec', 'sortie', 'grosbec.json')   # (version 16) Grosbec filmé
+        if os.path.exists(gbj): t += '\nFILMS.grosbec = ' + open(gbj, encoding='utf8').read() + ';\n'
     if f == 'golems':
         t = golems_ouverts(t) + '\n' + open(os.path.join(ici, 'golems-alchimiste.js'), encoding='utf8').read()
     scripts += '<script>/* modèles du combat du Barde (modeles/' + f + '.js) */\n' + t + '\n</script>\n'
@@ -27,6 +29,9 @@ for f in ['moteur', 'bruitages', 'musiques']:
     scripts += '<script>/* Atelier des sons (jeu/donjon/essai/sons/' + f + '.js) */\n' + open(os.path.join(sons, f + '.js'), encoding='utf8').read() + '\n</script>\n'
 scripts += '<script>\n' + open(os.path.join(ici, 'sons-combat.js'), encoding='utf8').read() + '\n</script>\n'
 s = s.replace('<!--SCRIPTS-->', scripts)
+# (5 déc.) la page publiée comme artefact n'a plus la petite remise à zéro du canevas : sans elle, l'écran de fin ([hidden]) restait
+# par-dessus le jeu et cachait les fioles. On l'écrit nous-mêmes.
+s = '<style>body{margin:0}[hidden]{display:none!important}</style>\n' + s
 open(os.path.join(ici, 'pieges-alchimiste.html'), 'w', encoding='utf8').write(s)
 print(len(s) // 1024, 'Ko')
 # (26 novembre) la page du site, dans la salle des jeux : brumeval/combat-alchimiste.html de la branche main. Le canevas claude.ai

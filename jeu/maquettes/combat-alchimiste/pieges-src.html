@@ -2635,8 +2635,26 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     }
   }
   function ombre(x, Y, r) { ctx.fillStyle = "rgba(0,0,0,.42)"; ell(x, Y, r, r * 0.42); ctx.fill(); }
+  // (version 16, Romain 16 h 28 : « les éléments de décor… les créer par Higgsfield, qu'ils correspondent au style de la salle ») :
+  // la fontaine, la charrette et les tonneaux de farine sont des images Higgsfield (outils/decor_props.py → images/decor/), vues
+  // un peu de dessus comme le parvis, à la lumière de nuit. Leur place et leur rôle dans le jeu ne changent pas.
+  var DECOR_IMG = {}, DECOR_M = { fontaine: { w: 360, h: 281, eau: [180.5, 108.1, 141.6, 88.6] }, charrette: { w: 360, h: 314 }, tonneau: { w: 257, h: 360 } };
+  function imgDecor(nom) { var d = DECOR_IMG[nom]; if (!d) { d = DECOR_IMG[nom] = { im: new Image(), ok: false }; d.im.onload = function () { d.ok = true; }; d.im.src = "images/decor/" + nom + ".webp"; } return d.ok ? d.im : null; }
   function dessinerFontaine() {
-    var x = FONTAINE.x, Y = sy(FONTAINE.fy * L.D), r = FONTAINE.r;
+    var x = FONTAINE.x, Y = sy(FONTAINE.fy * L.D), r = FONTAINE.r, imF = imgDecor("fontaine");
+    if (imF) {
+      var M = DECOR_M.fontaine, pfF = prof(FONTAINE.fy * L.D), wF = r * 2.9 * pfF, kF = wF / M.w, hF = M.h * kF, F2 = S.fontaine;
+      ombre(x, Y + 4, wF * 0.42);
+      ctx.drawImage(imF, x - wF / 2, Y + 6 - hF, wF, hF);
+      var ex = x - wF / 2 + M.eau[0] * kF, ey = Y + 6 - hF + M.eau[1] * kF, erx = M.eau[2] * kF * 0.92, ery = Math.min(M.eau[3], M.eau[2] * 0.42) * kF;
+      if (F2 && F2.type === "boue") { ctx.fillStyle = "rgba(110,76,44,.92)"; ell(ex, ey, erx, ery); ctx.fill(); }
+      if (F2 && F2.type === "elec") {
+        ctx.strokeStyle = "rgba(255,240,120," + (0.5 + 0.5 * Math.random()) + ")"; ctx.lineWidth = 1.6;
+        for (var z2 = 0; z2 < 4; z2++) { var a2 = Math.random() * 6.28, px2 = ex + Math.cos(a2) * erx * 0.8, py2 = ey + Math.sin(a2) * ery * 0.8; ctx.beginPath(); ctx.moveTo(px2, py2); for (var q2 = 0; q2 < 3; q2++) { px2 += (Math.random() - 0.5) * 16; py2 -= Math.random() * 10; ctx.lineTo(px2, py2); } ctx.stroke(); }
+        ctx.strokeStyle = "rgba(255,240,120,.25)"; ctx.lineWidth = 2; ell(x, Y, r + 46, (r + 46) * FY); ctx.stroke();
+      }
+      return;
+    }
     ctx.fillStyle = "#12222f"; ell(x, Y + 6, r, r * FY); ctx.fill(); ctx.fillRect(x - r, Y - 6, 2 * r, 12);
     ctx.fillStyle = "#5d4831"; ctx.fillRect(x - r, Y - 1, 2 * r, 3);
     ctx.fillStyle = "#2f4a5c"; ell(x, Y - 6, r, r * FY); ctx.fill(); ctx.strokeStyle = "rgba(244,210,124,.75)"; ctx.lineWidth = 1.2; ctx.stroke();
@@ -2652,7 +2670,14 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     ctx.beginPath(); ctx.moveTo(x, Y - 30); ctx.quadraticCurveTo(x - 10, Y - 34, x - 12, Y - 14); ctx.moveTo(x, Y - 30); ctx.quadraticCurveTo(x + 10, Y - 34, x + 12, Y - 14); ctx.stroke();
   }
   function dessinerCharrette(o) {
-    var x = o.x, Y = sy(o.y), tour = o.roule / 9;
+    var x = o.x, Y = sy(o.y), tour = o.roule / 9, imC = imgDecor("charrette");
+    if (imC) {
+      var MC = DECOR_M.charrette, pfC = prof(o.y), wC = o.r * 3.3 * pfC, hC = MC.h * wC / MC.w, bC = Math.abs(Math.sin(o.roule * 0.5)) * 2.5 * (Math.hypot(o.vx, o.vy) > 8 ? 1 : 0);
+      ombre(x, Y, o.r + 4);
+      ctx.save(); ctx.translate(x, Y + 3 - bC); ctx.rotate(Math.sin(o.roule * 0.25) * 0.04 * (Math.hypot(o.vx, o.vy) > 8 ? 1 : 0)); ctx.drawImage(imC, -wC / 2, -hC, wC, hC);
+      if (o.savon > 0) { ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 1.2; [[-20, -2, 3], [-8, 1, 2.5], [6, 0, 3.5], [19, -1, 2.5]].forEach(function (b) { rond(b[0], b[1], b[2]); ctx.stroke(); }); }
+      ctx.restore(); return;
+    }
     ombre(x, Y, o.r + 4);
     ctx.save(); ctx.translate(x, Y);
     // brancards
@@ -2675,8 +2700,12 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
   }
   function dessinerTonneau(o) {
     if (o.type === "charrette") return dessinerCharrette(o);
-    var x = o.x, Y = sy(o.y);
+    var x = o.x, Y = sy(o.y), imT = imgDecor("tonneau");
     ombre(x, Y, o.r + 1);
+    if (imT) {   // il tangue quand il roule
+      var MT = DECOR_M.tonneau, pfT = prof(o.y), hT = o.r * 3.1 * pfT, wT = MT.w * hT / MT.h, va = Math.hypot(o.vx, o.vy) > 8 ? 1 : 0;
+      ctx.save(); ctx.translate(x, Y + 2); ctx.rotate(Math.sin(o.roule * 0.35) * 0.18 * va); ctx.drawImage(imT, -wT / 2, -hT, wT, hT); ctx.restore(); return;
+    }
     ctx.save(); ctx.translate(x, Y - 12);
     ctx.fillStyle = "#7A5634"; ctx.strokeStyle = "#3A2614"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.rect(-10, -9, 20, 20); ctx.fill(); ctx.stroke();
@@ -2692,6 +2721,27 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
   // pied, les deux poings au ciel), sa colère (les poings qui battent ; la grosse : « silence », les poings au ciel puis il les abat),
   // son bouclier (les deux paumes en avant), un coup reçu (« touché »). Son casque se fend à mesure qu'il perd de la vie.
   var GROS_V = 1880;   // (version 16) la ligne de l'image debout où Grosbec pose les pieds : le pied de l'escalier
+  // (version 16, Romain 16 h 25 : « le modèle de Grosbec… en mode pantin… une animation avec Higgsfield ») : GROSBEC FILMÉ. Son image
+  // validée, repeinte vue un peu de dessus (Higgsfield b542bb14), animée par huit vidéos (outils/films/grosbec/) : l'attente en boucle,
+  // l'appel d'un portail (retourné pour l'autre côté), la grosse salve, la colère, le grand cri, le coup encaissé, la garde, la défaite.
+  // Les gestes du jeu ne changent pas : chaque « Gros.jouer » choisit aussi son film. Tant que la planche n'est pas chargée, l'ancien modèle.
+  var GBF = { nom: null, t0: 0, cote: 1, fin: 0 }, GBF_IMG = null, GBF_OK = false, GB_HAUT = 150;
+  var GBF_MAP = { envoi: "appel", grande: "salve", rage: "colere", silence: "cri", garde: "garde", touche: "touche" };
+  var GBF_DUR = { appel: 1.7, salve: 2.4, colere: 2.0, cri: 2.0, garde: 1.5, touche: 1.1, attente: 4.0 };
+  (function () { var j = Gros.jouer; Gros.jouer = function (nom, quand, cote) { if (GBF_MAP[nom]) { GBF.nom = GBF_MAP[nom]; GBF.t0 = quand; GBF.cote = cote || 1; } return j.apply(this, arguments); }; })();
+  function filmGrosbec(tps, x, Y) {
+    if (typeof FILMS === "undefined" || !FILMS.grosbec) return false;
+    if (!GBF_IMG) { GBF_IMG = new Image(); GBF_IMG.onload = function () { GBF_OK = true; }; GBF_IMG.src = "images/golems/grosbec-face.webp"; }
+    if (!GBF_OK) return false;
+    var V = FILMS.grosbec.face, nom = "attente", u = (tps % GBF_DUR.attente) / GBF_DUR.attente, mir = 1;
+    if (S.B.pv <= 0) { if (!GBF.fin) GBF.fin = performance.now(); nom = "defaite"; u = Math.min(0.999, (performance.now() - GBF.fin) / 1300); }
+    else if (GBF.nom && tps >= GBF.t0 && tps - GBF.t0 < GBF_DUR[GBF.nom]) { nom = GBF.nom; u = (tps - GBF.t0) / GBF_DUR[nom]; if (nom === "appel" && GBF.cote < 0) mir = -1; }
+    var L2 = V.films[nom] || V.films.attente, r = L2[Math.min(L2.length - 1, Math.floor(u * L2.length))] || L2[0];
+    if (!r) return false;
+    var f = GB_HAUT / V.haut;
+    ctx.save(); ctx.translate(x, Y); ctx.scale(mir * f, f); ctx.drawImage(GBF_IMG, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]); ctx.restore();
+    return true;
+  }
   var G_ECH = 0.5, GB = { k: 0, vu: null, tHit: -9, tAllez: -9, tGarde: -9, cote: 1, dernier: 0 };
   Gros.G.grande = function () {
     var H = { gx: -64, gy: -152, gz: 12, dx: 64, dy: -152, dz: 12, penche: -0.18, hoche: -0.32, bas: 4, yeux: 2.4, cape: -0.5, lumC: 2.2, lumG: 2, lumD: 2 };
@@ -2720,14 +2770,14 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     else if (!A && S.bouclierV > 0.3 && tps > GB.tGarde) { Gros.jouer("garde", tps); GB.tGarde = tps + 0.6; }
     if (B.hit > 0.3 && tps - GB.tHit > 0.9 && (!A || A.nom === "bouclier")) { GB.tHit = tps; Gros.jouer("touche", tps, Math.random() < 0.5 ? -1 : 1); }
     var rage = Math.max(S.rageV || 0, Math.min(1, (S.colere || 0) / 3) * 0.6);
-    Gros.rafraichir(tps, { pul: Math.pow(Math.max(0, Math.sin(tps * 5.86)), 2) * 0.7, mode: "combat", colere: rage, fissures: Math.min(5, Math.floor((1 - B.pv / PV_B) * 5.3)) },
+    if (!GBF_OK) Gros.rafraichir(tps, { pul: Math.pow(Math.max(0, Math.sin(tps * 5.86)), 2) * 0.7, mode: "combat", colere: rage, fissures: Math.min(5, Math.floor((1 - B.pv / PV_B) * 5.3)) },
       A || B.hit > 0 || tps - GB.tHit < 1 ? (LEGER ? 9 : 14) : (LEGER ? 5 : 8));   // il n'est repeint que quelques fois par seconde (plus souvent quand il fait un geste)
     if (S.rageV > 0.05) {
       var ga = ctx.createRadialGradient(x, Y - 70, 12, x, Y - 70, 100); ga.addColorStop(0, "rgba(255,70,40," + (0.35 * S.rageV * (0.7 + 0.3 * Math.sin(tps * 12))) + ")"); ga.addColorStop(1, "rgba(255,70,40,0)");
       ctx.fillStyle = ga; rond(x, Y - 70, 100); ctx.fill();
       if (Math.random() < 0.5 * S.rageV) part({ x: x + (Math.random() - 0.5) * 16, y: S.B.y, z: 132, vx: (Math.random() - 0.5) * 30, vz: 70, g: -20, dur: 0.9, r: 4, r1: 11, c: "vapeur", a: 0.75 });
     }
-    Gros.dessiner(ctx, x, Y + 2);
+    if (!filmGrosbec(tps, x, Y + 2)) Gros.dessiner(ctx, x, Y + 2);
     // son bouclier : un dôme doré, nid d'abeilles, qui s'allume quand un coup rebondit
     if (S.bouclierV > 0.02) {
       var al = S.bouclierV * (1 + S.bouclierFlash * 2), cy = Y - 66, rx = 66, ry = 86;

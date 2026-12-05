@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}</style>
+<style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Les Pièges de l'Alchimiste</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4428,6 +4429,8 @@ const Decor = (() => {
 
 // (fabriqué par outils/films/films.py : les images des golems animés par les vidéos Higgsfield ; ne pas modifier à la main)
 const FILMS = {"rodeur":{"face":{"haut":330,"films":{"marche":[[1526,1063,288,333,-25.4,-330.8],[0,1407,283,326,-26.2,-329.2],[1246,1063,278,336,-27.0,-327.7],[326,712,274,348,-26.2,-326.2],[0,0,271,356,-24.7,-328.5],[273,0,274,356,-23.9,-329.2],[1104,358,276,351,-21.6,-329.2],[872,712,281,346,-20.8,-328.5],[351,1063,288,340,-20.1,-328.5],[943,1063,301,337,-28.5,-330.0],[0,712,324,349,-49.9,-333.1],[549,0,323,352,-49.1,-335.4],[1155,712,313,346,-40.7,-334.6],[641,1063,300,339,-31.5,-332.3]],"attaque":[[874,0,274,352,-21.6,-329.2],[1150,0,274,352,-21.6,-329.2],[1426,0,274,352,-21.6,-329.2],[602,712,268,347,-19.3,-324.6],[1000,1735,283,309,-27.7,-338.4],[1055,2052,304,251,-33.1,-340.7],[1361,2052,335,245,-55.3,-340.7],[370,2052,339,263,-59.1,-340.7],[711,2052,342,263,-62.1,-340.7],[0,1063,349,342,-69.0,-320.1],[1382,358,273,350,-21.6,-327.7],[1657,358,271,350,-20.8,-326.9],[1702,0,273,352,-21.6,-329.2],[0,358,274,352,-21.6,-329.2],[276,358,274,352,-21.6,-329.2],[552,358,274,352,-21.6,-329.2]],"mort":[[828,358,274,352,-21.6,-329.2],[1620,1735,310,286,-30.0,-331.5],[1285,1735,333,302,-53.0,-295.6],[1470,712,308,346,-54.5,-339.2],[676,1735,322,310,-54.5,-302.5],[0,1735,322,315,-54.5,-307.8],[285,1407,320,318,-54.5,-310.9],[607,1407,321,318,-54.5,-310.9],[930,1407,321,318,-54.5,-310.9],[1253,1407,321,318,-54.5,-310.9],[1576,1407,320,317,-54.5,-310.1],[324,1735,350,311,-87.4,-284.9],[0,2319,368,242,-88.1,-220.3],[0,2052,368,265,-88.1,-238.6],[370,2319,368,219,-88.1,-198.1],[740,2319,368,204,-88.1,-183.2]]},"coup":{"attaque":6}}}};
+
+FILMS.grosbec = {"face":{"haut":330,"films":{"attente":[[252,675,248,332,-123.4,-330.6],[502,675,248,332,-123.4,-331.2],[1779,0,249,333,-123.4,-332.4],[248,0,251,335,-124.6,-333.6],[501,0,253,335,-125.2,-334.3],[756,0,253,335,-125.2,-334.3],[1011,0,254,335,-125.8,-334.3],[1267,0,254,335,-125.8,-334.3],[1523,0,254,335,-125.8,-333.6],[0,340,251,333,-124.6,-332.4],[253,340,248,333,-124.0,-331.8],[503,340,245,333,-123.4,-332.1],[750,340,245,333,-123.4,-331.8],[752,675,245,332,-123.4,-331.5],[999,675,245,332,-122.8,-330.6],[0,1010,248,331,-122.8,-330.0],[1246,675,248,332,-120.4,-331.2],[997,340,247,333,-119.2,-331.8],[1246,340,247,333,-119.2,-331.8],[1495,340,247,333,-118.6,-332.1],[1744,340,247,333,-119.2,-331.8],[1496,675,248,332,-120.4,-331.2],[1746,675,249,332,-122.2,-331.2],[0,675,250,333,-123.4,-331.8]],"appel":[[698,1010,209,321,-106.4,-330.6],[1493,1666,210,320,-107.0,-330.0],[1062,1989,216,319,-109.4,-329.4],[1280,1989,230,319,-110.7,-329.4],[1512,1989,236,319,-107.6,-328.8],[909,1010,234,321,-105.8,-330.6],[1145,1010,234,321,-114.9,-330.6],[1381,1010,236,321,-115.5,-330.6],[1619,1010,237,321,-109.4,-330.6],[0,1343,228,321,-103.4,-331.2],[230,1343,233,321,-104.6,-331.2],[465,1343,234,321,-105.8,-331.2],[701,1343,226,321,-106.4,-330.6],[1750,1989,234,319,-106.4,-329.4],[0,2311,235,319,-107.0,-329.4],[237,2311,220,319,-107.0,-329.4],[929,1343,213,321,-107.0,-330.0],[1144,1343,211,321,-107.0,-330.0]],"salve":[[1400,4503,197,293,-100.3,-311.2],[1599,4503,199,293,-100.9,-311.2],[765,4801,209,291,-105.2,-309.4],[1433,4801,236,289,-118.6,-306.9],[0,4801,251,292,-124.0,-310.0],[1485,4202,245,296,-123.1,-314.2],[865,3585,254,307,-125.8,-324.8],[459,2311,253,319,-125.8,-337.3],[714,2311,252,319,-125.8,-336.7],[968,2311,246,319,-125.8,-337.3],[1216,2311,254,319,-125.8,-337.3],[1472,2311,241,319,-113.1,-337.3],[1715,2311,215,319,-87.3,-337.3],[0,2632,220,319,-92.4,-337.3],[222,2632,219,319,-91.2,-337.3],[0,0,246,338,-125.8,-337.3],[1130,3896,254,300,-125.8,-299.3],[253,4801,254,292,-125.8,-291.1],[696,4503,250,295,-125.8,-294.2],[0,3896,250,304,-125.8,-303.3],[222,3271,228,311,-125.8,-310.0],[1286,2953,224,313,-125.8,-311.8]],"colere":[[1357,1343,211,321,-107.0,-330.6],[1570,1343,214,321,-108.8,-330.6],[1705,1666,217,320,-110.1,-330.0],[1711,2632,211,316,-107.0,-326.4],[1733,3271,198,310,-100.3,-319.7],[0,3585,192,309,-97.3,-319.1],[402,3585,205,308,-104.0,-318.5],[194,3585,206,309,-104.6,-319.1],[452,3271,208,311,-105.8,-321.5],[662,3271,208,311,-103.4,-321.5],[1377,3585,242,305,-114.3,-314.8],[1121,3585,254,307,-125.8,-316.6],[609,3585,254,308,-125.8,-318.5],[0,3271,220,312,-114.3,-322.1],[0,2953,207,316,-104.6,-325.7],[443,2632,208,319,-104.6,-328.8],[0,1989,210,320,-106.4,-330.0],[1786,1343,211,321,-107.0,-330.6]],"cri":[[212,1989,210,320,-107.0,-330.0],[424,1989,211,320,-107.6,-330.0],[209,2953,227,316,-114.9,-325.7],[1386,3896,217,300,-111.9,-310.0],[872,3271,217,311,-117.9,-320.9],[1512,2953,222,313,-119.2,-323.3],[509,4801,254,292,-125.8,-291.1],[1024,4202,254,297,-125.8,-296.0],[256,4202,254,298,-125.8,-297.2],[1605,3896,254,299,-125.8,-297.8],[512,4202,254,298,-125.8,-297.2],[768,4202,254,298,-125.8,-296.6],[1732,4202,254,296,-125.8,-294.8],[476,3896,254,302,-125.8,-300.9],[1736,2953,242,313,-123.4,-320.9],[653,2632,214,318,-109.4,-327.6],[637,1989,209,320,-106.4,-329.4],[0,1666,211,321,-107.0,-330.0]],"touche":[[213,1666,211,321,-107.0,-330.6],[426,1666,211,321,-107.0,-330.6],[459,1010,237,322,-122.8,-332.4],[0,4202,254,299,-125.8,-312.4],[976,4801,247,291,-121.0,-308.7],[0,4503,239,296,-118.6,-313.6],[241,4503,240,296,-119.2,-313.6],[948,4503,229,295,-119.2,-313.0],[1179,4503,219,294,-120.4,-308.1],[252,3896,222,303,-97.9,-312.4],[1091,3271,225,311,-100.9,-320.3],[438,2953,218,316,-111.3,-325.7],[848,1989,212,320,-108.2,-329.4],[639,1666,211,321,-107.0,-330.0]],"garde":[[852,1666,211,321,-107.0,-330.6],[1065,1666,213,321,-107.6,-330.0],[658,2953,213,316,-108.2,-325.1],[483,4503,211,296,-103.4,-295.4],[1287,5095,254,277,-125.8,-276.0],[0,5095,221,278,-108.8,-277.2],[223,5095,206,278,-101.6,-277.2],[431,5095,212,278,-104.0,-277.2],[645,5095,212,278,-104.0,-277.2],[859,5095,212,278,-104.0,-277.2],[1073,5095,212,278,-104.0,-277.2],[1671,4801,212,279,-104.0,-277.8],[1225,4801,206,290,-101.6,-288.7],[1318,3271,209,311,-106.4,-310.0],[250,1010,207,323,-106.4,-327.0],[1280,1666,211,321,-107.0,-330.0]],"defaite":[[869,2632,208,317,-105.8,-327.6],[1079,2632,208,317,-105.8,-327.6],[1289,2632,209,317,-106.4,-327.6],[1500,2632,209,317,-105.8,-327.6],[873,2953,206,316,-104.6,-326.4],[1081,2953,203,315,-102.8,-325.1],[1529,3271,202,311,-102.2,-322.1],[1621,3585,190,305,-94.3,-315.4],[732,3896,194,301,-94.9,-311.8],[928,3896,200,301,-98.5,-311.2],[1280,4202,203,297,-102.2,-307.5],[1543,5095,226,275,-114.3,-286.3],[1771,5095,254,213,-125.8,-215.2],[1024,5375,254,209,-125.8,-212.8],[0,5375,254,213,-125.8,-215.2],[256,5375,254,211,-125.8,-214.0],[768,5375,254,210,-125.8,-212.8],[512,5375,254,211,-125.8,-213.4]]},"coup":{}}};
 
 </script>
 <script>/* modèles du combat du Barde (modeles/golems.js) */
@@ -9951,8 +9954,26 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
     }
   }
   function ombre(x, Y, r) { ctx.fillStyle = "rgba(0,0,0,.42)"; ell(x, Y, r, r * 0.42); ctx.fill(); }
+  // (version 16, Romain 16 h 28 : « les éléments de décor… les créer par Higgsfield, qu'ils correspondent au style de la salle ») :
+  // la fontaine, la charrette et les tonneaux de farine sont des images Higgsfield (outils/decor_props.py → images/decor/), vues
+  // un peu de dessus comme le parvis, à la lumière de nuit. Leur place et leur rôle dans le jeu ne changent pas.
+  var DECOR_IMG = {}, DECOR_M = { fontaine: { w: 360, h: 281, eau: [180.5, 108.1, 141.6, 88.6] }, charrette: { w: 360, h: 314 }, tonneau: { w: 257, h: 360 } };
+  function imgDecor(nom) { var d = DECOR_IMG[nom]; if (!d) { d = DECOR_IMG[nom] = { im: new Image(), ok: false }; d.im.onload = function () { d.ok = true; }; d.im.src = "images/decor/" + nom + ".webp"; } return d.ok ? d.im : null; }
   function dessinerFontaine() {
-    var x = FONTAINE.x, Y = sy(FONTAINE.fy * L.D), r = FONTAINE.r;
+    var x = FONTAINE.x, Y = sy(FONTAINE.fy * L.D), r = FONTAINE.r, imF = imgDecor("fontaine");
+    if (imF) {
+      var M = DECOR_M.fontaine, pfF = prof(FONTAINE.fy * L.D), wF = r * 2.9 * pfF, kF = wF / M.w, hF = M.h * kF, F2 = S.fontaine;
+      ombre(x, Y + 4, wF * 0.42);
+      ctx.drawImage(imF, x - wF / 2, Y + 6 - hF, wF, hF);
+      var ex = x - wF / 2 + M.eau[0] * kF, ey = Y + 6 - hF + M.eau[1] * kF, erx = M.eau[2] * kF * 0.92, ery = Math.min(M.eau[3], M.eau[2] * 0.42) * kF;
+      if (F2 && F2.type === "boue") { ctx.fillStyle = "rgba(110,76,44,.92)"; ell(ex, ey, erx, ery); ctx.fill(); }
+      if (F2 && F2.type === "elec") {
+        ctx.strokeStyle = "rgba(255,240,120," + (0.5 + 0.5 * Math.random()) + ")"; ctx.lineWidth = 1.6;
+        for (var z2 = 0; z2 < 4; z2++) { var a2 = Math.random() * 6.28, px2 = ex + Math.cos(a2) * erx * 0.8, py2 = ey + Math.sin(a2) * ery * 0.8; ctx.beginPath(); ctx.moveTo(px2, py2); for (var q2 = 0; q2 < 3; q2++) { px2 += (Math.random() - 0.5) * 16; py2 -= Math.random() * 10; ctx.lineTo(px2, py2); } ctx.stroke(); }
+        ctx.strokeStyle = "rgba(255,240,120,.25)"; ctx.lineWidth = 2; ell(x, Y, r + 46, (r + 46) * FY); ctx.stroke();
+      }
+      return;
+    }
     ctx.fillStyle = "#12222f"; ell(x, Y + 6, r, r * FY); ctx.fill(); ctx.fillRect(x - r, Y - 6, 2 * r, 12);
     ctx.fillStyle = "#5d4831"; ctx.fillRect(x - r, Y - 1, 2 * r, 3);
     ctx.fillStyle = "#2f4a5c"; ell(x, Y - 6, r, r * FY); ctx.fill(); ctx.strokeStyle = "rgba(244,210,124,.75)"; ctx.lineWidth = 1.2; ctx.stroke();
@@ -9968,7 +9989,14 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
     ctx.beginPath(); ctx.moveTo(x, Y - 30); ctx.quadraticCurveTo(x - 10, Y - 34, x - 12, Y - 14); ctx.moveTo(x, Y - 30); ctx.quadraticCurveTo(x + 10, Y - 34, x + 12, Y - 14); ctx.stroke();
   }
   function dessinerCharrette(o) {
-    var x = o.x, Y = sy(o.y), tour = o.roule / 9;
+    var x = o.x, Y = sy(o.y), tour = o.roule / 9, imC = imgDecor("charrette");
+    if (imC) {
+      var MC = DECOR_M.charrette, pfC = prof(o.y), wC = o.r * 3.3 * pfC, hC = MC.h * wC / MC.w, bC = Math.abs(Math.sin(o.roule * 0.5)) * 2.5 * (Math.hypot(o.vx, o.vy) > 8 ? 1 : 0);
+      ombre(x, Y, o.r + 4);
+      ctx.save(); ctx.translate(x, Y + 3 - bC); ctx.rotate(Math.sin(o.roule * 0.25) * 0.04 * (Math.hypot(o.vx, o.vy) > 8 ? 1 : 0)); ctx.drawImage(imC, -wC / 2, -hC, wC, hC);
+      if (o.savon > 0) { ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 1.2; [[-20, -2, 3], [-8, 1, 2.5], [6, 0, 3.5], [19, -1, 2.5]].forEach(function (b) { rond(b[0], b[1], b[2]); ctx.stroke(); }); }
+      ctx.restore(); return;
+    }
     ombre(x, Y, o.r + 4);
     ctx.save(); ctx.translate(x, Y);
     // brancards
@@ -9991,8 +10019,12 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
   }
   function dessinerTonneau(o) {
     if (o.type === "charrette") return dessinerCharrette(o);
-    var x = o.x, Y = sy(o.y);
+    var x = o.x, Y = sy(o.y), imT = imgDecor("tonneau");
     ombre(x, Y, o.r + 1);
+    if (imT) {   // il tangue quand il roule
+      var MT = DECOR_M.tonneau, pfT = prof(o.y), hT = o.r * 3.1 * pfT, wT = MT.w * hT / MT.h, va = Math.hypot(o.vx, o.vy) > 8 ? 1 : 0;
+      ctx.save(); ctx.translate(x, Y + 2); ctx.rotate(Math.sin(o.roule * 0.35) * 0.18 * va); ctx.drawImage(imT, -wT / 2, -hT, wT, hT); ctx.restore(); return;
+    }
     ctx.save(); ctx.translate(x, Y - 12);
     ctx.fillStyle = "#7A5634"; ctx.strokeStyle = "#3A2614"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.rect(-10, -9, 20, 20); ctx.fill(); ctx.stroke();
@@ -10008,6 +10040,27 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
   // pied, les deux poings au ciel), sa colère (les poings qui battent ; la grosse : « silence », les poings au ciel puis il les abat),
   // son bouclier (les deux paumes en avant), un coup reçu (« touché »). Son casque se fend à mesure qu'il perd de la vie.
   var GROS_V = 1880;   // (version 16) la ligne de l'image debout où Grosbec pose les pieds : le pied de l'escalier
+  // (version 16, Romain 16 h 25 : « le modèle de Grosbec… en mode pantin… une animation avec Higgsfield ») : GROSBEC FILMÉ. Son image
+  // validée, repeinte vue un peu de dessus (Higgsfield b542bb14), animée par huit vidéos (outils/films/grosbec/) : l'attente en boucle,
+  // l'appel d'un portail (retourné pour l'autre côté), la grosse salve, la colère, le grand cri, le coup encaissé, la garde, la défaite.
+  // Les gestes du jeu ne changent pas : chaque « Gros.jouer » choisit aussi son film. Tant que la planche n'est pas chargée, l'ancien modèle.
+  var GBF = { nom: null, t0: 0, cote: 1, fin: 0 }, GBF_IMG = null, GBF_OK = false, GB_HAUT = 150;
+  var GBF_MAP = { envoi: "appel", grande: "salve", rage: "colere", silence: "cri", garde: "garde", touche: "touche" };
+  var GBF_DUR = { appel: 1.7, salve: 2.4, colere: 2.0, cri: 2.0, garde: 1.5, touche: 1.1, attente: 4.0 };
+  (function () { var j = Gros.jouer; Gros.jouer = function (nom, quand, cote) { if (GBF_MAP[nom]) { GBF.nom = GBF_MAP[nom]; GBF.t0 = quand; GBF.cote = cote || 1; } return j.apply(this, arguments); }; })();
+  function filmGrosbec(tps, x, Y) {
+    if (typeof FILMS === "undefined" || !FILMS.grosbec) return false;
+    if (!GBF_IMG) { GBF_IMG = new Image(); GBF_IMG.onload = function () { GBF_OK = true; }; GBF_IMG.src = "images/golems/grosbec-face.webp"; }
+    if (!GBF_OK) return false;
+    var V = FILMS.grosbec.face, nom = "attente", u = (tps % GBF_DUR.attente) / GBF_DUR.attente, mir = 1;
+    if (S.B.pv <= 0) { if (!GBF.fin) GBF.fin = performance.now(); nom = "defaite"; u = Math.min(0.999, (performance.now() - GBF.fin) / 1300); }
+    else if (GBF.nom && tps >= GBF.t0 && tps - GBF.t0 < GBF_DUR[GBF.nom]) { nom = GBF.nom; u = (tps - GBF.t0) / GBF_DUR[nom]; if (nom === "appel" && GBF.cote < 0) mir = -1; }
+    var L2 = V.films[nom] || V.films.attente, r = L2[Math.min(L2.length - 1, Math.floor(u * L2.length))] || L2[0];
+    if (!r) return false;
+    var f = GB_HAUT / V.haut;
+    ctx.save(); ctx.translate(x, Y); ctx.scale(mir * f, f); ctx.drawImage(GBF_IMG, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]); ctx.restore();
+    return true;
+  }
   var G_ECH = 0.5, GB = { k: 0, vu: null, tHit: -9, tAllez: -9, tGarde: -9, cote: 1, dernier: 0 };
   Gros.G.grande = function () {
     var H = { gx: -64, gy: -152, gz: 12, dx: 64, dy: -152, dz: 12, penche: -0.18, hoche: -0.32, bas: 4, yeux: 2.4, cape: -0.5, lumC: 2.2, lumG: 2, lumD: 2 };
@@ -10036,14 +10089,14 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
     else if (!A && S.bouclierV > 0.3 && tps > GB.tGarde) { Gros.jouer("garde", tps); GB.tGarde = tps + 0.6; }
     if (B.hit > 0.3 && tps - GB.tHit > 0.9 && (!A || A.nom === "bouclier")) { GB.tHit = tps; Gros.jouer("touche", tps, Math.random() < 0.5 ? -1 : 1); }
     var rage = Math.max(S.rageV || 0, Math.min(1, (S.colere || 0) / 3) * 0.6);
-    Gros.rafraichir(tps, { pul: Math.pow(Math.max(0, Math.sin(tps * 5.86)), 2) * 0.7, mode: "combat", colere: rage, fissures: Math.min(5, Math.floor((1 - B.pv / PV_B) * 5.3)) },
+    if (!GBF_OK) Gros.rafraichir(tps, { pul: Math.pow(Math.max(0, Math.sin(tps * 5.86)), 2) * 0.7, mode: "combat", colere: rage, fissures: Math.min(5, Math.floor((1 - B.pv / PV_B) * 5.3)) },
       A || B.hit > 0 || tps - GB.tHit < 1 ? (LEGER ? 9 : 14) : (LEGER ? 5 : 8));   // il n'est repeint que quelques fois par seconde (plus souvent quand il fait un geste)
     if (S.rageV > 0.05) {
       var ga = ctx.createRadialGradient(x, Y - 70, 12, x, Y - 70, 100); ga.addColorStop(0, "rgba(255,70,40," + (0.35 * S.rageV * (0.7 + 0.3 * Math.sin(tps * 12))) + ")"); ga.addColorStop(1, "rgba(255,70,40,0)");
       ctx.fillStyle = ga; rond(x, Y - 70, 100); ctx.fill();
       if (Math.random() < 0.5 * S.rageV) part({ x: x + (Math.random() - 0.5) * 16, y: S.B.y, z: 132, vx: (Math.random() - 0.5) * 30, vz: 70, g: -20, dur: 0.9, r: 4, r1: 11, c: "vapeur", a: 0.75 });
     }
-    Gros.dessiner(ctx, x, Y + 2);
+    if (!filmGrosbec(tps, x, Y + 2)) Gros.dessiner(ctx, x, Y + 2);
     // son bouclier : un dôme doré, nid d'abeilles, qui s'allume quand un coup rebondit
     if (S.bouclierV > 0.02) {
       var al = S.bouclierV * (1 + S.bouclierFlash * 2), cy = Y - 66, rx = 66, ry = 86;
