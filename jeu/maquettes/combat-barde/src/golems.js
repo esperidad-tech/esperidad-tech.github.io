@@ -50,7 +50,10 @@ const Golems = (() => {
   // ---------- LES FILMS (5 déc., après-midi) : les golems repeints par Higgsfield vus un peu de dessus, comme le temple, puis
   // animés par des vidéos Higgsfield (marche sur place, attaque, mort) dont on a tiré les images. Romain : « que ça soit logique par
   // rapport à la perspective » ; « garder la définition des images peintes » ; « des transitions jolies, un effet un peu animé ».
-  // Pour l'instant : le rôdeur. Les autres gardent leurs morceaux découpés en attendant. ----------
+  // Pour l'instant : le rôdeur. Les autres gardent leurs morceaux découpés en attendant.
+  // Romain (5 déc., 15 h 12) : « il est jamais de profil… on est censé le voir uniquement de face » ; « un seul angle, ça devrait
+  // suffire » ; « tu le mets en miroir, d'un côté gauche et d'un côté droit » → la vue de face seule (plus de trois-quarts), en
+  // miroir pour ceux qui sortent à gauche du Barde (o.cote = 1) : tous marchent vers lui. ----------
   const FILM = { trotteur: 'rodeur' };
   const FD = typeof FILMS === 'undefined' ? {} : FILMS;
   for (const nom in FD) for (const vue in FD[nom]) {          // sa boîte (pour le teinter) : tout ce que ses images couvrent
@@ -67,7 +70,7 @@ const Golems = (() => {
   const filmPret = type => { const nom = FILM[type], f = nom && planchesFilm(nom); if (!f) return false; for (const v in f) if (!f[v].ok) return false; return true; };
   // quelle vue, quelle image : (o : comme pour les pantins, plus ta, P : le temps depuis qu'il arme, la durée d'un temps)
   function imageFilm(type, o, mort) {
-    const nom = FILM[type], F = FD[nom], vue = mort ? 'face' : (o.yaw ? 'trois' : 'face'), V = F[vue] || F.face, mir = !mort && o.yaw < 0 ? -1 : 1;
+    const nom = FILM[type], F = FD[nom], vue = 'face', V = F.face, mir = o.cote > 0 ? -1 : 1;   // (la vue de face a la tête vers la gauche : à gauche du Barde, on la retourne)
     const ch = (film, u) => { const L = V.films[film] || V.films.marche; let i = Math.max(0, Math.min(L.length - 1, Math.floor(u * L.length))); while (i > 0 && !L[i]) i--; return L[i] || L[0]; };
     let r;
     if (mort != null) r = ch('mort', Math.min(0.999, mort / 1.0));
@@ -252,7 +255,7 @@ const Golems = (() => {
     g.drawImage(p.img, r[0], r[1], r[2], r[3], -r[2] / 2 * f, -r[3] / 2 * f, r[2] * f, r[3] * f); g.restore();
   }
   // dessiner un golem : (x, y) ses pieds sur la toile ; sc sa taille (1 : à la profondeur du Barde)
-  // o : { yaw, etat, k, pied, phi, t, id, u, tf, sansBouclier, gele, teinte, alpha, grandit }
+  // o : { yaw, cote, etat, k, pied, phi, t, id, u, tf, sansBouclier, gele, teinte, alpha, grandit }
   function dessiner(g, type, x, y, sc, o, leve = 1) {
     const T = TYPES[type], top = y - T.haut * sc, film = FILM[type] && FD[FILM[type]] && filmPret(type);
     const nom = film ? null : choisir(type, o);
@@ -261,7 +264,7 @@ const Golems = (() => {
     const teinte = o.gele ? 'rgba(150,225,255,.45)' : o.teinte, alpha = o.alpha == null ? 1 : o.alpha;
     if (!teinte) { if (alpha < 1) g.globalAlpha = alpha; peindre(g); if (alpha < 1) g.globalAlpha = 1; return top; }
     // teinté : on le peint à part, on le colore, puis on le pose
-    const VF = film ? FD[FILM[type]][o.yaw ? 'trois' : 'face'] || FD[FILM[type]].face : null;
+    const VF = film ? FD[FILM[type]].face : null;
     const def = film ? { haut: VF.haut, boite: VF.boite } : DEF[nom], f = T.haut * sc / def.haut, b = def.boite, m = g.getTransform(), K = Math.max(0.5, Math.hypot(m.a, m.b));
     const marge = 0.25, hw = Math.max(-b[0], b[0] + b[2]) * (1 + marge) * f, bw = 2 * hw, bh = b[3] * (1 + 2 * marge) * f, bx = x - hw, by = y - b[3] * (1 + marge) * f;
     const cw = Math.ceil(bw * K), ch = Math.ceil(bh * K);

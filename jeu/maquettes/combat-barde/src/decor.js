@@ -12,7 +12,11 @@ const Decor = (() => {
   // Romain (5 déc., 13 h 24) : « ils arrivent à 2 centimètres du Barde… il faut qu'ils arrivent de plus loin, que ça soit plus
   // lisible » → les portails du fond au pied des marches (V0), et là où un golem s'arrête pour frapper (le contact du jeu : 74 unités
   // devant le Barde) posé à VC pixels de l'image AU-DESSUS des pieds du Barde (avant : à peine 200).
-  const IW = 2160, IH = 3840, VH = 264, V0 = 2040, VC = 420, CONTACT = 74;
+  // Puis (15 h 12) : « fais-les venir d'un petit peu plus loin… tu les affiches un petit peu plus petits… l'écran est submergé
+  // d'ennemis » ; « les portails, tu les espaces un petit peu plus, comme ça les ennemis sont un peu plus écartés » → V0 au fond
+  // du parvis (au bord des marches : 1975, avant 2040) ; vx : les écarts de côté du jeu élargis au dessin (× 1,6 près du milieu,
+  // freinés près des bords de l'écran) ; TG : tous les golems 12 % plus petits (leurs tailles entre eux ne bougent pas).
+  const IW = 2160, IH = 3840, VH = 264, V0 = 1975, VC = 420, CONTACT = 74, TG = 0.88;
   // la salle large (3822 × 2150) : l'image debout y est recollée à x = 1306, largeur 1210, toute la hauteur
   const LW = 3822, LH = 2150, LX = 1306, LL = 1210;
   let F = null, img = null, imgOk = false, BASE = 'images/';
@@ -27,7 +31,7 @@ const Decor = (() => {
   function construire(L, W, H, K) {
     if (F && F.fond) F.fond.width = F.fond.height = 0;
     const c = toile(W * K, H * K), s = H / IH, vB = L.bardeY / s;
-    F = { fond: c, L, W, H, K, s, vB, y0: L.placeY0, D: L.bardeY - L.placeY0 };
+    F = { fond: c, L, W, H, K, s, vB, y0: L.placeY0, D: L.bardeY - L.placeY0, kx: 1.6, lx: Math.max(60, W / 2 - 50) };
     F.portes = [-1, 1].map(cote => ({ x: W / 2 + cote * 92, y: L.placeY0, w: 60, h: 120 }));
     F.chutes = [-1, 1].map(cote => ({ x: W / 2 + cote * 128, y: L.ruelleY, x0: W / 2 + cote * 128, y0: L.ruelleY, tOuv: -9, tAnn: -9 }));
     F.sources = SOURCES.map(q => ({ x: W / 2 + (q.u - IW / 2) * s, y: q.v * s, r: q.r * s, rgb: q.rgb, a: q.a }));
@@ -50,7 +54,8 @@ const Decor = (() => {
   // ---------- de la logique du jeu au dessin ----------
   // de la profondeur du jeu à la ligne de l'image : droite, calée sur deux points (le fond → V0, le contact → vB - VC)
   const vv = y => { if (!F) return y; const L = F.L, fc = (L.bardeY - CONTACT - L.placeY0) / (L.bardeY - L.placeY0); return V0 + (y - L.placeY0) / (L.bardeY - L.placeY0) / fc * (F.vB - VC - V0); };
-  const vx = x => x;
+  // le parvis : les écarts de côté du jeu × kx près du milieu, freinés vers les bords (jamais à moins de 50 points du bord)
+  const vx = x => F ? F.W / 2 + F.lx * Math.tanh(F.kx * (x - F.W / 2) / F.lx) : x;
   const vy = y => F ? vv(y) * F.s : y;
   const ech = y => F ? Math.max(0.35, (vv(y) - VH) / (F.vB - VH)) : 1;          // la taille de ce qui est posé à cette profondeur
   const echV = Y => F ? Math.max(0.35, (Y / F.s - VH) / (F.vB - VH)) : 1;       // la même, pour un point déjà sur le dessin
@@ -98,15 +103,15 @@ const Decor = (() => {
   // les deux portails du fond (i : 0 à gauche, 1 à droite)
   function porte(g, i, ouv) {
     if (!F) return; const p = F.portes[i], y = p.y + 16;
-    portail(g, vx(p.x), vy(y), ouv, ech(y), performance.now() / 1000);
+    portail(g, vx(p.x), vy(y), ouv, ech(y) * TG, performance.now() / 1000);
   }
   // les deux portails de côté
   function portailCote(g, i, ouv) {
     if (!F) return; const c = F.chutes[i];
-    portail(g, vx(c.x), vy(c.y), ouv, ech(c.y), performance.now() / 1000);
+    portail(g, vx(c.x), vy(c.y), ouv, ech(c.y) * TG, performance.now() / 1000);
   }
   // là où un golem vient de sortir : un éclat rouge sur les dalles
-  function cercle(g, x, y, f) { if (f > 0.01) poser(g, lueur(60, '255,120,60', 0.34, 0.5, 1), vx(x), vy(y), (1.4 - f * 0.6) * ech(y), f * 0.9); }
+  function cercle(g, x, y, f) { if (f > 0.01) poser(g, lueur(60, '255,120,60', 0.34, 0.5, 1), vx(x), vy(y), (1.4 - f * 0.6) * ech(y) * TG, f * 0.9); }
 
   // LES SPOTS DES REFRAINS : chaque spot pose une flaque de couleur sur les dalles (AVANT les personnages)…
   const flaques = {};
@@ -135,6 +140,6 @@ const Decor = (() => {
     const sw = hauteur / LH;
     return { url: BASE + 'temple.jpg', taille: `auto ${Math.round(hauteur)}px`, pos: `calc(50% + ${Math.round((LW / 2 - (LX + LL / 2)) * sw)}px) ${Math.round(top)}px` };
   }
-  return { construire, lumieres, porte, portailCote, portail, cercle, spots, faisceaux, ech, echV, vx, vy, COUL, bord, fondPage,
+  return { construire, lumieres, porte, portailCote, portail, cercle, spots, faisceaux, ech, echV, vx, vy, TG, COUL, bord, fondPage,
     set base(b) { BASE = b; }, get F() { return F; } };
 })();

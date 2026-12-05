@@ -1,6 +1,8 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 5 décembre, 15 h)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 5 décembre, 15 h 25)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**5 décembre, 15 h 25 — COMBAT DU BARDE : LE RÔDEUR SEULEMENT DE FACE, GOLEMS PLUS LOIN ET PLUS ÉCARTÉS (EN LIGNE : https://claude.ai/artifact/AQTR3occCQm8grWZXaPi3t, version 4, `1796480583-62f7`)** — Bible § 18.25 (fin, « Puis, le rôdeur seulement de face »), `jeu/maquettes/combat-barde/LISEZ-MOI.md`. Romain aime l'animation et la mort du rôdeur (une mort rapide mais réaliste, pour tous) ; il ne veut **qu'une vue de face, en miroir à gauche et à droite** (jamais de trois-quarts ni de profil) ; les golems sortent du pied des marches, 12 % plus petits, portails plus écartés (au dessin seulement : `Decor.vx`, `Decor.TG`, `V0 = 1975`). **Consigne : finir le rôdeur ; ne toucher à aucun autre golem avant sa validation.** Sources : branche `brumeval-sources`.
 
 **5 décembre, 15 h — COMBAT DU PISTEUR EN 3D : LE NOUVEAU RÔDEUR EN LIGNE POUR ESSAI (https://claude.ai/artifact/LGe7KZ5EuYhc7imbQyw8P2, version `1796478621-6651`) ; LES HUIT MODÈLES VALIDÉS ; LES TAILLES PLUS PETITES CHOISIES**
 - [Romain, à la voix, 14 h 43] **Tailles : les plus petites** (« sinon ça fait vraiment trop gros et ce sera impossible de les faire se déplacer ») : rôdeur 1,45 · bélier 1,5 · réparateur 1,9 · porte-dalle 2,0 · mortier 2,2 · javelot 2,3 · cuirassé 2,3 · faucheur 2,5 · colosse 3,4. **Les huit modèles : « ils ont l'air tous bons ».** **Rôdeur : « ça a l'air OK », mais il doit jouer pour valider** → mis en ligne (avant : `1796471387-5906`, à republier s'il refuse).

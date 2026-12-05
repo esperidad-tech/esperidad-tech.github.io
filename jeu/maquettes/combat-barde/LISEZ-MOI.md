@@ -57,6 +57,25 @@ incrusté, avec la bonne lumière ».
   attaque de face (`c64641da`, il sautait dans la caméra : la tête remplissait l'image).
 - Test : `tests/rodeur10.py` (trois rôdeurs posés, des images toutes les 1/12 s).
 
+## Le rôdeur de face (5 décembre, 15 h 25 ; en ligne, version 4 de la page, `1796480583-62f7`)
+
+Romain (15 h 12) : l'animation et la mort du rôdeur lui plaisent (une mort rapide mais réaliste, pour tous les golems) ; mais il
+n'est **jamais de profil ni de trois quarts** dans cette salle → **une seule vue, celle de face** (la bête avance vers nous, la tête
+un peu de côté), **en miroir** selon son côté. Et l'écran était « submergé » : golems plus loin, plus petits, plus écartés.
+**Consigne : finir le rôdeur ; ne toucher à aucun autre golem avant qu'il soit validé.**
+
+- `src/golems.js` : `imageFilm` ne prend plus que la vue `face` ; `mir = o.cote > 0 ? -1 : 1` (la planche a la tête vers la gauche :
+  à gauche du Barde, on la retourne). `src/films-data.js` et `outils/films/rodeur/rodeur.json` : la vue `trois` retirée (ses vidéos
+  restent dans `outils/films/rodeur/`, au cas où ; `images/golems/rodeur-trois.webp` n'est plus chargé).
+- `src/jeu.js` : `s.cote` fixé à la première image (le côté du Barde d'où il sort : plus de retournement en route) et passé dans `o` ;
+  `VK = ech × Decor.TG` ; l'arc de la portée et les projectiles suivent `VX` / `TG`.
+- `src/decor.js` : `V0 = 1975` (le fond du parvis, au pied des marches ; avant 2040) ; `vx(x) = W/2 + lx·tanh(1,6·(x − W/2)/lx)`,
+  `lx = W/2 − 50` (× 1,6 près du milieu, jamais à moins de 50 points du bord) ; `TG = 0,88` (tous les golems et les portails 12 %
+  plus petits ; leurs tailles entre eux ne bougent pas). Seul le dessin change : le toucher suit le dessin, la façon de jouer non.
+- Contrôle : `tests/rodeur10.py` (trois rôdeurs posés : tous tournés vers le Barde), `tests/voir10.py 66 iphone 8` et `tablette`.
+- Reste (franchement) : le porte-dalle encombre quand deux arrivent côte à côte (à revoir quand on le refera) ; sur téléphone,
+  l'écran étroit limite l'écart.
+
 ## Refaire les découpes (outils/pantins)
 - `barde2d/detoure/*.png` : les golems validés, détourés (Higgsfield). `barde2d/grosbec/` : Grosbec A et B (896 × 1200), ses bras.
 - `barde2d/rigs/<nom>.json` : les **coupes** (des traits, tracés à l'œil sur une grille) et les **graines** (un point dans chaque

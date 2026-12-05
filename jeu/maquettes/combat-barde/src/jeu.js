@@ -371,7 +371,7 @@ function ouvertureCote(i, now) {
   return Math.max(grand, peu);
 }
 // ce qui est posé sur le parvis : où le dessiner (la logique garde ses x, y ; voir le décor)
-const VX = x => Decor.vx(x), VY = y => Decor.vy(y), VK = y => Decor.ech(y);
+const VX = x => Decor.vx(x), VY = y => Decor.vy(y), VK = y => Decor.ech(y) * Decor.TG;   // (TG : les golems un peu plus petits)
 const hautDe = s => D.TYPES[s.type].haut * VK(s.y);
 function lancer(s, b) {
   const p = { type: 'boulon', x0: VX(s.x) + (s.dernierO && s.dernierO.yaw > 0 ? 1 : -1) * hautDe(s) * 0.25, y0: VY(s.y) - hautDe(s) * 0.85, x1: L.bardeX, y1: L.bardeY - 50, pas: 4, k: 0, etat: 'aller', source: s, tBouge: b.t };
@@ -949,7 +949,7 @@ function dessiner(now) {
   // la portée de la voix
   if (G.mode === 'combat' && G.etat === 'jeu') {
     g.strokeStyle = `rgba(255,236,170,${0.16 + pul * 0.1})`; g.lineWidth = 2; g.setLineDash([4, 10]);
-    g.beginPath(); for (let i = 0; i <= 40; i++) { const a = Math.PI * (1.02 + 0.96 * i / 40), x = L.bardeX + Math.cos(a) * L.portee, y = VY(L.bardeY - 30 + Math.sin(a) * L.portee); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.setLineDash([]); // (posée sur le parvis)
+    g.beginPath(); for (let i = 0; i <= 40; i++) { const a = Math.PI * (1.02 + 0.96 * i / 40), x = VX(L.bardeX + Math.cos(a) * L.portee), y = VY(L.bardeY - 30 + Math.sin(a) * L.portee); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.setLineDash([]); // (posée sur le parvis)
   }
   // Grosbec : son état, puis sa toile recopiée
   const V = G.vague, colere = G.victoire ? 1 : V ? Math.min(1, V.i / Math.max(1, V.groupes.length)) * (0.5 + G.acte * 0.17) : 0;
@@ -996,7 +996,7 @@ function dessiner(now) {
       const u = Math.min(1, (now - p.tRetour) / 0.32), sx = p.source === 'grosbec' ? tete.x : VX(p.source.x), sy = p.source === 'grosbec' ? tete.y : VY(p.source.y) - hautDe(p.source) * 0.6;
       x = p.rx + (sx - p.rx) * u; y = p.ry + (sy - p.ry) * u;
     } else { x = drawPX(p, now); y = drawPY(p, now); }
-    const k = Decor.echV(y);
+    const k = Decor.echV(y) * Decor.TG;
     if (p.etat === 'aller' && distB(x, y) < R.R_VAGUE) { g.strokeStyle = `rgba(120,190,255,${0.4 + 0.4 * pul})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 16 * k, 0, TAU); g.stroke(); }
     if (p.type === 'plume') { // une boule de lumière, de plus en plus grosse en approchant, avec sa traîne
       const av = Math.min(1, p.k / p.pas), gr = (0.55 + av * 0.75) * (1 + 0.1 * Math.sin(now * 38));
@@ -1092,10 +1092,11 @@ function dessinerSbire(s, yy, now, pul) {
   // le cuirassé (à la place du tourbillon) : un temps sur deux, il se roule en boule — ta note glisse dessus
   if (s.type === 'danseur' && s.tourne && !s.gele && b && G.mode === 'combat') { etat = 'tourne'; k = Math.floor((now - b.t) / 0.35 * 4) % 4; }
   const versBarde = L.bardeX - x, yaw = versBarde > 64 ? 1 : versBarde < -64 ? -1 : 0; // il se tourne vers le Barde
+  if (s.cote == null) s.cote = x <= L.bardeX ? 1 : -1;   // le côté d'où il vient (le rôdeur : la vue de face, en miroir à droite)
   if (s.sonne && !s.gele) x += Math.sin(now * 24 + s.id) * 1.4;
   // on le pose sur le parvis peint
   const sc = VK(y), X = VX(x), Y = VY(y) - (u > 0 && u < 1 ? Math.sin(u * Math.PI) * 3 * sc : 0);
-  const o = { yaw, etat, k, pied, phi, t: now, id: s.id, u: uu, tf: now - (s.tFrappe == null ? -9 : s.tFrappe), ta: now - (s.tArme == null ? -9 : s.tArme), P: s.P || (b ? b.P : 0.5), sansBouclier: s.sansBouclier, gele: s.gele, fige };
+  const o = { yaw, cote: s.cote, etat, k, pied, phi, t: now, id: s.id, u: uu, tf: now - (s.tFrappe == null ? -9 : s.tFrappe), ta: now - (s.tArme == null ? -9 : s.tArme), P: s.P || (b ? b.P : 0.5), sansBouclier: s.sansBouclier, gele: s.gele, fige };
   // il sort de son portail : rouge sombre, il grandit et s'allume
   const ne = (now - s.tNe) / 0.55;
   if (ne < 1 && s.entree) { const e = Math.max(0, ne); o.grandit = 0.3 + 0.7 * ease(e); o.alpha = Math.min(1, 0.15 + e * 1.3); o.teinte = `rgba(110,4,0,${(0.9 * (1 - e)).toFixed(3)})`; }

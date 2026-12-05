@@ -1,9 +1,37 @@
-{"nom": "rodeur", "nuit": {"haut": 0.9, "bas": 0.66, "gamma": 1.1, "teinte": [0.9, 0.92, 1.0]},
+{
+ "nom": "rodeur",
+ "nuit": {
+  "haut": 0.9,
+  "bas": 0.66,
+  "gamma": 1.1,
+  "teinte": [
+   0.9,
+   0.92,
+   1.0
+  ]
+ },
  "vues": {
-  "face":  {"haut": 330, "repos": "marche", "ref": "vue-trois.png", "films": {
-      "marche": {"video": "face-marche.mp4", "type": "boucle", "n": 14},
-      "attaque": {"video": "face-attaque2.mp4", "type": "attaque", "n": 16},
-      "mort": {"video": "face-mort.mp4", "type": "film", "n": 16}}},
-  "trois": {"haut": 330, "repos": "marche", "ref": "vue-trois.png", "films": {
-      "marche": {"video": "trois-marche.mp4", "type": "boucle", "n": 14},
-      "attaque": {"video": "trois-attaque.mp4", "type": "attaque", "n": 16}}}}}
+  "face": {
+   "haut": 330,
+   "repos": "marche",
+   "ref": "vue-trois.png",
+   "films": {
+    "marche": {
+     "video": "face-marche.mp4",
+     "type": "boucle",
+     "n": 14
+    },
+    "attaque": {
+     "video": "face-attaque2.mp4",
+     "type": "attaque",
+     "n": 16
+    },
+    "mort": {
+     "video": "face-mort.mp4",
+     "type": "film",
+     "n": 16
+    }
+   }
+  }
+ }
+}
