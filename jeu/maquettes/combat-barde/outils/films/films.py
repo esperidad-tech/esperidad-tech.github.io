@@ -16,7 +16,8 @@ def lire(f):
     fps = cap.get(cv2.CAP_PROP_FPS) or 24
     return fr, fps
 
-def detourer(im, fond):
+def detourer(im, fond, doux=0):
+    # doux : la poussière (mort) — au lieu de couper net à 3 points de ce qui est opaque, elle s'efface sur « doux » points
     # le vert : g - max(r, b) ; le fond en a beaucoup, le golem (crème, or, rouge, bronze) pas du tout
     f = im.astype(np.float32); b, g, r = f[..., 0], f[..., 1], f[..., 2]
     vert = g - np.maximum(r, b)
@@ -27,7 +28,7 @@ def detourer(im, fond):
     if n: m = np.isin(l, np.where(t > max(400, t.max() * 0.01))[0])
     m = ndi.binary_fill_holes(m)
     d = ndi.distance_transform_edt(~m)
-    a = np.where(d > 3, 0, a)
+    a = a * np.clip(1 - (d - 3) / doux, 0, 1) if doux else np.where(d > 3, 0, a)
     # le vert qui a bavé sur les bords : g ramené à max(r, b)
     g2 = np.minimum(g, np.maximum(r, b) * 1.02 + 2)
     out = np.dstack([b, g2, r]).clip(0, 255).astype(np.uint8)
@@ -78,7 +79,7 @@ for vue, V in R['vues'].items():
         if fond is None:
             bord = np.concatenate([fr[0][:12].reshape(-1, 3), fr[0][:, :12].reshape(-1, 3), fr[0][:, -12:].reshape(-1, 3)]).astype(np.float32)
             fond = float(np.median(bord[:, 1] - np.maximum(bord[:, 0], bord[:, 2])))
-        res = [detourer(f, fond) for f in fr]
+        res = [detourer(f, fond, A.get('doux', 0)) for f in fr]
         rgb = [r[0] for r in res]; alph = [r[1] for r in res]
         if A['type'] == 'boucle':
             i0, P = boucle(rgb, alph); idx = [i0 + round(j * P / A['n']) for j in range(A['n'])]
