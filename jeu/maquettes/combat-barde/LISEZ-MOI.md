@@ -111,6 +111,31 @@ on va tester avec ces trois-là ». Même chemin que le rôdeur (`outils/films/f
 - Reste (franchement) : à l'attaque du porte-dalle, la dalle levée (et les poings, sans dalle) sort un instant du cadre de la vidéo :
   coupée en haut une fraction de seconde ; le passage avec / sans dalle se fait d'un coup ; le porte-dalle reste presque de face.
 
+## Les sept golems filmés, les bords de vidéo (5 décembre, 16 h 46 – 17 h 40 ; en ligne, version 7, `1796486802-e997`)
+
+Romain (16 h 46) : les porte-dalles ont leur côté inversé ; « quand ils donnent des coups… on voit le bord des écrans, et même des fois
+quand on tue des ennemis » → régénérer ou trouver une solution ; « tu peux continuer avec d'autres adversaires ». (À la voix, plus tôt :
+le faucheur, avant d'attaquer, « un grand mouvement avec sa faux, comme s'il préparait un grand mouvement ».)
+
+- **Le bord des vidéos** : `outils/films/marge.py` fait une image de départ « avec de la marge » (le golem détouré, réduit à la moitié
+  du cadre, reposé sur un vert uni, de la place au-dessus pour les armes levées) ; les attaques du rôdeur, du faucheur (grand
+  mouvement de faux), du porte-dalle avec et sans dalle sont refaites ainsi (`*-attaque-marge.mp4`, 480p). `films.py` : chaque vidéo
+  est **calée sur sa propre première image** (pieds, hauteur : les vidéos avec marge montrent le golem plus petit) ; ce qui touche
+  le bord de la vidéo **s'efface en douceur** (réglage `bord`, part de la largeur : 0,02 d'office, 0,04–0,06 pour attaques et morts).
+- **Le porte-dalle retourné** : `golems.js`, `SENS = { 'porte-dalle': -1 }`.
+- **Les quatre autres** (`outils/films/colosse/`, `belier/`, `mortier/`, `cuirasse/`) : image repeinte vue d'en haut (Nano Banana 2.1),
+  mise en marge, puis marche, attaque, mort (Seedance 2.5 ; 720p sauf la mort du bélier, du mortier et tout le cuirassé en 480p).
+  `golems.js` : le bélier qui **gratte** joue le début de son attaque en va-et-vient, qui **charge** joue sa marche très vite, son
+  coup de cornes au choc (`jeu.js` : `s.tFrappe` posé au choc, pour le dessin seulement) ; le mortier tire avec son film d'attaque ;
+  **le cuirassé en boule** : une image à part (`outils/films/boule.py` → `cuirasse-boule.webp`, vue « boule » ajoutée par
+  `cuirasse/cuirasse-extra.json`) qui tourne sur place. Un golem filmé sans film de mort s'affaisse dans la poussière (`aMort`).
+- `outils/films/installer.py <dossier> <noms>` range les planches et réécrit `src/films-data.js`.
+- **Crédits** : les vidéos 720p se paient en crédits (remboursés ensuite en « cashback ») ; les vidéos **480p se paient directement
+  avec le cashback**. Le 5 décembre à 17 h : 12,7 crédits, 795 de cashback.
+- Contrôle : `tests/films10.py [autres] [coup|mort]`, `tests/acte4.py <s>` (l'acte 4, tous les golems).
+- Reste (franchement) : un halo jaune-vert autour des lueurs (pierre de lave, traînée de la faux, onde du colosse) : le détourage
+  garde la couleur mêlée au vert ; la mémoire : les planches font environ 45 millions de points (≈ 180 Mo décodées) à l'acte 4.
+
 ## Refaire les découpes (outils/pantins)
 - `barde2d/detoure/*.png` : les golems validés, détourés (Higgsfield). `barde2d/grosbec/` : Grosbec A et B (896 × 1200), ses bras.
 - `barde2d/rigs/<nom>.json` : les **coupes** (des traits, tracés à l'œil sur une grille) et les **graines** (un point dans chaque

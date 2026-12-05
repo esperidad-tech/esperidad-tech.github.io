@@ -1,6 +1,8 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 5 décembre, 17 h 05)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 5 décembre, 17 h 40)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**5 décembre, 17 h 40 — COMBAT DU BARDE : LES SEPT GOLEMS FILMÉS (EN LIGNE : https://claude.ai/artifact/AQTR3occCQm8grWZXaPi3t, version 7, `1796486802-e997`)** — Bible § 18.25 (fin, « Puis, les sept golems filmés »), `jeu/maquettes/combat-barde/LISEZ-MOI.md`, jobs : `claude/combat-barde-2d-higgsfield.md`. Tous les golems du combat animés par des vidéos Higgsfield (`outils/films/<nom>/`, `marge.py` pour l'image de départ avec de la marge, `films.py` — calage par vidéo, bords adoucis —, `boule.py`, `installer.py`) ; porte-dalle retourné (`SENS`). **Crédits Higgsfield : 12,7 ; les vidéos 480p passent par le cashback (795), pas les 720p.** Ouvert : l'avis de Romain, le halo jaune-vert des lueurs, les portails de côté. Sources : branche `brumeval-sources`.
 
 **5 décembre, 17 h 10 — ALCHIMISTE v16 ALLÉGÉE (version 4, `1796486537-a8ba`, même adresse)** — sur le téléphone de Romain : salle noire, anciens chiens, ancien Grosbec, puis plus de fioles. Les images étaient trop lourdes : temple ramené à 2580 px (404 Ko), planche de Grosbec à 949 Ko (moins d'images par geste). Vérifié dans le lecteur des artefacts, taille téléphone : temple, rôdeurs filmés, Grosbec filmé, fioles. Essai « téléphone lent » : `outils/essai_lent.js` (essayer `combat-alchimiste.html`, pas `pieges-alchimiste.html` : sans le charset ajouté par claude.ai, les accents cassent tout en local). Si le défaut revient chez Romain : c'est la mémoire du téléphone, réduire encore.
 

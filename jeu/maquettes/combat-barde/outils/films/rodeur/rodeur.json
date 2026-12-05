@@ -22,9 +22,10 @@
      "n": 14
     },
     "attaque": {
-     "video": "face-attaque2.mp4",
+     "video": "face-attaque-marge.mp4",
      "type": "attaque",
-     "n": 16
+     "n": 16,
+     "bord": 0.04
     },
     "mort": {
      "video": "face-mort.mp4",
@@ -32,7 +33,8 @@
      "n": 16,
      "de": 66,
      "a": 96,
-     "doux": 50
+     "doux": 50,
+     "bord": 0.06
     }
    }
   }

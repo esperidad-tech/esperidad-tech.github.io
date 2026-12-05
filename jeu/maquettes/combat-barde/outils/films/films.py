@@ -81,6 +81,14 @@ for vue, V in R['vues'].items():
             fond = float(np.median(bord[:, 1] - np.maximum(bord[:, 0], bord[:, 2])))
         res = [detourer(f, fond, A.get('doux', 0)) for f in fr]
         rgb = [r[0] for r in res]; alph = [r[1] for r in res]
+        # le bord de la vidéo (Romain, 16 h 46 : « on voit le bord des écrans ») : ce qui le touche s'efface en douceur
+        hh, ww = alph[0].shape; bd = A.get('bord', 0.02) * ww
+        yy, xx = np.mgrid[0:hh, 0:ww]; rampe = np.clip(np.minimum(np.minimum(xx, ww - 1 - xx), np.minimum(yy, hh - 1 - yy)) / max(1, bd), 0, 1)
+        alph = [(a * rampe).astype(np.uint8) for a in alph]
+        # chaque vidéo calée sur SA première image (toutes partent de la même image de départ, mais pas forcément au même cadrage :
+        # les vidéos « avec de la marge » de 16 h 50 montrent le golem plus petit) : les pieds et la hauteur
+        a0 = alph[0]; ys, xs = np.where(a0 > 128); yb = ys.max(); bas = xs[ys > yb - (yb - ys.min()) * 0.05]
+        cal = dict(px=(bas.min() + bas.max()) / 2, py=yb, haut=yb - ys.min())
         if A['type'] == 'boucle':
             i0, P = boucle(rgb, alph); idx = [i0 + round(j * P / A['n']) for j in range(A['n'])]
             print(vue, nom, 'boucle', i0, P, 'images', len(fr), 'fond', round(fond))
@@ -95,7 +103,7 @@ for vue, V in R['vues'].items():
             print('   le coup : image', coup, 'sur', len(idx))
         sr, sa = [rgb[i] for i in idx], [alph[i] for i in idx]
         if REF is not None: st = stats(sr, sa); sr = [caler(c, st, REF) for c in sr]
-        anims[nom] = dict(rgb=sr, a=sa, idx=idx, fps=fps, total=len(fr), coup=coup)
+        anims[nom] = dict(rgb=sr, a=sa, idx=idx, fps=fps, total=len(fr), coup=coup, cal=cal)
     # le point posé au sol : le bas du golem sur la 1ʳᵉ image de la marche (c'est l'image de départ de toutes les vidéos)
     a0 = anims[V['repos']]['a'][0]; ys, xs = np.where(a0 > 128); yb = ys.max(); bas = xs[ys > yb - (yb - ys.min()) * 0.05]
     px, py = (bas.min() + bas.max()) / 2, yb; haut = yb - ys.min()
@@ -105,9 +113,9 @@ for vue, V in R['vues'].items():
 # les planches : une par vue ; chaque image recadrée sur ce qui est opaque, à l'échelle k, avec la lumière de nuit
 donnees = {}
 for vue, Vd in vues.items():
-    k = Vd['k']; imgs = []; meta = {}
+    imgs = []; meta = {}
     for nom, A in Vd['anims'].items():
-        meta[nom] = []
+        meta[nom] = []; C = A['cal']; k = R['vues'][vue]['haut'] / C['haut']; PX, PY = C['px'], C['py']
         for j, (rgb, a) in enumerate(zip(A['rgb'], A['a'])):
             ys, xs = np.where(a > 8)
             if len(xs) == 0: meta[nom].append(None); continue
@@ -117,7 +125,7 @@ for vue, Vd in vues.items():
             w, h = max(1, round((x1 - x0) * k)), max(1, round((y1 - y0) * k))
             im = cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA)
             cle = f'{nom}{j}'; imgs.append((cle, im))
-            meta[nom].append([cle, round((x0 - Vd['px']) * k, 1), round((y0 - Vd['py']) * k, 1)])
+            meta[nom].append([cle, round((x0 - PX) * k, 1), round((y0 - PY) * k, 1)])
     # rangement en étagères (largeur 2048)
     imgs.sort(key=lambda t: -t[1].shape[0]); X = Y = hr = 0; pos = {}
     for cle, im in imgs:

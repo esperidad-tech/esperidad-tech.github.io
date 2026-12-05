@@ -281,7 +281,7 @@ function surTemps(b) {
         s.px = s.x; s.py = s.y; s.tBouge = b.t;
         const dd = Math.max(0, d - R.CONTACT + 10), pas = Math.min(R.PAS * 3, dd);
         s.x += s.dir.x * pas; s.y += s.dir.y * pas;
-        if (pas < R.PAS * 3 - 1) { G.frappes.push({ n, t: b.t, s, deg: 2 }); I.clang(ac.currentTime, 0.3); s.etat = 'marche'; s.sonneFin = n + 3; s.sonne = true; G.secoue = 0.6; }
+        if (pas < R.PAS * 3 - 1) { s.tFrappe = b.t; G.frappes.push({ n, t: b.t, s, deg: 2 });   /* (tFrappe : pour le dessin du coup de cornes) */ I.clang(ac.currentTime, 0.3); s.etat = 'marche'; s.sonneFin = n + 3; s.sonne = true; G.secoue = 0.6; }
         continue;
       }
       if (s.etat === 'gratte') {
@@ -1394,6 +1394,7 @@ window.__barde = {
   robot(on, precision = 0.03, assiduite = 0.95, solo = 0.95) { G.robot = on ? { precision, assiduite, solo, dernier: -1 } : null; },
   nouvellePartie, pause, reprendre, relancer, coupure,
   tuer(i) { const s = G.sbires[i]; if (s && !s.mort) tuer(s, entendu(), 60, true); },   // (pour les essais)
+  frapper(i) { const s = G.sbires[i]; if (s && !s.mort) s.tFrappe = entendu(); },   // (pour les essais : le dessin du coup)
   qualite() { return { n: Q.n, ips: Q.ips, baisses: Q.bas, finesse: Math.round(K * 100) / 100, cuits: Golems.cuits, cuites: Golems.cuites }; },
   etat() { return { etat: G.etat, mode: G.mode, acte: G.acte, coeurs: G.coeurs, combo: G.combo, mult: G.mult, sbires: G.sbires.length,
     groupe: G.vague ? G.vague.i + '/' + G.vague.groupes.length : '', proj: G.proj.length, bpm: Musique.M.bpm, sec: Musique.M.sec,

@@ -22,9 +22,10 @@
      "n": 14
     },
     "attaque": {
-     "video": "face-attaque.mp4",
+     "video": "face-attaque-marge.mp4",
      "type": "attaque",
-     "n": 16
+     "n": 16,
+     "bord": 0.04
     }
    }
   },
@@ -36,12 +37,14 @@
     "marche": {
      "video": "nu-marche.mp4",
      "type": "boucle",
-     "n": 14
+     "n": 14,
+     "bord": 0.04
     },
     "attaque": {
-     "video": "nu-attaque.mp4",
+     "video": "nu-attaque-marge.mp4",
      "type": "attaque",
-     "n": 16
+     "n": 16,
+     "bord": 0.04
     },
     "mort": {
      "video": "nu-mort.mp4",
@@ -49,7 +52,8 @@
      "n": 16,
      "de": 14,
      "a": 62,
-     "doux": 50
+     "doux": 50,
+     "bord": 0.06
     }
    }
   }
