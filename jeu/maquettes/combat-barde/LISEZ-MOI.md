@@ -142,6 +142,33 @@ Romain (17 h 14) : le golem qui s'écroule passait par-dessus ceux qui avançaie
 entrent dans la liste des personnages triée du fond vers le devant, au lieu d'être peints après tous. Contrôle :
 `tests/films10.py mort derriere` (le faucheur meurt derrière le porte-dalle).
 
+## Les sept golems de face (5 décembre, 17 h 25 – 17 h 56 ; en ligne, version 9, `1796489815-7e32`)
+
+Romain (17 h 25) : le cuirassé « carrément de 3/4 », le porte-dalle « très limite », le bélier « un peu bizarre », le mortier « il
+marche sur tous les décors… énorme », Grosbec « marche par-dessus le décor » (« les pieds posés au sol et les éléments de décor
+par-dessus ses pieds ») ; « il faut refaire toutes les animations, mais vraiment qu'ils soient presque de face ».
+
+- **Sans crédits d'images** (0,2) : tout par vidéos 480p, payées avec le cashback. Pour chaque golem (`outils/films/<nom>/`) :
+  `front-depart.png` (l'image validée, mise en marge) → une vidéo de 5 s où il **se tourne vers nous puis marche sur place**
+  (`front-marche.mp4`) → `outils/films/image-de.py <vidéo> <image> <sortie.png>` en tire l'image où il est de face → déposée sur
+  Higgsfield, elle sert de départ (et d'arrivée) à `front-attaque.mp4` et de départ à `front-mort.mp4` (faucheur : `front-mort2.mp4`,
+  la première cadrait trop près). Réglages : `<nom>/<nom>-face.json` (`de` : la boucle de marche est cherchée après le demi-tour ;
+  la mort commence à l'effondrement). `outils/films/installer.py <dossier> rodeur faucheur porte-dalle colosse cuirasse belier mortier`.
+- `films.py` : **`sauf: [a, b]`** saute des images (le mortier : l'éclair du tir couvrait toute la vidéo, on voyait un rectangle
+  jaune ; images 41 à 52 sautées) ; **la poussière des morts** n'est plus violette ni verte : le vert est retiré selon la transparence
+  vue (pas celle qu'on efface ensuite), la poussière légère est ramenée vers un gris chaud (`doux`), et les couleurs de chaque vidéo
+  sont calées sur sa **première image** (le golem entier) au lieu de toutes (sur une mort pleine de poussière grise, l'écart des
+  couleurs était minuscule et le diviser faussait tout).
+- `golems.js` : **le mortier plus petit** (`TAILLE.lanceur` 2,68 → 2,1 : de face il est très large) ; les planches chargées avec
+  `?v=9` (un navigateur ne garde pas les anciennes, vues de trois quarts, avec les nouvelles mesures).
+- `jeu.js` : la pierre de lave part du godet, en haut au milieu (`lancer`) ; les postes du mortier sur les dalles de la cour du fond.
+- `decor.js` : **les deux poteaux de la rampe de l'escalier** (boules dorées) sont repeints par-dessus les pieds de Grosbec
+  (`DEVANT_GROS`, `Decor.devantGros(g)` juste après `Gros.dessiner`).
+- Reste (franchement) : le rôdeur encore un peu tourné ; tout en 480p (un peu plus doux) ; la mort du cuirassé fait un tas large, un
+  peu coupé sur les côtés (adouci) ; un reste de halo autour des lueurs.
+- **⚠️ Le combat de l'Alchimiste relit `src/films-data.js`** : il doit recopier **toutes** les planches `images/golems/*-face.webp`
+  et `porte-dalle-sans.webp` avant sa prochaine construction (sinon des golems en morceaux).
+
 ## Refaire les découpes (outils/pantins)
 - `barde2d/detoure/*.png` : les golems validés, détourés (Higgsfield). `barde2d/grosbec/` : Grosbec A et B (896 × 1200), ses bras.
 - `barde2d/rigs/<nom>.json` : les **coupes** (des traits, tracés à l'œil sur une grille) et les **graines** (un point dans chaque

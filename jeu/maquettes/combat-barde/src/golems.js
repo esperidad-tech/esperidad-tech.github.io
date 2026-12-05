@@ -8,7 +8,8 @@ const Golems = (() => {
   // (en hauteurs de Barde, la boîte du golem découpé, des pieds au plus haut) Romain, 5 déc., 13 h 09, sur la maquette des tailles :
   // le rôdeur, le bélier et le porte-dalle sont bien ; le CORPS du mortier (sans sa catapulte) aussi grand que le porte-dalle ; le
   // cuirassé entre le faucheur et le colosse, un peu plus petit que le colosse ; le colosse un tout petit peu plus grand.
-  const TAILLE = { trotteur: 1.05, soldat: 2.0, bouclier: 1.5, lanceur: 2.68, fonceur: 1.35, danseur: 2.7, gros: 3.2 };
+  // (5 déc., 17 h 25, sur les golems filmés de face : « le mortier… il est énorme » → 2,68 ramené à 2,1 : de face, il est très large)
+  const TAILLE = { trotteur: 1.05, soldat: 2.0, bouclier: 1.5, lanceur: 2.1, fonceur: 1.35, danseur: 2.7, gros: 3.2 };
   const PANTIN = { trotteur: 'rodeur', soldat: 'faucheur', bouclier: 'porte-dalle', lanceur: 'mortier', fonceur: 'belier', danseur: 'cuirasse', gros: 'colosse' };
   // r : sa place sur le sol (la logique du jeu, inchangée) ; pv : ses vies ; haut : sa hauteur (unités du jeu, à la profondeur du Barde)
   // illu : sa hauteur dans les petites images d'explication
@@ -76,7 +77,7 @@ const Golems = (() => {
   const filmes = {};
   function planchesFilm(nom) {
     if (!FD[nom]) return null;
-    if (!filmes[nom]) { filmes[nom] = {}; for (const vue in FD[nom]) { const im = new Image(); im.decoding = 'async'; const q = filmes[nom][vue] = { img: im, ok: false, err: false }; im.onload = () => { q.ok = true; }; im.onerror = () => { q.err = true; }; im.src = BASE + 'golems/' + nom + '-' + vue + '.webp'; } }
+    if (!filmes[nom]) { filmes[nom] = {}; for (const vue in FD[nom]) { const im = new Image(); im.decoding = 'async'; const q = filmes[nom][vue] = { img: im, ok: false, err: false }; im.onload = () => { q.ok = true; }; im.onerror = () => { q.err = true; }; im.src = BASE + 'golems/' + nom + '-' + vue + '.webp?v=9'; } }   // (?v=9 : les planches filmées de face, 5 déc. au soir — pas l'ancienne, gardée par le navigateur)
     return filmes[nom];
   }
   const filmPret = type => { const nom = FILM[type], f = nom && planchesFilm(nom); if (!f) return false; for (const v in f) if (!f[v].ok) return false; return true; };

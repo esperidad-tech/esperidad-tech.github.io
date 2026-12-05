@@ -330,7 +330,7 @@ function directeur(b) {
     const s = { id: ++G.idS, type, entree, x: p[0] + (Math.random() * 22 - 11), y: p[1] + (Math.random() * 16 - 4), px: 0, py: 0,
       pv: D.TYPES[type].pv, pvMax: D.TYPES[type].pv, etat: 'marche', armeN: -9, frappeN: -9, sonneFin: -9, geleFin: -9, tBouge: -9,
       tNe: b.t, tFlash: -9, tCoeur: b.t, par: Math.random() < 0.5 ? 0 : 1, zig: 1, mort: false, n0: b.n + i };
-    if (type === 'lanceur') { const k = G.sbires.filter(o => o.type === 'lanceur' && !o.mort).length; s.poste = { x: [W * 0.27, W * 0.73, W * 0.5, W * 0.2, W * 0.8][k % 5], y: L.placeY0 + 30 + (k % 2) * 22 }; }
+    if (type === 'lanceur') { const k = G.sbires.filter(o => o.type === 'lanceur' && !o.mort).length; s.poste = { x: [W * 0.32, W * 0.68, W * 0.5, W * 0.4, W * 0.6][k % 5], y: L.placeY0 + 55 + (k % 2) * 20 }; /* Romain (5 déc., 17 h 25) : « il marche sur tous les décors » → ses postes sur les dalles de la cour, plus sur les terrasses des côtés (toujours hors de portée) */ }
     s.px = s.x; s.py = s.y; G.sbires.push(s);
     if (!G.vus.has(type) && ASTUCE[type]) {
       G.vus.add(type); const now = entendu(), ret = Math.max(0.3, (G.finAstuce || 0) - now);
@@ -374,7 +374,7 @@ function ouvertureCote(i, now) {
 const VX = x => Decor.vx(x), VY = y => Decor.vy(y), VK = y => Decor.taille(y);   // (la perspective, un peu accentuée : petits au fond, ils grossissent en venant)
 const hautDe = s => D.TYPES[s.type].haut * VK(s.y);
 function lancer(s, b) {
-  const p = { type: 'boulon', x0: VX(s.x) + (s.dernierO && s.dernierO.yaw > 0 ? 1 : -1) * hautDe(s) * 0.25, y0: VY(s.y) - hautDe(s) * 0.85, x1: L.bardeX, y1: L.bardeY - 50, pas: 4, k: 0, etat: 'aller', source: s, tBouge: b.t };
+  const p = { type: 'boulon', x0: VX(s.x), y0: VY(s.y) - hautDe(s) * 0.92, /* (filmé de face : la pierre part du godet, en haut au milieu) */ x1: L.bardeX, y1: L.bardeY - 50, pas: 4, k: 0, etat: 'aller', source: s, tBouge: b.t };
   p.x = p.px = p.x0; p.y = p.py = p.y0; G.proj.push(p); I.lancer(ac.currentTime); s.tFrappe = b.t;
 }
 function aller(s, t, cible) {
@@ -958,7 +958,7 @@ function dessiner(now) {
   const etatG = { pul, phase, n: nTemps, mega: G.feteF, folie: folie && G.mode === 'combat', P: b ? b.P : 0.5, mode: G.mode, colere: G.mode === 'silence' ? 1 : colere, fissures: G.victoire ? 5 : G.fissures,
     oreilles: (G.mode === 'relance' && G.relance && G.relance.k === 4) || (G.victoire && !G.tMalTete), malTete: !!G.tMalTete, sonne: !!b && b.n < G.grosSonneFin && G.mode === 'combat' };
   const vif = folie || G.mode === 'silence' || etatG.oreilles || now - G.tGesteG < 1.4 || now - G.tFlashCasque < 0.6;
-  if (!SANS.includes('gros')) { Gros.rafraichir(now, etatG, (vif ? [10, 12, 15, 20] : [8, 9, 12, 15])[Q.n]); Gros.dessiner(g, W / 2, L.grosY); }
+  if (!SANS.includes('gros')) { Gros.rafraichir(now, etatG, (vif ? [10, 12, 15, 20] : [8, 9, 12, 15])[Q.n]); Gros.dessiner(g, W / 2, L.grosY); Decor.devantGros(g); }   // (les poteaux à brasero passent devant ses pieds)
   if (Gros.orbe > 0.03) { // la décharge qui se charge entre ses mains
     const a = Gros.point('mainG', W / 2, L.grosY), c = Gros.point('mainD', W / 2, L.grosY), o = Gros.orbe, ox = (a.x + c.x) / 2, oy = (a.y + c.y) / 2 - 8;
     Ou.poser(g, Ou.lueur(60, '255,214,110', 1, 0.9, 1), ox, oy, (0.35 + o * 0.6) * (1 + 0.12 * Math.sin(now * 40)), 0.9);

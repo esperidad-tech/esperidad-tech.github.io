@@ -33,6 +33,13 @@ const Decor = (() => {
     { u: 285, v: 1720, r: 90, rgb: '90,200,255', a: 0.6 }, { u: 1960, v: 1960, r: 50, rgb: '90,255,220', a: 0.5 },     // cristaux bleus
   ];
 
+  // CE QUI PASSE DEVANT GROSBEC (Romain, 5 déc., 17 h 25 : « il est censé être les pieds posés au sol et avoir les éléments de
+  // décor par-dessus ses pieds ») : les deux poteaux à brasero en haut des marches, découpés dans l'image du temple (dans l'image
+  // debout : u, v), repeints par-dessus lui.
+  const DEVANT_GROS = [
+    [[884, 1380], [895, 1400], [907, 1416], [902, 1430], [897, 1440], [902, 1450], [915, 1458], [918, 1475], [920, 1560], [858, 1560], [858, 1475], [862, 1458], [873, 1450], [872, 1440], [867, 1430], [862, 1416], [873, 1400]],
+    [[1260, 1380], [1272, 1400], [1284, 1416], [1279, 1430], [1273, 1440], [1279, 1450], [1292, 1458], [1297, 1475], [1300, 1560], [1236, 1560], [1236, 1475], [1240, 1458], [1250, 1450], [1249, 1440], [1243, 1430], [1238, 1416], [1249, 1400]],
+  ];
   function construire(L, W, H, K) {
     if (F && F.fond) F.fond.width = F.fond.height = 0;
     const c = toile(W * K, H * K), s = H / IH, vB = L.bardeY / s;
@@ -55,7 +62,17 @@ const Decor = (() => {
     const sw = H / LH, cx = (LX + LL / 2) * sw;        // le milieu de l'image debout, au milieu de l'écran
     g.imageSmoothingQuality = 'high';
     g.drawImage(img, W / 2 - cx, 0, LW * sw, H);
+    // les poteaux devant Grosbec : une petite toile, l'image du temple découpée par leurs contours
+    const s = F.s, pts = DEVANT_GROS.flat(), X = u => W / 2 + (u - IW / 2) * s;
+    const x0 = Math.floor(X(Math.min(...pts.map(p => p[0]))) - 2), x1 = Math.ceil(X(Math.max(...pts.map(p => p[0]))) + 2);
+    const y0 = Math.floor(Math.min(...pts.map(p => p[1])) * s - 2), y1 = Math.ceil(Math.max(...pts.map(p => p[1])) * s + 2);
+    const d = toile((x1 - x0) * K, (y1 - y0) * K), dg = d.getContext('2d');
+    dg.setTransform(K, 0, 0, K, -x0 * K, -y0 * K); dg.beginPath();
+    for (const poly of DEVANT_GROS) poly.forEach(([u, v], i) => i ? dg.lineTo(X(u), v * s) : dg.moveTo(X(u), v * s));
+    dg.clip(); dg.imageSmoothingQuality = 'high'; dg.drawImage(img, W / 2 - cx, 0, LW * sw, H);
+    F.devant = { c: d, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   }
+  function devantGros(g) { if (F && F.devant) g.drawImage(F.devant.c, F.devant.x, F.devant.y, F.devant.w, F.devant.h); }
   // ---------- de la logique du jeu au dessin ----------
   // de la profondeur du jeu à la ligne de l'image, en perspective : 1 / (v − horizon) suit la distance au sol, calée sur deux points
   // (le fond du jeu → V0, le contact → vB − VC)
@@ -150,6 +167,6 @@ const Decor = (() => {
     const sw = hauteur / LH;
     return { url: BASE + 'temple.jpg', taille: `auto ${Math.round(hauteur)}px`, pos: `calc(50% + ${Math.round((LW / 2 - (LX + LL / 2)) * sw)}px) ${Math.round(top)}px` };
   }
-  return { construire, lumieres, porte, portailCote, portail, cercle, spots, faisceaux, ech, echV, taille, tailleV, vx, vy, TG, COUL, bord, fondPage,
+  return { construire, lumieres, porte, portailCote, portail, cercle, spots, faisceaux, ech, echV, taille, tailleV, vx, vy, TG, devantGros, COUL, bord, fondPage,
     set base(b) { BASE = b; }, get F() { return F; } };
 })();

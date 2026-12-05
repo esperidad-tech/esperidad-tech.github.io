@@ -21,7 +21,7 @@ def detourer(im, fond, doux=0):
     # le vert : g - max(r, b) ; le fond en a beaucoup, le golem (crème, or, rouge, bronze) pas du tout
     f = im.astype(np.float32); b, g, r = f[..., 0], f[..., 1], f[..., 2]
     vert = g - np.maximum(r, b)
-    a = np.clip((fond * 0.62 - vert) / (fond * 0.42), 0, 1)
+    a = np.clip((fond * 0.62 - vert) / (fond * 0.42), 0, 1); a_vu = a.copy()
     # nettoyer : les petites taches vertes ou opaques isolées
     m = a > 0.5
     l, n = ndi.label(m); t = np.bincount(l.ravel()); t[0] = 0
@@ -29,8 +29,19 @@ def detourer(im, fond, doux=0):
     m = ndi.binary_fill_holes(m)
     d = ndi.distance_transform_edt(~m)
     a = a * np.clip(1 - (d - 3) / doux, 0, 1) if doux else np.where(d > 3, 0, a)
+    # le halo (Romain, 5 déc. : autour des lueurs, de la poussière) : là où il est à moitié transparent, la couleur vue est un mélange
+    # du golem et du vert ; on retire la part du vert (la couleur du fond : la médiane des bords de l'image)
+    bord = np.concatenate([f[:10].reshape(-1, 3), f[-10:].reshape(-1, 3), f[:, :10].reshape(-1, 3), f[:, -10:].reshape(-1, 3)])
+    fondc = np.median(bord, axis=0); aa = a_vu[..., None]   # (la part du vert : celle qu'on voit, pas celle qu'on efface ensuite)
+    pur = np.where(aa > 0.04, (f - (1 - aa) * fondc) / np.maximum(aa, 0.04), f)
+    pur = np.where(aa < 0.98, pur, f).clip(0, 255); b, g, r = pur[..., 0], pur[..., 1], pur[..., 2]
     # le vert qui a bavé sur les bords : g ramené à max(r, b)
     g2 = np.minimum(g, np.maximum(r, b) * 1.02 + 2)
+    if doux:   # la poussière (5 déc. au soir) : là où elle est légère, sa couleur se trompait (violette ou verte) ;
+        # on la ramène vers un gris chaud, d'autant plus qu'elle est transparente
+        w = np.clip((0.98 - a_vu) / 0.6, 0, 1)
+        v = (r + b) / 2
+        b, g2, r = b * (1 - w) + v * 0.9 * w, g2 * (1 - w) + v * 0.97 * w, r * (1 - w) + v * 1.06 * w
     out = np.dstack([b, g2, r]).clip(0, 255).astype(np.uint8)
     return out, (a * 255).astype(np.uint8)
 
@@ -89,11 +100,14 @@ for vue, V in R['vues'].items():
         # les vidéos « avec de la marge » de 16 h 50 montrent le golem plus petit) : les pieds et la hauteur
         a0 = alph[0]; ys, xs = np.where(a0 > 128); yb = ys.max(); bas = xs[ys > yb - (yb - ys.min()) * 0.05]
         cal = dict(px=(bas.min() + bas.max()) / 2, py=yb, haut=yb - ys.min())
-        if A['type'] == 'boucle':
-            i0, P = boucle(rgb, alph); idx = [i0 + round(j * P / A['n']) for j in range(A['n'])]
+        if A['type'] == 'boucle':   # (de : ne chercher la boucle qu'après cette image — les vidéos où il se tourne d'abord vers nous)
+            d0 = A.get('de', 0); i0, P = boucle(rgb[d0:], alph[d0:]); i0 += d0; idx = [i0 + round(j * P / A['n']) for j in range(A['n'])]
             print(vue, nom, 'boucle', i0, P, 'images', len(fr), 'fond', round(fond))
         else:
-            k0, k1 = A.get('de', 0), A.get('a', len(fr) - 1); idx = [round(k0 + j * (k1 - k0) / (A['n'] - 1)) for j in range(A['n'])]
+            k0, k1 = A.get('de', 0), A.get('a', len(fr) - 1)
+            # sauf : des images à sauter (le mortier : l'éclair du tir couvre toute la vidéo ; le jeu fait son propre éclair)
+            s0, s1 = A.get('sauf', [-1, -2]); ok = [i for i in range(k0, k1 + 1) if not s0 <= i <= s1]
+            idx = [ok[round(j * (len(ok) - 1) / (A['n'] - 1))] for j in range(A['n'])]
             print(vue, nom, 'film', k0, k1, 'images', len(fr), 'fond', round(fond))
         coup = None
         if A['type'] == 'attaque':   # l'image du coup : celle où il est le plus loin de sa pose de départ
@@ -102,7 +116,9 @@ for vue, V in R['vues'].items():
             b0 = boite(alph[idx[0]]); coup = int(np.argmax([np.abs(boite(alph[i]) - b0).sum() for i in idx]))
             print('   le coup : image', coup, 'sur', len(idx))
         sr, sa = [rgb[i] for i in idx], [alph[i] for i in idx]
-        if REF is not None: st = stats(sr, sa); sr = [caler(c, st, REF) for c in sr]
+        # (les couleurs mesurées sur la 1ʳᵉ image seulement — le golem entier : sur une mort pleine de poussière grise, l'écart des
+        #  couleurs est tout petit, et le diviser rendait la poussière verte ou violette ; même réglage pour toutes les images)
+        if REF is not None: st = stats(sr[:1], sa[:1]); st = (st[0], np.clip(st[1], REF[1] / 1.4, REF[1] / 0.7)); sr = [caler(c, st, REF) for c in sr]
         anims[nom] = dict(rgb=sr, a=sa, idx=idx, fps=fps, total=len(fr), coup=coup, cal=cal)
     # le point posé au sol : le bas du golem sur la 1ʳᵉ image de la marche (c'est l'image de départ de toutes les vidéos)
     a0 = anims[V['repos']]['a'][0]; ys, xs = np.where(a0 > 128); yb = ys.max(); bas = xs[ys > yb - (yb - ys.min()) * 0.05]
