@@ -191,10 +191,10 @@ if (!PEINT) {
   /* la nuit : la peinture de Romain (les lanternes allumées, le Barde peint effacé), et ses crevasses qui s'ouvrent une fois pour toutes */
   fondNuit = tex('nuit/fond.jpg', 'fond', true); crevTex = tex('nuit/crev.jpg', 'crev', true); crevA = tex('nuit/crev-a.png', 'crevA', false);
   const feuTex = tex('nuit/feu.jpg', 'feu', true);
-  var coupTex = tex('nuit/coup-d.jpg', 'coupImgD', false), coupTexG = tex('nuit/coup-g.jpg', 'coupImgG', false);   // (brutes, comme les vidéos : on les compare à leur première image)
+  var coupTex = tex('nuit/coup-d.jpg', 'coupImgD', false), coupTexG = tex('nuit/coup-g.jpg', 'coupImgG', false), coupTexC = tex('nuit/coup-c.jpg', 'coupImgC', false);   // (brutes, comme les vidéos : on les compare à leur première image)
   // (la première image de chaque vidéo, recalée et corrigée comme elle : le jeu ne montre de la vidéo que ce qui en diffère ; ailleurs, la peinture)
   var jourTex = tex('nuit/jour.jpg', 'jour', true);   // (la place de jour peinte par Romain, calée au pixel sur la nuit : là où tombe la lumière de son gant, ses vraies couleurs éclairées)
-  var refD = tex('nuit/coup-d-ref.jpg', 'refD', false), refG = tex('nuit/coup-g-ref.jpg', 'refG', false), refV = tex('nuit/vague-ref.jpg', 'refV', false);   // (l'image de l'explosion de la vidéo du coup : si sa vidéo ne défile pas)   // (la dernière image de sa vidéo, la place en lave : si la vidéo ne défile pas)
+  var refD = tex('nuit/coup-d-ref.jpg', 'refD', false), refG = tex('nuit/coup-g-ref.jpg', 'refG', false), refCe = tex('nuit/coup-c-ref.jpg', 'refCe', false), refV = tex('nuit/vague-ref.jpg', 'refV', false);   // (l'image de l'explosion de la vidéo du coup : si sa vidéo ne défile pas)   // (la dernière image de sa vidéo, la place en lave : si la vidéo ne défile pas)
   const arrTex = tex('nuit/arrivee.png', 'arrivee', false); arrTex.minFilter = arrTex.magFilter = THREE.LinearFilter; arrTex.generateMipmaps = false;   // (quand le feu de la vidéo arrive à chaque endroit)
   fondMat = new THREE.ShaderMaterial({
     uniforms: { fond: { value: fondNuit }, crev: { value: crevTex }, crevA: { value: crevA }, fen: { value: new THREE.Vector4(0, 0, IMW, IMH) },
@@ -1824,7 +1824,8 @@ function videoCoup(nom) { const el = document.createElement('video'); el.muted =
 if (NUIT) {
   fetch('nuit/coup.json').then(r => r.json()).then(j => { const Z = {};
     for (const [cote, z] of Object.entries(j.zones)) { const t = atob(z.zone), u = new Uint8Array(GR.nx * GR.ny); for (let i = 0; i < u.length; i++) u[i] = (t.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1;
-      Z[cote] = Object.assign({}, z, { cases: u, img: cote === 'gauche' ? coupTexG : coupTex, ref: cote === 'gauche' ? refG : refD, teinteC: new THREE.Color(...z.teinte) }, videoCoup(z.video)); }
+      const im = { gauche: [coupTexG, refG], droite: [coupTex, refD], centre: [coupTexC, refCe] }[cote] || [coupTex, refD];
+      Z[cote] = Object.assign({}, z, { cases: u, img: im[0], ref: im[1], teinteC: new THREE.Color(...z.teinte) }, videoCoup(z.video)); }
     CP.zones = Z; }).catch(e => console.error(e));
   CP.lum = new THREE.PointLight(0xffc860, 0, 18, 1.2); monde.add(CP.lum);
   CP.eclat = sprite(texLueur('rgba(255,214,120,.95)'), 2.4, true); CP.eclat.material.opacity = 0; monde.add(CP.eclat);
@@ -1846,7 +1847,11 @@ if (NUIT) {
 const dansZoneCoup = (x, y) => !!(CP.Z && caseDe(CP.Z.cases, x, y));
 function coupDePoing(cote) {
   if (!peutCoup()) return;   // (pas tant qu'un cristal est planté ; dès les trois dernières images de son bris, oui)
-  CP.cote = cote === 'gauche' || cote === 'droite' ? cote : (Math.random() < 0.5 ? 'gauche' : 'droite'); const Z = CP.Z = CP.zones[CP.cote];
+  // (trois zones depuis le 5 décembre — Romain : « une version gauche, droite et au centre » ; au centre, ses deux vidéos montées : l'étincelle,
+  //  les fissures, la colonne de lumière qui jaillit, enfle, éclaire toute la place et retombe ; outils/salle-nuit/centre/)
+  //  POUR LA REVUE de Romain : le premier coup d'une visite est celui du centre (le nouveau), ensuite au hasard entre les trois — à retirer quand il l'aura vu.
+  const cotes = Object.keys(CP.zones), neuf = !CP.vuCentre && cotes.includes('centre') ? 'centre' : null;
+  CP.cote = cotes.includes(cote) ? cote : neuf || cotes[Math.floor(Math.random() * cotes.length)]; if (CP.cote === 'centre') CP.vuCentre = true; const Z = CP.Z = CP.zones[CP.cote];
   CP.halo.material.color.copy(Z.teinteC); fondMat.uniforms.jourT.value.copy(Z.teinteC);
   fondMat.uniforms.vidC.value = Z.tex; fondMat.uniforms.coupImg.value = Z.img; fondMat.uniforms.refC.value = Z.ref; fondMat.uniforms.coupR.value = 0; CP.ecl.mesh.material.uniforms.teinte.value.copy(Z.teinteC); CP.lumGant.color.copy(Z.teinteC);
   CP.t = 0; CP.lance = false; CP.frappe = false; CP.touche = false; CP.tf = undefined; armure.retourDe = armure.coup;
@@ -1898,7 +1903,7 @@ function avancerPoing(dt) {
   const ex = vt - I.explosion;   // (la lumière qui jaillit éclaire les héros et l'armure)
   CP.lum.color.copy(I.teinteC); CP.lum.position.copy(G(I.centre[0], I.centre[1], 1.6)); CP.lum.intensity = ex > 0 ? 90 * Math.exp(-ex * 1.5) * Math.min(1, ex / 0.25) : vt > 0 ? 10 * Math.min(1, vt / 0.6) : 0;
   if (ex > 0 && ex < 0.5) fen.bouge = Math.max(fen.bouge, 0.45);
-  if (!CP.touche && ex >= 0 && ex < 0.6 && dansZoneCoup(h.x, h.y)) { CP.touche = true; projeter(); }   // (encore dans la zone quand ça jaillit : projeté)
+  if (!CP.touche && ex >= 0 && ex < (I.fenetre || 0.6) && dansZoneCoup(h.x, h.y)) { CP.touche = true; projeter(); }   // (fenetre : au centre, la colonne dure plus longtemps — on est touché tant qu'elle est là)   // (encore dans la zone quand ça jaillit : projeté)
   if (vt >= I.fin) { CP.t = -1; CP.tf = undefined; CP.eclat.material.opacity = 0; CP.lumPoing.intensity = 0; fondMat.uniforms.coup.value = 0; CP.lum.intensity = 0; CP.ecl.mesh.visible = false; CP.lumGant.intensity = 0; CP.coeur.material.opacity = 0; CP.halo.material.opacity = 0; fondMat.uniforms.jourA.value = 0;
     try { I.el.pause(); CP.ecl.el.pause(); } catch (_) {} const b = $('bCoup'); if (b) b.classList.remove('fait'); }
 }
