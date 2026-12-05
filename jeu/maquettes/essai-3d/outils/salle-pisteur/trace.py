@@ -40,8 +40,8 @@ OBJETS = {
     (2926, 410), (2930, 427), (2942, 440), (2942, 478), (2933, 486), (2933, 727), (2945, 735), (2946, 798), (2808, 798),
     (2809, 735), (2823, 727), (2823, 486), (2814, 478), (2814, 440)]),
  # ---------- les pans de mur cassés (les gravats couchés devant ne cachent rien) ----------
- # (le tas de pierres derrière le pan de gauche est à part : gravats_c, on le saute ; il est détaché du pan, on marche entre les deux)
- 'gravats_c': dict(boite=(11.7, 13.9, 6.5, 7.75), contour=[(1856, 698), (2043, 698), (2043, 845), (1856, 845)]),
+ # (le tas de pierres derrière le pan de gauche, « gravats_c » : ENLEVÉ le 5 décembre au soir — Romain : « celui qui est en haut, il
+ #  faudrait l'enlever » ; il n'est plus sur la peinture — retirer_tas.py — et son trou dans le plan vert est rebouché : SOL_REBOUCHE)
  'pan_g': dict(boites_img=[(1607, 1690, 957, 0.6), (1690, 2003, 930, 0.6)], contour=[
     (1607, 690), (1626, 679), (1657, 683), (1670, 697), (1697, 690), (1757, 693), (1797, 703), (1837, 723), (1857, 743),
     (1877, 717), (1930, 703), (1970, 701), (2010, 717), (2037, 750), (2053, 783), (2050, 823), (2021, 850), (2003, 870),
@@ -128,7 +128,7 @@ CONTRE_MUR = {
 DETOURAGES = {
  'pilier_av_g': ['pilier_av_g'], 'pilier_av_d': ['pilier_av_d'], 'pilier_fd_d': ['pilier_fd_d'],
  'pilier_fd_g_caisse': ['pilier_fd_g', 'caisse_fd'],
- 'pan_g': ['pan_g'], 'gravats_pan_g': ['gravats_c'], 'pan_d': ['pan_d'],
+ 'pan_g': ['pan_g'], 'pan_d': ['pan_d'],
  'muret_g': ['muret_g'], 'muret_d': ['muret_d'],
  'tonneaux': ['tonneau_1', 'tonneau_2', 'tonneau_3'], 'chariot': ['chariot'],
  'caisse_av_g': ['caisse_av_g'], 'caisse_av_d': ['caisse_av_d'],
@@ -141,6 +141,15 @@ DETOURAGES = {
 }
 # les fleurs des jardinières : Romain a découpé leur haut ; la jardinière va de là jusqu'au mur (elle cache tout entière)
 JARDINIERES = {'fleurs_jardiniere_g': 'mur_bas_gauche', 'fleurs_jardiniere_d': 'mur_bas_droite'}
+
+# ---------- 5 décembre au soir (Romain, à la voix) ----------
+# « Il y a des tas de débris qui sont un peu en trop. Celui qui est en haut, il faudrait l'enlever. » → la peinture sans ce tas
+# (retirer_tas.py), et son trou dans le plan vert redevient du sol.
+# « Les massifs de fleurs, il faudrait pouvoir marcher dessus… tout le monde. » → les deux jardinières du bas ne sont plus ni un
+# obstacle ni un saut : on marche dedans, le Pisteur comme les golems. Elles gardent leur profondeur : les fleurs cachent les pieds.
+PEINTURE = 'nuit2-droite-sans-tas.png'
+SOL_REBOUCHE = ['gravats_pan_g']
+MARCHABLES = ['fleurs_jardiniere_g', 'fleurs_jardiniere_d']
 
 # ---------- le saut (Romain, 28 novembre, 18 h 06) : « il peut sauter absolument tous les objets, sauf les 4 pylônes et les 2 grands murs » ----------
 NON_SAUTABLES = {'pilier_av_g', 'pilier_av_d', 'pilier_fd_g', 'pilier_fd_d', 'pan_g', 'pan_d'}

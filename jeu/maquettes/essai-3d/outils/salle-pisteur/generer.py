@@ -16,7 +16,7 @@ from camera import *
 import trace as T
 ORI = '../../origine/salle-pisteur/'
 OUT = '../../site/pisteur/'; os.makedirs(OUT, exist_ok=True)
-N = cv2.imread(ORI + 'nuit2-droite.png'); assert N.shape[:2] == (H, W)
+N = cv2.imread(ORI + T.PEINTURE); assert N.shape[:2] == (H, W)   # (5 décembre : la peinture sans le tas de pierres du haut, retirer_tas.py)
 TW = 4096; TEX = TW / W; TH = round(H * TEX)
 cv2.imwrite(OUT + 'fond.jpg', cv2.resize(N, (TW, TH), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 86])
 D0, D1, BIAIS = 30.0, 75.0, 0.15
@@ -63,6 +63,11 @@ for n, o in T.OBJETS.items():
 # les grands murs). Ce qui touche le bord du vert : les murs et ce qui est contre (ni marcher, ni sauter).
 from scipy.ndimage import binary_fill_holes, label, distance_transform_edt
 VERT = cv2.imread(DET + 'sol_marche.png', 0) > 127
+for c_ in T.SOL_REBOUCHE:                                        # (un objet enlevé de la salle : son trou dans le vert redevient du sol)
+    m_ = cv2.imread(DET + c_ + '.png', 0) > 127; L0, n0 = label(binary_fill_holes(VERT) & ~VERT)
+    for k_ in range(1, n0 + 1):
+        t_ = L0 == k_
+        if (t_ & m_).sum() > 0.5 * t_.sum(): VERT |= t_; print('rebouché :', c_, int(t_.sum()), 'px')
 # Le bas des deux murs (le 4 décembre) : le vert de Romain déborde d'une bande de ~27 pixels sur le haut du muret (sa découpe
 # « mur_bas » dit que c'est du mur, et le Pisteur y marchait « carrément sur le mur »). Sa découpe du mur a le dernier mot :
 # entre les blocs, le sol s'arrête au haut de sa découpe ; derrière un bloc (caché), à la même ligne, prise de part et d'autre.
@@ -130,7 +135,10 @@ for k, c in TROU.items():
             pil = [n for n in noms if n in T.NON_SAUTABLES][0]; aut = [n for n in noms if n not in T.NON_SAUTABLES]
             d_p = dist_forme(FX[pil], xs[m], ys[m]); d_a = np.min([dist_forme(FX[a], xs[m], ys[m]) for a in aut], 0)
             sub = SAUTE[m]; sub[d_a < d_p] = True; SAUTE[m] = sub
-    else: SAUTE |= m
+    elif c not in T.MARCHABLES: SAUTE |= m
+MARCHE = np.zeros((H, W), bool)                                 # (les trous où l'on marche : les deux jardinières du bas, 5 décembre)
+for k, c in TROU.items():
+    if c in T.MARCHABLES: MARCHE |= TROUS_L == k
 
 # ---------- 3. les objets posés dans la salle : leur place au sol = leur trou ; leur hauteur, colonne par colonne ----------
 # (la hauteur d'une colonne : le haut de la découpe de Romain y est le bord du fond du dessus de l'objet, au fond de son trou)
@@ -217,7 +225,7 @@ def z_escalier(x, y):
     t_ = min(max((f - 0.75) / 0.25, 0), 1); return E['fond'] * (k_ + t_ * t_ * (3 - 2 * t_)) / E['marches']
 HT = np.zeros((H, W), np.uint8)                                 # (la hauteur de chaque trou sauté, en vingtièmes de pas)
 for k, hk in HAUT_TROU.items(): HT[(TROUS_L == k) & SAUTE] = min(255, round(hk * 20))
-SOLPNG = np.zeros((H, W, 3), np.uint8); SOLPNG[..., 2] = VERT * 255; SOLPNG[..., 1] = SAUTE * 255; SOLPNG[..., 0] = HT
+SOLPNG = np.zeros((H, W, 3), np.uint8); SOLPNG[..., 2] = (VERT | MARCHE) * 255; SOLPNG[..., 1] = SAUTE * 255; SOLPNG[..., 0] = HT
 cv2.imwrite(OUT + 'sol.png', SOLPNG, [cv2.IMWRITE_PNG_COMPRESSION, 9])   # (rouge : il marche ; vert : il saute ; bleu : hauteur)
 PAS, X0G, NX, NY = 0.2, -2.0, 180, 108
 lib = np.zeros((NY, NX), np.uint8); mur = np.zeros((NY, NX), np.uint8); hau = np.zeros((NY, NX), np.uint8)
@@ -226,7 +234,7 @@ for j_ in range(NY):
         x, y = X0G + (i_ + 0.5) * PAS, (j_ + 0.5) * PAS
         u, v = pix(x, y, z_escalier(x, y)); u, v = int(u), int(v)
         if not (0 <= u < W and 0 <= v < H): continue
-        if VERT[v, u]: lib[j_, i_] = 1
+        if VERT[v, u] or MARCHE[v, u]: lib[j_, i_] = 1
         elif SAUTE[v, u]: lib[j_, i_] = 1; mur[j_, i_] = 1; hau[j_, i_] = HT[v, u]
 def bits(a): return base64.b64encode(np.packbits(a.flatten())).decode()
 print('cases libres', int(lib.sum()), 'dont à sauter', int(mur.sum()))
@@ -365,7 +373,7 @@ def poser(m, nom, k, rond):
     OBSJ.append(o)
 for TK, c in TROU.items():
     m = TROUG == TK
-    if not m.any(): continue
+    if not m.any() or c in T.MARCHABLES: continue                # (on marche dans les jardinières : pas un obstacle)
     if c == 'pilier_fd_g_caisse':
         sp = SAUTE[vv_.clip(0, H - 1), uu_.clip(0, W - 1)] & m
         poser(m & ~sp, 'pilier_fd_g', 'pilier', True); poser(sp, 'caisse_fd', 'caisse', False)

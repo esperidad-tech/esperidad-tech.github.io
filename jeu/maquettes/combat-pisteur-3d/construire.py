@@ -122,7 +122,17 @@ subprocess.run(['npx', 'esbuild', os.path.join(ici, 'src', 'entree.js'), '--bund
                cwd=out, env=dict(os.environ, NODE_PATH=os.path.join(out, 'node_modules')), check=True)
 
 # ---------- les fichiers ----------
+# (5 décembre au soir, Romain, iPhone 16 Pro : « moins de 20 images par seconde ») : un golem fait 60 à 120 points de haut à l'écran ; ses
+# 30 000 triangles étaient bien plus petits qu'un point. Les modèles du combat sont ramenés à ce nombre de triangles (les sommets gardés
+# gardent leurs os : les mouvements ne changent pas ; essai-3d/outils/alleger-anime.mjs). Les modèles d'origine ne sont pas touchés.
+LEGER = {'pisteur.json': 14000, 'rodeur.json': 10000, 'g-porte-dalle.json': 10000, 'g-faucheur.json': 10000, 'faucheur.json': 10000, 'belier.json': 10000,
+         'colosse.json': 11000, 'frondeur.json': 8000, 'dalle.json': 2000, 'faux.json': 2500}
 def copie(a, b):
+    n = LEGER.get(os.path.basename(b))
+    if n:
+        marque = '%d %d %d' % (os.path.getmtime(a), os.path.getsize(a), n); fm = os.path.join(SITE, os.path.basename(b)[:-5] + '.leger')
+        if os.path.exists(b) and os.path.exists(fm) and open(fm).read() == marque: return
+        subprocess.run(['node', os.path.join(out, 'alleger-anime.mjs'), a, b, str(n)], check=True); open(fm, 'w').write(marque); return
     if not os.path.exists(b) or os.path.getmtime(b) < os.path.getmtime(a) or os.path.getsize(a) != os.path.getsize(b): shutil.copy2(a, b)
 os.makedirs(os.path.join(SITE, 'pisteur'), exist_ok=True)
 for f in ['fond.jpg', 'prof.png', 'anim.png', 'portes.png', 'sol.png']: copie(os.path.join(E3, 'site', 'pisteur', f), os.path.join(SITE, 'pisteur', f))
