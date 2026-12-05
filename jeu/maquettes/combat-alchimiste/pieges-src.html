@@ -132,7 +132,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
 <div class="voile" id="regles">
   <div class="boite">
     <h2>Les Pièges de l'Alchimiste</h2>
-    <p>Version 15. Grosbec reste tout au fond : tes fioles ne vont pas jusqu'à lui. Il envoie ses golems par vagues. <b>Détruis-les</b> : chaque golem détruit l'affaiblit. <b>Renvoie-les-lui à la figure</b> : ça lui fait encore plus mal… et ça l'énerve.</p>
+    <p>Version 17. Grosbec reste tout au fond : tes fioles ne vont pas jusqu'à lui. Il envoie ses golems par vagues. <b>Détruis-les</b> : chaque golem détruit l'affaiblit. <b>Renvoie-les-lui à la figure</b> : ça lui fait encore plus mal… et ça l'énerve.</p>
     <h3>Jouer avec un seul doigt</h3>
     <div class="regle"><span class="tuile" style="--c:#3D2F5C">☝️</span><p>Choisis 1 à 3 potions en bas, puis <b>touche le sol de la salle</b> : tu vois la zone, tu peux glisser, tu lâches. <b>Fais glisser l'Alchimiste</b> pour bouger, <b>touche-le</b> pour boire.</p></div>
     <div class="regle"><span class="tuile">💥</span><p><b>Tes potions projettent, elles ne tuent presque pas.</b> Une explosion souffle toujours en éventail, loin de toi, vers le fond. Un golem projeté vole, retombe, glisse un tout petit peu et met 2 secondes à se relever. S'il percute un ami, les deux restent assommés 5 secondes. S'il percute Grosbec… aïe, pour Grosbec !</p></div>
@@ -3268,7 +3268,8 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     if (e.t === "cracheur" && debout && e.tirT < 0.45 && e.tirT > 0 && !(e.mouille > 0)) return { nom: AT, i: Math.min(c - 1, Math.floor((1 - e.tirT / 0.45) * c)) };   // le mortier bande son bras avant de tirer
     if (et === "charge") return imDe(F, MA, (t * 2.6) % 1);
     if (o.marche > 0.15 && !E.statue) return imDe(F, MA, (t / Math.max(0.55, 1.1 - o.vit / 300)) % 1);
-    if (F[nm("attente")] && nm("attente") !== "marche") return imDe(F, nm("attente"), E.statue ? 0 : (t * 0.5) % 1);
+    // immobile : son film d'attente s'il en a un (le Frileux grelotte… sauf quand il a bien chaud)
+    if (F[nm("attente")] && nm("attente") !== "marche") return imDe(F, nm("attente"), E.statue || (e.t === "frileux" && g.chaud > 0.6) ? 0 : (t * ((D.cadence && D.cadence.attente) || 0.5)) % 1);
     return { nom: MA, i: 0 };
   }
   function dessinerFilm(e, o, t, g, teinte) {
@@ -3277,15 +3278,24 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     var q = imageFilm(e, o, t, g), r = D.films[q.nom][q.i] || D.films[q.nom][0]; if (!r) return false;
     var dx = S.hero.x - e.x; if (e.mirL === undefined || Math.abs(dx) > 14) e.mirL = dx > 0 ? -1 : 1;   // (la vue de face a la tête vers la gauche)
     var mir = e.mirL * (D.sens || 1), f = e.T.h * o.pf / D.haut, k = L.s * L.dpr;
-    // (le Frileux : de la glace au rouge — la même image en version chaude, fondue par-dessus selon sa chaleur)
-    var rc = e.t === "frileux" && g.chaud > 0 && D.films[q.nom + "-chaud"] ? D.films[q.nom + "-chaud"][q.i] : null;
+    // (le Frileux : de la glace à la braise — la même image repeinte en orange, fondue par-dessus selon sa chaleur)
+    var braise = e.t === "frileux" && g.chaud > 0 ? Math.min(1, g.chaud) : 0;
     if (!teinte && g.grille) teinte = "grille";
     ctx.save();
     // immobile : il respire un peu (sauf le rôdeur, validé tel quel, les statues, celui qui dort)
     if (e.t !== "rapide" && e.etat === "debout" && !o.etats.statue && !(o.marche > 0.15) && !g.dort && !o.geste) { var rs = Math.sin(t * 2.3) * 0.016; ctx.scale(1 - rs * 0.6, 1 + rs); }
     if (!teinte) {
       ctx.scale(mir * f, f); ctx.drawImage(img, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]);
-      if (rc) { ctx.globalAlpha *= Math.min(1, g.chaud); ctx.drawImage(img, rc[0], rc[1], rc[2], rc[3], rc[4], rc[5], rc[2], rc[3]); }
+      if (braise > 0) {   // la couleur seule est changée (« color ») : les ombres et les reliefs de la glace restent
+        var wb = Math.max(1, Math.min(700, Math.ceil(r[2] * f * k))), hb = Math.max(1, Math.min(700, Math.ceil(r[3] * f * k)));
+        if (!FILM_TMP) FILM_TMP = document.createElement("canvas");
+        if (FILM_TMP.width < wb) FILM_TMP.width = wb; if (FILM_TMP.height < hb) FILM_TMP.height = hb;
+        var xb = FILM_TMP.getContext("2d"); xb.globalCompositeOperation = "source-over"; xb.clearRect(0, 0, wb, hb); xb.drawImage(img, r[0], r[1], r[2], r[3], 0, 0, wb, hb);
+        xb.globalCompositeOperation = "color"; xb.fillStyle = "#e2480f"; xb.fillRect(0, 0, wb, hb);
+        xb.globalCompositeOperation = "multiply"; xb.fillStyle = "#ffd9c4"; xb.fillRect(0, 0, wb, hb);
+        xb.globalCompositeOperation = "destination-in"; xb.drawImage(img, r[0], r[1], r[2], r[3], 0, 0, wb, hb); xb.globalCompositeOperation = "source-over";
+        ctx.globalAlpha *= braise; ctx.drawImage(FILM_TMP, 0, 0, wb, hb, r[4], r[5], r[2], r[3]);
+      }
       ctx.restore(); return true;
     }
     // teinté (trempé, en feu, enfariné…) : l'image recopiée dans une petite toile, puis la couleur par-dessus, seulement sur le golem
@@ -3453,7 +3463,8 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
   var PRET = { ok: false, t0: performance.now() };
   function toutPret() {
     var n = 0, k = 0, t;
-    for (t in GF) { planche(t); n++; if (GF_IMG[t].ok || GF_IMG[t].err) k++; }
+    // (tous les golems sont demandés tout de suite ; le bouton n'attend que ceux des premières vagues : les autres ont le temps d'arriver)
+    for (t in GF) { planche(t); if (t === "rapide" || t === "bouclier" || t === "lourd" || t === "cracheur") { n++; if (GF_IMG[t].ok || GF_IMG[t].err) k++; } }
     ["fontaine", "charrette", "tonneau"].forEach(function (d) { imgDecor(d); n++; if (DECOR_IMG[d].ok) k++; });
     if (typeof FILMS !== "undefined" && FILMS.grosbec) { chargerGrosbec(); n++; if (GBF_OK || GBF_ERR) k++; }
     n++; if (PRET.temple) k++;
@@ -3461,7 +3472,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
   }
   Decor.pret(function () { PRET.temple = true; });
   (function attendre() {
-    var q = toutPret(), b = $("btn-go"), tard = performance.now() - PRET.t0 > 12000;
+    var q = toutPret(), b = $("btn-go"), tard = performance.now() - PRET.t0 > 20000;
     if (q.k >= q.n || tard) { PRET.ok = true; b.disabled = false; b.style.opacity = ""; if (!(S && S.enCours)) b.textContent = "Commencer"; return; }
     if (!(S && S.enCours)) { b.disabled = true; b.style.opacity = ".55"; b.textContent = "Chargement… " + Math.round(q.k / q.n * 100) + " %"; }
     setTimeout(attendre, 150);
