@@ -37,7 +37,7 @@ const RG='rgba(255,46,34,';
 
 /* ======================= le sol : une image vue de haut, posée par la 3D sur le sol peint ======================= */
 const FT=24,LW=FT/46*1.3,solC=document.createElement('canvas');solC.width=Math.round((MO.cnx*MO.cpas)*FT);solC.height=Math.round((MO.cny*MO.cpas)*FT);
-const sx=solC.getContext('2d');
+const sx=solC.getContext('2d',{willReadFrequently:true});   /* (5 décembre au soir : ce dessin est renvoyé à la carte graphique à chaque image ; gardé en mémoire ordinaire, il n'a plus à en être relu d'abord — mesuré : 6 ms par image de moins sur l'ordinateur d'essai) */
 const fx=X=>(X-CX0)*FT,fy=Y=>(Y-CY0)*FT;
 const sdisque=(x,y,r)=>{sx.beginPath();sx.arc(x,y,Math.max(0.1,r),0,TAU);sx.fill();};
 const sovale=(x,y,rx,ry)=>{sx.beginPath();sx.ellipse(x,y,Math.max(0.1,rx),Math.max(0.1,ry),0,0,TAU);sx.fill();};

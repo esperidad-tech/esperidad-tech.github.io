@@ -71,14 +71,14 @@ Promise.all([
 ]).then(([gs, dalle, faux, frondeur]) => {
   noms.forEach((n, i) => {
     const [g, m, coup, att, mort] = gs[i], base = g.scene;
-    base.traverse(x => { if (x.isMesh) { x.frustumCulled = false; x.castShadow = true; if (x.material) { x.material.envMapIntensity = 0.6; x.material.metalness = Math.min(x.material.metalness || 0, 0.3); } } });
+    base.traverse(x => { if (x.isMesh) { x.frustumCulled = false; x.castShadow = false; if (x.material) { x.material.envMapIntensity = 0.6; x.material.metalness = Math.min(x.material.metalness || 0, 0.3); } } });
     const bb = new THREE.Box3().setFromObject(base);
     modeles[n] = PROPRES.has(n) ? { base, h0: bb.max.y - bb.min.y, propre: true, marche: anim(g, 'marche'), mort: anim(g, 'mort'), films: Object.fromEntries(g.animations.map(a => [a.name, a])) }
       : { base, h0: bb.max.y - bb.min.y, marche: m.animations[0], repos: g.animations[0], coup: coup && coup.animations[0], attaque: att && (n === 'belier' ? surPlace(att.animations[0]) : att.animations[0]), mort: mort && mort.animations[0] };
     if (!modeles[n].propre) modeles[n].pas = mesurerPas(base, modeles[n].marche);
   });
   for (const [n, gl] of [['dalle', dalle], ['faux', faux], ['frondeur', frondeur]]) if (gl) {
-    const base = gl.scene; base.traverse(x => { if (x.isMesh) { x.frustumCulled = false; x.castShadow = true; } });
+    const base = gl.scene; base.traverse(x => { if (x.isMesh) { x.frustumCulled = false; x.castShadow = false; } });   // (5 décembre au soir : seul le Pisteur fait une ombre portée)
     const bb = new THREE.Box3().setFromObject(base); modeles[n] = { base, h0: bb.max.y - bb.min.y, manche: manche(base) };
   }
   try { preparerDessins(); } catch (e) { console.error(e); }
@@ -99,13 +99,16 @@ function preparerDessins() {
     tmp.push(R);
   }
   if (!tmp.length) return;
+  const volants = [fabJavelot(), fabObus()]; if (modeles.dalle) volants.push(fabDalle(true));   // (et ce qui vole, la dalle plantée : leur dessin aussi)
+  try { volants.push(M.sprite(M.T_LUEUR.feu, 0.9, true)); } catch (e) {}   // (la lueur d'un obus : une image qui regarde toujours la caméra)
+  for (const o of volants) { o.position.set(-400, -400, 0); monde.add(o); }
   E.scene.updateMatrixWorld(true);
   const v = new THREE.Vector3(); tmp[0].racine.getWorldPosition(v);
   const cam = new THREE.PerspectiveCamera(50, 1, 0.1, 100); cam.position.set(v.x + 6, v.y + 6, v.z + 6); cam.lookAt(v); cam.updateMatrixWorld(true);
   /* (dessiné pour de bon à l'écran — dans une image à part, la carte préparerait d'autres dessins que ceux du jeu — mais dans un seul point, en bas à gauche) */
   const ciseau = E.rendu.getScissorTest(), zone = new THREE.Vector4(); E.rendu.getScissor(zone);
   E.rendu.setScissorTest(true); E.rendu.setScissor(0, 0, 1, 1); E.rendu.render(E.scene, cam); E.rendu.setScissor(zone); E.rendu.setScissorTest(ciseau);
-  for (const R of tmp) oublier(R);
+  for (const R of tmp) oublier(R); for (const o of volants) monde.remove(o);
 }
 
 /* un objet tenu (la faux, la dalle) : rattaché à la main (comme dans le combat du Barde) */
@@ -153,6 +156,8 @@ function creer(g) {
     }
     for (const p of [R.dalle, R.faux]) if (p) p.traverse(x => { if (x.isMesh) { x.material = lueur(x.material.clone()); mats.push(x.material); } });
   }
+  /* (5 décembre au soir : les lampes de la salle, légères — les 4 plus fortes là où il est, les autres fondues ; essai-3d/src/main.js, LAMPES) */
+  R.U = salle.eclairage(); racine.traverse(x => { if (x.isMesh && x !== sh) for (const m of [].concat(x.material)) salle.eclairer(m, R.U); });
   G3.set(g, R); return R;
 }
 /* pour juger les tailles (essais ; le jeu ne s'en sert pas) : des modèles immobiles posés dans la salle. liste : [{f, haut, x, y, fa, tourne}] */
@@ -227,6 +232,11 @@ function majGolem(R, dt, t) {
   R.racine.visible = true; R.sh.visible = true;
   const x = (fant ? g.vx : g.x) - j.DX, y = fant ? g.vy : g.y;
   R.racine.position.copy(G(x, y, (g.z || 0) * 1.2)); R.sh.material.opacity = g.z > 0.1 ? 0.5 : 1;
+  if (R.U) salle.majEclairage(R.U, x, y, (g.z || 0) * 1.2 + D.haut * 0.55);
+  { /* (hors de l'image : on ne le dessine pas — ses milliers de triangles étaient calculés même quand on ne le voyait pas) */
+    const E = window.__essai, a = E.ecran(x, y, 0), b = E.ecran(x, y, D.haut * 1.3), mg = Math.abs(a.y - b.y) * 1.6 + 40;
+    R.o.visible = !(a.x < -mg || a.x > innerWidth + mg || b.y > innerHeight + mg || a.y < -mg);
+  }
   { const a = R.tourne.rotation.z - Math.PI / 2, rc = D.recul || 0; R.sh.position.copy(G(x - Math.cos(-a) * rc, y - Math.sin(-a) * rc, 0.03)); if (D.ombre) R.sh.rotation.z = a; }   /* (son ombre suit son corps) */
   /* il tourne doucement vers où il regarde (le corps suit la direction du jeu) */
   const cible = Math.PI / 2 - g.fa; let da = cible - R.tourne.rotation.z; da = Math.atan2(Math.sin(da), Math.cos(da)); R.tourne.rotation.z += da * Math.min(1, dt * (g.etat === 'charge' || g.etat === 'roule' ? 30 : 10));
@@ -279,41 +289,56 @@ let solPlan = null, solTex = null;
 function preparerSol() {
   const j = J(); if (!j || solPlan) return;
   const MO = j.MO, W = MO.cnx * MO.cpas, H = MO.cny * MO.cpas;
-  solTex = new THREE.CanvasTexture(j.solC); solTex.colorSpace = THREE.SRGBColorSpace; solTex.anisotropy = 4; solTex.generateMipmaps = false; solTex.minFilter = THREE.LinearFilter;
-  solPlan = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: solTex, transparent: true, depthWrite: false, toneMapped: false }));
+  /* (5 décembre au soir : ce dessin est renvoyé à la carte graphique à chaque image. Avant, le navigateur devait d'abord le retourner de
+     haut en bas et recalculer chacun de ses points (couleurs « non multipliées ») : le plus gros travail du programme à chaque image.
+     Maintenant il part tel quel — pas retourné, couleurs déjà multipliées par leur transparence — et une petite matière le pose comme ça,
+     le haut en bas remis à l'affichage. Le résultat à l'écran est le même, au point près.) */
+  solTex = new THREE.CanvasTexture(j.solC); solTex.colorSpace = THREE.NoColorSpace; solTex.flipY = false; solTex.premultiplyAlpha = true; solTex.generateMipmaps = false; solTex.minFilter = THREE.LinearFilter;
+  solPlan = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.ShaderMaterial({ uniforms: { map: { value: solTex } },
+    vertexShader: 'varying vec2 vU; void main(){ vU = vec2(uv.x, 1.0 - uv.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform sampler2D map; varying vec2 vU; void main(){ gl_FragColor = texture2D(map, vU); }',
+    transparent: true, depthWrite: false, toneMapped: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }));
   solPlan.position.copy(G(MO.x0 - MO.dx + W / 2, MO.y0 + H / 2, 0.02)); solPlan.renderOrder = 3; solPlan.frustumCulled = false; monde.add(solPlan);
 }
 
 /* ---------------- ce qui vole : les javelots, les obus ; la dalle plantée ---------------- */
 const MAT_JAV = new THREE.MeshStandardMaterial({ color: 0x9a7a4a, roughness: 0.6, emissive: 0x332211, emissiveIntensity: 0.4 });
 const javs3 = new Map(), obus3 = new Map(), dalles3 = new Map();
+/* (5 décembre au soir : chacun a ses matières à lui, éclairées par les lampes de la salle ; plus d'ombre portée : seul le Pisteur en fait une) */
+function eclaire(o) { const U = salle.eclairage(); o.traverse(x => { if (x.isMesh && x.material && x.material.isMeshStandardMaterial) { x.material = x.material.clone(); salle.eclairer(x.material, U); x.castShadow = false; } }); o.userData.U = U; return o; }
+function fabJavelot() {
+  const m = new THREE.Group(), c = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.3, 6), MAT_JAV); c.rotation.z = Math.PI / 2; m.add(c);
+  const p = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.22, 6), new THREE.MeshStandardMaterial({ color: 0xe0e6ee, metalness: 0.8, roughness: 0.3 })); p.rotation.z = -Math.PI / 2; p.position.x = 0.75; m.add(p);
+  return eclaire(m);
+}
+function fabObus() { return eclaire(new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8), new THREE.MeshStandardMaterial({ color: 0x3a2a20, roughness: 0.8, emissive: 0xff5a10, emissiveIntensity: 0.9 }))); }
+function fabDalle(large) {
+  const Mo = modeles.dalle, p = Mo.base.clone(), haut = 1.25; p.scale.setScalar(haut / Mo.h0 * (Mo.base.scale.x || 1));
+  const grp = new THREE.Group(), deb = new THREE.Group(); deb.rotation.x = Math.PI / 2; deb.add(p); grp.add(deb); grp.rotation.z = large ? 0 : Math.PI / 2;
+  return eclaire(grp);
+}
 function majVolants(dt, t) {
   const j = J();
   for (const [k, m] of javs3) if (!j.javs.includes(k) || k.fini) { monde.remove(m); javs3.delete(k); }
   for (const q of j.javs) {
     if (q.fini) continue; let m = javs3.get(q);
-    if (!m) { m = new THREE.Group(); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.3, 6), MAT_JAV); c.rotation.z = Math.PI / 2; m.add(c);
-      const p = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.22, 6), new THREE.MeshStandardMaterial({ color: 0xe0e6ee, metalness: 0.8, roughness: 0.3 })); p.rotation.z = -Math.PI / 2; p.position.x = 0.75; m.add(p);
-      m.traverse(x => { if (x.isMesh) x.castShadow = true; }); monde.add(m); javs3.set(q, m); }
-    m.position.copy(G(q.x - j.DX, q.y, 0.85)); m.rotation.z = -q.a;
+    if (!m) { m = fabJavelot(); monde.add(m); javs3.set(q, m); }
+    m.position.copy(G(q.x - j.DX, q.y, 0.85)); m.rotation.z = -q.a; salle.majEclairage(m.userData.U, q.x - j.DX, q.y, 0.85);
   }
   for (const [k, m] of obus3) if (!j.obus.includes(k) || k.fini) { monde.remove(m.s); monde.remove(m.l); obus3.delete(k); }
   for (const o of j.obus) {
     if (o.fini) continue; let m = obus3.get(o);
-    if (!m) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8), new THREE.MeshStandardMaterial({ color: 0x3a2a20, roughness: 0.8, emissive: 0xff5a10, emissiveIntensity: 0.9 })); s.castShadow = true;
-      const l = M.sprite(M.T_LUEUR.feu, 0.9, true); monde.add(s, l); m = { s, l }; obus3.set(o, m); }
+    if (!m) { const s = fabObus(), l = M.sprite(M.T_LUEUR.feu, 0.9, true); monde.add(s, l); m = { s, l }; obus3.set(o, m); }
     const k = clamp(o.t / o.dur, 0, 1), x = o.x0 + (o.x1 - o.x0) * k, y = o.y0 + (o.y1 - o.y0) * k, z = 1.2 + Math.sin(Math.PI * k) * 5.5 - k * 1.2;
-    m.s.position.copy(G(x - j.DX, y, z)); m.l.position.copy(m.s.position);
+    m.s.position.copy(G(x - j.DX, y, z)); m.l.position.copy(m.s.position); salle.majEclairage(m.s.userData.U, x - j.DX, y, z);
   }
   /* la dalle plantée par le porte-dalle : un vrai obstacle du jeu tant qu'elle tient debout */
   const plantees = j.OBS.filter(o => o.plantee || o.k === 'dalle');
   for (const [k, m] of dalles3) if (!plantees.includes(k)) { monde.remove(m); dalles3.delete(k); }
   for (const o of plantees) {
-    if (dalles3.has(o) || !modeles.dalle) continue;
-    const Mo = modeles.dalle, p = Mo.base.clone(), haut = 1.25; p.scale.setScalar(haut / Mo.h0 * (Mo.base.scale.x || 1));
-    const grp = new THREE.Group(), deb = new THREE.Group(); deb.rotation.x = Math.PI / 2; deb.add(p); grp.add(deb);
-    grp.position.copy(G(o.x - j.DX, o.y, 0)); grp.rotation.z = o.w > o.d ? 0 : Math.PI / 2; p.traverse(x => { if (x.isMesh) x.castShadow = true; });
-    monde.add(grp); dalles3.set(o, grp);
+    let grp = dalles3.get(o);
+    if (!grp) { if (!modeles.dalle) continue; grp = fabDalle(o.w > o.d); grp.position.copy(G(o.x - j.DX, o.y, 0)); monde.add(grp); dalles3.set(o, grp); }
+    salle.majEclairage(grp.userData.U, o.x - j.DX, o.y, 0.7);
   }
 }
 

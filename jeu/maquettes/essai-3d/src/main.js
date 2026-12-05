@@ -372,7 +372,82 @@ let brasiers = [], lueurArmure = null;
 const solOmbre = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: 0.5 }));   // l'ombre du héros sur le sol : un sol invisible qui ne montre que les ombres
 solOmbre.receiveShadow = true; monde.add(solOmbre);
 const nuit = { lanternes: [], cristaux: [], fissures: [], porte: null };
-const salle = { lum: [], ombres: [], portes: [], recepteurs: [] };   // (la salle du Pisteur : ses lumières, celles qui font des ombres, les portes)
+const salle = { lum: [], ombres: [], portes: [], recepteurs: [], proj: [] };   // (la salle du Pisteur : ses lumières, celles qui font des ombres, les portes)
+/* ---------- la salle du Pisteur : une lumière LÉGÈRE (5 décembre au soir, Romain, sur son iPhone 16 Pro : « l'écran devient tout flou,
+   et malgré l'écran flou on est à moins de 20 images par seconde ; il faut que ça reste net et toujours à plus de 30 images ») ----------
+   Avant : 24 lumières ponctuelles et 6 projecteurs de three.js. Chaque point de chaque personnage calculait les 30 ; et chacun des 6
+   projecteurs redessinait, à chaque image, TOUS les personnages pour son ombre (golems compris, même loin de lui) : sept fois la salle.
+   Maintenant, les lampes de la salle sont de simples nombres (LAMPES) : three.js ne les connaît pas. À chaque image, pour chaque
+   personnage, on garde les 4 lampes qui l'éclairent le plus LÀ OÙ IL EST : elles sont calculées dans sa matière exactement comme les
+   lumières de three.js (même formule, mêmes reflets) ; toutes les autres sont fondues en une lumière douce qui dépend de la direction
+   (la somme de leurs couleurs : 0,25 + 0,5 × le cosinus). Et il reste 2 projecteurs, ÉTEINTS, qui ne servent qu'à l'ombre du Pisteur
+   (salle.proj) : ils se posent sur les deux lampes à ombre les plus proches de lui et ne sont recalculés que là où l'ombre se voit.
+   Pour un personnage : U = salle.eclairage() ; salle.eclairer(matière, U) une fois ; salle.majEclairage(U, x, y, z) à chaque image. */
+const LAMPES = [], NLAMPE = 4;
+function lampeS(coul, I, dist, decay, pos, cone) {   // (une lampe : les mêmes champs qu'une lumière de three.js — color, intensity, distance, position — pour le reste du code)
+  const l = { color: new THREE.Color(coul), intensity: I, distance: dist, decay, position: pos ? pos.clone() : new THREE.Vector3(), cone: cone || null, pw: new THREE.Vector3(), pv: new THREE.Vector3(), axe: new THREE.Vector3(), c0: 1, c1: 1 };
+  LAMPES.push(l); return l;
+}
+const _lampV = new THREE.Vector3(), _lampC = [];
+function majLampes() {   // (une fois par image : où sont les lampes — dans le monde, puis vues de la caméra ; le cône des lampes à ombre suit le Pisteur)
+  monde.updateMatrixWorld(); cam.updateMatrixWorld(); const V = cam.matrixWorldInverse;
+  for (const l of LAMPES) {
+    l.pw.copy(l.position).applyMatrix4(monde.matrixWorld); l.pv.copy(l.pw).applyMatrix4(V);
+    if (l.cone) { l.axe.copy(l.cone.cible).applyMatrix4(monde.matrixWorld).sub(l.pw).normalize(); l.c0 = Math.cos(l.cone.angle); l.c1 = Math.cos(l.cone.angle * (1 - l.cone.pen)); }
+  }
+}
+salle.eclairage = () => ({ uLp: { value: [0, 0, 0, 0].map(() => new THREE.Vector3()) }, uLc: { value: [0, 0, 0, 0].map(() => new THREE.Vector3()) }, uLd: { value: [0, 0, 0, 0].map(() => new THREE.Vector2(1, 1)) }, uS0: { value: new THREE.Vector3() }, uS1: { value: new THREE.Matrix3() } });
+salle.majEclairage = (U, x, y, z) => {   // (x, y, z : un point du jeu, vers la poitrine du personnage)
+  _lampV.set(x, -y, z || 0).applyMatrix4(monde.matrixWorld); const px = _lampV.x, py = _lampV.y, pz = _lampV.z;
+  let n = 0;
+  for (const l of LAMPES) {
+    if (!(l.intensity > 0)) continue;
+    let dx = l.pw.x - px, dy = l.pw.y - py, dz = l.pw.z - pz; const d = Math.hypot(dx, dy, dz) || 1e-4; dx /= d; dy /= d; dz /= d;
+    if (l.distance > 0 && d >= l.distance) continue;
+    let w = l.intensity;
+    if (l.cone) { const ca = -(dx * l.axe.x + dy * l.axe.y + dz * l.axe.z); if (ca <= l.c0) continue; const u = Math.min(1, (ca - l.c0) / Math.max(1e-5, l.c1 - l.c0)); w *= u * u * (3 - 2 * u); }
+    let att = 1 / Math.max(Math.pow(d, l.decay), 0.01); if (l.distance > 0) { const q = d / l.distance, s = Math.max(0, 1 - q * q * q * q); att *= s * s; }
+    const e = _lampC[n] || (_lampC[n] = {}); n++;
+    e.l = l; e.w = w; e.att = att; e.dx = dx; e.dy = dy; e.dz = dz; e.m = Math.max(l.color.r, l.color.g, l.color.b) * w * att;
+  }
+  /* les 4 plus fortes : exactes */
+  for (let i = 0; i < NLAMPE; i++) {
+    let k = -1, m = 0; for (let j = i; j < n; j++) if (_lampC[j].m > m) { m = _lampC[j].m; k = j; }
+    if (k < 0) { U.uLc.value[i].set(0, 0, 0); continue; }
+    const e = _lampC[k]; _lampC[k] = _lampC[i]; _lampC[i] = e;
+    U.uLp.value[i].copy(e.l.pv); U.uLc.value[i].set(e.l.color.r * e.w, e.l.color.g * e.w, e.l.color.b * e.w); U.uLd.value[i].set(e.l.distance, e.l.decay);
+  }
+  /* les autres : fondues (leur somme, selon la direction) */
+  let r0 = 0, g0 = 0, b0 = 0, rx = 0, ry = 0, rz = 0, gx = 0, gy = 0, gz = 0, bx = 0, by = 0, bz = 0;
+  for (let j = NLAMPE; j < n; j++) {
+    const e = _lampC[j], k = e.w * e.att, r = e.l.color.r * k, g = e.l.color.g * k, b = e.l.color.b * k;
+    r0 += r; g0 += g; b0 += b; rx += r * e.dx; ry += r * e.dy; rz += r * e.dz; gx += g * e.dx; gy += g * e.dy; gz += g * e.dz; bx += b * e.dx; by += b * e.dy; bz += b * e.dz;
+  }
+  U.uS0.value.set(0.25 * r0, 0.25 * g0, 0.25 * b0); U.uS1.value.set(0.5 * rx, 0.5 * ry, 0.5 * rz, 0.5 * gx, 0.5 * gy, 0.5 * gz, 0.5 * bx, 0.5 * by, 0.5 * bz);
+};
+salle.eclairer = (m, U) => {   // (une matière « standard » : on y ajoute les lampes de la salle ; à faire APRÈS les autres retouches de la matière)
+  if (!m || !m.isMeshStandardMaterial || m.userData.lampes) return m;
+  const avant = m.onBeforeCompile, cle = m.customProgramCacheKey();
+  m.userData.lampes = U;
+  m.onBeforeCompile = (sh, r) => {
+    if (avant) avant.call(m, sh, r); Object.assign(sh.uniforms, U);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uLp[ 4 ]; uniform vec3 uLc[ 4 ]; uniform vec2 uLd[ 4 ]; uniform vec3 uS0; uniform mat3 uS1;')
+      .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>
+  {
+    IncidentLight lampeL;
+    for ( int i = 0; i < 4; i ++ ) {
+      vec3 lampeV = uLp[ i ] - geometryPosition; float lampeD = length( lampeV );
+      lampeL.direction = lampeV / max( lampeD, 0.0001 );
+      lampeL.color = uLc[ i ] * getDistanceAttenuation( lampeD, uLd[ i ].x, uLd[ i ].y );
+      lampeL.visible = ( lampeL.color != vec3( 0.0 ) );
+      RE_Direct( lampeL, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+    }
+    irradiance += max( vec3( 0.0 ), uS0 + uS1 * inverseTransformDirection( geometryNormal, viewMatrix ) );
+  }`);
+  };
+  m.customProgramCacheKey = () => cle + '|lampes';
+  m.needsUpdate = true; return m;
+};
 if (!PEINT) {
   scene.add(new THREE.HemisphereLight(0x9aaee0, 0x5a3e2c, 1.1));
   { const pm = new THREE.PMREMGenerator(rendu); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.35; }
@@ -392,32 +467,49 @@ if (!PEINT) {
   scene.add(new THREE.HemisphereLight(0x5a66c0, 0x1c1430, 0.7));
   { const pm = new THREE.PMREMGenerator(rendu); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.14; }
   const face = new THREE.DirectionalLight(0x8c90ff, 0.35); face.position.copy(G(12.7, 40, 30)); face.target.position.copy(G(12.7, 8, 0)); monde.add(face, face.target);   // (un peu de lumière froide de face : on voit sa forme)
-  for (const L of SJ.lumieres) {
-    let l, pt = null;
+  for (const L of SJ.lumieres) {   // (des lampes « légères » : voir LAMPES, plus haut)
+    let l, pt = null; const cone = () => ({ angle: 0.6, pen: 0.6, cible: G(L.x, L.y, 0.6) });
     if (L.type === 'cristal') {
-      l = new THREE.SpotLight(L.coul, 110, 17, 0.6, 0.6, 1.4); l.position.copy(G(L.x, L.y + 0.1, L.z)); l.target.position.copy(G(L.x, L.y + 0.1, 0));
-      pt = new THREE.PointLight(L.coul, 26, 8, 1.6); pt.position.copy(G(L.x, L.y + 0.7, 2.6)); monde.add(pt);
+      l = lampeS(L.coul, 110, 17, 1.4, G(L.x, L.y + 0.1, L.z), cone());
+      pt = lampeS(L.coul, 26, 8, 1.6, G(L.x, L.y + 0.7, 2.6));
     } else if (L.ombre) {   // les grandes torches du mur du bas : une lumière orange, qui fait aussi une ombre
-      l = new THREE.SpotLight(L.coul, 60, 12, 0.6, 0.6, 1.5); l.position.copy(G(L.x, L.y - 0.3, L.z + 0.4)); l.target.position.copy(G(L.x, L.y - 2.5, 0));
+      l = lampeS(L.coul, 60, 12, 1.5, G(L.x, L.y - 0.3, L.z + 0.4), cone());
     } else {
       const I = L.nom.startsWith('fontaine') ? 16 : L.nom.startsWith('mur') ? 18 : L.type === 'feu' ? 12 : 9;
-      l = new THREE.PointLight(L.coul, I, L.dist, 1.6); l.position.copy(G(L.x, L.y, L.z));
+      l = lampeS(L.coul, I, L.dist, 1.6, G(L.x, L.y, L.z));
     }
-    monde.add(l); if (l.target) monde.add(l.target);
-    if (l.isSpotLight) { l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.camera.near = 0.3; l.shadow.camera.far = 30; l.shadow.bias = -0.0006; l.shadow.normalBias = 0.02; l.shadow.radius = 3; salle.ombres.push({ l, x: L.x, y: L.y, z: L.z }); }
+    if (l.cone) salle.ombres.push({ l, x: L.x, y: L.y, z: L.z, I: 0 });
     salle.lum.push({ l, pt, L, I: l.intensity, Ip: pt ? pt.intensity : 0 });
   }
+  for (let i = 0; i < 2; i++) {   // les 2 projecteurs d'ombre : éteints (intensité 0), ils ne font que l'ombre du Pisteur ; avancerSalle les pose sur les 2 lampes à ombre les plus proches de lui
+    const l = new THREE.SpotLight(0xffffff, 0, 17, 0.6, 0.6, 1.4); monde.add(l, l.target);
+    l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.camera.near = 0.3; l.shadow.camera.far = 30; l.shadow.bias = -0.0006; l.shadow.normalBias = 0.02; l.shadow.radius = 3;
+    l.shadow.autoUpdate = false; l.shadow.intensity = 0; salle.proj.push({ l, O: null });
+  }
   for (const P of SJ.portes) {   // la lueur rouge des portes quand les renforts arrivent (éteinte au départ)
-    const l = new THREE.PointLight(0xff2a12, 0, 9, 1.4); l.position.copy(G(P.x, P.y + 0.9, 1.6)); monde.add(l);
+    const l = lampeS(0xff2a12, 0, 9, 1.4, G(P.x, P.y + 0.9, 1.6));
     salle.portes.push({ P, l, t: -1 });
   }
   solOmbre.visible = false;
   /* ce qui reçoit l'ombre du Pisteur : la salle en formes simples, posées exactement sur la peinture (rien ne s'en voit, que
      l'ombre) : le sol (son tour exact), les murs (des pans droits le long du tour du sol), chaque objet (sa forme au sol,
      montée à sa hauteur), le mur du bas. Elles n'écrivent pas la profondeur : elles ne cachent jamais le Pisteur. */
-  const ombreMat = new THREE.ShadowMaterial({ opacity: 0.5, side: THREE.DoubleSide, depthWrite: false });
+  const ombreMat = new THREE.ShadowMaterial({ opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }); ombreMat.forceSinglePass = true;   // (une seule passe : sinon three.js dessine chaque forme deux fois et refait le compte de sa matière à chaque fois)
+  /* (et la carte graphique ne cherche l'ombre que là où elle peut tomber : à moins de 6,5 pas du Pisteur, et seulement pour un projecteur dont
+     l'ombre se voit. Avant : 6 projecteurs × 16 lectures pour chaque point du sol, des murs et des objets, sur tout l'écran.) */
+  salle.uHeros = { value: new THREE.Vector3() };
+  ombreMat.onBeforeCompile = sh => {
+    sh.uniforms.uHeros = salle.uHeros;
+    sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vMonde;\nvoid main() {').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n  vMonde = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+    const vieux = 'shadow *= receiveShadow ? getShadow( spotShadowMap[ i ], spotLight.shadowMapSize, spotLight.shadowIntensity, spotLight.shadowBias, spotLight.shadowRadius, vSpotLightCoord[ i ] ) : 1.0;';
+    const neuf = 'if ( receiveShadow && spotLight.shadowIntensity > 0.0 && presHeros > 0.0 ) shadow *= mix( 1.0, getShadow( spotShadowMap[ i ], spotLight.shadowMapSize, spotLight.shadowIntensity, spotLight.shadowBias, spotLight.shadowRadius, vSpotLightCoord[ i ] ), presHeros );';
+    const morceau = THREE.ShaderChunk.shadowmask_pars_fragment; if (!morceau.includes(vieux) || !morceau.includes('float shadow = 1.0;')) return;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmask_pars_fragment>', 'uniform vec3 uHeros; varying vec3 vMonde;\n' + morceau.replace('float shadow = 1.0;', 'float shadow = 1.0; float presHeros = 1.0 - smoothstep( 5.5, 6.5, distance( vMonde.xy, uHeros.xy ) );').replace(vieux, neuf));
+  };
   const forme = pts => { const f = new THREE.Shape(); pts.forEach(([x, y], i) => i ? f.lineTo(x, -y) : f.moveTo(x, -y)); return f; };
-  const recoit = (geo, z) => { const m = new THREE.Mesh(geo, ombreMat); m.position.z = z || 0; m.receiveShadow = true; monde.add(m); salle.recepteurs.push(m); return m; };
+  /* (5 décembre : toutes ces formes n'en font plus qu'UNE — 1 dessin au lieu de 78 fois 2 — et elle n'est montrée que là où une ombre se voit) */
+  const morceaux = [];
+  const recoit = (geo, z) => { const g = geo.index ? geo.toNonIndexed() : geo; if (z) g.translate(0, 0, z); if (!g.attributes.normal) g.computeVertexNormals(); morceaux.push(g); return g; };
   const SA = SJ.salle, CN = SA.coins;
   recoit(new THREE.ShapeGeometry(forme(SJ.solTour || [[SA.x0, SA.y0], [SA.x1, SA.y0], [SA.x1, CN.y1], [CN.d, CN.y1], [CN.d, SA.y1], [CN.g, SA.y1], [CN.g, CN.y1], [SA.x0, CN.y1]])), 0.002);
   const mursPos = [], pan = (a, b, hh) => mursPos.push(a[0], -a[1], 0, b[0], -b[1], 0, b[0], -b[1], hh, a[0], -a[1], 0, b[0], -b[1], hh, a[0], -a[1], hh);
@@ -431,6 +523,11 @@ if (!PEINT) {
   }
   for (const n in SJ.contreMur) boite(SJ.contreMur[n], 1.6);
   for (const [x0, x1] of SJ.murBas.x) boite([x0, x1, SJ.murBas.y0, SJ.murBas.y1], 1.0);
+  { let n = 0; for (const g of morceaux) n += g.attributes.position.count;
+    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let k = 0;
+    for (const g of morceaux) { pos.set(g.attributes.position.array, k); nor.set(g.attributes.normal.array, k); k += g.attributes.position.count * 3; g.dispose(); }
+    const tout = new THREE.BufferGeometry(); tout.setAttribute('position', new THREE.BufferAttribute(pos, 3)); tout.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    const m = new THREE.Mesh(tout, ombreMat); m.receiveShadow = true; m.frustumCulled = false; m.visible = false; monde.add(m); salle.recepteurs.push(m); }
 } else {
   /* la nuit : un ciel bleu sombre ; la lumière blanche de la porte du temple, dans le dos (elle dessine le bord du héros) ;
      les deux lanternes (chaudes, elles font les vraies ombres) ; les cristaux violets et bleu-vert des massifs */
@@ -803,7 +900,7 @@ function lancer(q) {
 }
 /* des lumières toujours là (éteintes) : en ajouter une en plein jeu ferait recalculer tous les dessins (un à-coup) */
 const reserve = [];
-for (let i = 0; i < 4; i++) { const l = new THREE.PointLight(0xffffff, 0, 7, 1.6); l.libre = true; monde.add(l); reserve.push(l); }   // (4 et pas 5 : chaque lumière, même éteinte, coûte à chaque point du héros et de l'armure)
+for (let i = 0; i < 4; i++) { const l = PIST ? lampeS(0xffffff, 0, 7, 1.6) : new THREE.PointLight(0xffffff, 0, 7, 1.6); l.libre = true; if (!PIST) monde.add(l); reserve.push(l); }   // (dans la salle du Pisteur : des lampes « légères », voir LAMPES)   // (4 et pas 5 : chaque lumière, même éteinte, coûte à chaque point du héros et de l'armure)
 function prendre(coul, I, dist) { const l = reserve.find(r => r.libre); if (!l) return null; l.libre = false; l.color.setHex(coul); l.intensity = I; l.distance = dist; return l; }
 function rendreL(l) { if (l) { l.intensity = 0; l.libre = true; } }
 function partir(q, d) {
@@ -1002,11 +1099,12 @@ function preparerPisteur(m) {
   const poignee = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 8, 8), cuir); poignee.rotation.x = Math.PI / 2;
   const pommeau = new THREE.Mesh(new THREE.SphereGeometry(1.1, 10, 8), laiton); pommeau.position.z = -4.3;
   g.add(lame, garde, poignee, pommeau); g.position.set(-1.5, 8, 0); g.visible = false;
-  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  g.traverse(o => { if (o.isMesh) o.castShadow = false; });   // (5 décembre au soir : la dague ne fait plus d'ombre — une lame si fine ne se voyait pas, et son ombre faisait préparer un dessin de plus au premier coup)
   if (OS.RightHand) OS.RightHand.add(g);
   dagueMain = g; g.userData.pointe = new THREE.Vector3(0, 0, 30); g.userData.base = new THREE.Vector3(0, 0, 5);
   // l'ombre : chaque matière a sa jumelle sombre et violette, à moitié transparente
   m.traverse(o => { if (o.isMesh && o.material) { const a = o.material, b = a.clone(); b.color = (b.color || new THREE.Color(1, 1, 1)).clone().multiplyScalar(0.28); b.emissive = new THREE.Color(0x5a2aa8); b.emissiveIntensity = 0.55; b.transparent = true; b.opacity = 0.62; matsOmbre.push({ o, a, b }); } });
+  if (PEINT) { salle.U = salle.eclairage(); for (const e of matsOmbre) { salle.eclairer(e.a, salle.U); salle.eclairer(e.b, salle.U); } for (const mm of [acier, cuir, laiton]) salle.eclairer(mm, salle.U); }   // (les lampes de la salle, légères : voir LAMPES)
 }
 /* les murets (de vrais volumes 3D : la lumière des brasiers les éclaire, ils cachent le héros) */
 function texPierre() {
@@ -1043,6 +1141,7 @@ if (PIST && !COMBAT) {
   const tete = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10), toileM); tete.position.z = 1.45; tete.castShadow = true; pivot.add(tete);
   gr.add(pivot); gr.position.copy(G(MANNEQUIN.x, MANNEQUIN.y, 0)); monde.add(gr);
   mannequin = { gr, pivot, mats: [paille, toileM] };
+  if (PEINT) { mannequin.U = salle.eclairage(); gr.traverse(o => { if (o.isMesh) salle.eclairer(o.material, mannequin.U); }); }   // (les lampes de la salle, légères : voir LAMPES)
 }
 function libreSaut(x, y) { if (PIST && PEINT && SOLM) return (solMarche(x, y) || solSaute(x, y)) && Math.hypot(x - MANNEQUIN.x, y - MANNEQUIN.y) >= MANNEQUIN.r + 0.3;
   return PEINT ? caseDe(GR.libre, x, y) === 1 && !(PIST && Math.hypot(x - MANNEQUIN.x, y - MANNEQUIN.y) < MANNEQUIN.r + 0.3) : libreSans(x, y); }   // (en l'air : on passe par-dessus les murets et les crevasses)
@@ -1422,18 +1521,41 @@ function avancerParticules(dt) {
   });
   geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
 }
-function avancerSalle(dt, t) {
-  avancerParticules(dt);
-  if (h.pousse) { const dx = h.pousse.x - h.x, dy = h.pousse.y - h.y, dd = Math.hypot(dx, dy), v = 7 * dt; if (dd <= v) { h.x = h.pousse.x; h.y = h.pousse.y; h.pousse = null; } else { h.x += dx / dd * v; h.y += dy / dd * v; } }
+function majSalleLum(t) {   // (au début de l'image, avant les golems : les lampes respirent, leur cône suit le Pisteur ; puis l'éclairage du Pisteur lui-même)
   for (const S of salle.lum) {   // les cristaux respirent un peu, les flammes vacillent
     const n = S.L.nom, feu = n.startsWith('torche') || n.startsWith('bougie') || S.L.type === 'feu';
     const k = feu ? 0.86 + 0.1 * Math.sin(t * 9 + S.L.x) + 0.05 * Math.sin(t * 23 + S.L.y) : 0.93 + 0.07 * Math.sin(t * 1.3 + S.L.x * 0.7);
     S.l.intensity = S.I * k; if (S.pt) S.pt.intensity = S.Ip * k;
   }
   for (const O of salle.ombres) {   // (son ombre ne se voit que près de la lumière ; le cône suit le Pisteur : une ombre nette, jamais coupée)
-    const d = Math.hypot(h.x - O.x, h.y - O.y); O.l.shadow.intensity = clamp(1.7 - d / 5.2, 0, 1);
-    O.l.target.position.copy(G(h.x, h.y, 0.6)); O.l.target.updateMatrixWorld();
-    O.l.angle = clamp(Math.atan2(d + 2.4, Math.max(0.5, O.z - 0.6)) - Math.atan2(Math.max(0, d - 2.4), Math.max(0.5, O.z - 0.6)), 0.35, 1.2) / 2 + 0.08;
+    const d = Math.hypot(h.x - O.x, h.y - O.y), c = O.l.cone; O.I = clamp(1.7 - d / 5.2, 0, 1);
+    c.cible.set(h.x, -h.y, 0.6);
+    c.angle = clamp(Math.atan2(d + 2.4, Math.max(0.5, O.z - 0.6)) - Math.atan2(Math.max(0, d - 2.4), Math.max(0.5, O.z - 0.6)), 0.35, 1.2) / 2 + 0.08;
+  }
+  majLampes();
+  if (salle.U) salle.majEclairage(salle.U, h.x, h.y, solZ(h.x, h.y) + 0.9 + (h.z || 0));
+  if (salle.uHeros) salle.uHeros.value.set(h.x, -h.y, 0).applyMatrix4(monde.matrixWorld);
+  if (mannequin && mannequin.U) salle.majEclairage(mannequin.U, MANNEQUIN.x, MANNEQUIN.y, 0.9);
+}
+function avancerSalle(dt, t) {
+  avancerParticules(dt);
+  if (h.pousse) { const dx = h.pousse.x - h.x, dy = h.pousse.y - h.y, dd = Math.hypot(dx, dy), v = 7 * dt; if (dd <= v) { h.x = h.pousse.x; h.y = h.pousse.y; h.pousse = null; } else { h.x += dx / dd * v; h.y += dy / dd * v; } }
+  /* (les lampes — leur souffle, leur cône — et l'éclairage du Pisteur : majSalleLum, appelée plus tôt dans l'image, avant les golems) */
+  /* l'ombre du Pisteur : elle ne se voit que près d'une lampe à ombre (les 4 cristaux des piliers, les 2 grandes torches). Les 2 projecteurs
+     se posent sur les 2 lampes les plus proches ; la force de la 3e est retirée aux deux autres en douceur, pour qu'un échange ne se voie pas.
+     Loin de tout : rien n'est recalculé et la forme qui reçoit l'ombre n'est même pas dessinée. */
+  { const T = salle.ombres.slice().sort((a, b) => b.I - a.I), I3 = T[2] ? T[2].I : 0; let vue = false;
+    for (const Pj of salle.proj) if (Pj.O !== T[0] && Pj.O !== T[1]) Pj.O = null;
+    for (let k = 0; k < 2 && k < T.length; k++) if (!salle.proj.some(Pj => Pj.O === T[k])) { const Pj = salle.proj.find(Pj => !Pj.O); if (Pj) Pj.O = T[k]; }
+    for (const Pj of salle.proj) {
+      const O = Pj.O, I = O ? O.I * clamp((O.I - I3) / 0.2, 0, 1) : 0, l = Pj.l;
+      if (I > 0) { l.position.copy(O.l.position); l.target.position.copy(O.l.cone.cible); l.target.updateMatrixWorld(); l.angle = O.l.cone.angle; l.distance = O.l.distance; l.decay = O.l.decay; vue = true; }
+      l.shadow.intensity = I; l.shadow.needsUpdate = I > 0;
+    }
+    /* (les 3 premières images, Pisteur chargé : l'ombre est calculée et la forme dessinée une fois pour rien, force 0 — la carte graphique
+       prépare ces dessins pendant le départ, pas au moment où on s'approche d'un cristal) */
+    if (MOD && (salle.chaud = (salle.chaud || 0) + 1) <= 3) { vue = true; for (const Pj of salle.proj) Pj.l.shadow.needsUpdate = true; }
+    for (const m of salle.recepteurs) m.visible = vue;
   }
   const e = fondMat.uniforms.etat.value; fondMat.uniforms.temps.value = t;
   if (!COMBAT) salle.portes.forEach((P, i) => {   // (le combat mène ses portes lui-même : rendu3d.js)
@@ -2520,16 +2642,33 @@ let avant = performance.now(), ips = 60, nImg = 0, t0 = avant;
    chaque seconde, on compte les images ; deux secondes de suite sous 27 → l'image est calculée un peu moins fine (×2 → ×1,75 → … → ×1) ;
    déjà à ×1 → des ombres moins fines (512 au lieu de 1024, sans recalculer les dessins) ; huit secondes de suite au-dessus de 52 → un cran plus fin.
    Le chiffre en haut à gauche : les images par seconde (et le réglage, s'il a baissé). */
-const QUAL = { max: Math.min(devicePixelRatio || 1, 2), pr: Math.min(devicePixelRatio || 1, 2), bas: 0, haut: 0, ombres: 1024, depuis: 0 };
+/* (5 décembre au soir, Romain, iPhone 16 Pro : « tout flou, et malgré l'écran flou, moins de 20 images par seconde ; il faut que ça reste
+   net ») Le réglage rendait l'image moins fine dès que le compte tombait sous 27, sans regarder si ça servait à quelque chose, et ne
+   remontait qu'au-dessus de 52 pendant 8 secondes : jamais sur un téléphone en mode économie d'énergie, qui plafonne à 30. Maintenant :
+   - il connaît le RYTHME de l'appareil (le meilleur compte vu : 60, ou 30 en économie d'énergie) et juge par rapport à lui ;
+   - il commence par ce qui ne se voit pas (les ombres moins fines), la finesse de l'image ne vient qu'après ;
+   - après chaque baisse de finesse, il regarde si le compte a monté ; sinon (ce n'était pas ça qui pesait), il REND la finesse et n'y
+     touche plus pendant une minute ;
+   - il remonte dès que le compte tient 3 secondes près du rythme (plus longtemps s'il a déjà dû redescendre). */
+const QUAL = { max: Math.min(devicePixelRatio || 1, 2), pr: Math.min(devicePixelRatio || 1, 2), bas: 0, haut: 0, ombres: 1024, depuis: 0, rythme: 30, essai: null, repos: 0, attente: 3 };
+function finesse(pr) { QUAL.pr = pr; rendu.setPixelRatio(pr); }
 function regler() {
   if (window.__pilote || !demarre || document.visibilityState !== 'visible') return;
   if (++QUAL.depuis < 4) return;   // (les premières secondes : le chargement fausse le compte)
-  if (ips < 27) { QUAL.bas++; QUAL.haut = 0; } else if (ips > 52) { QUAL.haut++; QUAL.bas = 0; } else { QUAL.bas = 0; QUAL.haut = 0; }
+  QUAL.rythme = clamp(Math.max(QUAL.rythme - 0.02, ips), 30, 120);
+  const seuilBas = Math.min(27, QUAL.rythme * 0.8), seuilHaut = QUAL.rythme * 0.87;
+  if (QUAL.repos > 0) QUAL.repos--;
+  if (QUAL.essai) {   // (une baisse de finesse vient d'être faite : a-t-elle servi ?)
+    const E = QUAL.essai; E.n++; E.mieux = Math.max(E.mieux, ips);
+    if (E.n >= 3) { QUAL.essai = null; if (E.mieux < E.avant * 1.15 + 1) { finesse(E.pr); QUAL.repos = 60; } else QUAL.attente = Math.min(120, QUAL.attente * 3); }   // (utile : on attend plus longtemps avant de remonter, pour ne pas faire le yoyo)
+    return;
+  }
+  if (ips < seuilBas) { QUAL.bas++; QUAL.haut = 0; } else if (ips >= seuilHaut) { QUAL.haut++; QUAL.bas = 0; } else { QUAL.bas = 0; QUAL.haut = 0; }
   if (QUAL.bas >= 2) {
     QUAL.bas = 0;
-    if (QUAL.pr > 1.001) { QUAL.pr = Math.max(1, QUAL.pr - 0.25); rendu.setPixelRatio(QUAL.pr); }
-    else if (QUAL.ombres > 512) { QUAL.ombres = 512; scene.traverse(o => { if (o.isLight && o.castShadow && o.shadow) { o.shadow.mapSize.set(512, 512); if (o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; } } }); }
-  } else if (QUAL.haut >= 8 && QUAL.pr < QUAL.max - 0.001) { QUAL.haut = 0; QUAL.pr = Math.min(QUAL.max, QUAL.pr + 0.25); rendu.setPixelRatio(QUAL.pr); }
+    if (QUAL.ombres > 512) { QUAL.ombres = 512; scene.traverse(o => { if (o.isLight && o.castShadow && o.shadow) { o.shadow.mapSize.set(512, 512); if (o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; } } }); }
+    else if (QUAL.pr > 1.001 && !QUAL.repos) { QUAL.essai = { pr: QUAL.pr, avant: ips, mieux: 0, n: 0 }; finesse(Math.max(1, QUAL.pr - 0.25)); }
+  } else if (QUAL.haut >= QUAL.attente && QUAL.pr < QUAL.max - 0.001) { QUAL.haut = 0; finesse(Math.min(QUAL.max, QUAL.pr + 0.25)); }
 }
 let tSim = 0;
 /* ---------- LES RÉPARATEURS (Romain, 5 déc., à la voix) ----------
@@ -2720,6 +2859,7 @@ function etape(dt, t) {
     L.l.shadow.autoUpdate = false; L.l.shadow.needsUpdate = L.l.shadow.intensity > 0;   // (loin d'elle, son ombre ne se voit pas : on ne la recalcule pas — une image plus légère)
   }
   for (const P of piliers) P.halo.material.opacity = 0.16 + 0.05 * Math.sin(t * 9 + P.x) + 0.03 * Math.sin(t * 21);
+  if (PIST && PEINT) majSalleLum(t);
   if (COMBAT && window.COMBAT.apres) window.COMBAT.apres(dt, t);   // (le combat : les golems, les zones rouges sur le sol, ce qui vole)
   if (PIST && PEINT) { avancerSalle(dt, t); cameraSalle(dt); return; }
   if (NUIT) { cameraNuit(dt); return; }
