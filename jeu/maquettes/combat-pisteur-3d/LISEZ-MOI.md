@@ -101,6 +101,20 @@ En ligne, page à part (pas l'essai principal) : https://claude.ai/artifact/LGe7
 - Film avant / après envoyé à Romain (`nouveaux-coups-du-pisteur.mp4`). Robot : 8 vagues en invincible, sans erreur.
   [Romain, 12 h 49] « il faut que je le voie en jouant » → mis en ligne pour qu'il essaie. [Romain, 12 h 58] « Je te valide… pour les nouveaux coups. » **Validés.**
 
+## Le rôdeur de Tripo, en pièces dures (5 décembre ; PAS ENCORE EN LIGNE — à montrer à Romain)
+
+- [Romain] Tripo choisi ; « le rôdeur doit être le plus petit des golems, mais grand quand même » ; « que la tête du rôdeur soit à peu
+  près au niveau de la tête du Pisteur ».
+- Le modèle de Tripo (sans squelette, accroupi) : squelette posé à la main (25 os : bassin, poitrine, cou, tête, mâchoire, 4 pour la
+  queue, 4 par patte), chaque sommet suit UN os (rien ne s'étire), mis debout, cinq mouvements calculés (repos, marche au trot, attaque
+  : ramassé pendant la zone rouge puis le bond et la gueule qui claque, coup, mort). Tout est dans `essai-3d/outils/rodeur/` (LISEZ-MOI).
+  Fichier du jeu : `modeles/rodeur.json` (2,3 Mo, ses mouvements dedans ; `construire.py` le copie et retire les `rodeur-*.json`
+  de l'ancien).
+- `src/rendu3d.js` : `PROPRES` (les mouvements pris dans son fichier par leur nom) ; `MOD3.chien` : `haut 1.45` (sa tête ≈ celle du
+  Pisteur), `recul 0.45` (il est long : sa gueule à sa place dans le jeu, le corps derrière), `ombre [2.3, 0.9]` (une ombre longue qui
+  tourne avec lui). Le réparateur provisoire (le rôdeur teinté vert) : `haut 1.6` (plus grand que le rôdeur). Sa place dans le jeu
+  (`r`) ne change pas : il est long (≈ 2,6 pas) et peut déborder sur une caisse quand il la frôle.
+
 ## Construire, essayer
 
 ```

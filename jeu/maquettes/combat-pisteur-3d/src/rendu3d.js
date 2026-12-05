@@ -21,7 +21,7 @@ const J = () => window.JEU;
 /* ---------------- les modèles des golems ---------------- */
 /* (4 décembre, Romain : « ils sont tout petits ») : environ 30 % plus grands qu'au 2 décembre ; le Pisteur fait 1,55 */
 const MOD3 = {
-  chien: { f: 'rodeur', haut: 1.3 },
+  chien: { f: 'rodeur', haut: 1.45, recul: 0.45, ombre: [2.3, 0.9] },   // (5 décembre : le rôdeur de Tripo, en pièces dures ; Romain : sa tête à peu près au niveau de celle du Pisteur)
   dalle: { f: 'porte-dalle', haut: 1.9, dalle: true },
   faucheur: { f: 'faucheur', haut: 2.1, faux: true },
   belier: { f: 'belier', haut: 1.75, fonce: true },
@@ -29,7 +29,7 @@ const MOD3 = {
   mortier: { f: 'frondeur', haut: 1.7, raide: true },                                   // (Romain : le frondeur fait le mortier ; il n'a pas encore de squelette)
   javelot: { f: 'faucheur', haut: 1.85, provisoire: 0x8fb0ff, javelot: true },           // (en attendant le modèle choisi par Romain)
   cuirasse: { f: 'colosse', haut: 2.2, provisoire: 0xc8d4e4 },                         // (idem)
-  repare: { f: 'rodeur', haut: 1.5, provisoire: 0x6dffa8 },                            // (idem)
+  repare: { f: 'rodeur', haut: 1.6, provisoire: 0x6dffa8, recul: 0.5, ombre: [2.5, 1.0] },                            // (idem ; plus grand que le rôdeur : Romain veut le rôdeur le plus petit des golems)
 };
 const FICHIERS = { rodeur: 'attaque', 'porte-dalle': 'attaque', faucheur: 'attaque', belier: 'charge', colosse: 'attaque' };
 const modeles = {};
@@ -60,15 +60,18 @@ function surPlace(clip) {
   const x0 = k.values[0], z0 = k.values[2]; for (let i = 0; i < k.values.length; i += 3) { k.values[i] = x0; k.values[i + 2] = z0; } return clip;
 }
 const noms = Object.keys(FICHIERS);
+const PROPRES = new Set(['rodeur']);   // (ses mouvements sont dans son propre fichier, par leur nom : repos, marche, attaque, coup, mort)
+const anim = (g, nom) => g && g.animations.find(a => a.name === nom);
 Promise.all([
-  Promise.all(noms.map(n => Promise.all([charger(n), charger(n + '-marche'), peutEtre(n + '-coup'), peutEtre(n + '-' + FICHIERS[n]), peutEtre(n + '-mort')]))),
+  Promise.all(noms.map(n => PROPRES.has(n) ? Promise.all([charger(n)]) : Promise.all([charger(n), charger(n + '-marche'), peutEtre(n + '-coup'), peutEtre(n + '-' + FICHIERS[n]), peutEtre(n + '-mort')]))),
   peutEtre('dalle'), peutEtre('faux'), peutEtre('frondeur'),
 ]).then(([gs, dalle, faux, frondeur]) => {
   noms.forEach((n, i) => {
     const [g, m, coup, att, mort] = gs[i], base = g.scene;
     base.traverse(x => { if (x.isMesh) { x.frustumCulled = false; x.castShadow = true; if (x.material) { x.material.envMapIntensity = 0.6; x.material.metalness = Math.min(x.material.metalness || 0, 0.3); } } });
     const bb = new THREE.Box3().setFromObject(base);
-    modeles[n] = { base, h0: bb.max.y - bb.min.y, marche: m.animations[0], repos: g.animations[0], coup: coup && coup.animations[0], attaque: att && (n === 'belier' ? surPlace(att.animations[0]) : att.animations[0]), mort: mort && mort.animations[0] };
+    modeles[n] = PROPRES.has(n) ? { base, h0: bb.max.y - bb.min.y, marche: anim(g, 'marche'), repos: anim(g, 'repos'), coup: anim(g, 'coup'), attaque: anim(g, 'attaque'), mort: anim(g, 'mort') }
+      : { base, h0: bb.max.y - bb.min.y, marche: m.animations[0], repos: g.animations[0], coup: coup && coup.animations[0], attaque: att && (n === 'belier' ? surPlace(att.animations[0]) : att.animations[0]), mort: mort && mort.animations[0] };
     modeles[n].pas = mesurerPas(base, modeles[n].marche);
   });
   for (const [n, gl] of [['dalle', dalle], ['faux', faux], ['frondeur', frondeur]]) if (gl) {
@@ -100,9 +103,10 @@ function creer(g) {
   const D = MOD3[g.type] || MOD3.chien, B = modeles[D.f]; if (!B) return null;
   const racine = new THREE.Group(), tourne = new THREE.Group(), debout = new THREE.Group(); debout.rotation.x = Math.PI / 2; tourne.add(debout); racine.add(tourne); monde.add(racine);
   const o = B.marche ? SkeletonUtils.clone(B.base) : B.base.clone(); o.scale.setScalar(D.haut / B.h0 * (B.base.scale.x || 1)); debout.add(o);
+  if (D.recul) o.position.z = -D.recul;   /* (le rôdeur est long : sa gueule à hauteur de sa place dans le jeu, le corps derrière) */
   const mats = [];
   o.traverse(x => { if (x.isMesh) { x.material = lueur(x.material.clone()); if (D.provisoire) { x.material.color = (x.material.color || new THREE.Color(1, 1, 1)).clone().lerp(new THREE.Color(D.provisoire), 0.55); } mats.push(x.material); x.castShadow = false; x.frustumCulled = false; } });   // (pas d'ombre portée : une tache sombre sous lui ; plus léger pour les tablettes)
-  const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: TEX_OMBRE, transparent: true, depthWrite: false, toneMapped: false })); sh.scale.set(g.r * 2.6, g.r * 2.2, 1); sh.renderOrder = 2; monde.add(sh);
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: TEX_OMBRE, transparent: true, depthWrite: false, toneMapped: false })); sh.scale.set(...(D.ombre || [g.r * 2.6, g.r * 2.2]), 1); sh.renderOrder = 2; monde.add(sh);
   const R = { g, D, B, racine, tourne, o, mats, sh, A: {}, mx: null, etat: '', t: 0, flash: 0, att: null, mort: false };
   if (B.marche) {
     const mx = R.mx = new THREE.AnimationMixer(o);
@@ -130,7 +134,8 @@ function majGolem(R, dt, t) {
   if (!vu && g.jamaisVu && g.etat !== 'mort') { R.racine.visible = false; R.sh.visible = false; return; }
   R.racine.visible = true; R.sh.visible = true;
   const x = (fant ? g.vx : g.x) - j.DX, y = fant ? g.vy : g.y;
-  R.racine.position.copy(G(x, y, (g.z || 0) * 1.2)); R.sh.position.copy(G(x, y, 0.03)); R.sh.material.opacity = g.z > 0.1 ? 0.5 : 1;
+  R.racine.position.copy(G(x, y, (g.z || 0) * 1.2)); R.sh.material.opacity = g.z > 0.1 ? 0.5 : 1;
+  { const a = R.tourne.rotation.z - Math.PI / 2, rc = D.recul || 0; R.sh.position.copy(G(x - Math.cos(-a) * rc, y - Math.sin(-a) * rc, 0.03)); if (D.ombre) R.sh.rotation.z = a; }   /* (son ombre suit son corps) */
   /* il tourne doucement vers où il regarde (le corps suit la direction du jeu) */
   const cible = Math.PI / 2 - g.fa; let da = cible - R.tourne.rotation.z; da = Math.atan2(Math.sin(da), Math.cos(da)); R.tourne.rotation.z += da * Math.min(1, dt * (g.etat === 'charge' || g.etat === 'roule' ? 30 : 10));
   /* la couleur : l'éclat quand il est touché ; pâle derrière un mur ; le fantôme du faucheur ; endormi ou sonné, un peu éteint */
