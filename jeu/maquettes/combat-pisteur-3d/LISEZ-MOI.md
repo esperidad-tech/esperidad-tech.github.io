@@ -83,7 +83,7 @@ En ligne, page à part (pas l'essai principal) : https://claude.ai/artifact/LGe7
   sans squelette tous les deux ; `rodeur-meshy-tripo.jpg`). À son choix : le découpage en pièces rigides, puis les mouvements.
 - Robot (après) : 8 vagues gagnées en invincible, sans erreur ; sans invincible, à terre vague 4 ou 5 (graines 1 et 2).
 
-## Les nouveaux coups (5 décembre, proposition, PAS EN LIGNE ; le site du dépôt les contient, la page publiée garde les anciens)
+## Les nouveaux coups (5 décembre ; EN LIGNE POUR ESSAI, version `1796471387-5906` — Romain veut les voir en jouant avant de dire oui ; la version d'avant, aux anciens coups : `1796401947-e154`)
 
 - [Romain, 5 décembre, à la voix] Les coups amplifiés : « c'est pas joli… c'est pas le côté ample, c'est le mouvement qui est moche ».
   Go pour de nouveaux mouvements (environ 32 crédits) : « il faut que ça soit joli en… je sais pas combien de secondes, des mouvements
@@ -99,7 +99,7 @@ En ligne, page à part (pas l'essai principal) : https://claude.ai/artifact/LGe7
   sans effet sur l'essai). Morceaux mesurés sur la main droite (vitesse, hauteur) : coup 1 0,80 → 1,22 → 1,65 ; coup 2 1,80 → 2,25 →
   2,62 ; coup 3 0,55 → 1,15 → 1,60 (v 0,75) ; embuscade 0,55 → 1,07 → 1,60 (v 1,2). L'action `emb` ajoutée à `animerCoups`.
 - Film avant / après envoyé à Romain (`nouveaux-coups-du-pisteur.mp4`). Robot : 8 vagues en invincible, sans erreur.
-  **À publier seulement après son accord.**
+  [Romain, 12 h 49] « il faut que je le voie en jouant » → mis en ligne pour qu'il essaie ; **pas encore validé.**
 
 ## Construire, essayer
 
