@@ -250,11 +250,14 @@ def singe():
     finir(G, {'marche': M, 'attaque': A, 'balance': B}, coup={'attaque': 5})
 
 
+LUMIERE_GROSBEC = dict(haut=0.97, bas=0.8, gamma=1.05, teinte=[0.93, 0.95, 1.0])   # (la même dans outils/films/grosbec/grosbec.py)
+
+
 def grosbec():
     # GROSBEC QUI ATTEND (6 déc.) : sa vidéo d'attente le cadrait de trop près (les pieds hors de l'image, d'où ses sauts de taille).
     # Il attend maintenant animé à partir de son image de départ — celle d'où partent toutes ses vidéos de gestes : il respire,
     # sa tête bouge un peu, ses lanternes et sa cape balancent. Mêmes mesures que ses gestes (outils/films/grosbec/grosbec.py) :
-    # 270 points du sommet du casque aux pieds, posé au milieu de ses pieds.
+    # 360 points du sommet du casque aux pieds, posé au milieu de ses pieds.
     G = Golem('grosbec', os.path.join('..', 'grosbec', 'vue-face.png'), [
         ('bassin', None, 'os', [(450, 640), (450, 580)], [(450, 620, 150, 45)]),
         ('torse', 'bassin', 'os', [(450, 580), (450, 300)], [(450, 430, 180, 110), (250, 330, 60, 50), (650, 330, 60, 50)]),
@@ -270,7 +273,7 @@ def grosbec():
         ('jambeG', 'bassin', 'jambe:piedG', [(350, 790), (280, 890), (240, 1100)], None),
         ('piedD', None, 'pied', [(655, 1100), (680, 1165)], [(675, 1140, 92, 44)]),
         ('jambeD', 'bassin', 'jambe:piedD', [(550, 790), (620, 890), (655, 1100)], None),
-    ], tete=28, sol=1181, centre=457.5, h_jeu=112.5, sigmas={'capeG': 0.022, 'capeD': 0.022})
+    ], tete=28, sol=1181, centre=457.5, h_jeu=150, sigmas={'capeG': 0.022, 'capeD': 0.022})
     def repos(u):
         b = sin(2 * pi * u)
         return {'bassin': dict(tx=0.004 * sin(2 * pi * u - 0.3), ty=0.003 * (1 - cos(2 * pi * u))),
@@ -278,7 +281,9 @@ def grosbec():
                 'lantG': dict(rot=2.0 * sin(2 * pi * u - 1.2)), 'lantD': dict(rot=2.0 * sin(2 * pi * u - 1.5)),
                 'brasG': dict(rot=1.4 * b + 0.5), 'brasD': dict(rot=-1.4 * b - 0.5),
                 'capeG': dict(rot=2.4 * sin(2 * pi * u - 1.6)), 'capeD': dict(rot=2.4 * sin(2 * pi * u - 2.1)), 'capeM': dict(rot=3 * sin(2 * pi * u - 1.0))}
-    finir(G, {'attente': boucle(G, repos, n=20)})
+    # (6 déc. au matin, Romain : « on sent qu'il est de mauvaise qualité ») : 360 points de haut (autant que le jeu en affiche sur un
+    # téléphone), la lumière de Grosbec (un peu plus claire que celle des golems : il est entre ses lanternes) — les mêmes que ses gestes
+    finir(G, {'attente': boucle(G, repos, n=20)}, lumiere=LUMIERE_GROSBEC, net_=2.4)
 
 
 TOUS = dict(grosbec=grosbec, colosse=colosse, souffleur=souffleur, porteur=porteur, glouton=glouton, frileux=frileux, sauteur=sauteur, singe=singe)

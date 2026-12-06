@@ -30,10 +30,12 @@ if __name__ == '__main__' and sys.argv[1] == 'peau':
 # ---------------- ses films ----------------
 def avec(base, **k): d = dict(base); d.update(k); return d
 def bras(g, d=None, **k): return dict(agp=g, adp=g if d is None else d, **k)
-S_MARCHE, T_MARCHE = 0.21, 0.75
-def marche(u):   # énorme et lent : chaque pas l'enfonce, tout le haut du corps bascule d'un pied sur l'autre, les poings balancent
-    w = 2 * np.pi; q = G.pas(u, S_MARCHE, 0.62, 0.04); f = np.sin(w * (u - 0.05))
-    q.update(by=-0.012 - 0.01 * np.cos(2 * w * (u - 0.05)), bx=0.022 * f, br=4 * f, bl=6 * f, tl=-4 * f, tr=-3 * f, tt=3 + 2 * np.cos(2 * w * u), hl=-2 * f, agp=-8 * f, adp=8 * f)
+S_MARCHE, T_MARCHE = 0.34, 1.2   # (6 décembre, Romain : « imposant dans ses pas » — à sa taille de 5,1, un pas tous les 0,87 m : à sa vitesse du jeu, un pas toutes les 0,58 s, au lieu de quatre petits pas par seconde)
+def marche(u):   # un géant : il lève haut le pied, le pose de tout son poids — le corps s'enfonce d'un coup, puis remonte lentement — et bascule d'un pied sur l'autre, ses poings se balancent au ras du sol
+    w = 2 * np.pi; q = G.pas(u, S_MARCHE, 0.66, 0.07)   # (un pied se pose à u = 0, l'autre à u = 0,5 : c'est là que le jeu fait trembler le sol et sonner le pas)
+    ph = (u % 0.5) / 0.5; choc = np.exp(-ph / 0.16) * (1 - np.exp(-ph / 0.025)); f = np.sin(w * (u - 0.08))
+    q.update(by=-0.018 - 0.022 * choc + 0.004 * np.cos(2 * w * u), bx=0.04 * f, br=6.5 * f, bl=9 * f, tl=-7 * f, tr=-4.5 * f, tt=4 + 4 * choc, hl=-3 * f, ht=3 * choc,
+             agp=13 - 15 * f, adp=13 + 15 * f, agr=14, adr=14)   # (ses poings touchent le sol au repos : les bras un peu levés et écartés, sinon ils s'y enfoncent quand le corps descend)
     return q
 def repos():
     def f(u):

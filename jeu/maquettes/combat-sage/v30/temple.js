@@ -18,7 +18,7 @@ const T30 = {
   VF: 2085, VN: 3625,                             // le parvis où l'on se bat : du pied de l'escalier au bord de devant (lignes de l'image debout)
   FYMAX: 1.25,                                    // sur un écran très haut : la salle au plus 1,25 fois plus haute que large
   PERS: 0.24,                                     // la perspective de ce qui est debout : 0,87 au fond, 1 au milieu, 1,11 devant (version 30 : 0,69 à 1,27)
-  GOL: 1.75, HER: 1.5, OBJ: 1.3                   // les tailles : les golems, les héros, ce qu'on ramasse (1 = comme en version 29)
+  GOL: 1.75, OBJ: 1.3                             // les tailles : les golems, ce qu'on ramasse (1 = comme en version 29) ; les héros : HEROS.H
 };
 function view() {
   const cw = cv.width, ch = cv.height, dpr = R8.dpr || 1, cle = cw + 'x' + ch + 'x' + dpr;
@@ -50,9 +50,6 @@ function bandeBas(cw, ch) {
   const ix = 10 + 3 * S + 12 + 10, iw = cw - 20 - bw - ix;
   return { y0, h, S, dy: y0 + (h - S) / 2, ix, iw, iy: y0 + (h - 46) / 2 };
 }
-// d'un héros : pareil (ses dessins d'avant ont les pieds 28 points sous son milieu)
-function piedHeros(y) { const V = R8.vue || view(); return 28 * T30.HER * pkDe(y) / V.fy; }
-function poserHeros(x, y) { const F = piedHeros(y); ancre(x, y + F, T30.HER); ctx.translate(0, F - 28); }
 // d'un golem : de son milieu (là où on le touche) à ses pieds, dans les mesures de la salle (il est dessiné GOL fois plus grand, sur un sol étiré de fy)
 function piedDe(type, y) { const V = R8.vue || view(); return GOLEM[type].H * 0.45 * T30.GOL * pkDe(y) / V.fy; }
 
@@ -264,6 +261,65 @@ function drawCorps(c, t) {
   const P = GOLEM[c.type], D = SFILMS[P.f], nom = D.films.mort ? 'mort' : 'mort-sans', n = D.films[nom].length, age = t - c.t0;
   const i = Math.min(n - 1, Math.floor(age / 0.5 * n)), a = age < 0.75 ? 1 : Math.max(0, 1 - (age - 0.75) / 0.6);
   ancre(c.x, c.y, T30.GOL); ctx.translate(c.x, c.y); ctx.globalAlpha = a; Films.poser(P.f, nom, i, P.H, c.mir); ctx.restore();
+}
+
+// ----- les trois héros EN VOLUME (version 32) -----
+// Romain (6 déc., 9 h 30) : « tu peux refaire les 3 petits personnages avec les bons skins ». Ce sont les héros du jeu (le moteur des
+// héros en volume, jeu/heros-vues), en tenue de combat, les mêmes que dans le combat du Barde et celui de l'Alchimiste. Leur dessin
+// coûte cher : chaque image est dessinée une fois, HORS du jeu, par v32/heros.py, et rangée dans une planche (HFILMS, v32/heros-sage.js).
+//   - le Sage (celui qu'on promène) : huit directions, sans image retournée ; en garde, en course, le bâton levé quand on grave ;
+//   - le Barde et l'Alchimiste, de dos (ils regardent Grosbec) : le Barde bat la mesure et gratte son luth quand il tire sur Grosbec ;
+//     l'Alchimiste lance sa fiole, et regarde autour de lui de temps en temps ; tous deux encaissent quand un golem les frappe.
+const HEROS = { H: 116, noms: { S: 'sage', B: 'barde', A: 'alchimiste' }, etat: {} };     // H : leur hauteur dans la salle (des semelles au haut du crâne)
+const Heros = (() => {
+  const I = {};
+  function planche(q) { let p = I[q]; if (!p) { p = I[q] = { img: new Image(), ok: false }; p.img.onload = () => { p.ok = true; }; p.img.src = 'images/heros/' + HFILMS[q].img + '?v=32'; } return p.ok ? p.img : null; }
+  for (const q in HFILMS) planche(q);
+  // poser l'image i d'un film, ses pieds en (0, 0) ; rend ses mesures (ou null tant que la planche n'est pas là)
+  function poser(q, film, i) {
+    const D = HFILMS[q], im = planche(q), L = D.films[film]; if (!im || !L) return null;
+    const r = L[Math.max(0, Math.min(L.length - 1, i))], f = HEROS.H / D.haut; ctx.drawImage(im, r[0], r[1], r[2], r[3], r[4] * f, r[5] * f, r[2] * f, r[3] * f); return r;
+  }
+  return { poser, prets: () => Object.keys(HFILMS).filter(q => planche(q)).length, films: q => HFILMS[q].films };
+})();
+// d'un héros : de son milieu (là où les golems le frappent) à ses pieds, dans les mesures de la salle
+function piedHeros(y) { const V = R8.vue || view(); return HEROS.H * 0.45 * pkDe(y) / V.fy; }
+// à partir d'ici et jusqu'au prochain ctx.restore() : (0, 0) = ses pieds ; il garde sa forme et prend la taille de sa profondeur
+function poserHeros(x, y) { const F = piedHeros(y); ancre(x, y + F); ctx.translate(x, y + F); }
+// la direction du Sage (0 : face à nous, 90 : vers la droite, 180 : de dos…) : là où il va ; arrêté, là où son bâton vise
+function sageCap(A, sg, dx, dy, d) {
+  let vx = 0, vy = 0; if (d > 0.3) { vx = dx; vy = dy; } else if (!d && sg.aim) { vx = sg.aim[0]; vy = sg.aim[1]; }
+  if (!vx && !vy) return;
+  const cap = (Math.round(Math.atan2(vx, vy * view().fy) * 180 / Math.PI / 45) * 45 + 360) % 360;
+  if (cap !== A.cap && (d > 0.3 || R8.t - (A.capT || -9) > 0.35)) { A.cap = cap; A.capT = R8.t; }      // (arrêté, il ne se retourne pas à chaque tir)
+}
+function drawHero(f, t) {
+  const id = f.id, q = HEROS.noms[id], sage = id === 'S', H = HEROS.H, hit = f.flash > 0 ? Math.min(1, f.flash * 4) : 0;
+  const E = HEROS.etat[id] || (HEROS.etat[id] = { flash: 0, coupT: -9, att: t + 5 + Math.random() * 6, attT: -9 });
+  if ((f.flash || 0) > E.flash + 0.05) E.coupT = t; E.flash = f.flash || 0;       // il vient de prendre un coup
+  if (hit) ctx.translate(Math.sin(t * 60) * 2 * hit, 0);
+  if (sage && brush) { ctx.save(); ctx.scale(1.3, 1.3); runeCircle(0, 0, t); ctx.restore(); }      // le cercle de runes du Sage qui grave
+  ctx.fillStyle = 'rgba(0,0,0,.42)'; ctx.beginPath(); ctx.ellipse(0, 1, H * 0.27, H * 0.095, 0, 0, TAU); ctx.fill();
+  if (hit) { ctx.globalAlpha = hit * 0.55; ctx.drawImage(R8.spr.glowRed, -H * 0.55, -H * 1.02, H * 1.1, H * 1.1); ctx.globalAlpha = 1; }
+  let film = 'attente', i = 0;
+  if (sage) { const A = R8.sage, cap = A.cap === undefined ? 180 : A.cap; if (brush) film = 'l' + cap; else if (A.spd > 8) { film = 'c' + cap; i = Math.floor((A.pas || 0) * 8) % 8; } else film = 'g' + cap; }
+  else {
+    const T = R8.tir[id], L = Heros.films(q), vt = id === 'B' ? 16 : 20;
+    if (t - E.coupT < L.coup.length / 14) { film = 'coup'; i = Math.floor((t - E.coupT) * 14); }
+    else if (T && T.geste !== undefined && t - T.geste < L.tir.length / vt) { film = 'tir'; i = Math.floor((t - T.geste) * vt); }
+    else if (id === 'B') i = Math.floor((s.t * 2.5 % 1) * 6);                       // il bat la mesure, au tempo de la musique (150 battements par minute)
+    else { if (t > E.att) { E.attT = t; E.att = t + 9 + Math.random() * 8; } if (t - E.attT < L.scrute.length / 8) { film = 'scrute'; i = Math.floor((t - E.attT) * 8); } }
+  }
+  const r = Heros.poser(q, film, i);
+  if (r && hit) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = hit * 0.5; Heros.poser(q, film, i); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+  if (r && sage && (r[6] || r[7])) {      // le cristal de son bâton luit (plus fort quand on grave)
+    const e = H / HFILMS.sage.haut, g = brush ? 1 : 0, R = 15 + g * 10; ctx.globalAlpha = Math.min(1, 0.5 + Math.sin(t * 4) * 0.2 + g * 0.4); ctx.drawImage(R8.spr.glowCyan, r[6] * e - R, r[7] * e - R, R * 2, R * 2); ctx.globalAlpha = 1;
+  }
+  if (f.shield > 0 && !sage) {            // son bouclier de cristal
+    ctx.beginPath(); for (let k = 0; k < 6; k++) { const an = k / 6 * TAU + Math.PI / 6; ctx.lineTo(Math.cos(an) * H * 0.4, -H * 0.52 + Math.sin(an) * H * 0.66); } ctx.closePath();
+    ctx.fillStyle = 'rgba(160,235,255,.14)'; ctx.fill(); ctx.strokeStyle = `rgba(190,245,255,${0.6 + Math.sin(t * 3) * 0.2})`; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-H * 0.2, -H * 0.96); ctx.lineTo(-H * 0.29, -H * 0.72); ctx.stroke();
+  }
 }
 
 // ----- Grosbec, au pied de l'escalier du temple : le Grosbec FILMÉ du combat de l'Alchimiste -----

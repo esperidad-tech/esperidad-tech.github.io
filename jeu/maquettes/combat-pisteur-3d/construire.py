@@ -62,6 +62,9 @@ base = rep(lire(os.path.join(C2, 'base.js')), 'RW=26,RD=18,Y0=1.3', 'RW=37.8,RD=
 golems = lire(os.path.join(C2, 'golems.js'))
 golems = couper(golems, 'function margeEcran(x,y){', 'function voitBrut(g){')                      # (src/vue.js : avec la caméra 3D)
 golems = couper(golems, 'function porteeRegard(x,y,a,max){', 'let dernierVuT=-9;')
+# (6 décembre : le colosse en 3D fait 5,1 de haut et marche à grands pas — 0,34 × 5,1 = 1,73 pas du jeu pour deux pas de géant : le son de
+#  ses pas, qui se règle sur cette longueur, tombe quand son pied se pose)
+golems = rep(golems, "colosse:{nom:'colosse',hp:250,r:1.05,vit:1.5,tour:1.6,h:2.6,cone:1.0,reac:1.1,m:'gros',sc:0.86,pas:1.6}", "colosse:{nom:'colosse',hp:250,r:1.05,vit:1.5,tour:1.6,h:2.6,cone:1.0,reac:1.1,m:'gros',sc:0.86,pas:1.734}")
 golems = rep(golems, 'function allerBut(g,x,y,v,dt,tol){', 'function allerBut(g,x,y,v,dt,tol){grilleDe(g);try{return allerBut0(g,x,y,v,dt,tol);}finally{bloque=GRILLES[0];}}   /* (src/grille3d.js : sa grille, à sa carrure) */\nfunction allerBut0(g,x,y,v,dt,tol){')
 golems = rep(golems, 'function versLeP(g,v,dt){allerVers(g,P.x,P.y,v,dt);}', 'function versLeP(g,v,dt){suivreP(g,v,dt);}   /* (src/grille3d.js : il contourne les caisses) */')                                 # (src/vue.js : la salle n'est plus un rectangle)
 assert 'function porteeRegard' not in golems and 'function margeEcran' not in golems
@@ -89,6 +92,9 @@ vagues = rep(vagues, "son('renfort',pi===0?8:pi===1?18:13,1.3)", "son('renfort',
 pisteur = lire(os.path.join(C2, 'pisteur.js'))
 pisteur = rep(pisteur, "Object.assign(P,{x:13,y:16.4,", "Object.assign(P,{x:%s,y:%s," % DEP)
 pisteur = rep(pisteur, "lx:13,ly:16.4,", "lx:%s,ly:%s," % DEP)
+# (Romain, 6 décembre, après avoir joué en 3D : « quand tu appuies sur embuscade, ça te téléporte de plus loin. Ce sera plus facile, pareil pour
+#  l'assommer. Tu augmentes de 50 % la distance. » 2,2 → 3,3 pas ; la même distance sert aux deux gestes. Le combat 2D n'est pas touché.)
+pisteur = rep(pisteur, "embuscade:{dmg:30,portee:2.2,", "embuscade:{dmg:30,portee:3.3,")
 ecrans = lire(os.path.join(C2, 'ecrans.js'))
 ecrans = rep(ecrans, "  dessiner(dt);\n}", "  dessiner(dt);\n  if(window.V3TICK)window.V3TICK();   /* (la 3D : la salle, le Pisteur, les golems, juste après les règles) */\n}")
 monde2 = lire(os.path.join(C2, 'monde.js')); monde2 = monde2[monde2.index('function cel(x,y)'):]   # (le chemin des golems)
