@@ -1115,6 +1115,109 @@ vif). Réglages : la teinte (1,28 ; 0,86 ; 0,66), la force du reflet (0,95), jus
 - Avec cette mise en ligne sont partis aussi `pisteur/sol.png` et `pisteur/prof.png` de l'autre conversation (ils vont avec le
   `salle.json` qui est dans `essai3d.js`).
 
+## La phase 2 en entier : les trois tiers enchaînés (6 décembre ; en ligne à VERSION_ICI)
+
+Romain, à la voix (6 décembre, 9 h 38) : « Normalement tu as tout ce qu'il faut pour faire toute la phase 2. Avec tous les
+enchaînements, avec tous les bons points de vie. […] Il y a peut-être juste les lanternes avec leurs rayons qui restent à faire.
+Mais après je crois que tu as tout, donc tu peux enchaîner tout. Et on va voir si ça fonctionne. »
+
+**Ce que c'est** : sur la place de nuit, avec le Barde, tout le combat contre l'armure de Grosbec d'un bout à l'autre — les trois tiers
+de 1 000 points, le tirage d'une attaque toutes les 4 s, la bulle, le symbole, le code, la mort, la fin. Les règles sont celles de la
+Bible, § 18.14 ; leur première écriture était la maquette v2 en formes simples (`jeu/maquettes/phase2-devant/src/regles.js`, § 18.15) :
+ce chantier en reprend la logique et la branche sur les sorts en 3D que Romain a validés un par un dans l'essai.
+
+### Comment on y joue
+
+- Sur la page d'essai du Barde, un bouton jaune **« ▶ Combat »** (en bas, au milieu). Pendant le combat, les boutons d'essai
+  (Cristaux, Vague, Coup…) et la note d'acide s'effacent ; restent les quatre boutons de la phase 2 : glace, feu, soin, saut.
+- En haut à gauche, **⏸** ouvre un menu : « ▶ Reprendre », **« Tiers 1 », « Tiers 2 », « Tiers 3 »** (pour aller droit à un tiers : la
+  page se recharge et repart dans le combat), **« Vie : 1000 »** ou 400 (pour essayer vite), **« Pisteur : 15 s »** (ou 30 s, 60 s, ou
+  « bouton » : c'est alors le joueur qui fait crier le Pisteur), « ✕ Arrêter ». Vie et Pisteur valent pour le prochain départ.
+- Sous la barre du héros, trois points : les tiers (doré : fait ; rouge : en cours).
+
+### Les règles, et d'où elles viennent — (R) Romain, (C) Claude
+
+| | La règle | |
+|---|---|---|
+| Le tirage | une attaque **toutes les 4 s**, au hasard, **jamais trois fois de suite la même** ; seulement parmi celles que le moteur permet à ce moment-là ; si rien n'est permis, on réessaie un quart de seconde plus tard (dès qu'un sort finit, le suivant part) | (R) ; l'attente d'un quart de seconde : (C) |
+| | pendant la vague et pendant la danse, le tirage attend ; **à peine la vague finie, la suite arrive** (0,3 s) | (R) |
+| Premier tiers | **cristaux** (6, seulement s'il n'y en a pas), **vague** (seulement s'il y en a de plantés), **coup de poing** (gauche, droite ou centre, jamais trois fois la même zone ; pas tant qu'un cristal est planté), **réparateurs** (1 ou 2, trois debout au plus, aucun pendant qu'on est mort) | (R) — c'est ce qu'il a validé le 5 décembre : le coup de poing à trois zones remplace les crépitements du § 18.14 ; une seule série de cristaux à la fois |
+| Deuxième tiers | cristaux, vague, **une main** (glacée ou brûlante, jamais les deux), **une orbe** (une à la fois) ; plus de coup de poing ni de réparateurs | (R) |
+| Troisième tiers | **les crevasses s'ouvrent** (une fois, sa peinture) ; **les doigts d'énergie** au tirage ; **le rayon d'une lanterne** toutes les 15 s environ ; **la coque** toutes les 15 à 20 s ; **la danse des anneaux** une fois par minute (la première au bout de 40 s) | (R) ; les rythmes de la coque et de la première danse : (C) |
+| L'armure | **1 000 points par tiers** ; à zéro : **la bulle** et **le symbole** | (R) |
+| Sous la bulle | les attaques du tiers continuent, **de 4 s à 2 s** en 4 minutes ; un réparateur qui arrive met **50 points de côté** pour le tiers suivant ; au troisième tiers : ni rayon ni coque | (R) ; « ni rayon ni coque » : (C) |
+| Le code | un **faux Pisteur** crie trois symboles au bout de 15 s ; bouton jaune « Code » ; la fenêtre : douze symboles, **le temps ralenti à 0,3 pendant 5 s**, le héros ne bouge plus ; mauvais code : elle se ferme ; bon code : la bulle tombe | (R) pour le ralenti ; le faux Pisteur et ses 15 s : (C), comme dans la maquette v2 |
+| La mort | **10 s à terre**, l'armure garde sa vie, pas de nouveau réparateur, plus de rayon ; on se relève à 100, **4 s intouchable** | (R) ; où l'on se relève (le milieu de la place, vers l'arrière) : (C) |
+| Les sorts | un **gros coup reçu coupe le sort** ; les dégâts qui coulent (flammes, pierre brûlante, rayon), non | (R) |
+
+### Le troisième tiers (tout neuf : dessiné par un programme, 0 crédit)
+
+- **Les crevasses** : au passage du deuxième au troisième tiers, les cristaux encore plantés se brisent (leur film de bris, sans
+  vague : `briserCristaux`, `avancerBris`), Grosbec lève les deux mains, et la place se fend — les crevasses de Romain, « on les garde
+  telles quelles ». Deux longues fentes coupent la place en trois bandes ; on les saute (sa règle du 27 novembre).
+- **Les doigts d'énergie** (`lancerDoigts`, `surDoigt`) : cinq lignes en éventail, **30° entre deux**, depuis le pied des marches
+  (`_apex` : l'armure est 9 pas plus loin, en haut de l'escalier ; d'elle, l'éventail ne couvrirait pas la place) ; elles s'allument
+  **2 s**, puis éclatent : **60 points**, projeté. Largeur 1,1 pas. Elles ne bougent pas. Grosbec lève la main droite, une flamme dedans.
+  **Avec un rayon** (Romain, 27 novembre) : la main se resserre (22°) et **aucun doigt ne passe sur le rayon**.
+- **Le rayon d'une lanterne** (`lancerRayon`) : la dorée (à gauche) ou la rouge (à droite), au hasard. Un ruban de lumière de la
+  lanterne à Grosbec, et **sa trace au sol** (c'est là qu'on se met). **3 s** tout fin : il ne soigne pas. Puis **8 s** : Grosbec
+  reprend de la vie, **de 10 à 40 points par seconde** (« peu au début puis de plus en plus », Romain, 27 novembre ; laissé faire : 200
+  points). **On le coupe en se tenant sur sa trace** (à 0,8 pas) : le ruban s'arrête sur le héros, **15 points par seconde**, sans
+  couper ses sorts. Le héros mort : le rayon s'éteint, et aucun autre tant qu'il est à terre.
+- **La coque** (`lancerCoque`) : une boule d'énergie rouge et or autour de lui, qui grossit et bat de plus en plus vite pendant
+  **8 s**. Elle prend les coups à sa place (le surplus est perdu) ; à **50 points** elle casse. Sinon elle explose : **60 points**,
+  partout. Pas de minuteur affiché : on lit sa taille.
+- **La danse des anneaux** (`lancerDanse`, `anneauDe`) : **20 s**, toute seule (plus de doigts, de rayon ni de coque). **Cinq
+  anneaux** autour de Grosbec, de 4,1 pas de large (ce sont des arcs qui traversent la place). L'anneau sûr va du plus proche au plus
+  loin et revient : neuf pas de 2,2 s. À chaque pas, les autres anneaux se chargent 1,3 s (des veines d'énergie entre les dalles),
+  puis éclatent : **30 points** si on n'est pas dans le bon.
+- **La fin** : après le dernier code, l'armure tremble, éclate dans un grand éclair, disparaît ; un écran sans phrase (🏆, le temps,
+  les morts, le temps de chaque tiers) et un bouton jaune « ▶ Rejouer ».
+
+### Dans le code (`src/main.js`, bloc « LA PHASE 2 EN ENTIER », juste avant `boucle`)
+
+- `P2R` : tous les chiffres. `P2` : l'état du combat (tiers, phase : `combat`, `bulle`, `transfo`, `explose`, `fin`). `T3` : le troisième tiers.
+- `demarrerCombat(tiers)`, `tiersSuivant`, `p2Eligibles` → `p2Tirer` → `p2Lancer`, `p2Intervalle`, `entrerBulle`, `pisteurCrie`,
+  `ouvrirCode` / `taperCode` / `reussirCode`, `p2Mort` / `p2Relever`, `avancerTiers3`, `avancerCombat` (appelé à chaque étape),
+  `p2Ecrans` (les écrans ne changent qu'aux événements), `p2Lent` (le ralenti, dans `boucle`).
+- Retouches du moteur : `blesserArmure` rend ce qui a encaissé (`'bulle'`, `'coque'` ou un nombre) ; `blesser` (la vraie mort, le gros
+  coup qui coupe le sort) ; `majVie` ; `lancer` et `sauter` (rien quand on est à terre ou devant le code) ; la barre de l'armure (🛡
+  sous la bulle ; `armure.soinPlus` pour le rayon) ; les réparateurs (50 points de côté sous la bulle) ; la lueur dans sa main sert
+  aussi au troisième tiers (`T3.mainM`) ; le sol (`fondMat`) : `dgA`, `dgP`, `dgO` (les doigts), `ry`, `ryU` (la trace du rayon),
+  `an`, `anF` (les anneaux) — l'énergie ne s'allume pas au-dessus du vide des crevasses.
+- La page : `#bCombat`, `#bPause`, `#tiers`, `#symb`, `#cri`, `#bPisteur`, `#code`, `#mort`, `#menu`, `#fin`, `#eclair`. Pour
+  repartir d'une page neuve dans le combat (« Tiers 2 », « Rejouer ») : le choix passe par `window.name` (`p2Recharger`, puis
+  `window.__intent` lu dans la page).
+
+### Vérifié
+
+- `outils/essai_phase2.py t1`, `t2`, `t3` : **52 règles, toutes bonnes** (le tirage sur 50 s de premier tiers et 45 s de deuxième, la
+  mort, la bulle, le symbole, le code faux et le bon, les 50 points du réparateur, le passage au troisième tiers, les doigts, le rayon,
+  la coque, la danse, la fin). `photos` : `captures/phase2/`.
+- `outils/essai_webkit_phase2.py` : dans le moteur de Safari, tout le troisième tiers se dessine sans erreur ; en temps réel : la
+  pause, « Tiers 3 » (la page se recharge dans le combat, réglages gardés), le ralenti du code.
+- Les anciens essais repassent (liste dans la passation).
+
+### Ce qui n'est pas de Romain, et attend son avis
+
+1. **Tout le dessin du troisième tiers** (les lignes, le ruban et sa trace, la boule, les veines des anneaux) : fait par programme,
+   faute de crédits Higgsfield (il en reste 2). Grosbec garde son armure entière : **le bras brisé et la main d'énergie à cinq doigts
+   ne sont pas faits**. Rien non plus ne montre « le ventre ouvert » au deuxième tiers.
+2. **Les doigts partent du pied des marches**, pas de lui.
+3. **Le rayon** : de 10 à 40 points par seconde ; on le coupe sur sa trace au sol.
+4. **Les anneaux** : cinq, de 4,1 pas ; 1,3 s pour changer d'anneau.
+5. **Le faux Pisteur** (15 s) et la fenêtre du code, repris de la maquette v2 ; le vrai aller-retour (la console, les 200 points) reste à faire.
+6. **Un réparateur sous la bulle** : 50 points de côté quand il arrive devant l'armure (son rayon, lui, ne soigne plus rien).
+7. **À terre** : le héros couché sur le dos, un rond qui se remplit (pas de chiffres) ; on se relève au milieu de la place.
+8. **Pas d'explication en images avant le combat** : c'est encore la page d'essai.
+
+### Pas fait, pas vérifié
+
+- **Personne n'y a joué** : les règles sont vérifiées une par une, pas le plaisir ni la difficulté. Le troisième tiers est chargé (un
+  rayon toutes les 15 s qui dure 11 s). Aucun robot n'a joué une partie entière.
+- **Pas essayé sur un vrai téléphone.** Le sol du troisième tiers demande plus de calcul pendant la danse.
+- Les sons ; le Sage et l'Alchimiste ; le côté du Pisteur ; le vrai Pisteur (quatre tablettes).
+
 ## Plus d'à-coups : les réparateurs, la première main de Grosbec, chaque note (5 décembre ; en ligne à 20 h 28, version 1796498934-eb1f)
 
 Romain, à la voix (18 h 59), en essayant le deuxième tiers : « j'ai l'impression qu'il y a des ralentissements quand les robots

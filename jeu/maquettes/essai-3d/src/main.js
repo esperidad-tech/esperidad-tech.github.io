@@ -204,11 +204,13 @@ if (!PEINT) {
       feu: { value: feuTex }, arr: { value: arrTex }, vid: { value: feuTex }, camA: { value: new THREE.Vector4(NJ.f, NJ.cx, NJ.cy, NJ.phi) }, camB: { value: new THREE.Vector3(NJ.camH, NJ.xoff, NJ.dmax) },
       vague: { value: 0 }, tw: { value: 0 }, secours: { value: 0 }, src: { value: new THREE.Vector2(ARM.x, ARM.y) }, temps: { value: 0 }, cri: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector4()) }, cra: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector4()) }, crb: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector4(1, 0, 0, 0)) }, cratere: { value: null }, cratT: { value: new THREE.Color(0xa8a3b4) }, cratN: { value: 0 },
       glace: { value: glaceTex }, zn: { value: new THREE.Vector4(0, 0, 0, 1) }, zp: { value: new THREE.Vector4(0, 0, 0, 0) },
+      dgA: { value: [0, 0, 0, 0, 0] }, dgP: { value: new THREE.Vector4(0, 0, 0.55, 0) }, dgO: { value: new THREE.Vector2(ARM.x, 0.25) }, ry: { value: new THREE.Vector4(0, 0, 0, 0) }, ryU: { value: 1 }, an: { value: new THREE.Vector4(9.65, 4.1, 0, 0) }, anF: { value: 0 },
       vidC: { value: feuTex }, coup: { value: 0 }, coupSec: { value: 0 }, coupImg: { value: coupTex }, refC: { value: refD }, refV: { value: refV }, coupO: { value: new THREE.Vector2(2190, 640) }, coupR: { value: 0 }, jour: { value: jourTex }, jourO: { value: new THREE.Vector2(2190, 500) }, jourR: { value: 600 }, jourA: { value: 0 }, jourT: { value: new THREE.Color(1, 0.85, 0.6) } },
     vertexShader: 'varying vec2 vU; void main(){ vU = position.xy*0.5+0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: `uniform sampler2D fond; uniform sampler2D crev; uniform sampler2D crevA; uniform vec4 fen; uniform vec2 img; uniform vec4 rc; uniform float ouvre; uniform float lueur; varying vec2 vU;
       uniform sampler2D feu; uniform sampler2D arr; uniform sampler2D vid; uniform vec4 camA; uniform vec3 camB; uniform float vague; uniform float tw; uniform float secours; uniform vec2 src; uniform float temps; uniform vec4 cri[6]; uniform vec4 cra[6]; uniform vec4 crb[6]; uniform sampler2D cratere; uniform vec3 cratT; uniform float cratN;
       uniform sampler2D glace; uniform vec4 zn; uniform vec4 zp;
+      uniform float dgA[5]; uniform vec4 dgP; uniform vec2 dgO; uniform vec4 ry; uniform float ryU; uniform vec4 an; uniform float anF;
       uniform sampler2D vidC; uniform float coup; uniform float coupSec; uniform sampler2D coupImg; uniform sampler2D refC; uniform sampler2D refV; uniform vec2 coupO; uniform float coupR; uniform sampler2D jour; uniform vec2 jourO; uniform float jourR; uniform float jourA; uniform vec3 jourT;
       float change(vec3 a, vec3 b) { vec3 d = abs(a - b); return smoothstep(0.035, 0.11, max(d.r, max(d.g, d.b))); }   // (là où la vidéo diffère de sa première image)
       float bruit(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -221,14 +223,14 @@ if (!PEINT) {
         vec2 p = vec2(mix(fen.x, fen.z, vU.x), mix(fen.w, fen.y, vU.y));   // (en pixels de la peinture, y vers le bas)
         vec2 uv = clamp(p / img, vec2(0.0005), vec2(0.9995));
         vec3 c = texture2D(fond, vec2(uv.x, 1.0 - uv.y)).rgb;
-        vec2 q = (p - rc.xy) / rc.zw;
+        vec2 q = (p - rc.xy) / rc.zw; float trou = 0.0;
         if (ouvre > 0.0 && q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) {
           float a = texture2D(crevA, vec2(q.x, 1.0 - q.y)).r;
           float front = ouvre * 1.35 - 0.12 * bruit(floor(p / 24.0));   // (elles partent du haut des marches et filent vers nous)
           a *= smoothstep(q.y, q.y + 0.12, front);
           vec3 k = texture2D(crev, vec2(q.x, 1.0 - q.y)).rgb;
           k += k * lueur * smoothstep(0.35, 0.9, max(k.b, k.r) - k.g) * 1.2;   // (le violet et le bleu-vert du fond qui pulsent)
-          c = mix(c, k, a);
+          c = mix(c, k, a); trou = a;
         }
         // le point du sol du jeu sous ce point de l'écran (pour les cratères et l'abri)
         float s_ = sin(camA.w), co_ = cos(camA.w), Zr_ = -camB.x, kk_ = camA.z - p.y, den_ = kk_ * co_ - camA.x * s_, D_ = Zr_ * (camA.x * co_ + kk_ * s_) / den_;
@@ -271,6 +273,38 @@ if (!PEINT) {
               c += vec3(1.0, 0.45, 0.1) * lisere * fl * 0.85;   // (la flamme du bord)
               c += (c * vec3(1.8, 0.4, 0.06) + vec3(0.035, 0.006, 0.0)) * devant * 0.8;   // (la pierre rougit devant le bord)
               c += vec3(1.0, 0.55, 0.22) * (zp.z * k * 0.6 + fonte * 0.18);
+            }
+          }
+        }
+        // LE TROISIÈME TIERS (§ 18.14, point 7) : il n'y a plus d'armure, plus que de l'énergie — rouge (Raban) et dorée (Elyra), mêlées — qui
+        // court dans le sol : les cinq doigts, la trace du rayon d'une lanterne, les anneaux de la danse. (Dessiné ici, pas généré : 6 déc.)
+        if (solOk && (dgP.x + dgP.y + ry.z + an.w + anF) > 0.001) {
+          float pl3 = smoothstep(-1.5, -1.0, g.x) * (1.0 - smoothstep(21.4, 21.9, g.x)) * smoothstep(0.0, 0.5, g.y) * (1.0 - smoothstep(19.4, 19.9, g.y)) * (1.0 - trou);   // (pas au-dessus du vide des crevasses)
+          if (pl3 > 0.001) {
+            float vv = vn(g * 2.6 + vec2(temps * 0.5, -temps * 1.1)), fin3 = vn(g * 7.0 - temps * 0.8);
+            vec3 en = mix(vec3(1.0, 0.2, 0.05), vec3(1.0, 0.78, 0.28), vv);
+            if (dgP.x + dgP.y > 0.001) {   // les doigts : cinq lignes en éventail, depuis le pied des marches ; elles s'allument, puis éclatent
+              vec2 r = g - dgO; float m = 0.0, coeur = 0.0;
+              for (int i = 0; i < 5; i++) { vec2 dir = vec2(cos(dgA[i]), sin(dgA[i])); float lon = dot(r, dir); if (lon > 0.0) { float e = abs(r.x * dir.y - r.y * dir.x), nez = smoothstep(0.0, 0.8, lon);
+                float bord = dgP.z * (0.85 + 0.3 * (vn(vec2(lon * 1.9 + float(i) * 9.1, temps * 1.7)) - 0.5));
+                m = max(m, (1.0 - smoothstep(bord * 0.5, bord, e)) * nez); coeur = max(coeur, exp(-e * e / 0.02) * nez); } }
+              float monte = smoothstep(0.0, 1.0, dgP.x);
+              c = mix(c, c * 0.5, m * monte * 0.6 * pl3);   // (le sol s'assombrit sous l'énergie : elle ressort mieux)
+              c += (en * m * monte * (0.2 + 0.55 * vv * fin3 + 0.55 * monte * monte) + vec3(1.0, 0.9, 0.6) * coeur * dgP.x * 0.7 + vec3(1.0, 0.92, 0.7) * m * dgP.y * 2.2) * pl3;
+            }
+            if (ry.z > 0.001) {   // le rayon d'une lanterne : sa trace au sol, de la lanterne vers Grosbec — c'est là qu'on se met pour le couper
+              vec2 ab = src - ry.xy; float u = clamp(dot(g - ry.xy, ab) / dot(ab, ab), 0.0, 1.0), e = length(g - (ry.xy + ab * u));
+              vec3 col = mix(vec3(1.0, 0.76, 0.28), vec3(1.0, 0.16, 0.08), ry.w);
+              c += col * (exp(-e * e / 0.03) * 0.75 + exp(-e * e / 0.55) * 0.25 * (0.75 + 0.25 * sin(temps * 9.0 - u * 60.0))) * ry.z * step(u, ryU) * pl3;   // (coupé : la trace s'arrête au héros)
+            }
+            if (an.w + anF > 0.001) {   // la danse des anneaux : la place en arcs autour de lui ; tous brûlent d'énergie, sauf un
+              float q = (length(g - src) - an.x) / an.y, k = clamp(floor(q), 0.0, 4.0), f = q - k; if (k > 3.5) f = min(f, 0.5); if (q < 0.0) f = 0.5;
+              float danger = step(0.5, abs(k - an.z)), dedans = smoothstep(0.0, 0.07, f) * (1.0 - smoothstep(0.93, 1.0, f));
+              float v1 = 1.0 - abs(2.0 * vn(g * 1.25 + vec2(3.7, temps * 0.22)) - 1.0), v2 = 1.0 - abs(2.0 * vn(g * 3.3 - vec2(temps * 0.18, 1.9)) - 1.0);
+              float veines = v1 * v1 * v1 * v1 * v1 * 1.5 + v2 * v2 * v2 * v2 * v2 * v2 * 0.8;   // (des veines fines : l'énergie court entre les dalles, le sol reste visible)
+              c = mix(c, c * vec3(0.8, 0.62, 0.58), danger * dedans * an.w * 0.55 * pl3);
+              c += en * danger * dedans * (an.w * (0.035 + veines * (0.35 + 0.9 * an.w)) + anF * (0.9 + 1.6 * veines)) * pl3;
+              c += vec3(1.0, 0.86, 0.5) * (1.0 - danger) * (exp(-f * f / 0.004) + exp(-(1.0 - f) * (1.0 - f) / 0.004)) * 0.55 * max(an.w, anF) * pl3;   // (l'anneau sûr : un liseré doré, calme)
             }
           }
         }
@@ -893,7 +927,7 @@ function annulerSort() {
   else if (h.luth === 'sort') { const k = reglagesLuth().k; h.luth = 'range'; h.tl = clamp(0.15 + 0.4 * (1 - k), 0, 0.55); }
 }
 function lancer(q) {
-  if (PIST || h.sort || h.saut || h.proj) return;
+  if (PIST || h.sort || h.saut || h.proj || h.terre > 0 || (P2.actif && (P2.code.ouvert || P2.fini || P2.pause))) return;
   h.sort = q; h.sortT = 0; h.sortD = DUREE[q];
   if (h.luth === 'dos') { h.luth = 'sort'; h.tl = 0; }
   else if (h.luth === 'range') { const k = reglagesLuth().k; h.luth = 'sort'; h.tl = 0.25 + 0.4 * k; }
@@ -1265,7 +1299,7 @@ function avancerPisteur(dt, t) {
 const SAUT = PIST ? PISTEUR_SAUT : { dist: 3, recharge: 1.5, vitesse: 1.2, depart: 0, air: [0, 0.70],   // (il avance dès l'appel du saut : pas d'arrêt au départ non plus)
    sortie: 0.70, fin: 0.82, elan: 2.5 };   // (à l'atterrissage, il enchaîne tout de suite : le reste du film, la réception sur place, est fondu dans la course en 0,1 s)
 function sauter(mx, my) {
-  if (h.saut || h.sautR > 0 || !actions.saut || h.proj) return;
+  if (h.saut || h.sautR > 0 || !actions.saut || h.proj || h.terre > 0 || (P2.actif && (P2.code.ouvert || P2.fini || P2.pause))) return;
   if (h.sort) annulerSort();
   const a = Math.hypot(mx || 0, my || 0) > 0.15 ? Math.atan2(my, mx) : h.a;
   h.saut = { t: 0, a, fait: 0, pose: false, dist: SAUT.dist }; h.a = a;
@@ -1974,8 +2008,8 @@ function tirerPlaces() {   // six places au hasard sur la place : sur le sol lib
   return pris;
 }
 /* ce qui est permis, et quand (les boutons suivent) */
-const peutCristaux = () => NUIT && vg.pret && vg.tc < 0 && vg.t < 0 && !vg.actifs.length && CP.t < 0 && ZN.geste < 0;   // (ZN.geste : il lève une main — deuxième tiers ; la zone, elle, continue pendant ses autres sorts)
-const peutVague = () => NUIT && vg.t < 0 && vg.tc < 0 && vg.actifs.length > 0 && vg.actifs.every(c => c.etat === 'plante') && CP.t < 0 && ZN.geste < 0;
+const peutCristaux = () => NUIT && vg.pret && vg.tc < 0 && vg.t < 0 && !vg.actifs.length && CP.t < 0 && ZN.geste < 0 && !(vg.casseT >= 0);   // (ZN.geste : il lève une main — deuxième tiers ; la zone, elle, continue pendant ses autres sorts)
+const peutVague = () => NUIT && vg.t < 0 && vg.tc < 0 && vg.actifs.length > 0 && vg.actifs.every(c => c.etat === 'plante') && CP.t < 0 && ZN.geste < 0 && !(vg.casseT >= 0);
 const peutCoup = () => NUIT && CP.t < 0 && vg.tc < 0 && ZN.geste < 0 && !!CP.zones && !!armure.coup && vg.actifs.every(c => c.etat === 'fini' || (c.etat === 'brise' && c.tb >= BRISE_FIN - 3 / 24));
 function etatBoutons() { const met = (id, ok) => { const b = $(id); if (b && b.classList.contains('fait') === ok) b.classList.toggle('fait', !ok); };
   met('bCristaux', peutCristaux()); met('bVague', peutVague()); met('bCoup', peutCoup()); met('bEnchaine', !vg.enchaine && peutCristaux()); }
@@ -2214,6 +2248,24 @@ function avancerCristaux(dt, t) {   // le sort des cristaux, puis les cristaux t
     // première image du film de son bris, à l'arrêt ; quand il casse, le film repart de là. Sans cette image : l'image fixe, comme avant.)
     if (c.etat === 'plante') { const Vb = VID.brise[c.grp]; c.mesh.material.uniforms.t.value = Vb.image0 && !Vb.parti ? Vb.tex : texPlante; } });
 }
+/* les cristaux brisés SANS vague (le passage au troisième tiers : « rien ne reste des deux premiers tiers ») : le même film de bris, la même
+   fin que dans la vague (voir avancerVague, 4.) — seule l'horloge change */
+function briserCristaux() { if (vg.t >= 0 || vg.tc >= 0 || !vg.actifs.length || vg.casseT >= 0) return false; vg.casseT = 0; for (const V of VID.brise) arreter(V); return true; }
+function avancerBris(dt) {
+  if (!(vg.casseT >= 0) || vg.t >= 0) return; vg.casseT += dt;
+  const tbG = [0, 1].map(g => vg.casseT - g * 0.35), okB = tbG.map((tb, g) => tb >= 0 && tb < BRISE_FIN + 0.1 ? jouerV(VID.brise[g], tb, true) : false);
+  vg.actifs.forEach(c => {
+    const m = c.mesh.material.uniforms, cra = fondMat.uniforms.cra.value[c.k]; c.tb = tbG[c.grp];
+    if (c.etat === 'plante' && c.tb >= 0) c.etat = 'brise';
+    if (c.etat === 'brise') {
+      if (okB[c.grp]) { m.t.value = VID.brise[c.grp].tex; m.op.value = 1; } else { m.t.value = texPlante; m.op.value = Math.max(0, 1 - Math.max(0, c.tb - 0.6) / 0.5); }
+      cra.w = 1 - doux((c.tb - (BRISE_FIN - 0.55)) / 0.55);
+      if (!c.casse && c.tb >= BRISE_CASSE - 0.35) { c.casse = true; const l = prendre(0xd0b0ff, 25, 6); if (l) { l.position.copy(G(c.x, c.y + 0.5, 1.0)); eclats.push({ lum: l, t: 0, vie: 0.35, I: 25 }); } }
+      if (c.tb >= BRISE_FIN) { c.etat = 'fini'; nettoyer(c); }
+    }
+  });
+  if (vg.actifs.every(c => c.etat === 'fini')) { vg.casseT = -1; vg.actifs = []; fondMat.uniforms.cri.value.forEach(v => v.set(0, 0, 0, 0)); fondMat.uniforms.cratN.value = 0; for (const V2 of VID.brise) arreter(V2); }
+}
 function avancerVague(dt, t) {
   fondMat.uniforms.temps.value = t;
   if (vg.touche > 0) vg.touche -= dt;
@@ -2322,16 +2374,18 @@ function mot(texte, coul, x, y, z, k) {
 h.vie = 100; h.vieMax = 100; h.terre = 0; h.protege = 0; h.ral = 1;
 function blesser(n, quoi) {   // (quoi : 'tic' = les petits dégâts qui durent, sans « Touché ! »)
   if (!NUIT || h.terre > 0 || h.protege > 0 || n <= 0) return 0;
+  if (P2.actif && (P2.phase === 'transfo' || P2.phase === 'explose' || P2.fini)) return 0;   // (entre deux tiers, et à la fin : plus rien ne le touche)
   h.vie = Math.max(0, h.vie - n);
+  if (quoi === undefined && h.sort) annulerSort();   // (§ 18.14 : un gros coup reçu interrompt le sort ; les dégâts qui coulent — flammes, pierre brûlante, rayon —, non)
   if (quoi !== 'continu') mot('−' + Math.round(n), quoi === 'tic' ? '#ffb070' : '#ff6a4a', h.x + (Math.random() - 0.5) * 0.5, h.y, 2.3, quoi === 'tic' ? 0.75 : 1);
   if (quoi === 'tic') { const v = $('rouge'); if (v) { v.style.transition = 'none'; v.style.opacity = '0.45'; requestAnimationFrame(() => { v.style.transition = 'opacity .5s'; v.style.opacity = '0'; }); } }
-  if (h.vie <= 0) { h.terre = 2.6; bulle('À terre !', '#ff6a4a'); projeter(); }
+  if (h.vie <= 0) { h.terre = P2.actif ? P2R.mort.attente : 2.6; h.terre0 = h.terre; bulle('À terre !', '#ff6a4a'); projeter(); if (P2.actif) p2Mort(); }   // (hors du combat : un pis-aller court, pour les essais)
   return n;
 }
 function soignerHeros(n) { if (h.terre > 0) return; const v = Math.min(h.vieMax, h.vie + n); if (v > h.vie) mot('+' + Math.round(v - h.vie), '#8dffb0', h.x, h.y, 2.3); h.vie = v; }
 function majVie(dt) {
   if (h.protege > 0) h.protege -= dt;
-  if (h.terre > 0) { h.terre -= dt; if (h.terre <= 0) { h.terre = 0; h.vie = h.vieMax; h.protege = 4; } }
+  if (h.terre > 0) { h.terre -= dt; if (h.terre <= 0) { h.terre = 0; h.vie = h.vieMax; h.protege = P2R.mort.intouchable; if (P2.actif) p2Relever(); } }
   const b = $('vieHeros'), v = Math.round(h.vie); if (!b || majVie.v === v) return; majVie.v = v;
   b.firstElementChild.style.width = (100 * h.vie / h.vieMax).toFixed(1) + '%'; b.lastElementChild.textContent = '♥ ' + v;
   b.className = v > 70 ? '' : v > 60 ? 'orange' : 'rouge';
@@ -2354,10 +2408,10 @@ function appliquerChoc(dt) {
 /* un sort touche l'armure : les dégâts (doublés par l'orbe), le chiffre, le choc, ce qui reste sur elle ; le bon sort arrête sa main */
 function toucheArmure(s) {
   const S = SORTS[s.q], n = S.degats * (OR.bonus > 0 ? 2 : 1), feu = s.q === 'feu';
-  blesserArmure(n); T2.touches++;
-  // (le chiffre : à côté de lui, à hauteur d'épaule — au-dessus de sa crête, il sortait de l'écran d'un téléphone)
-  mot('−' + n, OR.bonus > 0 ? '#ffe27a' : feu ? '#ffb070' : s.q === 'acide' ? '#d6ff70' : '#bfeaff', ARM.x + (Math.random() < 0.5 ? -1 : 1) * (1.9 + Math.random() * 0.5), ARM.y + 0.4, ARM.z + 2.3 + Math.random() * 0.5, feu || OR.bonus > 0 ? 2.6 : 1.9);
-  chocArmure(feu ? 1 : 0.5, s.x < ARM.x ? 1 : -1);
+  const pris = blesserArmure(n); T2.touches++;
+  // (le chiffre : à côté de lui, à hauteur d'épaule — au-dessus de sa crête, il sortait de l'écran d'un téléphone ; sous la bulle : rien, elle encaisse)
+  if (pris !== 'bulle') mot('−' + n, pris === 'coque' ? '#ffd98a' : OR.bonus > 0 ? '#ffe27a' : feu ? '#ffb070' : s.q === 'acide' ? '#d6ff70' : '#bfeaff', ARM.x + (Math.random() < 0.5 ? -1 : 1) * (1.9 + Math.random() * 0.5), ARM.y + 0.4, ARM.z + 2.3 + Math.random() * 0.5, feu || OR.bonus > 0 ? 2.6 : 1.9);
+  if (pris === 'bulle') P2.ting = 1; else if (pris !== 'coque') chocArmure(feu ? 1 : 0.5, s.x < ARM.x ? 1 : -1);
   // ce qui éclate sur l'armure : la flamme (en givre pour la note glacée, verdâtre pour l'acide) ; puis des braises qui montent, ou des flocons qui tombent
   preparerMain(); if (HM.pret) { arreter(VID.fourT); HM.tt = 0; HM.tk = feu ? 1 : 0.62; const U = HM.touche.material.uniforms; U.froid.value = s.q === 'glace' ? 1 : 0; U.teinte.value.setRGB(...(s.q === 'acide' ? [0.55, 1.25, 0.25] : [1, 1, 1])); try { VID.fourT.el.playbackRate = 3; } catch (_) {} }
   for (let i = 0; i < (feu ? 16 : 9); i++) {
@@ -2446,7 +2500,7 @@ function avancerMains(dt, t) {
     ZN.gAct.timeScale = ZN.geste >= tH && ZN.geste < tH + ZN.gTenue ? 0 : ZN.gv;
     if (ZN.geste > ZN.gAct.getClip().duration / ZN.gv + ZN.gTenue) ZN.geste = -1;
   }
-  if (!ZN.q) { avancerLueurMain(dt, 0); return; }
+  if (!ZN.q) { avancerLueurMain(dt, T3.niveau || 0); return; }
   const M = MAINS[ZN.q]; ZN.t += dt; let niveau = 0;
   if (ZN.etat === 'leve') {
     const tH = GESTE_M.haut / GESTE_M.v; niveau = 0.2 + 0.8 * doux(ZN.t / tH);
@@ -2481,7 +2535,7 @@ function avancerMains(dt, t) {
   avancerLueurMain(dt, niveau);
 }
 function avancerLueurMain(dt, niveau) {
-  if (!HM.pret) return; const M = ZN.q ? MAINS[ZN.q] : null;
+  if (!HM.pret) return; const M = ZN.q ? MAINS[ZN.q] : T3.niveau > 0.004 ? T3.mainM : null;
   if (!M || niveau <= 0.004) { if (HM.halo.material.opacity > 0 || HM.flamme.visible) { HM.halo.material.opacity = HM.coeur.material.opacity = 0; HM.ecl.visible = HM.flamme.visible = false; if (CP.t < 0) CP.lumGant.intensity = 0; arreter(VID.fourM); HM.tv = -1; for (const A of HM.aspire) scene.remove(A.sp); HM.aspire.length = 0; try { if (CP.t < 0 && vg.tc < 0) CP.ecl.el.pause(); } catch (_) {} } return; }
   const os = armure.m.getObjectByName(M.os); if (!os) return; os.getWorldPosition(_vh); (HM.pos || (HM.pos = new THREE.Vector3())).copy(_vh); monde.worldToLocal(HM.pos);
   const vac = 0.88 + 0.12 * Math.random();
@@ -2730,7 +2784,11 @@ function chaufferReparateurs() {
   let p = null; try { p = rendu.compileAsync(R[0].gr, cam, scene); } catch (_) {}   // (son programme de dessin, préparé sans bloquer l'image quand le navigateur sait le faire)
   if (p && p.then) p.then(pas, pas); else pas();
 }
-function blesserArmure(n) { if (armure.vie !== undefined) armure.vie = Math.max(0, armure.vie - n); }
+function blesserArmure(n) {   // (rend ce qui a encaissé : un nombre (l'armure), 'bulle' ou 'coque')
+  if (armure.vie === undefined) return 0;
+  if (P2.actif) { if (P2.phase !== 'combat') return 'bulle'; if (T3.coque && T3.coque.fin < 0) { T3.coque.pv -= n; T3.coque.coup = 1; if (T3.coque.pv <= 0) finCoque(true); return 'coque'; } }
+  armure.vie = Math.max(0, armure.vie - n); return n;
+}
 const peutReparateurs = () => !!(NUIT && REP.modele && REP.actifs.filter(r => r.etat !== 'mort').length < REP.MAX);
 function lancerReparateurs(combien) {
   if (!peutReparateurs()) return;
@@ -2771,7 +2829,7 @@ function avancerReparateurs(dt) {
       while (reste > 0 && r.i < r.ch.length) { const c = r.ch[r.i], dx = c[0] - r.x, dy = c[1] - r.y, d = Math.hypot(dx, dy); if (d <= reste) { r.x = c[0]; r.y = c[1]; r.z = c[2]; reste -= d; r.i++; } else { r.x += dx / d * reste; r.y += dy / d * reste; r.z += (c[2] - r.z) * reste / d; reste = 0; } }
       if (r.i < r.ch.length) { const c = r.ch[r.i]; r.a0 = Math.atan2(c[1] - r.y, c[0] - r.x); }
       else { r.etat = 'leve'; r.t = 0; r.a0 = Math.atan2(ARM.y - r.y, ARM.x - r.x); r.act.rayon.reset().play(); r.act.marche.crossFadeTo(r.act.rayon, 0.45, false); }
-    } else if (r.etat === 'leve') { if (r.t > 0.7) { r.etat = 'rayon'; r.tr = 0; } }
+    } else if (r.etat === 'leve') { if (r.t > 0.7) { r.etat = 'rayon'; r.tr = 0; if (P2.actif && P2.phase === 'bulle') P2.reserve = Math.min(P2R.reserveMax, P2.reserve + 50); } }   // (§ 18.14 : sous la bulle, ses 50 points attendent le tiers suivant)
     else if (r.etat === 'rayon') { r.tr += dt; soin += REP.SOIN * dt; }
     else if (r.etat === 'mort') { if (r.t > 2.2) r.op = Math.max(0, r.op - dt / 0.8);
       if (r.t > 3.1) { for (const o of [r.gr, r.ombre, r.cercle, r.rayon, r.lueur, r.tache]) o.visible = false; r.etat = null; REP.reserve.push(r); REP.actifs.splice(k, 1); continue; } }   // (il retourne dans la réserve)
@@ -2793,16 +2851,404 @@ function avancerReparateurs(dt) {
       r.lueur.position.copy(_ra);
     }
   }
-  if (armure.vie !== undefined) { armure.vie = Math.min(armure.vieMax, armure.vie + soin); const b = $('vieArmure');
-    if (b) { b.firstElementChild.style.width = (100 * armure.vie / armure.vieMax).toFixed(1) + '%'; b.classList.toggle('soin', soin > 0); b.lastElementChild.textContent = Math.round(armure.vie) + (soin > 0 ? '  +' + Math.round(soin / Math.max(dt, 1e-4)) + ' par seconde' : ''); } }
+  if (armure.vie !== undefined) {
+    if (P2.actif && P2.phase !== 'combat') soin = 0; else soin += armure.soinPlus || 0;   // (soinPlus : le rayon d'une lanterne, au troisième tiers)
+    armure.soinPlus = 0; armure.vie = Math.min(armure.vieMax, armure.vie + soin); const b = $('vieArmure'), sousBulle = P2.actif && P2.phase !== 'combat';
+    if (b) { b.firstElementChild.style.width = (sousBulle ? 0 : 100 * armure.vie / armure.vieMax).toFixed(1) + '%'; b.classList.toggle('soin', soin > 0); b.lastElementChild.textContent = sousBulle ? '🛡' : Math.round(armure.vie) + (soin > 0 ? '  +' + Math.round(soin / Math.max(dt, 1e-4)) + ' par seconde' : ''); } }
   const bt = $('bRepare'); if (bt) bt.classList.toggle('fait', !peutReparateurs());
   if (cercleArm) { if (REP.cible && REP.cible.etat === 'mort') REP.cible = null; cercleArm.visible = !REP.cible; cercleArm.rotation.z += dt * 0.6; }
+}
+/* ======================================================================================================================
+   LA PHASE 2 EN ENTIER : LES TROIS TIERS ENCHAÎNÉS
+   Romain, 6 décembre, 9 h 38, à la voix : « Normalement tu as tout ce qu'il faut pour faire toute la phase 2. Avec tous les
+   enchaînements, avec tous les bons points de vie. […] Il y a peut-être juste les lanternes avec leurs rayons qui restent à faire.
+   […] tu peux enchaîner tout. Et on va voir si ça fonctionne. »
+
+   Les règles : Bible § 18.14. Leur première écriture, en formes simples : la maquette v2 (jeu/maquettes/phase2-devant/src/regles.js,
+   § 18.15). Ce bloc en reprend la logique et la branche sur les sorts en 3D de l'essai, que Romain a validés un par un.
+   - Le tirage : une attaque toutes les 4 s, au hasard, jamais trois fois de suite la même ; seulement parmi celles que le moteur permet
+     à ce moment-là (pas de coup de poing tant que des cristaux sont plantés, la vague seulement s'il y en a, etc.). Si rien n'est
+     permis, on réessaie un quart de seconde plus tard : dès qu'un sort finit, le suivant part (« il faut enchaîner »).
+   - Premier tiers : cristaux, vague, coup de poing (trois zones), réparateurs. Deuxième : cristaux, vague, les deux mains, les orbes.
+     Troisième : les crevasses de Romain s'ouvrent ; puis les doigts d'énergie, le rayon d'une lanterne, la coque, la danse des anneaux.
+   - 1 000 points par tiers. À zéro : la bulle et le symbole ; les attaques continuent en accélérant (de 4 s à 2 s) ; un faux Pisteur
+     crie son code ; on le tape (au ralenti) ; la bulle tombe, le tiers suivant commence. Après le troisième : l'armure est détruite.
+   - La mort : 10 s à terre, l'armure garde sa vie, pas de nouveau réparateur, 4 s intouchable en se relevant.
+   Ce qui est de Claude ici (pas de Romain) est noté (C) ; tout est listé dans le lisez-moi.
+   ====================================================================================================================== */
+const SYMS = ['🌙', '⭐', '☀️', '🔑', '🍄', '🐟', '🌳', '🔔', '🎩', '❤️', '🔥', '🐱'];
+const P2R = {
+  rythme: 4, bulle: { de: 4, a: 2 }, mort: { attente: 10, intouchable: 4 }, transfo: 2.2, explose: 3.4, ralenti: 0.3, reserveMax: 300,
+  releve: [10.6, 14.2],                                                       // (C) où l'on se relève : au milieu de la place, vers l'arrière
+  doigts: { n: 5, ecart: 30, serre: 22, annonce: 2, demi: 0.55, reste: 0.5 },   // (R) cinq lignes, 2 s, 60 points ; (C) 30° entre deux, 1,1 pas de large
+  rayon: { tous: 15, grace: 3, dure: 8, brule: 15, soigne: [10, 40], demi: 0.8 },   // (R) 3 s de répit, 15 par seconde dedans ; soigne de plus en plus (27 nov.) ; (C) 8 s, de 10 à 40
+  coque: { tous: [15, 20], pv: 50, dure: 8 },                                  // (R) 50 points en 8 s, sinon 60 ; (C) toutes les 15 à 20 s
+  danse: { tous: 60, dure: 20, n: 5, r0: 9.65, w: 4.1, alerte: 0.6, degat: 30, premiere: 40, motif: [0, 1, 2, 3, 4, 3, 2, 1, 0] }   // (R) 1 par minute, 20 s, 30 par anneau ; (C) 5 anneaux
+};
+const P2 = { actif: false, pause: false, fini: false, tiers: 0, phase: null, t: 0, reg: { vie: 1000, pisteur: 15, accel: 4, ralenti: 5 },
+  prochaine: 0, derniers: [], cotes: [], reserve: 0, bulleT: 0, symbole: null, cri: null, pisteurT: 0, code: { ouvert: false, saisie: [], ralenti: 0 },
+  transfoT: 0, debutTiers: 0, stats: { tiers: [], morts: 0 }, ting: 0, journal: [] };
+const T3 = { doigts: null, rayon: null, coque: null, danse: null, tR: 0, tC: 0, tD: 0, niveau: 0, mainM: { os: 'RightHand', coul: 0xffa040, type: 2 } };
+const _vCouche = new THREE.Vector3(), _apex = { x: ARM.x, y: 0.25 };
+const p2Note = (quoi, o) => { P2.journal.push(Object.assign({ t: +P2.t.toFixed(2), quoi }, o || {})); if (P2.journal.length > 400) P2.journal.shift(); };
+
+/* ---------- commencer, recommencer ---------- */
+const p2Calme = () => vg.t < 0 && vg.tc < 0 && !vg.actifs.length && CP.t < 0 && !ZN.q && ZN.geste < 0 && !OR.etat && !REP.actifs.length && !(h.terre > 0);
+function p2Recharger(tiers) {   // (repartir d'une page neuve : rien ne traîne d'un essai ou d'un combat d'avant ; le choix passe par window.name)
+  try { window.name = JSON.stringify({ brumeval: { tiers, vie: P2.reg.vie, pisteur: P2.reg.pisteur } }); } catch (_) {}
+  location.reload();
+}
+function demarrerCombat(tiers, sansRecharger) {
+  tiers = tiers || 1; if (!NUIT || PIST || !armure.m) return false;
+  if (!sansRecharger && !(p2Calme() && !P2.actif && (tiers === 3 || !crev.ouvert))) { p2Recharger(tiers); return false; }
+  Object.assign(P2, { actif: true, pause: false, fini: false, tiers: tiers - 1, phase: 'combat', t: 0, derniers: [], cotes: [], reserve: 0, bulleT: 0, symbole: null, cri: null,
+    code: { ouvert: false, saisie: [], ralenti: 0 }, debutTiers: 0, stats: { tiers: [], morts: 0 }, journal: [] });
+  h.vie = h.vieMax; h.terre = 0; h.protege = 0; OR.bonus = 0;
+  if (tiers >= 2) OR.voulu = 1;   // (la lanterne de droite est rouge depuis les orbes)
+  document.body.classList.add('combat');
+  tiersSuivant(); return true;
+}
+function arreterCombat() { P2.actif = false; document.body.classList.remove('combat'); p2Recharger(0); }   // (retour à la page d'essai du Barde, toute neuve)
+function tiersSuivant() {
+  P2.tiers++; P2.phase = 'combat';
+  armure.vieMax = P2.reg.vie + P2.reserve; armure.vie = armure.vieMax; P2.reserve = 0;   // (les réparateurs arrivés sous la bulle comptent maintenant)
+  P2.symbole = null; P2.cri = null; P2.derniers = []; P2.prochaine = 2; P2.debutTiers = P2.t; P2.stats.tiers.push({ debut: P2.t });
+  if (P2.tiers === 3) { T3.tR = 13; T3.tC = 17; T3.tD = P2R.danse.premiere; if (!crev.ouvert) fissurer(); P2.prochaine = crev.t < 2 ? 3.2 : 2;
+    if (HM.pret) { HM.flamme.material.uniforms.froid.value = 0; HM.ecl.material.uniforms.teinte.value.setHex(0xffb060); HM.halo.material.color.setHex(0xffa040); } }   // (sa main : plus de glace ni de feu, de l'énergie)
+  p2Note('tiers', { tiers: P2.tiers }); p2Ecrans();
+}
+
+/* ---------- le tirage ---------- */
+const p2Pas3 = x => { const d = P2.derniers; return !(d.length >= 2 && d[d.length - 1] === x && d[d.length - 2] === x); };   // (R) jamais trois fois de suite la même
+function p2Eligibles() {
+  const L = [], t = P2.tiers;
+  if (t === 1 || t === 2) {
+    if (peutCristaux() && p2Pas3('cristaux')) L.push(['cristaux', 3]);
+    if (peutVague() && p2Pas3('vague')) L.push(['vague', 2]);                   // (R) seulement s'il y a des cristaux plantés
+  }
+  if (t === 1) {
+    if (peutCoup() && !vg.actifs.length && p2Pas3('coup')) L.push(['coup', 3]);   // (R, 28 nov.) pas tant qu'un cristal est planté
+    if (h.terre <= 0 && peutReparateurs() && p2Pas3('reparateurs')) L.push(['reparateurs', 2]);   // (R) pas de nouveau réparateur pendant qu'on est mort
+  }
+  if (t === 2) {
+    if (peutMain() && p2Pas3('main')) L.push(['main', 3]);                      // (R) jamais les deux mains en même temps
+    if (peutOrbe() && p2Pas3('orbe')) L.push(['orbe', 2]);                      // (R) une seule orbe à la fois
+  }
+  return L;
+}
+function p2Lancer(q) {
+  if (q === 'cristaux') lancerCristaux();
+  else if (q === 'vague') lancerVague();
+  else if (q === 'coup') {   // (C, accepté) jamais trois fois de suite la même zone
+    const Z = Object.keys(CP.zones), d = P2.cotes; let c = Z[Math.floor(Math.random() * Z.length)];
+    if (d.length >= 2 && d[d.length - 1] === c && d[d.length - 2] === c) { const autres = Z.filter(z => z !== c); c = autres[Math.floor(Math.random() * autres.length)]; }
+    d.push(c); if (d.length > 4) d.shift(); coupDePoing(c);
+  } else if (q === 'reparateurs') lancerReparateurs(Math.random() < 0.5 ? 1 : 2);
+  else if (q === 'main') { let m = Math.random() < 0.5 ? 'glace' : 'feu'; if (P2.derniereMain === m && Math.random() < 0.6) m = m === 'glace' ? 'feu' : 'glace'; P2.derniereMain = m; lancerMain(m); }
+  else if (q === 'orbe') lancerOrbe();
+}
+function p2Tirer() {
+  if (P2.tiers === 3) { if (T3.doigts) return false; lancerDoigts(); p2Note('attaque', { q: 'doigts' }); return true; }
+  const L = p2Eligibles(); if (!L.length) return false;
+  let choix = null; const voulu = window.__p2Force;   // (pour les essais)
+  if (voulu && L.some(e => e[0] === voulu)) { choix = voulu; window.__p2Force = null; }
+  if (!choix) { let r = Math.random() * L.reduce((s, e) => s + e[1], 0); for (const e of L) { r -= e[1]; if (r <= 0) { choix = e[0]; break; } } choix = choix || L[L.length - 1][0]; }
+  P2.derniers.push(choix); if (P2.derniers.length > 4) P2.derniers.shift();
+  p2Lancer(choix); p2Note('attaque', { q: choix }); return true;
+}
+function p2Intervalle() {   // (R) sous la bulle : 4 s au départ, 3 s à mi-chemin, 2 s au bout
+  if (P2.phase !== 'bulle') return P2R.rythme;
+  const B = P2R.bulle, k = Math.min(1, P2.bulleT / (P2.reg.accel * 60)); return B.de - (B.de - B.a) * k;
+}
+
+/* ---------- la bulle, le symbole, le code ---------- */
+function entrerBulle() {
+  P2.phase = 'bulle'; P2.bulleT = 0; P2.symbole = SYMS[Math.floor(Math.random() * SYMS.length)]; P2.cri = null;
+  P2.pisteurT = P2.reg.pisteur > 0 ? P2.reg.pisteur : Infinity;
+  finRayon(); finCoque(false);   // (C) sous la bulle du troisième tiers : ni rayon ni coque (il ne peut plus perdre de vie : ce seraient de fausses menaces)
+  P2.stats.tiers[P2.stats.tiers.length - 1].symbole = P2.t; fen.bouge = Math.max(fen.bouge, 0.6); p2Eclair(0.35);
+  p2Note('bulle', { tiers: P2.tiers }); p2Ecrans();
+}
+function pisteurCrie() {
+  if (P2.phase !== 'bulle' || P2.cri) return false;
+  let c; do { c = [0, 0, 0].map(() => SYMS[Math.floor(Math.random() * SYMS.length)]); } while (c[0] === c[1] && c[1] === c[2]);
+  P2.cri = c; p2Note('cri'); p2Ecrans(); return true;
+}
+function ouvrirCode() {
+  if (P2.phase !== 'bulle' || !P2.cri || h.terre > 0 || P2.code.ouvert) return false;
+  P2.code.ouvert = true; P2.code.saisie = []; P2.code.ralenti = P2.reg.ralenti; if (h.sort) annulerSort(); p2Ecrans(); return true;
+}
+function fermerCode() { if (!P2.code.ouvert) return false; P2.code.ouvert = false; P2.code.saisie = []; P2.code.ralenti = 0; p2Ecrans(); return true; }
+function effacerCode() { if (!P2.code.ouvert || !P2.code.saisie.length) return false; P2.code.saisie.pop(); p2Ecrans(); return true; }
+function taperCode(sym) {
+  const c = P2.code; if (!c.ouvert || c.saisie.length >= 3) return false;
+  c.saisie.push(sym);
+  if (c.saisie.length === 3) { if (P2.cri && c.saisie.join('') === P2.cri.join('')) reussirCode(); else { P2.stats.mauvais = (P2.stats.mauvais || 0) + 1; fermerCode(); p2Note('codeFaux'); } }
+  p2Ecrans(); return true;
+}
+function retirerOrbe() { if (!OR.etat) return; rendreL(OR.lum); OR.lum = null; OR.etat = null; OR.m.visible = false; OR.sol.material.opacity = 0; }
+function reussirCode() {
+  P2.code.ouvert = false; P2.code.saisie = []; P2.code.ralenti = 0;
+  P2.stats.tiers[P2.stats.tiers.length - 1].code = P2.t;
+  // tout ce qui menaçait s'arrête : la zone d'une main fond, l'orbe s'éteint, les réparateurs grillent, l'énergie retombe
+  if (ZN.q && (ZN.etat === 'leve' || ZN.etat === 'grandit')) { if (ZN.geste >= 0) { ZN.gAct.timeScale = ZN.gv; ZN.geste = -1; armure.retour = 0.01; } ZN.etat = 'fond'; ZN.t = 0; h.ral = 1; }
+  retirerOrbe(); for (const r of REP.actifs.slice()) casserReparateur(r);
+  T3.doigts = null; T3.danse = null; finRayon(); finCoque(false);
+  P2.symbole = null; P2.cri = null; P2.transfoT = 0; P2.transfoPas = 0;
+  P2.phase = P2.tiers >= 3 ? 'explose' : 'transfo';
+  p2Eclair(0.7); chocArmure(2.2); fen.bouge = Math.max(fen.bouge, 0.85);
+  p2Note('codeBon', { tiers: P2.tiers }); p2Ecrans();
+}
+function p2Lent(dtReel) {   // le ralenti pour taper le code (le temps vrai le fait fondre)
+  if (!P2.actif || !(P2.code.ralenti > 0)) return 1;
+  P2.code.ralenti = Math.max(0, P2.code.ralenti - dtReel); return P2R.ralenti;
+}
+
+/* ---------- la mort ---------- */
+function p2Mort() {
+  P2.stats.morts++; if (P2.code.ouvert) fermerCode();
+  if (OR.etat === 'portee') { OR.etat = 'sol'; OR.tv = 0; }   // (l'orbe qu'il portait reste là où il tombe)
+  finRayon();                                                // (R, 27 nov.) le héros mort : plus de rayon, pas de double peine
+  p2Note('mort'); p2Ecrans();
+}
+function p2Relever() {   // (C) au milieu de la place, vers l'arrière ; sur du sol libre
+  let [x, y] = P2R.releve, ok = libre(x, y);
+  for (let r = 0.4; r < 7 && !ok; r += 0.4) for (let k = 0; k < 16 && !ok; k++) { const a = k / 16 * 6.283, px = P2R.releve[0] + Math.cos(a) * r, py = P2R.releve[1] + Math.sin(a) * r; if (libre(px, py)) { x = px; y = py; ok = true; } }
+  h.x = x; h.y = y; h.pousse = null; h.ral = 1; p2Note('releve'); p2Ecrans();
+}
+
+/* ---------- la boule d'énergie autour de lui : la bulle (bleutée, entre deux tiers) et la coque (rouge et or, au troisième) ---------- */
+function sphereEnergie(c1, c2) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false,
+    uniforms: { c1: { value: new THREE.Color(c1) }, c2: { value: new THREE.Color(c2) }, force: { value: 0 }, temps: { value: 0 }, coup: { value: 0 } },
+    vertexShader: 'varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ vP = position; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: `uniform vec3 c1; uniform vec3 c2; uniform float force; uniform float temps; uniform float coup; varying vec3 vN; varying vec3 vV; varying vec3 vP;
+      void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vV))), bord = pow(f, 2.2);
+        float bandes = 0.5 + 0.5 * sin(vP.z * 9.0 - temps * 2.4 + 2.5 * sin(vP.x * 3.0 + temps)), veines = 0.5 + 0.5 * sin(atan(vP.y, vP.x) * 6.0 + vP.z * 5.0 + temps * 1.3);
+        vec3 c = mix(c1, c2, bandes * 0.7 + bord * 0.3) * (bord * 1.3 + 0.08 + 0.16 * bandes * veines) + vec3(1.0) * coup * (0.2 + bord);
+        gl_FragColor = vec4(c * force, 1.0); }` }));
+  m.frustumCulled = false; m.visible = false; m.renderOrder = 5; m.position.copy(G(ARM.x, ARM.y, ARM.z + 1.85)); monde.add(m); return m;
+}
+function preparerCombat() {   // (une fois, dès que l'armure est là : les objets du combat, cachés ; leurs dessins préparés d'avance)
+  if (P2.pretObj || !armure.m) return; P2.pretObj = true;
+  P2.sphere = sphereEnergie(0x7fc8ff, 0xe8f6ff); T3.sphere = sphereEnergie(0xff4a1e, 0xffd070);
+  const texF = toile(8, 64, x => { const g = x.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.3, 'rgba(255,255,255,.35)'); g.addColorStop(0.5, 'rgba(255,255,255,1)'); g.addColorStop(0.7, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 8, 64); });
+  T3.faisceau = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texF, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide }));
+  T3.faisceau.frustumCulled = false; T3.faisceau.visible = false; T3.faisceau.renderOrder = 6; scene.add(T3.faisceau);
+  T3.bouts = [0, 1].map(() => { const s = sprite(texLueur('rgba(255,255,255,.9)'), 1.4, true); s.material.depthTest = false; s.renderOrder = 7; s.visible = false; scene.add(s); return s; });
+  P2.halo = sprite(texLueur('rgba(255,236,170,.9)'), 2.4, true); P2.halo.material.depthTest = false; P2.halo.renderOrder = 4; P2.halo.material.opacity = 0; monde.add(P2.halo);
+  chauffer([P2.sphere.material, T3.faisceau.material]);
+}
+
+/* ---------- LE TROISIÈME TIERS : il n'y a plus d'armure, plus que de l'énergie ---------- */
+/* Les doigts d'énergie (R) : il tend la main vers le sol ; de chaque doigt part une ligne, en éventail (cinq lignes, du pied des marches) ;
+   elles s'allument 2 s, puis explosent : 60 points ; elles ne bougent pas. On se place entre deux lignes, et on continue à taper.
+   (R, 27 nov.) Quand un rayon de lanterne est là : la main se resserre, et aucun doigt sur le rayon — pour donner envie d'y aller. */
+function surDoigt(a, x, y, marge) {
+  const rx = x - _apex.x, ry = y - _apex.y;
+  for (const an of a) { const dx = Math.cos(an), dy = Math.sin(an); if (rx * dx + ry * dy > 0 && Math.abs(rx * dy - ry * dx) < P2R.doigts.demi + (marge || 0)) return true; }
+  return false;
+}
+function lancerDoigts() {
+  const D = P2R.doigts, R = T3.rayon, ec = (R ? D.serre : D.ecart) * Math.PI / 180, etendue = ec * (D.n - 1), milieu = (Math.PI - etendue) / 2;
+  const angles = a0 => Array.from({ length: D.n }, (_, i) => a0 + i * ec);
+  let a = angles(milieu + (Math.random() - 0.5) * 0.52);   // (C) l'éventail tourné au hasard, de 15° de chaque côté
+  if (R) {   // aucune ligne sur la trace du rayon (de la lanterne au pied des marches)
+    const pts = []; for (let u = 0; u <= 1.001; u += 0.04) { const x = R.L.x + (ARM.x - R.L.x) * u, y = R.L.y + (ARM.y - R.L.y) * u; if (y > 0.4) pts.push([x, y]); }
+    const libreDe = A => !pts.some(([x, y]) => surDoigt(A, x, y, 0.75));
+    for (let e = 0; e < 60 && !libreDe(a); e++) a = angles(milieu + (Math.random() - 0.5) * 1.7);
+    if (!libreDe(a)) a = angles(R.q === 'or' ? 0.12 : Math.PI - etendue - 0.12);   // (au pire : tout l'éventail de l'autre côté)
+  }
+  T3.doigts = { a, t: 0, boum: false };
+  fondMat.uniforms.dgA.value = a.slice(); fondMat.uniforms.dgP.value.z = D.demi;
+  if (ZN.geste < 0 && armure.mainD) gesteMain('feu', 0.9, 1.05);   // (il tend la main : en haut au bout d'une seconde, tenue jusqu'à l'éclat)
+  if (HM.pret) { HM.tv = 0; arreter(VID.fourM); HM.flamme.material.uniforms.froid.value = 0; HM.ecl.material.uniforms.teinte.value.setHex(0xffb060); HM.halo.material.color.setHex(0xffa040); try { VID.fourM.el.playbackRate = 1.7; CP.ecl.el.currentTime = 0; if (!window.__pilote) CP.ecl.el.play().catch(() => {}); } catch (_) {} }
+}
+/* Le rayon d'une lanterne (R) : une seule s'allume, la dorée (à gauche) ou la rouge (à droite), au hasard ; son rayon part vers Grosbec, tout fin
+   d'abord : pendant 3 s il ne le soigne pas, le temps de courir ; ensuite, tant qu'il n'est pas coupé, Grosbec reprend de la vie — peu au
+   début, puis de plus en plus (27 nov.). Pour le couper, on se met dedans : il brûle, 15 points par seconde. */
+function lancerRayon(q) {
+  if (h.terre > 0 || T3.rayon || T3.danse || !P2.pretObj) return false;
+  q = q === 'or' || q === 'rouge' ? q : Math.random() < 0.5 ? 'or' : 'rouge'; OR.voulu = 1;
+  T3.rayon = { q, L: RECEP[q], t: 0, coupe: false, u: 1, tic: 0, soin: 0, force: 0 };
+  const c = ORBE.coul[q]; T3.faisceau.material.color.setHex(c); for (const b of T3.bouts) b.material.color.setHex(c);
+  p2Note('attaque', { q: 'rayon', couleur: q }); return true;
+}
+function finRayon() { if (!T3.rayon) return; T3.rayon.fin = true; }   // (il s'éteint en un quart de seconde : avancerTiers3)
+/* La coque d'énergie (R) : il s'entoure d'une boule d'énergie qui grossit et brille ; il faut lui enlever 50 points en 8 s, sinon elle explose
+   dans toute la place : 60 points. N'importe quel sort la casse. */
+function lancerCoque() { if (T3.coque || T3.danse || !P2.pretObj) return false; T3.coque = { pv: P2R.coque.pv, t: 0, coup: 0, fin: -1 }; p2Note('attaque', { q: 'coque' }); return true; }
+function finCoque(cassee) {
+  const C = T3.coque; if (!C || C.fin >= 0) return; C.fin = 0; C.cassee = !!cassee;
+  if (cassee) { p2Note('coqueCassee'); for (let i = 0; i < 26; i++) { const a = Math.random() * 6.283, b = (Math.random() - 0.3) * 1.6, v = 3 + Math.random() * 4, sp = sprite(T_LUEUR[i % 2 ? 'feu' : 'or'], 0.3, true); sp.material.depthTest = false; sp.renderOrder = 8; sp.position.copy(G(ARM.x, ARM.y, ARM.z + 1.9)); monde.add(sp); eclats.push({ sp, vx: Math.cos(a) * v, vy: 0.4, vz: b * v, vie: 0.5 + Math.random() * 0.5, t: 0, s0: 0.3 }); } }
+}
+/* La danse des anneaux (R) : une fois par minute, pendant 20 s, toute seule. Il libère son énergie dans le sol : la place est découpée en
+   anneaux autour de lui ; l'anneau sûr avance vers le fond, puis revient ; tous les autres explosent de lumière. 30 points par anneau raté. */
+const anneauDe = (x, y) => clamp(Math.floor((Math.hypot(x - ARM.x, y - ARM.y) - P2R.danse.r0) / P2R.danse.w), 0, P2R.danse.n - 1);
+function lancerDanse() {
+  T3.danse = { t: 0, k: 0, st: 0, explose: false, flash: 0 }; T3.doigts = null; finRayon(); finCoque(false);   // (R) la danse arrive toute seule
+  fondMat.uniforms.an.value.set(P2R.danse.r0, P2R.danse.w, 0, 0);
+  if (armure.sort && ZN.geste < 0) { armure.retourDe = armure.sort; armure.sort.reset().setEffectiveWeight(1).fadeIn(0.35).play(); armure.attente.fadeOut(0.35); armure.retour = armure.sort.getClip().duration / armure.sort.timeScale - 0.45; }   // (il lève les deux mains)
+  p2Note('attaque', { q: 'danse' });
+}
+function avancerTiers3(dt, t) {
+  const U = fondMat.uniforms; let niveau = 0;
+  // les doigts
+  const Dg = T3.doigts, D = P2R.doigts;
+  if (Dg) {
+    Dg.t += dt; niveau = Math.max(niveau, 0.3 + 0.7 * Math.min(1, Dg.t / D.annonce));
+    if (!Dg.boum && Dg.t >= D.annonce) {
+      Dg.boum = true; fen.bouge = Math.max(fen.bouge, 0.6); p2Note('doigtsBoum');
+      if (h.terre <= 0 && surDoigt(Dg.a, h.x, h.y, 0.18)) { projeter(); blesser(60); p2Note('touche', { q: 'doigts' }); }
+      for (const an of Dg.a) for (let i = 0; i < 5; i++) { const r = 1 + Math.random() * 18, x = _apex.x + Math.cos(an) * r, y = _apex.y + Math.sin(an) * r; if (caseDe(GR.libre, x, y) !== 1) continue; const sp = sprite(T_LUEUR[i % 2 ? 'feu' : 'or'], 0.3, true); sp.position.copy(G(x, y, 0.1)); monde.add(sp); eclats.push({ sp, vx: 0, vy: 0, vz: 3 + Math.random() * 4, vie: 0.4 + Math.random() * 0.4, t: 0, s0: 0.34 }); }
+      const l = prendre(0xffb060, 30, 12); if (l) { l.position.copy(G(h.x, h.y, 1.4)); eclats.push({ lum: l, t: 0, vie: 0.4, I: 30 }); }
+    }
+    U.dgP.value.x = Dg.boum ? Math.max(0, 1 - (Dg.t - D.annonce) / 0.25) : Math.min(1, Dg.t / D.annonce);
+    U.dgP.value.y = Dg.boum ? Math.exp(-(Dg.t - D.annonce) * 7) : 0;
+    if (Dg.t >= D.annonce + D.reste) T3.doigts = null;
+  } else if (U.dgP.value.x + U.dgP.value.y > 0) { U.dgP.value.x = Math.max(0, U.dgP.value.x - dt * 4); U.dgP.value.y = Math.max(0, U.dgP.value.y - dt * 6); }
+  // le rayon d'une lanterne
+  const R = T3.rayon, C = P2R.rayon;
+  if (R) {
+    R.t += dt; const actif = R.t >= C.grace && !R.fin;
+    if (R.fin) { R.force -= dt * 4; if (R.force <= 0) { T3.rayon = null; U.ry.value.z = 0; T3.faisceau.visible = false; for (const b of T3.bouts) b.visible = false; p2Note('rayonFin', { soin: Math.round(R.soin) }); } }
+    else R.force = Math.min(1, R.force + dt * 3);
+    if (T3.rayon) {
+      const ax = R.L.x, ay = R.L.y, bx = ARM.x - ax, by = ARM.y - ay, u = clamp(((h.x - ax) * bx + (h.y - ay) * by) / (bx * bx + by * by), 0, 1), d = Math.hypot(h.x - (ax + bx * u), h.y - (ay + by * u));
+      R.coupe = !R.fin && h.terre <= 0 && d < C.demi; R.u = R.coupe ? u : 1;
+      if (actif) {
+        if (R.coupe) { R.tic += dt; if (R.tic >= 1) { R.tic -= 1; blesser(C.brule, 'tic'); } }   // (R) 15 par seconde ; ça ne coupe pas les sorts
+        else if (P2.phase === 'combat') { const taux = C.soigne[0] + (C.soigne[1] - C.soigne[0]) * clamp((R.t - C.grace) / C.dure, 0, 1), s = taux * dt; armure.soinPlus = (armure.soinPlus || 0) + s; R.soin += s; }
+      }
+      if (!R.fin && R.t >= C.grace + C.dure) finRayon();
+      // son dessin : un ruban de la lanterne à Grosbec (ou au héros qui le coupe) ; fin et tremblant pendant le répit, large ensuite
+      const large = (actif ? 0.62 + 0.14 * Math.sin(t * 11) : 0.13 + 0.05 * Math.sin(t * 23)) * R.force, bat = actif ? 0.85 + 0.15 * Math.sin(t * 9) : 0.55 + 0.25 * Math.sin(t * 17);
+      _ra.copy(G(R.L.x, R.L.y, R.L.z - 0.1)).applyMatrix4(monde.matrixWorld);
+      if (R.coupe) _rb.copy(G(h.x, h.y, 1.25 + corps.position.z)).applyMatrix4(monde.matrixWorld); else { const os = armure.m.getObjectByName('Spine02') || armure.m.getObjectByName('Spine01'); if (os) os.getWorldPosition(_rb); else _rb.copy(G(ARM.x, ARM.y, ARM.z + 2)).applyMatrix4(monde.matrixWorld); }
+      _rc.subVectors(_rb, _ra); const Lg = _rc.length(); _rc.normalize(); _rd.subVectors(cam.position, _ra).cross(_rc).normalize(); _re.crossVectors(_rc, _rd); _rm.makeBasis(_rc, _rd, _re);
+      T3.faisceau.visible = true; T3.faisceau.quaternion.setFromRotationMatrix(_rm); T3.faisceau.position.copy(_ra).addScaledVector(_rc, Lg / 2); T3.faisceau.scale.set(Lg, Math.max(0.02, large), 1); T3.faisceau.material.opacity = bat * R.force;
+      T3.bouts[0].visible = T3.bouts[1].visible = true; T3.bouts[0].position.copy(_ra); T3.bouts[1].position.copy(_rb);
+      const kb = (actif ? 1.5 : 0.7) * (0.9 + 0.2 * Math.sin(t * 13)); T3.bouts[0].scale.setScalar(kb); T3.bouts[1].scale.setScalar(kb * (R.coupe ? 1.5 : 1.1)); T3.bouts[0].material.opacity = T3.bouts[1].material.opacity = 0.8 * R.force;
+      U.ry.value.set(R.L.x, R.L.y, R.force * (actif ? 1 : 0.45), R.q === 'rouge' ? 1 : 0); U.ryU.value = R.u;
+      if (R.coupe && actif && Math.random() < dt * 14) { const sp = sprite(T_LUEUR[R.q], 0.2, true), a = Math.random() * 6.283; sp.position.copy(G(h.x + Math.cos(a) * 0.3, h.y, 1.1 + Math.random() * 0.5)); monde.add(sp); eclats.push({ sp, vx: Math.cos(a) * 1.5, vy: 0, vz: 1 + Math.random() * 2, vie: 0.35 + Math.random() * 0.3, t: 0, s0: 0.22 }); }
+    }
+  }
+  // la coque
+  const Q = T3.coque, S = T3.sphere;
+  if (Q && S) {
+    const m = S.material.uniforms; m.temps.value = t; Q.coup = Math.max(0, Q.coup - dt * 4); m.coup.value = Q.coup;
+    if (Q.fin < 0) {
+      Q.t += dt; const u = Math.min(1, Q.t / P2R.coque.dure);
+      S.visible = true; const k = (2.5 + 1.3 * u) * (1 + (0.02 + 0.04 * u) * Math.sin(t * (4 + 18 * u * u))); S.scale.set(k, k, k * 1.12);
+      m.force.value = Math.min(1, Q.t / 0.4) * (0.5 + 1.1 * u * u) * (0.55 + 0.45 * Q.pv / P2R.coque.pv);
+      niveau = Math.max(niveau, 0.5 + 0.5 * u);
+      if (Q.t >= P2R.coque.dure) {   // trop tard : elle explose dans toute la place
+        finCoque(false); Q.boum = true; fen.bouge = Math.max(fen.bouge, 1); p2Eclair(0.75); p2Note('coqueExplose');
+        if (h.terre <= 0) { projeter(); blesser(60); }
+      }
+    } else {
+      Q.fin += dt; const u = Q.fin / (Q.boum ? 0.5 : 0.3); if (u >= 1) { T3.coque = null; S.visible = false; }
+      else { const k = S.scale.x * (1 + dt * (Q.boum ? 9 : Q.cassee ? 2 : -3)); S.scale.set(k, k, k * 1.12); m.force.value *= Math.max(0, 1 - dt * (Q.boum ? 4 : 8)); if (Q.cassee) m.coup.value = 1 - u; }
+    }
+  } else if (S && S.visible) S.visible = false;
+  // la danse des anneaux
+  const Z = T3.danse, DZ = P2R.danse;
+  if (Z) {
+    const T = DZ.dure / DZ.motif.length; Z.t += dt; Z.st += dt; niveau = Math.max(niveau, 0.9);
+    if (!Z.explose && Z.st >= T * DZ.alerte) {
+      Z.explose = true; Z.flash = 1; fen.bouge = Math.max(fen.bouge, 0.5); p2Note('anneauxBoum', { sur: DZ.motif[Z.k] });
+      if (h.terre <= 0 && anneauDe(h.x, h.y) !== DZ.motif[Z.k]) { blesser(DZ.degat); p2Note('touche', { q: 'anneaux' }); }
+    }
+    Z.flash = Math.max(0, Z.flash - dt * 3.2);
+    U.an.value.z = DZ.motif[Z.k]; U.an.value.w = Z.explose ? Math.max(0.15, 1 - (Z.st - T * DZ.alerte) / (T * (1 - DZ.alerte)) * 0.85) * 0.5 : 0.25 + 0.75 * doux(Z.st / (T * DZ.alerte)); U.anF.value = Z.flash;
+    if (Z.st >= T) { Z.k++; Z.st = 0; Z.explose = false; if (Z.k >= DZ.motif.length) { T3.danse = null; P2.prochaine = 1.5; p2Note('danseFin'); } }
+  } else if (U.an.value.w + U.anF.value > 0) { U.an.value.w = Math.max(0, U.an.value.w - dt * 3); U.anF.value = Math.max(0, U.anF.value - dt * 4); }
+  T3.niveau += ((P2.actif && P2.tiers === 3 && (P2.phase === 'combat' || P2.phase === 'bulle') ? Math.max(niveau, 0.12) : 0) - T3.niveau) * Math.min(1, dt * 6);   // (sa main d'énergie)
+}
+
+/* ---------- le chef d'orchestre ---------- */
+function avancerCombat(dt, t) {
+  preparerCombat();
+  if (window.__intent && !P2.actif && armure.m && CP.zones && armure.coup && vg.pret && REP.modele) { const I = window.__intent; window.__intent = null; if (I.vie) P2.reg.vie = I.vie; if (I.pisteur !== undefined) P2.reg.pisteur = I.pisteur; if (I.tiers > 0) demarrerCombat(I.tiers, true); p2Ecrans(); }   // (tiers 0 : la page d'essai du Barde, sans combat — « ✕ Arrêter »)
+  if (P2.pretObj) avancerTiers3(dt, t);
+  p2Dessins(dt, t);
+  if (!P2.actif || P2.fini) return;
+  P2.t += dt;
+  if (P2.phase === 'combat' || P2.phase === 'bulle') {
+    if (P2.phase === 'combat' && armure.vie <= 0) entrerBulle();
+    if (P2.phase === 'bulle') { P2.bulleT += dt; if (!P2.cri) { P2.pisteurT -= dt; if (P2.pisteurT <= 0) pisteurCrie(); } }
+    const occupe = vg.t >= 0 || !!T3.danse;   // (la vague et la danse prennent toute la place : le tirage attend)
+    if (P2.vagueAvant && vg.t < 0) P2.prochaine = Math.min(P2.prochaine, 0.3);   // (R) à peine les flammes éteintes, la suite arrive
+    P2.vagueAvant = vg.t >= 0;
+    if (!occupe) { P2.prochaine -= dt; if (P2.prochaine <= 0) P2.prochaine = p2Tirer() ? p2Intervalle() : 0.25; }
+    if (P2.tiers === 3 && !T3.danse) {   // le troisième tiers : chaque chose à son heure
+      T3.tR -= dt; T3.tC -= dt; T3.tD -= dt;
+      if (T3.tD <= 0) { lancerDanse(); T3.tD = P2R.danse.tous; }
+      else {
+        if (T3.tR <= 0) { if (P2.phase === 'combat' && !T3.rayon && h.terre <= 0) lancerRayon(); T3.tR = P2R.rayon.tous - 2 + Math.random() * 4; }
+        if (T3.tC <= 0) { if (P2.phase === 'combat' && !T3.coque) lancerCoque(); const K = P2R.coque.tous; T3.tC = K[0] + Math.random() * (K[1] - K[0]); }
+      }
+    }
+  } else if (P2.phase === 'transfo') {   // entre deux tiers : ce qui était lancé finit, puis le tiers suivant
+    P2.transfoT += dt; const libreDeTout = vg.t < 0 && vg.tc < 0 && CP.t < 0 && !ZN.q, tard = P2.transfoT > 14;
+    if (P2.tiers === 1) { if ((P2.transfoT >= P2R.transfo && libreDeTout) || tard) tiersSuivant(); }
+    else {   // vers le troisième : les cristaux se brisent ; il lève les deux mains et fend la place (les crevasses de Romain)
+      if (P2.transfoPas === 0 && (libreDeTout || tard)) { P2.transfoPas = 1; P2.tPas = 0; briserCristaux();
+        if (armure.sort) { armure.retourDe = armure.sort; armure.sort.reset().setEffectiveWeight(1).fadeIn(0.35).play(); armure.attente.fadeOut(0.35); armure.retour = armure.sort.getClip().duration / armure.sort.timeScale - 0.45; } }
+      else if (P2.transfoPas === 1) { P2.tPas += dt; if (P2.tPas >= SORT.haut) { P2.transfoPas = 2; P2.tPas = 0; if (!crev.ouvert) fissurer(); } }
+      else if (P2.transfoPas === 2) { P2.tPas += dt; if ((P2.tPas >= 1.6 && !vg.actifs.length) || P2.tPas > 6) tiersSuivant(); }
+    }
+  } else if (P2.phase === 'explose') {   // la fin : l'armure est détruite
+    const av = P2.transfoT; P2.transfoT += dt; const T = P2.transfoT;
+    fen.bouge = Math.max(fen.bouge, 0.35 + 0.5 * Math.min(1, T / 1.6));
+    if (Math.random() < dt * 14) { const sp = sprite(T_LUEUR[Math.random() < 0.5 ? 'feu' : 'or'], 0.4, true); sp.material.depthTest = false; sp.renderOrder = 8; sp.position.copy(G(ARM.x + (Math.random() - 0.5) * 2, ARM.y + 0.4, ARM.z + 0.6 + Math.random() * 3)); monde.add(sp); eclats.push({ sp, vx: (Math.random() - 0.5) * 3, vy: 0, vz: 1 + Math.random() * 3, vie: 0.5 + Math.random() * 0.4, t: 0, s0: 0.5 }); }
+    if (av < 1.7 && T >= 1.7) { p2Eclair(1); armure.m.visible = false; const l = prendre(0xffd080, 90, 30); if (l) { l.position.copy(G(ARM.x, ARM.y + 1, ARM.z + 2)); eclats.push({ lum: l, t: 0, vie: 1.2, I: 90 }); } }
+    if (T >= P2R.explose) { P2.phase = 'fin'; P2.fini = true; P2.stats.total = P2.t; p2Note('fini'); p2Ecrans(); }
+  }
+}
+
+/* ---------- ce qu'on voit du combat : la bulle sur lui, le halo de celui qui se relève, les écrans ---------- */
+const $$ = id => document.getElementById(id);
+function p2Eclair(f) { const v = $$('eclair'); if (!v) return; v.style.transition = 'none'; v.style.opacity = String(f); requestAnimationFrame(() => { v.style.transition = 'opacity .7s'; v.style.opacity = '0'; }); }
+function p2Dessins(dt, t) {
+  if (!P2.pretObj) return;
+  const S = P2.sphere, m = S.material.uniforms, veut = P2.actif && P2.phase === 'bulle' ? 1 : 0;
+  P2.ting = Math.max(0, P2.ting - dt * 4); m.coup.value = P2.ting; m.temps.value = t;
+  m.force.value += (veut * 0.8 - m.force.value) * Math.min(1, dt * 5); S.visible = m.force.value > 0.01; const k = 3.3 * (1 + 0.015 * Math.sin(t * 2.3)); S.scale.set(k, k, k * 1.15);
+  // celui qui se relève : un halo doré tant qu'il est intouchable
+  const prot = P2.actif && h.protege > 0 && h.terre <= 0 ? Math.min(1, h.protege / 0.6) : 0; P2.halo.material.opacity += (prot * (0.5 + 0.15 * Math.sin(t * 9)) - P2.halo.material.opacity) * Math.min(1, dt * 8); P2.halo.position.copy(G(h.x, h.y + 0.05, 1.0));
+  // l'attente, à terre : un rond qui se remplit (pas de chiffres)
+  const mo = $$('mort'); if (mo) { const montre = P2.actif && h.terre > 0; if (montre !== p2Dessins.m) { p2Dessins.m = montre; mo.style.display = montre ? 'flex' : 'none'; } if (montre) mo.style.setProperty('--r', (1 - h.terre / (h.terre0 || 10)).toFixed(3)); }
+}
+function p2Ecrans() {   // (les écrans ne bougent qu'aux événements)
+  const set = (id, vu, disp) => { const e = $$(id); if (e) e.style.display = vu ? (disp || 'flex') : 'none'; return e; };
+  const bulle = P2.actif && P2.phase === 'bulle', code = P2.code.ouvert;
+  const pips = $$('tiers'); if (pips) [...pips.children].forEach((e, i) => { e.className = !P2.actif ? '' : i + 1 < P2.tiers || P2.fini || (i + 1 === P2.tiers && P2.phase !== 'combat' && P2.phase !== 'bulle') ? 'fait' : i + 1 === P2.tiers ? 'la' : ''; });
+  const s = set('symb', bulle && !P2.cri && !code); if (s) s.firstElementChild.textContent = P2.symbole || '';
+  const c = set('cri', bulle && !!P2.cri && !code); if (c) c.firstElementChild.textContent = P2.cri ? '🗡️ ' + P2.cri.join(' ') : '';
+  set('bPisteur', bulle && !P2.cri && !(P2.reg.pisteur > 0), 'block');
+  const k = set('code', code); if (k) { k.querySelector('.cri').textContent = P2.cri ? P2.cri.join(' ') : ''; [...k.querySelectorAll('.cases i')].forEach((e, i) => { e.textContent = P2.code.saisie[i] || ''; }); }
+  set('menu', P2.actif && P2.pause);
+  const f = set('fin', P2.fini); if (f && P2.fini) { const mn = x => Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0'); $$('finT').textContent = '⏱ ' + mn(P2.stats.total || P2.t) + '   ☠ ' + P2.stats.morts + '   ' + P2.stats.tiers.map((T, i) => '①②③'[3 - P2.stats.tiers.length + i] + ' ' + mn((T.code || P2.t) - T.debut)).join('  '); }
+  const v = $$('mVie'); if (v) v.textContent = 'Vie : ' + P2.reg.vie; const pi = $$('mPisteur'); if (pi) pi.textContent = 'Pisteur : ' + (P2.reg.pisteur > 0 ? P2.reg.pisteur + ' s' : 'bouton');
+}
+if (NUIT && !PIST && !COMBAT && $$('bCombat')) {
+  const clic = (id, f) => { const e = $$(id); if (e) e.addEventListener('click', ev => { ev.preventDefault(); f(ev); }); };
+  clic('bCombat', () => demarrerCombat(1));
+  clic('bPause', () => { if (!P2.actif || P2.fini) return; P2.pause = true; p2Ecrans(); });
+  clic('mReprendre', () => { P2.pause = false; avant = performance.now(); p2Ecrans(); });
+  clic('mArret', () => arreterCombat());
+  clic('mVie', () => { P2.reg.vie = P2.reg.vie === 1000 ? 400 : 1000; p2Ecrans(); });
+  clic('mPisteur', () => { const L = [15, 30, 60, 0]; P2.reg.pisteur = L[(L.indexOf(P2.reg.pisteur) + 1) % L.length]; p2Ecrans(); });
+  document.querySelectorAll('#menu [data-t]').forEach(b => b.addEventListener('click', ev => { ev.preventDefault(); p2Recharger(+b.dataset.t); }));
+  clic('bCode', () => ouvrirCode()); clic('bPisteur', () => pisteurCrie()); clic('cEfface', () => effacerCode()); clic('cFerme', () => fermerCode()); clic('fRejouer', () => p2Recharger(1));
+  const T = document.querySelector('#code .touches'); if (T) for (const sy of SYMS) { const b = document.createElement('button'); b.textContent = sy; b.addEventListener('click', ev => { ev.preventDefault(); taperCode(sy); }); T.appendChild(b); }
 }
 function boucle(maint) {
   if (!COMBAT) requestAnimationFrame(boucle);   // (le combat appelle window.V3TICK à chaque image, après ses règles)
   const dt = Math.min(0.05, (maint - avant) / 1000); avant = maint;
   nImg++; if (maint - t0 > 1000) { ips = Math.round(nImg * 1000 / (maint - t0)); nImg = 0; t0 = maint; regler(); $('ips').textContent = ips + (QUAL.pr < QUAL.max ? ' · ' + QUAL.pr.toFixed(2).replace(/0$/, '') : '') + (QUAL.ombres < 1024 ? ' · o' : ''); }
-  if (!window.__pilote && demarre) { tSim += dt; etape(dt, tSim); }
+  if (!window.__pilote && demarre && !P2.pause) { const k = p2Lent(dt); tSim += dt * k; etape(dt * k, tSim); }   // (k : le ralenti pendant qu'on tape le code)
   rendu.render(scene, cam); garderProgrammes();
 }
 function avancer(sec) { for (let k = 0; k < Math.round(sec * 60); k++) { tSim += 1 / 60; etape(1 / 60, tSim); } }   // (pour les essais : le temps du jeu pas à pas)
@@ -2810,6 +3256,7 @@ function etape(dt, t) {
   /* déplacer le héros */
   let mx = joy.mx, my = joy.my; const kx = (touches.arrowright || touches.d ? 1 : 0) - (touches.arrowleft || touches.q || touches.a ? 1 : 0), ky = (touches.arrowdown || touches.s ? 1 : 0) - (touches.arrowup || touches.z || touches.w ? 1 : 0);
   if (kx || ky) { const n = Math.hypot(kx, ky), lent = touches.shift ? 0.25 : 1; mx = kx / n * lent; my = ky / n * lent; }
+  if (h.terre > 0 || (P2.actif && (P2.code.ouvert || P2.fini))) { mx = 0; my = 0; }   // (à terre, ou devant la fenêtre du code : il ne bouge plus)
   if (h.sort && Math.hypot(mx, my) > 0.15) annulerSort();   // pousser le pouce pendant le sort le coupe : il range son luth en courant
   const bouge = !h.sort && Math.hypot(mx, my) > 0.15;
   h.sautR = Math.max(0, (h.sautR || 0) - dt); h.mx = mx; h.my = my;
@@ -2842,12 +3289,16 @@ function etape(dt, t) {
     if (D.t >= 0.3) { h.derap = null; incline.quaternion.identity(); }
   } else { const cible = Math.PI / 2 - h.a; let da = cible - barde.rotation.z; da = Math.atan2(Math.sin(da), Math.cos(da)); barde.rotation.z += da * Math.min(1, dt * (h.saut || h.coup ? 30 : 12)); }
   incline.position.copy(G(h.x, h.y, solZ(h.x, h.y)));
+  if (P2.actif && (h.terre > 0 || h.couche > 0)) {   // (mort : il reste couché sur le dos ses 10 s, puis se relève)
+    h.couche = clamp((h.couche || 0) + (h.terre > 0 && !h.proj ? dt / 0.3 : -dt / 0.35), 0, 1);
+    if (h.couche > 0) incline.quaternion.setFromAxisAngle(_vCouche.set(Math.sin(h.a), Math.cos(h.a), 0), -1.45 * doux(h.couche)); else incline.quaternion.identity();   // (à la renverse)
+  }
   const r = h.sautR / SAUT.recharge; if (r !== etape.r) { etape.r = r; $('bSaut').style.setProperty('--r', r.toFixed(3)); }
   if (melangeur) { locomotion(dt); melangeur.update(dt); }
   if (NUIT) avancerArmure(dt, t);
   redresser();
   barde.updateMatrixWorld(true); animerLuth(dt, t);
-  if (NUIT) { avancerCrevasses(dt, t); avancerVague(dt, t); avancerPoing(dt); avancerReparateurs(dt); avancerTiers2(dt, t); }
+  if (NUIT) { avancerCrevasses(dt, t); avancerVague(dt, t); avancerBris(dt); avancerPoing(dt); avancerReparateurs(dt); avancerTiers2(dt, t); avancerCombat(dt, t); }
   avancerTirs(dt); avancerEclats(dt); avancerNotes(dt); avancerEclairs(dt); avancerPoussiere(dt); avancerGouttes(dt); avancerSoins(dt); if (PIST) avancerPisteur(dt, t);
   /* les flammes, les lumières qui vacillent */
   for (const f of flammes) { const k = 0.85 + 0.15 * Math.sin(t * 11 + f.b[0] + f.i * 2) + 0.08 * Math.sin(t * 27 + f.i); const w = (0.42 - f.i * 0.09) * k; f.f.scale.set(w, w * 1.6, 1); f.f.position.x = Math.sin(t * 7 + f.i * 2.1) * 0.04 + (f.i - 1) * 0.06; }
@@ -2881,7 +3332,7 @@ function poser(nom, t) {   // (essai) un seul mouvement, à un instant donné
   for (const n in actions) { actions[n].play(); actions[n].setEffectiveWeight(n === nom ? 1 : 0); actions[n].timeScale = 0; }
   actions[nom].time = t; melangeur.update(0); MOD.updateMatrixWorld(true); const r = piedsModele(); for (const n of ['LeftUpLeg', 'LeftLeg', 'Hips']) { const o = MOD.getObjectByName(n); r[n + '_q'] = o.quaternion.toArray(); r[n + '_p'] = o.position.toArray(); } r.pistes = actions[nom].getClip().tracks.slice(0, 6).map(k => k.name); r.nbPistes = actions[nom].getClip().tracks.length; r.duree = actions[nom].getClip().duration; return r;
 }
-window.__essai = { THREE, rendu, scene, etape, QUAL, regler, armure, ZN, MAINS, OR, ORBE, HM, T2, RECEP, pretAChaud: () => !!(REP.chaud && T2.chaud === 2), garderProgrammes, lancerMain, lancerOrbe, peutMain, peutOrbe, dansZone, distZone, blesser, chocArmure, piliersM: piliers, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
+window.__essai = { THREE, rendu, scene, etape, QUAL, regler, armure, ZN, MAINS, OR, ORBE, HM, T2, RECEP, P2, P2R, T3, SYMS, demarrerCombat, p2Eligibles, p2Tirer, p2Intervalle, entrerBulle, pisteurCrie, ouvrirCode, fermerCode, taperCode, reussirCode, tiersSuivant, lancerDoigts, lancerRayon, lancerCoque, lancerDanse, surDoigt, anneauDe, briserCristaux, p2Calme, blesserArmure, retirerOrbe, finCoque, finRayon, pretAChaud: () => !!(REP.chaud && T2.chaud === 2), garderProgrammes, lancerMain, lancerOrbe, peutMain, peutOrbe, dansZone, distZone, blesser, chocArmure, piliersM: piliers, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
 /* le combat du Pisteur en 3D (2 décembre) : ce que combat-pisteur-3d/src/rendu3d.js utilise du moteur de l'essai */
 if (COMBAT) {
   window.V3 = { ecran: window.__essai.ecran,
