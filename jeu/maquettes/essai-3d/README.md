@@ -1239,6 +1239,31 @@ Romain, par écrit, 16 h 14, après avoir rejoué la version de 15 h 49 : « La 
   préparé en cours de jeu) ; photos : `captures/retours-6dec/2-*.jpg`, `7-*.jpg`. **Pas vérifié** : sur un vrai téléphone ; la
   difficulté du deuxième tiers avec deux orbes (personne n'y a joué).
 
+### Grosbec se transforme à chaque tiers (6 décembre ; en ligne à 16 h 54, version 1796572486-9d05)
+
+Romain (14 h 04) : « Grosbec, entre les phases, il est censé être une forme différente » ; go à 16 h 14 : « tu peux t'occuper du chantier
+de Grosbec qui se transforme au fur et à mesure des phases ». Bible § 18.14, points 5 et 7. **Fait par programme, sur son modèle (0 crédit).**
+
+- **Son modèle** (`site/armure.json`) : une seule pièce, une seule matière, 28 os, chaque plaque sur un seul os (liste mesurée : le ventre
+  sur `Spine02` et `Hips`, l'avant-bras droit `RightForeArm` (14), la main droite `RightHand` (15), les lamelles `LeftTassette` (26) et
+  `RightTassette` (27) ; le devant du modèle est vers z positif).
+- **Premier tiers** : l'armure entière.
+- **Deuxième tiers — le ventre ouvert** : dans une gerbe d'étincelles, un trou aux bords déchiquetés s'ouvre (une seconde) ; noir dedans,
+  **les tuyaux du drainage y brillent**, dorés et rouges, l'énergie y coule ; le bord du métal arraché reste rouge.
+  (Ce n'est pas un vrai trou : c'est peint dans la matière de l'armure, là où est le ventre sur le modèle au repos.)
+- **Troisième tiers — « un bras d'armure brisé, et à partir du coude, une main d'énergie rouge et dorée, à cinq doigts »** : l'avant-bras
+  et la main droits (et une lamelle de la jupe) ne sont plus dessinés ; à leur place, **une main d'énergie** : six rubans de lumière
+  (l'avant-bras, cinq doigts en éventail) et une lueur dans la paume ; elle enfle quand il prépare un sort. **L'armure s'éteint** (ses
+  lanternes, son or), **se fissure de rouge**, l'énergie du ventre vire au rouge, **une aura rouge** derrière lui.
+- **Dans le code** : `armure.F` (les réglages de sa matière : `ventre`, `cache`, `fissures`, `eteint`, `rouge`), au chargement de
+  l'armure ; `FORME`, `preparerForme`, `avancerForme` (ce qui change avec le tiers, la main d'énergie). `window.__forme = 2` ou `3` force
+  une forme hors combat (pour les photos).
+- **⚠ Franchement** : sur un téléphone, Grosbec fait une centaine de points de haut : c'est la lumière qui se lit (le ventre qui brille,
+  la main d'énergie, les fissures, l'aura), pas le détail. De vraies formes modelées demanderaient Higgsfield (il reste 0,2 crédit).
+- **Vérifié** : `essai_retours.py forme` (5 règles) ; `essai_phase2.py tout` (52), `essai_retours.py regles` (59), le moteur de Safari,
+  `mesure_programmes.py` (aucun programme de dessin préparé en cours de jeu). Photos : `captures/retours-6dec/8-*.jpg`.
+  **Pas vérifié** : sur un vrai téléphone ; l'avis de Romain.
+
 ## La phase 2 en entier : les trois tiers enchaînés (6 décembre ; en ligne à 10 h 33, version 1796549582-99f0)
 
 Romain, à la voix (6 décembre, 9 h 38) : « Normalement tu as tout ce qu'il faut pour faire toute la phase 2. Avec tous les
