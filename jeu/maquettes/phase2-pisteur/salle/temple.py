@@ -27,10 +27,10 @@ SALLE = dict(x0=-1.6, x1=33.4, y0=0.0, y1=22.3)       # (le sol où l'on marche 
 MUR_EP = 1.2                                           # (l'épaisseur des murs)
 GROSBEC = dict(x=15.9, y=-0.35, porte=(12.65, 19.15))  # (Grosbec de dos, dans la grande porte du temple ; la porte : de x 12,65 à 19,15)
 AURA_R = 4.3                                           # (l'aura de feu autour de lui : on ne peut pas l'approcher)
-PORTES = [dict(x=4.8, larg=2.9, haut=5.0), dict(x=27.0, larg=2.9, haut=5.0)]   # (les deux portes des gardes, au fond)
+PORTES = [dict(x=7.62, larg=1.85, haut=5.4), dict(x=24.18, larg=1.85, haut=5.4)]   # (les deux portes des gardes, au fond ; 6 déc., 17 h : là où la peinture Higgsfield les a mises)
 CRISTAL = dict(x=15.9, y=12.8, r=1.72)                 # (le cristal de Raban sur son socle, au milieu ; un peu vers nous : plus haut dans la salle, il cachait le dos de Grosbec)
 ELYRA = dict(x=18.35, y=12.8, r=0.55)                  # (Elyra, à droite du cristal, tournée vers lui ; elle le soigne)
-CONSOLE = dict(x0=-1.6, x1=-0.25, y0=8.45, y1=10.15, h=1.3, ici=(0.95, 9.3), r=1.35)   # (la console, contre le mur de gauche ; « ici » : où l'on se tient pour taper)
+CONSOLE = dict(x0=-1.39, x1=-0.04, y0=8.3, y1=10.15, h=1.05, ici=(0.95, 9.3), r=1.35)   # (la console, contre le mur de gauche ; « ici » : où l'on se tient pour taper ; 6 déc., 17 h : recalée sur la peinture Higgsfield)
 LANTERNES = dict(or_=(0.75, 16.0), rouge=(31.05, 16.0))                                # (les deux lanternes des orbes : dorée à gauche, rouge à droite)
 NICHE = dict(x0=13.6, x1=18.2, y0=19.7, ep=0.4, depart=(15.9, 21.3))                     # (l'abri du Pisteur, en bas au milieu, là où il est entré : une balustrade qu'il saute ; les golems n'y entrent pas)
 

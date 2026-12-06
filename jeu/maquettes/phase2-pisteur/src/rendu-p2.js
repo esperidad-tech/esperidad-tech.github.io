@@ -70,7 +70,7 @@ function nuee(n, taille) {
 }
 const setP = (N, i, x, y, z, a, k) => { const v = G(x, y, z); N.pos[i * 3] = v.x; N.pos[i * 3 + 1] = v.y; N.pos[i * 3 + 2] = v.z; N.col[i * 4] = k; N.col[i * 4 + 1] = k; N.col[i * 4 + 2] = k; N.col[i * 4 + 3] = a; };
 /* ---------- l'aura de feu : des flammes qui montent autour de ses pieds, une lueur dans son dos ---------- */
-const NA = 54, AU = nuee(NA, 1.7), auraF = [];
+const NA = 96, AU = nuee(NA, 1.05), auraF = [];
 for (let i = 0; i < NA; i++) auraF.push({ a: Math.PI * (i + 0.5) / NA + (Math.random() - 0.5) * 0.05, r: 0.6 + Math.random() * 0.75, ph: Math.random() * 7, v: 0.7 + Math.random() * 0.6 });
 const auraHalo = lueur(T_FEU, 7.5); auraHalo.position.copy(G(GB.x, GB.y + 1.2, 2.6));
 /* ---------- le rayon d'Elyra : une colonne de lumière d'or, qui coule d'elle vers le dos de l'armure ---------- */
@@ -97,8 +97,8 @@ OR.m.visible = false; OR.halo.visible = false; monde.add(OR.m);
 const eclats = [];
 function eclat(x, y, z, tex, s, vie) { const sp = lueur(tex, s); sp.position.copy(G(x, y, z)); eclats.push({ sp, vie, max: vie, s }); }
 /* ---------- les flammes de la vague : sur toute la bande qui brûle, et serrées sur le front ---------- */
-const NV = 190, VG = nuee(NV, 1.5), vgF = [];
-for (let i = 0; i < NV; i++) vgF.push({ a: Math.random() * Math.PI, u: i < 70 ? 1 - Math.random() * 0.08 : Math.random(), ph: Math.random() * 7 });
+const NV = 300, VG = nuee(NV, 1.1), vgF = [];
+for (let i = 0; i < NV; i++) vgF.push({ a: Math.random() * Math.PI, u: i < 110 ? 1 - Math.random() * 0.08 : Math.random(), ph: Math.random() * 7 });
 /* ---------- ce que les règles demandent ---------- */
 window.P3D = {
   pied: () => geste('pied'), sort: () => geste('sort'), lache: () => geste('main'), colere: () => geste('parle'),
@@ -135,7 +135,7 @@ C3.apres = (dt, t) => {
   const k = PH.auraK || 0;
   for (let i = 0; i < NA; i++) {
     const f = auraF[i], u = (t * f.v + f.ph) % 1, x = GB.x + Math.cos(f.a) * (1.1 + f.r * 1.2), y = GB.y + 0.3 + Math.sin(f.a) * f.r * 1.4;
-    setP(AU, i, x, y, 0.75 + u * 0.8, k * Math.sin(u * Math.PI) * 0.95, 1);
+    setP(AU, i, x, y, 0.45 + u * 1.1, k * Math.sin(u * Math.PI) * 0.9, 1);
   }
   AU.pts.visible = k > 0.02; if (AU.pts.visible) AU.maj();
   auraHalo.material.opacity = k * (0.5 + 0.12 * Math.sin(t * 5));
@@ -160,7 +160,7 @@ C3.apres = (dt, t) => {
       const f = vgF[i], r = r0 + (r1 - r0) * f.u, x = TP.ax + Math.cos(f.a) * r, y = TP.ay + Math.sin(f.a) * r;
       const ok = r1 > 0.5 && r > 0.4 && !j.horsSalle(x, y, 0.15) && !j.abrite(x, y);
       const vie = f.u > 0.9 ? 1 : 0.35 + 0.65 * f.u, fl = 0.75 + 0.25 * Math.sin(t * 15 + f.ph * 9);
-      setP(VG, i, x - j.DX, y, 0.62 * fl, ok ? 0.92 * vie * fl : 0, 1);
+      setP(VG, i, x - j.DX, y, 0.45 * fl + (f.u > 0.9 ? 0.15 : 0), ok ? 0.9 * vie * fl : 0, 1);
     }
     VG.pts.visible = true; VG.maj();
   } else VG.pts.visible = false;

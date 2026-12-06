@@ -1,6 +1,17 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 6 décembre, 16 h 58)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 6 décembre, 17 h 25)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**6 décembre, 17 h 20 — PHASE 2 DU PISTEUR : LA SALLE PEINTE PAR HIGGSFIELD (EN LIGNE, version 2, `1796574059-639d`, même adresse : https://claude.ai/artifact/AWFxFMk7sDBrSiY3Ehipfy) — PAS ENCORE JOUÉE PAR ROMAIN** — Romain, 16 h 55 : « J'ai des crédits, génère la salle. » Tout : Bible § 18.26 (fin, « Puis, la salle peinte… ») ; `jeu/maquettes/phase2-pisteur/LISEZ-MOI.md` (« La salle peinte par Higgsfield »).
+- **Fait** : Seedream 5.5 a repeint le temple de Blender en gardant chaque objet à sa place (les autres outils déplacent des choses) ; portes des gardes repeintes jusqu'au sol (Nano Banana 2.1 avec masque) et déplacées dans `temple.PORTES` (x 7,62 et 24,18) ; console recalée ; contours de chaque objet retrouvés dans la peinture (`salle/recaler.py`, GrabCut à partir du rendu, colonnes redressées) ; `modele.py masques` (profondeur + un numéro par objet, et la salle vide) ; `generer.py peinture`. 38 crédits en tout (il en reste 5 962).
+- **⚠ À juger par Romain** : les contours automatiques (quelques pixels de flou par endroits) — s'il veut les faire à la main dans Photoshop (un calque par objet), ils remplacent `peinture/masques.npz` ; les flammes de l'aura et de la vague plus fines ; la lueur du cristal rose-rouge.
+- **Vérifié** : les 32 règles ; photos du Pisteur à moitié caché. **Pas vérifié** : un vrai téléphone ; personne n'y a joué.
+- ⚠ Le moteur de l'essai (`essai-3d/src/main.js`) a changé depuis la construction de cette version (Grosbec qui se transforme, dans l'autre conversation) : refaire `construire.py` et les essais avant la prochaine mise en ligne.
+
+**6 décembre, 17 h 05 — PHASE 3 CONTRE RABAN : PREMIÈRES IMAGES HIGGSFIELD DE LA SALLE ET DE RABAN (RIEN DE CONSTRUIT, RIEN DE CHOISI)** — Romain, par écrit, 16 h 54 : « On va commencer à pouvoir attaquer la phase 3. Travaille avec Higgsfield pour générer la salle et tout ce dont tu as besoin. » Tout : `jeu/maquettes/phase3-raban/LISEZ-MOI.md` ; Bible § 18.27. **Higgsfield : 6 000 crédits au départ** (Romain a rechargé), 18 dépensés.
+- **Le boss est Raban** (Bible § 18.2 ; les maquettes `phase3-essai` sont pour Grosbec de lumière, leurs mécaniques restent). Les trois repères des endroits sûrs mis dans chaque salle : lanterne à gauche, statue cassée à droite, fontaine devant.
+- **Proposé** : 1-2 **le cœur du temple** (salle ronde, prison de Raban brisée, Elyra en statue ; la 1, GPT Image 2.6, recommandée) ; 3-4 **la place de la phase 2 après la catastrophe** (la 3 garde le cadrage de la place à moins de 3 px) ; 5 **Raban sorcier de cristal** (recommandé), 6 Raban homme-corbeau (trop golem).
+- **En attente de Romain** : le lieu, Raban. **Ne rien construire sans son go.**
 
 **6 décembre, 16 h 54 — ESSAI EN VRAIE 3D : GROSBEC SE TRANSFORME À CHAQUE TIERS (EN LIGNE, version `1796572486-9d05`, même adresse : https://claude.ai/artifact/4HpT1KZxu5ZvcuDkELP7rP) — PAS ENCORE VU PAR ROMAIN** — son go de 16 h 14 (premier de ses trois chantiers). README de l'essai (« Grosbec se transforme à chaque tiers ») ; Bible § 18.21.
 - **Fait, par programme, sur son modèle (0 crédit)** : deuxième tiers, **le ventre ouvert** (les tuyaux du drainage y brillent) ; troisième tiers, **le bras brisé, la main d'énergie à cinq doigts, l'armure éteinte et fissurée, une aura rouge**. `armure.F` (la matière), `FORME` / `avancerForme` (`src/main.js`).

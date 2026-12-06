@@ -8,8 +8,8 @@ ne faut pas faire d'erreur » ; « les vagues d'ennemis arrivent au fur et à me
 « un temple un peu blanc, très luxueux »**, **provisoire** (« dès que je rajoute des crédits à Higgsfield, on la fera par Higgsfield »).
 Tout le reste vient de la Bible : § 18.4 (« le jeu du Pisteur »), § 18.14 (point 11), § 18.24.
 
-**En ligne, page à part, hors du jeu : https://claude.ai/artifact/AWFxFMk7sDBrSiY3Ehipfy** (version 1, `1796567550-5e68`, 6 décembre,
-15 h 32). Les modèles (Pisteur, golems, armure) y sont recopiés côté serveur depuis la page du combat du Pisteur en 3D et celle de l'essai.
+**En ligne, page à part, hors du jeu : https://claude.ai/artifact/AWFxFMk7sDBrSiY3Ehipfy** (version 2, `1796574059-639d`, 6 décembre,
+17 h 20 : la salle peinte par Higgsfield ; version 1, `1796567550-5e68`, 15 h 32 : le temple de Blender). Les modèles (Pisteur, golems, armure) y sont recopiés côté serveur depuis la page du combat du Pisteur en 3D et celle de l'essai.
 
 ## Les fichiers
 
@@ -58,7 +58,34 @@ Tout le reste vient de la Bible : § 18.4 (« le jeu du Pisteur »), § 18.14 (p
 - **La fin** (R) : après le 3ᵉ tiers, le rayon s'arrête et **Grosbec tombe** ; un écran (durée, golems, erreurs, morts) et « Rejouer ».
 - Pour essayer vite : dans la pause, « Essai : tiers suivant ».
 
-## Le temple provisoire (Blender, aucun crédit)
+## La salle peinte par Higgsfield (6 décembre, 16 h 55 → 17 h 30 ; en ligne, version 2, `1796574059-639d`)
+
+Romain, 16 h 55 : « J'ai des crédits, génère la salle. »
+- **La peinture** : le rendu de Blender (`rendu/temple-final.png`, rogné de 8 px de chaque côté pour faire du 21:9) envoyé à Higgsfield
+  comme modèle de cadrage, avec la salle de la phase 1 comme modèle de style. Six essais (Nano Banana 2.1 ×2, GPT Image 2.6 ×2,
+  Seedream 5.5 ×2) : **seul Seedream 5.5 (job `f934135b-2579-4e48-b4cc-1e39e2817423`) garde chaque objet à sa
+  place** (les autres déplacent des colonnes, ajoutent un escalier, changent les paravents). Gardée : `salle/peinture/higgsfield-seedream-f934135b.png`.
+- **Les portes des gardes** : Seedream en avait fait des panneaux de bois posés sur un soubassement de marbre ; repeintes jusqu'au
+  sol par Nano Banana 2.1 en retouche avec masque (job `fe671e1b-c573-4817-8e11-cf7015de1aa8` ; 38 crédits en tout avec les six essais ; l'autre essai,
+  `323ec7f3`, a ignoré le masque) : `peinture/higgsfield-portes-fe671e1b.png`, `peinture/portes-masque.png`.
+  **`temple.PORTES` suit la peinture** : x 7,62 et 24,18, 1,85 de large, 5,4 de haut (avant : 4,8 et 27,0). Les escouades en sortent.
+- **La console** recalée sur la peinture (x −1,39 à −0,04, y 8,3 à 10,15, 1,05 de haut).
+- **`salle/recaler.py`** : place la peinture sur l'image de la caméra (4368 → 4384 px, 8 px de chaque côté), recolle les portes
+  (SIFT + homographie hors du masque, écart médian 0,7 px), puis trouve **le contour peint de chaque objet** : on part de son contour
+  dans le rendu de Blender (un numéro par objet : `modele.py masques`), et GrabCut décide dans une bande autour (3 à 8 px dedans,
+  10 à 22 px dehors selon l'objet) ; **le fût des colonnes est redressé** (deux verticales posées sur les bords peints).
+  Sortie : `peinture/placee.png` (refaite à chaque fois), `peinture/masques.npz`.
+- **`python3 modele.py masques`** (1 min) : `rendu/temple-masques.exr` (profondeur + un numéro par objet de `temple.OBJETS`) et
+  `rendu/temple-coquille.exr` (la même salle sans ces objets).
+- **`python3 generer.py peinture`** : le fond = la peinture ; la profondeur = la coquille, puis chaque objet (du plus loin au plus près)
+  avec la profondeur du rendu prolongée jusqu'à son contour peint ; les flammes = ce qui est orange vif ou presque blanc au-dessus de
+  chaque bol ; les battants = le rectangle de chaque porte moins les colonnes devant ; les lueurs du cristal en rose-rouge (Raban).
+- Ordre pour tout refaire : `modele.py masques` → `recaler.py` → `generer.py peinture` → `../construire.py`.
+- **Vérifié** : le Pisteur à moitié caché derrière une colonne, le cristal, un paravent ; les 32 règles (`tests/p2regles.py`).
+  **Pas vérifié à la main, objet par objet** : les contours trouvés par GrabCut (quelques pixels de flou par endroits : les lanternes,
+  les vasques). Si Romain préfère faire ses découpes à la main (comme pour la salle de la phase 1), un calque par objet suffit.
+
+## Le temple provisoire (Blender, aucun crédit) — remplacé par la peinture
 
 Marbre blanc veiné, joints d'or, colonnes baguées d'or, statues, paravents, vasques, braseros, bancs ; **le cristal de Raban** au
 milieu (Raban noir aux yeux rouges dedans), **Elyra** à côté qui le soigne (des fils de lumière) ; **la grande porte** en haut, ouverte

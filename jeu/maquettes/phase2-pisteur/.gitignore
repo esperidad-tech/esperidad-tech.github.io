@@ -8,3 +8,4 @@ site/*
 !site/index.html
 !site/jeu.js
 !site/combat3d.js
+salle/peinture/placee.png
