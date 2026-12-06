@@ -1103,7 +1103,7 @@ function preparerPisteur(m) {
   if (OS.RightHand) OS.RightHand.add(g);
   dagueMain = g; g.userData.pointe = new THREE.Vector3(0, 0, 30); g.userData.base = new THREE.Vector3(0, 0, 5);
   // l'ombre : chaque matière a sa jumelle sombre et violette, à moitié transparente
-  m.traverse(o => { if (o.isMesh && o.material) { const a = o.material, b = a.clone(); b.color = (b.color || new THREE.Color(1, 1, 1)).clone().multiplyScalar(0.28); b.emissive = new THREE.Color(0x5a2aa8); b.emissiveIntensity = 0.55; b.transparent = true; b.opacity = 0.62; matsOmbre.push({ o, a, b }); } });
+  m.traverse(o => { if (o.isMesh && o.material) { const a = o.material, b = a.clone(); b.color = (b.color || new THREE.Color(1, 1, 1)).clone().multiplyScalar(0.28); b.emissive = new THREE.Color(0x5a2aa8); b.emissiveIntensity = 0.55; b.transparent = true; b.opacity = 0.62; b.forceSinglePass = true; matsOmbre.push({ o, a, b }); } });   // (forceSinglePass, 6 décembre : à moitié transparente et à deux faces, three.js la dessinait DEUX fois — l'envers puis l'endroit —, avec deux matières ; une seule passe : le Pisteur n'est plus dessiné qu'une fois dans l'ombre)
   if (PEINT) { salle.U = salle.eclairage(); for (const e of matsOmbre) { salle.eclairer(e.a, salle.U); salle.eclairer(e.b, salle.U); } for (const mm of [acier, cuir, laiton]) salle.eclairer(mm, salle.U); }   // (les lampes de la salle, légères : voir LAMPES)
 }
 /* les murets (de vrais volumes 3D : la lumière des brasiers les éclaire, ils cachent le héros) */
@@ -1213,17 +1213,23 @@ function avancerMannequin(dt, t) {
 }
 /* la traînée de la lame : un ruban entre la base et la pointe de la dague, image après image */
 const _pb = new THREE.Vector3(), _pp = new THREE.Vector3();
+const traineesLibres = [];   // (6 décembre : les rubans resservent d'un coup à l'autre — avant, une forme et une matière neuves à chaque coup du Pisteur)
 function traineeDebut(coul) {
-  traineeFin(); const N = 16, geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 2 * 3), 3)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(N * 2 * 3), 3));
-  const idx = []; for (let i = 0; i < N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } geo.setIndex(idx);
-  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: coul, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false }));
-  m.frustumCulled = false; m.renderOrder = 4; scene.add(m); traineeLame = { m, N, hist: [] };
+  traineeFin(); const N = 16; let m = traineesLibres.pop();
+  if (!m) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 2 * 3), 3)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(N * 2 * 3), 3));
+    const idx = []; for (let i = 0; i < N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } geo.setIndex(idx);
+    m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: coul, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, forceSinglePass: true, toneMapped: false }));   // (forceSinglePass : une lumière qui s'ajoute donne la même image en une passe qu'en deux)
+    m.frustumCulled = false; m.renderOrder = 4; scene.add(m);
+  }
+  m.material.color.setHex(coul); m.geometry.attributes.position.array.fill(0); m.geometry.attributes.color.array.fill(0); m.geometry.attributes.position.needsUpdate = m.geometry.attributes.color.needsUpdate = true; m.visible = true;
+  traineeLame = { m, N, hist: [] };
 }
 const traineesFinies = [];
 function traineeFin() { if (traineeLame) { const T = traineeLame; T.fin = true; T.vie = 0.18; traineesFinies.push(T); traineeLame = null; } }   // (elle s'efface en 0,18 s)
 function avancerTrainee(dt) {
-  for (let i = traineesFinies.length - 1; i >= 0; i--) { const T = traineesFinies[i]; T.vie -= dt; if (T.vie <= 0) { scene.remove(T.m); T.m.geometry.dispose(); T.m.material.dispose(); traineesFinies.splice(i, 1); } else dessinerTrainee(T); }
+  for (let i = traineesFinies.length - 1; i >= 0; i--) { const T = traineesFinies[i]; T.vie -= dt; if (T.vie <= 0) { T.m.visible = false; traineesLibres.push(T.m); traineesFinies.splice(i, 1); } else dessinerTrainee(T); }
   const T = traineeLame; if (!T) return;
   if (dagueMain && dagueMain.visible && h.coup && h.coup.nom !== 'assomme') {
     dagueMain.updateMatrixWorld(true); _pb.copy(dagueMain.userData.base).applyMatrix4(dagueMain.matrixWorld); _pp.copy(dagueMain.userData.pointe).applyMatrix4(dagueMain.matrixWorld);
@@ -2636,7 +2642,7 @@ function chaufferTiers2() {   // la flamme dans sa main, les éclairs, la flamme
 /* ---------- la boucle ---------- */
 const attendu = new Set(NUIT ? ['fond', 'crev', 'crevA', 'feu', 'arrivee', 'pilier-g', 'pilier-d', 'barde', 'armure'] : PIST && PEINT ? ['fond', 'prof', 'portes', 'anim', 'sol', 'barde'].concat(COMBAT ? ['golems'] : []) : ['fond', 'prof', 'barde']); let demarre = false;
 const N_ATTENDU = attendu.size;
-function pret(n) { attendu.delete(n); window.V3AVANCE = 1 - attendu.size / N_ATTENDU; if (!attendu.size && !demarre) { demarre = true; $('charge').style.display = 'none'; window.V3PRET = true; } }
+function pret(n) { attendu.delete(n); window.V3AVANCE = 1 - attendu.size / N_ATTENDU; if (!attendu.size && !demarre) { demarre = true; if (COMBAT && window.COMBAT.chauffer) { try { window.COMBAT.chauffer(); } catch (e) { console.error(e); } }   /* (le combat du Pisteur : ses dessins rares, préparés quand tout est chargé) */ $('charge').style.display = 'none'; window.V3PRET = true; } }
 let avant = performance.now(), ips = 60, nImg = 0, t0 = avant;
 /* la finesse de l'image s'adapte à la tablette (Romain, 28 nov. : « il faut être à plus de 24 images par seconde sur des tablettes anciennes ») :
    chaque seconde, on compte les images ; deux secondes de suite sous 27 → l'image est calculée un peu moins fine (×2 → ×1,75 → … → ×1) ;

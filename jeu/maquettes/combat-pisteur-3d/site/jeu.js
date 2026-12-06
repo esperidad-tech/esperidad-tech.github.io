@@ -1303,7 +1303,7 @@ const REG={
                                                      revoit le Pisteur (25 novembre, 22 h) ; (C) éventail de 3 pas, une demi-seconde d'hésitation */
   vue:{portee:10,voir:0.35,marge:30},             /* (R) à découvert, le regard porte loin devant le golem, jamais dans son dos, jamais plus loin que l'écran du joueur ;
                                                      (C) 10 pas, 0,35 s pour remarquer, le golem doit être à 30 points du bord de l'écran */
-  embuscade:{dmg:30,portee:2.2,dur:0.42,frappe:0.16},   /* (R) 30 : la tête de mort à 30 de vie ou moins */
+  embuscade:{dmg:30,portee:3.3,dur:0.42,frappe:0.16},   /* (R) 30 : la tête de mort à 30 de vie ou moins */
   assomme:{sonne:2,dur:0.42,frappe:0.16},         /* (R) 0 dégât, 2 s, pareil pour tous */
   sautOmbre:{portee:6,cd:5},                      /* (C) */
   saigne:{dmg:2,fois:4},                          /* (R) 2 par seconde pendant 4 s */
@@ -1729,7 +1729,7 @@ const GT={
   mortier:{nom:'mortier',hp:30,r:0.5,vit:1.4,tour:2.5,h:1.15,cone:0.9,reac:0.4,m:'lanceur',sc:0.58,pas:1.0},
   belier:{nom:'bélier',hp:80,r:0.62,vit:2.6,tour:2.1,h:1.1,cone:0.9,reac:0.05,m:'fonceur',sc:0.62,pas:1.1,raide:1},
   cuirasse:{nom:'cuirassé',hp:90,r:0.5,vit:1.7,tour:2.5,h:1.45,cone:0.9,reac:0.7,m:'cuirasse',sc:0.58,pas:1.1,armure:1},
-  colosse:{nom:'colosse',hp:250,r:1.05,vit:1.5,tour:1.6,h:2.6,cone:1.0,reac:1.1,m:'gros',sc:0.86,pas:1.6},
+  colosse:{nom:'colosse',hp:250,r:1.05,vit:1.5,tour:1.6,h:2.6,cone:1.0,reac:1.1,m:'gros',sc:0.86,pas:1.734},
   /* le neuvième (25 novembre, 22 h) : le réparateur. Fragile (une embuscade le tue), aucun dégât : il répare les blessés de son groupe. */
   repare:{nom:'réparateur',hp:30,r:0.42,vit:2.7,tour:5,h:1.15,cone:0.9,reac:0.4,m:'reparateur',sc:0.6,pas:0.95}
 };
@@ -3207,7 +3207,7 @@ function dessiner(dt){
   dessinerInterface();
 }
 /* ======================= le pont vers la 3D ======================= */
-window.JEU={P,get G(){return G;},get javs(){return javs;},get obus(){return obus;},get OBS(){return OBS;},get parts(){return parts;},REG,DX,MO,solC,
+window.JEU={P,secousse:a=>secousse(a),get G(){return G;},get javs(){return javs;},get obus(){return obus;},get OBS(){return OBS;},get parts(){return parts;},REG,DX,MO,solC,
   get etat(){return etatJeu;},get pause(){return enPause;},get sec(){return sec;},get hitstop(){return hitstop;},get t(){return tReel;},get porte(){return porte;},get alerte(){return alerte;},
   get phase(){return phase;},get vague(){return vague;},vivant:g=>vivant(g),porteeRegard,solZ:null};
 

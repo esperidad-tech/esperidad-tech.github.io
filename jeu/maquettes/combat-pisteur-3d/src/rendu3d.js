@@ -26,7 +26,7 @@ const MOD3 = {
   dalle: { f: 'g-porte-dalle', haut: 2.0, bipede: true, ombre: [2.6, 2.0] },   // (5 décembre : le porte-dalle de Tripo, en pièces dures, sa dalle dans les mains ; taille choisie par Romain)
   faucheur: { f: 'g-faucheur', haut: 2.5, bipede: true, ombre: [2.3, 1.6] },   // (6 décembre : le faucheur de Tripo, en pièces dures ; ses bras, son bouclier et sa faux ne font qu'une pièce : c'est tout le haut du corps qui fauche)
   belier: { f: 'g-belier', haut: 1.5, bipede: true, ombre: [2.2, 1.25] },   // (6 décembre : le bélier de Tripo, en pièces dures ; à quatre pattes : essai-3d/outils/golems/quadrupede.py)
-  colosse: { f: 'g-colosse', haut: 3.4, bipede: true, ombre: [3.3, 2.7] },   // (6 décembre : le colosse de Tripo, en pièces dures ; les flammes de ses cheminées ont leur os, qui tremble et grandit sans arrêt)
+  colosse: { f: 'g-colosse', haut: 5.1, bipede: true, ombre: [5.0, 4.0], H3: 5.5, lourd: true, cheminees: [[0.062, 0.478, -0.202], [0.166, 0.475, -0.286]] },   // (6 décembre, Romain : « c'est vraiment le boss de fin, je voudrais que tu le fasses grandir de 50 % au moins, qu'il soit énorme » : 3,4 → 5,1 ; H3 : la hauteur de sa barre de vie ; lourd : ses pas font trembler le sol ; cheminees : la bouche de ses deux cheminées, dans le repère de l'os « Torse »)   // (6 décembre : le colosse de Tripo, en pièces dures ; les flammes de ses cheminées ont leur os, qui tremble et grandit sans arrêt)
   mortier: { f: 'g-mortier', haut: 2.2, bipede: true, ombre: [2.6, 2.3] },   // (6 décembre : le mortier de Tripo, en pièces dures : la bête, le bras de sa catapulte, la boule)
   javelot: { f: 'g-javelot', haut: 2.3, bipede: true, ombre: [1.6, 0.9] },   // (6 décembre : le javelot de Tripo, en pièces dures ; il reste de profil, la lance levée ; taille choisie par Romain)
   cuirasse: { f: 'g-cuirasse', haut: 2.3, bipede: true, boule: true, ombre: [1.9, 1.7] },   // (6 décembre : le cuirassé de Tripo, en pièces dures ; quand il roule, c'est son modèle en boule — g-boule — qui tourne)
@@ -77,7 +77,7 @@ Promise.all([
     const bb = new THREE.Box3().setFromObject(base);
     modeles[n] = PROPRES.has(n) ? { base, h0: bb.max.y - bb.min.y, propre: true, marche: anim(g, 'marche'), mort: anim(g, 'mort'), films: Object.fromEntries(g.animations.map(a => [a.name, a])) }
       : { base, h0: bb.max.y - bb.min.y, marche: m.animations[0], repos: g.animations[0], coup: coup && coup.animations[0], attaque: att && (n === 'belier' ? surPlace(att.animations[0]) : att.animations[0]), mort: mort && mort.animations[0] };
-    if (!modeles[n].propre) modeles[n].pas = mesurerPas(base, modeles[n].marche);
+    if (!modeles[n].propre) modeles[n].pas = mesurerPas(base, modeles[n].marche); else modeles[n].pieces = mesurerPieces(base);
   });
   for (const [n, gl] of [['dalle', dalle], ['faux', faux], ['frondeur', frondeur], ['g-boule', boule]]) if (gl) {
     const base = gl.scene; base.traverse(x => { if (x.isMesh) { x.frustumCulled = false; x.castShadow = false; } });   // (5 décembre au soir : seul le Pisteur fait une ombre portée)
@@ -109,9 +109,34 @@ function preparerDessins() {
   const cam = new THREE.PerspectiveCamera(50, 1, 0.1, 100); cam.position.set(v.x + 6, v.y + 6, v.z + 6); cam.lookAt(v); cam.updateMatrixWorld(true);
   /* (dessiné pour de bon à l'écran — dans une image à part, la carte préparerait d'autres dessins que ceux du jeu — mais dans un seul point, en bas à gauche) */
   const ciseau = E.rendu.getScissorTest(), zone = new THREE.Vector4(); E.rendu.getScissor(zone);
-  E.rendu.setScissorTest(true); E.rendu.setScissor(0, 0, 1, 1); E.rendu.render(E.scene, cam); E.rendu.setScissor(zone); E.rendu.setScissorTest(ciseau);
+  E.rendu.setScissorTest(true); E.rendu.setScissor(0, 0, 1, 1); E.rendu.render(E.scene, cam);
+  E.rendu.setScissor(zone); E.rendu.setScissorTest(ciseau);
   for (const R of tmp) oublier(R); for (const o of volants) monde.remove(o);
 }
+
+/* Le Pisteur aussi (Romain, 6 décembre : « des ralentissements quand le Pisteur a attaqué »). Mesuré (`tests/fluidite_attaques.py`) : à sa
+   première entrée dans l'ombre et à son premier coup, la carte fabriquait cinq matières et chargeait une image en plein jeu (sa silhouette
+   violette, sa dague, la traînée de sa lame, la fumée). On les dessine donc une fois, dans un seul point de l'écran : dans l'ombre, puis à
+   découvert, la dague en main. Appelé par l'essai quand TOUT est chargé (le Pisteur et les golems), juste avant d'allumer le bouton « Jouer ». */
+C3.chauffer = () => {
+  const E = window.__essai; if (!E || !E.rendu || !E.scene) return;
+  const ciseau = E.rendu.getScissorTest(), zone = new THREE.Vector4(); E.rendu.getScissor(zone);
+  E.rendu.setScissorTest(true); E.rendu.setScissor(0, 0, 1, 1);
+  try {
+    const dg = M.dagueMain, dgv = dg ? dg.visible : false, ph = new THREE.Vector3(); corps.getWorldPosition(ph);
+    const images = [M.sprite(M.T_LUEUR.fumeeOmbre, 0.5, false), M.sprite(M.T_LUEUR.poussiere, 0.25, false)];
+    for (const t of Object.values(M.T_LUEUR)) if (t && t.isTexture) E.rendu.initTexture(t);   // (les petites lueurs : envoyées à la carte maintenant, pas au premier éclat)
+    for (const o of images) { monde.add(o); o.position.copy(monde.worldToLocal(ph.clone())); }
+    if (dg) dg.visible = true; M.traineeDebut(0xb27bff);
+    E.scene.updateMatrixWorld(true);
+    const cam2 = new THREE.PerspectiveCamera(50, 1, 0.1, 100); cam2.position.set(ph.x + 4, ph.y + 4, ph.z + 4); cam2.lookAt(ph); cam2.updateMatrixWorld(true);
+    for (const jumelle of [true, false]) { for (const e of matsOmbre) e.o.material = jumelle ? e.b : e.a; E.rendu.render(E.scene, cam2); }
+    for (const e of matsOmbre) e.o.material = h.ombre ? e.b : e.a;
+    if (dg) dg.visible = dgv; M.traineeFin(); for (const o of images) { monde.remove(o); o.material.dispose(); }
+    if (typeof preparerEffets === 'function') preparerEffets(E.rendu, E.scene, cam2);
+  } catch (e) { console.error(e); }
+  E.rendu.setScissor(zone); E.rendu.setScissorTest(ciseau);
+};
 
 /* un objet tenu (la faux, la dalle) : rattaché à la main (comme dans le combat du Barde) */
 function tenir(o, nomOs, Mo, { haut, prise, devant }) {
@@ -137,7 +162,7 @@ function creer(g) {
   const o = B.marche ? SkeletonUtils.clone(B.base) : B.base.clone(); o.scale.setScalar(D.haut / B.h0 * (B.base.scale.x || 1)); debout.add(o);
   if (D.recul) o.position.z = -D.recul;   /* (le rôdeur est long : sa gueule à hauteur de sa place dans le jeu, le corps derrière) */
   const mats = [];
-  o.traverse(x => { if (x.isMesh) { x.material = lueur(x.material.clone()); if (D.provisoire) { x.material.color = (x.material.color || new THREE.Color(1, 1, 1)).clone().lerp(new THREE.Color(D.provisoire), 0.55); } mats.push(x.material); x.castShadow = false; x.frustumCulled = false; } });   // (pas d'ombre portée : une tache sombre sous lui ; plus léger pour les tablettes)
+  o.traverse(x => { if (x.isMesh) { x.material = lueur(x.material.clone()); x.material.forceSinglePass = true;   /* (6 décembre : à moitié transparent — pas encore vu, le fantôme du faucheur — il était dessiné deux fois, l'envers puis l'endroit) */ if (D.provisoire) { x.material.color = (x.material.color || new THREE.Color(1, 1, 1)).clone().lerp(new THREE.Color(D.provisoire), 0.55); } mats.push(x.material); x.castShadow = false; x.frustumCulled = false; } });   // (pas d'ombre portée : une tache sombre sous lui ; plus léger pour les tablettes)
   const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: TEX_OMBRE, transparent: true, depthWrite: false, toneMapped: false })); sh.scale.set(...(D.ombre || [g.r * 2.6, g.r * 2.2]), 1); sh.renderOrder = 2; monde.add(sh);
   const R = { g, D, B, racine, tourne, o, mats, sh, A: {}, mx: null, etat: '', t: 0, flash: 0, att: null, mort: false };
   if (B.propre) {   // (le rôdeur : tous ses films tournent, arrêtés ; on les place à la main et on dose leur poids)
@@ -146,9 +171,11 @@ function creer(g) {
     R.osDalle = o.getObjectByName('Dalle') || null;
     { const C = (FILMS_B[g.type] || {}).cache; R.osCache = C ? o.getObjectByName(C.os) || null : null; }
     R.osFlammes = o.getObjectByName('Flammes') || null; R.phase = Math.random() * 20;
+    if (D.H3) g.H3 = D.H3;
+    if (D.cheminees) { R.osTorse = o.getObjectByName('Torse') || null; if (R.osTorse) { R.fumee = fabFumee(); monde.add(R.fumee.pts); } }
     if (D.boule && modeles['g-boule']) {   // (sa boule : le même modèle roulé en boule, à la même échelle ; cachée tant qu'il ne roule pas)
       const Mo = modeles['g-boule'], b = Mo.base.clone(), bb = new THREE.Box3().setFromObject(Mo.base), c = bb.getCenter(new THREE.Vector3()), k = o.scale.x, ray = (bb.max.y - bb.min.y) / 2 * k;
-      b.scale.setScalar(k); b.position.set(-c.x * k, -c.y * k, -c.z * k); b.traverse(x => { if (x.isMesh) { x.material = lueur(x.material.clone()); mats.push(x.material); x.castShadow = false; x.frustumCulled = false; } });
+      b.scale.setScalar(k); b.position.set(-c.x * k, -c.y * k, -c.z * k); b.traverse(x => { if (x.isMesh) { x.material = lueur(x.material.clone()); x.material.forceSinglePass = true; mats.push(x.material); x.castShadow = false; x.frustumCulled = false; } });
       R.boule = new THREE.Group(); R.boule.position.y = ray; R.boule.add(b); R.boule.visible = false; R.bouleR = ray; debout.add(R.boule);
     }
   } else if (B.marche) {
@@ -178,7 +205,7 @@ window.__statues = liste => { for (const o of STATUES) monde.remove(o); STATUES.
   o.traverse(x => { if (x.isMesh) { x.frustumCulled = false; if (x.material) { x.material.envMapIntensity = 0.6; x.material.metalness = Math.min(x.material.metalness || 0, 0.3); } } });
   racine.position.copy(G(s.x - J().DX, s.y, 0)); monde.add(racine); STATUES.push(racine); return [s.f, +(bb.max.y - bb.min.y).toFixed(3)];
 })); };
-function oublier(R) { monde.remove(R.racine); monde.remove(R.sh); R.sh.material.dispose(); G3.delete(R.g); }
+function oublier(R) { monde.remove(R.racine); monde.remove(R.sh); R.sh.material.dispose(); if (R.fumee) { monde.remove(R.fumee.pts); R.fumee.pts.geometry.dispose(); } G3.delete(R.g); }
 function poids(R, cibles, dt) { for (const n in R.A) { const a = R.A[n], w = a.getEffectiveWeight(), c = cibles[n] || 0; a.setEffectiveWeight(w + (c - w) * Math.min(1, dt * 10)); } }
 function uneFois(R, n, ts) { const a = R.A[n]; if (!a) return 0; a.reset(); a.timeScale = ts || 1; a.play(); return a.getClip().duration / a.timeScale; }
 const _c = new THREE.Color();
@@ -188,10 +215,10 @@ const _c = new THREE.Color();
 /* cache : un os réduit à rien pendant un bout de film (la lance du javelot, partie : il en reprend une dans son dos) */
 const FILMS_B = {
   dalle: { zone: { leve: ['leve', 1.2] }, fois: { base: 'frappe' }, boucle: { charge: 'charge' }, pas: 0.50 },
-  belier: { fois: { tete: 'tete' }, boucle: { gratte: 'gratte', charge: 'charge' }, pas: 0.30 },
+  belier: { fois: { tete: 'tete' }, boucle: { gratte: 'gratte', charge: 'charge' }, pas: 0.42 },   // (6 décembre : refait — ses pieds se posent et ne glissent plus ; un trot enlevé, un vrai galop pour charger)
   mortier: { fois: { tire: 'tire' }, pas: 0.24, cache: { os: 'Boule', film: 'tire', de: 0.52, a: 1.95 } },
   cuirasse: { fois: { base: 'frappe', ramasse: 'ramasse' }, pas: 0.17 },
-  colosse: { zone: { zone: ['pilon', 1.0] }, fois: { chaine: 'chaine' }, pas: 0.21 },
+  colosse: { zone: { zone: ['pilon', 1.0] }, fois: { chaine: 'chaine' }, pas: 0.34 },   // (0,34 × 5,1 = 1,73 pas du jeu par tour de film : deux pas de géant ; la même longueur est donnée au son de ses pas, construire.py)
   repare: { quand: { penche: 'rayon' }, pas: 0.26 },   // (quand : un film qui tourne tant qu'un drapeau du golem est levé — penché sur un blessé, il lève sa lanterne)
   faucheur: { zone: { fauche: ['fauche', 1.0] }, fois: { base: 'coupe', volte: 'volte' }, pas: 0.46 },   // (fauche : 1,0 s pour se tordre en arrière, puis la faux balaie ; coupe : son petit coup, à 0,5 s)
   javelot: { zone: { arme: ['arme', 1.0] }, fois: { base: 'pique', recul: 'recul' }, pas: 0.36, cache: { os: 'Lance', film: 'arme', de: 1.0, a: 1.72 } },
@@ -216,7 +243,17 @@ function majBipede(R, dt) {
   else { if (!fige) R.tRepos = ((R.tRepos || 0) + dt) % dur('repos'); poser('repos', R.tRepos); cibles = { repos: 1 }; }
   poids(R, cibles, dt * vite); R.mx.update(0);
   if (R.osDalle) R.osDalle.scale.setScalar(g.aDalle === false ? 0.0001 : 1);   // (sa dalle est plantée dans le sol : il ne l'a plus)
-  if (R.osFlammes) { const t = performance.now() / 1000 + R.phase, f = R.osFlammes; f.scale.set(1 + 0.09 * Math.sin(t * 17), 1 + 0.2 * Math.sin(t * 11 + 1) + 0.1 * Math.sin(t * 23), 1 + 0.09 * Math.sin(t * 19 + 2)); f.rotation.z = 0.07 * Math.sin(t * 9); f.rotation.x = 0.05 * Math.sin(t * 7 + 1); }   // (les flammes des cheminées du colosse, modelées en dur : elles tremblent et grandissent)
+  if (R.D.lourd) {   // (ses pas : à chaque pied posé — le film de sa marche le pose à 0 et à la moitié du tour —, la poussière sous le pied et le sol qui tremble)
+    const demi = Math.floor((g.marche || 0) / ((F.pas || 0.5) * k) * 2);
+    if (R.demi !== undefined && demi !== R.demi && g.bouge && R.o.visible && !fige) {
+      const j = J(), pied = R.o.getObjectByName(demi % 2 ? 'RightFoot' : 'LeftFoot'), v = _ev;
+      if (pied) { pied.getWorldPosition(v); monde.worldToLocal(v); M.poussiere(v.x, -v.y, Math.random() * 6.283); M.poussiere(v.x, -v.y, Math.random() * 6.283); }
+      if (j.secousse) j.secousse(clamp(3.4 - Math.hypot(g.x - j.P.x, g.y - j.P.y) * 0.22, 0.8, 3.2));
+    }
+    R.demi = demi;
+  }
+  if (R.fumee) { if (R.osFlammes) R.osFlammes.scale.setScalar(1e-4); }   // (le vrai feu les remplace : modelées en dur, les flammes ressemblaient à deux cornes)
+  else if (R.osFlammes) { const t = performance.now() / 1000 + R.phase, f = R.osFlammes; f.scale.set(1 + 0.09 * Math.sin(t * 17), 1 + 0.2 * Math.sin(t * 11 + 1) + 0.1 * Math.sin(t * 23), 1 + 0.09 * Math.sin(t * 19 + 2)); f.rotation.z = 0.07 * Math.sin(t * 9); f.rotation.x = 0.05 * Math.sin(t * 7 + 1); }   // (les flammes des cheminées du colosse, modelées en dur : elles tremblent et grandissent)
   if (R.osCache) { const C = F.cache; R.osCache.scale.setScalar(R.un && R.un.n === C.film && R.un.t > C.de && R.un.t < C.a ? 0.0001 : 1); }
 }
 function majRodeur(R, dt) {
@@ -247,6 +284,153 @@ function majRodeur(R, dt) {
   } else { if (!fige) R.tRepos = ((R.tRepos || 0) + dt) % dur('repos'); poser('repos', R.tRepos); cibles = { repos: 1 }; }
   poids(R, cibles, dt * vite); R.mx.update(0);
 }
+/* ---------------- les cheminées du colosse : du feu, des étincelles, de la fumée ----------------
+   (Romain, 6 décembre : « le dessus de sa tête, on sait pas ce que c'est. Il a deux sortes de cheminées bizarres. Si tu pouvais faire une
+   animation comme quoi on voit bien que c'est des cheminées. ») Les flammes modelées en dur (deux torsades) sont cachées ; à leur place, à
+   la bouche de chaque cheminée : une lueur qui bat, des flammes qui montent, des étincelles, et de la fumée sombre qui s'élève.
+   Tout est fait de POINTS ronds et flous, dans UN seul dessin (72 points au plus) : la fumée cache ce qui est derrière, le feu s'ajoute. */
+const MAT_FUMEE = new THREE.ShaderMaterial({ uniforms: { uHaut: { value: 300 } }, transparent: true, depthWrite: false,
+  blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+  vertexShader: `attribute vec4 aCoul; attribute float aTaille; uniform float uHaut; varying vec4 vC;
+    void main() { vC = aCoul; vec4 mv = modelViewMatrix * vec4( position, 1.0 ); gl_Position = projectionMatrix * mv; gl_PointSize = aTaille * uHaut * projectionMatrix[ 1 ][ 1 ] / max( gl_Position.w, 0.001 ); }`,
+  fragmentShader: `varying vec4 vC; void main() { vec2 d = gl_PointCoord - 0.5; float m = max( 0.0, 1.0 - dot( d, d ) * 4.0 ); gl_FragColor = vC * m * m; }` });
+const N_FUMEE = 72, _vp = new THREE.Vector4(), _fm = new THREE.Vector3();
+function fabFumee() {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N_FUMEE * 3), 3)); geo.setAttribute('aCoul', new THREE.BufferAttribute(new Float32Array(N_FUMEE * 4), 4)); geo.setAttribute('aTaille', new THREE.BufferAttribute(new Float32Array(N_FUMEE), 1));
+  const pts = new THREE.Points(geo, MAT_FUMEE); pts.frustumCulled = false; pts.renderOrder = 3;
+  return { pts, p: Array.from({ length: N_FUMEE }, () => ({ k: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, t: 0, vie: 1, s: 1 })), reste: [0, 0, 0], t: Math.random() * 10 };
+}
+/* k : 1 la fumée, 2 une flamme, 3 une étincelle. par seconde et par cheminée : 6 fumées, 13 flammes, 3 étincelles */
+const FUMEE_DEBIT = [0, 6, 13, 3];
+function majFumee(R, dt, allume) {
+  const F = R.fumee, E = window.__essai, e = R.D.haut / 5.1, pos = F.pts.geometry.attributes.position, coul = F.pts.geometry.attributes.aCoul, ta = F.pts.geometry.attributes.aTaille;
+  E.rendu.getCurrentViewport(_vp); MAT_FUMEE.uniforms.uHaut.value = _vp.w / 2; F.t += dt;
+  const bouches = []; if (allume) for (const c of R.D.cheminees) { _fm.set(c[0], c[1], c[2]); R.osTorse.localToWorld(_fm); monde.worldToLocal(_fm); bouches.push([_fm.x, _fm.y, _fm.z]); }
+  /* les nouvelles */
+  if (allume) for (let k = 1; k <= 3; k++) {
+    F.reste[k - 1] += FUMEE_DEBIT[k] * bouches.length * dt;
+    while (F.reste[k - 1] >= 1) {
+      F.reste[k - 1] -= 1; const q = F.p.find(o => o.k === 0); if (!q) break; const b = bouches[Math.floor(Math.random() * bouches.length)], a = Math.random() * 6.283, r = Math.random() * 0.16 * e;
+      q.k = k; q.t = 0; q.x = b[0] + Math.cos(a) * r; q.y = b[1] + Math.sin(a) * r; q.z = b[2];
+      if (k === 1) { q.vie = 2.2 + Math.random() * 0.8; q.vx = (Math.random() - 0.5) * 0.6; q.vy = (Math.random() - 0.5) * 0.6; q.vz = (1.7 + Math.random() * 0.6) * e; q.s = (0.7 + Math.random() * 0.3) * e; q.z += 0.5 * e; }
+      else if (k === 2) { q.vie = 0.35 + Math.random() * 0.25; q.vx = (Math.random() - 0.5) * 0.5; q.vy = (Math.random() - 0.5) * 0.5; q.vz = (2.6 + Math.random() * 1.4) * e; q.s = (0.75 + Math.random() * 0.3) * e; }
+      else { q.vie = 0.7 + Math.random() * 0.5; q.vx = (Math.random() - 0.5) * 2.2; q.vy = (Math.random() - 0.5) * 2.2; q.vz = (3 + Math.random() * 2.5) * e; q.s = (0.09 + Math.random() * 0.05) * e; }
+    }
+  }
+  /* toutes : elles montent, grossissent ou s'éteignent */
+  let n = 0;
+  for (const q of F.p) {
+    if (!q.k) continue; q.t += dt; const u = q.t / q.vie; if (u >= 1) { q.k = 0; continue; }
+    q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; let s, r, g, b, al;
+    if (q.k === 1) { q.vz *= 1 - dt * 0.4; s = q.s * (1 + u * 2.4); al = 0.78 * Math.min(1, u * 6) * (1 - u) * (1 - u * 0.6); r = 0.21 * al; g = 0.20 * al; b = 0.25 * al; }   // (sombre : elle cache)
+    else if (q.k === 2) { s = q.s * (1 - u * 0.7); const i = (1 - u) * 0.9; r = i; g = i * (0.7 - u * 0.45); b = i * (0.3 - u * 0.28); al = 0; }                       // (la flamme : jaune, puis orange, puis rouge ; elle s'ajoute)
+    else { q.vz -= 5 * dt; s = q.s; const i = (1 - u) * 1.2; r = i; g = i * 0.62; b = i * 0.2; al = 0; }                                                                // (l'étincelle retombe)
+    pos.setXYZ(n, q.x, q.y, q.z); coul.setXYZW(n, r, g, Math.max(0, b), al); ta.setX(n, s); n++;
+  }
+  /* la lueur dans la bouche de chaque cheminée : elle bat */
+  for (const b of bouches) if (n < N_FUMEE) { const i = 0.38 + 0.1 * Math.sin(F.t * 13 + b[0] * 9) + 0.06 * Math.sin(F.t * 29); pos.setXYZ(n, b[0], b[1], b[2] + 0.15 * e); coul.setXYZW(n, i, i * 0.5, i * 0.12, 0); ta.setX(n, 1.5 * e); n++; }
+  F.pts.geometry.setDrawRange(0, n); F.pts.visible = n > 0; pos.needsUpdate = coul.needsUpdate = ta.needsUpdate = true;
+}
+/* (ce dessin-là aussi est préparé pendant le chargement : C3.chauffer) */
+function preparerEffets(rendu, sc, cam) {
+  const F = fabFumee(), v = new THREE.Vector3(); corps.getWorldPosition(v); monde.worldToLocal(v); monde.add(F.pts);
+  F.pts.geometry.attributes.position.setXYZ(0, v.x, v.y, v.z + 1); F.pts.geometry.attributes.aCoul.setXYZW(0, 0.1, 0.1, 0.1, 0.1); F.pts.geometry.attributes.aTaille.setX(0, 0.5); F.pts.geometry.setDrawRange(0, 1);
+  rendu.render(sc, cam); monde.remove(F.pts); F.pts.geometry.dispose();
+}
+
+/* ---------------- la mort : il tombe en morceaux ----------------
+   (Romain, 6 décembre : « Il y a beaucoup d'ennemis qui, quand ils meurent, ne se réduisent pas en miettes. Ils disparaissent et font une
+   descente. Il faut vraiment que tous les ennemis disparaissent en miettes, que les morts soient bien faites. Pour les plus gros, tu peux
+   laisser tomber des pièces d'armure au sol et les faire disparaître. »)
+   Chaque golem est fait de pièces dures, une par os. À sa mort, chaque os est détaché du squelette (rattaché au golem lui-même, à la même
+   place) et devient une pièce libre : elle part, tombe, rebondit une fois, se couche à plat, reste un moment au sol, puis rétrécit jusqu'à
+   rien. Les petits golems éclatent ; les gros s'effondrent presque sur place et leurs pièces restent plus longtemps. Les cailloux et les
+   éclats qui volent autour sont ceux du jeu (dessinés par-dessus, comme avant). Aucune matière nouvelle : rien à préparer. */
+function mesurerPieces(base) {   // pour chaque os : la boîte de ses sommets, dans le repère de l'os (c : son centre, d : ses demi-côtés)
+  const P = {}, v = new THREE.Vector3(); base.updateMatrixWorld(true);
+  base.traverse(x => {
+    if (!x.isSkinnedMesh) return; const sk = x.skeleton, pos = x.geometry.attributes.position, si = x.geometry.attributes.skinIndex, sw = x.geometry.attributes.skinWeight;
+    const boites = sk.bones.map(() => new THREE.Box3());
+    for (let i = 0; i < pos.count; i++) {
+      let b = si.getX(i), w = sw.getX(i);
+      if (sw.getY(i) > w) { w = sw.getY(i); b = si.getY(i); } if (sw.getZ(i) > w) { w = sw.getZ(i); b = si.getZ(i); } if (sw.getW(i) > w) { w = sw.getW(i); b = si.getW(i); }
+      v.fromBufferAttribute(pos, i).applyMatrix4(x.bindMatrix).applyMatrix4(sk.boneInverses[b]); boites[b].expandByPoint(v);
+    }
+    sk.bones.forEach((os, b) => { if (!boites[b].isEmpty()) P[os.name] = { c: boites[b].getCenter(new THREE.Vector3()), d: boites[b].getSize(new THREE.Vector3()).multiplyScalar(0.5) }; });
+    /* Les triangles à cheval sur deux pièces (ou dont un sommet suit deux os à la fois : les articulations souples du rôdeur) s'étireraient
+       en longues lames quand les pièces se séparent : la forme « du mort » est la même sans eux (mêmes sommets, une autre liste de triangles). */
+    const idx = x.geometry.index, garde = [], maitre = new Int16Array(pos.count); let otes = 0;
+    for (let i = 0; i < pos.count; i++) {
+      let o = si.getX(i), w = sw.getX(i);
+      if (sw.getY(i) > w) { w = sw.getY(i); o = si.getY(i); } if (sw.getZ(i) > w) { w = sw.getZ(i); o = si.getZ(i); } if (sw.getW(i) > w) { w = sw.getW(i); o = si.getW(i); }
+      maitre[i] = w > 0.98 ? o : -1 - i;   // (un sommet partagé entre deux os : il ne va avec personne)
+    }
+    if (idx) {
+      for (let t = 0; t < idx.count; t += 3) { const a = idx.getX(t), b = idx.getX(t + 1), c = idx.getX(t + 2); if (maitre[a] >= 0 && maitre[a] === maitre[b] && maitre[a] === maitre[c]) garde.push(a, b, c); else otes++; }
+      if (otes) { const gm = x.geometry.clone(); gm.setIndex(garde); (P.__morts = P.__morts || {})[x.name || x.uuid] = gm; x.userData.cleMort = x.name || x.uuid; }
+      (window.__pieces = window.__pieces || []).push([base.name || '', x.name, idx.count / 3, otes]);
+    }
+  });
+  return P;
+}
+/* v : la vitesse des pièces vers l'extérieur ; haut : leur saut ; pousse : la poussée du coup (loin du Pisteur) ; tenue : le temps où les
+   pièces restent au sol ; etale : le temps que met le golem à se défaire (0 : tout part d'un coup ; les gros : du haut vers le bas) */
+const ECLAT = {
+  petit: { v: 2.6, haut: 3.6, pousse: 1.6, tenue: 1.0, etale: 0, tourne: 1 },
+  gros: { v: 1.5, haut: 2.2, pousse: 0.7, tenue: 2.6, etale: 0.28, tourne: 0.6 },
+  colosse: { v: 2.4, haut: 2.6, pousse: 0.4, tenue: 3.4, etale: 0.7, tourne: 0.45 },
+};
+const ECLAT_DE = { dalle: 'gros', cuirasse: 'gros', mortier: 'gros', belier: 'gros', colosse: 'colosse' };
+const GRAVITE = 13, _eq = new THREE.Quaternion(), _eq2 = new THREE.Quaternion(), _ea = new THREE.Vector3(), _ez = new THREE.Vector3(), _ev = new THREE.Vector3();
+function eclater(R) {
+  const g = R.g, F = ECLAT[ECLAT_DE[g.type] || 'petit'], Pc = R.B.pieces || {}, j = J();
+  R.o.visible = true; if (R.boule) R.boule.visible = false;
+  R.racine.updateMatrixWorld(true);
+  const os = []; R.o.traverse(x => { if (x.isBone) os.push(x); });
+  for (const b of os) R.racine.attach(b);   // (chaque os devient libre : rattaché au golem, à la même place et dans la même pose)
+  if (Pc.__morts) R.o.traverse(x => { const gm = x.isSkinnedMesh && Pc.__morts[x.userData.cleMort]; if (gm) x.geometry = gm; });   // (sans les triangles à cheval sur deux pièces)
+  let px = g.x - j.P.x, py = -(g.y - j.P.y); { const n = Math.hypot(px, py) || 1; px /= n; py /= n; }   // (loin du Pisteur ; le monde a y inversé)
+  const E = R.eclat = { t: 0, p: [], F, fini: false, fin: 0, pouf: false }; let hmax = 0.01;
+  for (const b of os) {
+    const m = Pc[b.name]; if (!m) continue;
+    if (b.scale.x < 0.01 || b === R.osFlammes) { b.scale.setScalar(1e-4); continue; }   // (une lance déjà partie, les flammes du colosse : elles s'éteignent)
+    const s0 = b.scale.clone(), d = m.d.clone().multiply(s0), off = m.c.clone().multiply(s0), C = off.clone().applyQuaternion(b.quaternion).add(b.position);
+    const mince = d.x <= d.y && d.x <= d.z ? new THREE.Vector3(1, 0, 0) : d.y <= d.z ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1);
+    const dir = new THREE.Vector3(C.x, C.y, 0), L = dir.length(), a = Math.random() * 6.283; if (L > 0.05) dir.multiplyScalar(1 / L); else dir.set(Math.cos(a), Math.sin(a), 0);
+    const v = dir.multiplyScalar(F.v * (0.45 + Math.random() * 0.8)); v.x += px * F.pousse + (Math.random() - 0.5) * 0.8; v.y += py * F.pousse + (Math.random() - 0.5) * 0.8; v.z = F.haut * (0.3 + Math.random() * 0.7);
+    E.p.push({ b, s0, off, C, v, q: b.quaternion.clone(), axe: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(), w: (3 + Math.random() * 7) * F.tourne,
+      ep: Math.max(0.035, Math.min(d.x, d.y, d.z) * 0.85), mince, sol: 0, pose: false, h0: C.z, depart: 0, fin: 0 });
+    hmax = Math.max(hmax, C.z);
+  }
+  /* les gros : ils se défont du haut vers le bas (la tête et les épaules d'abord, les jambes cèdent en dernier) ; chaque pièce disparaît à son tour */
+  E.p.sort((a, b) => b.h0 - a.h0);
+  E.p.forEach((p, i) => { p.depart = F.etale * (1 - p.h0 / hmax) * (0.7 + Math.random() * 0.6); p.fin = F.tenue + F.etale + 0.35 + i * 0.05 + Math.random() * 0.1; E.fin = Math.max(E.fin, p.fin + 0.4); });
+  M.poussiere(g.x - j.DX, g.y, Math.atan2(g.y - j.P.y, g.x - j.P.x));
+}
+function majEclat(R, dt) {
+  const E = R.eclat, g = R.g, j = J(); if (E.fini) { R.racine.visible = false; R.sh.visible = false; return; }
+  E.t += dt; R.sh.material.opacity = Math.max(0, 1 - E.t * 3);
+  for (const p of E.p) {
+    if (E.t < p.depart) continue;   // (pas encore lâchée : elle tient en place)
+    if (!p.pose) {
+      p.v.z -= GRAVITE * dt; p.C.addScaledVector(p.v, dt);
+      _eq.setFromAxisAngle(p.axe, p.w * dt); p.q.premultiply(_eq);
+      if (p.C.z < p.ep && p.v.z < 0) {   // le sol : un rebond amorti, puis elle s'arrête
+        p.C.z = p.ep; p.sol++; p.v.z *= -0.3; p.v.x *= 0.5; p.v.y *= 0.5; p.w *= 0.4;
+        if (p.v.z < 1.0) { p.pose = true; p.v.set(0, 0, 0); p.w = 0; }
+      }
+    }
+    if (p.sol) {   // elle se couche : son côté le plus mince se tourne vers le haut (sinon une jambe resterait plantée debout dans le sol)
+      _ea.copy(p.mince).applyQuaternion(p.q); _ez.set(0, 0, _ea.z >= 0 ? 1 : -1); _eq.setFromUnitVectors(_ea, _ez); _eq2.identity().slerp(_eq, Math.min(1, dt * 9)); p.q.premultiply(_eq2);
+    }
+    const k = clamp((E.t - p.fin) / 0.4, 0, 1), sc = Math.max(1e-4, 1 - k * k);   // (à la fin : elle rétrécit jusqu'à rien)
+    p.b.quaternion.copy(p.q).normalize(); p.b.scale.copy(p.s0).multiplyScalar(sc); p.b.position.copy(p.C).sub(_ev.copy(p.off).multiplyScalar(sc).applyQuaternion(p.b.quaternion));
+    if (k > 0) p.b.position.z -= p.ep * k * 0.6;
+  }
+  if (!E.pouf && E.t > E.F.tenue + E.F.etale + 0.3) { E.pouf = true; M.poussiere(g.x - j.DX, g.y, Math.random() * 6.283); }   // (un peu de poussière quand les pièces s'en vont)
+  if (E.t >= E.fin) { E.fini = true; R.racine.visible = false; R.sh.visible = false; }
+}
 function majGolem(R, dt, t) {
   const g = R.g, D = R.D, j = J();
   const vu = g.vuMaint !== false, fant = !vu && !g.jamaisVu;
@@ -269,7 +453,7 @@ function majGolem(R, dt, t) {
   /* la couleur : l'éclat quand il est touché ; pâle derrière un mur ; le fantôme du faucheur ; endormi ou sonné, un peu éteint */
   if (g.flash > R.flash + 0.3 && R.A.coup && !ATTAQUES.has(g.etat) && g.etat !== 'charge' && g.etat !== 'mort') { if (R.propre) { if (!R.un) R.un = { n: 'coup', t: 0 }; } else { uneFois(R, 'coup', 1.6); R.coupT = 0.35; } }
   R.flash = g.flash;
-  const f = Math.max(g.flash || 0, 0), al = R.fin ? 1 - clamp((R.fin + 0.6 - (R.A.mort ? R.A.mort.getClip().duration / 1.4 : 0.6)) / 0.8, 0, 1) : fant ? 0.32 : g.fantome ? 0.35 : 1;
+  const f = R.eclat ? Math.max(0, 0.9 - R.eclat.t * 3.5) : Math.max(g.flash || 0, 0), al = R.fin ? 1 - clamp((R.fin + 0.6 - (R.A.mort ? R.A.mort.getClip().duration / 1.4 : 0.6)) / 0.8, 0, 1) : fant ? 0.32 : g.fantome ? 0.35 : 1;
   for (const m of R.mats) {
     m.userData.ajout.value.setRGB(f * 0.9 + (g.fantome ? 0.12 : 0), f * 0.9 + (g.fantome ? 0.1 : 0), f * 0.9 + (g.fantome ? 0.3 : 0));
     const tr = al < 0.99; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.opacity = al; m.depthWrite = !tr;
@@ -280,6 +464,8 @@ function majGolem(R, dt, t) {
     if (g.etat === 'mort') { R.racine.scale.setScalar(Math.max(0.01, 1 - (g.t || 0) * 1.6)); }
     return;
   }
+  if (R.fumee) majFumee(R, dt, vu && g.etat !== 'mort' && R.o.visible);
+  if (R.propre && (g.etat === 'mort' || R.eclat)) { if (!R.eclat) eclater(R); R.mort = true; return majEclat(R, dt); }   // (6 décembre : il tombe en morceaux)
   if (R.propre) return (D.bipede ? majBipede : majRodeur)(R, dt);
   /* les mouvements */
   let cibles;
@@ -462,6 +648,7 @@ C3.apres = (dt, t) => {
   const vus = new Set();
   for (const g of j.G) { vus.add(g); let R = G3.get(g); if (!R) R = creer(g); if (R) majGolem(R, dt, t); }
   for (const [g, R] of G3) if (!vus.has(g)) {   // (le jeu l'a retiré : son corps finit de tomber, puis s'enfonce dans le sol et s'efface)
+    if (R.eclat) { if (R.eclat.fini) oublier(R); else majGolem(R, dt, t); continue; }   // (ses morceaux finissent de tomber et de disparaître)
     if (g.etat !== 'mort' || !R.mort) { oublier(R); continue; }
     R.fin = (R.fin || 0) + dt; majGolem(R, dt, t);
     const D = R.A.mort ? R.A.mort.getClip().duration / 1.4 : 0.6, k = clamp((R.fin + 0.6 - D) / 0.8, 0, 1);

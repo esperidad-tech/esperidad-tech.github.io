@@ -296,6 +296,6 @@ function dessiner(dt){
   dessinerInterface();
 }
 /* ======================= le pont vers la 3D ======================= */
-window.JEU={P,get G(){return G;},get javs(){return javs;},get obus(){return obus;},get OBS(){return OBS;},get parts(){return parts;},REG,DX,MO,solC,
+window.JEU={P,secousse:a=>secousse(a),get G(){return G;},get javs(){return javs;},get obus(){return obus;},get OBS(){return OBS;},get parts(){return parts;},REG,DX,MO,solC,
   get etat(){return etatJeu;},get pause(){return enPause;},get sec(){return sec;},get hitstop(){return hitstop;},get t(){return tReel;},get porte(){return porte;},get alerte(){return alerte;},
   get phase(){return phase;},get vague(){return vague;},vivant:g=>vivant(g),porteeRegard,solZ:null};
