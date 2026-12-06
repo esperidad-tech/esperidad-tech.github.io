@@ -18,7 +18,7 @@ SORTIE = os.path.join(RAC, 'temple', 'images', 'golems'); os.makedirs(SORTIE, ex
 # la hauteur de chaque golem dans le jeu (unités du jeu, à la profondeur des amis : GOLEM[t].H, v30/golems.js) ; la planche : NET fois
 # plus (netteté sur un téléphone et une tablette, avec de la marge pour ceux du premier plan)
 H_JEU = dict(cogneur=74, coureur=46, brute=58, costaud=96, lanceur=70, dalle=68)
-NET = 1.9
+NET = 2.1
 
 # type d'ici → (golem du Barde, {suffixe du film: vue}, sens de l'image)
 REPRIS = dict(
