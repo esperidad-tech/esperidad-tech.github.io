@@ -1,4 +1,4 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 6 décembre, 20 h 10)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 6 décembre, 20 h 25)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
@@ -11,6 +11,11 @@
 - **Proposé** : salles 14 (Seedream, **intérieur calé au pixel**), **15** (GPT, la plus belle, intérieur redessiné), 16 (écartée) ; Raban 17 (cristal) et 19-20 (énergie) ; Elyra adulte 21-22 (les versions d'après le Pisteur sortaient en enfant).
 - **⚠ GitHub** : toujours pas d'envoi possible depuis cette conversation ; les images se retrouvent avec leurs jobs Higgsfield (fiche `claude/phase3-raban-propositions.md`). Environ 85 crédits en tout.
 - **En attente de Romain.**
+
+**6 décembre, 20 h 17 — ESSAI EN VRAIE 3D : GROSBEC ABÎMÉ EN VRAIS MODÈLES ; LE SAGE ET L'ALCHIMISTE JOUABLES (EN LIGNE, version `1796584667-af11`, même adresse : https://claude.ai/artifact/4HpT1KZxu5ZvcuDkELP7rP) — PAS ENCORE VU PAR ROMAIN** — ses go de 18 h 36. README de l'essai (« Grosbec abîmé en vrais modèles ; le Sage et l'Alchimiste ») ; Bible § 18.21.
+- **Grosbec** : deuxième tiers « un peu détruit », troisième « très très abîmé » : 13 pièces Higgsfield posées sur les pièces propres (`outils/armure/assembler.py`, `aligner` ; `plan2.json`, `plan3.json`) → `site/armure2.json`, `armure3.json`, branchés sur son squelette ; le ventre peint gardé au 2ᵉ tiers (sinon on ne voit pas la différence sur un téléphone).
+- **Le Sage et l'Alchimiste** : modèles (Nano Banana 2.1 → Meshy ; `origine/sage-base.glb`, `alchimiste-base.glb`, **ne pas jeter**), sept mouvements chacun, leurs sorts (éclat de glace et roue de feu ; fioles de glace et de feu), le bâton du Sage ; jouables sur la place de nuit (choix du héros). Numéros Higgsfield : `essai-3d/origine/heros-sage-alchimiste-travaux-higgsfield.txt`.
+- **Pas fait** : leurs propres sons ; la phase 1. **Higgsfield** : il reste 5 312 crédits.
 
 **6 décembre, 19 h 26 — ESSAI EN VRAIE 3D : LES SONS, L'ORBE PORTÉE, LA COQUE 10 s, LE RAYON ×2 (EN LIGNE, version `1796581700-c383`, même adresse : https://claude.ai/artifact/4HpT1KZxu5ZvcuDkELP7rP) — PAS ENCORE ENTENDU NI JOUÉ PAR ROMAIN** — Romain, par écrit, 18 h 36 : « pour en finir avec la phase 2 du Barde, du Sage et de l'Alchimiste ». README de l'essai (« Les sons ; l'orbe portée… ») ; Bible § 18.21.
 - **Fait** : une orbe portée ne bat plus ; la coque dure 10 s ; dans un rayon, les sorts font le double ; **51 sons** (`essai-3d/src/sons.js`, moteur de l'Atelier des sons), bouton « Son » dans le menu ⏸.

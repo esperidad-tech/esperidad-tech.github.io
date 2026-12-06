@@ -1239,6 +1239,55 @@ Romain, par écrit, 16 h 14, après avoir rejoué la version de 15 h 49 : « La 
   préparé en cours de jeu) ; photos : `captures/retours-6dec/2-*.jpg`, `7-*.jpg`. **Pas vérifié** : sur un vrai téléphone ; la
   difficulté du deuxième tiers avec deux orbes (personne n'y a joué).
 
+### Grosbec abîmé en vrais modèles ; le Sage et l'Alchimiste (6 décembre ; en ligne à 20 h 17, version 1796584667-af11)
+
+Romain, par écrit, 18 h 36 : « les 3 modèles différents de Grosbec : le premier, c'est bon ; le deuxième un peu détruit ; le troisième très très
+abîmé. Tu vas modéliser ça sur Higgsfield. Et fais-moi aussi les 2 autres personnages : le Sage et l'Alchimiste, le modèle 3D, pareil » que le Barde.
+Higgsfield : environ 630 crédits pour les deux chantiers (il en reste 5 312).
+
+**Grosbec abîmé** (`origine/armure/pieces-abimees/`) :
+- 15 images de pièces abîmées faites d'après ses pièces propres (GPT Image 2.6) : au deuxième tiers, la cuirasse (face et dos, le ventre fendu,
+  les tuyaux qui brillent), le casque, l'épaulière, la jupe, cabossés et fendus ; au troisième, les neuf pièces très abîmées (fissures rouges,
+  rouille, lanterne cassée, crête du casque presque arrachée, jupe en lambeaux) : `images/` ; puis 13 objets 3D (Meshy, 30 crédits chacun) :
+  `glb/` (`travaux-higgsfield.txt` : les numéros).
+- `outils/armure/plan2.json`, `plan3.json` : le plan de l'armure propre, où les pièces abîmées remplacent les propres (`comme` : la pièce propre).
+  **`assembler.py` pose chaque pièce abîmée sur la propre** (`aligner`) : Meshy rend tout à la même hauteur, une pièce qui a perdu un morceau (le
+  casque sans sa crête) serait grossie ; ici une échelle et un décalage trouvés en rapprochant les deux surfaces (seuls les 60 % de points les mieux
+  appariés comptent), puis la taille et la place de la propre servent de mesure. Même squelette, mêmes os, mêmes coupes. Une règle de lueur en plus
+  pour les fissures rouges (`fissures`). Images assemblées : `assemblee/t2-*.png`, `t3-*.png`.
+- `origine/glb/armure-tiers2.glb` (3,6 Mo, 38 244 triangles), `armure-tiers3.glb` (4,1 Mo, 39 268) → `site/armure2.json`, `armure3.json`.
+- **Dans le jeu** (`src/main.js`, après le chargement de l'armure) : les deux modèles sont chargés après lui, sans rien bloquer, et branchés sur
+  son squelette (même matière : même programme de dessin, ses images envoyées tout de suite : pas d'à-coup) ; `avancerForme` montre celui du
+  tiers au moment du choc. Au troisième tiers : plus de fissures peintes (elles sont dans le modèle), un peu moins éteint ; l'avant-bras droit
+  et la main restent cachés (la main d'énergie). **Le ventre peint (les tuyaux qui brillent) reste au deuxième tiers** : sur le téléphone,
+  Grosbec fait une centaine de points de haut, et sans lui le deuxième modèle ne se distingue presque pas du premier (photos :
+  `outils/photos_grosbec.py`). S'ils n'arrivent pas, les effets peints d'avant.
+- Vérifié : `essai_retours.py forme` (avec et sans les modèles), les 52 règles, `mesure_programmes.py` (aucun programme préparé en cours de jeu).
+
+**Le Sage et l'Alchimiste** (jouables sur la place de nuit, comme le Barde : mêmes règles, mêmes boutons, mêmes temps et dégâts ; deux boutons
+jaunes de plus sur le premier écran ; « Rejouer » garde le héros) :
+- Les modèles, comme le Pisteur : leurs héros en volume (`origine/sage-ref-3vues.png`, `alchimiste-ref-3vues.png`) → une feuille de personnage
+  dans le style du Pisteur (Nano Banana 2.1, deux essais chacun : `origine/sage-image-a.jpg` et `-b`, `alchimiste-image-a.jpg` et `-b` ; les « a »
+  choisies) → les trois vues découpées (`sage-vues/`, `alchimiste-vues/`) → Meshy, texturé, articulé, en A, 1,5 m, avec l'attente « Idle » :
+  `origine/sage-base.glb`, `alchimiste-base.glb` (**ne pas jeter**). Ce que Meshy a changé : le Sage a deux tresses au lieu d'une (sans perles) ;
+  l'Alchimiste a deux sangles croisées dans le dos.
+- Leurs mouvements (8 crédits chacun ; `heros_anim.mjs` : le mouvement seul, remis sur place) : marche `Casual_Walk` (30) ; course : le Sage
+  `Run_03` (15), l'Alchimiste `Lean_Forward_Sprint` (509) ; saut `Jump_Over_Obstacle_2_inplace` (642) ; projeté `Jump_and_Slam_Back_Down` (382) ;
+  le Sage : glace `mage_soell_cast_3` (132), feu `Charged_Spell_Cast` (125), soin `mage_soell_cast` (129) ; l'Alchimiste : glace
+  `Over_Shoulder_Throw` (421), feu `Crouch_Charge_and_Throw` (398), soin `Stand_and_Drink` (342 : elle boit une potion).
+  `origine/glb/s-*.glb`, `a-*.glb` → `site/s-*.json`, `a-*.json` ; `site/sage.json`, `alchimiste.json`.
+- **Leurs sorts** (§ 18.14, décidés le 26 novembre) : le Sage, un **éclat de glace** qui file pointe en avant (un trait bleu fin derrière lui)
+  et **la roue de feu** : une rune qui **se dessine petit à petit devant lui pendant les 3 s** (elle sert de barre de chargement), puis part en
+  tournant ; l'Alchimiste, une **fiole de glace** qui tourne et une **fiole de feu avec sa flamme au-dessus** (le Molotov). Une lueur grossit
+  dans la main (ou la pierre du bâton) pendant la charge. Le **bâton du Sage** est fait par programme (Meshy ne garde pas ce qu'on tient),
+  dans sa main droite, avec une pierre bleue qui brille. `MAGE`, `MAGES`, `GESTES_MAGE`, `preparerMage`, `chargeMage`, `poidsGeste`.
+- **Leurs gestes** : le film du sort avance avec la charge, calé pour que la main lâche le sort au moment où il part (`GESTES_MAGE` : début,
+  lâcher, fin ; mesurés par `outils/gestes_mages.py`), puis la fin du geste ; coupé (on bouge, on saute) : il s'efface.
+- Vérifié : `essai_mages.py` (les quatre héros au choix ; pour chacun des deux : son modèle, ses trois sorts, 10 / 50 points, le soin, le sort
+  coupé, aucun programme préparé pendant les sorts), le moteur de Safari (les deux chargent, aucune erreur) ; photos : `outils/photos_mages.py`.
+  **Pas vérifié** : un vrai téléphone ; ce que Romain en pense. **Pas fait** : leurs propres sons (ils ont ceux du Barde : le luth pendant la
+  charge) ; la phase 1 et les combats de l'enquête 10 (seulement la place de nuit de l'essai).
+
 ### Les sons ; l'orbe portée, la coque, le rayon (6 décembre ; en ligne à 19 h 26, version 1796581700-c383)
 
 Romain, par écrit, 18 h 36 : « les orbes, quand on les a sur soi, le timer s'arrête, pète plus » ; « 2 secondes de plus sur le
