@@ -48,7 +48,8 @@ dv = ndimage.distance_transform_edt(VERT) * fin
 dv = dv.reshape(ny, kf, nx, kf).min(axis=(1, 3))
 vert = np.clip(np.round(dv * 100), 0, 255)
 DATA = {'dx': MO['dx'], 'cpas': MO['pas'] * k, 'cnx': nx, 'cny': ny, 'x0': MO['x0'], 'y0': MO['y0'], 'mur': b64(mur), 'dobs': b64(dobs), 'idobs': b64(ido), 'vert': b64(vert),
-        'obs': MO['obs'], 'rondes': MO['rondes'], 'routes': MO['routes'], 'postes': MO['postes'], 'portes': MO['portes'], 'temple': SJ['temple']}
+        'obs': MO['obs'], 'rondes': MO['rondes'], 'routes': MO['routes'], 'postes': MO['postes'], 'portes': MO['portes'], 'temple': SJ['temple'],
+        'feu': (lambda f: {k: v for k, v in json.load(open(f)).items() if k != 'source'} if os.path.exists(f) else None)(os.path.join(SALLE, 'feu', 'feu.json'))}   # (la nappe de feu : quand le feu arrive et s'éteint, case par case — salle/feu/preparer_feu.py)
 DEP = (round(SJ['depart']['x'] + MO['dx'], 2), round(SJ['depart']['y'], 2))
 
 # ---------- les règles du combat de la phase 1, recopiées, avec les retouches du combat en 3D (combat-pisteur-3d/construire.py) ----------
@@ -71,7 +72,7 @@ golems = rep(golems, "function chasseSansVue(g,dt){\n  g.regC=g.fa;\n",
   "  if(g.type==='chien'&&!P.ombre&&!g.bruit&&tReel-g.suT<12&&suivreTrace(g,dt))return;\n")
 # (phase 2) les coups sur le dos de l'armure passent par blesserG (src/phase2.js) ; la danse des anneaux mène les golems
 golems = rep(golems, 'function blesserG(g,dmg,src,opt){', 'function blesserG0(g,dmg,src,opt){')
-golems = rep(golems, "    if(g.etat!=='normal')IA[g.type](g,dt,d);", "    if(PH2.danse&&p2Danse(g,dt)){}   /* (phase 2, tiers 3 : la danse des anneaux) */\n    else if(g.etat!=='normal')IA[g.type](g,dt,d);")
+golems = rep(golems, "    if(g.etat!=='normal')IA[g.type](g,dt,d);", "    if(PH2.danse&&p2Danse(g,dt)){}   /* (phase 2, tiers 3 : la danse des anneaux) */\n    else if((PH2.avert||PH2.vg)&&p2Abri(g,dt)){}   /* (phase 2 : la nappe de feu arrive, il s'abrite) */\n    else if(g.etat!=='normal')IA[g.type](g,dt,d);")
 vagues = lire(os.path.join(C2, 'vagues.js'))
 i = vagues.index('const ROUTES={'); j = vagues.index('};', i) + 2
 vagues = vagues[:i] + 'const ROUTES=MO.routes;   /* (le temple : salle/generer.py) */' + vagues[j:]
@@ -137,6 +138,9 @@ mj = rep(mj, "import SJ from '../site/pisteur/salle.json';", "import SJ from %s;
 for f in ('fond.jpg', 'prof.png', 'portes.png', 'anim.png', 'sol.png'):
     mj = rep(mj, "'pisteur/%s'" % f, "'temple/%s'" % f)
 mj = rep(mj, ".concat(COMBAT ? ['golems'] : [])", ".concat(COMBAT ? ['golems', 'grosbec'] : [])")   # (Grosbec de dos : src/rendu-p2.js)
+import importlib.util as _iu
+_sp = _iu.spec_from_file_location('fond_p2', os.path.join(ici, 'src', 'fond-p2.py')); _fp = _iu.module_from_spec(_sp); _sp.loader.exec_module(_fp)
+mj = _fp.appliquer(mj, rep)   # (les lumières naturelles, la nappe de feu, les abris, la danse : src/fond-p2.py)
 open(os.path.join(BUILD, 'main-temple.js'), 'w', encoding='utf8').write(mj)
 rd = lire(os.path.join(C3D, 'src', 'rendu3d.js'))
 open(os.path.join(BUILD, 'rendu3d.js'), 'w', encoding='utf8').write(rd)
@@ -157,6 +161,8 @@ def copie(a, b):
         subprocess.run(['node', os.path.join(out, 'alleger-anime.mjs'), a, b, str(n)], check=True); open(fm, 'w').write(marque); return
     if not os.path.exists(b) or os.path.getmtime(b) < os.path.getmtime(a) or os.path.getsize(a) != os.path.getsize(b): shutil.copy2(a, b)
 for f in ['fond.jpg', 'prof.png', 'anim.png', 'portes.png', 'sol.png']: copie(os.path.join(SALLE, f), os.path.join(SITE, 'temple', f))
+os.makedirs(os.path.join(SITE, 'temple', 'feu'), exist_ok=True)
+for f in ['feu.mp4', 'feu.webm', 'feu-ref.jpg']: copie(os.path.join(SALLE, 'feu', f), os.path.join(SITE, 'temple', 'feu', f))
 for f in os.listdir(os.path.join(E3, 'site')):
     if f == 'pisteur.json' or re.match(r'p-.*\.json$', f) or f in ('armure.json', 'armure-pied.json', 'armure-sort.json', 'armure-main-d.json', 'armure-coup.json', 'armure-parle.json'):
         copie(os.path.join(E3, 'site', f), os.path.join(SITE, f))

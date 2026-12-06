@@ -8271,7 +8271,7 @@ Tout le fil est gardé dans `claude/combat-pisteur-decisions-orales-25-novembre-
 
 - **Le combat de l'Alchimiste, version 19 (6 décembre, 10 h 35)** [Romain, 9 h 33 : Grosbec « pas de très bonne qualité », « j'aime bien les animations qu'il fait », « il se déplace », « collé par-dessus les bestioles » ; « le reste, c'est bon »]. **Règle nouvelle, la vague selon la taille** [Romain, 9 h 34] : la vague repousse très loin les petits golems rapides et nombreux, de moins en moins loin à mesure qu'ils sont gros, et à peine les colosses et les gros boss (un pas en arrière, sans tomber) — « sinon on n'utilise que la vague ». **Grosbec** : ses images sont à la taille de l'écran (nettes), il reste à sa place pendant ses gestes (ses pieds reposés au sol), et il est dessiné derrière tout ce qui marche sur le parvis. Sources et détail : `jeu/maquettes/combat-alchimiste/LISEZ-MOI.md` (« La version 19 »).
 
-### 18.26 Chantier 6 : la phase 2 du Pisteur, dans le temple blanc (6 décembre, 14 h 12 → 15 h 32) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/AWFxFMk7sDBrSiY3Ehipfy (version 1, `1796567550-5e68`) ; PAS ENCORE JOUÉE PAR ROMAIN ; LA SALLE EST PROVISOIRE
+### 18.26 Chantier 6 : la phase 2 du Pisteur, dans le temple blanc (6 décembre, 14 h 12 → 19 h 05) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/AWFxFMk7sDBrSiY3Ehipfy (version 3, `1796579187-d6c4` : la salle peinte par Higgsfield, puis les retours de Romain de 17 h 56) ; VUE PAR ROMAIN EN VERSION 2
 
 Sources : `jeu/maquettes/phase2-pisteur/` (`LISEZ-MOI.md` : tous les fichiers, tous les chiffres). Le combat du Pisteur de la phase 1 (`combat-pisteur-3d`) n'est pas touché : la phase 2 lui emprunte ses règles et ses modèles et ajoute les siennes par-dessus.
 
@@ -8318,7 +8318,24 @@ Sources : `jeu/maquettes/phase2-pisteur/` (`LISEZ-MOI.md` : tous les fichiers, t
 - Les fichiers et l'ordre pour tout refaire : `jeu/maquettes/phase2-pisteur/LISEZ-MOI.md` (« La salle peinte par Higgsfield »).
 - **Ouvert** : l'avis de Romain en jouant. **Ne rien construire de plus sans son go.**
 
-### 18.27 La phase 3 contre Raban : premières images de la salle et de Raban (6 décembre, 17 h 05) — PROPOSITIONS HIGGSFIELD, RIEN DE CHOISI, RIEN DE CONSTRUIT
+**Puis, les retours de Romain (6 décembre, 17 h 56, à la voix) — EN LIGNE, version 3, `1796579187-d6c4` (vers 19 h 05), même adresse ; PAS ENCORE REJOUÉE PAR ROMAIN**
+- [Romain] « Les effets des lampes, des lumières, des braseros… pas très bien faits. **Des effets plus naturels.** »
+- [Romain] « **La nappe de feu**, c'est pareil : il faut qu'elle soit **beaucoup plus jolie**, parce qu'on a fait une nappe de feu très jolie **dans la phase 2 de l'autre côté** (Barde, Alchimiste, Sage). Là, c'est vraiment un effet très moche. **Mets vraiment le paquet sur cet effet.** À la limite, tu peux générer sur Higgsfield un truc plus joli. »
+- [Romain] « Sur l'effet de fin, **quand il fait la danse**, essaie de faire à peu près **les mêmes effets que sur la phase 2 des autres personnages**. »
+- [Romain] « **Les personnages adverses doivent se mettre aussi à l'abri**, sinon ils se prennent les dégâts de la vague de feu. »
+- [Romain] « **La console**, qu'elle soit **mieux indiquée** : on peut l'esquiver sans la voir, et ne pas savoir quoi faire du code. Il faut que ce soit **vraiment clair**. »
+- **Fait [Claude]** :
+  - **Les lumières** : plus de taches de couleur posées sur la peinture ; **la lumière peinte vit** : elle vacille autour de chaque brasero comme un vrai feu, elle respire doucement autour du cristal, des lampes et d'Elyra ; les flammes peintes ondulent ; des braises au-dessus des braseros.
+  - **La nappe de feu** : **une vidéo Higgsfield faite sur ce temple** (Seedance 2.5, d'après la peinture : le feu sort de la grande porte et roule sur le marbre ; deux vidéos, **256 crédits**), recalée au pixel, comme la vague de Romain de l'autre phase 2. On ne montre que ce qu'elle change sur le sol, **repeint en vraies flammes** (du rouge sombre au jaune, des volutes, des veines claires qui coulent vers nous, le front qui brille, des braises qui montent) ; les murs, les colonnes et les statues **prennent la lumière du feu** ; le feu éclaire le Pisteur (moins à l'abri). **Les règles suivent la vidéo** : on brûle là où elle montre le feu, au moment où elle le montre.
+  - **Les abris** : 2,6 s avant, ils s'éclairent **en bleu** ; pendant le feu, le marbre y reste, éclairé par le feu tout autour, bordé d'**une flamme qui ondule** ; ils sont dessinés un peu plus petits que dans les règles (on ne s'y croit jamais à l'abri à tort).
+  - **La danse** : **le même dessin que la danse de l'autre phase 2** (l'énergie rouge et dorée dans le sol, l'éclat, des étincelles) ; **l'anneau sûr est cerné de bleu**, comme les abris.
+  - **Les gardes s'abritent** [Romain] : dès le « Cache-toi ! », chacun file vers la place abritée la plus proche et y attend la fin du feu ; ceux qui restent dans le feu brûlent.
+  - **La console** [Romain : « vraiment clair »] : quand le code est crié, « **À la console !** » au-dessus du Pisteur et les trois symboles s'envolent vers elle ; **un rai de lumière bleue** monte de la console ; le cercle au sol bat ; **des flèches de lumière au sol, aux pieds du Pisteur, filent vers elle** ; une bulle avec les trois symboles au-dessus d'elle ; hors de l'écran, **un rond bleu au bord de l'écran** montre où elle est.
+- **[Claude, à valider]** : le feu fait **60 points au plus par nappe** au Pisteur (avant : sans limite ; 30 par seconde) ; les gardes **15 points par demi-seconde, 90 au plus** ; la nappe dure **8 s** (la vidéo) et commence **1 s** après le début de la vidéo ; le bleu des abris et de l'anneau sûr ; la vidéo gardée (l'autre essai, `f2683117`, est dans les sources).
+- **Vérifié** : les 32 règles ; des photos de la nappe à plusieurs instants, des abris, de la console (proche, loin, dessus), de la danse ; deux chiens à l'abri : 0 point perdu. **Pas vérifié** : le mouvement en vrai (seulement des photos), un vrai téléphone (la nappe demande plus de calcul pendant 8 s). Détail : `jeu/maquettes/phase2-pisteur/LISEZ-MOI.md` (« Les retours de Romain »).
+- **Ouvert** : l'avis de Romain en jouant. **Ne rien construire de plus sans son go.**
+
+### 18.27 La phase 3 contre Raban : les images de la salle, de Raban et d'Elyra (6 décembre, 17 h 05, puis 18 h 15) — PROPOSITIONS HIGGSFIELD, RIEN DE CHOISI, RIEN DE CONSTRUIT
 
 **D'où ça vient** : Romain, par écrit, 16 h 54 : « On va commencer à pouvoir attaquer la phase 3. Travaille avec Higgsfield pour générer la salle et tout ce dont tu as besoin. » Le détail (jobs, tailles, fichiers) : `jeu/maquettes/phase3-raban/LISEZ-MOI.md`.
 
@@ -8330,3 +8347,12 @@ Sources : `jeu/maquettes/phase2-pisteur/` (`LISEZ-MOI.md` : tous les fichiers, t
 3. **Raban** : le sorcier de cristal (couronne d'éclats, robe de cristal, veines rouges, ailes de corbeau) colle à la Bible ; l'homme-corbeau au crâne à bec ressemble trop à un golem.
 
 **En attente** : le choix de Romain (le lieu, Raban), puis son go pour la suite (la salle propre et la même vide pour les découpes, la caméra ; la planche de Raban, puis son modèle 3D).
+
+**2ᵉ tour (18 h 15)** — Romain, à la voix, vers 18 h 05, sans choisir dans le 1ᵉʳ tour :
+- **Il manque Raban, Elyra et la salle du temple : on les génère** [Romain].
+- **Raban** [Romain] : **un homme de cristal**, avec **un habit à plumes en forme de corbeau** ; **son habit et sa peau sont un peu changés en cristal** ; **une lumière un peu rougeâtre**.
+- **Elyra** [Romain] : **une grande alchimiste changée en cristal** ; **il se dégage d'elle une lumière un peu dorée**.
+- **Le temple** [Romain] : repartir de **l'image de la phase 2 du Pisteur** (§ 18.26, la salle peinte par Higgsfield) : **marbre blanc, dorures en or, cristal un peu blanc**.
+- **Le style** [Romain] : **l'esthétique du Pisteur depuis le début, l'effet 3D**.
+- **Proposé** [Claude, pas validé] (détail : `jeu/maquettes/phase3-raban/LISEZ-MOI.md`) : le temple en **grande salle ronde ouverte** (colonnes au bord seulement, prison brisée au fond, Elyra en statue, lanterne, statue cassée, fontaine), recommandé pour la phase 3 ; **la salle du Pisteur juste après** (même cadrage, prison brisée, bancs enlevés) ; **Raban au manteau de plumes** (homme de cristal fumé, fissures et yeux rouges ; recommandé) ou **à capuche et ailes repliées** (visage de corbeau) ; **Elyra en robe de lumière** (cristal laiteux, lumière dorée, fioles ; recommandée) ou **en manteau d'alchimiste** (tresse, bandeau d'or, bottes). Personnages en trois vues, prêts pour un modèle 3D.
+- **À trancher** : la salle ; Raban ; Elyra ; « la statue ! » (Elyra devenue statue + la statue cassée des endroits sûrs).

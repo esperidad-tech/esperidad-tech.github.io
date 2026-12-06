@@ -103,6 +103,11 @@ else:
     fl = cv2.resize((IDX == I_FLAMME).astype(np.uint8) * 255, (AW, AH), interpolation=cv2.INTER_AREA)
 fl = cv2.dilate(fl, np.ones((3, 3), np.uint8))
 anim = np.zeros((AH, AW, 3), np.uint8); anim[..., 2] = cv2.GaussianBlur(fl, (0, 0), 1.2)
+if PEINT:   # (bleu : ce que la nappe de feu ne doit pas repeindre — le cristal, Raban, Elyra : leur lumière seulement)
+    garde = np.zeros((H, W), np.uint8)
+    for k_ in ('cristal', 'elyra'): garde[MASQ[k_]] = 255
+    garde = cv2.dilate(garde, np.ones((9, 9), np.uint8))
+    anim[..., 0] = cv2.GaussianBlur(cv2.resize(garde, (AW, AH), interpolation=cv2.INTER_AREA), (0, 0), 1.5)
 cv2.imwrite(os.path.join(OUT, 'anim.png'), anim)
 FL = []
 for o in FLAMMES:
@@ -145,6 +150,8 @@ def lueur(x, y, z, coul, rayon):
     u, v_ = pix(x, y, z); return dict(u=round(u, 1), v=round(v_, 1), r=round(rayon * F / (DMAX - y), 1), coul=coul, x=x, y=y, z=z, larg=rayon)
 CR = [lueur(C['x'], C['y'], 3.0, 0xff7080 if PEINT else 0x9a6bff, 1.0 if PEINT else 1.6), lueur(E['x'], E['y'], 1.6, 0xffc860, 0.9), lueur(LANTERNES['or_'][0], LANTERNES['or_'][1], 2.2, 0xffc060, 0.55),
       lueur(LANTERNES['rouge'][0], LANTERNES['rouge'][1], 2.2, 0xff3020, 0.55), lueur((CONSOLE['x0'] + CONSOLE['x1']) / 2 + 0.2, (CONSOLE['y0'] + CONSOLE['y1']) / 2, CONSOLE['h'] + 0.05, 0x60e8ff, 0.6), lueur(C['x'], C['y'], 5.4, 0xe8f0ff if PEINT else 0xb090ff, 0.8)]
+if PEINT:   # (6 déc., 17 h 56 : combien de petites lueurs montent de chacune — des grains d'or autour d'Elyra, quelques braises rouges du cristal, rien ailleurs)
+    for c_, n_ in zip(CR, (5, 12, 0, 0, 0, 0)): c_['part'] = n_
 
 # ---------- les cases (0,2 pas) pour le reste du moteur ----------
 PAS, X0G, NX, NY = 0.2, -2.0, 180, 108

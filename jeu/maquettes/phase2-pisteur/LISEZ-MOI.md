@@ -8,8 +8,9 @@ ne faut pas faire d'erreur » ; « les vagues d'ennemis arrivent au fur et à me
 « un temple un peu blanc, très luxueux »**, **provisoire** (« dès que je rajoute des crédits à Higgsfield, on la fera par Higgsfield »).
 Tout le reste vient de la Bible : § 18.4 (« le jeu du Pisteur »), § 18.14 (point 11), § 18.24.
 
-**En ligne, page à part, hors du jeu : https://claude.ai/artifact/AWFxFMk7sDBrSiY3Ehipfy** (version 2, `1796574059-639d`, 6 décembre,
-17 h 20 : la salle peinte par Higgsfield ; version 1, `1796567550-5e68`, 15 h 32 : le temple de Blender). Les modèles (Pisteur, golems, armure) y sont recopiés côté serveur depuis la page du combat du Pisteur en 3D et celle de l'essai.
+**En ligne, page à part, hors du jeu : https://claude.ai/artifact/AWFxFMk7sDBrSiY3Ehipfy** (version 3, `1796579187-d6c4`, 6 décembre,
+vers 19 h 05 : la nappe de feu, les lumières, la danse, la console, les gardes à l'abri — les retours de Romain de 17 h 56 ; version 2,
+`1796574059-639d`, 17 h 20 : la salle peinte par Higgsfield ; version 1, `1796567550-5e68`, 15 h 32 : le temple de Blender). Les modèles (Pisteur, golems, armure) y sont recopiés côté serveur depuis la page du combat du Pisteur en 3D et celle de l'essai.
 
 ## Les fichiers
 
@@ -25,7 +26,13 @@ Tout le reste vient de la Bible : § 18.4 (« le jeu du Pisteur »), § 18.14 (p
 - `src/phase2.js` : **les règles de la phase 2** (ajoutées aux règles du combat du Pisteur de la phase 1, qui ne changent pas).
   En tête, `P2P` : tous les chiffres, chacun marqué (R) Romain ou (C) Claude.
 - `src/rendu-p2.js` : ce que la 3D montre en plus : Grosbec de dos (le modèle de l'armure en pièces rigides et ses gestes), son aura
-  de feu, le rayon d'or d'Elyra qui entre dans son dos, les orbes, les flammes de la vague, les éclats.
+  de feu, le rayon d'or d'Elyra qui entre dans son dos, les orbes, la vidéo de la nappe de feu (son horloge suit les règles), les
+  braises, la carte des abris, les étincelles de la danse, le rai de lumière de la console et la flèche au bord de l'écran, les éclats.
+- `src/fond-p2.py` : les retouches du **fond peint** (le moteur recopié, `build/main-temple.js` ; `essai-3d/src/main.js` n'est pas
+  touché) : les lumières qui vivent, la nappe de feu, les abris, la danse des anneaux.
+- `salle/feu/` : les deux vidéos Higgsfield du feu (Seedance 2.5, d'après la peinture ; gardée : `b13cbde7`) et `preparer_feu.py`
+  (recale la vidéo au pixel sur la peinture, trouve **quand le feu arrive et repart** sur chaque case du sol, 0,25 pas, et la lumière
+  du feu image par image) → `salle/site/feu/` (`feu.mp4`, `feu.webm`, `feu-ref.jpg`, `feu.json`).
 - `src/page-p2.html`, `src/page-p2.css` : la console, les symboles criés par ceux de devant, le code du Pisteur, « Cache-toi ! », le
   compte à rebours quand il est à terre.
 - `construire.py` : assemble la page dans `site/` à partir du combat du Pisteur en 3D (`../combat-pisteur-3d/`, **sans le modifier**),
@@ -49,9 +56,11 @@ Tout le reste vient de la Bible : § 18.4 (« le jeu du Pisteur »), § 18.14 (p
   (20 points). Elle explose aussi à travers les colonnes.
 - **Tiers 3** (R) : **des cuirassés**, **un seul colosse** au milieu du tiers, et **la danse des anneaux** (une par minute, 20 s,
   30 points par anneau qui éclate ; les gardes dansent aussi et oublient le Pisteur ; un seul anneau reste calme, et il bouge).
-- **La vague de flammes** (tiers 1 et 2) : « Pisteur, cache-toi ! » (🔥, ce que crient ceux de devant), puis un mur de feu part des pieds
-  de Grosbec et traverse la salle ; **derrière une colonne, une statue, un paravent, on est à l'abri** ; les golems ne craignent pas
-  le feu (R). (C : toutes les 40 à 55 s, 2,6 s de préavis, 9 pas par seconde, 30 points par seconde.)
+- **La nappe de feu** (tiers 1 et 2) : « Pisteur, cache-toi ! » (🔥, ce que crient ceux de devant) et les abris s'éclairent en bleu
+  pendant 2,6 s ; puis le feu de la vidéo part du fond et recouvre la salle (8 s) ; **derrière une colonne, une statue, un paravent,
+  on est à l'abri**. Le feu brûle **là où la vidéo le montre** (`feu.json`) : 30 points par seconde, **60 au plus par nappe** (C).
+  **Les gardes s'abritent aussi** (R, 17 h 56) : dès le préavis, chacun file vers la place abritée la plus proche (pas trop à la même
+  place) ; pris dans le feu, ils perdent 15 points par demi-seconde, 90 au plus (C). Toutes les 40 à 55 s (C).
 - **La mort** (R) : 10 s à terre ; il garde ce qu'il a fait (le code, les points sur l'armure) ; pas d'escouade nouvelle pendant ce
   temps ; il revient dans la niche, dans l'ombre, et les golems l'oublient.
 - **Bandages illimités** ; **ses trois cartes dorées** (la flèche, le sifflet, la cape) comme dans la phase 1 (C : rendues à chaque tiers).
@@ -85,6 +94,38 @@ Romain, 16 h 55 : « J'ai des crédits, génère la salle. »
   **Pas vérifié à la main, objet par objet** : les contours trouvés par GrabCut (quelques pixels de flou par endroits : les lanternes,
   les vasques). Si Romain préfère faire ses découpes à la main (comme pour la salle de la phase 1), un calque par objet suffit.
 
+## Les retours de Romain (6 décembre, 17 h 56) — version 3
+
+Romain, à la voix : les lampes et les braseros « pas très bien faits », « des effets plus naturels » ; la nappe de feu « vraiment très
+moche » : « beaucoup plus jolie », « comme dans la phase 2 de l'autre côté », « mets vraiment le paquet », « tu peux générer sur
+Higgsfield » ; la danse : « les mêmes effets que la phase 2 des autres » ; « les personnages adverses doivent se mettre aussi à
+l'abri, sinon ils se prennent les dégâts » ; la console « mieux indiquée » : « on peut l'esquiver sans la voir et ne pas savoir quoi
+faire du code ».
+- **Les lumières** : plus aucune tache de couleur ajoutée par-dessus la peinture. **La lumière peinte vit** : elle vacille autour de
+  chaque brasero (trois vitesses mêlées, comme un vrai feu), elle respire doucement autour du cristal, des lampes et d'Elyra ; les
+  flammes peintes ondulent (aussi celles redessinées devant le Pisteur) ; six braises par brasero.
+- **La nappe de feu** : **une vidéo Higgsfield faite sur CE temple** (Seedance 2.5, à partir de la peinture : le feu sort de la grande
+  porte et roule sur le marbre ; 2 vidéos, gardée `b13cbde7`), recalée au pixel. Dans le jeu, on ne montre que **ce que la vidéo
+  change sur le sol**, et on la **repeint en vraies flammes** : son mouvement (le front, les vagues) reste, ses couleurs vont du rouge
+  sombre au jaune, avec des volutes qui tournent et des veines claires qui coulent vers nous ; le front du feu brille ; des braises
+  montent de la nappe. Les murs, les colonnes et les statues **prennent la lumière du feu** (la clarté de la vidéo, teintée de feu ;
+  le cristal, Raban et Elyra rougissent seulement). **Les abris** : le marbre reste, éclairé par le feu tout autour, bordé d'**une
+  flamme qui ondule** ; ils sont dessinés **un peu plus petits que dans les règles** (on ne s'y croit jamais à l'abri à tort). Le feu
+  éclaire le Pisteur (moins dans un abri).
+- **La danse des anneaux** : le même dessin que la danse de la phase 2 des trois de devant (l'énergie rouge et dorée qui court dans
+  le sol, l'éclat) ; **l'anneau sûr est cerné de bleu** (comme les abris) ; des étincelles quand les anneaux éclatent.
+- **Les gardes à l'abri** : voir « La nappe de feu » plus haut ; la vérification : deux chiens à l'abri, 0 point perdu.
+- **La console** : quand le code est crié, « **À la console !** » au-dessus du Pisteur, les trois symboles s'envolent de ceux de devant
+  vers elle ; **un rai de lumière bleue** monte de la console (des étincelles bleues dedans), le cercle au sol bat et envoie des
+  ondes ; **des flèches de lumière au sol, à ses pieds, filent vers elle** ; au-dessus, une bulle avec les trois symboles ; quand elle
+  est hors de l'écran, **un rond bleu au bord de l'écran** (avec les symboles) montre où elle est.
+- **La vidéo du feu est chargée en entier en mémoire** (`fetch` puis `blob:`) : on peut se placer à n'importe quel instant, même si
+  le serveur ne sait pas envoyer un morceau du fichier.
+- **Crédits Higgsfield** : les deux vidéos du feu (voir PASSATION).
+- **Vérifié** : les 32 règles ; les photos de la nappe à 2,3 / 3,5 / 5 / 6,8 s, des abris, de la console (proche, loin, dessus), de la
+  danse (`tests/p2effets.py`, `tests/p2console.py`, `tests/p2feu3.py`). **Pas vérifié** : le mouvement (seulement des photos), un vrai
+  téléphone (la nappe calcule plus de choses sur le sol pendant 8 s).
+
 ## Le temple provisoire (Blender, aucun crédit) — remplacé par la peinture
 
 Marbre blanc veiné, joints d'or, colonnes baguées d'or, statues, paravents, vasques, braseros, bancs ; **le cristal de Raban** au
@@ -100,6 +141,8 @@ de Romain (Higgsfield) : il faudra alors refaire `temple.py` (les places) d'apr�
   quatre au plus, le faux devant, l'aura qui brûle, la console, l'erreur qui fait venir une escouade, le code bon, plus d'escouade
   après, les 200 points, le code du Pisteur, le passage au tiers 2, l'orbe à la bonne et à la mauvaise lanterne, la vague (brûle à
   découvert, pas derrière une colonne), la mort (10 s, pas d'escouade, retour dans la niche), le tiers 3, la danse, le colosse.
+  Les effets (version 3) : `tests/p2effets.py 8780 <dossier>` (la nappe, les abris, la console, la danse, les braseros),
+  `tests/p2console.py`, `tests/p2feu3.py`.
 - **Pas vérifié** : un vrai téléphone ; le plaisir et la difficulté (personne n'y a joué) ; les quatre tablettes ensemble.
 - **Comme la phase 1** : on joue l'écran couché (debout, la page demande de tourner le téléphone) ; pas d'explication en images avant
   (ce sera au moment d'assembler l'enquête 10, chantier 10).

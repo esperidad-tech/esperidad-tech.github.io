@@ -33,3 +33,15 @@
 #p2mort b{font-family:Cinzel,Georgia,serif;font-size:5rem;color:#fff;text-shadow:0 3px 0 #000,0 0 .5em rgba(0,0,0,.8)}
 #p2crier{position:fixed;z-index:3;top:calc(.5rem + env(safe-area-inset-top));left:calc(50% + 9rem);width:2.6rem;height:2.6rem;border-radius:.7rem;border:1px solid #3d5078;background:#22304b;font-size:1.3rem;padding:0}
 #p2crier.on{display:block}
+/* la console, quand le code attend (6 déc., 17 h 56 : « qu'elle soit mieux indiquée ») : ses symboles au-dessus d'elle, une flèche qui saute ; au bord de l'écran quand elle n'y est pas */
+#p2guide{position:fixed;z-index:3;pointer-events:none;transform:translate(-50%,-100%);flex-direction:column;align-items:center;gap:.1rem;transition:opacity .2s}
+#p2guide.on{display:flex}
+#p2guide .bulle{display:flex;gap:.25rem;background:rgba(10,30,44,.88);border:2px solid #7fe8ff;border-radius:1rem;padding:.2rem .5rem;box-shadow:0 0 1.1em rgba(110,230,255,.8),inset 0 0 .6em rgba(110,230,255,.35)}
+#p2guide .bulle b{font-size:1.45rem;line-height:1.2}
+#p2guide .fleche{font-size:1.6rem;color:#8ff0ff;text-shadow:0 0 .4em #3ad8ff,0 2px 0 #000;animation:p2saute .7s ease-in-out infinite alternate}
+#p2guide.bord{transform:translate(-50%,-50%);animation:p2appel 1s ease-in-out infinite}
+#p2guide.bord .fleche{animation:none;font-size:2.6rem;width:3.6rem;height:3.6rem;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(10,30,44,.9);border:3px solid #8ff0ff;box-shadow:0 0 1.2em rgba(110,230,255,.9)}
+#p2guide.bord .bulle b{font-size:1.6rem}
+@keyframes p2appel{0%,100%{scale:1}50%{scale:1.12}}
+@keyframes p2saute{0%{translate:0 -4px}100%{translate:0 6px}}
+.p2vol{position:fixed;z-index:5;pointer-events:none;font-size:2.2rem;transform:translate(-50%,-50%) scale(1.6);transition:left .85s cubic-bezier(.5,0,.3,1),top .85s cubic-bezier(.5,.4,.3,1),transform .85s ease-in;filter:drop-shadow(0 0 .35em #7fe8ff)}
