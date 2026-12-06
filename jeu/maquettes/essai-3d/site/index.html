@@ -180,23 +180,25 @@ body.combat #tiers{display:flex}
 <div id="rouge"></div>
 <div id="ips"></div>
 <div id="charge" style="display:none"><i></i></div>
-<div id="choix"><div class="titre">Qui veux-tu essayer ?</div><div class="rang"><button class="jaune" data-q="barde">🎵 Le Barde</button><button class="jaune" data-q="pisteur">🗡️ Le Pisteur</button></div></div>
+<div id="choix"><div class="titre">Qui veux-tu essayer ?</div><div class="rang"><button class="jaune" data-q="barde">🎵 Le Barde</button><button class="jaune" data-q="pisteur">🗡️ Le Pisteur</button></div><div class="rang"><button class="jaune" data-q="sage">📜 Le Sage</button><button class="jaune" data-q="alchimiste">⚗️ L'Alchimiste</button></div></div>
 <div id="tourne">📱↻</div>
 <script>
 /* le héros choisi : ses mouvements, puis le jeu */
 var MOUVEMENTS = {
   barde: { marche: 'anim-marche.json', course: 'anim-charge.json', saut: 'anim-saut.json', projete: 'anim-projete.json' },
+  sage: { marche: 's-marche.json', course: 's-course.json', saut: 's-saut.json', projete: 's-projete.json', glace: 's-glace.json', feu: 's-feu.json', soin: 's-soin.json' },
+  alchimiste: { marche: 'a-marche.json', course: 'a-course.json', saut: 'a-saut.json', projete: 'a-projete.json', glace: 'a-glace.json', feu: 'a-feu.json', soin: 'a-soin.json' },
   pisteur: { marche: 'p-marche.json', course: 'p-course.json', furtif: 'p-furtif.json', guet: 'p-guet.json', saut: 'p-saut.json', d1: 'p-dague1.json', d2: 'p-dague2.json', d3: 'p-dague3.json', assomme: 'p-assomme.json' }
 };
 function choisir(q) {
-  window.QUI = q; window.ANIMS = MOUVEMENTS[q]; document.body.classList.add(q);
+  window.QUI = q; window.ANIMS = MOUVEMENTS[q]; document.body.classList.add(q); if (q === 'sage' || q === 'alchimiste') document.body.classList.add('barde');   // (6 déc. : le Sage et l'Alchimiste jouent sur la place de nuit, avec les boutons du Barde)
   document.getElementById('choix').remove(); document.getElementById('charge').style.display = 'flex';
   var s = document.createElement('script'); s.src = 'essai3d.js'; document.body.appendChild(s);
 }
 document.querySelectorAll('#choix .jaune').forEach(function (b) { b.addEventListener('click', function () { choisir(b.dataset.q); }); });
 document.getElementById('autre').addEventListener('click', function () { location.reload(); });
 /* (6 déc.) repartir d'une page neuve droit dans le combat (« Rejouer », « Tiers 2 »…) : le choix a été laissé dans window.name avant de recharger */
-try { var W = JSON.parse(window.name || '{}'); if (W && W.brumeval) { window.name = ''; window.__intent = W.brumeval; choisir('barde'); } } catch (e) {}
+try { var W = JSON.parse(window.name || '{}'); if (W && W.brumeval) { window.name = ''; window.__intent = W.brumeval; choisir(W.brumeval.qui === 'sage' || W.brumeval.qui === 'alchimiste' ? W.brumeval.qui : 'barde'); } } catch (e) {}
 </script>
 </body>
 </html>

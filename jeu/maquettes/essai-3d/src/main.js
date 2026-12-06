@@ -647,6 +647,37 @@ const SORTS = {
   soin: { petite: '#c8ffd6', charge: 0x8dffb0, main: 0xa0ffc0 },
 };
 function sprite(tex, s, add) { const m = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, toneMapped: false }); const sp = new THREE.Sprite(m); sp.scale.set(s, s, 1); return sp; }
+/* ---------- LE SAGE ET L'ALCHIMISTE (Romain, 6 déc., 18 h 36 : « fais-moi aussi les 2 autres personnages : le Sage et l'Alchimiste, le modèle 3D, pareil »)
+   Sur la place de nuit, comme le Barde (mêmes règles, mêmes boutons, mêmes temps et dégâts), sans luth. Leurs sorts, comme décidé le 26 novembre (§ 18.14) :
+   le Sage, un éclat de glace (« un petit trait bleu tracé d'un coup de bâton, qui part comme un éclat de glace ») et la roue de feu (« une grande rune de feu
+   […] qui se dessine petit à petit pendant les 3 s, puis part en tournant comme une roue de feu ») ; l'Alchimiste, une petite fiole de glace et la fiole de feu
+   (« une sorte de cocktail Molotov, une fiole avec une flamme au-dessus »). Leurs gestes : un mouvement de la bibliothèque Higgsfield par sort (GESTE) ;
+   le geste est calé pour que la main lâche le sort au moment où il part. Modèles : Higgsfield (Nano Banana 2.1 puis Meshy), voir le README. */
+const MAGE = !PIST && (window.QUI === 'sage' || window.QUI === 'alchimiste') ? window.QUI : null;
+const texEclat = toile(128, 64, x => { x.translate(64, 32); const f = () => { x.beginPath(); x.moveTo(-58, 0); x.lineTo(-8, -11); x.lineTo(58, 0); x.lineTo(-8, 11); x.closePath(); };
+  x.shadowColor = 'rgba(120,210,255,1)'; x.shadowBlur = 14; x.fillStyle = 'rgba(110,200,255,1)'; f(); x.fill(); x.shadowBlur = 0;
+  const g = x.createLinearGradient(-58, 0, 58, 0); g.addColorStop(0, 'rgba(40,120,220,.5)'); g.addColorStop(0.6, '#d8f6ff'); g.addColorStop(1, '#ffffff'); x.fillStyle = g; x.save(); x.scale(0.85, 0.7); f(); x.fill(); x.restore();
+  x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(-40, 0); x.lineTo(52, 0); x.stroke(); });   // (pointe vers la droite : on la tourne dans le sens où elle file)
+const texRune = (coul, clair) => toile(256, 256, x => { x.translate(128, 128); x.lineCap = 'round'; x.lineJoin = 'round';
+  const trace = (l) => { x.lineWidth = l; x.beginPath(); x.arc(0, 0, 104, 0, 7); x.stroke(); x.lineWidth = l * 0.6; x.beginPath(); x.arc(0, 0, 84, 0, 7); x.stroke();
+    x.lineWidth = l; x.beginPath(); for (let k = 0; k < 3; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / 3; x[k ? 'lineTo' : 'moveTo'](Math.cos(a) * 80, Math.sin(a) * 80); } x.closePath(); x.stroke();
+    x.beginPath(); x.moveTo(0, -46); x.lineTo(0, 40); x.moveTo(-30, 8); x.lineTo(30, 8); x.stroke(); x.beginPath(); x.arc(0, -10, 12, 0, 7); x.stroke();
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + 0.2; x.beginPath(); x.moveTo(Math.cos(a) * 88, Math.sin(a) * 88); x.lineTo(Math.cos(a) * 100, Math.sin(a) * 100); x.stroke(); } };
+  x.shadowColor = coul; x.shadowBlur = 22; x.strokeStyle = coul; trace(12); x.shadowBlur = 0; x.strokeStyle = clair; trace(4); });
+const texFiole = (liquide, lueur) => toile(96, 128, x => { x.translate(48, 70);
+  x.shadowColor = lueur; x.shadowBlur = 16; x.fillStyle = liquide; x.beginPath(); x.arc(0, 14, 30, 0, 7); x.fill(); x.shadowBlur = 0;
+  x.fillStyle = 'rgba(235,245,255,.35)'; x.beginPath(); x.arc(0, 14, 30, Math.PI * 1.08, Math.PI * 1.92); x.fill();   // (le haut de la boule : du verre vide)
+  x.fillStyle = 'rgba(225,240,255,.55)'; x.fillRect(-8, -36, 16, 26); x.fillStyle = '#9a6a3a'; x.fillRect(-11, -48, 22, 13);   // (le col, le bouchon)
+  x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 3; x.beginPath(); x.arc(0, 14, 30, -1.32, Math.PI + 1.32); x.moveTo(-8, -12); x.lineTo(-8, -36); x.moveTo(8, -12); x.lineTo(8, -36); x.stroke();
+  x.fillStyle = 'rgba(255,255,255,.9)'; x.beginPath(); x.ellipse(-12, 4, 5, 9, 0.5, 0, 7); x.fill(); });
+const texTrainee = coul => { const t = toile(64, 64, x => { const g = x.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.3, coul); g.addColorStop(0.5, 'rgba(255,255,255,1)'); g.addColorStop(0.7, coul); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }); t.wrapS = THREE.RepeatWrapping; return t; };
+const MAGES = MAGE ? {
+  sage: { glace: { tex: texEclat, taille: 1.1, file: true, large: 0.22, ondule: 0 }, feu: { tex: texRune('rgba(255,120,30,1)', '#fff0c8'), taille: 1.5, tourne: 9, large: 0.55, ondule: 0.3 } },
+  alchimiste: { glace: { tex: texFiole('rgba(90,190,255,.95)', 'rgba(120,210,255,1)'), taille: 0.75, tourne: -7, large: 0.25, ondule: 0.4 }, feu: { tex: texFiole('rgba(255,110,30,.95)', 'rgba(255,140,40,1)'), taille: 0.95, tourne: -5, flamme: true, large: 0.4, ondule: 0.6 } },
+}[MAGE] : null;
+const TRAINEE_M = MAGE ? { glace: texTrainee('rgba(130,215,255,1)'), feu: texTrainee('rgba(255,140,50,1)') } : null;
+/* le geste : où on prend le film, quand la main lâche le sort (la main la plus en avant, ou au plus vite pour un lancer), jusqu'où on le joue (en secondes dans le film) */
+const GESTES_MAGE = { sage: { glace: [0.3, 1.37, 2.1], feu: [0, 2.45, 2.7], soin: [0.3, 1.6, 2.3] }, alchimiste: { glace: [1.5, 3.5, 4.1], feu: [2.0, 5.3, 6.2], soin: [1.4, 3.4, 4.6] } };   // [début, la main lâche le sort, fin] (6 déc. : outils/gestes_mages.py ; boire, pour le soin de l'Alchimiste)
 /* les flammes des brasiers, la lumière des lanternes */
 const flammes = [];
 if (!PEINT) for (const b of BRAS) {
@@ -706,14 +737,14 @@ function charger(fichier, ok, ko) {
   }).catch(ko);
 }
 const ANIMS = window.ANIMS || {};
-charger(PIST ? 'pisteur.json' : 'barde.json', g => {
+charger(PIST ? 'pisteur.json' : MAGE ? MAGE + '.json' : 'barde.json', g => {
   const m = g.scene; m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.layers.enable(1); o.receiveShadow = false; o.frustumCulled = false; if (o.material) { o.material.metalness = 0; o.material.envMapIntensity = 0.5; } } });
   m.scale.setScalar(1.55 / 1.5);   // (le modèle fait 1,5 m ; un héros fait environ 1,55 pas)
   corps.add(m); melangeur = new THREE.AnimationMixer(m);
-  if (PIST) preparerPisteur(m); else preparerLuth(m);
+  if (PIST) preparerPisteur(m); else if (MAGE) preparerMage(m); else preparerLuth(m);
   if (g.animations.length) actions.garde = melangeur.clipAction(g.animations[0]);
   let reste = Object.keys(ANIMS).length; if (!reste) pret('barde');
-  for (const [nom, fichier] of Object.entries(ANIMS)) charger(fichier, a => { if (a.animations[0]) { const act = melangeur.clipAction(a.animations[0]); if (actions[nom] && actions[nom] !== act) actions[nom].stop(); actions[nom] = act; /* (sinon l'ancien mouvement continue en douce, à plein poids : il « flottait ») */ if (nom === 'feu' || nom === 'glace') { act.setLoop(THREE.LoopOnce); act.clampWhenFinished = true; } } if (--reste === 0) pret('barde'); }, () => { if (--reste === 0) pret('barde'); });
+  for (const [nom, fichier] of Object.entries(ANIMS)) charger(fichier, a => { if (a.animations[0]) { const act = melangeur.clipAction(a.animations[0]); if (actions[nom] && actions[nom] !== act) actions[nom].stop(); actions[nom] = act; /* (sinon l'ancien mouvement continue en douce, à plein poids : il « flottait ») */ if (nom === 'feu' || nom === 'glace' || nom === 'soin') { act.setLoop(THREE.LoopOnce); act.clampWhenFinished = true; } } if (--reste === 0) pret('barde'); }, () => { if (--reste === 0) pret('barde'); });
   if (actions.garde) actions.garde.play();
 }, e => { $('charge').textContent = '⚠'; console.error(e); });
 /* ---------- marcher, courir, le demi-tour ----------
@@ -767,7 +798,7 @@ function locomotion(dt) {
   loco.tm += dt * clamp(loco.v / ALLURE.marche.vitesse, lent ? 0.3 : 0.8, 1.7);
   loco.tc += dt * Math.max(lent ? 0.3 : 0.85, loco.v / ALLURE.course.vitesse);
   if (ALLURE.furtif) loco.tf += dt * clamp(loco.v / ALLURE.furtif.vitesse, 0.8, 1.7);
-  const ws = poidsSaut(), wc = PIST ? poidsCoup() : 0, wp = poidsProj(), wx = Math.max(ws, wc, wp);
+  const ws = poidsSaut(), wc = PIST ? poidsCoup() : 0, wp = poidsProj(), wg = MAGE ? poidsGeste(dt) : 0, wx = Math.max(ws, wc, wp, wg);
   if (actions.projete) { const a = actions.projete; if (!a.__lance) { a.play(); a.__lance = true;   // (projeté : le film suit son temps ; on garde sa hauteur, pas son glissement de côté)
       const k = a.getClip().tracks.find(k => k.name === 'Hips.position'); if (k && !k.__fixe) { k.__fixe = true; for (let i = 3; i < k.values.length; i += 3) { k.values[i] = k.values[0]; k.values[i + 2] = k.values[2]; } } }
     a.timeScale = 0; a.setEffectiveWeight(wp); a.time = h.proj ? Math.min(PROJ.debut + h.proj.t * PROJ.vitesse, a.getClip().duration - 1e-3) : 0; }
@@ -783,6 +814,17 @@ function locomotion(dt) {
     else if (n === 'course') a.time = loco.tc % d;
     else if (n === 'furtif') a.time = loco.tf % d;
   }
+}
+/* le geste du Sage ou de l'Alchimiste pendant un sort : le film avance avec la charge, pour que la main lâche le sort au moment où il part ; puis la fin du
+   geste à son rythme, et il s'efface. Coupé (il bouge, il saute) : il s'efface tout de suite. */
+function poidsGeste(dt) {
+  for (const q of ['glace', 'feu', 'soin']) { const a = actions[q]; if (a && (!h.mg || h.mg.q !== q)) a.setEffectiveWeight(0); }
+  const M = h.mg; if (!M) return 0; const a = actions[M.q], Gq = GESTES_MAGE[MAGE][M.q]; if (!a || !Gq) { h.mg = null; return 0; }
+  if (!a.__lance) { a.play(); a.__lance = true; } a.timeScale = 0;
+  if (h.sort === M.q) { M.w = Math.min(1, M.w + dt * 6); a.time = Gq[0] + (Gq[1] - Gq[0]) * clamp(h.sortT / h.sortD, 0, 1); }
+  else { M.apres += dt; a.time = Math.min(Gq[2], Gq[1] + M.apres); if (M.coupe || a.time >= Gq[2] - 1e-3) M.w -= dt * (M.coupe ? 6 : 3); }
+  if (M.w <= 0) { a.setEffectiveWeight(0); h.mg = null; return 0; }
+  const w = clamp(M.w, 0, 1) * (h.saut || h.proj ? 0 : 1); a.setEffectiveWeight(w); return w;
 }
 function jouer(nom, fondu) {
   const a = actions[nom] || actions.garde; if (!a || a === enCours) return;
@@ -926,6 +968,38 @@ function orienter(os, F, P, paumeLocale, poids) {
   const q = new THREE.Quaternion().setFromRotationMatrix(Mc.multiply(Ml.transpose()));
   poserQuatM(os, quatM(os).slerp(q, poids));
 }
+/* le Sage et l'Alchimiste : leur modèle (pas de luth) ; le bâton du Sage (Meshy ne garde pas ce qu'on tient : il est fait ici, dans sa main droite) */
+const MG = { halo: null, rune: null, baton: null };
+function preparerMage(m) {
+  MOD = m; m.updateMatrixWorld(true);
+  for (const n of ['Spine', 'RightArm', 'RightForeArm', 'RightHand', 'LeftArm', 'LeftForeArm', 'LeftHand', 'Head']) OS[n] = m.getObjectByName(n);
+  if (MAGE === 'sage' && OS.RightHand) {   // (en centimètres, comme la dague du Pisteur : le long de l'axe de la main, la pierre en haut)
+    const g = new THREE.Group(), bois = new THREE.MeshStandardMaterial({ color: 0x6b4526, roughness: 0.85 }), or = new THREE.MeshStandardMaterial({ color: 0xd4a84a, metalness: 0.7, roughness: 0.35 }),
+      pierre = new THREE.MeshStandardMaterial({ color: 0xbfeaff, emissive: 0x58c8ff, emissiveIntensity: 1.6, roughness: 0.2 });
+    const tige = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, 130, 8), bois); tige.rotation.x = Math.PI / 2; tige.position.z = 15;
+    const bague = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 4, 10), or); bague.rotation.x = Math.PI / 2; bague.position.z = 80;
+    const cristal = new THREE.Mesh(new THREE.OctahedronGeometry(4.2, 0), pierre); cristal.scale.set(1, 1, 1.7); cristal.position.z = 89;
+    g.add(tige, bague, cristal); g.position.set(-1.5, 8, 0); g.traverse(o => { if (o.isMesh) o.castShadow = false; }); OS.RightHand.add(g); MG.baton = g; MG.pierre = cristal;
+  }
+  MG.halo = sprite(T_LUEUR.glace, 0.5, true); MG.halo.material.opacity = 0; MG.halo.renderOrder = 4; monde.add(MG.halo);
+  if (MAGE === 'sage') {   // la rune de feu qui se dessine pendant les 3 s (elle sert de barre de chargement), face à la caméra, devant lui
+    MG.rune = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ uniforms: { map: { value: MAGES.feu.tex }, k: { value: 0 }, op: { value: 1 } }, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform sampler2D map; uniform float k; uniform float op; varying vec2 vUv; void main() { vec2 d = vUv - 0.5; float a = fract(atan(d.x, d.y) / 6.2832 + 1.0); vec4 c = texture2D(map, vUv); float bord = smoothstep(k, k - 0.04, a); gl_FragColor = vec4(c.rgb * c.a * bord * op * (1.0 + 2.5 * smoothstep(k - 0.06, k, a) * step(a, k)), 1.0); }' }));
+    MG.rune.material.uniforms.op.value = 0; MG.rune.renderOrder = 6;   // (toujours dessinée, éteinte quand elle ne sert pas : son programme de dessin est prêt dès le début, pas d'à-coup au premier sort de feu) MG.rune.frustumCulled = false; scene.add(MG.rune);
+  }
+}
+const _mv = new THREE.Vector3();
+function mainPosJeu() { if (MG.pierre) MG.pierre.getWorldPosition(_mv); else OS.RightHand.getWorldPosition(_mv); return { x: _mv.x, y: -_mv.y, z: _mv.z / ZS }; }   // (la pierre du bâton, ou la main : là où naît le sort)
+function chargeMage(dt, q, k) {   // pendant qu'on lance : la lueur dans la main (ou la pierre) qui grossit ; pour le feu du Sage, la rune qui se dessine
+  const d = mainPosJeu(), coul = q === 'feu' ? 'feu' : q === 'soin' ? 'soin' : 'glace';
+  if (MG.halo.material.map !== T_LUEUR[coul]) MG.halo.material.map = T_LUEUR[coul];
+  MG.halo.position.copy(G(d.x, d.y, d.z)); const t = 0.35 + 0.65 * k; MG.halo.scale.set(t, t, 1); MG.halo.material.opacity = 0.9 * Math.min(1, k * 3);
+  if (MG.rune) { const on = q === 'feu'; MG.rune.material.uniforms.op.value = on ? 1 : 0;
+    if (on) { MG.rune.position.copy(G(h.x + Math.cos(h.a) * 0.75, h.y + Math.sin(h.a) * 0.75, 1.35)); MG.rune.quaternion.copy(cam.quaternion); MG.rune.scale.setScalar(1.15); MG.rune.material.uniforms.k.value = k; } }
+  return d;
+}
+function finChargeMage() { if (MG.halo) MG.halo.material.opacity = 0; if (MG.rune) MG.rune.material.uniforms.op.value = 0; }
 function bouchePosJeu(devant) {   // le trou de la caisse (ou un peu devant), en coordonnées du jeu (x, y, z)
   const v = LU.centre.clone().addScaledVector(LU.face, 0.03 + (devant || 0)).applyMatrix4(LUTH.matrixWorld);
   return { x: v.x, y: -v.y, z: v.z / ZS };
@@ -937,12 +1011,14 @@ let lumCharge = null;
 function annulerSort() {
   if (h.sort) { LANCE.issue = 'coupe'; if (NUIT) son('coupe'); }
   h.sort = null; h.sortT = 0; rendreL(lumCharge); lumCharge = null; h.garde = 0; h.geste = undefined;
+  if (MAGE) { if (h.mg) h.mg.coupe = true; finChargeMage(); }
   if (h.luth === 'main') { h.luth = 'range'; h.tl = 0; }
   else if (h.luth === 'sort') { const k = reglagesLuth().k; h.luth = 'range'; h.tl = clamp(0.15 + 0.4 * (1 - k), 0, 0.55); }
 }
 function lancer(q) {
   if (PIST || h.sort || h.saut || h.proj || h.terre > 0 || (P2.actif && (P2.code.ouvert || P2.fini || P2.pause))) return;
   h.sort = q; h.sortT = 0; h.sortD = DUREE[q];
+  if (MAGE) h.mg = { q, w: h.mg && h.mg.q === q ? h.mg.w : 0, apres: 0, coupe: false };   // (son geste commence)
   if (NUIT) son('charge', { q, d: DUREE[q] });
   if (h.luth === 'dos') { h.luth = 'sort'; h.tl = 0; }
   else if (h.luth === 'range') { const k = reglagesLuth().k; h.luth = 'sort'; h.tl = 0.25 + 0.4 * k; }
@@ -957,7 +1033,8 @@ function partir(q, d) {
   gr.position.copy(main); monde.add(gr);
   const halo = sprite(T_LUEUR[q], 1.1, true); halo.material.opacity = 0.45; halo.renderOrder = 3; gr.add(halo);
   /* la note : sa tête ronde posée pile sur la ligne du milieu de la portée (le centre du dessin, c'est la tête) ; toujours dessinée par-dessus les lignes */
-  const n = sprite(NOTE_SORT[q], S.taille * (NUIT && OR.bonus > 0 ? 1.4 : 1), false); n.center.set(46 / 128, 1 - 94 / 128); n.renderOrder = 4; gr.add(n);   // (l'orbe : les sorts frappent deux fois plus fort, la note est plus grosse)
+  const Mg = MAGES && MAGES[q], n = sprite(Mg ? Mg.tex : NOTE_SORT[q], (Mg ? Mg.taille : S.taille) * (NUIT && OR.bonus > 0 ? 1.4 : 1), false); if (!Mg) n.center.set(46 / 128, 1 - 94 / 128); n.renderOrder = 4; gr.add(n);
+  if (Mg && Mg.flamme) { for (let i = 0; i < 2; i++) { const f = sprite(texFlamme, 0.32 - i * 0.08, true); f.center.set(0.5, 0.05); f.position.z = 0.28; f.renderOrder = 5; gr.add(f); } }   // (le Molotov : une flamme au-dessus de la fiole)   // (l'orbe : les sorts frappent deux fois plus fort, la note est plus grosse)
   if (NUIT && OR.bonus > 0) { halo.material.color.setHex(ORBE.coul[OR.bonusQ]); halo.scale.set(2.2, 2.2, 1); halo.material.opacity = 0.75; }
   // la traînée : cinq lignes de partition qui ondulent derrière la note, toujours tournées vers la caméra
   const N = 30, geo = new THREE.BufferGeometry();
@@ -966,32 +1043,34 @@ function partir(q, d) {
   const uv = new Float32Array(N * 2 * 2); for (let i = 0; i < N; i++) { uv[i * 4] = i / (N - 1) * 3; uv[i * 4 + 1] = 0; uv[i * 4 + 2] = i / (N - 1) * 3; uv[i * 4 + 3] = 1; }
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   const idx = []; for (let i = 0; i < N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } geo.setIndex(idx);
-  const ruban = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: PORTEE[q], vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false }));
+  const ruban = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: Mg ? TRAINEE_M[q] : PORTEE[q], vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false }));
   ruban.frustumCulled = false; ruban.visible = false; ruban.renderOrder = 2; scene.add(ruban);
   const l = prendre(S.lum, S.I, S.dist); if (l) l.position.copy(main);
   const sol = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: T_LUEUR[q], transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); monde.add(sol);   // (à plat sur le sol)
-  tirs.push({ gr, n, l, sol, feu, q, ruban, hist: [], N, x: main.x, y: -main.y, z: d ? d.z : 1.1, t: 0, petite: 0, goutte: 0.05 , cible: NUIT && REP.cible && REP.cible.etat !== 'mort' ? REP.cible : null });
+  tirs.push({ gr, n, l, sol, feu, q, ruban, hist: [], N, mage: Mg || null, large: Mg ? Mg.large : 0.5, ondule: Mg ? Mg.ondule : 1, x: main.x, y: -main.y, z: d ? d.z : 1.1, t: 0, petite: 0, goutte: 0.05 , cible: NUIT && REP.cible && REP.cible.etat !== 'mort' ? REP.cible : null });
 }
 function avancerTirs(dt) {
   for (let i = tirs.length - 1; i >= 0; i--) {
     const s = tirs[i], S = SORTS[s.q]; s.t += dt; if (s.cible && s.cible.etat === 'mort') s.cible = null;   // (son réparateur est déjà cassé : la note continue vers l'armure)
     const C = s.cible, dx = (C ? C.x : ARM.x) - s.x, dy = (C ? C.y : ARM.y + ARM.dy) - s.y, dd = Math.hypot(dx, dy), v = S.v * (NUIT ? 1.6 : 1), surPlace = NUIT && s.y > 1.5, zc = C ? C.z + 1.0 : surPlace ? 1.5 : ARM.zc;   // (la nuit, l'armure est plus loin : les notes vont plus vite ; elles traversent la place à hauteur d'homme — un cristal les arrête — et ne montent qu'au pied des marches)
     if (dd < 0.5) { if (C) { son('impact', { q: s.q, sur: 'armure' }); casserReparateur(C); } else if (NUIT) toucheArmure(s); rendreL(s.l); boum(s); monde.remove(s.gr); monde.remove(s.sol); scene.remove(s.ruban); s.ruban.geometry.dispose(); s.ruban.material.dispose(); tirs.splice(i, 1); continue; }
-    const xa = s.x, ya = s.y; s.x += dx / dd * v * dt; s.y += dy / dd * v * dt; s.z += (zc - s.z) * Math.min(1, dt * (C ? 4 : NUIT && !surPlace ? 3.5 : 2));
+    const xa = s.x, ya = s.y, za = s.z; s.x += dx / dd * v * dt; s.y += dy / dd * v * dt; s.z += (zc - s.z) * Math.min(1, dt * (C ? 4 : NUIT && !surPlace ? 3.5 : 2));
     // LES CRISTAUX ARRÊTENT LES SORTS (Romain, 5 déc., 16 h ; comme les colonnes du § 18.14) : la note éclate contre le cristal, y laisse un moment sa
     // lueur de feu ou de givre, et ne touche ni l'armure ni le réparateur caché derrière — il faut se décaler ou s'avancer pour tirer.
     const mur = NUIT ? cristalSurLeChemin(xa, ya, s.x, s.y) : null;
     if (mur) { s.x = mur.x; s.y = mur.y; s.z = Math.min(s.z, CR.haut * 0.8);
       const tache = sprite(T_LUEUR[s.q], 1, true); tache.position.copy(G(s.x, s.y, s.z)); tache.renderOrder = 5; monde.add(tache); eclats.push({ sp: tache, vx: 0, vy: 0, vz: 0, vie: 1.6, t: 0, s0: s.feu ? 1.9 : 1.3 });
       REP.arretes = (REP.arretes || 0) + 1; son('impact', { q: s.q, sur: 'cristal' }); rendreL(s.l); boum(s); monde.remove(s.gr); monde.remove(s.sol); scene.remove(s.ruban); s.ruban.geometry.dispose(); s.ruban.material.dispose(); tirs.splice(i, 1); continue; }
-    s.gr.position.copy(G(s.x, s.y, s.z)); if (s.l) s.l.position.copy(s.gr.position); s.n.material.rotation = Math.sin(s.t * 8) * 0.2;
+    s.gr.position.copy(G(s.x, s.y, s.z)); if (s.l) s.l.position.copy(s.gr.position); s.n.material.rotation = s.mage ? (s.mage.file ? angleEcran(xa, ya, za, s.gr.position) : s.t * s.mage.tourne) : Math.sin(s.t * 8) * 0.2;
     ruban(s);
-    s.petite -= dt; if (s.petite <= 0 && s.hist.length > 6) { s.petite = 0.06; notePortee(s); }
+    s.petite -= dt; if (!s.mage && s.petite <= 0 && s.hist.length > 6) { s.petite = 0.06; notePortee(s); }
     if (s.q === 'acide') { s.goutte -= dt; if (s.goutte <= 0) { s.goutte = 0.05 + Math.random() * 0.05; goutte(s.x + (Math.random() - 0.5) * 0.2, s.y + (Math.random() - 0.5) * 0.15, s.z - 0.15); } }
     s.sol.position.copy(G(s.x, s.y, 0.02)); s.sol.scale.set(S.sol, S.sol, 1);
     if (Math.random() < dt * 40) etincelle(s.x, s.y, s.z, s.q);
   }
 }
+const _ea = new THREE.Vector3(), _eb = new THREE.Vector3();
+function angleEcran(xa, ya, za, p) { _ea.copy(G(xa, ya, za)).project(cam); _eb.copy(p).project(cam); return Math.atan2(_eb.y - _ea.y, (_eb.x - _ea.x) * cam.aspect); }   // (l'éclat de glace pointe là où il file, à l'écran)
 /* la traînée de portée : les dernières positions de la note, un ruban de 5 lignes, penché vers la caméra ; elle part pile de la tête de la note */
 const _dirCam = new THREE.Vector3();
 function ruban(s) {
@@ -999,12 +1078,12 @@ function ruban(s) {
   if (s.hist.length < 2 || s.hist[1].distanceTo(p) > 0.04) { s.hist.unshift(p); if (s.hist.length > s.N) s.hist.pop(); } else s.hist[0].copy(p);   // (le premier point suit toujours la note)
   const H = s.hist, n = H.length; if (n < 3) return;
   cam.getWorldDirection(_dirCam);
-  const pos = s.ruban.geometry.attributes.position, col = s.ruban.geometry.attributes.color, w = 0.5;
+  const pos = s.ruban.geometry.attributes.position, col = s.ruban.geometry.attributes.color, w = s.large || 0.5;
   for (let i = 0; i < s.N; i++) {
     const k = Math.min(i, n - 1), a = H[Math.max(0, k - 1)], b = H[Math.min(n - 1, k + 1)];
     const d = a.clone().sub(b); if (d.lengthSq() < 1e-8) d.set(1, 0, 0); d.normalize();
     const o = new THREE.Vector3().crossVectors(d, _dirCam).normalize();
-    const vague = 0.09 * Math.sin(s.t * 10 - i * 0.45) * Math.min(1, i / 5);   // (pas de vague contre la note : elle reste dans l'axe)
+    const vague = 0.09 * (s.ondule ?? 1) * Math.sin(s.t * 10 - i * 0.45) * Math.min(1, i / 5);   // (pas de vague contre la note : elle reste dans l'axe)
     const c = H[k].clone().addScaledVector(o, vague);
     const e = (i >= n - 1 ? 0 : 1) * Math.pow(1 - i / (s.N - 1), 1.2) * Math.min(1, 0.35 + i / 3);
     pos.setXYZ(i * 2, c.x + o.x * w / 2, c.y + o.y * w / 2, c.z + o.z * w / 2);
@@ -1754,6 +1833,18 @@ if (NUIT) {
           if (/^(Left|Right)(Foot|ToeBase)$/.test(noms[b])) so[noms[b][0]].push(i); }
         armure.peau = P; armure.pieds = [['L', 'LeftFoot'], ['R', 'RightFoot']].map(([c, n]) => ({ os: m.getObjectByName(n), sommets: so[c], cible: null, brut: null })).filter(p => p.os && p.sommets.length); } }
     armure.bras = [['LeftArm', 'LeftForeArm'], ['RightArm', 'RightForeArm']].map(([a, b]) => [m.getObjectByName(a), m.getObjectByName(b)]).filter(([a, b]) => a && b);
+    /* GROSBEC ABÎMÉ, EN VRAIS MODÈLES (Romain, 6 déc., 18 h 36 : « les 3 modèles différents de Grosbec : le premier, c'est bon ; le deuxième un peu détruit ;
+       le troisième très très abîmé ») : ses pièces refaites abîmées par Higgsfield (13 pièces), montées sur le même squelette (outils/armure/plan2.json, plan3.json).
+       Chargées après lui, sans rien bloquer ; même squelette, même matière (le même programme de dessin : rien à préparer en jeu) ; avancerForme montre la bonne. */
+    armure.peaux = { 1: armure.peau };
+    for (const n of [2, 3]) charger('armure' + n + '.json', g2 => {
+      const P0 = armure.peau; let s2 = null; g2.scene.traverse(o => { if (o.isSkinnedMesh && !s2) s2 = o; }); if (!P0 || !s2) return;
+      const mt = s2.material; mt.envMapIntensity = 0.5; mt.color.multiplyScalar(0.8); mt.emissiveIntensity = 1; mt.onBeforeCompile = P0.material.onBeforeCompile;
+      const q = new THREE.SkinnedMesh(s2.geometry, mt); q.name = 'armure' + n; q.position.copy(P0.position); q.quaternion.copy(P0.quaternion); q.scale.copy(P0.scale);
+      q.castShadow = true; q.receiveShadow = false; q.layers.mask = P0.layers.mask; q.frustumCulled = false; q.visible = false; P0.parent.add(q); q.bind(P0.skeleton, P0.bindMatrix);
+      for (const x of [mt.map, mt.emissiveMap, mt.metalnessMap, mt.roughnessMap]) if (x) try { rendu.initTexture(x); } catch (_) {}   // (ses images envoyées tout de suite : pas d'à-coup au changement de tiers)
+      armure.peaux[n] = q;
+    }, e => console.warn('armure' + n + '.json', e));
     // il parle (Stand_Talking_Angry, ralenti de moitié : de grands gestes lourds) : le bouton « 🗣 Grosbec » de l'essai
     // son coup de poing au sol (Charged_Ground_Slam, n° 127 ; Romain, 6 h 11 : « Go ») : refait par Higgsfield sur un squelette de 1,70 m,
     // transféré sur le nôtre (recaler.mjs) ; tourné pour qu'il frappe face aux héros, comme son attente
@@ -3144,9 +3235,15 @@ function avancerForme(dt, t) {
     if (monte && voulu === 3 && armure.m.visible) { chocArmure(1); son('tiers3'); FORME.coude.getWorldPosition(_fa); monde.worldToLocal(_fa);
       for (let i = 0; i < 46; i++) { const a = Math.random() * 6.283, v = 1.5 + Math.random() * 5; etinc(_fa.x + (Math.random() - 0.5) * 0.5, -_fa.y + 0.3, _fa.z - Math.random() * 0.8, Math.cos(a) * v, 1 + Math.random() * 3, Math.sin(a) * v * 0.6 + 1.5, 0.6 + Math.random() * 0.7, 0.24, i % 3 ? C_ROUGE : C_OR, 9); } }
   }
+  // (6 déc., 18 h 36 : les vrais modèles abîmés, s'ils sont arrivés — sinon, les effets peints sur le modèle entier, comme avant) : on montre celui du tiers,
+  // au moment du choc ; les fissures sont alors dans le modèle : plus de fissures peintes, et il reste un peu moins éteint. Le ventre peint (les tuyaux
+  // qui brillent) reste : sur le téléphone, Grosbec est petit, et sans lui le deuxième modèle ne se distingue presque pas du premier.
+  const PX = armure.peaux, reel = !!(PX && voulu > 1 && PX[voulu]);
+  if (PX) for (const n in PX) if (PX[n]) PX[n].visible = +n === (reel ? voulu : 1);
+  FORME.reel = reel;
   const versV = voulu >= 2 ? 1 : 0, vers3 = voulu >= 3 ? 1 : 0;
   F.ventre.value += (versV - F.ventre.value) * Math.min(1, dt * 2.6); FORME.t3 += (vers3 - FORME.t3) * Math.min(1, dt * 2.2);
-  F.fissures.value = FORME.t3; F.eteint.value = FORME.t3; F.rouge.value = FORME.t3;
+  F.fissures.value = reel ? 0 : FORME.t3; F.eteint.value = FORME.t3 * (reel ? 0.35 : 1); F.rouge.value = FORME.t3;
   if (vers3) F.cache.value.set(FORME.cache[0], FORME.cache[1], FORME.cache[2], -1); else F.cache.value.set(-1, -1, -1, -1);
   // la main d'énergie, du coude au bout des doigts ; l'aura rouge derrière lui
   const k = armure.m.visible ? FORME.t3 : 0;
@@ -3200,7 +3297,7 @@ const p2Note = (quoi, o) => { P2.journal.push(Object.assign({ t: +P2.t.toFixed(2
 /* ---------- commencer, recommencer ---------- */
 const p2Calme = () => vg.t < 0 && vg.tc < 0 && !vg.actifs.length && CP.t < 0 && !ZN.q && ZN.geste < 0 && !OR.liste.length && !REP.actifs.length && !(h.terre > 0);
 function p2Recharger(tiers) {   // (repartir d'une page neuve : rien ne traîne d'un essai ou d'un combat d'avant ; le choix passe par window.name)
-  try { window.name = JSON.stringify({ brumeval: { tiers, vie: P2.reg.vie, pisteur: P2.reg.pisteur } }); } catch (_) {}
+  try { window.name = JSON.stringify({ brumeval: { tiers, vie: P2.reg.vie, pisteur: P2.reg.pisteur, qui: window.QUI } }); } catch (_) {}
   location.reload();
 }
 function demarrerCombat(tiers, sansRecharger) {
@@ -3638,7 +3735,8 @@ function etape(dt, t) {
       if (!lumCharge) lumCharge = prendre(SORTS[h.sort].charge, 0, 2.5);
       if (lumCharge) { const d = bouchePosJeu(0.3); lumCharge.position.copy(G(d.x, d.y, d.z)); lumCharge.intensity = 16 * doux(h.sortT / h.sortD); }   // (6 déc. : 9 → 16, « on n'a aucun indicateur »)
     }
-    if (h.sortT >= h.sortD) { if (h.sort === 'soin') soigner(); else partir(h.sort, LUTH ? bouchePosJeu() : null); LANCE.issue = 'parti'; if (NUIT) son('part', { q: h.sort }); h.dernier = h.sort; h.sort = null; h.garde = 0.9; h.geste = 0; h.eclair = false; rendreL(lumCharge); lumCharge = null; }
+    if (MAGE) { const k = doux(h.sortT / h.sortD), d = chargeMage(dt, h.sort, k); if (!lumCharge) lumCharge = prendre(SORTS[h.sort].charge, 0, 2.5); if (lumCharge) { lumCharge.position.copy(G(d.x, d.y, d.z)); lumCharge.intensity = 16 * k; } }
+    if (h.sortT >= h.sortD) { if (MAGE) finChargeMage(); if (h.sort === 'soin') soigner(); else partir(h.sort, LUTH ? bouchePosJeu() : MAGE ? mainPosJeu() : null); LANCE.issue = 'parti'; if (NUIT) son('part', { q: h.sort }); h.dernier = h.sort; h.sort = null; h.garde = 0.9; h.geste = 0; h.eclair = false; rendreL(lumCharge); lumCharge = null; }
   } else {
     if (h.luth === 'main') { h.garde -= dt; if (bouge || h.garde <= 0) { h.luth = 'range'; h.tl = 0; } }
 

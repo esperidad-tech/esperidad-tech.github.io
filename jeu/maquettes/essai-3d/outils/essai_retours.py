@@ -180,20 +180,31 @@ with sync_playwright() as p:
     if quoi in ('regles', 'forme'):
         # ---------- Grosbec se transforme à chaque tiers (go de Romain, 6 déc., 16 h 14)
         print('== Grosbec se transforme à chaque tiers', flush=True)
-        pg = page(); E = pg.evaluate
-        F = "({ ventre: +__essai.armure.F.ventre.value.toFixed(2), fis: +__essai.armure.F.fissures.value.toFixed(2), eteint: +__essai.armure.F.eteint.value.toFixed(2), cache: __essai.armure.F.cache.value.toArray(), bras: __essai.FORME.bras.visible, doigts: __essai.FORME.doigts.filter(d => d.visible).length, aura: +__essai.FORME.aura.material.opacity.toFixed(2), lampe: +(__essai.armure.lampes[0].intensity / __essai.armure.lampes[0].userData.I).toFixed(2), eti: __essai.ETI.vivantes })"
-        E("window.__pilote = true; __essai.avancer(0.3)"); e = E(F)
-        regle('hors combat et au premier tiers : l\'armure entière', e['ventre'] == 0 and e['fis'] == 0 and e['cache'] == [-1, -1, -1, -1] and not e['bras'] and e['aura'] == 0 and e['lampe'] > 0.8, e)
-        E("__essai.P2.reg.pisteur = 0; __essai.demarrerCombat(1, true); __essai.avancer(1); __essai.P2.prochaine = 999"); e1 = E(F)
-        E("__essai.P2.tiers = 1; __essai.tiersSuivant(); __essai.P2.prochaine = 999; __essai.avancer(0.15)"); e2 = E(F); E("__essai.avancer(2.5)"); e3 = E(F)
-        regle('le deuxième tiers commence : une gerbe d\'étincelles, le ventre s\'ouvre (en une seconde), le reste de l\'armure ne change pas', e1['ventre'] == 0 and e2['eti'] >= 30 and 0 < e2['ventre'] < 0.6 and e3['ventre'] > 0.98 and e3['fis'] == 0 and e3['cache'] == [-1, -1, -1, -1] and not e3['bras'], [e1['ventre'], e2['ventre'], e2['eti'], e3])
-        os_ = E("(() => { let p = null; __essai.armure.m.traverse(o => { if (o.isSkinnedMesh && !p) p = o; }); return ['RightForeArm', 'RightHand', 'LeftTassette'].map(n => p.skeleton.bones.findIndex(b => b.name === n)); })()")
-        E("__essai.P2.tiers = 2; __essai.tiersSuivant(); __essai.P2.prochaine = 999; __essai.T3.tR = __essai.T3.tC = __essai.T3.tD = 9999; __essai.avancer(0.15)"); e4 = E(F); E("__essai.avancer(3)"); e5 = E(F)
-        regle('le troisième tiers : l\'avant-bras et la main droits ne sont plus dessinés (ni une lamelle de la jupe) ; à leur place, une main d\'énergie à cinq doigts', min(os_) >= 0 and e5['cache'][:3] == os_ and e5['bras'] and e5['doigts'] == 5 and e4['eti'] >= 30, [os_, e5])
-        regle('l\'armure éteinte et fissurée : fissures rouges, lanternes des épaules presque éteintes, une aura rouge ; le ventre reste ouvert', e5['fis'] > 0.98 and e5['eteint'] > 0.98 and e5['lampe'] < 0.35 and e5['aura'] > 0.3 and e5['ventre'] > 0.98, e5)
-        E("__essai.armure.vie = 0; __essai.avancer(0.5); __essai.pisteurCrie(); __essai.reussirCode(); __essai.avancer(4.5)"); e6 = E("({ vu: __essai.armure.m.visible, bras: __essai.FORME.bras.visible, doigts: __essai.FORME.doigts.filter(d => d.visible).length, aura: __essai.FORME.aura.material.opacity, fini: __essai.P2.fini })")
-        regle('à la fin, quand l\'armure éclate : plus de main d\'énergie ni d\'aura', not e6['vu'] and not e6['bras'] and e6['doigts'] == 0 and e6['aura'] < 0.01, e6)
-        pg.close()
+        for reel in (True, False):
+         print('   — ' + ('avec ses vrais modèles abîmés (6 déc., 18 h 36)' if reel else 'sans eux (pas encore arrivés : les effets peints, comme avant)'), flush=True)
+         if reel: pg = page(); E = pg.evaluate; [time.sleep(0.5) for i in range(120) if not E("!!(__essai.armure.peaux && __essai.armure.peaux[2] && __essai.armure.peaux[3])")]
+         else:
+             pg = b.new_page(viewport={'width': 844, 'height': 390}); pg.on('pageerror', lambda e: err.append(str(e)[:300]))
+             pg.route('**/armure2.json', lambda r: r.abort()); pg.route('**/armure3.json', lambda r: r.abort())
+             pg.goto('http://localhost:8766/index.html'); pg.evaluate("choisir('barde')"); E = pg.evaluate
+             for i in range(300):
+                 if E('!!(window.__essai&&window.__essai.pret&&window.__essai.vague.pret&&window.__essai.armure.coup&&window.__essai.CP.zones&&window.__essai.pretAChaud())'): break
+                 time.sleep(0.5)
+         F = "({ vis: Object.entries(__essai.armure.peaux || {}).filter(([n, p]) => p && p.visible).map(([n]) => +n), ventre: +__essai.armure.F.ventre.value.toFixed(2), fis: +__essai.armure.F.fissures.value.toFixed(2), eteint: +__essai.armure.F.eteint.value.toFixed(2), cache: __essai.armure.F.cache.value.toArray(), bras: __essai.FORME.bras.visible, doigts: __essai.FORME.doigts.filter(d => d.visible).length, aura: +__essai.FORME.aura.material.opacity.toFixed(2), lampe: +(__essai.armure.lampes[0].intensity / __essai.armure.lampes[0].userData.I).toFixed(2), eti: __essai.ETI.vivantes })"
+         E("window.__pilote = true; __essai.avancer(0.3)"); e = E(F)
+         regle('hors combat et au premier tiers : l\'armure entière', e['vis'] == [1] and e['ventre'] == 0 and e['fis'] == 0 and e['cache'] == [-1, -1, -1, -1] and not e['bras'] and e['aura'] == 0 and e['lampe'] > 0.8, e)
+         E("__essai.P2.reg.pisteur = 0; __essai.demarrerCombat(1, true); __essai.avancer(1); __essai.P2.prochaine = 999"); e1 = E(F)
+         E("__essai.P2.tiers = 1; __essai.tiersSuivant(); __essai.P2.prochaine = 999; __essai.avancer(0.15)"); e2 = E(F); E("__essai.avancer(2.5)"); e3 = E(F)
+         if reel: regle('le deuxième tiers commence : une gerbe d\'étincelles, et c\'est son deuxième modèle (un peu détruit), le ventre ouvert qui brille', e1['vis'] == [1] and e2['eti'] >= 30 and e2['vis'] == [2] and e3['vis'] == [2] and e3['ventre'] > 0.98 and e3['fis'] == 0 and e3['cache'] == [-1, -1, -1, -1] and not e3['bras'], [e1['vis'], e2['vis'], e2['eti'], e3])
+         else: regle('le deuxième tiers commence : une gerbe d\'étincelles, le ventre s\'ouvre (en une seconde), le reste de l\'armure ne change pas', e1['ventre'] == 0 and e2['eti'] >= 30 and 0 < e2['ventre'] < 0.6 and e3['ventre'] > 0.98 and e3['fis'] == 0 and e3['cache'] == [-1, -1, -1, -1] and not e3['bras'] and e3['vis'] == [1], [e1['ventre'], e2['ventre'], e2['eti'], e3])
+         os_ = E("(() => { let p = null; __essai.armure.m.traverse(o => { if (o.isSkinnedMesh && !p) p = o; }); return ['RightForeArm', 'RightHand', 'LeftTassette'].map(n => p.skeleton.bones.findIndex(b => b.name === n)); })()")
+         E("__essai.P2.tiers = 2; __essai.tiersSuivant(); __essai.P2.prochaine = 999; __essai.T3.tR = __essai.T3.tC = __essai.T3.tD = 9999; __essai.avancer(0.15)"); e4 = E(F); E("__essai.avancer(3)"); e5 = E(F)
+         regle('le troisième tiers : l\'avant-bras et la main droits ne sont plus dessinés (ni une lamelle de la jupe) ; à leur place, une main d\'énergie à cinq doigts', min(os_) >= 0 and e5['cache'][:3] == os_ and e5['bras'] and e5['doigts'] == 5 and e4['eti'] >= 30, [os_, e5])
+         if reel: regle('son troisième modèle (très très abîmé) ; les fissures sont dans le modèle (plus de fissures peintes), un peu éteint, lanternes des épaules presque éteintes, une aura rouge', e5['vis'] == [3] and e5['fis'] == 0 and 0.3 < e5['eteint'] < 0.4 and e5['lampe'] < 0.35 and e5['aura'] > 0.3 and e5['ventre'] > 0.98, e5)
+         else: regle('l\'armure éteinte et fissurée : fissures rouges, lanternes des épaules presque éteintes, une aura rouge ; le ventre reste ouvert', e5['vis'] == [1] and e5['fis'] > 0.98 and e5['eteint'] > 0.98 and e5['lampe'] < 0.35 and e5['aura'] > 0.3 and e5['ventre'] > 0.98, e5)
+         E("__essai.armure.vie = 0; __essai.avancer(0.5); __essai.pisteurCrie(); __essai.reussirCode(); __essai.avancer(4.5)"); e6 = E("({ vu: __essai.armure.m.visible, bras: __essai.FORME.bras.visible, doigts: __essai.FORME.doigts.filter(d => d.visible).length, aura: __essai.FORME.aura.material.opacity, fini: __essai.P2.fini })")
+         regle('à la fin, quand l\'armure éclate : plus de main d\'énergie ni d\'aura', not e6['vu'] and not e6['bras'] and e6['doigts'] == 0 and e6['aura'] < 0.01, e6)
+         pg.close()
 
     if quoi in ('regles', 'saut'):
         # ---------- le saut au-dessus des crevasses

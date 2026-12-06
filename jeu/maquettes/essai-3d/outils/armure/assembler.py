@@ -55,21 +55,51 @@ def charger(f):
     N = np.asarray(m.vertex_normals, float)
     return V, F, UV, tex, N
 
-def placer(P, V):
-    """La pièce à sa place dans la pose de repos. Renvoie (positions, matrice de rotation)."""
+def placer(P, V, Vref=None):
+    """La pièce à sa place dans la pose de repos. Renvoie (positions, matrice de rotation).
+    Vref : la pièce propre (pour une pièce abîmée, déjà posée sur elle par aligner) : sa taille et sa place servent de mesure."""
+    if Vref is None: Vref = V
     if 'long' in P:   # le long d'un membre : le haut de la pièce au point « de », son axe vers « vers »
         L = P['long']; A, B = point(L['de']), point(L['vers']); d = unite(B - A); y = -d
         f = np.array(L.get('face', [0, 0, 1]), float); z = unite(f - f.dot(y) * y); x = np.cross(y, z)
         R = np.stack([x, y, z], axis=1) @ rot('y', L.get('tour', 0)) @ euler_yxz(*L.get('pencher', [0, 0, 0]))
-        W = V @ (rot('y', L.get('tour', 0)) @ euler_yxz(*L.get('pencher', [0, 0, 0]))).T   # (dans le repère de la pièce, tournée sur elle-même)
-        mn, mx = W.min(0), W.max(0); t = mx - mn
+        Rl = rot('y', L.get('tour', 0)) @ euler_yxz(*L.get('pencher', [0, 0, 0])); W = V @ Rl.T   # (dans le repère de la pièce, tournée sur elle-même)
+        Wr = Vref @ Rl.T; mn, mx = Wr.min(0), Wr.max(0); t = mx - mn
         k = P['haut'] / t[1] if 'haut' in P else P['large'] / t[0] if 'large' in P else P['profond'] / t[2] if 'profond' in P else 1
         haut0 = np.array([(mn[0] + mx[0]) / 2, mx[1], (mn[2] + mx[2]) / 2]); et = np.array(P.get('etirer', [1, 1, 1]), float)
         base = np.stack([x, y, z], axis=1)
         return ((W - haut0) * k * et) @ base.T + A + d * L.get('debut', 0) + np.array(P.get('decale', [0, 0, 0]), float), R
-    R = euler_yxz(*P.get('tourner', [0, 0, 0])); W = V @ R.T; mn, mx = W.min(0), W.max(0); t = mx - mn
+    R = euler_yxz(*P.get('tourner', [0, 0, 0])); W = V @ R.T; Wr = Vref @ R.T; mn, mx = Wr.min(0), Wr.max(0); t = mx - mn
     k = P['haut'] / t[1] if 'haut' in P else P['large'] / t[0] if 'large' in P else P['profond'] / t[2] if 'profond' in P else 1
     return (W - (mn + mx) / 2) * k * np.array(P.get('etirer', [1, 1, 1]), float) + np.array(P['centre'], float), R
+
+def aligner(V, Vref, nom=''):
+    """GROSBEC ABÎMÉ (Romain, 6 déc., 18 h 36 : « le deuxième un peu détruit, le troisième très très abîmé ») : une pièce abîmée (refaite par
+    Higgsfield d'après la propre) est posée sur la pièce propre — même taille, même place —, pour reprendre ensuite tels quels les réglages
+    de la propre (os, place, coupes, miroir). Meshy rend chaque objet à la même hauteur : une pièce qui a perdu un morceau (le casque sans sa
+    crête) serait grossie. Ici : une échelle et un décalage (pas de rotation : les deux sont vues de face pareil), trouvés en rapprochant
+    les deux surfaces, où seuls les 60 % de points les mieux appariés comptent (ce qui est arraché ne tire pas) ; plusieurs départs, on garde
+    celui où les deux surfaces se couvrent le mieux l'une l'autre."""
+    from scipy.spatial import cKDTree
+    rng = np.random.default_rng(1)
+    A = V[rng.choice(len(V), min(len(V), 15000), replace=False)]; B = Vref[rng.choice(len(Vref), min(len(Vref), 15000), replace=False)]
+    tA, tB = cKDTree(A), cKDTree(B); amn, amx, bmn, bmx = A.min(0), A.max(0), B.min(0), B.max(0)
+    def score(s, t, q=0.6):
+        d1, _ = tB.query(A * s + t); d2, _ = tA.query((B - t) / s); return np.sort(d1)[:int(len(d1) * q)].mean() + np.sort(d2)[:int(len(d2) * q)].mean() * s
+    meilleur = None
+    for s0 in np.linspace(0.6, 1.25, 14):
+        for ancre in ('bas', 'milieu', 'haut'):
+            ca = np.array([(amn[0] + amx[0]) / 2, {'bas': amn[1], 'milieu': (amn[1] + amx[1]) / 2, 'haut': amx[1]}[ancre], (amn[2] + amx[2]) / 2])
+            cb = np.array([(bmn[0] + bmx[0]) / 2, {'bas': bmn[1], 'milieu': (bmn[1] + bmx[1]) / 2, 'haut': bmx[1]}[ancre], (bmn[2] + bmx[2]) / 2])
+            s, t = s0, cb - s0 * ca
+            for _ in range(30):
+                P = A * s + t; d, j = tB.query(P); k = d <= np.quantile(d, 0.6); p, q = A[k], B[j[k]]
+                pm, qm = p.mean(0), q.mean(0); s = max(0.4, min(1.6, ((p - pm) * (q - qm)).sum() / max(((p - pm) ** 2).sum(), 1e-12))); t = qm - s * pm
+            e = score(s, t)
+            if meilleur is None or e < meilleur[0]: meilleur = (e, s, t, s0, ancre)
+    e, s, t, s0, ancre = meilleur
+    print(f"  {nom} posée sur la propre : échelle {s:.3f}, décalage {np.round(t, 3)} (écart {e:.4f} ; départ {s0:.2f}, {ancre})")
+    return V * s + t
 
 def alleger(V, F, n):
     import pyfqmr
@@ -145,6 +175,9 @@ pieces = []
 for P in plan['pieces']:
     if P.get('sauter'): continue
     V, F, UV, tex, N = charger(os.path.join(dossier, P['fichier']))
+    Vref = None
+    if 'comme' in P:   # (une pièce abîmée : posée sur la propre, voir aligner)
+        Vref = charger(os.path.join(dossier, P['comme']))[0]; V = aligner(V, Vref, P['nom'])
     for E in P.get('oter', []):   # (une boule de matière à retirer de la pièce d'origine, dans ses mesures à elle : le bouchon orange du gantelet)
         c = V[F].mean(1); F = F[np.linalg.norm(c - np.array(E['centre'], float), axis=1) > E['rayon']]
     if plan.get('plaques') and not P.get('garder_couleur'): tex = harmoniser(tex, plan['plaques'])
@@ -159,7 +192,7 @@ for P in plan['pieces']:
         large = cv2.dilate(masque, np.ones((7, 7), np.uint8)) > 0; ti = tex.astype(int)   # (les coutures : on déborde de 3 points, mais seulement sur de l'orange vif)
         tex[(masque > 0) | (large & (ti[..., 0] > 150) & (ti[..., 2] < 70) & (ti[..., 0] - ti[..., 2] > 110))] = E['couleur']
         print('  repeint :', int(sel.sum()), 'triangles')
-    Vp, R = placer(P, V); Np = N @ R.T
+    Vp, R = placer(P, V, Vref); Np = N @ R.T
     for E in P.get('enlever', []):   # (une boule de matière à retirer : centre et rayon, dans le modèle)
         c = Vp[F].mean(1); F = F[np.linalg.norm(c - np.array(E['centre'], float), axis=1) > E['rayon']]
     pieces.append(dict(P=P, nom=P['nom'], Vh=Vp, Fh=F, UVh=UV, Nh=Np, tex=tex))

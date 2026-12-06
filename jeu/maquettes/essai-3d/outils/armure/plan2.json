@@ -1,0 +1,530 @@
+{
+ "image": 2048,
+ "imageLueurs": 1024,
+ "imageMetal": 512,
+ "suiveurs": [
+  {
+   "nom": "LeftEpauliere",
+   "parent": "Spine",
+   "suit": "LeftShoulder",
+   "part": 0.4
+  },
+  {
+   "nom": "RightEpauliere",
+   "parent": "Spine",
+   "suit": "RightShoulder",
+   "part": 0.4
+  },
+  {
+   "nom": "LeftTassette",
+   "parent": "Hips",
+   "suit": "LeftUpLeg",
+   "part": 0.7
+  },
+  {
+   "nom": "RightTassette",
+   "parent": "Hips",
+   "suit": "RightUpLeg",
+   "part": 0.7
+  }
+ ],
+ "pieces": [
+  {
+   "nom": "casque",
+   "fichier": "../../origine/armure/pieces-abimees/glb/t2-casque.glb",
+   "os": "Head",
+   "triangles": 4200,
+   "haut": 0.84,
+   "centre": [
+    0.005,
+    2.585,
+    0.18
+   ],
+   "comme": "../../origine/armure/pieces/glb/casque.glb"
+  },
+  {
+   "nom": "cuirasse",
+   "fichier": "../../origine/armure/pieces-abimees/glb/t2-cuirasse.glb",
+   "os": "Spine",
+   "triangles": 6000,
+   "haut": 0.86,
+   "etirer": [
+    1,
+    1,
+    1.15
+   ],
+   "centre": [
+    0,
+    2.12,
+    0.045
+   ],
+   "coupes": [
+    {
+     "os": "Spine02",
+     "point": [
+      0,
+      1.92,
+      0
+     ],
+     "vers": [
+      0,
+      -1,
+      0
+     ]
+    }
+   ],
+   "comme": "../../origine/armure/pieces/glb/cuirasse.glb"
+  },
+  {
+   "nom": "epauliere",
+   "fichier": "../../origine/armure/pieces-abimees/glb/t2-epauliere.glb",
+   "os": "RightEpauliere",
+   "miroir": true,
+   "triangles": 3000,
+   "haut": 0.86,
+   "centre": [
+    -0.6,
+    2.44,
+    0.03
+   ],
+   "comme": "../../origine/armure/pieces/glb/epauliere.glb"
+  },
+  {
+   "nom": "brassard",
+   "fichier": "../../origine/armure/pieces/glb/brassard.glb",
+   "os": "LeftArm",
+   "miroir": true,
+   "triangles": 500,
+   "haut": 0.42,
+   "long": {
+    "de": "LeftArm",
+    "vers": "LeftForeArm",
+    "debut": 0.06
+   }
+  },
+  {
+   "nom": "gantelet",
+   "fichier": "../../origine/armure/pieces/glb/gantelet.glb",
+   "os": "RightForeArm",
+   "miroir": true,
+   "triangles": 2600,
+   "haut": 0.98,
+   "long": {
+    "de": "RightForeArm",
+    "vers": "RightHand",
+    "debut": -0.1
+   },
+   "coupes": [
+    {
+     "os": "RightHand",
+     "long": [
+      "RightForeArm",
+      "RightHand",
+      0.5
+     ]
+    }
+   ],
+   "peindre": [
+    {
+     "boule": [
+      [
+       0.012,
+       0.502,
+       -0.059
+      ],
+      0.396
+     ],
+     "marge": 0.035,
+     "au_dessus": 0.45,
+     "couleur": [
+      28,
+      27,
+      40
+     ],
+     "devant": 0.22
+    }
+   ]
+  },
+  {
+   "nom": "jupe",
+   "fichier": "../../origine/armure/pieces-abimees/glb/t2-jupe.glb",
+   "os": "Hips",
+   "triangles": 3500,
+   "large": 0.92,
+   "etirer": [
+    1,
+    1.45,
+    1.02
+   ],
+   "centre": [
+    0,
+    1.416,
+    0.06
+   ],
+   "coupes": [
+    {
+     "os": "LeftTassette",
+     "point": [
+      0,
+      1.54,
+      0
+     ],
+     "vers": [
+      0,
+      -1,
+      0
+     ],
+     "coupes": [
+      {
+       "os": "RightTassette",
+       "point": [
+        0,
+        0,
+        0
+       ],
+       "vers": [
+        -1,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "comme": "../../origine/armure/pieces/glb/jupe.glb"
+  },
+  {
+   "nom": "cuissard",
+   "fichier": "../../origine/armure/pieces/glb/cuissard.glb",
+   "os": "LeftUpLeg",
+   "miroir": true,
+   "triangles": 1400,
+   "haut": 0.56,
+   "long": {
+    "de": "LeftUpLeg",
+    "vers": "LeftLeg",
+    "debut": -0.02
+   }
+  },
+  {
+   "nom": "genouillere",
+   "fichier": "../../origine/armure/pieces/glb/genouillere.glb",
+   "os": "LeftLeg",
+   "miroir": true,
+   "triangles": 500,
+   "large": 0.36,
+   "centre": [
+    0.317,
+    0.8,
+    0.27
+   ]
+  },
+  {
+   "nom": "jambiere",
+   "fichier": "../../origine/armure/pieces/glb/jambiere.glb",
+   "os": "LeftLeg",
+   "miroir": true,
+   "triangles": 2000,
+   "haut": 0.84,
+   "etirer": [
+    1,
+    1,
+    0.76
+   ],
+   "centre": [
+    0.335,
+    0.42,
+    0.1
+   ],
+   "coupes": [
+    {
+     "os": "LeftFoot",
+     "point": [
+      0,
+      0.32,
+      0
+     ],
+     "vers": [
+      0,
+      -1,
+      0
+     ],
+     "coupes": [
+      {
+       "os": "LeftToeBase",
+       "point": [
+        0,
+        0,
+        0.17
+       ],
+       "vers": [
+        0,
+        0,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "corps": {
+  "couleur": [
+   0.11,
+   0.105,
+   0.155
+  ],
+  "tubes": [
+   {
+    "de": [
+     0,
+     1.48,
+     0.07
+    ],
+    "vers": [
+     0,
+     1.75,
+     0.08
+    ],
+    "r": [
+     0.21,
+     0.21
+    ],
+    "os": "Hips"
+   },
+   {
+    "de": [
+     0,
+     1.73,
+     0.08
+    ],
+    "vers": [
+     0,
+     1.95,
+     0.09
+    ],
+    "r": [
+     0.21,
+     0.22
+    ],
+    "os": "Spine02"
+   },
+   {
+    "de": [
+     0,
+     2.24,
+     0.13
+    ],
+    "vers": [
+     0,
+     2.46,
+     0.16
+    ],
+    "r": [
+     0.12,
+     0.11
+    ],
+    "os": "neck"
+   },
+   {
+    "de": "LeftArm",
+    "vers": "LeftForeArm",
+    "r": [
+     0.15,
+     0.14
+    ],
+    "os": "LeftArm",
+    "miroir": true
+   },
+   {
+    "de": "LeftUpLeg",
+    "vers": "LeftLeg",
+    "r": [
+     0.15,
+     0.14
+    ],
+    "os": "LeftUpLeg",
+    "miroir": true
+   }
+  ],
+  "boules": [
+   {
+    "en": [
+     0,
+     1.48,
+     0.08
+    ],
+    "r": 0.24,
+    "os": "Hips"
+   },
+   {
+    "en": [
+     0,
+     1.92,
+     0.09
+    ],
+    "r": 0.22,
+    "os": "Spine01"
+   },
+   {
+    "en": "LeftArm",
+    "r": 0.15,
+    "os": "LeftArm",
+    "miroir": true
+   },
+   {
+    "en": "LeftForeArm",
+    "r": 0.13,
+    "os": "LeftForeArm",
+    "miroir": true
+   },
+   {
+    "en": "LeftHand",
+    "r": 0.12,
+    "os": "LeftHand",
+    "miroir": true
+   },
+   {
+    "en": "LeftUpLeg",
+    "r": 0.17,
+    "os": "LeftUpLeg",
+    "miroir": true
+   },
+   {
+    "en": [
+     0.317,
+     0.795,
+     0.12
+    ],
+    "r": 0.125,
+    "os": "LeftLeg",
+    "miroir": true
+   },
+   {
+    "en": [
+     0.335,
+     0.25,
+     0.0
+    ],
+    "r": 0.11,
+    "os": "LeftLeg",
+    "miroir": true
+   }
+  ]
+ },
+ "lueurs": [
+  {
+   "piece": "cuirasse,brassard,gantelet,jupe,cuissard,genouillere,jambiere",
+   "teinte": [
+    8,
+    58
+   ],
+   "sat": 0.8,
+   "clair": 0.86,
+   "force": 0.45
+  },
+  {
+   "piece": "epauliere",
+   "teinte": [
+    4,
+    30
+   ],
+   "sat": 0.8,
+   "clair": 0.8,
+   "force": 0.45
+  },
+  {
+   "piece": "casque",
+   "teinte": [
+    -14,
+    12
+   ],
+   "sat": 0.8,
+   "clair": 0.8,
+   "boite": [
+    [
+     -0.3,
+     2.42,
+     0.2
+    ],
+    [
+     0.3,
+     2.68,
+     0.6
+    ]
+   ],
+   "force": 0.9
+  },
+  {
+   "piece": "epauliere",
+   "teinte": [
+    40,
+    66
+   ],
+   "clair": 0.8,
+   "boite": [
+    [
+     -0.82,
+     2.47,
+     -0.22
+    ],
+    [
+     -0.38,
+     2.78,
+     0.28
+    ]
+   ],
+   "force": 0.8
+  },
+  {
+   "piece": "cuirasse",
+   "teinte": [
+    30,
+    64
+   ],
+   "clair": 0.84,
+   "boule": [
+    [
+     0,
+     2.11,
+     0.42
+    ],
+    0.115
+   ],
+   "force": 0.8
+  },
+  {
+   "piece": "jupe",
+   "teinte": [
+    30,
+    64
+   ],
+   "clair": 0.84,
+   "boule": [
+    [
+     0,
+     1.645,
+     0.37
+    ],
+    0.08
+   ],
+   "force": 0.6
+  },
+  {
+   "fissures": true,
+   "piece": "casque,cuirasse,epauliere,jupe",
+   "teinte": [
+    -8,
+    28
+   ],
+   "sat": 0.72,
+   "clair": 0.7,
+   "force": 0.8
+  }
+ ],
+ "plaques": [
+  50,
+  45,
+  68
+ ]
+}
