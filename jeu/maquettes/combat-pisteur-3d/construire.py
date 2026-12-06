@@ -125,8 +125,8 @@ subprocess.run(['npx', 'esbuild', os.path.join(ici, 'src', 'entree.js'), '--bund
 # (5 décembre au soir, Romain, iPhone 16 Pro : « moins de 20 images par seconde ») : un golem fait 60 à 120 points de haut à l'écran ; ses
 # 30 000 triangles étaient bien plus petits qu'un point. Les modèles du combat sont ramenés à ce nombre de triangles (les sommets gardés
 # gardent leurs os : les mouvements ne changent pas ; essai-3d/outils/alleger-anime.mjs). Les modèles d'origine ne sont pas touchés.
-LEGER = {'pisteur.json': 14000, 'rodeur.json': 10000, 'g-porte-dalle.json': 10000, 'g-faucheur.json': 10000, 'faucheur.json': 10000, 'belier.json': 10000,
-         'colosse.json': 11000, 'frondeur.json': 8000, 'dalle.json': 2000, 'faux.json': 2500}
+LEGER = {'pisteur.json': 14000, 'rodeur.json': 10000, 'g-porte-dalle.json': 10000, 'g-faucheur.json': 10000, 'g-javelot.json': 10000, 'g-belier.json': 10000, 'g-mortier.json': 10000, 'g-cuirasse.json': 10000, 'g-boule.json': 5000, 'g-colosse.json': 12000, 'g-reparateur.json': 10000,
+         'dalle.json': 2000}
 def copie(a, b):
     n = LEGER.get(os.path.basename(b))
     if n:
@@ -140,12 +140,12 @@ for f in os.listdir(os.path.join(E3, 'site')):
     if f == 'pisteur.json' or re.match(r'p-.*\.json$', f): copie(os.path.join(E3, 'site', f), os.path.join(SITE, f))
 B3 = os.path.join(MAQ, 'combat-barde-3d', 'site')
 for f in os.listdir(B3):
-    if re.match(r'(faucheur|belier|colosse|dalle|faux)(-[a-z]+)?\.json$', f): copie(os.path.join(B3, f), os.path.join(SITE, f))   # (le rôdeur : le sien, plus bas)
-copie(os.path.join(ici, 'modeles', 'frondeur.json'), os.path.join(SITE, 'frondeur.json'))
+    if f == 'dalle.json': copie(os.path.join(B3, f), os.path.join(SITE, f))   # (la dalle plantée dans le sol ; 6 décembre : les golems du combat du Barde — faucheur, bélier, colosse, la faux — ne sont plus pris : ceux de Tripo les remplacent tous)
 copie(os.path.join(ici, 'modeles', 'rodeur.json'), os.path.join(SITE, 'rodeur.json'))
-for g_ in ('g-porte-dalle', 'g-faucheur'):   # (5 décembre : les golems debout refaits en pièces dures ; essai-3d/outils/golems)
+for g_ in ('g-porte-dalle', 'g-faucheur', 'g-javelot', 'g-belier', 'g-mortier', 'g-cuirasse', 'g-boule', 'g-colosse', 'g-reparateur'):   # (5 décembre : les golems debout refaits en pièces dures ; essai-3d/outils/golems)
     if os.path.exists(os.path.join(ici, 'modeles', g_ + '.json')): copie(os.path.join(ici, 'modeles', g_ + '.json'), os.path.join(SITE, g_ + '.json'))   # (5 décembre : le rôdeur de Tripo, en pièces dures, ses mouvements dedans ; essai-3d/outils/rodeur)
+copie(os.path.join(E3, 'site', 'reparateur.json'), os.path.join(SITE, 'g-reparateur.json'))   # (6 décembre : le réparateur animé par la conversation de l'essai en vraie 3D — essai-3d/outils/reparateur ; on prend son fichier tel quel, allégé)
 for f in os.listdir(SITE):
-    if re.match(r'rodeur-[a-z]+\.json$', f): os.remove(os.path.join(SITE, f))   # (les mouvements de l'ancien rôdeur : plus utilisés)
+    if re.match(r'(rodeur-[a-z]+|(faucheur|belier|colosse)(-[a-z]+)?|faux|frondeur)\.(json|leger)$', f): os.remove(os.path.join(SITE, f))   # (les anciens golems et leurs mouvements : plus utilisés)
 tot = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(SITE) for f in fs)
 print('site :', len(jeu) // 1024, 'Ko de règles ;', tot // 1024 // 1024, 'Mo en tout')

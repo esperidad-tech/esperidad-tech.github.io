@@ -3,10 +3,11 @@
    ombre, cartes…), recopiées sans changement. Elles tournent dans la page (window.JEU) ; ici, à chaque image :
    - le Pisteur 3D de l'essai suit le Pisteur du jeu (sa place, son regard, ses gestes : dague, embuscade, assommer, saut, bandage,
      plaqué au sol) ; dans l'ombre, il devient la silhouette violette accroupie ;
-   - chaque golem du jeu a son golem 3D (les modèles d'Elyra faits pour le combat du Barde : rôdeur, porte-dalle, faucheur, bélier,
-     colosse ; le mortier : le frondeur ; le javelot, le cuirassé et le réparateur attendent le choix de Romain : en attendant,
-     un modèle voisin teinté) ; ses mouvements : marcher (au pas de ses pieds), frapper (l'élan suit la zone rouge qui se remplit),
-     touché, mort ;
+   - chaque golem du jeu a son golem 3D. Depuis le 6 décembre, les NEUF sont les modèles de Tripo (les images d'Elyra), découpés en pièces
+     dures et animés par calcul (essai-3d/outils/golems ; le rôdeur : essai-3d/outils/rodeur ; le réparateur : essai-3d/outils/reparateur) :
+     rôdeur, porte-dalle, faucheur, javelot, bélier, mortier, cuirassé (et sa boule), colosse, réparateur. Leurs films sont dans leur fichier ;
+     FILMS_B dit quel film va avec quel moment du jeu. (Les anciens modèles du combat du Barde ne sont plus chargés ; le code qui les animait
+     est resté plus bas, sans servir.)
    - les zones rouges, les regards, la piste : le dessin vu de haut de la page (window.JEU.solC), posé sur le sol peint ; ce qui est
      devant (les piliers, les caisses…) le cache ;
    - ce qui vole (les javelots, les obus du mortier), la dalle plantée, les portes des renforts. */
@@ -23,15 +24,16 @@ const J = () => window.JEU;
 const MOD3 = {
   chien: { f: 'rodeur', haut: 1.45, recul: 0.45, ombre: [2.3, 0.9] },   // (5 décembre : le rôdeur de Tripo, en pièces dures ; Romain : sa tête à peu près au niveau de celle du Pisteur)
   dalle: { f: 'g-porte-dalle', haut: 2.0, bipede: true, ombre: [2.6, 2.0] },   // (5 décembre : le porte-dalle de Tripo, en pièces dures, sa dalle dans les mains ; taille choisie par Romain)
-  faucheur: { f: 'faucheur', haut: 2.1, faux: true },
-  belier: { f: 'belier', haut: 1.75, fonce: true },
-  colosse: { f: 'colosse', haut: 3.2 },
-  mortier: { f: 'frondeur', haut: 1.7, raide: true },                                   // (Romain : le frondeur fait le mortier ; il n'a pas encore de squelette)
-  javelot: { f: 'faucheur', haut: 1.85, provisoire: 0x8fb0ff, javelot: true },           // (en attendant le modèle choisi par Romain)
-  cuirasse: { f: 'colosse', haut: 2.2, provisoire: 0xc8d4e4 },                         // (idem)
-  repare: { f: 'rodeur', haut: 1.6, provisoire: 0x6dffa8, recul: 0.5, ombre: [2.5, 1.0] },                            // (idem ; plus grand que le rôdeur : Romain veut le rôdeur le plus petit des golems)
+  faucheur: { f: 'g-faucheur', haut: 2.5, bipede: true, ombre: [2.3, 1.6] },   // (6 décembre : le faucheur de Tripo, en pièces dures ; ses bras, son bouclier et sa faux ne font qu'une pièce : c'est tout le haut du corps qui fauche)
+  belier: { f: 'g-belier', haut: 1.5, bipede: true, ombre: [2.2, 1.25] },   // (6 décembre : le bélier de Tripo, en pièces dures ; à quatre pattes : essai-3d/outils/golems/quadrupede.py)
+  colosse: { f: 'g-colosse', haut: 3.4, bipede: true, ombre: [3.3, 2.7] },   // (6 décembre : le colosse de Tripo, en pièces dures ; les flammes de ses cheminées ont leur os, qui tremble et grandit sans arrêt)
+  mortier: { f: 'g-mortier', haut: 2.2, bipede: true, ombre: [2.6, 2.3] },   // (6 décembre : le mortier de Tripo, en pièces dures : la bête, le bras de sa catapulte, la boule)
+  javelot: { f: 'g-javelot', haut: 2.3, bipede: true, ombre: [1.6, 0.9] },   // (6 décembre : le javelot de Tripo, en pièces dures ; il reste de profil, la lance levée ; taille choisie par Romain)
+  cuirasse: { f: 'g-cuirasse', haut: 2.3, bipede: true, boule: true, ombre: [1.9, 1.7] },   // (6 décembre : le cuirassé de Tripo, en pièces dures ; quand il roule, c'est son modèle en boule — g-boule — qui tourne)
+  repare: { f: 'g-reparateur', haut: 1.9, bipede: true, ombre: [1.7, 1.5] },   // (6 décembre : le réparateur de Tripo, animé par la conversation de l'essai en vraie 3D — essai-3d/outils/reparateur ; trois pattes, sa lanterne)
 };
-const FICHIERS = { rodeur: 'attaque', 'g-porte-dalle': 'leve', faucheur: 'attaque', belier: 'charge', colosse: 'attaque' };
+const NEUFS = ['g-porte-dalle', 'g-faucheur', 'g-javelot', 'g-belier', 'g-mortier', 'g-cuirasse', 'g-colosse', 'g-reparateur'];   // (les golems de Tripo refaits en pièces dures : essai-3d/outils/golems ; leurs mouvements sont dans leur fichier)
+const FICHIERS = { rodeur: 'attaque' }; for (const n of NEUFS) FICHIERS[n] = '';   // (les anciens bélier et colosse ne sont plus chargés : ceux de Tripo les remplacent)
 const modeles = {};
 const charger = f => new Promise((ok, ko) => M.charger(f + '.json', ok, ko));
 const peutEtre = f => charger(f).catch(() => null);
@@ -60,15 +62,15 @@ function surPlace(clip) {
   const x0 = k.values[0], z0 = k.values[2]; for (let i = 0; i < k.values.length; i += 3) { k.values[i] = x0; k.values[i + 2] = z0; } return clip;
 }
 const noms = Object.keys(FICHIERS);
-const PROPRES = new Set(['rodeur', 'g-porte-dalle']);   // (ses mouvements sont dans son propre fichier, par leur nom ; calculés : essai-3d/outils/rodeur/mouvements.py)
+const PROPRES = new Set(['rodeur', ...NEUFS]);   // (ses mouvements sont dans son propre fichier, par leur nom ; calculés : essai-3d/outils/rodeur/mouvements.py)
 /* le rôdeur : un mouvement par moment du jeu. marche / course (selon sa vitesse), repos, guette (la flèche rouge se remplit), saut (le plaquage),
    reception (il retombe sur sa proie), etale (plaquage raté), mord, bond (le petit bond), coup, mort. De combien il avance par tour de film : */
 const PAS_R = { course: 0.80, marche: 0.50 }, FILMS_R = ['repos', 'marche', 'course', 'guette', 'saut', 'reception', 'etale', 'mord', 'bond', 'coup', 'mort'];
 const anim = (g, nom) => g && g.animations.find(a => a.name === nom);
 Promise.all([
   Promise.all(noms.map(n => PROPRES.has(n) ? Promise.all([charger(n)]) : Promise.all([charger(n), charger(n + '-marche'), peutEtre(n + '-coup'), peutEtre(n + '-' + FICHIERS[n]), peutEtre(n + '-mort')]))),
-  peutEtre('dalle'), peutEtre('faux'), peutEtre('frondeur'),
-]).then(([gs, dalle, faux, frondeur]) => {
+  peutEtre('dalle'), Promise.resolve(null), Promise.resolve(null), peutEtre('g-boule'),   // (la faux à part et le frondeur — l'ancien mortier — ne sont plus chargés)
+]).then(([gs, dalle, faux, frondeur, boule]) => {
   noms.forEach((n, i) => {
     const [g, m, coup, att, mort] = gs[i], base = g.scene;
     base.traverse(x => { if (x.isMesh) { x.frustumCulled = false; x.castShadow = false; if (x.material) { x.material.envMapIntensity = 0.6; x.material.metalness = Math.min(x.material.metalness || 0, 0.3); } } });
@@ -77,7 +79,7 @@ Promise.all([
       : { base, h0: bb.max.y - bb.min.y, marche: m.animations[0], repos: g.animations[0], coup: coup && coup.animations[0], attaque: att && (n === 'belier' ? surPlace(att.animations[0]) : att.animations[0]), mort: mort && mort.animations[0] };
     if (!modeles[n].propre) modeles[n].pas = mesurerPas(base, modeles[n].marche);
   });
-  for (const [n, gl] of [['dalle', dalle], ['faux', faux], ['frondeur', frondeur]]) if (gl) {
+  for (const [n, gl] of [['dalle', dalle], ['faux', faux], ['frondeur', frondeur], ['g-boule', boule]]) if (gl) {
     const base = gl.scene; base.traverse(x => { if (x.isMesh) { x.frustumCulled = false; x.castShadow = false; } });   // (5 décembre au soir : seul le Pisteur fait une ombre portée)
     const bb = new THREE.Box3().setFromObject(base); modeles[n] = { base, h0: bb.max.y - bb.min.y, manche: manche(base) };
   }
@@ -142,6 +144,13 @@ function creer(g) {
     const mx = R.mx = new THREE.AnimationMixer(o); R.propre = true;
     for (const n in B.films) { const a = R.A[n] = mx.clipAction(B.films[n]); a.play(); a.timeScale = 0; a.setEffectiveWeight(n === 'repos' ? 1 : 0); }
     R.osDalle = o.getObjectByName('Dalle') || null;
+    { const C = (FILMS_B[g.type] || {}).cache; R.osCache = C ? o.getObjectByName(C.os) || null : null; }
+    R.osFlammes = o.getObjectByName('Flammes') || null; R.phase = Math.random() * 20;
+    if (D.boule && modeles['g-boule']) {   // (sa boule : le même modèle roulé en boule, à la même échelle ; cachée tant qu'il ne roule pas)
+      const Mo = modeles['g-boule'], b = Mo.base.clone(), bb = new THREE.Box3().setFromObject(Mo.base), c = bb.getCenter(new THREE.Vector3()), k = o.scale.x, ray = (bb.max.y - bb.min.y) / 2 * k;
+      b.scale.setScalar(k); b.position.set(-c.x * k, -c.y * k, -c.z * k); b.traverse(x => { if (x.isMesh) { x.material = lueur(x.material.clone()); mats.push(x.material); x.castShadow = false; x.frustumCulled = false; } });
+      R.boule = new THREE.Group(); R.boule.position.y = ray; R.boule.add(b); R.boule.visible = false; R.bouleR = ray; debout.add(R.boule);
+    }
   } else if (B.marche) {
     const mx = R.mx = new THREE.AnimationMixer(o);
     for (const n of ['marche', 'repos', 'coup', 'attaque', 'mort']) if (B[n]) { const a = R.A[n] = mx.clipAction(B[n]); a.play(); a.setEffectiveWeight(0); }
@@ -176,7 +185,17 @@ const _c = new THREE.Color();
 /* les golems debout refaits en pièces dures (essai-3d/outils/golems) : un film par moment du jeu.
    zone : le film suit la zone rouge qui se remplit, jusqu'à tant de secondes de film, puis le coup part et le film continue seul ;
    fois : joué une fois quand l'état commence ; boucle : tourne tout seul pendant l'état ; pas : de combien il avance par tour de « marche ». */
-const FILMS_B = { dalle: { zone: { leve: ['leve', 1.2] }, fois: { base: 'frappe' }, boucle: { charge: 'charge' }, pas: 0.50 } };
+/* cache : un os réduit à rien pendant un bout de film (la lance du javelot, partie : il en reprend une dans son dos) */
+const FILMS_B = {
+  dalle: { zone: { leve: ['leve', 1.2] }, fois: { base: 'frappe' }, boucle: { charge: 'charge' }, pas: 0.50 },
+  belier: { fois: { tete: 'tete' }, boucle: { gratte: 'gratte', charge: 'charge' }, pas: 0.30 },
+  mortier: { fois: { tire: 'tire' }, pas: 0.24, cache: { os: 'Boule', film: 'tire', de: 0.52, a: 1.95 } },
+  cuirasse: { fois: { base: 'frappe', ramasse: 'ramasse' }, pas: 0.17 },
+  colosse: { zone: { zone: ['pilon', 1.0] }, fois: { chaine: 'chaine' }, pas: 0.21 },
+  repare: { quand: { penche: 'rayon' }, pas: 0.26 },   // (quand : un film qui tourne tant qu'un drapeau du golem est levé — penché sur un blessé, il lève sa lanterne)
+  faucheur: { zone: { fauche: ['fauche', 1.0] }, fois: { base: 'coupe', volte: 'volte' }, pas: 0.46 },   // (fauche : 1,0 s pour se tordre en arrière, puis la faux balaie ; coupe : son petit coup, à 0,5 s)
+  javelot: { zone: { arme: ['arme', 1.0] }, fois: { base: 'pique', recul: 'recul' }, pas: 0.36, cache: { os: 'Lance', film: 'arme', de: 1.0, a: 1.72 } },
+};
 function majBipede(R, dt) {
   const g = R.g, A = R.A, e = g.etat, F = FILMS_B[g.type] || {}, k = R.o.scale.x, fige = g.sonne > 0 || g.dort;
   const dur = n => A[n].getClip().duration, poser = (n, t) => { A[n].time = Math.max(0, Math.min(dur(n) - 1e-3, t)); };
@@ -191,11 +210,14 @@ function majBipede(R, dt) {
   if (R.un && R.un.n !== 'mort' && g.bouge && R.un.t > dur(R.un.n) * 0.75) R.un = null;   // (il repart : on ne finit pas le film)
   if (R.un) { const n = R.un.n; if (!fige) R.un.t += dt * (n === 'mort' ? 1.2 : 1); poser(n, R.un.t); cibles = { [n]: 1 }; vite = 2.5; if (R.un.t >= dur(n) && n !== 'mort') R.un = null; }
   else if (F.zone && F.zone[e] && A[F.zone[e][0]]) { const [n, a] = F.zone[e]; poser(n, (g.zone ? clamp(g.zone.p, 0, 1) : 1) * a); cibles = { [n]: 1 }; vite = 3; }
+  else if (F.quand && Object.keys(F.quand).some(q => g[q] && A[F.quand[q]])) { const n = F.quand[Object.keys(F.quand).find(q => g[q] && A[F.quand[q]])]; if (!fige) R.tQ = ((R.tQ || 0) + dt) % dur(n); poser(n, R.tQ); cibles = { [n]: 1 }; vite = 1.2; }
   else if (F.boucle && A[F.boucle[e]]) { const n = F.boucle[e]; if (!fige) R.tB = ((R.tB || 0) + dt) % dur(n); poser(n, R.tB); cibles = { [n]: 1 }; vite = 2; }
   else if (g.bouge || e === 'entre') { poser('marche', ((g.marche || 0) / ((F.pas || 0.5) * k)) % 1 * dur('marche')); cibles = { marche: 1 }; }
   else { if (!fige) R.tRepos = ((R.tRepos || 0) + dt) % dur('repos'); poser('repos', R.tRepos); cibles = { repos: 1 }; }
   poids(R, cibles, dt * vite); R.mx.update(0);
   if (R.osDalle) R.osDalle.scale.setScalar(g.aDalle === false ? 0.0001 : 1);   // (sa dalle est plantée dans le sol : il ne l'a plus)
+  if (R.osFlammes) { const t = performance.now() / 1000 + R.phase, f = R.osFlammes; f.scale.set(1 + 0.09 * Math.sin(t * 17), 1 + 0.2 * Math.sin(t * 11 + 1) + 0.1 * Math.sin(t * 23), 1 + 0.09 * Math.sin(t * 19 + 2)); f.rotation.z = 0.07 * Math.sin(t * 9); f.rotation.x = 0.05 * Math.sin(t * 7 + 1); }   // (les flammes des cheminées du colosse, modelées en dur : elles tremblent et grandissent)
+  if (R.osCache) { const C = F.cache; R.osCache.scale.setScalar(R.un && R.un.n === C.film && R.un.t > C.de && R.un.t < C.a ? 0.0001 : 1); }
 }
 function majRodeur(R, dt) {
   const g = R.g, A = R.A, e = g.etat, k = R.o.scale.x, fige = g.sonne > 0 || g.dort;
@@ -236,6 +258,10 @@ function majGolem(R, dt, t) {
   { /* (hors de l'image : on ne le dessine pas — ses milliers de triangles étaient calculés même quand on ne le voyait pas) */
     const E = window.__essai, a = E.ecran(x, y, 0), b = E.ecran(x, y, D.haut * 1.3), mg = Math.abs(a.y - b.y) * 1.6 + 40;
     R.o.visible = !(a.x < -mg || a.x > innerWidth + mg || b.y > innerHeight + mg || a.y < -mg);
+  }
+  if (R.boule) {   // (le cuirassé qui roule : sa boule tourne selon le chemin parcouru ; son corps debout est caché)
+    const roule = g.etat === 'roule', d = R.bx === undefined ? 0 : Math.hypot(g.x - R.bx, g.y - R.by); R.bx = g.x; R.by = g.y;
+    R.boule.visible = roule && R.o.visible; if (roule) { R.boule.rotation.x += d / R.bouleR; R.o.visible = false; }
   }
   { const a = R.tourne.rotation.z - Math.PI / 2, rc = D.recul || 0; R.sh.position.copy(G(x - Math.cos(-a) * rc, y - Math.sin(-a) * rc, 0.03)); if (D.ombre) R.sh.rotation.z = a; }   /* (son ombre suit son corps) */
   /* il tourne doucement vers où il regarde (le corps suit la direction du jeu) */

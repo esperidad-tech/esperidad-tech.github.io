@@ -1,7 +1,7 @@
 // construire_glb.mjs <modèle allégé.glb> <sortie.glb> <dossier de travail> : la peau en pièces dures (sommets dédoublés aux coutures),
 // le squelette, tous les films de rig.json ; les deux faces dessinées (on voit l'intérieur d'une pièce par sa coupe, pas le vide)
 import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { prune } from '@gltf-transform/functions'; import fs from 'fs';
-const [ent, sor, dossier] = process.argv.slice(2);
+const [ent, sor, dossier, faces] = process.argv.slice(2);   // (faces = « deux » : les deux faces dessinées — pour un golem dont une pièce s'ouvre en grand, comme le bras du colosse)
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS); const doc = await io.read(ent); const root = doc.getRoot(); const buf = root.listBuffers()[0];
 const rig = JSON.parse(fs.readFileSync(dossier + '/rig.json', 'utf8'));
 const npy = f => { const b = fs.readFileSync(f); const hl = b.readUInt16LE(8); const h = b.slice(10, 10 + hl).toString(); const d = b.slice(10 + hl); const dt = /'descr': '([^']+)'/.exec(h)[1];
@@ -16,7 +16,7 @@ for (const sem of prim.listSemantics()) {
 prim.getIndices().setArray(I2);
 const jo = new Uint16Array(n * 4), we = new Float32Array(n * 4); for (let i = 0; i < n; i++) { jo[i * 4] = J0[i]; we[i * 4] = 1; }
 prim.setAttribute('JOINTS_0', doc.createAccessor().setType('VEC4').setArray(jo).setBuffer(buf)); prim.setAttribute('WEIGHTS_0', doc.createAccessor().setType('VEC4').setArray(we).setBuffer(buf));
-if (prim.getMaterial()) prim.getMaterial().setDoubleSided(false);   // (une seule face, comme tous les autres : deux faces = un dessin à part, en deux passes quand il est transparent)
+if (prim.getMaterial()) prim.getMaterial().setDoubleSided(faces === 'deux');   // (une seule face, comme tous les autres : deux faces = un dessin à part, en deux passes quand il est transparent)
 const os = {}, scene = root.listScenes()[0], arm = doc.createNode('Armature'); scene.addChild(arm);
 for (const o of rig.os) { const nd = doc.createNode(o.nom), p = o.parent ? rig.os.find(q => q.nom === o.parent).pos : [0, 0, 0]; nd.setTranslation([o.pos[0] - p[0], o.pos[1] - p[1], o.pos[2] - p[2]]); os[o.nom] = nd; (o.parent ? os[o.parent] : arm).addChild(nd); }
 const skin = doc.createSkin('golem'); skin.setSkeleton(os[rig.os[0].nom]); const ibm = new Float32Array(16 * rig.os.length);
