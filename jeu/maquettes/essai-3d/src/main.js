@@ -1674,14 +1674,38 @@ if (NUIT) {
         // (ses lanternes avaient l'air éteintes : le verre, le plus clair de sa carte de lueurs, brille trois fois plus ; l'or, un peu moins qu'avant)
         // (5 h 47, Romain : « que le jaune des lanternes de ses épaules devienne presque blanc » : sur elles seules — en haut, sur les côtés du
         //  modèle au repos —, le verre est poussé très fort, et le rendu le blanchit ; le reste garde les réglages d'avant)
+        /* GROSBEC SE TRANSFORME À CHAQUE TIERS (Romain, 6 déc., 14 h 04 : « Grosbec, entre les phases, il est censé être une forme différente » ; go à 16 h 14 :
+           « tu peux t'occuper du chantier de Grosbec qui se transforme au fur et à mesure des phases »). Bible § 18.14, points 5 et 7. Fait par programme, sur son
+           modèle (0 crédit) : la matière de l'armure reçoit quatre réglages (armure.F), pilotés par avancerForme :
+           - ventre (0 → 1) : le ventre s'ouvre — un trou aux bords déchiquetés, noir dedans, où brillent les tuyaux du drainage (dorés et rouges, l'énergie y coule) ;
+             le bord du métal arraché reste rouge ;
+           - cache : les plaques qui suivent ces os-là ne sont plus dessinées (troisième tiers : l'avant-bras et la main droits, une lamelle de la jupe) ;
+           - fissures, eteint, rouge : l'armure s'éteint (ses lanternes, son or), se fissure de rouge, et l'énergie du ventre vire au rouge. */
+        armure.F = { ventre: { value: 0 }, fissures: { value: 0 }, eteint: { value: 0 }, rouge: { value: 0 }, tempsF: { value: 0 }, cache: { value: new THREE.Vector4(-1, -1, -1, -1) } };
         o.material.onBeforeCompile = sh => {
-          sh.vertexShader = 'varying vec3 vPosM;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vPosM = position;');
-          sh.fragmentShader = 'varying vec3 vPosM;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', [
+          Object.assign(sh.uniforms, armure.F);
+          sh.vertexShader = 'varying vec3 vPosM;\nuniform vec4 cache;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vPosM = position;')
+            .replace('#include <project_vertex>', ['#include <project_vertex>', '#ifdef USE_SKINNING',
+              '  { float osF = dot(skinIndex, step(0.5, skinWeight)); vec4 dF = abs(vec4(osF) - cache); if (min(min(dF.x, dF.y), min(dF.z, dF.w)) < 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }', '#endif'].join('\n'));
+          sh.fragmentShader = 'varying vec3 vPosM;\nuniform float ventre; uniform float fissures; uniform float eteint; uniform float rouge; uniform float tempsF;\n' + sh.fragmentShader.replace('#include <color_fragment>', [
+            '#include <color_fragment>',
+            '  float dansV = 0.0, bordV = 0.0; vec2 dvF = (vPosM.xy - vec2(0.0, 1.70)) / vec2(0.27, 0.28);',
+            '  if (ventre > 0.004 && vPosM.z > 0.08) { float aF = atan(dvF.y, dvF.x), rF = length(dvF) * (1.0 + 0.14 * sin(aF * 7.0 + 1.3) + 0.08 * sin(aF * 13.0));',
+            '    dansV = 1.0 - smoothstep(ventre * 0.9, ventre, rF); bordV = (1.0 - dansV) * (1.0 - smoothstep(ventre, ventre * 1.4 + 0.03, rF)); }',
+            '  diffuseColor.rgb = mix(diffuseColor.rgb * (1.0 - 0.5 * eteint), vec3(0.012, 0.01, 0.014), dansV);'].join('\n')).replace('#include <emissivemap_fragment>', [
             '#include <emissivemap_fragment>',
             '  vec3 E0 = totalEmissiveRadiance; float lumE = max(E0.r, E0.g);',
             '  float verre = smoothstep(0.45, 0.85, lumE), epaule = smoothstep(2.44, 2.5, vPosM.y) * smoothstep(0.34, 0.4, abs(vPosM.x));',   // (armure en pièces, 2 déc. : les lanternes seules, au-dessus des épaulières ; plus bas, leurs fissures restent orange)
             '  vec3 Eblanc = vec3(1.0, 0.93, 0.8) * (2.5 + 8.0 * lumE);',   // (6 h : moitié moins fort, Romain : « j'ai un peu exagéré »)
-            '  totalEmissiveRadiance = mix(E0 * (0.55 + 2.6 * verre), Eblanc, smoothstep(0.12, 0.45, lumE) * epaule);'].join('\n')); }; } } });
+            '  totalEmissiveRadiance = mix(E0 * (0.55 + 2.6 * verre), Eblanc, smoothstep(0.12, 0.45, lumE) * epaule);',
+            '  totalEmissiveRadiance *= 1.0 - 0.85 * eteint;',
+            '  if (dansV > 0.001) { float txF = dvF.x * 2.6, idF = floor(txF + 0.5), tubeF = pow(abs(cos(txF * 3.14159)), 5.0);',
+            '    float couleF = 0.5 + 0.5 * sin(vPosM.y * 30.0 - tempsF * (5.0 + 2.0 * idF) + idF * 2.1), coeurF = exp(-dot(dvF, dvF) * 2.2) * (0.75 + 0.25 * sin(tempsF * 4.0));',
+            '    vec3 ctF = mix(vec3(1.0, 0.6, 0.1), vec3(1.0, 0.09, 0.03), max(rouge, step(0.5, fract(idF * 0.5 + 0.25))));',
+            '    totalEmissiveRadiance = mix(totalEmissiveRadiance, ctF * (tubeF * (0.3 + 1.0 * couleF) * 1.3 + coeurF * 0.3), dansV); }',   // (pas plus fort : au-delà, le rendu blanchit tout et on ne voit plus les tuyaux)
+            '  totalEmissiveRadiance += vec3(1.0, 0.28, 0.03) * bordV * 1.25 * (0.8 + 0.2 * sin(tempsF * 9.0 + vPosM.x * 30.0));',
+            '  if (fissures > 0.004) { float crF = abs(sin(vPosM.x * 9.0 + 2.0 * sin(vPosM.y * 7.0 + 1.3)) * sin(vPosM.y * 8.0 + 2.0 * sin(vPosM.z * 9.0 + vPosM.x * 3.0 + 0.7)));',
+            '    totalEmissiveRadiance += vec3(1.0, 0.11, 0.02) * (1.0 - smoothstep(0.0, 0.045, crF)) * fissures * (0.85 + 0.4 * sin(tempsF * 3.0 + vPosM.y * 5.0)) * (1.0 - dansV); }'].join('\n')); }; } } });
     m.scale.setScalar(HAUT / 3.0); piv.add(m);   // (le modèle fait 3 m ; 1 pas ≈ 0,97 m, comme le Barde)
     // ses lanternes : on les place sur la pose de repos, puis elles suivent les os
     m.updateMatrixWorld(true);
@@ -1818,7 +1842,7 @@ function avancerArmure(dt, t) {
   }
   if (armure.capes) avancerCapes(dt);
   armure.os.forEach(([o, loc], i) => { o.localToWorld(_va.copy(loc)); monde.worldToLocal(_va); armure.lampes[i].position.copy(_va); armure.halos[i].position.copy(_va);
-    const f = 0.92 + 0.08 * Math.sin(t * (5.1 + i) + i * 2) * Math.sin(t * 2.3 + i); armure.lampes[i].intensity = armure.lampes[i].userData.I * f; armure.halos[i].material.opacity = armure.halos[i].userData.o * f; });
+    const f = 0.92 + 0.08 * Math.sin(t * (5.1 + i) + i * 2) * Math.sin(t * 2.3 + i); const eL = 1 - 0.75 * FORME.t3 * (i < 2 ? 1 : 0.3); armure.lampes[i].intensity = armure.lampes[i].userData.I * f * eL; armure.halos[i].material.opacity = armure.halos[i].userData.o * f * eL; });   // (troisième tiers : les lanternes de ses épaules s'éteignent presque)
   armure.lueurSol.material.opacity = 0.85 + 0.15 * Math.sin(t * 2.3);
 }
 
@@ -3087,6 +3111,49 @@ function poserRuban(m, A, B, large, op, t) {   // (A, B : deux points du monde ;
   const U = m.material.uniforms; U.op.value = op; U.temps.value = t; U.lon.value = L;
 }
 
+/* ---------- GROSBEC SE TRANSFORME À CHAQUE TIERS (go de Romain, 6 déc., 16 h 14 ; Bible § 18.14, points 5 et 7) ----------
+   Premier tiers : l'armure entière. Deuxième : LE VENTRE OUVERT (les tuyaux du drainage brillent dedans). Troisième : « un bras d'armure brisé, et à partir
+   du coude, une main d'énergie rouge et dorée, à cinq doigts » ; l'armure éteinte et fissurée, une aura rouge. La matière : voir armure.F, au chargement de l'armure.
+   Ici : ce qui change avec le tiers, et la main d'énergie (six rubans de lumière et une lueur : l'avant-bras, cinq doigts en éventail, la paume). */
+const FORME = { voulu: 0, vu: 0, t3: 0, pret: false };
+const _fa = new THREE.Vector3(), _fb = new THREE.Vector3(), _fd = new THREE.Vector3(), _fp = new THREE.Vector3(), _fe = new THREE.Vector3(), _fc = new THREE.Vector3();
+function preparerForme() {
+  if (FORME.pret || !armure.m || !armure.F) return; FORME.pret = true;
+  let peau = null; armure.m.traverse(o => { if (o.isSkinnedMesh && !peau) peau = o; });
+  const os = peau ? peau.skeleton.bones : [], num = n => os.findIndex(b => b.name === n);
+  FORME.cache = [num('RightForeArm'), num('RightHand'), num('LeftTassette')]; FORME.coude = armure.m.getObjectByName('RightForeArm'); FORME.poignet = armure.m.getObjectByName('RightHand');
+  FORME.bras = rubanFlux(0.9, 6, 0.4); FORME.bras.material.uniforms.coul.value.setHex(0xff5a1e); FORME.bras.renderOrder = 6;
+  FORME.doigts = [0, 1, 2, 3, 4].map(() => { const r = rubanFlux(0.55, 5, 0.35); r.material.uniforms.coul.value.setHex(0xffa838); r.renderOrder = 7; return r; });
+  FORME.paume = sprite(T_LUEUR.feu, 1, true); FORME.paume.material.depthTest = false; FORME.paume.material.opacity = 0; FORME.paume.renderOrder = 7; scene.add(FORME.paume);
+  FORME.aura = sprite(texLueur('rgba(255,56,24,.9)'), 1, true); FORME.aura.material.opacity = 0; FORME.aura.renderOrder = 1; monde.add(FORME.aura);   // (derrière lui : elle dépasse tout autour)
+}
+function avancerForme(dt, t) {
+  preparerForme(); if (!FORME.pret) return;
+  const F = armure.F, voulu = window.__forme !== undefined ? window.__forme : P2.actif ? Math.max(1, P2.tiers) : 1; F.tempsF.value = t;
+  if (voulu !== FORME.voulu) {   // un nouveau tiers : ça se voit — un choc, une gerbe d'étincelles là où l'armure cède
+    const monte = voulu > FORME.voulu; FORME.voulu = voulu;
+    if (monte && voulu === 2 && armure.m.visible) { chocArmure(1); for (let i = 0; i < 40; i++) { const a = Math.random() * 6.283, v = 2 + Math.random() * 5; etinc(ARM.x + (Math.random() - 0.5) * 0.5, ARM.y + 0.6, ARM.z + 2.0 + (Math.random() - 0.5) * 0.5, Math.cos(a) * v, 1.5 + Math.random() * 4, Math.sin(a) * v * 0.7 + 1, 0.5 + Math.random() * 0.6, 0.22, i % 3 ? C_OR : C_FEU, 7); } }
+    if (monte && voulu === 3 && armure.m.visible) { chocArmure(1); FORME.coude.getWorldPosition(_fa); monde.worldToLocal(_fa);
+      for (let i = 0; i < 46; i++) { const a = Math.random() * 6.283, v = 1.5 + Math.random() * 5; etinc(_fa.x + (Math.random() - 0.5) * 0.5, -_fa.y + 0.3, _fa.z - Math.random() * 0.8, Math.cos(a) * v, 1 + Math.random() * 3, Math.sin(a) * v * 0.6 + 1.5, 0.6 + Math.random() * 0.7, 0.24, i % 3 ? C_ROUGE : C_OR, 9); } }
+  }
+  const versV = voulu >= 2 ? 1 : 0, vers3 = voulu >= 3 ? 1 : 0;
+  F.ventre.value += (versV - F.ventre.value) * Math.min(1, dt * 2.6); FORME.t3 += (vers3 - FORME.t3) * Math.min(1, dt * 2.2);
+  F.fissures.value = FORME.t3; F.eteint.value = FORME.t3; F.rouge.value = FORME.t3;
+  if (vers3) F.cache.value.set(FORME.cache[0], FORME.cache[1], FORME.cache[2], -1); else F.cache.value.set(-1, -1, -1, -1);
+  // la main d'énergie, du coude au bout des doigts ; l'aura rouge derrière lui
+  const k = armure.m.visible ? FORME.t3 : 0;
+  if (k > 0.02 && FORME.coude && FORME.poignet) {
+    FORME.coude.getWorldPosition(_fa); FORME.poignet.getWorldPosition(_fb); _fd.subVectors(_fb, _fa); const L = _fd.length() || 1; _fd.multiplyScalar(1 / L);
+    const bat = 0.9 + 0.1 * Math.sin(t * 9), gros = 1 + 0.5 * Math.max(0, T3.niveau - 0.12);   // (quand il prépare un sort — T3.niveau —, la main enfle)
+    _fp.copy(_fb).addScaledVector(_fd, 0.25 * L); poserRuban(FORME.bras, _fa, _fp, 0.42 * bat, 0.95 * k, t);
+    cam.getWorldDirection(_fe);
+    const ANG = [-1.05, -0.42, -0.05, 0.3, 0.68], LON = [1.0, 1.55, 1.7, 1.55, 1.25];
+    for (let i = 0; i < 5; i++) { _fc.copy(_fd).applyAxisAngle(_fe, ANG[i] * (1 + 0.1 * Math.sin(t * 2.3 + i))); _fb.copy(_fp).addScaledVector(_fc, LON[i] * L * 1.15 * gros * (1 + 0.05 * Math.sin(t * 6 + i * 1.7))); poserRuban(FORME.doigts[i], _fp, _fb, 0.17 * gros, 0.95 * k, t); }
+    FORME.paume.position.copy(_fp); const s = 0.8 * gros * bat; FORME.paume.scale.set(s, s, 1); FORME.paume.material.opacity = 0.9 * k;
+  } else if (FORME.bras.visible || FORME.paume.material.opacity > 0) { FORME.bras.visible = false; for (const d of FORME.doigts) d.visible = false; FORME.paume.material.opacity = 0; }
+  FORME.aura.position.copy(G(ARM.x, ARM.y - 0.5, ARM.z + 1.9)); const sa = 8.5 + 0.6 * Math.sin(t * 2.1); FORME.aura.scale.set(sa * 0.85, sa, 1); FORME.aura.material.opacity = k * (0.5 + 0.12 * Math.sin(t * 3.3));
+}
+
 /* ======================================================================================================================
    LA PHASE 2 EN ENTIER : LES TROIS TIERS ENCHAÎNÉS
    Romain, 6 décembre, 9 h 38, à la voix : « Normalement tu as tout ce qu'il faut pour faire toute la phase 2. Avec tous les
@@ -3577,7 +3644,7 @@ function etape(dt, t) {
   if (NUIT) avancerArmure(dt, t);
   redresser();
   barde.updateMatrixWorld(true); animerLuth(dt, t);
-  if (NUIT) { avancerCrevasses(dt, t); avancerVague(dt, t); avancerBris(dt); avancerPoing(dt); avancerReparateurs(dt); avancerTiers2(dt, t); avancerCombat(dt, t); }
+  if (NUIT) { avancerCrevasses(dt, t); avancerVague(dt, t); avancerBris(dt); avancerPoing(dt); avancerReparateurs(dt); avancerTiers2(dt, t); avancerCombat(dt, t); avancerForme(dt, t); }
   avancerTirs(dt); avancerEclats(dt); avancerEtincelles(dt); avancerNotes(dt); avancerEclairs(dt); avancerPoussiere(dt); avancerGouttes(dt); avancerSoins(dt); if (PIST) avancerPisteur(dt, t);
   /* les flammes, les lumières qui vacillent */
   for (const f of flammes) { const k = 0.85 + 0.15 * Math.sin(t * 11 + f.b[0] + f.i * 2) + 0.08 * Math.sin(t * 27 + f.i); const w = (0.42 - f.i * 0.09) * k; f.f.scale.set(w, w * 1.6, 1); f.f.position.x = Math.sin(t * 7 + f.i * 2.1) * 0.04 + (f.i - 1) * 0.06; }
@@ -3611,7 +3678,7 @@ function poser(nom, t) {   // (essai) un seul mouvement, à un instant donné
   for (const n in actions) { actions[n].play(); actions[n].setEffectiveWeight(n === nom ? 1 : 0); actions[n].timeScale = 0; }
   actions[nom].time = t; melangeur.update(0); MOD.updateMatrixWorld(true); const r = piedsModele(); for (const n of ['LeftUpLeg', 'LeftLeg', 'Hips']) { const o = MOD.getObjectByName(n); r[n + '_q'] = o.quaternion.toArray(); r[n + '_p'] = o.position.toArray(); } r.pistes = actions[nom].getClip().tracks.slice(0, 6).map(k => k.name); r.nbPistes = actions[nom].getClip().tracks.length; r.duree = actions[nom].getClip().duration; return r;
 }
-window.__essai = { THREE, rendu, scene, etape, QUAL, regler, ETI, etinc, LANCE, cercleSort, ARM, longueurSaut, SAUT_PLUS, armure, ZN, MAINS, OR, ORBE, HM, T2, RECEP, P2, P2R, T3, SYMS, demarrerCombat, p2Eligibles, p2Tirer, p2Intervalle, entrerBulle, pisteurCrie, ouvrirCode, fermerCode, taperCode, reussirCode, tiersSuivant, lancerDoigts, lancerRayon, lancerCoque, lancerDanse, surDoigt, anneauDe, briserCristaux, p2Calme, blesserArmure, retirerOrbe, finCoque, finRayon, pretAChaud: () => !!(REP.chaud && T2.chaud === 2), garderProgrammes, lancerMain, lancerOrbe, exploserOrbe, impulsionOrbe, oterOrbe, peutMain, peutOrbe, dansZone, distZone, blesser, chocArmure, piliersM: piliers, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
+window.__essai = { THREE, rendu, scene, etape, QUAL, regler, ETI, etinc, LANCE, cercleSort, ARM, FORME, longueurSaut, SAUT_PLUS, armure, ZN, MAINS, OR, ORBE, HM, T2, RECEP, P2, P2R, T3, SYMS, demarrerCombat, p2Eligibles, p2Tirer, p2Intervalle, entrerBulle, pisteurCrie, ouvrirCode, fermerCode, taperCode, reussirCode, tiersSuivant, lancerDoigts, lancerRayon, lancerCoque, lancerDanse, surDoigt, anneauDe, briserCristaux, p2Calme, blesserArmure, retirerOrbe, finCoque, finRayon, pretAChaud: () => !!(REP.chaud && T2.chaud === 2), garderProgrammes, lancerMain, lancerOrbe, exploserOrbe, impulsionOrbe, oterOrbe, peutMain, peutOrbe, dansZone, distZone, blesser, chocArmure, piliersM: piliers, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
 /* le combat du Pisteur en 3D (2 décembre) : ce que combat-pisteur-3d/src/rendu3d.js utilise du moteur de l'essai */
 if (COMBAT) {
   window.V3 = { ecran: window.__essai.ecran,

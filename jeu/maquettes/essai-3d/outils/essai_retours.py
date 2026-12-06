@@ -1,4 +1,4 @@
-# essai_retours.py [regles|photos|saut] : les retours de Romain après son essai de la phase 2 enchaînée (6 décembre, 14 h → 14 h 09).
+# essai_retours.py [regles|photos|saut|forme] : les retours de Romain après son essai de la phase 2 enchaînée (6 décembre, 14 h → 14 h 09).
 #   regles : le sort qu'on voit se lancer, les réparateurs espacés, le saut au-dessus des crevasses, l'orbe (ombre, cercle, fil, dégâts),
 #            le laser d'une lanterne (soin divisé par deux, signes sur Grosbec, bord de l'écran), le bouclier (annonce, jauge, fissures),
 #            la main au sol et la danse (étincelles), le tout dans la vraie page, le jeu avancé pas à pas ;
@@ -170,6 +170,24 @@ with sync_playwright() as p:
         e = E("__essai.ETI.vivantes"); regle('la danse : quand les anneaux explosent, plus de 100 étincelles en jaillissent', e >= 100, e)
         regle('jamais plus de 360 étincelles à la fois (un seul dessin)', E("__essai.ETI.N") == 360 and e <= 360)
         E("__essai.avancer(1.5)"); e2 = E("__essai.ETI.vivantes"); regle('et elles retombent en une seconde', e2 == 0, e2)
+        pg.close()
+
+    if quoi in ('regles', 'forme'):
+        # ---------- Grosbec se transforme à chaque tiers (go de Romain, 6 déc., 16 h 14)
+        print('== Grosbec se transforme à chaque tiers', flush=True)
+        pg = page(); E = pg.evaluate
+        F = "({ ventre: +__essai.armure.F.ventre.value.toFixed(2), fis: +__essai.armure.F.fissures.value.toFixed(2), eteint: +__essai.armure.F.eteint.value.toFixed(2), cache: __essai.armure.F.cache.value.toArray(), bras: __essai.FORME.bras.visible, doigts: __essai.FORME.doigts.filter(d => d.visible).length, aura: +__essai.FORME.aura.material.opacity.toFixed(2), lampe: +(__essai.armure.lampes[0].intensity / __essai.armure.lampes[0].userData.I).toFixed(2), eti: __essai.ETI.vivantes })"
+        E("window.__pilote = true; __essai.avancer(0.3)"); e = E(F)
+        regle('hors combat et au premier tiers : l\'armure entière', e['ventre'] == 0 and e['fis'] == 0 and e['cache'] == [-1, -1, -1, -1] and not e['bras'] and e['aura'] == 0 and e['lampe'] > 0.8, e)
+        E("__essai.P2.reg.pisteur = 0; __essai.demarrerCombat(1, true); __essai.avancer(1); __essai.P2.prochaine = 999"); e1 = E(F)
+        E("__essai.P2.tiers = 1; __essai.tiersSuivant(); __essai.P2.prochaine = 999; __essai.avancer(0.15)"); e2 = E(F); E("__essai.avancer(2.5)"); e3 = E(F)
+        regle('le deuxième tiers commence : une gerbe d\'étincelles, le ventre s\'ouvre (en une seconde), le reste de l\'armure ne change pas', e1['ventre'] == 0 and e2['eti'] >= 30 and 0 < e2['ventre'] < 0.6 and e3['ventre'] > 0.98 and e3['fis'] == 0 and e3['cache'] == [-1, -1, -1, -1] and not e3['bras'], [e1['ventre'], e2['ventre'], e2['eti'], e3])
+        os_ = E("(() => { let p = null; __essai.armure.m.traverse(o => { if (o.isSkinnedMesh && !p) p = o; }); return ['RightForeArm', 'RightHand', 'LeftTassette'].map(n => p.skeleton.bones.findIndex(b => b.name === n)); })()")
+        E("__essai.P2.tiers = 2; __essai.tiersSuivant(); __essai.P2.prochaine = 999; __essai.T3.tR = __essai.T3.tC = __essai.T3.tD = 9999; __essai.avancer(0.15)"); e4 = E(F); E("__essai.avancer(3)"); e5 = E(F)
+        regle('le troisième tiers : l\'avant-bras et la main droits ne sont plus dessinés (ni une lamelle de la jupe) ; à leur place, une main d\'énergie à cinq doigts', min(os_) >= 0 and e5['cache'][:3] == os_ and e5['bras'] and e5['doigts'] == 5 and e4['eti'] >= 30, [os_, e5])
+        regle('l\'armure éteinte et fissurée : fissures rouges, lanternes des épaules presque éteintes, une aura rouge ; le ventre reste ouvert', e5['fis'] > 0.98 and e5['eteint'] > 0.98 and e5['lampe'] < 0.35 and e5['aura'] > 0.3 and e5['ventre'] > 0.98, e5)
+        E("__essai.armure.vie = 0; __essai.avancer(0.5); __essai.pisteurCrie(); __essai.reussirCode(); __essai.avancer(4.5)"); e6 = E("({ vu: __essai.armure.m.visible, bras: __essai.FORME.bras.visible, doigts: __essai.FORME.doigts.filter(d => d.visible).length, aura: __essai.FORME.aura.material.opacity, fini: __essai.P2.fini })")
+        regle('à la fin, quand l\'armure éclate : plus de main d\'énergie ni d\'aura', not e6['vu'] and not e6['bras'] and e6['doigts'] == 0 and e6['aura'] < 0.01, e6)
         pg.close()
 
     if quoi in ('regles', 'saut'):
