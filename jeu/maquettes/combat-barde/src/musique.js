@@ -314,7 +314,7 @@ const Musique = (() => {
           if (s % 4 === 2) I.supersaw(t, ch.v.map(m => m + 12), q * 1.5, 0.036, 4400, true);
           if (s === 12 && b % 4 === 3) I.hey(t);
           if (s === 0 && b % 2 === 0) I.choeur(t, ch.v.map(m => m + 12), P * 7.6, 0.03);
-          joue(this.hook[b], s, (m, l) => { I.synthlead(t, m - 12, q * l * 0.92, 0.13, -0.1); I.synthlead(t, m, q * l * 0.92, 0.05, 0.15); });
+          joue(this.hook[b], s, (m, l) => { I.synthlead(t, m - 12, q * l * 0.92, 0.13, -0.1); if (Son.leger() < 2) I.synthlead(t, m, q * l * 0.92, 0.05, 0.15, undefined, true); });
         }
       },
       build(s, t, P, q, ch) { // la montée : ça siffle, la caisse claire accélère
@@ -408,7 +408,8 @@ const Musique = (() => {
       if (s % 4 === 2) I.supersaw(t, ch.v.map(m => m + 12), q * 1.3, mega ? 0.032 : 0.022, mega ? 5000 : 4200, true);
       joue(TUBE.hook[b % 8], s, (m, l) => {
         I.synthlead(t, m, q * l * 0.92, mega ? 0.085 : 0.07, -0.1);
-        if (mega) { I.synthlead(t, m + 12, q * l * 0.92, encore ? 0.06 : 0.05, 0.15); I.voix(t, m - 12, q * l * 0.9, encore ? 0.13 : 0.11, 1, Son.N.music); }
+        // (les doublures du méga refrain, cachées sous la mélodie : en plus fin — et plus du tout en son léger 2)
+        if (mega && Son.leger() < 2) { I.synthlead(t, m + 12, q * l * 0.92, encore ? 0.06 : 0.05, 0.15, undefined, true); I.voix(t, m - 12, q * l * 0.9, encore ? 0.13 : 0.11, 1, Son.N.music, true); }
         else I.pluck(t, m + 12, 0.045, 0.25);
       });
       if (mega) {

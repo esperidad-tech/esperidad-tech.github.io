@@ -11,7 +11,7 @@ html = "<!DOCTYPE html><html><body><script>" + code + r"""
 const G = { jamK: 0 }; let I;
 """ + fete + r"""
 async function mesure(parSec, limite, dur, seul = -1, salleDur = 0) {
-  const sr = 48000, off = new OfflineAudioContext(2, sr * dur, sr);
+  const sr = 32000, off = new OfflineAudioContext(2, sr * dur, sr);   // (le jeu fabrique son son à 32 000 Hz depuis le 6 déc.)
   Son.construire(off); I = Son.I; const sa = Musique.CHANSONS[3].salle; if (salleDur) Musique.CHANSONS[3].salle = salleDur;
   Musique.demarrer(0.05, {}, 3, 3); Musique.CHANSONS[3].salle = sa;
   Object.assign(Musique.M, { sec: 'TN', file: ['TN'], bpm: Musique.TUBE.bpm });

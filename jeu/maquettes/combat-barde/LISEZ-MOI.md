@@ -259,3 +259,35 @@ Romain : « J'ai la sensation que tous les golems ne sont pas posés sur le sol.
   ombre de contact plate et très noire pile sous les semelles ; elle reste par terre quand le golem sautille d'un pas.
 - Reste : dans quelques images d'attaque (le coup du colosse, la dalle du porte-dalle), la poussière ou la lueur du choc forme un
   rectangle flou au sol (le bord de la vidéo, adouci).
+
+## Le jeu qui ralentit : la garde du son (6 décembre, 19 h 59 – 21 h ; version 12, `1796586330-c70b`)
+
+Romain : « Il y a encore un souci de bug où tout se ralentit à mort, à cause du son ou je sais pas à cause de quoi. Il faut que tu
+vérifies vraiment tout le jeu pour qu'il n'y ait pas ce genre de ralentissement. »
+
+**Vérifié sur une partie entière** (actes 1 à 4 et la fête, robot ; `partie-entiere.py` dans le dossier de travail, pas gardé) :
+rien ne s'accumule — les sons qui jouent retombent à 0 à la fin, la page garde 129 éléments et 6 toiles, la mémoire du JavaScript
+reste entre 9 et 24 Mo, 60 images par seconde ici. **Ce qui monte** : le travail du son. Le fil qui fabrique le son prenait 10 à
+25 % d'un cœur au début, **45 à 51 % à la fin** (relance de l'acte 4, puis le tube de la fête) ; hors du jeu
+(`tests/charge-son.py`), le tube (section TN) se fabriquait à peine plus vite que le temps réel (1,1 fois). Or **le jeu avance au
+rythme de l'horloge du son** : sur un appareil qui n'arrive plus à fabriquer le son à temps, cette horloge avance moins vite que la
+vraie, et tout le jeu ralentit — exactement « tout se ralentit à mort », de plus en plus vers la fin. (Pas vérifiable sur un vrai
+iPhone d'ici.)
+
+- **Le son à 32 000 Hz** au lieu de 48 000 (`jeu.js`, `sonPret`) : un tiers de travail en moins pour tout le son ; on perd les aigus
+  au-dessus de 16 000 Hz, que les haut-parleurs d'un téléphone ne rendent pas. Si l'appareil refuse : comme avant.
+- **Les filtres et les oscillateurs qu'on fait glisser** recalculent leurs réglages une fois par bloc de 128 échantillons au lieu
+  de chaque échantillon (`Son.construire`, `automationRate = 'k-rate'`). Inaudible.
+- **Les doublures plus fines** : la mélodie doublée à l'octave, la voix doublée sous le méga refrain et le chœur tenu (des fonds
+  cachés sous la mélodie) : deux scies au lieu de quatre ou cinq, deux formants au lieu de trois (`synthlead`, `voix` : `fine`).
+- **La garde du son** (`jeu.js`, `garderSon`) : toutes les 1,5 s, l'horloge du son comparée à la vraie ; si elle traîne (moins de
+  96 %) deux fois de suite, le son s'allège d'un cran (`Son.leger`) : 1 = sans l'écho de la salle, toutes les doublures fines ;
+  2 = la musique sans ses doublures, moins de sons de fête à la fois (charge 2) ; 3 = sans les nappes ni le chœur. Il ne remonte
+  pas : la partie reste fluide jusqu'au bout. Essai : `__barde.ralentirSon(0.9)` (une horloge qui traîne) → crans 1, 2, 3 en 7 s ;
+  `__barde.garde()`.
+- Mesuré (`tests/charge-son.py`, le pire passage, le tube TN) : 1,1 fois le temps réel avant → **1,8** maintenant → **2,6** au
+  cran 3. Le méga refrain de l'acte 4 : 1,7 → 2,9 → 4,8.
+- Vérifié après, sur une partie entière : le fil du son à la fin (le tube) **19 à 23 %** d'un cœur au lieu de 45 à 51 % ; les actes
+  2 et 3 au plus 30 % au lieu de 44 %. Rien ne s'accumule, aucune erreur ; l'horloge du son a suivi la vraie tout du long (100 %) : ici, la garde n'a rien eu à faire.
+- Les planches des golems sont **décodées d'avance** (`Image.decode`, pendant la relance de l'acte précédent) : plus d'à-coup à la
+  première apparition d'un nouveau golem.

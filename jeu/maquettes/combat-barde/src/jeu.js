@@ -157,7 +157,10 @@ function sonPret() {
   if (ac) { if (ac.state === 'suspended' && G.etat !== 'pause') ac.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext;
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-  ac = new AC({ latencyHint: 'interactive' });
+  // (6 déc. au soir, « tout se ralentit à mort ») : le son fabriqué à 32 000 échantillons par seconde au lieu de 48 000 — un tiers de
+  // travail en moins pour tout le son ; on perd seulement les aigus au-dessus de 16 000 Hz, que les haut-parleurs d'un téléphone ne
+  // rendent pas. (Si l'appareil refuse, comme avant.)
+  try { ac = new AC({ latencyHint: 'interactive', sampleRate: 32000 }); } catch (e) { ac = new AC({ latencyHint: 'interactive' }); }
   Son.construire(ac); ac.resume();
   try { // iPhone : un silence en boucle pour passer outre le bouton silencieux
     const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer);
@@ -786,7 +789,7 @@ function jouerFete(i) {
   // réglé sur l'horloge du son, saccade puis se fige. Chaque son a un poids (ce qu'il coûte) ; les sons de fête qui sonnent encore
   // ne pèsent jamais plus de FETE_CHARGE : au-delà, l'image seulement (mesure : `tests/fete-son.py`).
   G.jamSons = (G.jamSons || []).filter(x => x.fin > t);
-  if (G.jamSons.reduce((a, x) => a + x.poids, 0) + f.poids <= FETE_CHARGE) { G.jamSons.push({ fin: t + f.dur, poids: f.poids }); f.son(t, Musique.tonsChant(t)); }
+  if (G.jamSons.reduce((a, x) => a + x.poids, 0) + f.poids <= (Son.leger() >= 2 ? 2 : FETE_CHARGE)) { G.jamSons.push({ fin: t + f.dur, poids: f.poids }); f.son(t, Musique.tonsChant(t)); }
   G.tChante = now; Barde.jouer(f.gros ? 'repousse' : 'gratte', now);
   if (G.jam.length > 24) G.jam.splice(0, G.jam.length - 24);
   const dep = (k, d) => ({ fx: f.fx === 'triple' ? 'eclair' : f.fx, col: f.col, gros: !!f.gros, t0: now + d, tImpact: now + d + ({ aura: 0.34, rayon: 0.05, notes: 0.42 }[f.fx] || 0.03), k, fait: false, seed: Math.random() * 1000 });
@@ -911,9 +914,26 @@ function robot(now) {
 
 // ---------------- la boucle ----------------
 let dernier = 0;
+// LA GARDE DU SON (Romain, 6 déc., 19 h 59 : « tout se ralentit à mort, à cause du son ou je sais pas… vérifie vraiment tout le jeu »).
+// Le jeu avance au rythme de l'horloge du son. Si l'appareil n'arrive plus à fabriquer le son à temps, cette horloge avance moins
+// vite que la vraie : tout le jeu ralentit. On la compare à la vraie toutes les 1,5 s ; si elle traîne (moins de 96 %) deux fois de
+// suite, le son s'allège d'un cran (Son.leger : 1 = sans l'écho de la salle, doublures fines ; 2 = musique sans doublures, moins de
+// sons de fête ; 3 = en plus, la musique sans ses nappes ni son chœur). Il ne remonte pas : la partie reste fluide jusqu'au bout.
+const GS = { w: 0, a: 0, mauvais: 0, crans: [] };
+function garderSon() {
+  if (!ac || ac.state !== 'running' || document.hidden || G.etat !== 'jeu') { GS.w = 0; return; }
+  const w = performance.now() / 1000, a = ac.currentTime;
+  if (!GS.w) { GS.w = w; GS.a = a; return; }
+  const dw = w - GS.w; if (dw < 1.5) return;
+  const r = (a - GS.a) / dw; GS.w = w; GS.a = a;
+  if (dw > 3) return;   // (une longue absence de la page : rien à conclure)
+  if (r < 0.96) { if (++GS.mauvais >= 2 && Son.leger() < 3) { GS.mauvais = 0; GS.crans.push({ t: Math.round(entendu()), r: Math.round(r * 100) / 100, n: Son.leger(Son.leger() + 1) }); } }
+  else GS.mauvais = 0;
+}
 function boucle() {
   requestAnimationFrame(boucle);
   const now = ac ? entendu() : performance.now() / 1000;
+  garderSon();
   if (ac && G.etat === 'jeu') {
     Musique.planifier(ac);
     traiterTemps(now);
@@ -1416,6 +1436,9 @@ window.__barde = {
   robot(on, precision = 0.03, assiduite = 0.95, solo = 0.95) { G.robot = on ? { precision, assiduite, solo, dernier: -1 } : null; },
   nouvellePartie, pause, reprendre, relancer, coupure,
   horloge() { return ac ? ac.currentTime : 0; },   // (pour les essais : l'horloge du son, sur laquelle le jeu est réglé)
+  garde() { return { leger: Son.leger(), crans: GS.crans, hz: ac ? ac.sampleRate : 0 }; },   // (pour les essais : la garde du son)
+  ralentirSon(k) { const p = Object.getPrototypeOf(ac), d = Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, 'currentTime'), t0 = d.get.call(ac);
+    Object.defineProperty(ac, 'currentTime', { configurable: true, get() { const t = d.get.call(ac); return t0 + (t - t0) * k; } }); },   // (essai : une horloge qui traîne)
   tuer(i) { const s = G.sbires[i]; if (s && !s.mort) tuer(s, entendu(), 60, true); },   // (pour les essais)
   frapper(i) { const s = G.sbires[i]; if (s && !s.mort) s.tFrappe = entendu(); },   // (pour les essais : le dessin du coup)
   qualite() { return { n: Q.n, ips: Q.ips, baisses: Q.bas, finesse: Math.round(K * 100) / 100, cuits: Golems.cuits, cuites: Golems.cuites }; },

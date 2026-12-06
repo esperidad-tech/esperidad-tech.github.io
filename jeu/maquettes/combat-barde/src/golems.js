@@ -79,7 +79,7 @@ const Golems = (() => {
   const filmes = {};
   function planchesFilm(nom) {
     if (!FD[nom]) return null;
-    if (!filmes[nom]) { filmes[nom] = {}; for (const vue in FD[nom]) { const im = new Image(); im.decoding = 'async'; const q = filmes[nom][vue] = { img: im, ok: false, err: false }; im.onload = () => { q.ok = true; }; im.onerror = () => { q.err = true; }; im.src = BASE + 'golems/' + nom + '-' + vue + '.webp?v=10'; } }   // (?v=10 : les planches filmées de face, allégées le 5 déc. au soir — pas une ancienne, gardée par le navigateur)
+    if (!filmes[nom]) { filmes[nom] = {}; for (const vue in FD[nom]) { const im = new Image(); im.decoding = 'async'; const q = filmes[nom][vue] = { img: im, ok: false, err: false }; im.onload = () => { const pret = () => { q.ok = true; }; if (im.decode) im.decode().then(pret, pret); else pret(); }; im.onerror = () => { q.err = true; }; im.src = BASE + 'golems/' + nom + '-' + vue + '.webp?v=10'; } }   // (?v=10 : les planches filmées de face, allégées le 5 déc. au soir — pas une ancienne, gardée par le navigateur ; 6 déc. : décodée d'avance, pendant la relance, pour ne pas faire un à-coup à sa première apparition)
     return filmes[nom];
   }
   const filmPret = type => { const nom = FILM[type], f = nom && planchesFilm(nom); if (!f) return false; for (const v in f) if (!f[v].ok) return false; return true; };

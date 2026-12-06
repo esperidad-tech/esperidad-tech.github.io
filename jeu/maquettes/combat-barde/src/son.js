@@ -4,6 +4,15 @@ const Son = (() => {
   const N = {};
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
   const ksCache = new Map();
+  // LE SON LÉGER (6 déc. au soir) : 0 = tout ; 1 = sans l'écho de la salle, les doublures plus fines ; 2 = en plus, la musique
+  // sans ses doublures (Musique le lit). Monté tout seul par le jeu quand l'horloge du son prend du retard (`garderSon`).
+  let LEGER = 0;
+  function leger(n) {
+    if (n == null) return LEGER;
+    LEGER = Math.max(LEGER, n);
+    if (LEGER >= 1 && N.rev) { try { N.revIn.disconnect(N.rev); } catch (e) {} try { N.rev.disconnect(); } catch (e) {} N.rev = null; }   // plus d'écho
+    return LEGER;
+  }
 
   function gainTo(dest, v) { const g = ac.createGain(); g.gain.value = v; g.connect(dest); return g; }
   function filtre(type, f, q, dest) {
@@ -49,6 +58,15 @@ const Son = (() => {
   function construire(contexte) {
     ac = contexte;
     const c = ac;
+    // (Romain, 6 déc., 19 h 59 : « tout se ralentit à mort, à cause du son ou je sais pas »). Le jeu avance au rythme de l'horloge
+    // du son : si le son n'arrive plus à se fabriquer à temps, TOUT le jeu ralentit. Mesuré : à la fin (le tube), la musique seule
+    // se fabriquait à peine plus vite que le temps réel (1,2 fois). Ici : les filtres et les oscillateurs qu'on fait glisser
+    // recalculent leurs réglages une fois par bloc de 128 échantillons (2,7 ms) au lieu de chaque échantillon. Inaudible ; bien
+    // moins cher. (Les volumes, eux, restent recalculés à chaque échantillon : sinon une attaque rapide claquerait.)
+    const kr = (...ps) => { for (const p of ps) try { p.automationRate = 'k-rate'; } catch (e) {} };
+    const cbf = c.createBiquadFilter.bind(c), cos = c.createOscillator.bind(c);
+    c.createBiquadFilter = () => { const b = cbf(); kr(b.frequency, b.Q, b.gain, b.detune); return b; };
+    c.createOscillator = () => { const o = cos(); kr(o.frequency, o.detune); return o; };
     // la chaîne finale : un compresseur doux qui « colle » le mélange, puis un limiteur qui empêche de saturer
     N.comp = c.createDynamicsCompressor();
     N.comp.threshold.value = -16; N.comp.knee.value = 8; N.comp.ratio.value = 3;
@@ -135,7 +153,7 @@ const Son = (() => {
   };
   function salle(nom) {
     const Sx = SALLES[nom] || SALLES.pierre;
-    if (!ac || N.salle === nom) return;
+    if (!ac || N.salle === nom || LEGER >= 1) return;
     N.salle = nom;
     const sr = ac.sampleRate, rl = Math.floor(sr * Sx.dur), ir = ac.createBuffer(2, rl, sr);
     for (let ch = 0; ch < 2; ch++) {
@@ -278,6 +296,7 @@ const Son = (() => {
       envoi(g, N.revIn, 0.2);
     },
     nappe(t, ms, dur, v = 0.035, cut = 1400) {
+      if (LEGER >= 3) return;   // (son léger 3 : plus de nappes)
       const g = vcaTenu(t, 0.35, v, dur, 0.6, N.music, 1);
       const lp = filtre('lowpass', cut, 0.7, g);
       for (const m of ms) for (const dt of [-11, 0, 11]) { const o = osc('sawtooth', mtof(m), t, dur + 0.7, lp); o.detune.value = dt; }
@@ -313,17 +332,17 @@ const Son = (() => {
       osc('sawtooth', f * 2, t, dur + 0.05, gainTo(pre, 0.6));
     },
     // le chant du Barde : une voix « Aaah » + une corde de luth pincée
-    voix(t, m, dur, v = 0.26, voy = 0, bus) {
-      const f = mtof(m);
+    voix(t, m, dur, v = 0.26, voy = 0, bus, fine = false) {   // (fine : une doublure, cachée sous la mélodie : une seule scie, deux formants)
+      const f = mtof(m), fin = fine || LEGER >= 1;
       const F = [[800, 1150, 2900], [450, 800, 2830], [350, 2000, 2800]][voy];
       const A = [[1, 0.5, 0.22], [1, 0.45, 0.18], [1, 0.3, 0.2]][voy];
       const g = vcaTenu(t, 0.02, v, dur, 0.14, bus || N.voix, 0.75);
       const src = ac.createGain(); src.gain.value = 1;
-      F.forEach((ff, i) => { const bp = filtre('bandpass', ff, 7, gainTo(g, A[i] * 1.8)); src.connect(bp); });
-      const o1 = osc('sawtooth', f, t, dur + 0.2, src);
-      const o2 = osc('sawtooth', f, t, dur + 0.2, src); o2.detune.value = 7;
+      F.forEach((ff, i) => { if (fin && i === 2) return; const bp = filtre('bandpass', ff, 7, gainTo(g, A[i] * 1.8)); src.connect(bp); });
+      const o1 = osc('sawtooth', f, t, dur + 0.2, src), os = [o1];
+      if (!fin) { const o2 = osc('sawtooth', f, t, dur + 0.2, src); o2.detune.value = 7; os.push(o2); }
       osc('triangle', f, t, dur + 0.2, gainTo(g, 0.18));
-      vibrato(t, dur, [o1, o2], 24, 5.2, 0.07);
+      vibrato(t, dur, os, 24, 5.2, 0.07);
       envoi(g, N.revIn, 0.35); envoi(g, N.dlyIn, 0.14);
     },
     pince(t, m, v = 0.4) {
@@ -485,8 +504,9 @@ const Son = (() => {
       bruit(t, Math.min(dur, 0.3) + 0.02, filtre('bandpass', Math.min(f * 2, 6000), 3, vca(t, 0.02, v * 0.35, 0.14, N.lead)));
       envoi(g, N.revIn, 0.35); envoi(g, N.dlyIn, 0.2);
     },
-    choeur(t, ms, dur, v = 0.045) { ms.forEach((m, i) => I.voix(t + i * 0.012, m, dur, v, i % 2 ? 1 : 0, N.music)); },
+    choeur(t, ms, dur, v = 0.045) { if (LEGER >= 3) return; ms.forEach((m, i) => I.voix(t + i * 0.012, m, dur, v, i % 2 ? 1 : 0, N.music, true)); },   // (un fond tenu, à voix fines)
     supersaw(t, ms, dur, v = 0.03, cut = 3200, leger = false) { // le gros accord qui brille (leger : 3 scies au lieu de 5, pour les passages chargés)
+      leger = leger || LEGER >= 1;
       const g = vcaTenu(t, 0.02, v * (leger ? 1.25 : 1), dur, 0.3, N.music, 0.9);
       const lp = filtre('lowpass', cut, 0.7, g);
       for (const m of ms) for (const dt of leger ? [-20, 0, 20] : [-22, -9, 0, 9, 22]) { const o = osc('sawtooth', mtof(m), t, dur + 0.35, lp); o.detune.value = dt; }
@@ -741,12 +761,12 @@ const Son = (() => {
       osc('square', f * 2, t, 0.1, gainTo(lp, 0.15));
       envoi(g, N.dlyIn, 0.35); envoi(g, N.revIn, 0.22);
     },
-    synthlead(t, m, dur, v = 0.09, p = 0, bus) { // la grosse mélodie de synthé
-      const f = mtof(m), g = vcaTenu(t, 0.006, v, dur, 0.12, pan(bus || N.lead, p), 0.8);
+    synthlead(t, m, dur, v = 0.09, p = 0, bus, fine = false) { // la grosse mélodie de synthé (fine : une doublure — deux scies, sans le grave)
+      const f = mtof(m), g = vcaTenu(t, 0.006, v, dur, 0.12, pan(bus || N.lead, p), 0.8), fin = fine || LEGER >= 1;
       const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 2;
       lp.frequency.setValueAtTime(7500, t); lp.frequency.setTargetAtTime(3300, t + 0.02, 0.12); lp.connect(g);
-      const os = [-17, -6, 6, 17].map(dt => { const o = osc('sawtooth', f, t, dur + 0.2, lp); o.detune.value = dt; return o; });
-      os.push(osc('square', f / 2, t, dur + 0.2, gainTo(lp, 0.25)));
+      const os = (fin ? [-11, 11] : [-17, -6, 6, 17]).map(dt => { const o = osc('sawtooth', f, t, dur + 0.2, lp); o.detune.value = dt; return o; });
+      if (!fine) os.push(osc('square', f / 2, t, dur + 0.2, gainTo(lp, 0.25)));
       vibrato(t, dur, os, 13, 5.5, 0.28);
       envoi(g, N.dlyIn, 0.28); envoi(g, N.revIn, 0.28);
     },
@@ -840,5 +860,5 @@ const Son = (() => {
   };
 
   const vider = () => ksCache.clear(); // (les cordes pincées déjà calculées : on les oublie entre deux chansons, pour la mémoire du téléphone)
-  return { construire, tempo, volume, couper, retablir, salle, vider, I, mtof, get ac() { return ac; }, get N() { return N; } };
+  return { construire, tempo, volume, couper, retablir, salle, vider, I, mtof, leger, get ac() { return ac; }, get N() { return N; } };
 })();

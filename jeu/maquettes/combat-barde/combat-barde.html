@@ -182,6 +182,15 @@ const Son = (() => {
   const N = {};
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
   const ksCache = new Map();
+  // LE SON LÉGER (6 déc. au soir) : 0 = tout ; 1 = sans l'écho de la salle, les doublures plus fines ; 2 = en plus, la musique
+  // sans ses doublures (Musique le lit). Monté tout seul par le jeu quand l'horloge du son prend du retard (`garderSon`).
+  let LEGER = 0;
+  function leger(n) {
+    if (n == null) return LEGER;
+    LEGER = Math.max(LEGER, n);
+    if (LEGER >= 1 && N.rev) { try { N.revIn.disconnect(N.rev); } catch (e) {} try { N.rev.disconnect(); } catch (e) {} N.rev = null; }   // plus d'écho
+    return LEGER;
+  }
 
   function gainTo(dest, v) { const g = ac.createGain(); g.gain.value = v; g.connect(dest); return g; }
   function filtre(type, f, q, dest) {
@@ -227,6 +236,15 @@ const Son = (() => {
   function construire(contexte) {
     ac = contexte;
     const c = ac;
+    // (Romain, 6 déc., 19 h 59 : « tout se ralentit à mort, à cause du son ou je sais pas »). Le jeu avance au rythme de l'horloge
+    // du son : si le son n'arrive plus à se fabriquer à temps, TOUT le jeu ralentit. Mesuré : à la fin (le tube), la musique seule
+    // se fabriquait à peine plus vite que le temps réel (1,2 fois). Ici : les filtres et les oscillateurs qu'on fait glisser
+    // recalculent leurs réglages une fois par bloc de 128 échantillons (2,7 ms) au lieu de chaque échantillon. Inaudible ; bien
+    // moins cher. (Les volumes, eux, restent recalculés à chaque échantillon : sinon une attaque rapide claquerait.)
+    const kr = (...ps) => { for (const p of ps) try { p.automationRate = 'k-rate'; } catch (e) {} };
+    const cbf = c.createBiquadFilter.bind(c), cos = c.createOscillator.bind(c);
+    c.createBiquadFilter = () => { const b = cbf(); kr(b.frequency, b.Q, b.gain, b.detune); return b; };
+    c.createOscillator = () => { const o = cos(); kr(o.frequency, o.detune); return o; };
     // la chaîne finale : un compresseur doux qui « colle » le mélange, puis un limiteur qui empêche de saturer
     N.comp = c.createDynamicsCompressor();
     N.comp.threshold.value = -16; N.comp.knee.value = 8; N.comp.ratio.value = 3;
@@ -313,7 +331,7 @@ const Son = (() => {
   };
   function salle(nom) {
     const Sx = SALLES[nom] || SALLES.pierre;
-    if (!ac || N.salle === nom) return;
+    if (!ac || N.salle === nom || LEGER >= 1) return;
     N.salle = nom;
     const sr = ac.sampleRate, rl = Math.floor(sr * Sx.dur), ir = ac.createBuffer(2, rl, sr);
     for (let ch = 0; ch < 2; ch++) {
@@ -456,6 +474,7 @@ const Son = (() => {
       envoi(g, N.revIn, 0.2);
     },
     nappe(t, ms, dur, v = 0.035, cut = 1400) {
+      if (LEGER >= 3) return;   // (son léger 3 : plus de nappes)
       const g = vcaTenu(t, 0.35, v, dur, 0.6, N.music, 1);
       const lp = filtre('lowpass', cut, 0.7, g);
       for (const m of ms) for (const dt of [-11, 0, 11]) { const o = osc('sawtooth', mtof(m), t, dur + 0.7, lp); o.detune.value = dt; }
@@ -491,17 +510,17 @@ const Son = (() => {
       osc('sawtooth', f * 2, t, dur + 0.05, gainTo(pre, 0.6));
     },
     // le chant du Barde : une voix « Aaah » + une corde de luth pincée
-    voix(t, m, dur, v = 0.26, voy = 0, bus) {
-      const f = mtof(m);
+    voix(t, m, dur, v = 0.26, voy = 0, bus, fine = false) {   // (fine : une doublure, cachée sous la mélodie : une seule scie, deux formants)
+      const f = mtof(m), fin = fine || LEGER >= 1;
       const F = [[800, 1150, 2900], [450, 800, 2830], [350, 2000, 2800]][voy];
       const A = [[1, 0.5, 0.22], [1, 0.45, 0.18], [1, 0.3, 0.2]][voy];
       const g = vcaTenu(t, 0.02, v, dur, 0.14, bus || N.voix, 0.75);
       const src = ac.createGain(); src.gain.value = 1;
-      F.forEach((ff, i) => { const bp = filtre('bandpass', ff, 7, gainTo(g, A[i] * 1.8)); src.connect(bp); });
-      const o1 = osc('sawtooth', f, t, dur + 0.2, src);
-      const o2 = osc('sawtooth', f, t, dur + 0.2, src); o2.detune.value = 7;
+      F.forEach((ff, i) => { if (fin && i === 2) return; const bp = filtre('bandpass', ff, 7, gainTo(g, A[i] * 1.8)); src.connect(bp); });
+      const o1 = osc('sawtooth', f, t, dur + 0.2, src), os = [o1];
+      if (!fin) { const o2 = osc('sawtooth', f, t, dur + 0.2, src); o2.detune.value = 7; os.push(o2); }
       osc('triangle', f, t, dur + 0.2, gainTo(g, 0.18));
-      vibrato(t, dur, [o1, o2], 24, 5.2, 0.07);
+      vibrato(t, dur, os, 24, 5.2, 0.07);
       envoi(g, N.revIn, 0.35); envoi(g, N.dlyIn, 0.14);
     },
     pince(t, m, v = 0.4) {
@@ -663,8 +682,9 @@ const Son = (() => {
       bruit(t, Math.min(dur, 0.3) + 0.02, filtre('bandpass', Math.min(f * 2, 6000), 3, vca(t, 0.02, v * 0.35, 0.14, N.lead)));
       envoi(g, N.revIn, 0.35); envoi(g, N.dlyIn, 0.2);
     },
-    choeur(t, ms, dur, v = 0.045) { ms.forEach((m, i) => I.voix(t + i * 0.012, m, dur, v, i % 2 ? 1 : 0, N.music)); },
+    choeur(t, ms, dur, v = 0.045) { if (LEGER >= 3) return; ms.forEach((m, i) => I.voix(t + i * 0.012, m, dur, v, i % 2 ? 1 : 0, N.music, true)); },   // (un fond tenu, à voix fines)
     supersaw(t, ms, dur, v = 0.03, cut = 3200, leger = false) { // le gros accord qui brille (leger : 3 scies au lieu de 5, pour les passages chargés)
+      leger = leger || LEGER >= 1;
       const g = vcaTenu(t, 0.02, v * (leger ? 1.25 : 1), dur, 0.3, N.music, 0.9);
       const lp = filtre('lowpass', cut, 0.7, g);
       for (const m of ms) for (const dt of leger ? [-20, 0, 20] : [-22, -9, 0, 9, 22]) { const o = osc('sawtooth', mtof(m), t, dur + 0.35, lp); o.detune.value = dt; }
@@ -919,12 +939,12 @@ const Son = (() => {
       osc('square', f * 2, t, 0.1, gainTo(lp, 0.15));
       envoi(g, N.dlyIn, 0.35); envoi(g, N.revIn, 0.22);
     },
-    synthlead(t, m, dur, v = 0.09, p = 0, bus) { // la grosse mélodie de synthé
-      const f = mtof(m), g = vcaTenu(t, 0.006, v, dur, 0.12, pan(bus || N.lead, p), 0.8);
+    synthlead(t, m, dur, v = 0.09, p = 0, bus, fine = false) { // la grosse mélodie de synthé (fine : une doublure — deux scies, sans le grave)
+      const f = mtof(m), g = vcaTenu(t, 0.006, v, dur, 0.12, pan(bus || N.lead, p), 0.8), fin = fine || LEGER >= 1;
       const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 2;
       lp.frequency.setValueAtTime(7500, t); lp.frequency.setTargetAtTime(3300, t + 0.02, 0.12); lp.connect(g);
-      const os = [-17, -6, 6, 17].map(dt => { const o = osc('sawtooth', f, t, dur + 0.2, lp); o.detune.value = dt; return o; });
-      os.push(osc('square', f / 2, t, dur + 0.2, gainTo(lp, 0.25)));
+      const os = (fin ? [-11, 11] : [-17, -6, 6, 17]).map(dt => { const o = osc('sawtooth', f, t, dur + 0.2, lp); o.detune.value = dt; return o; });
+      if (!fine) os.push(osc('square', f / 2, t, dur + 0.2, gainTo(lp, 0.25)));
       vibrato(t, dur, os, 13, 5.5, 0.28);
       envoi(g, N.dlyIn, 0.28); envoi(g, N.revIn, 0.28);
     },
@@ -1018,7 +1038,7 @@ const Son = (() => {
   };
 
   const vider = () => ksCache.clear(); // (les cordes pincées déjà calculées : on les oublie entre deux chansons, pour la mémoire du téléphone)
-  return { construire, tempo, volume, couper, retablir, salle, vider, I, mtof, get ac() { return ac; }, get N() { return N; } };
+  return { construire, tempo, volume, couper, retablir, salle, vider, I, mtof, leger, get ac() { return ac; }, get N() { return N; } };
 })();
 
 // ===== MUSIQUE : quatre chansons originales, une par acte, chacune son style =====
@@ -1337,7 +1357,7 @@ const Musique = (() => {
           if (s % 4 === 2) I.supersaw(t, ch.v.map(m => m + 12), q * 1.5, 0.036, 4400, true);
           if (s === 12 && b % 4 === 3) I.hey(t);
           if (s === 0 && b % 2 === 0) I.choeur(t, ch.v.map(m => m + 12), P * 7.6, 0.03);
-          joue(this.hook[b], s, (m, l) => { I.synthlead(t, m - 12, q * l * 0.92, 0.13, -0.1); I.synthlead(t, m, q * l * 0.92, 0.05, 0.15); });
+          joue(this.hook[b], s, (m, l) => { I.synthlead(t, m - 12, q * l * 0.92, 0.13, -0.1); if (Son.leger() < 2) I.synthlead(t, m, q * l * 0.92, 0.05, 0.15, undefined, true); });
         }
       },
       build(s, t, P, q, ch) { // la montée : ça siffle, la caisse claire accélère
@@ -1431,7 +1451,8 @@ const Musique = (() => {
       if (s % 4 === 2) I.supersaw(t, ch.v.map(m => m + 12), q * 1.3, mega ? 0.032 : 0.022, mega ? 5000 : 4200, true);
       joue(TUBE.hook[b % 8], s, (m, l) => {
         I.synthlead(t, m, q * l * 0.92, mega ? 0.085 : 0.07, -0.1);
-        if (mega) { I.synthlead(t, m + 12, q * l * 0.92, encore ? 0.06 : 0.05, 0.15); I.voix(t, m - 12, q * l * 0.9, encore ? 0.13 : 0.11, 1, Son.N.music); }
+        // (les doublures du méga refrain, cachées sous la mélodie : en plus fin — et plus du tout en son léger 2)
+        if (mega && Son.leger() < 2) { I.synthlead(t, m + 12, q * l * 0.92, encore ? 0.06 : 0.05, 0.15, undefined, true); I.voix(t, m - 12, q * l * 0.9, encore ? 0.13 : 0.11, 1, Son.N.music, true); }
         else I.pluck(t, m + 12, 0.045, 0.25);
       });
       if (mega) {
@@ -1870,7 +1891,7 @@ const Golems = (() => {
   const filmes = {};
   function planchesFilm(nom) {
     if (!FD[nom]) return null;
-    if (!filmes[nom]) { filmes[nom] = {}; for (const vue in FD[nom]) { const im = new Image(); im.decoding = 'async'; const q = filmes[nom][vue] = { img: im, ok: false, err: false }; im.onload = () => { q.ok = true; }; im.onerror = () => { q.err = true; }; im.src = BASE + 'golems/' + nom + '-' + vue + '.webp?v=10'; } }   // (?v=10 : les planches filmées de face, allégées le 5 déc. au soir — pas une ancienne, gardée par le navigateur)
+    if (!filmes[nom]) { filmes[nom] = {}; for (const vue in FD[nom]) { const im = new Image(); im.decoding = 'async'; const q = filmes[nom][vue] = { img: im, ok: false, err: false }; im.onload = () => { const pret = () => { q.ok = true; }; if (im.decode) im.decode().then(pret, pret); else pret(); }; im.onerror = () => { q.err = true; }; im.src = BASE + 'golems/' + nom + '-' + vue + '.webp?v=10'; } }   // (?v=10 : les planches filmées de face, allégées le 5 déc. au soir — pas une ancienne, gardée par le navigateur ; 6 déc. : décodée d'avance, pendant la relance, pour ne pas faire un à-coup à sa première apparition)
     return filmes[nom];
   }
   const filmPret = type => { const nom = FILM[type], f = nom && planchesFilm(nom); if (!f) return false; for (const v in f) if (!f[v].ok) return false; return true; };
@@ -6665,7 +6686,10 @@ function sonPret() {
   if (ac) { if (ac.state === 'suspended' && G.etat !== 'pause') ac.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext;
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-  ac = new AC({ latencyHint: 'interactive' });
+  // (6 déc. au soir, « tout se ralentit à mort ») : le son fabriqué à 32 000 échantillons par seconde au lieu de 48 000 — un tiers de
+  // travail en moins pour tout le son ; on perd seulement les aigus au-dessus de 16 000 Hz, que les haut-parleurs d'un téléphone ne
+  // rendent pas. (Si l'appareil refuse, comme avant.)
+  try { ac = new AC({ latencyHint: 'interactive', sampleRate: 32000 }); } catch (e) { ac = new AC({ latencyHint: 'interactive' }); }
   Son.construire(ac); ac.resume();
   try { // iPhone : un silence en boucle pour passer outre le bouton silencieux
     const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer);
@@ -7294,7 +7318,7 @@ function jouerFete(i) {
   // réglé sur l'horloge du son, saccade puis se fige. Chaque son a un poids (ce qu'il coûte) ; les sons de fête qui sonnent encore
   // ne pèsent jamais plus de FETE_CHARGE : au-delà, l'image seulement (mesure : `tests/fete-son.py`).
   G.jamSons = (G.jamSons || []).filter(x => x.fin > t);
-  if (G.jamSons.reduce((a, x) => a + x.poids, 0) + f.poids <= FETE_CHARGE) { G.jamSons.push({ fin: t + f.dur, poids: f.poids }); f.son(t, Musique.tonsChant(t)); }
+  if (G.jamSons.reduce((a, x) => a + x.poids, 0) + f.poids <= (Son.leger() >= 2 ? 2 : FETE_CHARGE)) { G.jamSons.push({ fin: t + f.dur, poids: f.poids }); f.son(t, Musique.tonsChant(t)); }
   G.tChante = now; Barde.jouer(f.gros ? 'repousse' : 'gratte', now);
   if (G.jam.length > 24) G.jam.splice(0, G.jam.length - 24);
   const dep = (k, d) => ({ fx: f.fx === 'triple' ? 'eclair' : f.fx, col: f.col, gros: !!f.gros, t0: now + d, tImpact: now + d + ({ aura: 0.34, rayon: 0.05, notes: 0.42 }[f.fx] || 0.03), k, fait: false, seed: Math.random() * 1000 });
@@ -7419,9 +7443,26 @@ function robot(now) {
 
 // ---------------- la boucle ----------------
 let dernier = 0;
+// LA GARDE DU SON (Romain, 6 déc., 19 h 59 : « tout se ralentit à mort, à cause du son ou je sais pas… vérifie vraiment tout le jeu »).
+// Le jeu avance au rythme de l'horloge du son. Si l'appareil n'arrive plus à fabriquer le son à temps, cette horloge avance moins
+// vite que la vraie : tout le jeu ralentit. On la compare à la vraie toutes les 1,5 s ; si elle traîne (moins de 96 %) deux fois de
+// suite, le son s'allège d'un cran (Son.leger : 1 = sans l'écho de la salle, doublures fines ; 2 = musique sans doublures, moins de
+// sons de fête ; 3 = en plus, la musique sans ses nappes ni son chœur). Il ne remonte pas : la partie reste fluide jusqu'au bout.
+const GS = { w: 0, a: 0, mauvais: 0, crans: [] };
+function garderSon() {
+  if (!ac || ac.state !== 'running' || document.hidden || G.etat !== 'jeu') { GS.w = 0; return; }
+  const w = performance.now() / 1000, a = ac.currentTime;
+  if (!GS.w) { GS.w = w; GS.a = a; return; }
+  const dw = w - GS.w; if (dw < 1.5) return;
+  const r = (a - GS.a) / dw; GS.w = w; GS.a = a;
+  if (dw > 3) return;   // (une longue absence de la page : rien à conclure)
+  if (r < 0.96) { if (++GS.mauvais >= 2 && Son.leger() < 3) { GS.mauvais = 0; GS.crans.push({ t: Math.round(entendu()), r: Math.round(r * 100) / 100, n: Son.leger(Son.leger() + 1) }); } }
+  else GS.mauvais = 0;
+}
 function boucle() {
   requestAnimationFrame(boucle);
   const now = ac ? entendu() : performance.now() / 1000;
+  garderSon();
   if (ac && G.etat === 'jeu') {
     Musique.planifier(ac);
     traiterTemps(now);
@@ -7924,6 +7965,9 @@ window.__barde = {
   robot(on, precision = 0.03, assiduite = 0.95, solo = 0.95) { G.robot = on ? { precision, assiduite, solo, dernier: -1 } : null; },
   nouvellePartie, pause, reprendre, relancer, coupure,
   horloge() { return ac ? ac.currentTime : 0; },   // (pour les essais : l'horloge du son, sur laquelle le jeu est réglé)
+  garde() { return { leger: Son.leger(), crans: GS.crans, hz: ac ? ac.sampleRate : 0 }; },   // (pour les essais : la garde du son)
+  ralentirSon(k) { const p = Object.getPrototypeOf(ac), d = Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, 'currentTime'), t0 = d.get.call(ac);
+    Object.defineProperty(ac, 'currentTime', { configurable: true, get() { const t = d.get.call(ac); return t0 + (t - t0) * k; } }); },   // (essai : une horloge qui traîne)
   tuer(i) { const s = G.sbires[i]; if (s && !s.mort) tuer(s, entendu(), 60, true); },   // (pour les essais)
   frapper(i) { const s = G.sbires[i]; if (s && !s.mort) s.tFrappe = entendu(); },   // (pour les essais : le dessin du coup)
   qualite() { return { n: Q.n, ips: Q.ips, baisses: Q.bas, finesse: Math.round(K * 100) / 100, cuits: Golems.cuits, cuites: Golems.cuites }; },
