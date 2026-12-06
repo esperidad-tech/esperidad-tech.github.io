@@ -1,4 +1,4 @@
-// ===== VERSION 30 (5-6 décembre) : LE COMBAT DU SAGE DANS LE TEMPLE =====
+// ===== VERSIONS 30 ET 31 (5-6 décembre) : LE COMBAT DU SAGE DANS LE TEMPLE =====
 // Romain (5 déc., 23 h 33) : « refais le combat du sage avec, comme pour tous les autres, la même salle. Et que tu utilises les mêmes
 // modèles que la discussion qui fait en ce moment le combat de l'alchimiste. Et il faut l'adapter au sage. »
 // La salle : le temple de Romain (son image Higgsfield, celle du combat du Barde et de l'Alchimiste : la salle large 3822 × 2150, dont
@@ -7,72 +7,90 @@
 // seul le dessin (et le doigt) passe par ici. La salle du jeu est POSÉE SUR LE PARVIS : sa largeur va de gauche à droite, sa profondeur
 // (le haut de la salle = le fond du parvis) est tassée comme le sont les dalles peintes (fy), et tout ce qui est debout (golems, héros)
 // garde sa forme mais rapetisse au fond, comme la perspective de l'image le veut (pkDe : la distance à l'horizon des dalles).
+// VERSION 31 (6 décembre, après le premier essai de Romain, 0 h 36 : « tout le haut, là, il sert à rien. Il n'y a pas beaucoup de place
+// et je trouve que la perspective est trop prononcée, du coup c'est pas très pratique » ; « les golems sont trop petits ») : la salle
+// du jeu prend maintenant presque tout l'écran. En haut, juste ce qu'il faut pour les jauges et Grosbec (devant l'escalier) ; on ne
+// voit plus la porte ni le fronton. Le sol n'est plus tassé (sur un téléphone la salle est même plus haute que large : fy > 1), et ce
+// qui est debout ne rapetisse presque plus au fond (PERS). Les golems sont bien plus grands (GOL).
 const T30 = {
-  IW: 2160, IH: 3840, VH: 264,                    // l'image debout ; l'horizon de ses dalles (mesuré par la conversation du Barde)
+  IW: 2160, IH: 3840,                             // l'image debout
   LW: 3822, LH: 2150, LX: 1306, LL: 1210,         // la salle large : l'image debout y est recollée à LX, largeur LL
-  VF: 2085, VN: 3625,                             // le parvis où l'on se bat : du fond (sous l'escalier) au bord de devant (lignes de l'image debout)
-  GV: 1880, GH: 560,                              // Grosbec : la ligne où il pose les pieds (le pied de l'escalier, comme chez l'Alchimiste), sa hauteur
-  SPR: 1.3                                        // la taille de ce qui est debout, à la profondeur des amis (1 = comme en version 29)
+  VF: 2085, VN: 3625,                             // le parvis où l'on se bat : du pied de l'escalier au bord de devant (lignes de l'image debout)
+  FYMAX: 1.25,                                    // sur un écran très haut : la salle au plus 1,25 fois plus haute que large
+  PERS: 0.24,                                     // la perspective de ce qui est debout : 0,87 au fond, 1 au milieu, 1,11 devant (version 30 : 0,69 à 1,27)
+  GOL: 1.75, HER: 1.5, OBJ: 1.3                   // les tailles : les golems, les héros, ce qu'on ramasse (1 = comme en version 29)
 };
 function view() {
-  const cw = cv.width, ch = cv.height, cle = cw + 'x' + ch + 'x' + (R8.dpr || 1);
+  const cw = cv.width, ch = cv.height, dpr = R8.dpr || 1, cle = cw + 'x' + ch + 'x' + dpr;
   if (R8.vue && R8.vue.cle === cle) return R8.vue;
-  const T = T30, dpr = R8.dpr || 1, couche = cw > ch * 1.05;
-  let zi, haut, k, fy, vf = T.VF; const vn = T.VN;
-  if (!couche) {       // écran debout (téléphone, tablette debout) : l'image debout, calée en bas, la salle sur toute la largeur
-    zi = Math.max(ch / T.IH, cw / T.IW); haut = T.IH - ch / zi;
-    k = cw / G.W; fy = (vn - vf) * zi / (G.H * k);
-    if (fy > 0.9) { fy = 0.9; vf = vn - fy * G.H * k / zi; }
-    else if (fy < 0.66) { fy = 0.66; k = (vn - vf) * zi / (G.H * fy); }
-  } else {             // écran couché (tablette, ordinateur) : la salle large ; le parvis au milieu, des marges de chaque côté
-    const larg = T.LW * T.IH / T.LH, T0 = 880, B = 70;
-    zi = ch / (T.IH - T0 - B); haut = T0;
-    if (cw / zi > larg) { zi = cw / larg; haut = Math.max(0, Math.min(T0, T.IH - B - ch / zi)); }
-    fy = 0.72; k = (vn - vf) * zi / (G.H * fy);
-    if (k * G.W > cw) { k = cw / G.W; fy = (vn - vf) * zi / (G.H * k); }
+  const T = T30, W = cw / dpr, H = ch / dpr, borne = (v, a, b) => Math.max(a, Math.min(b, v));
+  // écran couché (tablette, ordinateur) : la salle carrée au milieu, les jauges et le bouton Graver dans deux marges
+  let haut = borne(H * 0.18, 76, 190), bas = 12, aH = H - haut - bas, aW = aH; const col = (W - aW) / 2 >= 165;
+  if (!col) {   // écran debout (téléphone, tablette debout) : la salle sur toute la largeur ; en bas, une bande pour le bouton Graver et les runes dorées
+    bas = borne(W * 0.17, 84, 130) + 26; haut = borne(H * 0.215, 150, 230); aW = W; aH = H - haut - bas;
+    if (aH > aW * T.FYMAX) { haut += aH - aW * T.FYMAX; aH = aW * T.FYMAX; }      // (un écran très haut : ce qui reste va à l'escalier)
+    else if (aH < aW * 0.8) aW = aH / 0.8;                                         // (un écran presque carré : la salle un peu moins large, au milieu)
   }
-  const ox = (cw - G.W * k) / 2, oy = (vf - haut) * zi;
-  R8.col = cw - G.W * k >= 330 * dpr;
-  return R8.vue = { cle, k, fy, ox, oy, zi, haut, vf, vn, vMil: vf + 478 / G.H * (vn - vf), cw, ch, couche,
-    ligne: v => (v - haut) * zi, colonne: u => cw / 2 + (u - T.IW / 2) * zi };
+  const k = aW * dpr / G.W, fy = aH / aW, ox = (cw - aW * dpr) / 2, oy = haut * dpr;
+  const zi = aH * dpr / (T.VN - T.VF), ligne0 = T.VF - oy / zi;                    // l'image : le parvis (VF → VN) sous la salle
+  // Grosbec : debout devant l'escalier, juste au-dessus de la salle, aussi grand que la place du haut le permet
+  const gbH = (col ? haut - 14 : Math.min(haut - 28, 196)) * dpr, gbY = oy - (col ? 8 : 16) * dpr;
+  R8.col = col;
+  return R8.vue = { cle, k, fy, ox, oy, zi, ligne0, cw, ch, col, basY: oy + aH * dpr, gbH, gbY,
+    ligne: v => (v - ligne0) * zi, colonne: u => cw / 2 + (u - T.IW / 2) * zi };
 }
-// la taille de ce qui est debout à la profondeur y de la salle (SPR à la profondeur des amis ; plus petit au fond, plus grand devant)
-function pkDe(y) { const V = R8.vue || view(); return T30.SPR * Math.max(0.3, (V.vf + y / G.H * (V.vn - V.vf) - T30.VH) / (V.vMil - T30.VH)); }
-// à partir d'ici et jusqu'au prochain ctx.restore() : ce qu'on dessine autour de (x, y) garde sa forme (le sol est tassé, pas lui) et
-// prend la taille de sa profondeur. Les dessins d'avant (héros, flammes, étoiles) s'en servent sans rien changer à leurs mesures.
-function ancre(x, y) { const p = pkDe(y), V = R8.vue; ctx.save(); ctx.translate(x, y); ctx.scale(p, p / V.fy); ctx.translate(-x, -y); return p; }
+// la taille de ce qui est debout à la profondeur y de la salle (1 à la profondeur des amis ; un peu plus petit au fond, un peu plus grand devant)
+function pkDe(y) { return 1 + T30.PERS * (y - 478) / G.H; }
+// à partir d'ici et jusqu'au prochain ctx.restore() : ce qu'on dessine autour de (x, y) garde sa forme (le sol peut être étiré ou tassé,
+// pas lui) et prend la taille de sa profondeur, fois s. Les dessins d'avant (héros, flammes, étoiles) s'en servent sans rien changer.
+function ancre(x, y, s = 1) { const p = pkDe(y) * s, V = R8.vue || view(); ctx.save(); ctx.translate(x, y); ctx.scale(p, p / V.fy); ctx.translate(-x, -y); return p; }
+// écran debout : la bande du bas (les runes dorées à gauche, l'encre au milieu, le bouton Graver à droite), en points de l'écran
+function bandeBas(cw, ch) {
+  const V = view(), d = R8.dpr || 1, y0 = V.basY / d + 8, h = ch - y0, bw = Math.max(84, Math.min(130, cw * 0.17)), S = Math.min(h - 16, cw < 500 ? 38 : 48);
+  const ix = 10 + 3 * S + 12 + 10, iw = cw - 20 - bw - ix;
+  return { y0, h, S, dy: y0 + (h - S) / 2, ix, iw, iy: y0 + (h - 46) / 2 };
+}
+// d'un héros : pareil (ses dessins d'avant ont les pieds 28 points sous son milieu)
+function piedHeros(y) { const V = R8.vue || view(); return 28 * T30.HER * pkDe(y) / V.fy; }
+function poserHeros(x, y) { const F = piedHeros(y); ancre(x, y + F, T30.HER); ctx.translate(0, F - 28); }
+// d'un golem : de son milieu (là où on le touche) à ses pieds, dans les mesures de la salle (il est dessiné GOL fois plus grand, sur un sol étiré de fy)
+function piedDe(type, y) { const V = R8.vue || view(); return GOLEM[type].H * 0.45 * T30.GOL * pkDe(y) / V.fy; }
 
 // ----- le temple : l'image, peinte une fois dans le fond ; ses lumières qui respirent -----
 const Temple = (() => {
-  let img = null, ok = false;
+  // deux images : la salle entière (tablette, ordinateur, téléphone couché) et, pour un téléphone debout, juste le morceau qu'on y
+  // voit — le parvis et l'escalier, à la finesse de l'image entière (build30_part.py le découpe ; COUPE : sa place dans l'image entière)
+  const COUPE = { x: 1290, y: 520, w: 1242, h: 1570 }, I = {};
+  function image(nom) {
+    let q = I[nom]; if (!q) { q = I[nom] = { img: new Image(), ok: false }; q.img.onload = () => { q.ok = true; if (bg && bg.getContext) bg.width = bg.height = 0; bg = null; }; q.img.src = 'images/' + nom + '.jpg?v=31'; }
+    return q;
+  }
+  const pour = V => !V.col && V.cw / (R8.dpr || 1) < 620 ? 'temple-parvis' : 'temple-grand';
+  let ok = false;
   // les lumières de l'image debout (u, v) : la porte blanche, les braseros de l'escalier, les cristaux ; les deux grandes lanternes
   // de la salle large (hors de l'image debout : u négatif ou plus grand que 2160)
   const SOURCES = [
-    { u: 1075, v: 1150, r: 330, s: 'glowGold', a: 0.30 },
-    { u: 838, v: 1830, r: 120, s: 'glowFire', a: 0.45 }, { u: 1312, v: 1830, r: 120, s: 'glowFire', a: 0.45 },
+        { u: 838, v: 1830, r: 120, s: 'glowFire', a: 0.45 }, { u: 1312, v: 1830, r: 120, s: 'glowFire', a: 0.45 },
     { u: 575, v: 1850, r: 150, s: 'glowPink', a: 0.40 }, { u: 1560, v: 1850, r: 150, s: 'glowPink', a: 0.40 },
     { u: 285, v: 1720, r: 180, s: 'glowCyan', a: 0.35 }, { u: 1960, v: 1960, r: 110, s: 'glowCyan', a: 0.30 },
     { u: -1080, v: 2420, r: 260, s: 'glowFire', a: 0.40 }, { u: 3020, v: 2420, r: 260, s: 'glowFire', a: 0.40 }
   ];
-  function charger() {
-    if (img) return;
-    const grand = Math.min(innerWidth, innerHeight) >= 600;     // tablette, ordinateur : l'image entière ; téléphone : l'image allégée
-    img = new Image();
-    img.onload = () => { ok = true; if (bg && bg.getContext) bg.width = bg.height = 0; bg = null; };
-    img.onerror = () => { if (grand && !img.src.includes('temple.jpg')) img.src = 'images/temple.jpg'; };
-    img.src = 'images/' + (grand ? 'temple-grand.jpg' : 'temple.jpg');
-  }
   function fond() {
-    charger();
-    const V = view(), c = mk(cv.width, cv.height), g = c.getContext('2d');
+    const V = view(), nom = pour(V), q = image(nom), c = mk(cv.width, cv.height), g = c.getContext('2d'), d = R8.dpr || 1; ok = q.ok;
     g.fillStyle = '#0b0818'; g.fillRect(0, 0, c.width, c.height);
     if (ok) {
       const sw = V.zi * T30.IH / T30.LH;                        // un point de la salle large, sur la toile
       g.imageSmoothingQuality = 'high';
-      g.drawImage(img, V.colonne(T30.IW / 2) - (T30.LX + T30.LL / 2) * sw, V.ligne(0), T30.LW * sw, T30.LH * sw);
+      const X0 = V.colonne(T30.IW / 2) - (T30.LX + T30.LL / 2) * sw, Y0 = V.ligne(0);
+      if (nom === 'temple-parvis') g.drawImage(q.img, X0 + COUPE.x * sw, Y0 + COUPE.y * sw, COUPE.w * sw, COUPE.h * sw); else g.drawImage(q.img, X0, Y0, T30.LW * sw, T30.LH * sw);
       // le parvis un peu plus sombre là où l'on se bat : les golems, les héros et la lumière des runes s'en détachent mieux
-      const y0 = V.ligne(T30.VF - 260), y1 = V.ligne(T30.VF + 120), gr = g.createLinearGradient(0, y0, 0, y1);
-      gr.addColorStop(0, 'rgba(6,5,16,0)'); gr.addColorStop(1, 'rgba(6,5,16,.26)'); g.fillStyle = gr; g.fillRect(0, y0, c.width, c.height - y0);
+      const y0 = V.oy - 60 * d, gr = g.createLinearGradient(0, y0, 0, V.oy + 40 * d);
+      gr.addColorStop(0, 'rgba(6,5,16,0)'); gr.addColorStop(1, 'rgba(6,5,16,.24)'); g.fillStyle = gr; g.fillRect(0, y0, c.width, c.height - y0);
+    }
+    if (!V.col) {   // écran debout : la bande du bas (le bouton Graver, les runes dorées), un socle de pierre sombre à liseré de bronze
+      const y = V.basY + 8 * d, gs = g.createLinearGradient(0, y, 0, c.height);
+      gs.addColorStop(0, '#1b2440'); gs.addColorStop(0.12, '#10162b'); gs.addColorStop(1, '#080c1a'); g.fillStyle = gs; g.fillRect(0, y, c.width, c.height - y);
+      g.fillStyle = '#8a6a2e'; g.fillRect(0, y, c.width, 2 * d); g.fillStyle = 'rgba(244,210,124,.55)'; g.fillRect(0, y, c.width, Math.max(1, d * 0.75));
     }
     return c;
   }
@@ -86,19 +104,19 @@ const Temple = (() => {
     }
     ctx.restore();
   }
-  return { fond, lumieres, get pret() { return ok; } };
+  return { fond, lumieres, get pret() { return image(pour(view())).ok; } };
 })();
 function makeBg() { return Temple.fond(); }
 function lumieres(t) { Temple.lumieres(t); }
 
 // ----- les portails d'énergie rouge : c'est par là que Grosbec fait entrer ses golems (comme chez le Barde et l'Alchimiste) -----
-// dans la salle (unités du jeu) : deux au fond, un devant Grosbec, deux de chaque côté — les mêmes places que dans les règles (G.PORTAILS)
+// dans la salle (unités du jeu) : deux au fond, deux devant Grosbec (à sa gauche et à sa droite), deux de chaque côté — les mêmes places que dans les règles (G.PORTAILS)
 const PORTAILS = [
-  { id: 'fg', x: G.PORTAILS.fond[0], y: 26 }, { id: 'fd', x: G.PORTAILS.fond[1], y: 26 }, { id: 'fm', x: G.PORTAILS.milieu, y: 26 },
+  { id: 'fg', x: G.PORTAILS.fond[0], y: 26 }, { id: 'fd', x: G.PORTAILS.fond[1], y: 26 }, { id: 'm1', x: G.PORTAILS.milieu[0], y: 26 }, { id: 'm2', x: G.PORTAILS.milieu[1], y: 26 },
   { id: 'g1', x: 4, y: G.PORTAILS.cote[0] }, { id: 'g2', x: 4, y: G.PORTAILS.cote[1] },
   { id: 'd1', x: G.W - 4, y: G.PORTAILS.cote[0] }, { id: 'd2', x: G.W - 4, y: G.PORTAILS.cote[1] }
 ].map(p => ({ ...p, ouv: 0, fin: -9, h: 60 }));
-const PORTES_DE = [['fg', 'fd'], ['d1', 'd2'], ['fm'], ['g1', 'g2']];     // les portails de chaque « côté » des règles (0 le fond, 1 la droite, 2 devant Grosbec, 3 la gauche)
+const PORTES_DE = [['fg', 'fd'], ['d1', 'd2'], ['m1', 'm2'], ['g1', 'g2']];     // les portails de chaque « côté » des règles (0 le fond, 1 la droite, 2 devant Grosbec, 3 la gauche)
 function portailOuvrir(p, dur, h) { p.fin = Math.max(p.fin, R8.t + dur); if (h) p.h = p.ouv > 0.05 ? Math.max(p.h, h) : h; }
 // le portail d'où sort ce golem (le plus proche de l'endroit où il apparaît) : il s'ouvre, à la taille de ce qui en sort
 function portailPour(u) {
@@ -110,8 +128,8 @@ function portailsPas(dt) { for (const p of PORTAILS) { const but = R8.t < p.fin 
 // un portail debout sur le parvis : (0, 0) son pied ; Hh sa hauteur ; ouv : 0 fermé … 1 grand ouvert (repris du combat du Barde)
 function dessinerPortail(p, t) {
   if (p.ouv <= 0.01) return;
-  const Hh = p.h * 1.45, o = Math.min(1, p.ouv), rx = Hh * 0.3, ry = Hh * 0.5, cy = -ry * 0.96, w = rx * (0.15 + 0.85 * o);
-  ancre(p.x, p.y); ctx.translate(p.x, p.y);
+  const Hh = p.h * 1.3, o = Math.min(1, p.ouv), rx = Hh * 0.3, ry = Hh * 0.5, cy = -ry * 0.96, w = rx * (0.15 + 0.85 * o);
+  ancre(p.x, p.y, T30.GOL); ctx.translate(p.x, p.y);
   ctx.strokeStyle = `rgba(255,70,40,${0.2 + 0.5 * o})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(0, 0, rx * 1.25, rx * 0.36, 0, 0, TAU); ctx.stroke();
   ctx.globalAlpha = 0.85 * o; ctx.drawImage(R8.spr.glowRed, -rx * 2.4, -rx * 0.75, rx * 4.8, rx * 1.5);          // le rouge sur les dalles
   ctx.globalAlpha = 0.5 * o; ctx.drawImage(R8.spr.glowFire, -ry * 1.5, cy - ry * 1.5, ry * 3, ry * 3);          // le halo
@@ -126,8 +144,8 @@ function dessinerPortail(p, t) {
 }
 
 // ----- les golems de Grosbec : les golems FILMÉS (les mêmes que chez le Barde et l'Alchimiste), à la taille de ce combat -----
-// f : sa planche (SFILMS, v30/planches.py) ; H : sa hauteur à la profondeur des amis (les tailles de la version 16, un peu écartées :
-// le rôdeur est le plus petit, le colosse le plus grand) ; cyc : le chemin parcouru pendant un tour de son film de marche ;
+// f : sa planche (SFILMS, v30/planches.py) ; H : sa hauteur (les tailles de la version 16, un peu écartées : le rôdeur est le plus
+// petit, le colosse le plus grand ; à l'écran, T30.GOL fois plus) ; cyc : le chemin parcouru pendant un tour de son film de marche ;
 // lourd : son poids (la poussière, les secousses) ; bw, bh, lh, hw, hh : ses mesures (largeur, corps, pattes, tête), pour poser sur
 // lui la boue, les lianes, le feu, les étoiles
 const GOLEM = {
@@ -141,13 +159,13 @@ const GOLEM = {
   bombe:   { f: 'coureur', H: 44, pas: 34, cyc: 64, lourd: 0.2, bw: 32, bh: 20, lh: 13, hw: 20, hh: 11 }    // le porteur de bombe (version 20, éteint)
 };
 for (const k in GOLEM) { const P = GOLEM[k]; P.F = Math.round(P.H * 0.45); }
-const FOOT = type => GOLEM[type].F;   // de son milieu (là où on le touche) à ses pieds
+const FOOT = (type, y = 478) => piedDe(type, y);   // de son milieu (là où on le touche) à ses pieds
 // les planches des golems filmés (chargées dès l'écran d'explication ; le porte-dalle seulement s'il en vient un)
 const Films = (() => {
   const P = {};
   function planche(nom) {
     const D = SFILMS[nom]; if (!D) return null;
-    let p = P[nom]; if (!p) { p = P[nom] = { img: new Image(), ok: false }; p.img.onload = () => { p.ok = true; R8.cuit = 2; }; p.img.src = 'images/golems/' + D.img + '?v=30'; }
+    let p = P[nom]; if (!p) { p = P[nom] = { img: new Image(), ok: false }; p.img.onload = () => { p.ok = true; R8.cuit = 2; }; p.img.src = 'images/golems/' + D.img + '?v=31'; }
     return p.ok ? p.img : null;
   }
   // poser l'image n° i d'un film : (0, 0) = ses pieds ; H : sa hauteur ; mir : 1 tourné vers la gauche (comme l'image), -1 vers la droite
@@ -164,8 +182,8 @@ for (const nom of ['cogneur', 'coureur', 'brute', 'costaud', 'lanceur']) Films.p
 // l'ombre d'un golem, et le rouge qu'il pose sur les dalles
 function ombreSprite(sc) {
   const c = mk(96 * sc, 40 * sc), g = c.getContext('2d'); g.scale(sc, sc); g.translate(48, 20);
-  g.scale(1, 0.4); let gr = g.createRadialGradient(0, 0, 2, 0, 0, 34); gr.addColorStop(0, 'rgba(0,0,0,.74)'); gr.addColorStop(0.5, 'rgba(0,0,0,.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(-48, -48, 96, 96);
-  gr = g.createRadialGradient(0, 0, 2, 0, 0, 46); gr.addColorStop(0, 'rgba(255,60,20,.22)'); gr.addColorStop(1, 'rgba(255,60,20,0)'); g.fillStyle = gr; g.fillRect(-48, -48, 96, 96);
+  g.scale(1, 0.4); let gr = g.createRadialGradient(0, 0, 2, 0, 0, 34); gr.addColorStop(0, 'rgba(0,0,0,.8)'); gr.addColorStop(0.5, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(-48, -48, 96, 96);
+  gr = g.createRadialGradient(0, 0, 2, 0, 0, 46); gr.addColorStop(0, 'rgba(255,60,20,.07)'); gr.addColorStop(1, 'rgba(255,60,20,0)'); g.fillStyle = gr; g.fillRect(-48, -48, 96, 96);
   return c;
 }
 // la cuirasse des golems de la fureur : une plaque de fer bleu à liseré d'or, rivetée sur la poitrine
@@ -201,11 +219,11 @@ function golemImage(u, a, t, P) {
   return { film, i, dancing, dazed };
 }
 function drawGolem(u, a, t) {
-  const P = GOLEM[u.type], F = P.F, fl = u.flash > 0 ? Math.min(1, u.flash * 9) : 0;
+  const P = GOLEM[u.type], F = piedDe(u.type, u.y), fl = u.flash > 0 ? Math.min(1, u.flash * 9) : 0;
   const { film, i, dancing, dazed } = golemImage(u, a, t, P), mir = a.mir || 1;
   // il sort de son portail : il grandit et s'allume, rouge sombre d'abord
   const born = Math.min(1, a.age / 0.5), gr = a.portail ? 0.4 + 0.6 * born * (2 - born) : 1;
-  ancre(u.x, u.y + F); ctx.translate(u.x, u.y + F);
+  ancre(u.x, u.y + F, T30.GOL); ctx.translate(u.x, u.y + F);
   if (born < 1) ctx.globalAlpha = Math.min(1, 0.2 + born * 1.1);
   const ow = P.bw * 1.75 * gr; ctx.drawImage(R8.spr.ombre, -ow / 2, -ow * 0.2, ow, ow * 0.4);                 // son ombre sur les dalles
   if (gr < 1) ctx.scale(gr, gr);
@@ -224,7 +242,7 @@ function drawGolem(u, a, t) {
   if (u.iron) { ctx.globalAlpha = born; const cw = Math.max(15, P.bw * 0.42); ctx.drawImage(R8.spr.cuirasse, -cw / 2, -P.lh - P.bh * 0.82, cw, cw * 1.07); }
   ctx.restore();
   // ce qu'on lui a fait (boue, lianes, feu), ses étoiles quand il est sonné, sa vie : à sa taille aussi
-  ancre(u.x, u.y + F);
+  ancre(u.x, u.y + F, T30.GOL);
   golemStates(u, a, t, P, F);
   if (dazed && !a.flying) for (let j = 0; j < 3; j++) {
     const an = t * 5 + j * TAU / 3, sx = u.x + Math.cos(an) * P.hw * 0.7, sy = u.y + F - P.H - 4 + Math.sin(an) * 4;
@@ -239,49 +257,62 @@ function drawGolem(u, a, t) {
 // un golem détruit s'écroule : son film de mort, joué à sa place parmi les autres (du fond vers le devant), puis ses gravats s'effacent
 function corpsAjouter(a) {
   const P = GOLEM[a.type], D = SFILMS[P.f]; if (!D || !(D.films.mort || D.films['mort-sans'])) return false;
-  R8.corps.push({ type: a.type, x: a.x, y: a.y + P.F, t0: R8.t, mir: a.mir || 1 }); if (R8.corps.length > 40) R8.corps.shift();
+  R8.corps.push({ type: a.type, x: a.x, y: a.y + piedDe(a.type, a.y), t0: R8.t, mir: a.mir || 1 }); if (R8.corps.length > 40) R8.corps.shift();
   return true;
 }
 function drawCorps(c, t) {
   const P = GOLEM[c.type], D = SFILMS[P.f], nom = D.films.mort ? 'mort' : 'mort-sans', n = D.films[nom].length, age = t - c.t0;
   const i = Math.min(n - 1, Math.floor(age / 0.5 * n)), a = age < 0.75 ? 1 : Math.max(0, 1 - (age - 0.75) / 0.6);
-  ancre(c.x, c.y); ctx.translate(c.x, c.y); ctx.globalAlpha = a; Films.poser(P.f, nom, i, P.H, c.mir); ctx.restore();
+  ancre(c.x, c.y, T30.GOL); ctx.translate(c.x, c.y); ctx.globalAlpha = a; Films.poser(P.f, nom, i, P.H, c.mir); ctx.restore();
 }
 
-// ----- Grosbec, au pied de l'escalier du temple : le Grosbec FILMÉ du combat de l'Alchimiste (huit gestes Higgsfield) -----
-// Il est posé sur l'image, pas dans la salle du jeu : ses pieds à la ligne T30.GV de l'image debout. GBDATA : les mesures de sa planche.
-const GB = { g: null, flash: 0, rage: 0, mots: null, fini: false, img: null, ok: false };
+// ----- Grosbec, au pied de l'escalier du temple : le Grosbec FILMÉ du combat de l'Alchimiste -----
+// VERSION 31 : c'est le Grosbec REFAIT par la conversation de l'Alchimiste (sa version 18, 6 déc., 0 h 35). Romain, sur les deux combats :
+// « dès qu'il fait un truc, il recule, et après il se retéléporte » — ses vidéos n'avaient pas le même cadrage. Maintenant chaque geste
+// est calé sur son image de départ (combat-alchimiste/outils/films/grosbec/grosbec.py) : une planche par geste (images/gb-<geste>.webp),
+// 270 points de haut, de vraies images sans fondu ; son attente est animée à partir de cette même image (images/a-grosbec.webp).
+// Il est posé sur l'image, pas dans la salle du jeu : debout devant l'escalier, juste au-dessus de la salle (view() : gbY, gbH).
+// GBDATA : { attente: sa planche d'attente et ses mesures, gestes: les mesures de chaque geste }.
+const GB = { g: null, flash: 0, rage: 0, mots: null, fini: false, img: null, ok: false, gestes: {} };
 const GB_DUR = { attente: 4.0, appel: 1.7, salve: 2.4, colere: 2.0, cri: 2.0, garde: 1.5, touche: 1.1 };
-function gbCharger() { if (GB.img) return; GB.img = new Image(); GB.img.onload = () => { GB.ok = true; R8.cuit = 2; }; GB.img.src = 'images/grosbec-face.webp?v=30'; }
-gbCharger();
+function gbCharger() { if (GB.img) return; GB.img = new Image(); GB.img.onload = () => { GB.ok = true; R8.cuit = 2; }; GB.img.src = 'images/' + GBDATA.attente.img + '?v=31'; }
+// la planche d'un geste (chargée la première fois qu'on en a besoin, et d'avance pour ceux de ce combat) ; null tant qu'elle n'est pas là
+function gbPlanche(nom) {
+  if (!GBDATA.gestes.films[nom]) return null;
+  let q = GB.gestes[nom]; if (!q) { q = GB.gestes[nom] = { img: new Image(), ok: false }; q.img.onload = () => { q.ok = true; R8.cuit = 2; }; q.img.src = 'images/gb-' + nom + '.webp?v=31'; }
+  return q.ok ? q.img : null;
+}
+gbCharger(); for (const n of ['appel', 'salve', 'colere', 'cri']) gbPlanche(n);
 function gbRegler() {}
 function cuisson() { return false; }
 // un geste : son film (appel : il tend le bras vers un portail ; mir : -1 pour l'autre bras)
 function gbGeste(film, mir, t) { if (GB.g && (GB.g.film === 'colere' || GB.g.film === 'cri') && t - GB.g.t0 < 1.4) return; GB.g = { film, mir: mir || 1, t0: t }; }
 // où le viser (sa poitrine, son casque), dans les mesures de la salle (les tirs des amis partent de la salle)
-function gbPoint(n) { const V = R8.vue || view(), yP = (T30.GV - V.vf) / (V.vn - V.vf) * G.H, hL = T30.GH * V.zi / (V.k * V.fy); return { x: 450, y: yP - hL * (n === 'tete' ? 0.86 : 0.56) }; }
+function gbPoint(n) { const V = R8.vue || view(); return { x: 450, y: (V.gbY - V.gbH * (n === 'tete' ? 0.86 : 0.56) - V.oy) / (V.k * V.fy) }; }
 function drawGrosbec(t) {
-  const V = R8.vue, X = V.colonne(T30.IW / 2), Y = V.ligne(T30.GV), H = T30.GH * V.zi;
+  const V = R8.vue, X = V.cw / 2, Y = V.gbY, H = V.gbH;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-  // son ombre sur les dalles, au pied des marches
-  ctx.fillStyle = 'rgba(0,0,0,.42)'; ctx.beginPath(); ctx.ellipse(X, Y + H * 0.012, H * 0.3, H * 0.055, 0, 0, TAU); ctx.fill();
+  // son ombre sur les dalles
+  ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(X, Y + H * 0.012, H * 0.3, H * 0.055, 0, 0, TAU); ctx.fill();
   if (s.rage) { ctx.globalAlpha = 0.3 + 0.2 * Math.sin(t * 9); ctx.drawImage(R8.spr.glowRed, X - H * 0.7, Y - H * 1.1, H * 1.4, H * 1.3); ctx.globalAlpha = 1; }
   if (GB.ok) {
-    const D = GBDATA.face; let nom = 'attente', u = (t % GB_DUR.attente) / GB_DUR.attente, mir = 1; const g = GB.g;
-    if (g) { const q = (t - g.t0) / GB_DUR[g.film]; if (q >= 1) GB.g = null; else if (q >= 0) { nom = g.film; u = q; mir = g.mir; } }
-    const L = D.films[nom] || D.films.attente, n = L.length, q = u * n, i0 = Math.min(n - 1, Math.floor(q)), i1 = nom === 'attente' ? (i0 + 1) % n : Math.min(n - 1, i0 + 1), fr = q - Math.floor(q), f = H / D.haut;
-    ctx.translate(X, Y); ctx.scale(mir * f, f);
-    const r = L[i0], r1 = L[i1];
-    if (r) ctx.drawImage(GB.img, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]);
-    if (r1 && r1 !== r && fr > 0.05) { ctx.globalAlpha = fr; ctx.drawImage(GB.img, r1[0], r1[1], r1[2], r1[3], r1[4], r1[5], r1[2], r1[3]); ctx.globalAlpha = 1; }   // (fondu entre deux images : il ne saccade pas)
-    if (GB.flash > 0 && r) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, GB.flash * 8) * 0.5; ctx.drawImage(GB.img, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+    const g = GB.g, Ge = GBDATA.gestes; let img = null, r = null, mir = 1, f = H / GBDATA.attente.haut;
+    if (g) { const q = (t - g.t0) / GB_DUR[g.film]; if (q >= 1) GB.g = null; else if (q >= 0 && (img = gbPlanche(g.film))) { const L = Ge.films[g.film]; r = L[Math.min(L.length - 1, Math.floor(q * L.length))]; mir = g.mir; f = H / Ge.haut; } }
+    ctx.translate(X, Y);
+    if (r) { ctx.scale(mir * f, f); ctx.drawImage(img, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]); }      // un geste : ses vraies images, l'une après l'autre
+    else {   // il attend : il respire (un mouvement tout petit et lent : l'image suivante se fond par-dessus)
+      const L = GBDATA.attente.films.attente, n = L.length, q = (t % GB_DUR.attente) / GB_DUR.attente * n, i0 = Math.floor(q) % n, fr = q - Math.floor(q), r1 = L[(i0 + 1) % n];
+      r = L[i0]; img = GB.img; ctx.scale(f, f); ctx.drawImage(img, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]);
+      if (fr > 0.04) { ctx.globalAlpha = fr; ctx.drawImage(img, r1[0], r1[1], r1[2], r1[3], r1[4], r1[5], r1[2], r1[3]); ctx.globalAlpha = 1; }
+    }
+    if (GB.flash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, GB.flash * 8) * 0.5; ctx.drawImage(img, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
   }
   ctx.restore();
 }
 // ce que Grosbec crie (au-dessus de son casque)
 function drawGbMots(t, dpr) {
   if (!GB.mots) return; const u = t - GB.mots.t0; if (u > 1.6) { GB.mots = null; return; }
-  const V = R8.vue, X = V.colonne(T30.IW / 2), Y = Math.max(54 * dpr, V.ligne(T30.GV - T30.GH) - (8 + u * 8) * dpr), px = Math.round((V.cw / dpr < 500 ? 19 : 26) * dpr);
+  const V = R8.vue, X = V.cw / 2, Y = Math.max(30 * dpr, V.gbY - V.gbH * (V.col ? 0.5 : 0.36) - u * 8 * dpr), px = Math.round((V.cw / dpr < 500 ? 19 : 26) * dpr);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = Math.min(1, (1.6 - u) * 3, u * 8);
   ctx.font = `900 ${px}px Nunito, sans-serif`; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(3, px * 0.22); ctx.strokeStyle = 'rgba(11,16,32,.9)';
   ctx.strokeText(GB.mots.txt, X, Y); ctx.fillStyle = '#ffd0d6'; ctx.fillText(GB.mots.txt, X, Y); ctx.restore();

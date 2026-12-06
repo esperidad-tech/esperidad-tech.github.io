@@ -22,7 +22,7 @@ def morceau(a, b=None):       # un morceau de v30/temple.js, d'un repère au sui
 
 # ---------- 1. la vue : la salle du jeu posée sur le parvis du temple ----------
 i = h.index('function view() {'); j = h.index('\n', i)
-h = h[:i] + morceau('// ===== VERSION 30', '// ----- le temple : l\'image') .rstrip('\n') + h[j:]
+h = h[:i] + morceau('// ===== VERSIONS 30 ET 31', '// ----- le temple : l\'image') .rstrip('\n') + h[j:]
 # ---------- 2. les golems filmés (à la place du bestiaire dessiné du combat du Barde) ----------
 entre30("// ----- les golems de Grosbec : les mêmes que dans le combat du Barde, en plus petit -----",
         "// ce que les amis lui ont fait : boue aux pieds, lianes, feu, danse, demi-tour",
@@ -48,15 +48,15 @@ entre30("  // l'alerte de la grosse vague\n", "  // la colère de Grosbec : les 
 i = h.index("  if (s.rage > 0) { const b = Math.min(1, 0.25 + s.rage * 0.12)"); j = h.index('\n', i)
 h = h[:i] + "  if (s.rage > 0) { const b = Math.min(1, 0.25 + s.rage * 0.12) * (0.6 + 0.4 * Math.max(0, Math.sin(t * 4.5)) ** 4); if (!R8.spr.vig) { const c = mk(96, 96), g = c.getContext('2d'), gr = g.createRadialGradient(48, 48, 26, 48, 48, 68); gr.addColorStop(0, 'rgba(170,20,40,0)'); gr.addColorStop(1, 'rgba(170,20,40,.75)'); g.fillStyle = gr; g.fillRect(0, 0, 96, 96); R8.spr.vig = c; } ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = b * 0.7; ctx.drawImage(R8.spr.vig, 0, 0, cv.width, cv.height); ctx.restore(); }" + h[j:]
 # les éclats d'encre et les pages : debout, à leur taille
-rep30("  for (const p of s.shards) {\n    const b = Math.sin(p.t * 4) * 3,", "  for (const p of s.shards) {\n    ancre(p.x, p.y);\n    const b = Math.sin(p.t * 4) * 3,")
-rep30("ctx.closePath(); ctx.fill();\n  }\n  for (const p of s.pages) drawGrimoirePage(p, t);", "ctx.closePath(); ctx.fill();\n    ctx.restore();\n  }\n  for (const p of s.pages) { ancre(p.x, p.y); drawGrimoirePage(p, t); ctx.restore(); }")
+rep30("  for (const p of s.shards) {\n    const b = Math.sin(p.t * 4) * 3,", "  for (const p of s.shards) {\n    ancre(p.x, p.y, T30.OBJ);\n    const b = Math.sin(p.t * 4) * 3,")
+rep30("ctx.closePath(); ctx.fill();\n  }\n  for (const p of s.pages) drawGrimoirePage(p, t);", "ctx.closePath(); ctx.fill();\n    ctx.restore();\n  }\n  for (const p of s.pages) { ancre(p.x, p.y, T30.OBJ); drawGrimoirePage(p, t); ctx.restore(); }")
 # tout le monde, du fond vers le devant : Grosbec (tout au fond), les portails, les héros debout, les golems, ceux qui s'écroulent
 rep30("  items.push({ y: GB.y, d: () => drawGrosbec(t) });",
       "  items.push({ y: -1e9, d: () => drawGrosbec(t) });\n  for (const p of PORTAILS) if (p.ouv > 0.01) items.push({ y: p.y - 4, d: () => dessinerPortail(p, t) });\n  if (R8.corps.length) { R8.corps = R8.corps.filter(c => t - c.t0 < 1.35); for (const c of R8.corps) items.push({ y: c.y - 1, d: () => drawCorps(c, t) }); }")
 rep30("  for (const f of s.friends) items.push({ y: f.y + 28, d: () => drawHero(f, t) });",
-      "  for (const f of s.friends) items.push({ y: f.y + 28, d: () => { ancre(f.x, f.y + 28); drawHero(f, t); ctx.restore(); } });")
+      "  for (const f of s.friends) items.push({ y: f.y + piedHeros(f.y), d: () => { poserHeros(f.x, f.y); drawHero(f, t); ctx.restore(); } });")
 rep30("  items.push({ y: s.sage.y + 28, d: () => drawHero({ ...s.sage, id: 'S', flash: 0, free: false }, t) });",
-      "  items.push({ y: s.sage.y + 28, d: () => { ancre(s.sage.x, s.sage.y + 28); drawHero({ ...s.sage, id: 'S', flash: 0, free: false }, t); ctx.restore(); } });")
+      "  items.push({ y: s.sage.y + piedHeros(s.sage.y), d: () => { poserHeros(s.sage.x, s.sage.y); drawHero({ ...s.sage, id: 'S', flash: 0, free: false }, t); ctx.restore(); } });")
 # les braises du mortier
 rep30("  if (s.stones.length) { const sp = Golems.eclat(), w = sp.w * 0.62, h = sp.h * 0.62;", "  if (s.stones.length) { const sp = { c: R8.spr.braise || (R8.spr.braise = braiseSprite()) }, w = 22, h = 22;")
 # les mots qui s'envolent : pas tassés
@@ -90,10 +90,10 @@ entre30("    burst(a.x, a.y + F, 7 + Math.round(P.bw / 8), { k: 'rock', col: '#3
 # ---------- 7. les images préparées : plus rien à « cuire » (les planches sont chargées, puis recopiées) ----------
 entre30("  // les golems et Grosbec sont cuits à la taille de l'écran (on ne les recuit que si elle change vraiment)\n", "}\n// ----- particules (cailloux, poussière, étincelles) -----", "")
 rep30("${Golems.cuits} + ${Object.keys(GB.im).length} images", "${Films.prets()} planches${GB.ok ? ' + Grosbec' : ''}${Temple.pret ? ' + temple' : ''}")
-rep30("Mesures (version 29)", "Mesures (version 30)")
+rep30("Mesures (version 29)", "Mesures (version 31)")
 rep30("  if (R8.cuit > 0 || Golems.cuits !== QUAL.gc) { if (R8.cuit > 0) R8.cuit--; QUAL.gc = Golems.cuits; return; }", "  if (R8.cuit > 0) { R8.cuit--; return; }")
 i = h.index("get cuits() { return [Golems.cuits"); j = h.index("\n", i)
-h = h[:i] + "get cuits() { return [Films.prets(), GB.ok ? 1 : 0, Temple.pret ? 1 : 0]; }, get caches() { return [TEXTES.size, MOTS.size]; }, get vue() { return view(); }, get portails() { return PORTAILS; }, pk: pkDe };" + h[j:]
+h = h[:i] + "get cuits() { return [Films.prets(), GB.ok ? 1 : 0, Temple.pret ? 1 : 0]; }, get caches() { return [TEXTES.size, MOTS.size]; }, get vue() { return view(); }, get portails() { return PORTAILS; }, pk: pkDe, geste: (g, m) => { GB.g = { film: g, mir: m || 1, t0: R8.t }; }, get dpr() { return R8.dpr; } };" + h[j:]
 
 # ---------- 8. le doigt ----------
 rep30("y: ((e.clientY - r.top) * d - v.oy) / v.k }; };", "y: ((e.clientY - r.top) * d - v.oy) / (v.k * v.fy) }; };")
@@ -115,7 +115,7 @@ rep30("body.plein .stage{position:fixed;inset:0;width:100vw;height:100vh;height:
 rep30('<button class="tool" id="bPlein"', '<button class="tool" id="bEcran" hidden aria-label="Remonter le bas du jeu" title="Le bas du jeu est caché ? Remonte-le">⇕</button><button class="tool" id="bPlein"')
 rep30('<canvas id="cv" aria-label="La grande salle de Grosbec"></canvas>', '<canvas id="cv" aria-label="Le temple : le parvis où le Sage protège ses amis"></canvas>')
 i = h.index('  <p>Maquette n° 29'); j = h.index('\n', i)
-h = h[:i] + "  <p>Maquette n° 30 : le combat du Sage dans le temple (la salle du Barde et de l’Alchimiste), avec les golems filmés et Grosbec filmé. Les règles sont celles de la version 29 ; les golems sortent de portails, au fond et sur les côtés.</p>" + h[j:]
+h = h[:i] + "  <p>Maquette n° 31 : le combat du Sage dans le temple (la salle du Barde et de l’Alchimiste), avec les golems filmés et Grosbec filmé. Les règles sont celles de la version 29 ; les golems sortent de portails, au fond et sur les côtés.</p>" + h[j:]
 rep30("new ResizeObserver(resize).observe(stage);", """new ResizeObserver(resize).observe(stage);
 // ----- LA PLACE DU JEU À L'ÉCRAN (repris du combat de l'Alchimiste, 5 déc. au soir : dans l'appli Claude, la page peut être plus haute
 // que ce qu'on voit — son bas passe sous la barre de l'appli). 1. On mesure la partie de la page qu'on VOIT (un IntersectionObserver le
@@ -173,6 +173,37 @@ rep30("button.yellow:disabled{opacity:.6;cursor:default}", """button.yellow:disa
 #ovStart .card{background:none;border:0;justify-items:center;overflow:visible}
 #ovStart .card>h2,#ovStart .card>p,#ovStart .steps,#ovStart .essai,#bStartPlein,#bHow{display:none!important}
 #bStart{font-size:28px;min-height:68px;padding:10px 40px;border-radius:20px;border:4px solid #1a1404;box-shadow:0 6px 0 #8a6b00,0 12px 28px rgba(0,0,0,.55)}""")
+# ---------- 9 bis. VERSION 31 : les jauges et les boutons autour de la salle (elle prend presque tout l'écran) ----------
+# écran debout : en haut, le chronomètre à gauche et la protection à droite, Grosbec entre les deux ; sous le chronomètre, les pouvoirs ;
+# en bas, une bande : les runes dorées, l'encre (à côté du bouton qui s'en sert), le bouton Graver.
+rep30("const pw = R8.col ? cw - 16 : Math.min(200, cw * 0.4), fs = R8.col ? 14 : cw < 500 ? 13 : 15;",
+      "const pw = R8.col ? cw - 16 : Math.min(200, (cw - view().gbH * 0.7 / R8.dpr - 24) / 2), fs = R8.col ? 14 : cw < 500 ? 13 : 15;")
+rep30("  text(`${Math.floor(s.t / 60)}:${String(Math.floor(s.t % 60)).padStart(2, '0')}`, cw - 18, 8 + fs + 6, fs - 1, '#8f9bb8', 'right', 700);",
+      "  if (pw >= 170) text(`${Math.floor(s.t / 60)}:${String(Math.floor(s.t % 60)).padStart(2, '0')}`, cw - 18, 8 + fs + 6, fs - 1, '#8f9bb8', 'right', 700);")
+entre30("  const ink = s.ink;\n  const iy = R8.col ? 104 : 56;", "  let y = Math.max(96, (R8.hudBottom || 0) + 8,",
+        """  const ink = s.ink, B = R8.col ? null : bandeBas(cw, ch), ix = B ? B.ix : 8, iy = B ? B.iy : 104, ipw = B ? B.iw : pw;
+  panel(ix, iy, ipw, B ? 46 : 30);
+  text('Encre', ix + 8, iy + (B ? 17 : 20), fs - 1, '#bfefff', 'left', 800);
+  const x0 = B ? ix + 8 : 16 + (fs - 1) * 3.4, sy = iy + (B ? 24 : 8), iw = (B ? ipw - 13 : pw - (x0 - 8) - 10) / s.cfg.inkMax;
+  for (let i = 0; i < s.cfg.inkMax; i++) {
+    const f = Math.max(0, Math.min(1, ink - i));
+    ctx.fillStyle = '#1d3347'; rr(x0 + i * iw, sy, iw - 3, 14, 2); ctx.fill();
+    if (f > 0) { ctx.fillStyle = '#6fe3ff'; rr(x0 + i * iw, sy + 14 * (1 - f), iw - 3, 14 * f, 2); ctx.fill(); }
+  }
+""")
+# les messages : en haut de la salle (Grosbec n'y est plus)
+rep30("  let y = Math.max(96, (R8.hudBottom || 0) + 8, Math.round((view().oy + 142 * view().k) * cw / cv.width));",
+      "  let y = Math.max((R8.hudBottom || 0) + 8, Math.round(view().oy / R8.dpr) + 8);")
+rep30("  if (R8.col) { y = Math.max(96, Math.round((view().oy + 142 * view().k) / R8.dpr));", "  if (R8.col) { y = Math.round(view().oy / R8.dpr) + 10;")
+# les pouvoirs : sous le chronomètre, sans passer devant Grosbec
+rep30("y = R8.col ? 146 : 92, ids = Object.keys(s.up).filter(id => s.up[id] > 0);", "y = R8.col ? 146 : 56, ids = Object.keys(s.up).filter(id => s.up[id] > 0);")
+rep30("const maxX = R8.col ? cw - 4 : cw < 700 ? cw * 0.6 : Math.max(cw * 0.35, 260);", "const maxX = R8.col ? cw - 4 : Math.max(150, cw / 2 - view().gbH * 0.36 / R8.dpr - 4);")
+# les runes dorées : dans la bande du bas
+rep30("{ const S = cw < 500 ? 32 : 38; drawDorees(10, ch - S - 12, S, 6); }", "{ const B = bandeBas(cw, ch); drawDorees(10, B.dy, B.S, 6); }")
+# le bouton Graver dans la bande du bas ; les outils un peu plus petits sur un téléphone ; pas de bouton « plein écran » là où il ne peut rien
+rep30("body.plein{background:#0b0818}", "body.plein{background:#0b0818}\nbody.plein:not(.col) .brush{right:10px;bottom:12px}\n@media (max-width:520px){body.plein:not(.col) .tools{gap:4px}body.plein:not(.col) .tool{width:40px;height:40px;font-size:19px}}")
+rep30("$('bEcran').hidden = !ECRAN.cadre;", "$('bEcran').hidden = !ECRAN.cadre;\n{ const d = document.documentElement; if (!(d.requestFullscreen || d.webkitRequestFullscreen) || document.fullscreenEnabled === false || document.webkitFullscreenEnabled === false) $('bPlein').hidden = true; }")
+
 # ---------- 10. les mots : le frondeur est devenu le mortier, le lancier le faucheur (les golems filmés) ----------
 for a, b in [('frondeurs', 'mortiers'), ('frondeur', 'mortier'), ('Frondeur', 'Mortier'), ('lanciers', 'faucheurs'), ('lancier', 'faucheur')]:
     h = h.replace(a, b)
@@ -180,15 +211,27 @@ for a, b in [('frondeurs', 'mortiers'), ('frondeur', 'mortier'), ('Frondeur', 'M
 rep30("tous les golems sont projetés contre les murs ;", "tous les golems sont projetés jusqu’au bord du parvis ;")
 # ---------- 11. on colle les règles, les sons, les mesures des planches (plus de modèles dessinés du combat du Barde) ----------
 logic30 = '\n'.join(l for l in open(D + '/logic30.js', encoding='utf8').read().split('\n') if 'module.exports' not in l)
-gb = open(D + '/../combat-alchimiste/outils/films/grosbec/sortie/grosbec.json', encoding='utf8').read()
-donnees = open(D + '/v30/films-sage.js', encoding='utf8').read() + '\n// (Grosbec filmé : les mesures de sa planche, combat-alchimiste/outils/films/grosbec/sortie/grosbec.json)\nconst GBDATA = ' + gb.strip() + ';\n'
+# Grosbec : celui que la conversation de l'Alchimiste a refait (sa version 18) : son attente (dans films-alchimiste.js) et une planche par geste
+A = D + '/../combat-alchimiste'
+fa = open(A + '/films-alchimiste.js', encoding='utf8').read()
+attente = json.loads(fa[fa.index('{', fa.index('const GFILMS')):fa.rindex('}') + 1])['grosbec']
+gestes = json.load(open(A + '/outils/films/grosbec/sortie/grosbec-gestes.json', encoding='utf8'))
+GB_GESTES = ['appel', 'salve', 'colere', 'cri']      # ceux dont ce combat se sert
+gestes['films'] = {n: gestes['films'][n] for n in GB_GESTES}
+donnees = (open(D + '/v30/films-sage.js', encoding='utf8').read() + "\n// (Grosbec filmé : les mesures de ses planches — combat-alchimiste/films-alchimiste.js et outils/films/grosbec/sortie/grosbec-gestes.json)\n"
+           + 'const GBDATA = ' + json.dumps({'attente': attente, 'gestes': gestes}, separators=(',', ':')) + ';\n')
 page = h.replace('/*LOGIC*/', logic30 + '\n' + SON19 + '\n' + donnees)
-for mot in ['Golems.', 'Gros.', 'Ou.', 'gbCuire', 'GB.im', 'GB.kc && ', 'makeBgAncien']:
+for mot in ['Golems.', 'Gros.', 'Ou.', 'gbCuire', 'GB.im[', 'GB.im)', 'GB.kc && ', 'makeBgAncien', 'GBDATA.face', 'T30.SPR', 'T30.GV']:
     if mot in page and mot not in ('GB.kc && ',): print('  ATTENTION, il reste :', mot, page.count(mot))
 os.makedirs(D + '/temple/images/golems', exist_ok=True)
 open(D + '/temple/index.html', 'w', encoding='utf8').write(page)
-# les images : le temple (l'image entière pour les grands écrans, l'image allégée de l'Alchimiste pour les téléphones), Grosbec filmé
+# les images : le temple — l'image entière (tablette, ordinateur) et, pour un téléphone debout, le morceau qu'on y voit (le parvis et
+# l'escalier), découpé ici dans l'image entière, à la même finesse (Temple.COUPE, v30/temple.js) ; Grosbec filmé
 shutil.copyfile(D + '/../combat-barde/images/temple.jpg', D + '/temple/images/temple-grand.jpg')
-shutil.copyfile(D + '/../combat-alchimiste/images/temple.jpg', D + '/temple/images/temple.jpg')
-shutil.copyfile(D + '/../combat-alchimiste/images/golems/grosbec-face.webp', D + '/temple/images/grosbec-face.webp')
-print('version 30 (le temple) : temple/index.html', len(page) // 1024, 'Ko')
+from PIL import Image as _Im
+_Im.open(D + '/../combat-barde/images/temple.jpg').convert('RGB').crop((1290, 520, 1290 + 1242, 520 + 1570)).save(D + '/temple/images/temple-parvis.jpg', quality=86, optimize=True, progressive=True)
+assert 'COUPE = { x: 1290, y: 520, w: 1242, h: 1570 }' in T
+if os.path.exists(D + '/temple/images/temple.jpg'): os.remove(D + '/temple/images/temple.jpg')                    # (l'image allégée de la version 30)
+for n in [attente['img']] + ['gb-' + g + '.webp' for g in GB_GESTES]: shutil.copyfile(A + '/images/golems/' + n, D + '/temple/images/' + n)
+if os.path.exists(D + '/temple/images/grosbec-face.webp'): os.remove(D + '/temple/images/grosbec-face.webp')     # (le Grosbec de la version 30)
+print('version 31 (le temple) : temple/index.html', len(page) // 1024, 'Ko')

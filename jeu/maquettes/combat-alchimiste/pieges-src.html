@@ -132,7 +132,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
 <div class="voile" id="regles">
   <div class="boite">
     <h2>Les Pièges de l'Alchimiste</h2>
-    <p>Version 17. Grosbec reste tout au fond : tes fioles ne vont pas jusqu'à lui. Il envoie ses golems par vagues. <b>Détruis-les</b> : chaque golem détruit l'affaiblit. <b>Renvoie-les-lui à la figure</b> : ça lui fait encore plus mal… et ça l'énerve.</p>
+    <p>Version 18. Grosbec reste tout au fond : tes fioles ne vont pas jusqu'à lui. Il envoie ses golems par vagues. <b>Détruis-les</b> : chaque golem détruit l'affaiblit. <b>Renvoie-les-lui à la figure</b> : ça lui fait encore plus mal… et ça l'énerve.</p>
     <h3>Jouer avec un seul doigt</h3>
     <div class="regle"><span class="tuile" style="--c:#3D2F5C">☝️</span><p>Choisis 1 à 3 potions en bas, puis <b>touche le sol de la salle</b> : tu vois la zone, tu peux glisser, tu lâches. <b>Fais glisser l'Alchimiste</b> pour bouger, <b>touche-le</b> pour boire.</p></div>
     <div class="regle"><span class="tuile">💥</span><p><b>Tes potions projettent, elles ne tuent presque pas.</b> Une explosion souffle toujours en éventail, loin de toi, vers le fond. Un golem projeté vole, retombe, glisse un tout petit peu et met 2 secondes à se relever. S'il percute un ami, les deux restent assommés 5 secondes. S'il percute Grosbec… aïe, pour Grosbec !</p></div>
@@ -144,7 +144,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     <div class="regle"><span class="tuile" style="--c:#7A5A1A">✨</span><p>Choisis une potion : au-dessus de chaque fiole, tu vois ce que donnerait le mélange. Une étoile : un très bon mélange.</p></div>
     <h3>Les réactions</h3>
     <p style="font-size:.9rem">feu + farine = <b>BOUM</b> (ça projette) · eau + eau = <b>vague</b> · acide + fleur = <b>savon</b> (ça glisse) · eau + farine = <b>boue</b> (ça colle) · farine + acide = <b>volcan</b> (ça envoie en l'air) · eau + acide = <b>électricité</b> · eau + fleur = <b>lianes</b> · feu + fleur = <b>pollen</b> (atchoum) · farine + fleur + fleur = <b>gâteau</b> (appât).</p>
-    <p style="font-size:.9rem"><b>En feu</b>, un golem brûle doucement et passe le feu à ceux qu'il touche. <b>Mouillé</b>, il conduit l'électricité. <b>Enfariné</b> puis du feu : <b>la mèche s'allume</b>, il fonce tout droit comme un dératé et explose 3 secondes plus tard ! Le <b>lourd</b> est une boule de bowling : il renverse tous ceux qu'il croise. Les <b>tonneaux</b> aussi.</p>
+    <p style="font-size:.9rem"><b>En feu</b>, un golem brûle doucement et passe le feu à ceux qu'il touche. <b>Mouillé</b>, il conduit l'électricité. Mouillé, <b>le soldat en armure se roule en boule</b> : plus rien ne le repousse… mais l'électricité le grille d'un coup. <b>Enfariné</b> puis du feu : <b>la mèche s'allume</b>, il fonce tout droit comme un dératé et explose 3 secondes plus tard ! Le <b>lourd</b> est une boule de bowling : il renverse tous ceux qu'il croise. Les <b>tonneaux</b> aussi.</p>
     <p style="font-size:.9rem">Grosbec envoie aussi <b>le cracheur</b>, qui te crache du feu de loin (mouillé, il ne crache plus), et <b>le souffleur</b>, qui pousse tes nuages et ton pollen vers toi.</p>
     <p style="font-size:.9rem">Dans la salle, il y a aussi <b>la charrette</b> (trop lourde pour rouler… sauf avec du savon sous les roues), <b>la fontaine</b> (essaie d'y verser quelque chose) et la <b>mousse du volcan</b>, qui fait rebondir ceux qui tombent dessus.</p>
     <h3>Le carnet des combos</h3>
@@ -289,6 +289,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
   // un corps éjecté : il part en cloche, assez lentement, et va loin
   function ejecter(e, ang, vh, vz, o) {
     o = o || {};
+    if (e.boule) return;   // le cuirassé en boule : rien ne le repousse
     if (e.attrape && e.attrape.feu > 0) return;
     if (e.statue > 0) { briser(e); return; }
     if (e.tourb) return;
@@ -304,6 +305,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
   // un corps balayé (la vague) : renversé, il glisse sur les pavés
   function balayer(e, ang, v) {
     if (e.attrape || e.statue > 0 || e.tourb || e.etat === "bulle") return;
+    if (e.boule || (e.t === "chevalier" && e.mouille > 0)) return;   // le cuirassé mouillé se met en boule : l'eau ne le repousse pas
     e.form = null;
     var k = e.denude > 0 ? 0.5 : e.T.kv;
     if (e.etat === "vol") { e.vx += Math.cos(ang) * v * 0.4 * k; e.vy += Math.sin(ang) * v * 0.4 * k; return; }
@@ -1238,6 +1240,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
         mouiller(e);
         if (e.attrape) return;   // la liane le retient
         if (e.t === "colosse" && !(e.denude > 0)) return;   // le Colosse ne bouge pas (il est juste trempé)
+        if (e.t === "chevalier") return;                      // le cuirassé non plus : il se met en boule, la vague lui passe dessus
         e.form = null; e.lie = null;
         e.vague = V; e.vagueFin = d + ({ lourd: 60, chevalier: 70, colosse: 90 }[e.t] || (e.boss ? 80 : e.shield ? 150 : 9999));
         e.etat = "glisse"; e.apresVol = false; e.z = 0; e.vz = 0; e.touche = {}; e.stunSol = 0; e.terreT = 0; e.chaine = V.chaine;
@@ -1364,6 +1367,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     gerbe(e.x, e.y, 14, "elec", { v: 140, vz: 200, z: 20, g: 400, dur: 0.5, r: 3, r1: 0.5 });
     fx({ k: "onde", x: e.x, y: e.y, r: 50, c: "160,220,255", dur: .4 });
     if (e.t === "colosse") { e.denude = 8; e.pv -= 30; bigTxt("SON ARMURE TOMBE !"); dire("Le Colosse perd sa cuirasse ! Vite : envoie-le sur Grosbec !", "bon"); son("armureTombe"); }
+    else if (e.boule) { e.grille = 6; e.boule = false; e.pv = 0; fxTxt(e.x, e.y, -(e.T.h + 40), "GRILLÉ !", "#BFEFFF"); fx({ k: "eclats", x: e.x, y: e.y, c: "#3a4660", dur: .5 }); }   // en boule, tout en métal : grillé d'un coup
     else { e.grille = 6; degat(e, 9, "elec"); fxTxt(e.x, e.y, -(e.T.h + 40), "COURT-CIRCUIT !", "#BFEFFF"); }
   }
   function empoisonner(e, dur) { if (e.statue > 0) return; e.poison = Math.max(e.poison, dur || 4); }
@@ -1554,6 +1558,18 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     }
     // empoisonné (l'acide) : il perd de la vie un moment, des bulles vertes au-dessus de la tête (les gros : trois fois plus)
     if (e.poison > 0) { e.poison -= dt; degat(e, 1.5 * dt, "poison"); if (Math.random() < dt * 5) part({ x: e.x + (Math.random() - 0.5) * e.r, y: e.y, z: e.T.h + 4, vz: 22, dur: 0.8, r: 1.6, r1: 3, c: "acide", a: 0.9 }); }
+    // (version 18, Romain, 6 déc., 0 h 16) LE CUIRASSÉ EN BOULE : dès qu'il est mouillé (la vague, tous les sorts d'eau), il se roule
+    // en boule et roule vers l'Alchimiste, pas très vite ; plus rien ne le repousse ni ne l'arrête (ni l'eau, ni les explosions, ni
+    // la boue) ; l'électricité, elle, le grille d'un coup (« il est tout en métal ») ; sec, il se déplie.
+    if (e.t === "chevalier") {
+      var enBoule = e.mouille > 0 && !(e.statue > 0) && !e.tourb && e.etat !== "bulle" && !e.dansBoule;
+      if (enBoule && !e.boule && e.z <= 0) {
+        e.boule = true; e.bouleA = e.bouleA || 0; e.form = null; e.vague = null; e.lie = null; e.colle = 0; e.etourdi = 0; e.enfarine = 0;
+        if (e.etat !== "debout") { e.etat = "debout"; e.terreT = 0; e.ko = false; e.vx = e.vy = 0; }
+        fxTxt(e.x, e.y, -(e.T.h + 14), "en boule !", "#B8C4CE"); son("armure");
+      } else if (!enBoule && e.boule) { e.boule = false; e.cd = Math.max(e.cd || 0, 0.6); }
+      if (e.boule) { e.colle = 0; e.etourdi = 0; e.aveugle = 0; e.bouleA += Math.hypot(e.vx, e.vy) * dt / Math.max(8, e.r) * (e.vx < 0 ? -1 : 1); }
+    }
     if (e.attrape && S.T.indexOf(e.attrape) === -1) e.attrape = null;
     if (e.attrape && e.attrape.feu > 0) return; // la liane en feu le fait tournoyer
     if (e.boss && majBoss(e, dt)) return;      // (version 14) le gros boss mange, dort, se balance…
@@ -1643,6 +1659,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     if (e.mange && e.T.lourd) S.gateau.t -= 2 * dt;
     // trempé, il avance 5 fois moins vite (Romain : « ralenti à 80 % ») ; le berserker sprinte quand il te voit (et le feu l'énerve)
     var vmax = e.T.v * (S.rage > 0 ? 1.3 : 1) * (e.lent > 0 ? 0.5 : 1) * (e.mouille > 0 ? 0.2 : 1);
+    if (e.boule) vmax = e.T.v * 1.25;   // en boule : il roule, pas très vite, mais rien ne le freine
     if (e.t === "berserker") { if (d < 260) vmax *= 1.3; if (e.panique > 0) vmax *= 1.5; if (e.colle > 0) vmax = 0; }
     if (veut) vmax = Math.max(vmax, e.T.v * 1.8);   // il a vu ce qu'il voulait : il y court
     var k = Math.min(1, (surSavon ? 0.5 : 9) * dt), court = !bloque && e.meche > 0;
@@ -2785,26 +2802,41 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
   // validée, repeinte vue un peu de dessus (Higgsfield b542bb14), animée par huit vidéos (outils/films/grosbec/) : l'attente en boucle,
   // l'appel d'un portail (retourné pour l'autre côté), la grosse salve, la colère, le grand cri, le coup encaissé, la garde, la défaite.
   // Les gestes du jeu ne changent pas : chaque « Gros.jouer » choisit aussi son film. Tant que la planche n'est pas chargée, l'ancien modèle.
-  var GBF = { nom: null, t0: 0, cote: 1, fin: 0 }, GBF_IMG = null, GBF_OK = false, GB_HAUT = 150;
-  function chargerGrosbec() { if (!GBF_IMG) { GBF_IMG = new Image(); GBF_IMG.onload = function () { GBF_OK = true; }; GBF_IMG.onerror = function () { GBF_ERR = true; }; GBF_IMG.src = "images/golems/grosbec-face.webp?v=17"; } }
-  var GBF_ERR = false;
+  // (version 18, 6 déc., Romain : « dès qu'il fait un truc, il recule, et après il se retéléporte en gros » ; « sa qualité est
+  // bizarre, floue, une couleur bizarre, ses mouvements comme ralentis ») : GROSBEC REFAIT. Ses vidéos n'avaient pas le même cadrage
+  // (sa taille sautait), ses images étaient trop petites (floues), leur couleur virait au violet, et on les fondait l'une dans
+  // l'autre (le « ralenti »). Maintenant : chaque geste est calé sur son image de départ (outils/films/grosbec/grosbec.py : une
+  // planche par geste, images/golems/gb-<geste>.webp, 270 points de haut, nettes, sans fondu) ; son attente est animée à partir de
+  // cette même image (outils/golems/golems_ici.py : GFILMS.grosbec, a-grosbec.webp) : les pieds posés, la même taille partout.
+  // Sa taille suit celle du temple à l'écran (GB_PX points de l'image du temple), pour qu'il reste à la même place sur tous les écrans.
+  var GBF = { nom: null, t0: 0, cote: 1, fin: 0 }, GBF_IMGS = {}, GB_PX = 700;
+  function gbHaut() { return Decor.F ? GB_PX * (Decor.ligne(2000) - Decor.ligne(1000)) / 1000 : 160; }
+  function gbGeste(nom) {
+    var q = GBF_IMGS[nom];
+    if (!q) { q = GBF_IMGS[nom] = { img: new Image(), ok: false }; q.img.decoding = "async"; q.img.onload = function () { q.ok = true; }; q.img.src = "images/golems/gb-" + nom + ".webp?v=18"; }
+    return q.ok ? q.img : null;
+  }
+  function chargerGrosbec() { planche("grosbec"); if (typeof FILMS !== "undefined" && FILMS.grosbec) for (var n in FILMS.grosbec.films) gbGeste(n); }
+  function gbPret() { return !!(GF.grosbec && planche("grosbec")); }
   var GBF_MAP = { envoi: "appel", grande: "salve", rage: "colere", silence: "cri", garde: "garde", touche: "touche" };
   var GBF_DUR = { appel: 1.7, salve: 2.4, colere: 2.0, cri: 2.0, garde: 1.5, touche: 1.1, attente: 4.0 };
   (function () { var j = Gros.jouer; Gros.jouer = function (nom, quand, cote) { if (GBF_MAP[nom]) { GBF.nom = GBF_MAP[nom]; GBF.t0 = quand; GBF.cote = cote || 1; } return j.apply(this, arguments); }; })();
   function filmGrosbec(tps, x, Y) {
-    if (typeof FILMS === "undefined" || !FILMS.grosbec) return false;
-    chargerGrosbec();
-    if (!GBF_OK) return false;
-    var V = FILMS.grosbec.face, nom = "attente", u = (tps % GBF_DUR.attente) / GBF_DUR.attente, mir = 1;
-    if (S.B.pv <= 0) { if (!GBF.fin) GBF.fin = performance.now(); nom = "defaite"; u = Math.min(0.999, (performance.now() - GBF.fin) / 1300); }
+    if (!gbPret()) return false;
+    var A = GF.grosbec, Ge = typeof FILMS !== "undefined" && FILMS.grosbec ? FILMS.grosbec.films : {}, f = gbHaut() / A.haut, nom = null, u = 0, mir = 1, img, L2, r;
+    if (S.B.pv <= 0) { if (!GBF.fin) GBF.fin = performance.now(); nom = "defaite"; u = Math.min(0.999, (performance.now() - GBF.fin) / 1500); }
     else if (GBF.nom && tps >= GBF.t0 && tps - GBF.t0 < GBF_DUR[GBF.nom]) { nom = GBF.nom; u = (tps - GBF.t0) / GBF_DUR[nom]; if (nom === "appel" && GBF.cote < 0) mir = -1; }
-    var L2 = V.films[nom] || V.films.attente, n = L2.length, q = u * n, i0 = Math.min(n - 1, Math.floor(q)), r = L2[i0] || L2[0];
-    if (!r) return false;
-    // (5 déc., Romain : « Grosbec saccade un peu ») : on fond l'image suivante par-dessus, en douceur, entre deux images du film
-    var i1 = nom === "attente" ? (i0 + 1) % n : Math.min(n - 1, i0 + 1), r1 = L2[i1], fr = q - Math.floor(q);
-    var f = GB_HAUT / V.haut;
-    ctx.save(); ctx.translate(x, Y); ctx.scale(mir * f, f); ctx.drawImage(GBF_IMG, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]);
-    if (r1 && r1 !== r && fr > 0.05) { ctx.globalAlpha = fr; ctx.drawImage(GBF_IMG, r1[0], r1[1], r1[2], r1[3], r1[4], r1[5], r1[2], r1[3]); }
+    if (nom && Ge[nom] && (img = gbGeste(nom))) {
+      // un geste : ses vraies images, l'une après l'autre (pas de fondu : c'est net)
+      L2 = Ge[nom]; r = L2[Math.min(L2.length - 1, Math.floor(u * L2.length))];
+      ctx.save(); ctx.translate(x, Y); ctx.scale(mir * f, f); ctx.drawImage(img, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]); ctx.restore();
+      return true;
+    }
+    // il attend : il respire (un mouvement tout petit et lent : là, l'image suivante peut se fondre par-dessus sans baver)
+    img = planche("grosbec"); L2 = A.films.attente; var n = L2.length, q = (tps % GBF_DUR.attente) / GBF_DUR.attente * n, i0 = Math.floor(q) % n, fr = q - Math.floor(q), r1 = L2[(i0 + 1) % n];
+    r = L2[i0];
+    ctx.save(); ctx.translate(x, Y); ctx.scale(f, f); ctx.drawImage(img, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]);
+    if (fr > 0.04) { ctx.globalAlpha *= fr; ctx.drawImage(img, r1[0], r1[1], r1[2], r1[3], r1[4], r1[5], r1[2], r1[3]); }
     ctx.restore();
     return true;
   }
@@ -2836,7 +2868,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     else if (!A && S.bouclierV > 0.3 && tps > GB.tGarde) { Gros.jouer("garde", tps); GB.tGarde = tps + 0.6; }
     if (B.hit > 0.3 && tps - GB.tHit > 0.9 && (!A || A.nom === "bouclier")) { GB.tHit = tps; Gros.jouer("touche", tps, Math.random() < 0.5 ? -1 : 1); }
     var rage = Math.max(S.rageV || 0, Math.min(1, (S.colere || 0) / 3) * 0.6);
-    if (!GBF_OK) Gros.rafraichir(tps, { pul: Math.pow(Math.max(0, Math.sin(tps * 5.86)), 2) * 0.7, mode: "combat", colere: rage, fissures: Math.min(5, Math.floor((1 - B.pv / PV_B) * 5.3)) },
+    if (!gbPret()) Gros.rafraichir(tps, { pul: Math.pow(Math.max(0, Math.sin(tps * 5.86)), 2) * 0.7, mode: "combat", colere: rage, fissures: Math.min(5, Math.floor((1 - B.pv / PV_B) * 5.3)) },
       A || B.hit > 0 || tps - GB.tHit < 1 ? (LEGER ? 9 : 14) : (LEGER ? 5 : 8));   // il n'est repeint que quelques fois par seconde (plus souvent quand il fait un geste)
     if (S.rageV > 0.05) {
       var ga = ctx.createRadialGradient(x, Y - 70, 12, x, Y - 70, 100); ga.addColorStop(0, "rgba(255,70,40," + (0.35 * S.rageV * (0.7 + 0.3 * Math.sin(tps * 12))) + ")"); ga.addColorStop(1, "rgba(255,70,40,0)");
@@ -3220,7 +3252,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
   // (version 17, 5 déc. au soir) TOUS LES GOLEMS ANIMÉS : GFILMS (films-alchimiste.js, fabriqué par outils/golems/planches.py) —
   // six repris des vidéos du combat du Barde (rôdeur, porte-dalle, colosse de roche, mortier, bélier, cuirassé), les autres animés
   // ici à partir de leur image Higgsfield (outils/golems/anime.py). Une planche par type : images/golems/a-<type>.webp.
-  var GF = typeof GFILMS === "undefined" ? {} : GFILMS, GF_IMG = {}, FILM_TMP = null, V_IMG = "17";
+  var GF = typeof GFILMS === "undefined" ? {} : GFILMS, GF_IMG = {}, FILM_TMP = null, V_IMG = "18";
   var FILM_TEINTES = { mouille: "rgba(40,95,170,.3)", farine: "rgba(248,244,236,.55)", statue: "rgba(184,104,60,.84)", feu: "rgba(255,120,40,.32)", elec: "rgba(200,240,255,.5)", poison: "rgba(120,200,70,.32)", boue: "rgba(110,76,44,.5)", grille: "rgba(12,12,14,.5)" };
   function planche(t) {
     var D = GF[t]; if (!D) return null;
@@ -3276,6 +3308,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     var D = GF[e.t]; if (!D) return false;
     var img = planche(e.t); if (!img) return false;
     var q = imageFilm(e, o, t, g), r = D.films[q.nom][q.i] || D.films[q.nom][0]; if (!r) return false;
+    var roule = e.boule && D.films.boule ? (r = D.films.boule[0], true) : false;   // le cuirassé en boule : une image, qui tourne
     var dx = S.hero.x - e.x; if (e.mirL === undefined || Math.abs(dx) > 14) e.mirL = dx > 0 ? -1 : 1;   // (la vue de face a la tête vers la gauche)
     var mir = e.mirL * (D.sens || 1), f = e.T.h * o.pf / D.haut, k = L.s * L.dpr;
     // (le Frileux : de la glace à la braise — la même image repeinte en orange, fondue par-dessus selon sa chaleur)
@@ -3283,9 +3316,11 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     if (!teinte && g.grille) teinte = "grille";
     ctx.save();
     // immobile : il respire un peu (sauf le rôdeur, validé tel quel, les statues, celui qui dort)
-    if (e.t !== "rapide" && e.etat === "debout" && !o.etats.statue && !(o.marche > 0.15) && !g.dort && !o.geste) { var rs = Math.sin(t * 2.3) * 0.016; ctx.scale(1 - rs * 0.6, 1 + rs); }
+    if (e.t !== "rapide" && !roule && e.etat === "debout" && !o.etats.statue && !(o.marche > 0.15) && !g.dort && !o.geste) { var rs = Math.sin(t * 2.3) * 0.016; ctx.scale(1 - rs * 0.6, 1 + rs); }
     if (!teinte) {
-      ctx.scale(mir * f, f); ctx.drawImage(img, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]);
+      ctx.scale(mir * f, f);
+      if (roule) { var cyb = r[5] + r[3] / 2; ctx.translate(0, cyb); ctx.rotate(e.bouleA * mir); ctx.translate(0, -cyb); }
+      ctx.drawImage(img, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]);
       if (braise > 0) {   // la couleur seule est changée (« color ») : les ombres et les reliefs de la glace restent
         var wb = Math.max(1, Math.min(700, Math.ceil(r[2] * f * k))), hb = Math.max(1, Math.min(700, Math.ceil(r[3] * f * k)));
         if (!FILM_TMP) FILM_TMP = document.createElement("canvas");
@@ -3304,7 +3339,9 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     if (FILM_TMP.width < w) FILM_TMP.width = w; if (FILM_TMP.height < h) FILM_TMP.height = h;
     var x2 = FILM_TMP.getContext("2d"); x2.globalCompositeOperation = "source-over"; x2.clearRect(0, 0, w, h); x2.drawImage(img, r[0], r[1], r[2], r[3], 0, 0, w, h);
     x2.globalCompositeOperation = "source-atop"; x2.fillStyle = FILM_TEINTES[teinte] || "rgba(0,0,0,0)"; x2.fillRect(0, 0, w, h); x2.globalCompositeOperation = "source-over";
-    ctx.scale(mir, 1); ctx.drawImage(FILM_TMP, 0, 0, w, h, r[4] * f, r[5] * f, r[2] * f, r[3] * f); ctx.restore();
+    ctx.scale(mir, 1);
+    if (roule) { var cyt = (r[5] + r[3] / 2) * f; ctx.translate(0, cyt); ctx.rotate(e.bouleA * mir); ctx.translate(0, -cyt); }
+    ctx.drawImage(FILM_TMP, 0, 0, w, h, r[4] * f, r[5] * f, r[2] * f, r[3] * f); ctx.restore();
     return true;
   }
   function dessinAutomate(e, tps, o) {
@@ -3466,7 +3503,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     // (tous les golems sont demandés tout de suite ; le bouton n'attend que ceux des premières vagues : les autres ont le temps d'arriver)
     for (t in GF) { planche(t); if (t === "rapide" || t === "bouclier" || t === "lourd" || t === "cracheur") { n++; if (GF_IMG[t].ok || GF_IMG[t].err) k++; } }
     ["fontaine", "charrette", "tonneau"].forEach(function (d) { imgDecor(d); n++; if (DECOR_IMG[d].ok) k++; });
-    if (typeof FILMS !== "undefined" && FILMS.grosbec) { chargerGrosbec(); n++; if (GBF_OK || GBF_ERR) k++; }
+    chargerGrosbec(); if (GF.grosbec) { n++; if (GF_IMG.grosbec.ok || GF_IMG.grosbec.err) k++; }
     n++; if (PRET.temple) k++;
     return { n: n, k: k };
   }
