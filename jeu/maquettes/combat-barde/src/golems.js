@@ -63,6 +63,8 @@ const Golems = (() => {
   // la vue d'un golem filmé (le porte-dalle qui a lâché sa dalle : « sans ») ; celle de sa mort (la première qui a un film « mort »)
   const vueDe = (type, o) => type === 'bouclier' && o.sansBouclier && FD[FILM[type]].sans ? 'sans'
     : type === 'danseur' && o.etat === 'tourne' && FD[FILM[type]].boule ? 'boule' : 'face';   // (le cuirassé roulé en boule : une image qui tourne)
+  // la demi-largeur du gros de son corps (en fraction de sa hauteur ; outils/films/poser.py) : la largeur de son ombre
+  const pieds = (type, o) => { const nom = FILM[type], V = nom && FD[nom] && (FD[nom][vueDe(type, o || {})] || FD[nom].face); return (V && V.ombre) || 0.3; };
   // de quel côté regarde l'image de chaque golem filmé (1 : comme le rôdeur, tête vers la gauche) — Romain (16 h 46) : « les
   // porte-dalles… tu as inversé leur côté »
   const SENS = { 'porte-dalle': -1 };
@@ -380,7 +382,7 @@ const Golems = (() => {
   }));
 
   return {
-    TYPES, TAILLE, PANTIN, DEF, dessiner, eclater, prevoir, dalle, eclat,
+    TYPES, TAILLE, PANTIN, DEF, dessiner, eclater, prevoir, dalle, eclat, pieds,
     regler() {}, precuire() {}, image() { return null; },
     set base(b) { BASE = b; }, pret,
     get file() { let n = 0; for (const k in planches) if (!planches[k].ok && !planches[k].err) n++; for (const k in filmes) for (const v in filmes[k]) if (!filmes[k][v].ok && !filmes[k][v].err) n++; return n; },
