@@ -40,16 +40,20 @@ chaque script** : selon le modèle, il faut le tourner — `90`, `-90` — pour 
 dessinées (le colosse : ses bras levés montraient l'intérieur des pièces coupées).
 En mode `peau`, un script écrit ses vues colorées dans `/tmp/gol/<nom>/v/` (**jamais dans `P.npy` / `I.npy` du dossier**).
 
-`quadrupede.py` : `Quadrupede(Bipede)` pour ceux qui ont plus de deux pattes (`PATTES`, `LIBRES` ; les pattes tournent à l'épaule, au
-genou, au pied, sans viser) ; et trois outils : `nettoyer` (enlever une pièce du modèle : le gravat sous le bélier), `plus_proche` (à
+`quadrupede.py` : `Quadrupede(Bipede)` pour ceux qui ont plus de deux pattes (`PATTES`, `LIBRES`). Les pattes se tournent à la main (le
+mortier) ou **visent** (le bélier, depuis le 6 décembre au matin) : `viser` (les angles d'une patte pour que son bout touche un point ; à
+trois morceaux, le sabot reste à plat), `allure` (une allure entière : chaque pied se pose, reste en place pendant que le corps avance, se
+lève, revient), `semelles` (les points du dessous des pieds, pour qu'ils ne passent pas sous le sol). Et trois outils : `nettoyer` (enlever une pièce du modèle : le gravat sous le bélier), `plus_proche` (à
 quelle chaîne d'os appartient chaque sommet), `au_sol`.
 
 - **Le javelot** (`javelot.py`, `lire.py … 90`) : il reste de profil, la lance levée. Os : bassin, torse, tête, deux bras en deux
   morceaux, **`Lance`**, jambes (le plan de chaque genou se règle à part : `kgl`, `kdl`). La lance a été séparée du corps en cherchant
   son axe (trois passes) puis tout ce qui est à moins de son rayon. Films : `repos`, `marche` (0,36), `arme` (0 → 1,0 s il vise ; à 1,0 s
   elle part : le jeu cache l'os `Lance` de 1,0 à 1,72 s, il en reprend une dans son dos), `pique`, `recul`, `coup`, `mort`.
-- **Le bélier** (`belier.py`) : à quatre pattes, 13 os. Films : `repos`, `marche` (0,30), `gratte` (il gratte le sol avant de charger),
-  `charge` (galop, en boucle), `tete` (le coup de tête), `coup`, `mort`.
+- **Le bélier** (`belier.py`) : à quatre pattes, 13 os. **Refait le 6 décembre au matin** (Romain : « il se déplace de façon assez moche ») :
+  ses pieds visent le sol et ne glissent plus. Films : `repos` (les quatre pieds plantés), `marche` (un trot enlevé, 0,42 par tour, un
+  pied posé 42 % du temps), `gratte` (ramassé, sa patte avant droite racle le sol), `charge` (un galop : l'arrière pousse, il plane,
+  retombe sur l'avant ; en boucle, 0,36 s), `tete` (le coup de tête : le corps part en avant, les pieds restent plantés), `coup`, `mort`.
 - **Le mortier** (`mortier.py`, `lire.py … -90`) : la bête à quatre pattes, **`Bras`** (le bras de la catapulte, sur son dos) et
   **`Boule`** (une sphère ajustée sur les sommets : centre (−0,066 ; 0,699 ; −0,377), rayon 0,1225 ; l'anneau qui la tient reste au bras).
   Films : `repos`, `marche` (0,24), `tire` (le bras part à 0,5 s ; le jeu cache la boule de 0,52 à 1,95 s ; il recharge), `coup`, `mort`.
@@ -57,8 +61,10 @@ quelle chaîne d'os appartient chaque sommet), `au_sol`.
   `frappe`, `ramasse` (il se met en boule), `coup`, `mort`. **Sa boule** : `python3 englb.py ../origine/golems/tripo/cuirasse-boule.glb
   ../../combat-pisteur-3d/modeles/g-boule.json` (aucun os : le jeu la fait tourner).
 - **Le colosse** (`colosse.py`, `FACES=deux`) : les bras = tout ce qui est loin de l'axe du corps sous les épaules ; **`Flammes`** = tout ce
-  qui dépasse de ses cheminées (le jeu fait trembler et grandir cet os sans arrêt). Films : `repos`, `marche` (0,21), `pilon` (0 → 1,0 s
-  les deux poings se lèvent pendant que la zone rouge se remplit ; puis ils tombent), `chaine`, `coup`, `mort`.
+  qui dépasse de ses cheminées (caché dans le jeu depuis le 6 décembre au matin : du vrai feu le remplace). Films : `repos`, `marche`
+  (**refaite le 6 décembre au matin : 0,34 par tour, des pas de géant** — un pied se pose à u = 0, l'autre à u = 0,5 : le jeu y met la
+  poussière, la secousse et le son ; ses poings pendent jusqu'au sol, d'où les bras un peu levés), `pilon` (0 → 1,0 s les deux poings se
+  lèvent pendant que la zone rouge se remplit ; puis ils tombent), `chaine`, `coup`, `mort`.
 - **Le réparateur** : pas ici — animé par la conversation de l'essai en vraie 3D (`../reparateur/`, fichier `essai-3d/site/reparateur.json`,
   repris tel quel par le combat du Pisteur sous le nom `g-reparateur.json`).
 - **Le faucheur** (`faucheur.py`) : fait avec le modèle **en pose de coup** (le seul disponible : jambes très écartées, la faux levée,
@@ -71,5 +77,6 @@ quelle chaîne d'os appartient chaque sommet), `au_sol`.
   **Mieux, plus tard** : le modèle debout, de face (`origine/golems/debout/faucheur.jpg`, 12 crédits Tripo — **demander à Romain**) : bras
   et faux séparés, un vrai geste des bras.
 
-**Défauts connus** : quelques miettes flottent près du javelot et du colosse (des éclats donnés à la mauvaise pièce) ; les sabots avant
-du bélier s'enfoncent parfois un peu ; pas de film de marche arrière (le javelot recule en marchant vers l'avant).
+**Défauts connus** : quelques miettes flottent près du javelot et du colosse (des éclats donnés à la mauvaise pièce) ; pas de film de
+marche arrière (le javelot recule en marchant vers l'avant). Les films `mort` ne sont plus joués dans le combat du Pisteur (6 décembre
+au matin : les golems y tombent en morceaux, pièce par pièce — c'est le jeu qui le fait, `combat-pisteur-3d/src/rendu3d.js`).

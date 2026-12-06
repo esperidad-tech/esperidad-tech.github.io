@@ -300,14 +300,14 @@ Romain, 0 h 29 : « Ok, c'est mieux. Maintenant, tu m'intègres tous les modèle
 | rôdeur (`chien`) | `rodeur` | 1,45 | (les siens : `FILMS_R`) |
 | porte-dalle (`dalle`) | `g-porte-dalle` | 2,0 | `leve` (zone, 1,2 s) · `frappe` (coup de base) · `charge` |
 | javelot | `g-javelot` | 2,3 | `arme` (zone, 1,0 s : il vise, lance ; sa lance — l'os `Lance` — disparaît de 1,0 à 1,72 s, le temps d'en reprendre une) · `pique` (coup de base) · `recul` |
-| bélier | `g-belier` | 1,5 | `gratte` · `charge` (en boucle) · `tete` (le coup de tête) |
+| bélier | `g-belier` | 1,5 | `gratte` · `charge` (en boucle) · `tete` (le coup de tête) — refait le 6 décembre au matin, voir à la fin |
 | mortier | `g-mortier` | 2,2 | `tire` (la boule — l'os `Boule` — disparaît de 0,52 à 1,95 s : elle est partie, il recharge) |
 | cuirassé | `g-cuirasse` + `g-boule` | 2,3 | `frappe` (coup de base) · `ramasse` ; quand il roule (`etat === 'roule'`), son corps est caché et c'est `g-boule` (son modèle en boule, même échelle) qui tourne selon le chemin parcouru |
-| colosse | `g-colosse` | 3,4 | `pilon` (toutes ses zones rouges : les poings levés pendant 1,0 s, puis ils tombent) · `chaine` ; l'os `Flammes` (les flammes de ses cheminées) tremble et grandit sans arrêt |
+| colosse | `g-colosse` | 3,4, puis **5,1** le 6 décembre au matin (voir à la fin) | `pilon` (toutes ses zones rouges : les poings levés pendant 1,0 s, puis ils tombent) · `chaine` ; l'os `Flammes` (les flammes de ses cheminées, modelées en dur) : caché depuis le 6 décembre au matin, remplacé par du vrai feu |
 | réparateur (`repare`) | `g-reparateur` | 1,9 | `rayon` tant qu'il répare (`g.penche`) ; modèle animé par la conversation de l'essai en vraie 3D (`essai-3d/site/reparateur.json`, `essai-3d/outils/reparateur`) |
 | faucheur | `g-faucheur` | 2,5 (faux comprise) | `fauche` (zone, 1,0 s : il se tord en arrière ; puis la faux balaie le demi-cercle) · `coupe` (coup de base, à 0,5 s) · `volte` (son bond) |
 
-Tous ont aussi `repos`, `marche` (calée sur le chemin parcouru : `pas` = ce qu'il avance par tour de film), `coup` (touché), `mort`.
+Tous ont aussi `repos`, `marche` (calée sur le chemin parcouru : `pas` = ce qu'il avance par tour de film), `coup` (touché), `mort` (le film `mort` n'est plus joué depuis le 6 décembre au matin : ils tombent en morceaux).
 
 **Les tailles** : celles choisies par Romain le 5 décembre (photo « 2 — plus petits »). `python3 tests/tailles.py 8770 sortie.jpg` : la photo des neuf VRAIS golems du jeu autour du Pisteur, sur le sol libre du haut de la salle (envoyée à Romain le 6 décembre).
 
@@ -321,4 +321,38 @@ Tous ont aussi `repos`, `marche` (calée sur le chemin parcouru : `pas` = ce qu'
 **Défauts connus** : le javelot et le réparateur reculent avec leur film de marche vers l'avant ; quelques miettes flottent près du javelot et du colosse (des éclats du modèle restés à la mauvaise pièce) ; les sabots avant du bélier s'enfoncent parfois un peu ; le colosse et les autres ne prennent pas le reflet des lampes lointaines ; la dalle plantée est encore l'ancien modèle (`dalle.json`) ; dans `rendu3d.js`, le code qui animait les anciens modèles est resté (il ne sert plus).
 
 **Essais** : `python3 tests/golem_vu.py 8770 <type> sortie.jpg [distance] [images] [pas] [code]` (un golem filmé de près, image par image ; exemples de code : `"G[0].cdS=0;"` pour qu'il lance tout de suite son grand coup, `"G[0].boule=true;"` pour le cuirassé) ; `tests/golem_etats.py`.
+
+## Après l'essai de Romain du 6 décembre (10 h 25 ; EN LIGNE, version `1796548953-540e` — PAS ENCORE REJOUÉ)
+
+Romain, à la voix, 9 h 08, après avoir joué avec les neuf golems (ses mots sont dans `PASSATION.md` et la Bible § 18.21) : les morts en miettes ; le bélier « se déplace de façon assez moche » ; le colosse 50 % plus grand au moins, imposant dans ses pas, ses cheminées animées ; embuscade et assommer de 50 % plus loin ; « des ralentissements quand le Pisteur a attaqué » ; « sinon tout le reste est pas mal ».
+
+### Les morts : en morceaux (`src/rendu3d.js`, « la mort : il tombe en morceaux »)
+- Chaque golem est fait de pièces dures, une par os. À sa mort (`eclater`), chaque os est détaché du squelette (`racine.attach(os)` : même place, même pose) et devient une pièce libre (`majEclat`) : une vitesse vers l'extérieur et vers le haut, plus la poussée du coup (loin du Pisteur) ; la pesanteur ; un rebond amorti ; puis elle se couche (son côté le plus mince se tourne vers le haut, sinon une jambe resterait plantée debout) ; elle reste au sol ; elle rétrécit jusqu'à rien, chacune à son tour. Puis le golem est oublié.
+- `mesurerPieces` (au chargement) : pour chaque os, la boîte de ses sommets — d'où le centre et l'épaisseur de la pièce.
+- Table `ECLAT` : `petit` (rôdeur, javelot, faucheur, réparateur : ils éclatent, 1,0 s au sol) ; `gros` (porte-dalle, cuirassé, mortier, bélier : ils s'effondrent presque sur place, du haut vers le bas, 2,6 s au sol) ; `colosse` (3,4 s).
+- Le rôdeur a des articulations souples (948 triangles à cheval sur deux os) : ils s'étiraient en longues lames. À sa mort, sa forme est remplacée par la même sans ces triangles (`__morts`).
+- Ce qui vole autour (cailloux, éclats, l'onde) : ce sont ceux du jeu 2D, dessinés par-dessus, comme avant. Aucune matière nouvelle.
+- La lance déjà lancée du javelot reste cachée ; un cuirassé tué en boule : son corps réapparaît et tombe en morceaux.
+- Vérifier : `python3 tests/mort_vue.py 8770 sortie.jpg chien javelot dalle …` (le colosse : `VUE=1,400,420` devant).
+
+### Le colosse : 5,1, des pas de géant, des cheminées qui crachent
+- `MOD3.colosse` : `haut: 5.1` (3,4 avant), `H3: 5.5` (la hauteur de sa barre de vie, au-dessus des cheminées), `lourd`, `cheminees`. **Ses règles n'ont pas changé** (rayon 1,05, zones rouges) : agrandir son rayon l'aurait coincé dans les passages (les chemins des golems ne comptent pas au-delà d'un rayon de 1,0) ; il déborde donc à l'image sur les murs qu'il longe, et le Pisteur qui le frappe est entre ses pieds.
+- Ses pas (`essai-3d/outils/golems/colosse.py`, `marche`) : 0,34 × 5,1 = 1,73 pas du jeu par tour de film, soit un pas toutes les 0,58 s à sa vitesse (avant : quatre petits pas par seconde). Le corps s'enfonce d'un coup à chaque pied posé. Dans le jeu (`majBipede`, `D.lourd`) : à chaque demi-tour de film — c'est là que le pied se pose —, deux nuages de poussière sous le pied et une secousse de l'écran (plus forte quand il est près du Pisteur ; `JEU.secousse`, ajouté dans `src/vue.js`). Le son de ses pas (du jeu 2D) se règle sur la même longueur : `construire.py` remplace `pas:1.6` par `pas:1.734`.
+- Ses cheminées : `MAT_FUMEE`, `fabFumee`, `majFumee`. Des POINTS ronds et flous (72 au plus, un seul dessin) : à la bouche de chaque tuyau (`cheminees`, dans le repère de l'os `Torse`), une lueur qui bat, des flammes (13 par seconde), des étincelles (3), de la fumée (6). La fumée cache, le feu s'ajoute (une seule matière : couleurs déjà multipliées). L'os `Flammes` est réduit à rien. Éteintes quand il meurt ou qu'on ne le voit pas.
+
+### Le bélier : réanimé (`essai-3d/outils/golems/belier.py`, `quadrupede.py`)
+Avant, chaque patte tournait comme un balancier : les pieds glissaient. Maintenant chaque pied vise un point du sol (`viser`), s'y pose et y reste pendant que le corps passe au-dessus (`allure`) ; les sabots avant restent à plat. Un trot enlevé pour marcher (`pas: 0.42`), un galop pour charger, il gratte le sol d'une patte, son coup de tête part des pieds plantés.
+
+### Embuscade et assommer : de 50 % plus loin
+`construire.py` : `embuscade:{…portee:2.2` → `3.3` (la même distance sert aux deux gestes). **Combat 3D seulement** : le combat 2D (`../combat-pisteur`, sur le site) garde 2,2.
+
+### Les ralentissements quand le Pisteur attaque
+- Mesuré : `python3 tests/fluidite_attaques.py` — il compte, image par image, les appels coûteux à la carte graphique (matières fabriquées, images et tampons envoyés, objets créés) pendant une suite de gestes : embuscade, trois coups de dague, assommer, saut, bandage, golems tués.
+- Trouvé : à la première entrée dans l'ombre, 3 matières fabriquées en plein jeu (la silhouette violette du Pisteur, en deux passes, et sa dague) ; au premier coup, 2 de plus (la traînée de la lame, en deux passes) et une image (la fumée). Sur un téléphone, chaque matière fabriquée = un arrêt.
+- Corrigé : `C3.chauffer` (`src/rendu3d.js`), appelé par `pret()` de `essai-3d/src/main.js` quand TOUT est chargé : le Pisteur dans l'ombre puis à découvert, la dague en main, la traînée, la fumée, la poussière et le feu du colosse sont dessinés une fois dans un seul point de l'écran. La silhouette de l'ombre, la traînée et les golems à moitié transparents : une passe au lieu de deux (`forceSinglePass`). La traînée ressert d'un coup à l'autre (avant : une forme et une matière neuves à chaque coup).
+- Après : plus rien de fabriqué ni de créé pendant ces gestes. `tests/pisteur_vu.py` : le Pisteur de près (à découvert, dans l'ombre, embuscade, dague) — même image qu'avant.
+- **Pas vérifié sur un vrai téléphone.** Reste, si Romain voit encore des à-coups : (1) le jeu fait EXPRÈS un arrêt sur image aux gros coups (`hitstop` : 0,09 s à l'embuscade, 0,06 s au 3ᵉ coup de dague et à l'assommer — règles du combat 2D) : le lui demander ; (2) une 2ᵉ ombre portée s'allume quand il passe entre deux lampes (le Pisteur dessiné une fois de plus) ; (3) le dessin du sol envoyé à chaque image.
+
+### Défauts connus (en plus de ceux d'avant)
+Le colosse géant passe à travers les murs à l'image quand il les longe (ses règles gardent son rayon de 1,05) ; ses poings frôlent le sol et s'y enfoncent d'un rien à chaque pas ; les pièces d'un mort peuvent traverser un mur ou un tonneau en tombant (elles ne connaissent que le sol).
 
