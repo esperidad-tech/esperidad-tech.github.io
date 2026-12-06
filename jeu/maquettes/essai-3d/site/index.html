@@ -38,12 +38,14 @@ html,body{margin:0;height:100%;background:#030406;overflow:hidden;touch-action:n
    du personnage ») : la vie de Grosbec en haut au milieu, fine ; celle du héros en haut à gauche, à la place qu'elle a dans le combat du Pisteur (Romain, 26 nov. : « la même
    interface que le combat du Pisteur »). Sous le personnage, il ne reste que la barre de lancement. Sur la page d'essai (hors combat), le haut à gauche est pris par les
    boutons d'essai : la vie du héros se range sous celle de Grosbec. */
-#vieArmure{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);width:min(40vw,330px);height:16px;z-index:5;background:rgba(10,12,20,.7);border:1px solid rgba(255,205,110,.7);border-radius:9px;overflow:hidden;pointer-events:none}
+/* (16 h 14, après l'avoir vue en haut : « la barre du boss, mets-la plutôt sous le boss en petit. Pas trop petit, mais petit quand même ») : 150 × 14, sous les pieds de
+   Grosbec ; elle le suit à l'écran (sa place : avancerReparateurs, à chaque image), les trois points des tiers juste dessous */
+#vieArmure{position:fixed;left:0;top:0;transform:translate(50vw,60px) translateX(-50%);width:150px;height:14px;z-index:5;background:rgba(10,12,20,.7);border:1px solid rgba(255,205,110,.7);border-radius:9px;overflow:hidden;pointer-events:none}
 #vieArmure i{display:block;height:100%;background:linear-gradient(#e2573f,#a8271c);transition:background .2s}
 #vieArmure.soin i{background:linear-gradient(#7dff9a,#2fb85a)}
-#vieArmure b{position:absolute;inset:0;font:600 11px/16px system-ui,sans-serif;color:#fff;text-align:center;text-shadow:0 1px 2px #000}
+#vieArmure b{position:absolute;inset:0;font:700 10.5px/14px system-ui,sans-serif;color:#fff;text-align:center;text-shadow:0 1px 2px #000}
 /* (5 déc., le deuxième tiers) la vie du héros, avec son chiffre : verte, orange de 61 à 70, rouge à 60 et moins (§ 18.14) */
-#vieHeros{position:fixed;left:50%;top:calc(30px + env(safe-area-inset-top));transform:translateX(-50%);width:min(24vw,190px);height:18px;z-index:5;background:rgba(10,12,20,.7);border:1px solid rgba(255,255,255,.55);border-radius:9px;overflow:hidden;pointer-events:none}
+#vieHeros{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);width:min(24vw,190px);height:18px;z-index:5;background:rgba(10,12,20,.7);border:1px solid rgba(255,255,255,.55);border-radius:9px;overflow:hidden;pointer-events:none}
 #vieHeros i{display:block;width:100%;height:100%;background:linear-gradient(#6fe08a,#2c9a4e);transition:width .15s}
 #vieHeros.orange i{background:linear-gradient(#ffb347,#d9781a)}
 #vieHeros.rouge i{background:linear-gradient(#f0604a,#a8271c)}
@@ -83,7 +85,7 @@ body.ombre #voile{opacity:1}
 /* ON VOIT QU'UN SORT SE LANCE (6 déc., 14 h) : la barre de lancement, le bouton qui se remplit, les autres qui s'assombrissent */
 /* (Romain, 6 déc., 15 h 35 : « la barre de cast, elle soit un petit peu plus petite et en dessous du personnage, mais vraiment en dessous des pieds, sinon c'est pas bon ») :
    92 × 9 (avant : jusqu'à 250 × 15), sans l'icône ; posée juste sous ses pieds, elle le suit à l'écran (sa place : majLance, à chaque image) */
-#lance{position:fixed;left:50%;top:62%;transform:translateX(-50%);width:92px;height:9px;z-index:4;display:none;background:rgba(10,12,20,.8);border:1.5px solid rgba(255,255,255,.85);border-radius:6px;pointer-events:none;--c:#5cc8ff;box-sizing:border-box}
+#lance{position:fixed;left:0;top:0;transform:translate(50vw,62vh) translateX(-50%);width:92px;height:9px;z-index:4;display:none;opacity:.7;background:rgba(10,12,20,.8);border:1.5px solid rgba(255,255,255,.85);border-radius:6px;pointer-events:none;--c:#5cc8ff;box-sizing:border-box}
 #lance i{display:block;height:100%;width:0;border-radius:4px;background:var(--c);box-shadow:0 0 8px var(--c)}
 #lance span{display:none}
 #lance.parti i{background:#fff;box-shadow:0 0 14px #fff}
@@ -105,9 +107,9 @@ body.ombre #voile{opacity:1}
 body:not(.barde) #bCombat,body.combat #bCombat{display:none}
 body.combat #bPause{display:block}
 body.combat #bFissure,body.combat #bCristaux,body.combat #bEnchaine,body.combat #bVague,body.combat #bCoup,body.combat #bRepare,body.combat #bMainG,body.combat #bMainF,body.combat #bOrbe,body.combat #bParle,body.combat #bAcide{display:none}
-#tiers{position:fixed;left:calc(50% + min(20vw,165px) + 12px);top:calc(10px + env(safe-area-inset-top));display:none;gap:7px;z-index:5;pointer-events:none}
+#tiers{position:fixed;left:0;top:0;transform:translate(50vw,80px) translateX(-50%);display:none;gap:6px;z-index:5;pointer-events:none}
 body.combat #tiers{display:flex}
-#tiers i{width:11px;height:11px;border-radius:50%;border:2px solid rgba(255,205,110,.9);box-sizing:border-box}
+#tiers i{width:9px;height:9px;border-radius:50%;border:2px solid rgba(255,205,110,.9);box-sizing:border-box}
 #tiers i.fait{background:#ffcd6e}
 #tiers i.la{background:#e2573f;box-shadow:0 0 8px #ff7a4a}
 #symb,#cri{position:fixed;left:calc(14px + env(safe-area-inset-left));top:46px;z-index:7;display:none;align-items:center;gap:12px;background:rgba(8,12,24,.74);border:2px solid rgba(160,210,255,.85);border-radius:16px;padding:5px 14px;color:#fff;white-space:nowrap}

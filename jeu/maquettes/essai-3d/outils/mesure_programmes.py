@@ -19,9 +19,9 @@ with sync_playwright() as p:
         global total
         a, z = E(voir, [prep, duree]); total += z - a; print('%-62s programmes : %d → %d %s' % (nom, a, z, '' if z == a else '   *** %d de plus' % (z - a)), flush=True)
     scene('un sort (barre, bouton, cercle sous le héros)', "__essai.lancer('feu')", 3)
-    scene('deuxième tiers : une orbe (ombre, cercle, fil, colonne), elle explose', "__essai.demarrerCombat(2, true); __essai.P2.prochaine = 999; __essai.h.protege = 999; __essai.lancerOrbe('or')", 12)
-    scene('une orbe rouge, portée', "window.__orbe = [8, 5]; __essai.lancerOrbe('rouge'); __essai.avancer(1.2); __essai.h.x = 8; __essai.h.y = 5", 4)
-    scene('troisième tiers', "__essai.OR.t = 99; __essai.avancer(0.5); __essai.P2.tiers = 2; __essai.tiersSuivant(); __essai.P2.prochaine = 999; __essai.T3.tR = __essai.T3.tC = __essai.T3.tD = 9999", 5)
+    scene('deuxième tiers : une orbe (ombre, anneau, fil, colonne), deux impulsions', "__essai.demarrerCombat(2, true); __essai.P2.prochaine = 999; __essai.h.protege = 999; __essai.lancerOrbe('or')", 12)
+    scene('une deuxième orbe, rouge, portée ; la mauvaise lanterne', "window.__orbe = [8, 5]; __essai.lancerOrbe('rouge'); __essai.avancer(1.2); __essai.h.x = 8; __essai.h.y = 5; __essai.avancer(0.3); __essai.h.x = 2.6; __essai.h.y = 15.4", 4)
+    scene('troisième tiers', "__essai.retirerOrbe(); __essai.avancer(0.5); __essai.P2.tiers = 2; __essai.tiersSuivant(); __essai.P2.prochaine = 999; __essai.T3.tR = __essai.T3.tC = __essai.T3.tD = 9999", 5)
     scene('le laser : répit, soin (lumière verte, étincelles, « + »)', "__essai.h.x = 14; __essai.h.y = 12; __essai.armure.vie = 400; __essai.lancerRayon('or')", 7)
     scene('le laser coupé', "__essai.h.x = 4.4; __essai.h.y = 8.5", 5)
     scene('le bouclier : annonce, jauge, fissures, explosion', "__essai.h.x = 12.6; __essai.h.y = 11.4; __essai.lancerCoque(); __essai.avancer(2); __essai.blesserArmure(20)", 8)

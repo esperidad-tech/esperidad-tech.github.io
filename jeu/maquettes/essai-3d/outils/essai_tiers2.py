@@ -19,7 +19,8 @@ with sync_playwright() as p:
         time.sleep(1); pg.evaluate('window.__pilote = true; __essai.h.x = 10.6; __essai.h.y = 9; __essai.avancer(0.3)'); return pg, err
     E = lambda pg, js: pg.evaluate(js)
     va = lambda pg, d: pg.evaluate('__essai.avancer(%f)' % d)
-    def remise(pg, x=10.6, y=9):   # (tout fini, le héros remis en place, sa vie à 100)
+    def remise(pg, x=10.6, y=9):   # (tout fini, le héros remis en place, sa vie à 100 ; les orbes, qui restent depuis le 6 décembre, sont retirées)
+        E(pg, '__essai.retirerOrbe()')
         for k in range(60):
             if E(pg, '!__essai.ZN.q && !__essai.OR.etat && __essai.tirs.length === 0 && __essai.ZN.geste < 0'): break
             va(pg, 0.5)
@@ -76,7 +77,7 @@ with sync_playwright() as p:
         E(pg, '__essai.blesser(60); __essai.avancer(0.1); __essai.blesser(60)'); va(pg, 0.2); dit('à zéro il tombe (vie %d) ; rien ne le tue d\'un coup : il a fallu deux fois 60' % E(pg, '__essai.h.vie'), E(pg, '__essai.h.vie === 0 && __essai.h.terre > 0'))
         va(pg, 3.0); E(pg, '__essai.blesser(60)'); dit('il se relève à 100, intouchable 4 s (un coup de 60 : vie %d)' % E(pg, '__essai.h.vie'), E(pg, '__essai.h.vie === 100')); remise(pg)
         # --- les orbes ---
-        E(pg, 'window.__orbe = [9.0, 5.0]'); E(pg, "__essai.lancerOrbe('or')"); dit('une seule orbe à la fois', E(pg, '!__essai.peutOrbe()')); va(pg, 1.2)
+        E(pg, 'window.__orbe = [9.0, 5.0]'); E(pg, "__essai.lancerOrbe('or')"); dit('une orbe est sortie ; une deuxième peut encore venir (deux au plus, depuis le 6 décembre)', E(pg, '__essai.OR.liste.length === 1 && __essai.peutOrbe()')); va(pg, 1.2)
         dit('elle tombe devant l\'armure (%.1f ; %.1f), ni au milieu ni au fond' % tuple(E(pg, '[__essai.OR.x, __essai.OR.y]')), E(pg, "__essai.OR.etat === 'sol'"))
         E(pg, '__essai.h.x = 9.0; __essai.h.y = 5.5'); va(pg, 0.2); dit('on marche dessus : on la porte (%s)' % E(pg, '__essai.OR.etat'), E(pg, "__essai.OR.etat === 'portee'"))
         E(pg, "__essai.lancer('glace')"); va(pg, 1.7); dit('en la portant, on lance un sort (note partie : %d)' % E(pg, '__essai.tirs.length'), E(pg, "__essai.tirs.length === 1 && __essai.OR.etat === 'portee'"))
@@ -98,10 +99,10 @@ with sync_playwright() as p:
         dit('15 s après, le bonus est fini : la note glacée enlève %d' % (v0 - E(pg, '__essai.armure.vie')), v0 - E(pg, '__essai.armure.vie') == 10); remise(pg)
         E(pg, "__essai.lancerOrbe('or')"); va(pg, 1.2); E(pg, '__essai.h.x = 9.0; __essai.h.y = 5.5'); va(pg, 0.2); E(pg, '__essai.h.x = %f; __essai.h.y = %f' % (L[2] - 1.2, L[3] - 0.8)); va(pg, 0.6)
         dit('orbe dorée à la lanterne ROUGE : elle explose, 20 points (vie %d), pas de bonus' % E(pg, '__essai.h.vie'), E(pg, '__essai.OR.mauvais === 1 && __essai.OR.bonus === 0 && __essai.h.vie === 80')); remise(pg)
-        E(pg, "__essai.lancerOrbe('rouge')"); va(pg, 9.8); a = E(pg, '__essai.OR.etat'); va(pg, 0.4)
-        dit('laissée au sol : %s à 9,8 s, explosée à 10 s ; le héros, loin (à %.1f pas), n\'a rien (vie %d)' % (a, E(pg, 'Math.hypot(__essai.h.x - 9, __essai.h.y - 5)'), E(pg, '__essai.h.vie')), a == 'sol' and E(pg, '!__essai.OR.etat && __essai.OR.explosees >= 1 && __essai.h.vie === 100')); remise(pg)
-        E(pg, "__essai.lancerOrbe('rouge')"); va(pg, 1.2); E(pg, '__essai.h.x = 9.0; __essai.h.y = 5.5'); va(pg, 9.2)
-        dit('portée trop longtemps : elle explose dans les mains, 20 points (vie %d)' % E(pg, '__essai.h.vie'), E(pg, '!__essai.OR.etat && __essai.h.vie === 80')); remise(pg)
+        E(pg, "__essai.lancerOrbe('rouge')"); va(pg, 5.8); v1 = E(pg, '__essai.h.vie'); va(pg, 0.4); v2 = E(pg, '__essai.h.vie'); va(pg, 4.6); v3 = E(pg, '__essai.h.vie'); va(pg, 0.5); v4 = E(pg, '__essai.h.vie')
+        dit('laissée au sol : elle reste (%s après 11 s) ; une impulsion 5 s après avoir touché le sol, puis toutes les 5 s : 20 points, même loin (à %.1f pas) (vie %d → %d → %d → %d)' % (E(pg, '__essai.OR.etat'), E(pg, 'Math.hypot(__essai.h.x - 9, __essai.h.y - 5)'), v1, v2, v3, v4), [v1, v2, v3, v4] == [100, 80, 80, 60] and E(pg, "__essai.OR.etat === 'sol' && __essai.OR.liste.length === 1")); remise(pg)
+        E(pg, "__essai.lancerOrbe('rouge')"); va(pg, 1.2); E(pg, '__essai.h.x = 9.0; __essai.h.y = 5.5'); va(pg, 5.2)
+        dit('portée : elle continue de battre, 20 points à l\'impulsion (vie %d), et on la porte toujours' % E(pg, '__essai.h.vie'), E(pg, "__essai.OR.etat === 'portee' && __essai.h.vie === 80")); remise(pg)
         # un cristal tombe sur l'orbe : elle est propulsée sur le côté, pas écrasée
         E(pg, 'window.__tirage = [[9.0,5.0],[4,9],[15.5,9],[6,13],[14,13],[17,15]]; window.__orbe = [9.0, 5.0]'); E(pg, "__essai.lancerOrbe('or')"); va(pg, 1.1); E(pg, '__essai.lancerCristaux()')
         for k in range(60):
@@ -113,8 +114,8 @@ with sync_playwright() as p:
         for k in range(60):
             if E(pg, '__essai.peutVague()'): break
             va(pg, 0.2)
-        va(pg, 12)   # (l'orbe a explosé depuis ; on en remet une pendant la vague)
-        E(pg, 'window.__orbe = [12.0, 6.0]; __essai.h.vie = 100; __essai.h.x = 10.6; __essai.h.y = 17.5'); E(pg, '__essai.lancerVague()'); va(pg, 0.5); E(pg, "__essai.lancerOrbe('rouge')"); va(pg, 6.0)
+        E(pg, '__essai.retirerOrbe()'); va(pg, 2)   # (on retire l'orbe du cristal ; on en remet une pendant la vague)
+        E(pg, 'window.__orbe = [12.0, 6.0]; __essai.ORBE.pouls = 99; __essai.h.vie = 100; __essai.h.x = 10.6; __essai.h.y = 17.5'); E(pg, '__essai.lancerVague()'); va(pg, 0.5); E(pg, "__essai.lancerOrbe('rouge')"); va(pg, 6.0)
         dit('la vague passe sur l\'orbe : elle est toujours là (%s, sortie depuis %.1f s)' % tuple(E(pg, '[__essai.OR.etat, __essai.OR.t]')), E(pg, "__essai.OR.etat === 'sol'"))
         dit('le premier tiers a maintenant ses dégâts : la vague prise de plein fouet, %d points perdus (90 au plus)' % (100 - E(pg, '__essai.h.vie')), 0 < 100 - E(pg, '__essai.h.vie') <= 90)
         print('\ntout bon' if ok and not err else '\n*** à revoir ***', '; erreurs :', err[:4])
