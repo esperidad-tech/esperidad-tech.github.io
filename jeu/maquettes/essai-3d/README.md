@@ -1115,7 +1115,7 @@ vif). Réglages : la teinte (1,28 ; 0,86 ; 0,66), la force du reflet (0,95), jus
 - Avec cette mise en ligne sont partis aussi `pisteur/sol.png` et `pisteur/prof.png` de l'autre conversation (ils vont avec le
   `salle.json` qui est dans `essai3d.js`).
 
-## La phase 2 en entier : les trois tiers enchaînés (6 décembre ; en ligne à VERSION_ICI)
+## La phase 2 en entier : les trois tiers enchaînés (6 décembre ; en ligne à 10 h 33, version 1796549582-99f0)
 
 Romain, à la voix (6 décembre, 9 h 38) : « Normalement tu as tout ce qu'il faut pour faire toute la phase 2. Avec tous les
 enchaînements, avec tous les bons points de vie. […] Il y a peut-être juste les lanternes avec leurs rayons qui restent à faire.
