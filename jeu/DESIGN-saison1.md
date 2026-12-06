@@ -8346,7 +8346,7 @@ Sources : `jeu/maquettes/phase2-pisteur/` (`LISEZ-MOI.md` : tous les fichiers, t
 - **Vérifié** : les 32 règles ; des photos de la nappe à plusieurs instants, des abris, de la console (proche, loin, dessus), de la danse ; deux chiens à l'abri : 0 point perdu. **Pas vérifié** : le mouvement en vrai (seulement des photos), un vrai téléphone (la nappe demande plus de calcul pendant 8 s). Détail : `jeu/maquettes/phase2-pisteur/LISEZ-MOI.md` (« Les retours de Romain »).
 - **Ouvert** : l'avis de Romain en jouant. **Ne rien construire de plus sans son go.**
 
-### 18.27 La phase 3 contre Raban : la salle, Raban et Elyra (6 décembre, 17 h 05 → 19 h 40) — PROPOSITIONS HIGGSFIELD, RIEN DE CHOISI, RIEN DE CONSTRUIT
+### 18.27 La phase 3 contre Raban : la salle, Raban et Elyra (6 décembre, 17 h 05 → 20 h 20) — PROPOSITIONS HIGGSFIELD, RIEN DE CHOISI, RIEN DE CONSTRUIT
 
 **D'où ça vient** : Romain, par écrit, 16 h 54 : « On va commencer à pouvoir attaquer la phase 3. Travaille avec Higgsfield pour générer la salle et tout ce dont tu as besoin. » Le détail (jobs, tailles, fichiers) : `jeu/maquettes/phase3-raban/LISEZ-MOI.md`.
 
@@ -8376,3 +8376,9 @@ Sources : `jeu/maquettes/phase2-pisteur/` (`LISEZ-MOI.md` : tous les fichiers, t
 - **Elyra** : son aura vient de ce qu'**elle se concentre pour tenir le cristal** ; au repos, **une alchimiste toute cristallisée, de jolis cristaux blancs avec une petite lumière, son visage d'origine bien reconnaissable, joli, simple, ses habits cristallisés (pas de tissu)**.
 - **Proposé** [Claude, pas validé] : salle explosée **calée au pixel** sur la salle du Pisteur (Seedream) ou **plus belle mais redessinée** (GPT) ; Raban cristal sombre au manteau noir à col de plumes, et sa forme d'énergie (deux versions) ; Elyra adulte (deux coiffures). Détail : `jeu/maquettes/phase3-raban/LISEZ-MOI.md`.
 - **À revoir avec Romain** : les repères des endroits sûrs (§ 18.16 : lanterne, statue cassée, fontaine) dans cette salle ; la taille de Raban ; la salle réduite à 0,70 pour voir dehors (à agrandir).
+
+**4ᵉ tour (20 h 20)** — les retours de Romain sur le 3ᵉ tour [Romain, 20 h 10] :
+- **Elyra** doit être **du vrai cristal** (pas une statue) **et avoir des couleurs**.
+- **Raban** : **les pics de sa tête sont une extension de son crâne en cristal, de la même couleur que sa tête**, pas une couronne.
+- **La salle** : **Raban est posé là où était le cristal**, qui **rougit** ; **Raban en haut de l'image : la caméra recule** ; **les deux côtés du temple sont différents** (d'un côté **un arbre et un potager luxueux plein de fruits**, de l'autre **une fontaine**) ; **plus aucun mur de séparation**, on entre et on sort ; **les colonnes sont cassées** ; **les deux murets à côté du cristal et le muret en U sont détruits** (on passe dessus) ; **on sent l'explosion partie du cristal : les débris sont tous orientés depuis lui** ; **on reconnaît la pièce du Pisteur**.
+- **Proposé** [Claude, pas validé] : une salle rasée presque au sol, débris en étoile, verger et fontaine (la plus fidèle à l'explosion ; le mur du fond a disparu) ; une plus reconnaissable mais moins détruite ; Raban aux pics qui sortent du crâne ; Elyra en cristal coloré (cheveux miel, robe bleu et lavande, fioles de couleur, yeux arc-en-ciel). La forme d'énergie de Raban est à refaire d'après la nouvelle tête.
