@@ -1215,6 +1215,30 @@ réduire un tout petit peu les sorts, les boutons de sort sur le côté droit. E
   **Pas vérifié** : sur un vrai téléphone (l'encoche et les bords arrondis : les barres du haut tiennent compte des marges de l'écran,
   mais personne ne l'a vu).
 
+### La barre de Grosbec sous lui, la barre de lancement, l'orbe qui reste (6 décembre ; en ligne à 16 h 40, version 1796571608-190d)
+
+Romain, par écrit, 16 h 14, après avoir rejoué la version de 15 h 49 : « La barre du boss, mets-la plutôt sous le boss en petit. Pas trop petit, mais petit quand même. La barre de cast […] enlève-la. Si on a une zone de cast autour du personnage, ça suffit. Ou alors, enlève la zone autour du personnage, et mets la barre de cast, mais mets-la sous les pieds, bien en dessous des pieds, pour qu'on puisse voir quand même les effets qui sont sous ses pieds. Et mets-la un tout petit peu transparente, genre à 70 %. Autre chose, la boule d'énergie qui tombe au sol et qu'on doit ramener : j'aimerais bien que toutes les 5 secondes elle fasse une impulsion qui fasse 20 points de dégâts. Et tant qu'elle est sur le terrain, elle reste indéfiniment. Du coup, ça oblige vraiment à la porter au pilier. Sinon, on a envie de juste pas les gérer, se prendre les dégâts et ça passe outre. Mais s'il y en a 2 qui font des impulsions à 20 chacune, ça va commencer à donner envie de s'en occuper. Et après, tu peux t'occuper du chantier de Grosbec qui se transforme au fur et à mesure des phases. Et tu peux commencer aussi le chantier des sons. Et tu peux commencer le chantier aussi avec les autres personnages, parce que là il n'y a que le Barde, mais tu peux aussi faire le Sage et l'Alchimiste. »
+
+- **La vie de Grosbec** : 150 × 14, **juste sous ses pieds**, les trois points des tiers dessous ; elle le suit à l'écran
+  (`avancerReparateurs` la replace à chaque image avec `versEcran`). Plus de « + 10 par seconde » écrit dedans (trop petite) : la barre
+  passe au vert et le « + » vert monte à côté de lui.
+- **Le sort** : il a hésité entre deux façons ; c'est la deuxième qui est faite (celle qu'il a détaillée, et la seule qui laisse le sol
+  libre sous le héros) : **plus de cercle autour du héros** (`LANCE.cercle = false`) ; **la barre 28 points d'écran sous ses pieds, à
+  70 %** (`LANCE.bas`, `LANCE.voile`). ⚠ S'il voulait la première (le cercle, sans barre) : `LANCE.cercle = true` et cacher `#lance`.
+- **L'orbe** (`ORBE`, bloc « LES ORBES », réécrit pour plusieurs orbes : `OR.liste`, deux jeux de dessins faits d'avance) : **elle
+  n'explose plus au bout de 10 s : elle reste**. 5 s après avoir touché le sol, puis toutes les 5 s, **une impulsion** : une onde de
+  sa couleur traverse la place, **20 points**. **Deux orbes au plus** à la fois. Son anneau au sol (1,25 pas : là où l'on marche pour la
+  prendre) est son horloge : il se remplit en 5 s, rougit, l'onde part, il recommence. Portée : pas d'anneau au sol, l'orbe gonfle puis
+  lâche son onde. Rapportée à la bonne lanterne : le bonus, comme avant ; à la mauvaise : elle explose (20 points à moins de 3,4 pas).
+  ⚠ **De Claude, à faire valider** : l'impulsion touche **partout** sur la place (sinon il suffirait de s'éloigner) ; **elle ne coupe pas
+  le sort en cours** (on ne peut pas l'éviter) ; **10 s au moins entre deux orbes**, aucune pendant qu'on est à terre ; portée, elle
+  continue de battre ; on n'en porte qu'une à la fois.
+- **Ses trois chantiers suivants, avec son go** : Grosbec qui se transforme à chaque tiers ; les sons ; le Sage et l'Alchimiste.
+- **Vérifié** : `essai_retours.py regles` (54 règles : l'orbe refaite, les barres), `essai_tiers2.py regles` (32, quatre ajustées),
+  `essai_phase2.py tout` (52), `essai_webkit_phase2.py`, `essai_webkit_tiers2.py`, `mesure_programmes.py` (aucun programme de dessin
+  préparé en cours de jeu) ; photos : `captures/retours-6dec/2-*.jpg`, `7-*.jpg`. **Pas vérifié** : sur un vrai téléphone ; la
+  difficulté du deuxième tiers avec deux orbes (personne n'y a joué).
+
 ## La phase 2 en entier : les trois tiers enchaînés (6 décembre ; en ligne à 10 h 33, version 1796549582-99f0)
 
 Romain, à la voix (6 décembre, 9 h 38) : « Normalement tu as tout ce qu'il faut pour faire toute la phase 2. Avec tous les
