@@ -1,0 +1,13 @@
+t2-cuirasse 27f3c373-ae8b-47f3-96fb-6224a76a3430
+t2-casque 8da793ba-67ee-42a1-ae98-0064993b8188
+t2-epauliere 61ea7f48-4fe5-4fe2-ab1f-e9f92db36f92
+t2-jupe 73b56124-329b-4ec3-bb32-d1b2de986657
+t3-cuirasse 6d655db5-6f38-4fc0-a927-cdedcdc0aa71
+t3-casque a13d59b4-bd3f-460a-8786-6bf0e480e0e8
+t3-epauliere 19eb95f2-0032-4a95-a746-9f69d09c945c
+t3-jupe 1b8312c6-05a5-48f1-8a9b-11f223273ace
+t3-brassard f290306f-f871-4772-9895-988d7f531561
+t3-gantelet a3acf141-62c0-4042-b428-10386b096e00
+t3-cuissard 6659bd91-303b-407b-ae53-d5260e962248
+t3-genouillere c7f25dca-7f71-4c4e-98cb-80e9fe74ab69
+t3-jambiere 0ca69e26-fb0c-4678-a6de-6e6870e5ea6c
