@@ -6004,8 +6004,17 @@ Détail, réglages et choix à valider : `jeu/maquettes/combat-sage/LISEZ-MOI.md
   - **Golems × 1,75** (au lieu de × 1,3), héros × 1,5.
   - **Deux portails de chaque côté de Grosbec** au lieu d'un devant lui (seule retouche des règles : ces golems sortent 135 points plus à gauche ou à droite).
 - **À garder en tête pour les autres combats de la phase 1** [Claude, d'après ce retour — Romain ne l'a dit que pour le Sage] : la salle où l'on joue prend l'écran ; le décor du haut ne mange pas la place ; pas de perspective prononcée sur ce qu'on doit viser ; des golems assez grands pour être lus sur un téléphone.
-- **Pas fait** : les trois héros sont toujours les petits dessins plats (héros en volume : proposé, pas de go). **Pas vérifié** : un vrai téléphone.
+- **Les trois héros** : faits en version 32 (§ 15.22). **Pas vérifié** : un vrai téléphone.
 - Détail : `jeu/maquettes/combat-sage/LISEZ-MOI.md`, « La version 31 ».
+
+### 15.22 La version 32 : les trois héros en volume, la fenêtre des trois cartes refaite (6 décembre, 9 h 55) [Romain, 6 déc., 9 h 30] — EN LIGNE (MÊME PAGE), PAS ENCORE JOUÉE PAR ROMAIN
+- **Romain** : « tu peux refaire les 3 petits personnages avec les bons skins » ; et, pour les trois cartes d'une page du grimoire : « plus simple », « un bug avec les petites icônes images qui prennent trop de place et ça met le texte sur le côté », « plus clair, plus lisible facilement. Peut-être avec des couleurs ». (Il n'a rien dit de la version 31.)
+- **Fait** (même adresse : https://claude.ai/artifact/P4QZRCMtnNvHLgPeGrZkny, version `1796547331-a799`) :
+  - **Les trois héros = les héros du jeu en volume, en tenue de combat** (§ 13.94 et suivants) : le Sage (tresse à perles, robe bleue, bâton à cristal), **dans huit directions sans image retournée**, qui court, et lève son bâton quand on grave ; **le Barde de son combat**, de dos (chapeau à plume, luth, clavier dans le dos), qui bat la mesure et gratte quand il tire sur Grosbec ; **l'Alchimiste de son combat**, de dos (fioles, sacoches, chignon), qui lance sa fiole. Dessinés une fois hors du jeu, en planches (`v32/heros.py`).
+  - **La fenêtre des cartes** : le bug (la ligne du build tombait dans la colonne de l'image et écrasait le texte) est corrigé ; chaque carte a **un bandeau à la couleur de sa famille** (jaune rune, violet sort, vert cadeau, bleu clair bâton, or build), le nom en gros, le niveau en points, le texte sur toute la largeur avec **les chiffres en jaune** ; les trois tiennent sur un téléphone.
+- **Les règles ne changent pas.**
+- **À valider** [Claude] : la taille des héros (116 : celle d'un faucheur sans sa faux) ; les textes des cartes, pas raccourcis.
+- Détail : `jeu/maquettes/combat-sage/LISEZ-MOI.md`, « La version 32 ».
 
 ## 16. L'enquête 10, le combat final — le combat du Barde contre Grosbec, et les modèles de la ville d'en bas (maquette, 24 novembre, version 11) — HORS DU JEU, RIEN EN LIGNE SUR LE SITE, PAS ENCORE SUR GITHUB
 
