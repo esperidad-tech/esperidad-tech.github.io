@@ -23,10 +23,9 @@ En ligne, page à part (pas l'essai principal) : https://claude.ai/artifact/LGe7
   - la salle, le Pisteur et ses gestes : le moteur de l'essai en vraie 3D (`essai-3d/src/main.js`, mode `window.COMBAT`) ; le jeu le mène
     (`src/rendu3d.js` : `COMBAT.piloter`) : marcher, courir, accroupi dans l'ombre (la silhouette violette), dague en trois temps,
     embuscade, assommer, saut, saut d'ombre, bandage, plaqué au sol ;
-  - les golems : les modèles d'Elyra du combat du Barde (`../combat-barde-3d/site`) — rôdeur, porte-dalle (sa dalle en main), faucheur
-    (sa faux), bélier, colosse ; le mortier = **le frondeur** (Romain), sans squelette pour l'instant (il glisse et se penche) ;
-    **le javelot, le cuirassé et le réparateur attendent le choix de Romain** (images envoyées le 2 décembre : A ou B pour chacun) ;
-    en attendant : un faucheur bleuté avec un javelot, un colosse plus petit couleur acier, un rôdeur vert ;
+  - les golems : **depuis le 6 décembre, les neuf sont les modèles 3D de Tripo**, en pièces dures (voir à la fin : « Les neuf golems de
+    Tripo dans le combat »). (Avant : les modèles d'Elyra du combat du Barde, le frondeur pour le mortier, des modèles voisins teintés
+    pour le javelot, le cuirassé et le réparateur — plus chargés.)
   - leurs mouvements : la marche au pas de leurs pieds, le coup dont l'élan suit la zone rouge qui se remplit (le coup part quand elle se
     fige), touché, mort (le corps tombe, s'enfonce et s'efface) ; l'éclat blanc quand il est frappé ; le fantôme du faucheur en
     transparence ; derrière un mur, une silhouette pâle là où on l'a vu en dernier ;
@@ -137,7 +136,7 @@ En ligne, page à part (pas l'essai principal) : https://claude.ai/artifact/LGe7
   refuse). Vérifié avant : la vraie partie, vague 1, 30 secondes de jeu image par image (`tests/partie.py`) : il entre, court, guette,
   saute, plaque, mord — aucune erreur. Les autres golems n'ont pas changé (anciens modèles, anciennes tailles).
 
-## Les huit autres golems en 3D, par Tripo (5 décembre ; MODÈLES VALIDÉS ET TAILLES CHOISIES PAR ROMAIN à 14 h 43 ; PAS ANIMÉS, PAS DANS LE JEU)
+## Les huit autres golems en 3D, par Tripo (5 décembre ; MODÈLES VALIDÉS ET TAILLES CHOISIES PAR ROMAIN à 14 h 43 ; animés et dans le jeu depuis le 6 décembre : voir à la fin)
 
 - [Romain, à la voix, 13 h 51] « Après tu enchaînes avec les autres golems. Et on voit si la taille, ça fait pas trop gros pour la scène. »
 - Fait : les huit images validées (`essai-3d/origine/golems/famille/`) passées dans **Tripo H3.1, textures détaillées : 12 crédits
@@ -167,10 +166,10 @@ En ligne, page à part (pas l'essai principal) : https://claude.ai/artifact/LGe7
 ## Construire, essayer
 
 ```
-python3 construire.py          # → site/ (index.html, jeu.js, combat3d.js + les fichiers recopiés de essai-3d/site et combat-barde-3d/site)
+python3 construire.py          # → site/ (index.html, jeu.js, combat3d.js + les fichiers recopiés de essai-3d/site, de modeles/ et la dalle de combat-barde-3d/site)
 cd ../essai-3d && python3 outils/serveur_csp.py ../combat-pisteur-3d/site 8767
 ```
-`site/*.json` et `site/pisteur/` sont des copies (pas dans git) : `construire.py` les refait. Le frondeur allégé :
+`site/*.json` et `site/pisteur/` sont des copies (pas dans git) : `construire.py` les refait. Le frondeur allégé (plus utilisé depuis le 6 décembre) :
 `modeles/frondeur.json` (`essai-3d/outils/alleger.mjs` puis `englb.py`, depuis `essai-3d/origine/golems/glb/frondeur-base.glb`).
 
 Le robot du combat 2D (`../combat-pisteur/tests/robot.js`) joue aussi cette page (`__sim`) : le 2 décembre, partie entière gagnée en
@@ -179,9 +178,9 @@ pas le combat plus dur ni plus facile pour lui.
 
 ## Pas fait / ouvert
 
-- les trois golems qui attendent son choix (puis leurs modèles 3D et leurs mouvements, Higgsfield) ; le squelette et les gestes du frondeur ;
+- (fait le 6 décembre : les neuf golems ont leur modèle 3D et leurs mouvements) ; reste : le faucheur debout (12 crédits), la dalle plantée (encore l'ancien modèle), un film de marche arrière pour le javelot et le réparateur ;
 - les côtés de l'escalier comme cachette (Romain, 28 novembre) : ils arrêtent déjà le regard (ce sont des murs du plan vert) ; à voir avec lui ;
-- un vrai téléphone, une vraie tablette (22 Mo à charger ; les golems n'ont qu'une tache d'ombre, pas d'ombre portée, pour alléger) ;
+- un vrai téléphone, une vraie tablette (18 Mo à charger depuis le 6 décembre ; les golems n'ont qu'une tache d'ombre, pas d'ombre portée, pour alléger) ;
 - les polices Cinzel et Nunito ne se chargent pas dans la page Claude (comme le combat 2D).
 
 ## Demandes de Romain en attente (5 décembre, 14 h 44 à 14 h 50, à la voix ; « déjà, occupe-toi de faire les rôdeurs ; après on verra »)
@@ -289,3 +288,37 @@ Romain, 5 décembre, 23 h 26-23 h 32, iPhone 16 Pro : « c'est tout flou… un p
 ## La salle : le tas du haut enlevé, les jardinières traversables (6 décembre, 0 h 20 ; EN LIGNE, même version)
 
 Romain, 23 h 27 : « le tas de débris qui est en haut, il faudrait l'enlever » ; « les massifs de fleurs, il faudrait pouvoir marcher dessus… tout le monde ». Fait dans `essai-3d/outils/salle-pisteur/` : `retirer_tas.py` (la peinture sans le tas : `origine/salle-pisteur/nuit2-droite-sans-tas.png`), `trace.py` (`PEINTURE`, `SOL_REBOUCHE`, `MARCHABLES`), `generer.py` relancé (16 obstacles au lieu de 19). Essai : `tests/marche_fleurs.py`. **La retouche de la peinture est calculée, pas peinte par Higgsfield (plus de crédits) : Romain ne l'a pas encore vue.**
+
+## Les neuf golems de Tripo dans le combat (6 décembre, 1 h 25 ; EN LIGNE, version `1796516586-b235` — PAS ENCORE JOUÉ PAR ROMAIN)
+
+Romain, 0 h 29 : « Ok, c'est mieux. Maintenant, tu m'intègres tous les modèles 3D qui sont disponibles. Tu fais attention à l'échelle. Et toujours, tu essaies d'optimiser au maximum pour que ça rame pas. »
+
+**Fait.** Chaque golem du jeu a son modèle de Tripo, découpé en pièces dures et animé par calcul (`essai-3d/outils/golems`, zéro crédit). Dans `src/rendu3d.js` : `MOD3` (le fichier, la taille, la tache d'ombre), `NEUFS`, et `FILMS_B` (quel film pour quel moment du jeu). Les modèles : `modeles/g-<nom>.json` ; `construire.py` les allège (`LEGER` : 10 000 triangles, colosse 12 000, boule 5 000) et ne recopie plus les anciens (page : 25 → 18 Mo).
+
+| golem du jeu | fichier | taille | ses films → les moments du jeu |
+|---|---|---|---|
+| rôdeur (`chien`) | `rodeur` | 1,45 | (les siens : `FILMS_R`) |
+| porte-dalle (`dalle`) | `g-porte-dalle` | 2,0 | `leve` (zone, 1,2 s) · `frappe` (coup de base) · `charge` |
+| javelot | `g-javelot` | 2,3 | `arme` (zone, 1,0 s : il vise, lance ; sa lance — l'os `Lance` — disparaît de 1,0 à 1,72 s, le temps d'en reprendre une) · `pique` (coup de base) · `recul` |
+| bélier | `g-belier` | 1,5 | `gratte` · `charge` (en boucle) · `tete` (le coup de tête) |
+| mortier | `g-mortier` | 2,2 | `tire` (la boule — l'os `Boule` — disparaît de 0,52 à 1,95 s : elle est partie, il recharge) |
+| cuirassé | `g-cuirasse` + `g-boule` | 2,3 | `frappe` (coup de base) · `ramasse` ; quand il roule (`etat === 'roule'`), son corps est caché et c'est `g-boule` (son modèle en boule, même échelle) qui tourne selon le chemin parcouru |
+| colosse | `g-colosse` | 3,4 | `pilon` (toutes ses zones rouges : les poings levés pendant 1,0 s, puis ils tombent) · `chaine` ; l'os `Flammes` (les flammes de ses cheminées) tremble et grandit sans arrêt |
+| réparateur (`repare`) | `g-reparateur` | 1,9 | `rayon` tant qu'il répare (`g.penche`) ; modèle animé par la conversation de l'essai en vraie 3D (`essai-3d/site/reparateur.json`, `essai-3d/outils/reparateur`) |
+| faucheur | `g-faucheur` | 2,5 (faux comprise) | `fauche` (zone, 1,0 s : il se tord en arrière ; puis la faux balaie le demi-cercle) · `coupe` (coup de base, à 0,5 s) · `volte` (son bond) |
+
+Tous ont aussi `repos`, `marche` (calée sur le chemin parcouru : `pas` = ce qu'il avance par tour de film), `coup` (touché), `mort`.
+
+**Les tailles** : celles choisies par Romain le 5 décembre (photo « 2 — plus petits »). `python3 tests/tailles.py 8770 sortie.jpg` : la photo des neuf VRAIS golems du jeu autour du Pisteur, sur le sol libre du haut de la salle (envoyée à Romain le 6 décembre).
+
+**Le faucheur** : c'est le modèle en pose de coup (le seul disponible). Ses bras, son bouclier et sa faux sont soudés : une seule pièce (`Faux`), qui ne peut presque pas bouger sans se décoller du torse. Donc c'est le bassin et le torse qui tournent pour faucher (il finit presque de dos), et ses pieds sont ramenés sous lui par calcul. **Si Romain ne l'aime pas : faire le modèle debout** (image prête, 12 crédits, voir plus haut « Le faucheur : nouvelle image debout » ; lui demander avant de dépenser).
+
+**Fluidité** (mesurée ici, sans carte graphique — ⚠ pas sur un vrai téléphone) :
+- `tests/fluidite_melee.py` (les neuf golems ensemble, 40 s de combat) : 97 600 triangles au plus, 23 à 32 dessins par image, 19 matières au début et 19 à la fin (rien n'est fabriqué en plein combat) ;
+- `tests/fluidite_mesure.py` (5 golems, la scène de mesure habituelle) : 133 ms par image (158 avec les anciens modèles), 17 dessins (20), 65 600 triangles (77 000) ;
+- aucun golem ne fait d'ombre portée (une tache au sol) ; hors de l'écran, il n'est pas dessiné.
+
+**Défauts connus** : le javelot et le réparateur reculent avec leur film de marche vers l'avant ; quelques miettes flottent près du javelot et du colosse (des éclats du modèle restés à la mauvaise pièce) ; les sabots avant du bélier s'enfoncent parfois un peu ; le colosse et les autres ne prennent pas le reflet des lampes lointaines ; la dalle plantée est encore l'ancien modèle (`dalle.json`) ; dans `rendu3d.js`, le code qui animait les anciens modèles est resté (il ne sert plus).
+
+**Essais** : `python3 tests/golem_vu.py 8770 <type> sortie.jpg [distance] [images] [pas] [code]` (un golem filmé de près, image par image ; exemples de code : `"G[0].cdS=0;"` pour qu'il lance tout de suite son grand coup, `"G[0].boule=true;"` pour le cuirassé) ; `tests/golem_etats.py`.
+
