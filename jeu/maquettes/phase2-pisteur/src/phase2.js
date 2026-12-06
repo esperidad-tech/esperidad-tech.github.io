@@ -19,7 +19,9 @@ const P2P={
   aura:20,                                   /* (C) 20 points par seconde dans l'aura de feu (R : « elle l'empêche de s'approcher ») */
   armure:200,                                /* (R) 200 points à la dague (10 s à 20 points par seconde), à chaque tiers */
   mort:10,                                   /* (R) il revient au bout de 10 s, dans l'ombre */
-  vague:{tous:[40,55],annonce:2.6,v:9,brule:1.6,dps:30},   /* (R) prévenu par ceux de devant ; (C) toutes les 40 à 55 s, 2,6 s de préavis, le feu avance de 9 pas par seconde et reste 1,6 s ; 30 par seconde */
+  vague:{tous:[40,55],annonce:2.6,t0:1.0,dps:30,max:60,gdps:30,gmax:90,v:9,brule:1.6},   /* (R) prévenu par ceux de devant ; (R, 6 déc., 17 h 56) les gardes aussi s'abritent, sinon le feu les blesse.
+     (C) toutes les 40 à 55 s, 2,6 s de préavis ; la nappe de feu suit sa vidéo (salle/feu/feu.json : quand le feu arrive et s'éteint, case par case ;
+     t0 : on la prend 1 s après son début, quand le feu jaillit) ; 30 par seconde, 60 au plus par vague pour le Pisteur, 90 pour un garde */
   orbe:{tous:[22,32],vie:10,bonus:20,boom:20,rayon:2.4,premiere:12},   /* (R) 10 s avant d'exploser (20 points), sa dague ×2 pendant 20 s ; (C) une orbe toutes les 22 à 32 s */
   danse:{tous:60,dure:20,premiere:30,n:5,w:3.6,alerte:0.6,degat:30,motif:[0,1,2,3,4,3,2,1,0]},   /* (R) 1 par minute, 20 s, 30 par anneau, les gardes dansent aussi ; (C) 5 anneaux de 3,6 pas */
   colosse:0.5                                /* (R) un seul colosse, au milieu du troisième tiers */
@@ -96,6 +98,7 @@ function p2Crier(){
   if(PH2.sym||PH2.etat!=='chasse')return;
   let c;do{c=[0,0,0].map(()=>SYMS[Math.floor(Math.random()*SYMS.length)]);}while(c[0]===c[1]&&c[1]===c[2]);
   PH2.sym=c;PH2.symT=tReel;son('choix');son('or');p2Ecrans();
+  if(!PH2.ouvert)texte(P.x,P.y,2.5,'À la console !','#8ff0ff');   /* (6 déc. : « ne pas savoir quoi faire du code ») */
 }
 function p2Taper(s){
   if(!PH2.ouvert||!PH2.sym||PH2.etat!=='chasse'||PH2.saisie.length>=3)return;
@@ -195,19 +198,51 @@ function abrite(x,y){
   for(const [r0,r1] of ABRIS[i].L)if(d>=r0-0.1&&d<=r1)return true;
   return false;
 }
+/* la nappe de feu de sa vidéo : brûle-t-il là (x, y : le jeu), à l'instant tw de la vidéo ? */
+const FEU=MO.feu||null;
+function feuEn(x,y,tw){
+  if(!FEU){const V=P2P.vague,d=hyp(x-TP.ax,y-TP.ay),t=tw-V.t0;return y>TP.ay-0.1&&t>=d/V.v&&t<=d/V.v+V.brule;}
+  const i=Math.floor((x-DX-FEU.x0)/FEU.pas),j=Math.floor((y-FEU.y0)/FEU.pas);
+  if(i<0||j<0||i>=FEU.nx||j>=FEU.ny)return false;
+  const k=j*FEU.nx+i,a=FEU.arr[k];return a>=0&&tw>=a&&tw<=FEU.fin[k];
+}
 function majVagueFeu(dt){
   const V=P2P.vague;
   if(PH2.etat==='chasse'&&PH2.tiers<3&&!PH2.vg&&!PH2.danse){
     PH2.vagueT-=dt;
     if(PH2.vagueT<=V.annonce&&!PH2.avert){PH2.avert=1;son('alerte');son('gColosse1');if(window.P3D&&P3D.pied)P3D.pied();p2Ecrans();}   /* (R) ceux de devant crient « Pisteur, cache-toi ! » */
-    if(PH2.vagueT<=0){PH2.vg={t:0,tic:0};PH2.avert=0;PH2.vagueT=rnd(V.tous[0],V.tous[1]);son('zonde');secousse(7);p2Ecrans();}
+    if(PH2.vagueT<=0){PH2.vg={t:0,tic:0,pris:0};PH2.avert=0;PH2.vagueT=rnd(V.tous[0],V.tous[1]);son('zonde');secousse(7);p2Ecrans();}
   }
   const W=PH2.vg;if(!W)return;
-  W.t+=dt;W.tic-=dt;
-  const d=hyp(P.x-TP.ax,P.y-TP.ay),dans=W.t>=d/V.v&&W.t<=d/V.v+V.brule;
-  W.brule=dans&&P.y>TP.ay-0.1&&!abrite(P.x,P.y)&&P.etat!=='saut'&&P.etat!=='sautOmbre';
-  if(W.brule&&W.tic<=0&&P.etat!=='aterre'){W.tic=0.25;blesserP(Math.round(V.dps*0.25),{nom:'flammes',sx:TP.ax,sy:TP.ay});}
-  if(W.t>40/V.v+V.brule){PH2.vg=null;p2Ecrans();}
+  W.t+=dt;W.tic-=dt;const tw=W.t+V.t0;
+  W.brule=P.etat!=='aterre'&&P.etat!=='saut'&&P.etat!=='sautOmbre'&&!abrite(P.x,P.y)&&feuEn(P.x,P.y,tw);
+  if(W.brule&&W.tic<=0&&W.pris<V.max){W.tic=0.25;const d=Math.min(Math.round(V.dps*0.25),V.max-W.pris);W.pris+=d;blesserP(d,{nom:'flammes',sx:TP.ax,sy:TP.ay});}
+  /* (R) les gardes pris dans le feu, hors d'un abri : brûlés (une fois par demi-seconde) */
+  for(const g of G){
+    if(!vivant(g)||g.fantome||(g.z||0)>0.3)continue;
+    if(feuEn(g.x,g.y,tw)&&!abrite(g.x,g.y)){g.feuT=(g.feuT||0)-dt;if(g.feuT<=0&&(g.feuPris||0)<V.gmax){g.feuT=0.5;const d=Math.min(Math.round(V.gdps*0.5),V.gmax-(g.feuPris||0));g.feuPris=(g.feuPris||0)+d;stats.brules=(stats.brules||0)+d;blesserG(g,d,'flammes');}}
+  }
+  if(tw>=(FEU?FEU.duree:4+V.t0)-0.05){PH2.vg=null;for(const g of G){g.feuPris=0;g.feuT=0;g.abri=null;}if(ABRIP)for(const q of ABRIP)q.n=0;p2Ecrans();}
+}
+/* les gardes s'abritent aussi (Romain, 6 déc., 17 h 56 : « ils doivent se mettre aussi à l'abri, sinon ils se prennent les dégâts de la vague
+   de feu ») : dès le préavis, chacun file vers la place à l'abri la plus proche (pas trop de monde au même endroit) et y attend la fin du feu,
+   tourné vers lui ; il en oublie le Pisteur. (golems.js : appelée avant ses règles, comme la danse) */
+let ABRIP=null;
+function pointsAbri(){
+  if(!ABRIS)calculerAbris();ABRIP=[];
+  for(let i=0;i<NA;i+=3){const a=Math.PI*(i+0.5)/NA;
+    for(const [r0,r1] of ABRIS[i].L)for(let r=r0+0.45;r<r1-0.25;r+=0.7){const x=TP.ax+Math.cos(a)*r,y=TP.ay+Math.sin(a)*r;
+      if(!horsSalle(x,y,0.5)&&!obsEn(x,y,0.42,true)&&abrite(x,y))ABRIP.push({x,y,n:0});}}
+}
+function p2Abri(g,dt){
+  if(g.sonne>0||g.dort||g.boule||g.etat==='roule'||g.etat==='entre')return false;
+  if(!ABRIP)pointsAbri();
+  if(!g.abri){let best=null,bd=1e9;for(const q of ABRIP){const d=hyp(q.x-g.x,q.y-g.y)+q.n*2.2;if(d<bd){bd=d;best=q;}}if(!best)return false;best.n++;g.abri=best;}
+  if(g.etat!=='normal'){g.etat='normal';g.t=0;g.zone=null;g.z=0;}
+  g.voit=false;const q=g.abri;
+  if(hyp(g.x-q.x,g.y-q.y)>0.3){allerBut(g,q.x,q.y,g.vit*1.4,dt,0.25);g.regC=g.fa;}
+  else{g.bouge=false;g.regC=Math.atan2(TP.ay-g.y,TP.ax-g.x)+Math.sin(tReel*1.7+g.id*3)*0.3;}
+  return true;
 }
 
 /* ---------------- les orbes (tiers 2) : elles tombent devant Grosbec ; la lanterne de leur couleur ; la dague ×2 ---------------- */
@@ -378,48 +413,27 @@ function p2Sol(){
     sx.fillStyle=gr;sx.beginPath();sx.arc(X,Y,R,0,TAU);sx.fill();
     sx.strokeStyle=`rgba(255,150,60,${0.9*k*b})`;sx.lineWidth=3.2*LW;sx.setLineDash([10*LW,7*LW]);sx.lineDashOffset=-tReel*30;sx.beginPath();sx.arc(X,Y,R*0.98,0,Math.PI);sx.stroke();sx.setLineDash([]);
   }
-  /* la vague de flammes : le feu qui avance, sauf derrière ce qui est haut */
-  if(PH2.vg){
-    const V=P2P.vague,W=PH2.vg,r1=W.t*V.v,r0=Math.max(0,r1-V.v*V.brule);if(!ABRIS)calculerAbris();
-    const X0=fx(TP.ax),Y0=fy(TP.ay),fl=0.85+0.15*Math.sin(tReel*23);
-    /* une seule teinte qui va du sol roussi (derrière) au front brûlant (devant) ; les flammes elles-mêmes sont en 3D (rendu-p2.js) */
-    const gr=sx.createRadialGradient(X0,Y0,r0*FT,X0,Y0,r1*FT);
-    gr.addColorStop(0,'rgba(255,60,10,0)');gr.addColorStop(0.55,`rgba(255,80,20,${0.16*fl})`);gr.addColorStop(0.88,`rgba(255,130,40,${0.42*fl})`);gr.addColorStop(1,`rgba(255,215,140,${0.7*fl})`);
-    sx.fillStyle=gr;sx.beginPath();
-    for(let i=0;i<NA;i++){
-      const A=ABRIS[i],a0=Math.PI*i/NA,a1=Math.PI*(i+1)/NA,lo=r0,hi=Math.min(r1,A.fin);if(hi<=lo)continue;
-      let segs=[[lo,hi]];for(const [s0,s1] of A.L){const n=[];for(const [u,v] of segs){if(s1<=u||s0>=v){n.push([u,v]);continue;}if(s0>u)n.push([u,s0]);if(s1<v)n.push([s1,v]);}segs=n;}
-      for(const [u,v] of segs){
-        sx.moveTo(X0+Math.cos(a0)*u*FT,Y0+Math.sin(a0)*u*FT);sx.lineTo(X0+Math.cos(a0)*v*FT,Y0+Math.sin(a0)*v*FT);
-        sx.lineTo(X0+Math.cos(a1)*v*FT,Y0+Math.sin(a1)*v*FT);sx.lineTo(X0+Math.cos(a1)*u*FT,Y0+Math.sin(a1)*u*FT);sx.closePath();
-      }
-    }
-    sx.fill();
-  }else if(PH2.avert){
-    /* le préavis : le sol rougeoie au pied de Grosbec */
-    const X=fx(TP.ax),Y=fy(TP.ay),R=(TP.aura+1.5)*FT,a=0.35+0.25*Math.sin(tReel*14);
-    const gr=sx.createRadialGradient(X,Y,0,X,Y,R);gr.addColorStop(0,`rgba(255,90,20,${a})`);gr.addColorStop(1,'rgba(255,60,10,0)');sx.fillStyle=gr;sx.beginPath();sx.arc(X,Y,R,0,Math.PI);sx.fill();
-  }
-  /* la danse des anneaux : de l'énergie qui monte dans les anneaux qui vont éclater ; celui qui reste calme est bordé d'or */
-  if(PH2.danse){
-    const D=P2P.danse,Z=PH2.danse,sur=D.motif[Z.k],T=D.dure/D.motif.length,X=fx(TP.ax),Y=fy(TP.ay);
-    const arc=(R,w,c)=>{sx.strokeStyle=c;sx.lineWidth=w;sx.beginPath();sx.arc(X,Y,R*FT,0,Math.PI);sx.stroke();};
-    for(let k=0;k<D.n;k++){
-      const a=TP.aura+k*D.w,b=k===D.n-1?a+D.w*2.2:a+D.w;
-      if(k===sur){sx.beginPath();sx.arc(X,Y,b*FT,0,Math.PI);sx.arc(X,Y,a*FT,Math.PI,0,true);sx.closePath();sx.fillStyle='rgba(255,246,210,.22)';sx.fill();arc(a+0.15,3*LW,'rgba(255,224,140,.9)');arc(b-0.15,3*LW,'rgba(255,224,140,.9)');continue;}
-      if(!Z.explose){const p=clamp(Z.st/(T*D.alerte),0,1);
-        for(let q=0;q<4;q++){const u=((tReel*0.9+q/4)%1),R=a+(b-a)*u;arc(R,(2+3*p)*LW,`rgba(255,${150-Math.floor(100*p)},${60-Math.floor(30*p)},${(0.3+0.6*p)*Math.sin(u*Math.PI)})`);}}
-      else{const p=clamp((Z.st-T*D.alerte)/(T*(1-D.alerte)),0,1);
-        sx.beginPath();sx.arc(X,Y,b*FT,0,Math.PI);sx.arc(X,Y,a*FT,Math.PI,0,true);sx.closePath();sx.fillStyle=`rgba(255,${230-Math.floor(120*p)},150,${0.65*(1-p)*(1-p)})`;sx.fill();}
-    }
-  }
+  /* (la nappe de feu, les abris, la danse des anneaux : dessinés dans le fond peint, src/fond-p2.py et src/rendu-p2.js) */
   /* l'orbe : son ombre au sol (Romain : « on ne sait pas exactement où elle est »), et elle qui tombe */
   const B=PH2.orbe;
   if(B&&!B.porte){const r=(0.5+0.25*(1-Math.min(1,B.z/6)))*FT,c=B.coul==='or'?'255,200,80':'255,70,50';
     sx.fillStyle='rgba(0,0,0,.35)';sx.beginPath();sx.ellipse(fx(B.x),fy(B.y),r,r*0.8,0,0,TAU);sx.fill();
     const p=clamp(B.t/P2P.orbe.vie,0,1);sx.strokeStyle=`rgba(${c},.85)`;sx.lineWidth=2.6*LW;sx.beginPath();sx.arc(fx(B.x),fy(B.y),0.75*FT,-Math.PI/2,-Math.PI/2+TAU*(1-p));sx.stroke();}
   /* la console : un cercle bleu au sol, là où il faut se tenir */
-  if(PH2.etat==='chasse'){const a=PH2.sym?0.55+0.35*Math.sin(tReel*5):0.3;sx.strokeStyle=`rgba(110,230,255,${a})`;sx.lineWidth=2.6*LW;sx.setLineDash([7*LW,5*LW]);sx.beginPath();sx.arc(fx(TP.cx),fy(TP.cy),TP.cr*0.8*FT,0,TAU);sx.stroke();sx.setLineDash([]);}
+  if(PH2.etat==='chasse'){
+    if(PH2.sym){   /* (le code attend : le cercle bat et des ondes en partent — 6 déc., 17 h 56 : « qu'elle soit mieux indiquée ») */
+      const X=fx(TP.cx),Y=fy(TP.cy),R=TP.cr*0.8*FT;sx.fillStyle=`rgba(110,230,255,${0.16+0.1*Math.sin(tReel*5)})`;sx.beginPath();sx.arc(X,Y,R,0,TAU);sx.fill();
+      for(let q=0;q<3;q++){const u=(tReel*0.7+q/3)%1;sx.strokeStyle=`rgba(150,240,255,${0.9*(1-u)})`;sx.lineWidth=(3.5-2*u)*LW;sx.beginPath();sx.arc(X,Y,R*(0.6+u*1.6),0,TAU);sx.stroke();}
+      sx.strokeStyle='rgba(170,245,255,.95)';sx.lineWidth=3.4*LW;sx.beginPath();sx.arc(X,Y,R,0,TAU);sx.stroke();
+      /* et, à ses pieds, des flèches de lumière qui filent vers elle (on ne peut plus la rater) */
+      const dx=TP.cx-P.x,dy=TP.cy-P.y,d=hyp(dx,dy);
+      if(!PH2.ouvert&&!(PH2.mortT>0)&&d>TP.cr+1.2){const ux=dx/d,uy=dy/d,vx=-uy,vy=ux,w=0.6;sx.lineCap='round';sx.lineJoin='round';
+        for(let q=0;q<4;q++){const u=(tReel*1.1+q/4)%1,r=1.0+u*3.2,a=Math.sin(u*Math.PI),cx=P.x+ux*r,cy=P.y+uy*r;
+          sx.strokeStyle=`rgba(20,60,80,${0.5*a})`;sx.lineWidth=9*LW;sx.beginPath();sx.moveTo(fx(cx-ux*0.45+vx*w),fy(cy-uy*0.45+vy*w));sx.lineTo(fx(cx),fy(cy));sx.lineTo(fx(cx-ux*0.45-vx*w),fy(cy-uy*0.45-vy*w));sx.stroke();
+          sx.strokeStyle=`rgba(160,245,255,${a})`;sx.lineWidth=5*LW;sx.stroke();}
+        sx.lineCap='butt';sx.lineJoin='miter';}
+    }else{sx.strokeStyle='rgba(110,230,255,.3)';sx.lineWidth=2.6*LW;sx.setLineDash([7*LW,5*LW]);sx.beginPath();sx.arc(fx(TP.cx),fy(TP.cy),TP.cr*0.8*FT,0,TAU);sx.stroke();sx.setLineDash([]);}
+  }
   /* les lanternes, quand il porte une orbe : celle de sa couleur l'appelle */
   if(B&&B.porte){const L=B.coul==='or'?TP.lo:TP.lr,c=B.coul==='or'?'255,210,90':'255,80,60',p=(tReel*1.3)%1;sx.strokeStyle=`rgba(${c},${0.9*(1-p)})`;sx.lineWidth=3*LW;sx.beginPath();sx.arc(fx(L[0]),fy(L[1]),(0.7+p*1.2)*FT,0,TAU);sx.stroke();}
 }
@@ -467,6 +481,6 @@ function montrerVictoire(){
   const maj=()=>{b.textContent='Devant : '+nom(P2P.devant);};maj();
   b.onclick=()=>{P2P.devant=CHOIX[(CHOIX.indexOf(P2P.devant)+1)%CHOIX.length];try{localStorage.setItem('p2pisteur_devant',P2P.devant);}catch(e){}maj();p2Ecrans();};
 })();
-window.P2P_V=P2P.vague;window.P2P=P2P;
-Object.assign(window.JEU,{horsSalle:(x,y,m)=>horsSalle(x,y,m),abrite:(x,y)=>abrite(x,y),PH2});
-window.__p2={PH2,P2P,TP,ARMD,p2Crier,p2Taper,p2CodeBon,p2Donne,p2CodeTape,debutTiers,lancerEscouade,escVivantes,abrite,anneauDe,blesserArmure,p2OrbeBoum};
+window.P2P_V=P2P.vague;window.P2P=P2P;window.P2P_FEU=FEU?FEU.lumiere:null;
+Object.assign(window.JEU,{horsSalle:(x,y,m)=>horsSalle(x,y,m),abrite:(x,y)=>abrite(x,y),feuEn:(x,y,t)=>feuEn(x,y,t),PH2});
+window.__p2={feuEn,p2Abri,pointsAbri,get ABRIP(){return ABRIP;},PH2,P2P,TP,ARMD,p2Crier,p2Taper,p2CodeBon,p2Donne,p2CodeTape,debutTiers,lancerEscouade,escVivantes,abrite,anneauDe,blesserArmure,p2OrbeBoum};

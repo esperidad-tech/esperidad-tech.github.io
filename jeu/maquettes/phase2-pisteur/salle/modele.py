@@ -365,9 +365,9 @@ sc.view_settings.view_transform = 'AgX'
 try: sc.view_settings.look = 'AgX - Medium High Contrast'
 except Exception: pass
 sc.view_settings.exposure = float(os.environ.get('EXPO', '0.0'))
-ech = {'apercu': 0.25, 'final': 1.0, 'moitie': 0.5, 'essai': 0.25}[MODE]
+ech = {'apercu': 0.25, 'final': 1.0, 'moitie': 0.5, 'essai': 0.25, 'masques': 1.0}[MODE]
 sc.render.resolution_x = round(W * ech); sc.render.resolution_y = round(H * ech); sc.render.resolution_percentage = 100
-sc.cycles.samples = {'apercu': 24, 'final': 40, 'moitie': 48, 'essai': 8}[MODE]
+sc.cycles.samples = {'apercu': 24, 'final': 40, 'moitie': 48, 'essai': 8, 'masques': 1}[MODE]
 sc.render.threads_mode = 'AUTO'
 vl = sc.view_layers[0]; vl.use_pass_z = True; vl.use_pass_object_index = True
 if MODE == 'apercu':
@@ -375,8 +375,36 @@ if MODE == 'apercu':
 else:
     sc.render.image_settings.media_type = 'MULTI_LAYER_IMAGE'; sc.render.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; sc.render.image_settings.exr_codec = 'ZIP'
     sc.render.filepath = os.path.join(OUT, 'temple-%s.exr' % MODE)
+if MODE == 'masques':
+    # (6 déc., 17 h : la salle peinte par Higgsfield remplace l'image ; ici, seulement la profondeur et UN numéro par objet de temple.OBJETS
+    #  (100 + son rang), puis la même salle sans ces objets (« la coquille ») : generer_peinture.py recale chaque objet sur la peinture)
+    sc.cycles.use_denoising = False; sc.cycles.use_adaptive_sampling = False; sc.render.filter_size = 0.01
+    rang = {o['nom']: i for i, o in enumerate(OBJETS)}
+    def dedans(f, x, y, m):
+        if f[0] == 'rond': return math.hypot(x - f[1], y - f[2]) < f[3] + m
+        return f[1] - m < x < f[2] + m and f[3] - m < y < f[4] + m
+    for ob in sc.objects:
+        if ob.type != 'MESH': continue
+        if ob.pass_index in (I_CRISTAL, I_RABAN): ob.pass_index = 100 + rang['cristal']; continue
+        if ob.pass_index == I_ELYRA: ob.pass_index = 100 + rang['elyra']; continue
+        if ob.pass_index not in (I_OBJET, I_FLAMME): continue
+        c = sum((ob.matrix_world @ Vector(v) for v in ob.bound_box), Vector()) / 8; x, y = c.x, -c.y
+        best = None
+        for i, o in enumerate(OBJETS):
+            if o['k'] in ('cristal', 'elyra'): continue
+            if dedans(o['forme'], x, y, 0.45):
+                f = o['forme']; d = math.hypot(x - f[1], y - f[2]) if f[0] == 'rond' else math.hypot(x - (f[1] + f[2]) / 2, y - (f[3] + f[4]) / 2)
+                if best is None or d < best[0]: best = (d, i)
+        if best: ob.pass_index = 100 + best[1]
+    sc.render.filepath = os.path.join(OUT, 'temple-masques.exr')
+    t0 = time.time(); bpy.ops.render.render(write_still=True); print('rendu masques', round(time.time() - t0, 1), 's')
+    for ob in sc.objects:
+        if ob.type == 'MESH' and ob.pass_index >= 100: ob.hide_render = True
+    sc.render.filepath = os.path.join(OUT, 'temple-coquille.exr')
+    t0 = time.time(); bpy.ops.render.render(write_still=True); print('rendu coquille', round(time.time() - t0, 1), 's')
+    sys.exit(0)
 t0 = time.time(); bpy.ops.render.render(write_still=True); print('rendu', MODE, round(time.time() - t0, 1), 's')
-if MODE != 'apercu':   # (l'image telle qu'on la voit — avec la transformation des couleurs — en plus des passes brutes de l'EXR)
+if MODE not in ('apercu', 'masques'):   # (l'image telle qu'on la voit — avec la transformation des couleurs — en plus des passes brutes de l'EXR)
     im = bpy.data.images['Render Result']; st = sc.render.image_settings
     st.media_type = 'IMAGE'; st.file_format = 'PNG'; st.color_depth = '8'; st.color_mode = 'RGB'
     im.save_render(os.path.join(OUT, 'temple-%s.png' % MODE), scene=sc); print('image enregistrée')

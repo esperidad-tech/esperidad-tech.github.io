@@ -19,20 +19,41 @@ I_SOL, I_MUR, I_PORTE, I_FLAMME, I_CRISTAL, I_RABAN, I_ELYRA, I_OBJET, I_DEHORS 
 
 # ---------- le rendu ----------
 P = {}
-for p in OpenEXR.File(os.path.join(ICI, 'rendu', 'temple-%s.exr' % MODE)).parts:
+for p in OpenEXR.File(os.path.join(ICI, 'rendu', 'temple-%s.exr' % ('coquille' if MODE == 'peinture' else MODE))).parts:
     for k, c in p.channels.items(): P[k] = c.pixels
 Z = P['ViewLayer.Depth.Z'].astype(np.float32); IDX = np.round(P['ViewLayer.Object Index.X']).astype(np.int32)
-img = cv2.imread(os.path.join(ICI, 'rendu', 'temple-%s.png' % MODE))
+img = cv2.imread(os.path.join(ICI, 'rendu', 'temple-%s.png' % ('final' if MODE == 'peinture' else MODE)))
 h0, w0 = Z.shape
 if (w0, h0) != (W, H):   # (un rendu plus petit, pour les essais : on le met à la taille de l'image)
     Z = cv2.resize(Z, (W, H), interpolation=cv2.INTER_NEAREST); IDX = cv2.resize(IDX.astype(np.float32), (W, H), interpolation=cv2.INTER_NEAREST).astype(np.int32)
     img = cv2.resize(img, (W, H), interpolation=cv2.INTER_CUBIC)
+PEINT = MODE == 'peinture'
+if PEINT:
+    # (6 déc., 17 h : la salle peinte par Higgsfield (Seedream 5.5, d'après le rendu de Blender) remplace l'image ; recaler.py l'a placée
+    #  et a trouvé le contour de chaque objet dans la peinture ; ici : la profondeur de chaque objet (celle du rendu, prolongée jusqu'à son
+    #  contour peint) posée sur la profondeur de la salle vide (« la coquille »))
+    def lire(n):
+        Q = {}
+        for p_ in OpenEXR.File(os.path.join(ICI, 'rendu', 'temple-%s.exr' % n)).parts:
+            for k, c in p_.channels.items(): Q[k] = c.pixels
+        return Q['ViewLayer.Depth.Z'].astype(np.float32), np.round(Q['ViewLayer.Object Index.X']).astype(np.int32)
+    Zm, Im = lire('masques'); Z, IDX = lire('coquille')
+    img = cv2.imread(os.path.join(ICI, 'peinture', 'placee.png'))
+    MASQ = dict(np.load(os.path.join(ICI, 'peinture', 'masques.npz')))
 TW = 4096; TEX = TW / W; TH = round(H * TEX)
 cv2.imwrite(os.path.join(OUT, 'fond.jpg'), cv2.resize(img, (TW, TH), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 88])
 
 # ---------- la profondeur (prof.png) ----------
 SOLV = IDX == I_SOL
 DM = np.where(SOLV | (IDX == I_DEHORS) | (Z > D1 - 0.5) | (Z <= 0), np.inf, Z + BIAIS).astype(np.float32)
+if PEINT:
+    ordre = sorted([(float(np.median(Zm[Im == 100 + i])), i) for i in range(len(OBJETS)) if (Im == 100 + i).any() and OBJETS[i]['nom'] in MASQ], reverse=True)
+    for _, i in ordre:   # (du plus loin au plus près : le plus proche gagne)
+        R = MASQ[OBJETS[i]['nom']]; Mr = Im == 100 + i
+        ys, xs = np.nonzero(R | Mr); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+        _, (iy, ix) = edt(~Mr[y0:y1, x0:x1], return_indices=True)
+        Zo = Zm[y0:y1, x0:x1][iy, ix]
+        r = R[y0:y1, x0:x1]; DM[y0:y1, x0:x1][r] = Zo[r] + BIAIS; SOLV[y0:y1, x0:x1][r] = False
 pr = cv2.erode(np.where(np.isfinite(DM), DM, 1e9).astype(np.float32), np.ones((2, 2), np.uint8)); pr[pr > 1e8] = np.inf
 pr = cv2.resize(pr, (TW, TH), interpolation=cv2.INTER_NEAREST); sv = cv2.resize(SOLV.astype(np.uint8), (TW, TH), interpolation=cv2.INTER_NEAREST)
 fin = np.isfinite(pr); v = np.zeros(pr.shape, np.uint32); v[fin] = np.clip(np.round((pr[fin] - D0) / (D1 - D0) * 65534) + 1, 1, 65535)
@@ -58,9 +79,35 @@ cv2.imwrite(os.path.join(OUT, 'sol.png'), SOLPNG, [cv2.IMWRITE_PNG_COMPRESSION, 
 
 # ---------- les flammes (anim.png) ----------
 AW = 2048; AH = round(H * AW / W)
-fl = cv2.resize((IDX == I_FLAMME).astype(np.uint8) * 255, (AW, AH), interpolation=cv2.INTER_AREA)
+if PEINT:   # (les flammes peintes au-dessus des quatre braseros : orange vif ou presque blanc, bouchées, au-dessus du bord avant du bol)
+    from scipy.ndimage import binary_fill_holes
+    FLM = np.zeros((H, W), np.uint8)
+    for o in FLAMMES:
+        _, x, y, rr = o['forme']; u0, v0 = pix(x - 0.6, y, 2.5); u1, v1 = pix(x + 0.6, y, 1.05)
+        u0, v0, u1, v1 = int(u0), int(v0), int(u1) + 1, int(v1) + 1
+        c = img[v0:v1, u0:u1].astype(np.int32); Bc, Gc, Rc = c[..., 0], c[..., 1], c[..., 2]
+        hsv = cv2.cvtColor(c.astype(np.uint8), cv2.COLOR_BGR2HSV); Sc = hsv[..., 1].astype(int)
+        Vc = hsv[..., 2].astype(int)
+        m = (((Rc > 225) & (Sc > 110) & (Gc > 110)) | ((Vc > 235) & (Rc > 235) & (Gc > 200))).astype(np.uint8)
+        vv_, uu_ = np.mgrid[0:m.shape[0], 0:m.shape[1]]; uc = pix(x, y, 1.6)[0] - u0; rx = rr * 1.05 * F / (DMAX - y)
+        m[np.abs(uu_ - uc) > rx] = 0                                   # (pas plus large que le bol)
+        m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((4, 4), np.uint8))
+        n, lab, st, _ = cv2.connectedComponentsWithStats(m); k = np.zeros(m.shape, bool)
+        for i in range(1, n):
+            if st[i, 4] > 30: k |= lab == i
+        k = binary_fill_holes(cv2.morphologyEx(k.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8)) > 0)
+        vb = int(pix(x, y + rr * 0.9, 1.42)[1]) - v0; k[max(0, vb):] = False
+        FLM[v0:v1, u0:u1] = np.maximum(FLM[v0:v1, u0:u1], k.astype(np.uint8) * 255)
+    fl = cv2.resize(FLM, (AW, AH), interpolation=cv2.INTER_AREA)
+else:
+    fl = cv2.resize((IDX == I_FLAMME).astype(np.uint8) * 255, (AW, AH), interpolation=cv2.INTER_AREA)
 fl = cv2.dilate(fl, np.ones((3, 3), np.uint8))
 anim = np.zeros((AH, AW, 3), np.uint8); anim[..., 2] = cv2.GaussianBlur(fl, (0, 0), 1.2)
+if PEINT:   # (bleu : ce que la nappe de feu ne doit pas repeindre — le cristal, Raban, Elyra : leur lumière seulement)
+    garde = np.zeros((H, W), np.uint8)
+    for k_ in ('cristal', 'elyra'): garde[MASQ[k_]] = 255
+    garde = cv2.dilate(garde, np.ones((9, 9), np.uint8))
+    anim[..., 0] = cv2.GaussianBlur(cv2.resize(garde, (AW, AH), interpolation=cv2.INTER_AREA), (0, 0), 1.5)
 cv2.imwrite(os.path.join(OUT, 'anim.png'), anim)
 FL = []
 for o in FLAMMES:
@@ -69,6 +116,12 @@ for o in FLAMMES:
 
 # ---------- les portes des gardes ----------
 PM = (IDX == I_PORTE).astype(np.uint8) * 255
+if PEINT:   # (les battants peints : le rectangle de chaque porte (temple.PORTES, d'après la peinture), moins ce qui est devant (les colonnes))
+    PM = np.zeros((H, W), np.uint8)
+    for p in PORTES:
+        u0, v0 = pix(p['x'] - p['larg'] / 2, 0.0, p['haut']); u1, v1 = pix(p['x'] + p['larg'] / 2, 0.0, 0.0)
+        PM[int(v0) + 8:int(v1) - 2, int(u0) + 4:int(u1) - 3] = 255
+    for m_ in MASQ.values(): PM[m_] = 0
 ys_, xs_ = np.nonzero(PM); PR = (int(xs_.min()) - 40, max(0, int(ys_.min()) - 40), int(xs_.max()) + 40, int(ys_.max()) + 20)
 pw, ph = (PR[2] - PR[0]) // 2, (PR[3] - PR[1]) // 2
 cv2.imwrite(os.path.join(OUT, 'portes.png'), cv2.resize(PM[PR[1]:PR[3], PR[0]:PR[2]], (pw, ph), interpolation=cv2.INTER_AREA))
@@ -81,7 +134,7 @@ print('portes', PORTES_J, 'rect', PR)
 
 # ---------- les lumières (pour les personnages en 3D : les mêmes que dans Blender, à peu près) ----------
 C, E = CRISTAL, ELYRA
-LUM = [dict(x=C['x'], y=C['y'] + 0.2, z=5.2, coul=0x9a70ff, I=1, dist=14, ombre=True, nom='cristal', type='cristal'),
+LUM = [dict(x=C['x'], y=C['y'] + 0.2, z=5.2, coul=0xffb8c8 if PEINT else 0x9a70ff, I=1, dist=14, ombre=True, nom='cristal', type='cristal'),
        dict(x=E['x'] + 0.2, y=E['y'] + 0.3, z=2.4, coul=0xffc060, I=1, dist=12, ombre=True, nom='elyra', type='cristal')]
 for o in FLAMMES:
     _, x, y, r = o['forme']; LUM.append(dict(x=x, y=y, z=1.9, coul=0xff9a40, I=1, dist=9, ombre=True, nom='torche_' + o['nom'], type='feu'))
@@ -95,8 +148,10 @@ LUM.append(dict(x=CONSOLE['ici'][0], y=CONSOLE['ici'][1], z=1.6, coul=0x60e0ff, 
 # ---------- les lueurs qui respirent (6) ----------
 def lueur(x, y, z, coul, rayon):
     u, v_ = pix(x, y, z); return dict(u=round(u, 1), v=round(v_, 1), r=round(rayon * F / (DMAX - y), 1), coul=coul, x=x, y=y, z=z, larg=rayon)
-CR = [lueur(C['x'], C['y'], 3.0, 0x9a6bff, 1.6), lueur(E['x'], E['y'], 1.6, 0xffc860, 0.9), lueur(LANTERNES['or_'][0], LANTERNES['or_'][1], 2.2, 0xffc060, 0.55),
-      lueur(LANTERNES['rouge'][0], LANTERNES['rouge'][1], 2.2, 0xff3020, 0.55), lueur(-0.8, 9.3, 1.1, 0x60e8ff, 0.6), lueur(C['x'], C['y'], 5.4, 0xb090ff, 0.8)]
+CR = [lueur(C['x'], C['y'], 3.0, 0xff7080 if PEINT else 0x9a6bff, 1.0 if PEINT else 1.6), lueur(E['x'], E['y'], 1.6, 0xffc860, 0.9), lueur(LANTERNES['or_'][0], LANTERNES['or_'][1], 2.2, 0xffc060, 0.55),
+      lueur(LANTERNES['rouge'][0], LANTERNES['rouge'][1], 2.2, 0xff3020, 0.55), lueur((CONSOLE['x0'] + CONSOLE['x1']) / 2 + 0.2, (CONSOLE['y0'] + CONSOLE['y1']) / 2, CONSOLE['h'] + 0.05, 0x60e8ff, 0.6), lueur(C['x'], C['y'], 5.4, 0xe8f0ff if PEINT else 0xb090ff, 0.8)]
+if PEINT:   # (6 déc., 17 h 56 : combien de petites lueurs montent de chacune — des grains d'or autour d'Elyra, quelques braises rouges du cristal, rien ailleurs)
+    for c_, n_ in zip(CR, (5, 12, 0, 0, 0, 0)): c_['part'] = n_
 
 # ---------- les cases (0,2 pas) pour le reste du moteur ----------
 PAS, X0G, NX, NY = 0.2, -2.0, 180, 108
@@ -126,7 +181,7 @@ J = {'image': [W, H], 'tex': TEX, 'f': F, 'cx': CX, 'cy': CY, 'phi': 0.0, 'camH'
      'lumieres': LUM, 'flammes': FL, 'cristaux': CR, 'eaux': [],
      'portes': PORTES_J, 'portesRect': list(PR),
      'mannequin': {'x': -90.0, 'y': -90.0}, 'depart': {'x': NICHE['depart'][0], 'y': NICHE['depart'][1]},
-     'ambiance': 'temple-provisoire',
+     'ambiance': 'temple-peint' if PEINT else 'temple-provisoire',
      'temple': {'grosbec': GROSBEC, 'aura': AURA_R, 'cristal': CRISTAL, 'elyra': ELYRA, 'console': CONSOLE, 'lanternes': LANTERNES, 'niche': NICHE}}
 json.dump(J, open(os.path.join(OUT, 'salle.json'), 'w'), separators=(',', ':'), default=float)
 
