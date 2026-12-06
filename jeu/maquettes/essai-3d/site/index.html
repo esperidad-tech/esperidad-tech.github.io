@@ -72,6 +72,23 @@ body:not(.barde):not(.pisteur) .bt,body:not(.barde):not(.pisteur) #zone,body:not
 body.ombre .p{border-color:#a06bff!important;box-shadow:0 0 14px rgba(150,90,255,.8)}
 #voile{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse at 50% 50%,rgba(40,10,80,0) 35%,rgba(40,10,80,.55) 100%)}
 body.ombre #voile{opacity:1}
+/* ON VOIT QU'UN SORT SE LANCE (6 déc., 14 h) : la barre de lancement, le bouton qui se remplit, les autres qui s'assombrissent */
+#lance{position:fixed;left:50%;bottom:calc(108px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(34vw,250px);height:15px;z-index:6;display:none;background:rgba(10,12,20,.8);border:2px solid rgba(255,255,255,.8);border-radius:9px;pointer-events:none;--c:#5cc8ff;box-sizing:border-box}
+body.combat #lance{bottom:calc(74px + env(safe-area-inset-bottom))}
+#lance i{display:block;height:100%;width:0;border-radius:7px;background:var(--c);box-shadow:0 0 10px var(--c)}
+#lance span{position:absolute;left:-28px;top:50%;transform:translateY(-50%);font-size:1.15rem;line-height:1}
+#lance.parti i{background:#fff;box-shadow:0 0 14px #fff}
+#lance.coupe{border-color:#ff5a4a}
+#lance.coupe i{background:#e2473a;box-shadow:none}
+.bt.b.lance{background:conic-gradient(var(--c) calc(var(--k,0) * 1turn),rgba(10,16,30,.55) 0);box-shadow:0 0 0 3px rgba(255,255,255,.92),0 0 18px 5px var(--c);border-color:#fff}
+.bt.b.attend{opacity:.38;filter:grayscale(.7)}
+/* LE LASER D'UNE LANTERNE (6 déc., 14 h 05 : « on le voit pas forcément vu que c'est sur le côté de l'écran ») : le bord de l'écran s'allume du côté d'où il vient */
+#cote{position:fixed;top:0;bottom:0;width:17vw;pointer-events:none;z-index:2;opacity:0;transition:opacity .25s;--c:#ffc94a}
+#cote.g{left:0;opacity:.4;background:linear-gradient(90deg,var(--c),transparent)}
+#cote.d{right:0;opacity:.4;background:linear-gradient(270deg,var(--c),transparent)}
+#cote.actif{animation:cote .45s ease-in-out infinite alternate}
+#cote.coupe{opacity:.16}
+@keyframes cote{from{opacity:.35}to{opacity:.8}}
 /* LE COMBAT ENTIER (6 déc.) : un bouton jaune pour le lancer ; pendant le combat, les boutons d'essai s'effacent */
 #bCombat{position:fixed;left:50%;bottom:calc(60px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;padding:9px 18px;font-size:1.05rem}
 #bCombat:active{transform:translateX(-50%) translateY(2px)}
@@ -135,6 +152,7 @@ body.combat #tiers{display:flex}
 <div id="vieHeros"><i></i><b>♥ 100</b></div>
 <div id="vieArmure"><i></i><b></b></div>
 <button id="bParle">🗣 Grosbec</button>
+<div id="lance"><span></span><i></i></div>
 <button id="bCombat" class="jaune">▶ Combat</button>
 <button id="bPause" aria-label="Pause">⏸</button>
 <div id="tiers"><i></i><i></i><i></i></div>
@@ -143,6 +161,7 @@ body.combat #tiers{display:flex}
 <button id="bPisteur">🗡️ Pisteur</button>
 <div id="mort"></div>
 <div id="eclair"></div>
+<div id="cote"></div>
 <div id="code"><div class="boite"><div class="cri"></div><div class="cases"><i></i><i></i><i></i></div><div class="touches"></div><div class="bas"><button class="gris" id="cEfface" aria-label="Effacer">⌫</button><button class="gris" id="cFerme" aria-label="Fermer">✕</button></div></div></div>
 <div id="menu"><button class="jaune" id="mReprendre">▶ Reprendre</button><div class="rang"><button class="gris" data-t="1">Tiers 1</button><button class="gris" data-t="2">Tiers 2</button><button class="gris" data-t="3">Tiers 3</button></div><div class="rang"><button class="gris" id="mVie">Vie : 1000</button><button class="gris" id="mPisteur">Pisteur : 15 s</button></div><button class="gris" id="mArret">✕ Arrêter</button></div>
 <div id="fin"><div class="titre">🏆</div><div id="finT"></div><button class="jaune" id="fRejouer">▶ Rejouer</button></div>

@@ -1115,6 +1115,82 @@ vif). Réglages : la teinte (1,28 ; 0,86 ; 0,66), la force du reflet (0,95), jus
 - Avec cette mise en ligne sont partis aussi `pisteur/sol.png` et `pisteur/prof.png` de l'autre conversation (ils vont avec le
   `salle.json` qui est dans `essai3d.js`).
 
+## Les retours de Romain après son essai de la phase 2 (6 décembre ; en ligne à 14 h 59, version 1796565581-55ab)
+
+Romain a joué la phase 2 enchaînée, puis, à la voix, de 14 h à 14 h 09 : « Bon, il y a plusieurs trucs que je changerais. » Sa liste,
+point par point, avec ce qui a été fait. Tout est dans `src/main.js` : le bloc « ON VOIT QU'UN SORT SE LANCE », le bloc « LES RETOURS
+DE ROMAIN APRÈS SON ESSAI DE LA PHASE 2 ENCHAÎNÉE » (les outils communs), et des retouches signées « 6 déc. » dans les fonctions de
+l'orbe, du laser, de la coque, des doigts et de la danse. Les chiffres sont dans `P2R`, `ORBE` et `SAUT_PLUS`.
+
+1. **« Quand on lance un sort, il faut qu'on voie que le sort est lancé »** (« un truc très important […] quand on appuie, on n'a aucun
+   indicateur que le sort est en train de se lancer »). Proposé, accepté (« Ok, ça me va ») : une **barre de lancement** au-dessus de la
+   barre de vie, dans la couleur du sort, sans chiffres (pleine : le sort part, un éclat blanc ; coupé : elle devient rouge) ; **le bouton
+   touché s'allume et se remplit**, les autres boutons de sort s'assombrissent ; **un cercle de lumière sous le héros** se remplit en même
+   temps ; la lueur du luth est plus forte (`LANCE`, `majLance`, `#lance`).
+2. **« Dans le premier tiers, il y a beaucoup de robots réparateurs »** : ils étaient tirés faute de mieux (c'est la seule attaque
+   possible pendant un coup de poing ou pendant que les cristaux tombent) : une arrivée toutes les 17 s. Maintenant (`P2R.rep`) : **25 s
+   au moins entre deux arrivées**, la première pas avant 12 s, **un seul robot deux fois sur trois** ; s'il n'a rien d'autre à faire,
+   Grosbec attend. Mesuré : 2 arrivées en 90 s (5 avant). ⚠ Ces chiffres sont de Claude.
+3. **« Le sort de la bulle, c'est pas clair »** (« le boss, il doit faire une animation avant de mettre sa bulle, et sa bulle, elle doit
+   évoluer pour qu'on ait vraiment un timer […] un timer un peu visuel : la bulle, elle grossit ou alors elle rougit, on montre que ça va
+   exploser »). C'est la coque du troisième tiers (il dit aussi « le bouclier »). **L'annonce** : il tape du pied (0,8 s ; au troisième
+   tiers ce geste ne sert qu'à ça), l'énergie monte de ses pieds, la coque jaillit quand le pied frappe ; pendant l'annonce, les sorts
+   touchent encore Grosbec. **Le minuteur, c'est elle** : elle grossit (de 2,4 à 4,1), passe de l'or au rouge, **se remplit de rouge de
+   bas en haut comme une jauge** (pleine : elle explose), bat de plus en plus vite ; les 2 dernières secondes : éclairs blancs,
+   étincelles, la place tremble. **Chaque coup reçu la fissure** (on voit où l'on en est des 50 points). La bulle bleue d'entre deux
+   tiers n'a pas changé. (`lancerCoque`, `avancerTiers3`, `sphereEnergie` : `jauge`, `fente`.)
+4. **« Les petites orbes qui se posent au sol : ça aurait été bien qu'il y ait une ombre sur le sol »** (« on sait pas exactement où
+   elle est. À chaque fois, on galère à la trouver ») : **une ombre noire** juste sous elle (et là où elle va tomber, pendant qu'elle
+   vole) ; sa lueur au sol est plus petite, pour que l'ombre se voie.
+5. **« Le timing de l'orbe, on sait pas trop »** (« c'est le même problème que le bouclier ») : **le cercle de son explosion est tracé au
+   sol, à sa vraie taille (3,4 pas), et se remplit comme une horloge** dans la couleur de l'orbe, puis vire au rouge ; plein, elle
+   explose. Au milieu, un petit rond : l'endroit exact où marcher pour la prendre. Portée, le cercle suit le héros.
+6. **« J'ai l'impression que quand l'orbe explose, ça fait pas de dégâts »** : elle enlevait bien 20 points à moins de 3,4 pas (vérifié :
+   20 à 3,2 pas, rien à 3,6), mais rien ne montrait jusqu'où. Maintenant le cercle le montre d'avance ; à l'explosion tout le cercle
+   s'allume, 46 étincelles, la place tremble plus fort. Les 20 points n'ont pas changé.
+7. **« Je sais pas si c'est facile à comprendre qu'il faut amener à droite ou à gauche »** : **un fil de lumière** relie l'orbe à SA
+   lanterne (des perles qui filent vers la lanterne), **une colonne de lumière** descend dans cette lanterne, son halo est plus fort ;
+   l'autre lanterne reste éteinte.
+8. **« Il y a plusieurs fois où j'ai sauté, je me suis retrouvé coincé derrière la faille »** (« il faudrait agrandir un peu le saut ») :
+   mesuré, les crevasses font jusqu'à **5,3 pas** de large (marges comprises), et le saut ne s'allongeait que jusqu'à 4,7 : on ne
+   passait pas partout, même collé au bord. `SAUT_PLUS` : 1,5 → **3,5** (le saut va jusqu'à 6,5 pas au-dessus d'une crevasse, et monte
+   plus haut ; ailleurs il fait toujours 3 pas). Vérifié : depuis le bord, on passe partout, dans les deux sens (76 traversées).
+9. **« Les lasers de soin, à la fin, il faut bien qu'on voie que Grosbec se fait soigner »** : chaque seconde **un « + » vert** monte à
+   côté de lui (pour les réparateurs aussi) ; sous un laser, **une lumière verte sur son armure** et des étincelles vertes qui montent ;
+   sa barre passe au vert (déjà là).
+10. **« Les lasers, je trouve qu'ils soignent trop »** : de 10 à 40 points par seconde → **de 5 à 20** (100 points au lieu de 200 s'il
+    n'est pas coupé). ⚠ Chiffre de Claude.
+11. **« On le voit pas forcément vu que c'est sur le côté de l'écran […] qu'il faut aller là-bas, de l'autre côté de la salle »** : le
+    laser est presque **deux fois plus large**, bien visible dès les 3 s de répit ; **des vagues de lumière courent de la lanterne vers
+    Grosbec** ; sa trace au sol est **une large bande éclairée**, de la largeur exacte où on le coupe (0,8 pas de chaque côté), avec des
+    chevrons qui filent vers Grosbec : on voit qu'on peut le couper n'importe où sur sa ligne ; **le bord de l'écran s'allume** du côté
+    d'où il vient (doré à gauche, rouge à droite ; il clignote quand il soigne, s'éteint presque quand on le coupe) (`#cote`).
+12. **« J'aimerais bien qu'il y ait un peu plus d'effet quand il fait sa main au sol, les rayons qui partent de sa main »** : **un trait
+    d'énergie descend de sa main jusqu'au pied des marches** ; les lignes **partent** de là (un front de lumière file jusqu'au fond en une
+    demi-seconde) ; des perles de lumière les parcourent et des braises en montent pendant qu'elles chauffent ; à l'éclat, une onde
+    blanche les remonte et **un mur d'étincelles** jaillit de chaque ligne.
+13. **« Au niveau de la danse, j'aimerais bien que tu rajoutes des effets de particules un petit peu quand ça explose […] Mais que ça
+    soit pas trop lourd pour le téléphone »** : 120 étincelles jaillissent des anneaux qui explosent.
+    **Pour le téléphone** : toutes les étincelles ajoutées aujourd'hui (danse, lignes, coque, orbe, soin) sont des points d'UN seul objet
+    (`ETI`, 360 points au plus) : **un seul dessin par image**, rien n'est créé ni jeté en jeu. Les rubans de lumière (laser, fil de
+    l'orbe, colonne, trait de la main) partagent un seul programme de dessin (`matFlux`).
+
+**Pas fait, en attente de sa réponse** : **« Au niveau des sons, il y a aucun son nulle part »** (proposé : les fabriquer par programme,
+comme dans le reste du jeu, sans crédits) ; **« Grosbec, entre les phases, il est censé être une forme différente »** (proposé : tout de
+suite par programme — le ventre ouvert au deuxième tiers, le bras brisé et la main d'énergie au troisième —, ou plus tard de vrais
+modèles sur Higgsfield, où il reste 2 crédits).
+
+**Vérifié** : `outils/essai_retours.py regles` (39 règles : le sort qu'on voit, les réparateurs, l'orbe, le laser, le bouclier,
+la main au sol, la danse, le saut), `saut` (la traversée des crevasses), `photos` → `captures/retours-6dec/` ; `essai_phase2.py tout`
+(52 règles ; trois ajustées aux nouveaux chiffres : le soin du laser, l'annonce de la coque) ; les anciens essais (`essai_tiers2.py
+regles`, `essai_reparateurs.py regles`, `essai_reparateurs_reserve.py`, `essai_cible.py`, `essai_sorts_cristaux.py`,
+`essai_enchaine.py`, `essai_centre.py vite`, `essai_fusion.py`, `essai_webkit_phase2.py`, `essai_webkit_tiers2.py`,
+`essai_webkit_rep.py`) ; `mesure_programmes.py` : **aucun programme de dessin préparé en cours de jeu** pour ce qui a été ajouté (37 au
+chargement, 37 à la fin : le sort, l'orbe, le laser, le bouclier, la main au sol, la danse) — donc pas de gel à la première apparition.
+(`mesure_acoups.py tiers3` existe, mais ses durées d'image sont fausses dès qu'une vidéo tourne plus de 4 s dans la même mesure : le
+jeu avancé pas à pas recale la vidéo à chaque image. S'y fier seulement pour les colonnes « + programme, + image ».)
+**Pas vérifié** : rien sur un vrai téléphone ; les chiffres choisis (25 s, 5 à 20, 6,5 pas) attendent son avis en jouant.
+
 ## La phase 2 en entier : les trois tiers enchaînés (6 décembre ; en ligne à 10 h 33, version 1796549582-99f0)
 
 Romain, à la voix (6 décembre, 9 h 38) : « Normalement tu as tout ce qu'il faut pour faire toute la phase 2. Avec tous les

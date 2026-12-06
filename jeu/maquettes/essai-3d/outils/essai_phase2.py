@@ -141,7 +141,7 @@ with sync_playwright() as p:
         # le rayon
         E("__essai.armure.vie = 500; __essai.lancerRayon('or'); __essai.avancer(2.9)"); v0 = E("__essai.armure.vie")
         E("__essai.avancer(0.3); __essai.avancer(1.0)"); v1 = E("__essai.armure.vie")
-        regle('le rayon : 3 s sans soigner, puis Grosbec reprend de la vie (environ 10 par seconde au début)', v0 == 500 and 9 < v1 - 500 < 17, [v0, round(v1, 1)])
+        regle('le rayon : 3 s sans soigner, puis Grosbec reprend de la vie (environ 5 par seconde au début ; 10 avant le 6 décembre, 14 h)', v0 == 500 and 4.5 < v1 - 500 < 8.5, [v0, round(v1, 1)])
         E("__essai.lancerDoigts()"); a = E("__essai.T3.doigts.a"); ec = [round((a[i + 1] - a[i]) * 180 / 3.14159265, 1) for i in range(4)]
         trace = E("(() => { const L = __essai.RECEP.or, out = []; for (let u = 0; u <= 1; u += 0.02) { const x = L.x + (10.62 - L.x) * u, y = L.y + (-9.45 - L.y) * u; if (y > 0.5) out.push(__essai.surDoigt(__essai.T3.doigts.a, x, y, 0.3)); } return out; })()")
         regle('avec un rayon : la main se resserre (22°), et aucun doigt sur le rayon', ec == [22, 22, 22, 22] and not any(trace), ec)
@@ -155,10 +155,10 @@ with sync_playwright() as p:
         regle('le héros mort : plus de rayon', E("!__essai.T3.rayon") and E("__essai.h.terre > 0"))
         E("__essai.T3.tR = 0; __essai.avancer(0.3)"); regle('pas de nouveau rayon tant qu\'il est à terre', E("!__essai.T3.rayon")); E("__essai.T3.tR = 9999; __essai.avancer(10.5); __essai.h.protege = 0")
         # la coque
-        E("__essai.armure.vie = 500; __essai.lancerCoque(); __essai.avancer(0.5)"); r = [E("__essai.blesserArmure(10)") for k in range(4)]; e1 = E("({ arm: __essai.armure.vie, pv: __essai.T3.coque.pv })")
+        E("__essai.armure.vie = 500; __essai.lancerCoque(); __essai.avancer(0.8 + 0.5)"); r = [E("__essai.blesserArmure(10)") for k in range(4)]; e1 = E("({ arm: __essai.armure.vie, pv: __essai.T3.coque.pv })")
         r5 = E("__essai.blesserArmure(10)"); E("__essai.avancer(0.5)"); r6 = E("__essai.blesserArmure(10)")
         regle('la coque prend les coups à la place de Grosbec ; à 50 points elle casse, et il redevient vulnérable', r == ['coque'] * 4 and e1 == {'arm': 500, 'pv': 10} and r5 == 'coque' and r6 == 10 and E("__essai.armure.vie") == 490, [r, e1, r5, r6])
-        E("__essai.h.vie = 100; __essai.lancerCoque(); __essai.avancer(7.9)"); v1 = E("__essai.h.vie"); E("__essai.avancer(0.3)"); v2 = E("__essai.h.vie")
+        E("__essai.h.vie = 100; __essai.lancerCoque(); __essai.avancer(0.8 + 7.9)"); v1 = E("__essai.h.vie"); E("__essai.avancer(0.3)"); v2 = E("__essai.h.vie")
         regle('pas cassée en 8 s : elle explose dans toute la place, 60 points', v1 == 100 and v2 == 40, [v1, v2])
         E("__essai.avancer(3); __essai.h.vie = 100")
         # la danse des anneaux
@@ -195,7 +195,7 @@ with sync_playwright() as p:
         E("__essai.avancer(0.38)"); photo('t3-doigts-eclat')
         E("__essai.avancer(2); __essai.h.vie = 100; __essai.h.terre = 0; __essai.armure.vie = 600; __essai.lancerRayon('or'); __essai.avancer(4.2)"); photo('t3-rayon')
         E("__essai.h.x = 2.9; __essai.h.y = 12.6; __essai.avancer(0.9)"); photo('t3-rayon-coupe')
-        E("__essai.h.x = 9.4; __essai.h.y = 9; __essai.avancer(7); __essai.h.vie = 100; __essai.lancerCoque(); __essai.avancer(5.5)"); photo('t3-coque')
+        E("__essai.h.x = 9.4; __essai.h.y = 9; __essai.avancer(7); __essai.h.vie = 100; __essai.lancerCoque(); __essai.avancer(0.8 + 5.5)"); photo('t3-coque')
         E("__essai.T3.coque.pv = 1; __essai.blesserArmure(10); __essai.avancer(3); __essai.h.x = 10.6; __essai.h.y = 6.2; __essai.lancerDanse(); __essai.avancer(2.22 + 1.1)"); photo('t3-danse')
         E("__essai.avancer(0.28)"); photo('t3-danse-eclat')
         E("__essai.T3.danse = null; __essai.avancer(1); __essai.h.vie = 100; __essai.blesser(200); __essai.avancer(4)"); photo('mort')
