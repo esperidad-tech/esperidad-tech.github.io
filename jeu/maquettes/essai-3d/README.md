@@ -1239,6 +1239,26 @@ Romain, par écrit, 16 h 14, après avoir rejoué la version de 15 h 49 : « La 
   préparé en cours de jeu) ; photos : `captures/retours-6dec/2-*.jpg`, `7-*.jpg`. **Pas vérifié** : sur un vrai téléphone ; la
   difficulté du deuxième tiers avec deux orbes (personne n'y a joué).
 
+### Les sons ; l'orbe portée, la coque, le rayon (6 décembre ; en ligne à 19 h 26, version 1796581700-c383)
+
+Romain, par écrit, 18 h 36 : « les orbes, quand on les a sur soi, le timer s'arrête, pète plus » ; « 2 secondes de plus sur le
+bouclier de Grosbec, le gros bouclier qui explose » ; « quand on est dans un rayon, un boost de 100 % de dégâts ». Les sons : son go
+de 16 h 14.
+
+- **L'orbe portée** : `o.tp` (son horloge) n'avance qu'au sol (`o.etat === 'sol'`) ; portée, elle ne gonfle plus et ne lâche rien.
+- **La coque** : `P2R.coque.dure = 10` (8 avant).
+- **Le rayon** : `dansRayon()` (le laser est là et coupé par le héros) ; dans `toucheArmure`, `boost` = bonus d'orbe + rayon, dégâts
+  × (1 + boost). « × 2 » à l'entrée, une lueur de la couleur du rayon autour du héros (`OR.aura`).
+- **Les sons** (`src/sons.js`) : le moteur de l'Atelier des sons (`jeu/donjon/essai/sons/moteur.js`), 51 sons faits par programme
+  (rien à télécharger). `son(nom, options)` ; `sonBoucle('rayon')` / `sonArret` pour le bourdon du laser ; un écart minimum entre deux
+  fois le même son. L'audio démarre au premier toucher (`sonInit`). Bouton `#mSon` dans le menu ⏸ (`localStorage`
+  `brumeval-essai3d-son`). `SONS.joues` compte chaque son joué (pour les essais).
+- **Vérifié** : `essai_sons.py tout` (chaque son fabriqué hors ligne et mesuré : aucun muet, aucun qui sature, aucun de plus de 4,6 s ;
+  puis, dans la vraie page, le bon son à chacun des 22 moments du combat, et le bouton du menu) ; `essai_retours.py regles`,
+  `essai_phase2.py tout`, `essai_tiers2.py regles`, `essai_webkit_phase2.py`, `mesure_programmes.py` (aucun programme de dessin préparé
+  en cours de jeu). **Pas vérifié** : l'écoute (Claude ne peut pas entendre) ; un vrai téléphone (iPhone : le son ne part qu'après un
+  toucher, c'est prévu).
+
 ### Grosbec se transforme à chaque tiers (6 décembre ; en ligne à 16 h 54, version 1796572486-9d05)
 
 Romain (14 h 04) : « Grosbec, entre les phases, il est censé être une forme différente » ; go à 16 h 14 : « tu peux t'occuper du chantier
