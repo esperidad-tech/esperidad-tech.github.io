@@ -5995,7 +5995,7 @@ Détail, réglages et choix à valider : `jeu/maquettes/combat-sage/LISEZ-MOI.md
 - **Pas fait** : les trois héros sont encore les petits dessins de la version 16 (les passer en héros en volume : proposé, pas de go). **Pas vérifié** : un vrai téléphone ; si c'est trop facile sans les arrivées par le bas (au robot : 6 min 13 contre 4 min 49, mais il varie beaucoup).
 - Détail : `jeu/maquettes/combat-sage/LISEZ-MOI.md`, « La version 30 » ; le code : `v30/`, `build30_part.py`, `temple/`.
 
-### 15.21 La version 31 : la salle sur presque tout l'écran, les golems plus grands, Grosbec recalé (6 décembre, 1 h 07) [Romain, 6 déc., 0 h 36] — EN LIGNE (MÊME PAGE), PAS ENCORE REJOUÉE PAR ROMAIN
+### 15.21 La version 31 : la salle sur presque tout l'écran, les golems plus grands, Grosbec recalé (6 décembre, 1 h 07) [Romain, 6 déc., 0 h 36] — ✅ VALIDÉE PAR ROMAIN (6 déc., 10 h 01 : « elle est bonne »)
 - **Romain, après avoir joué la version 30** : « il y a un problème de bug avec Grosbec qui se téléporte dès qu'il fait une animation. Ensuite, il y a l'échelle des golems qui sont trop petits. Ensuite, il y a la perspective de la salle. […] Il y a trop de parties d'écran qui servent à rien. Genre, tout le haut, là, il sert à rien. Il n'y a pas beaucoup de place et je trouve que la perspective est trop prononcée, du coup c'est pas très pratique. »
 - **Fait** (même adresse : https://claude.ai/artifact/P4QZRCMtnNvHLgPeGrZkny, version `1796515641-fde9`) :
   - **Grosbec** : les planches refaites par la conversation de l'Alchimiste (sa version 18 : chaque geste calé sur son image de départ) ; il ne saute plus.
@@ -6013,8 +6013,15 @@ Détail, réglages et choix à valider : `jeu/maquettes/combat-sage/LISEZ-MOI.md
   - **Les trois héros = les héros du jeu en volume, en tenue de combat** (§ 13.94 et suivants) : le Sage (tresse à perles, robe bleue, bâton à cristal), **dans huit directions sans image retournée**, qui court, et lève son bâton quand on grave ; **le Barde de son combat**, de dos (chapeau à plume, luth, clavier dans le dos), qui bat la mesure et gratte quand il tire sur Grosbec ; **l'Alchimiste de son combat**, de dos (fioles, sacoches, chignon), qui lance sa fiole. Dessinés une fois hors du jeu, en planches (`v32/heros.py`).
   - **La fenêtre des cartes** : le bug (la ligne du build tombait dans la colonne de l'image et écrasait le texte) est corrigé ; chaque carte a **un bandeau à la couleur de sa famille** (jaune rune, violet sort, vert cadeau, bleu clair bâton, or build), le nom en gros, le niveau en points, le texte sur toute la largeur avec **les chiffres en jaune** ; les trois tiennent sur un téléphone.
 - **Les règles ne changent pas.**
-- **À valider** [Claude] : la taille des héros (116 : celle d'un faucheur sans sa faux) ; les textes des cartes, pas raccourcis.
+- **La taille des héros (116)** : ✅ validée par Romain le 6 décembre à 10 h 01. Les textes des cartes : raccourcis en version 33 (§ 15.23).
 - Détail : `jeu/maquettes/combat-sage/LISEZ-MOI.md`, « La version 32 ».
+
+### 15.23 La version 33 : les textes des cartes au plus court (6 décembre, 10 h 07) [Romain, 6 déc., 10 h 01] — EN LIGNE (MÊME PAGE)
+- **Romain** : « Essaie de réduire au maximum que tu peux, vraiment au maximum, le texte des cartes. Parce qu'on doit pouvoir lire vite. Après, la version d'hier soir, elle est bonne. La taille des héros, c'est bon. »
+- **✅ Validé par Romain** : la version 31 (§ 15.21 : la salle sur presque tout l'écran, les golems × 1,75, presque plus de perspective) et la taille des héros (§ 15.22).
+- **Règle [Romain] : un texte de carte se lit vite.** Une carte dit ce qu'elle fait en quelques mots, avec le chiffre qui change. À garder pour toutes les cartes à choisir en plein combat (les autres combats aussi).
+- **Fait** (version `1796548057-7b14`) : 43 cartes, 122 textes réécrits (32 lettres en moyenne au lieu de 78), plus gros ; le titre « Choisis un pouvoir » ; l'étiquette du build en court (« + Trait large = Volcan », « Prépare : Volcan »). Les textes longs des règles restent pour le détail d'un pouvoir et l'aide-mémoire.
+- Détail : `jeu/maquettes/combat-sage/LISEZ-MOI.md`, « La version 33 » ; `v33/textes-courts.js`.
 
 ## 16. L'enquête 10, le combat final — le combat du Barde contre Grosbec, et les modèles de la ville d'en bas (maquette, 24 novembre, version 11) — HORS DU JEU, RIEN EN LIGNE SUR LE SITE, PAS ENCORE SUR GITHUB
 

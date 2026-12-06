@@ -99,7 +99,7 @@ entre30("    burst(a.x, a.y + F, 7 + Math.round(P.bw / 8), { k: 'rock', col: '#3
 # ---------- 7. les images préparées : plus rien à « cuire » (les planches sont chargées, puis recopiées) ----------
 entre30("  // les golems et Grosbec sont cuits à la taille de l'écran (on ne les recuit que si elle change vraiment)\n", "}\n// ----- particules (cailloux, poussière, étincelles) -----", "")
 rep30("${Golems.cuits} + ${Object.keys(GB.im).length} images", "${Films.prets()} planches${GB.ok ? ' + Grosbec' : ''}${Temple.pret ? ' + temple' : ''}")
-rep30("Mesures (version 29)", "Mesures (version 32)")
+rep30("Mesures (version 29)", "Mesures (version 33)")
 rep30("  if (R8.cuit > 0 || Golems.cuits !== QUAL.gc) { if (R8.cuit > 0) R8.cuit--; QUAL.gc = Golems.cuits; return; }", "  if (R8.cuit > 0) { R8.cuit--; return; }")
 i = h.index("get cuits() { return [Golems.cuits"); j = h.index("\n", i)
 h = h[:i] + "get cuits() { return [Films.prets(), GB.ok ? 1 : 0, Temple.pret ? 1 : 0]; }, get caches() { return [TEXTES.size, MOTS.size]; }, get vue() { return view(); }, get portails() { return PORTAILS; }, get tirs() { return R8.tirs; }, pk: pkDe, geste: (g, m) => { GB.g = { film: g, mir: m || 1, t0: R8.t }; }, get dpr() { return R8.dpr; } };" + h[j:]
@@ -124,7 +124,7 @@ rep30("body.plein .stage{position:fixed;inset:0;width:100vw;height:100vh;height:
 rep30('<button class="tool" id="bPlein"', '<button class="tool" id="bEcran" hidden aria-label="Remonter le bas du jeu" title="Le bas du jeu est caché ? Remonte-le">⇕</button><button class="tool" id="bPlein"')
 rep30('<canvas id="cv" aria-label="La grande salle de Grosbec"></canvas>', '<canvas id="cv" aria-label="Le temple : le parvis où le Sage protège ses amis"></canvas>')
 i = h.index('  <p>Maquette n° 29'); j = h.index('\n', i)
-h = h[:i] + "  <p>Maquette n° 32 : le combat du Sage dans le temple (la salle du Barde et de l’Alchimiste), avec les golems filmés et Grosbec filmé. Les règles sont celles de la version 29 ; les golems sortent de portails, au fond et sur les côtés.</p>" + h[j:]
+h = h[:i] + "  <p>Maquette n° 33 : le combat du Sage dans le temple (la salle du Barde et de l’Alchimiste), avec les golems filmés et Grosbec filmé. Les règles sont celles de la version 29 ; les golems sortent de portails, au fond et sur les côtés.</p>" + h[j:]
 rep30("new ResizeObserver(resize).observe(stage);", """new ResizeObserver(resize).observe(stage);
 // ----- LA PLACE DU JEU À L'ÉCRAN (repris du combat de l'Alchimiste, 5 déc. au soir : dans l'appli Claude, la page peut être plus haute
 // que ce qu'on voit — son bas passe sous la barre de l'appli). 1. On mesure la partie de la page qu'on VOIT (un IntersectionObserver le
@@ -225,13 +225,15 @@ entre30("function showChoice() {", "function pause(on) {", r"""function showChoi
   if (brush) setBrush(false);
   const box = $('cartes'); box.innerHTML = '';
   const teinte = (c, a) => `rgba(${parseInt(c.slice(1, 3), 16)},${parseInt(c.slice(3, 5), 16)},${parseInt(c.slice(5, 7), 16)},${a})`;
-  const chiffres = x => x.replace(/(\d+(?:[,.]\d+)?(?:\s?%)?(?:\s(?:secondes?|dégâts?|fois))?)/g, '<b>$1</b>');     // les chiffres ressortent
+  const chiffres = x => x.replace(/([+−×]?\d+(?:[,.]\d+)?(?:\s(?:secondes?|dégâts?|fois|s)(?![a-zà-ÿ]))?)/g, '<b>$1</b>');     // les chiffres ressortent
   for (const id of s.choice.cards) {
     const C = G.CARDS[id], combo = C.fam === 'combo', l = id === 'soin' ? 0 : G.lv(s, id) + 1, f = FAM[C.fam], max = Math.min(3, C.max || 1);
     const b = document.createElement('button'); b.className = 'carte' + (combo ? ' combo' : ''); b.style.setProperty('--c', f[1]); b.style.setProperty('--cf', teinte(f[1], 0.17)); b.style.setProperty('--cb', teinte(f[1], 0.55));
-    const niv = !l ? '' : `<span class="niv"><span class="pts">${combo ? '★'.repeat(l) + '<i>' + '★'.repeat(3 - l) + '</i>' : '●'.repeat(Math.min(l, max)) + '<i>' + '●'.repeat(Math.max(0, max - l)) + '</i>'}</span><small>${l === 1 ? 'nouveau' : 'niveau ' + l}</small></span>`;
-    const pour = combo ? (l === 1 ? `${G.CARDS[C.of[0]].ic} ${G.CARDS[C.of[0]].nom} + ${G.CARDS[C.of[1]].ic} ${G.CARDS[C.of[1]].nom}` : '') : G.hint(s, id);
-    b.innerHTML = `<span class="tete"><span class="ic">${C.ic}</span><span class="noms"><span class="fam">${f[0]}</span><span class="nom">${C.nom}</span></span>${niv}</span><span class="txt">${chiffres(C.txt(l || 1))}</span>${pour ? `<span class="pour">${combo ? '' : '🧩 '}${pour}</span>` : ''}`;
+    const niv = !l ? '' : `<span class="niv"><span class="pts">${combo ? '★'.repeat(l) + '<i>' + '★'.repeat(3 - l) + '</i>' : '●'.repeat(Math.min(l, max)) + '<i>' + '●'.repeat(Math.max(0, max - l)) + '</i>'}</span>${l === 1 ? '<small>nouveau</small>' : ''}</span>`;
+    // VERSION 33 : le texte COURT de la carte (v33/textes-courts.js) ; la ligne du build, courte elle aussi (« + Trait large = Volcan », « Prépare : Volcan »)
+    const T = COURT[id], txt = T ? T[Math.min(T.length, l || 1) - 1] : C.txt(l || 1), sansP = x => x.replace(/\s*\(.*\)$/, '');
+    const h1 = combo ? '' : G.hint(s, id), m1 = /^Avec « (.+) » : (.+)$/.exec(h1), m2 = /^Prépare : (.+)$/.exec(h1), pour = m1 ? `+ ${m1[1]} = ${sansP(m1[2])}` : m2 ? `Prépare : ${sansP(m2[1])}` : h1;
+    b.innerHTML = `<span class="tete"><span class="ic">${C.ic}</span><span class="noms"><span class="fam">${f[0]}</span><span class="nom">${sansP(C.nom)}</span></span>${niv}</span><span class="txt">${chiffres(txt)}</span>${pour ? `<span class="pour">🧩 ${pour}</span>` : ''}`;
     b.onclick = () => { SON.play(combo ? 'combo' : 'card'); G.choose(s, id); $('ovChoix').hidden = true; last = 0; if (document.activeElement) document.activeElement.blur(); };
     box.appendChild(b);
   }
@@ -264,11 +266,19 @@ rep30("@media (max-width:620px){.cartes{grid-template-columns:1fr;gap:8px}.carte
 @media (max-width:620px){.cartes{grid-template-columns:1fr;gap:8px}.choixcard{padding:13px 12px}.carte .txt{font-size:14.5px}}
 @media (min-width:621px){.carte .tete{padding:11px 12px}.carte .nom{font-size:19px}.carte .txt{font-size:16px;padding:2px 14px 0}.carte .pour{margin:auto 12px 0;font-size:13px}}""")
 
+rep30('<h2>Une page du grimoire !</h2><p>Choisis un pouvoir. Le combat attend.</p><div class="cartes" id="cartes"></div>', '<h2>Choisis un pouvoir</h2><div class="cartes" id="cartes"></div>')
+rep30(".carte .txt{padding:0 12px;font-size:15px;line-height:1.32;color:#dde5f8}", ".carte .txt{padding:1px 12px 0;font-size:17px;line-height:1.25;font-weight:700;color:#eef2fc}")
+rep30("@media (max-width:620px){.cartes{grid-template-columns:1fr;gap:8px}.choixcard{padding:13px 12px}.carte .txt{font-size:14.5px}}", "@media (max-width:620px){.cartes{grid-template-columns:1fr;gap:9px}.choixcard{padding:13px 12px}}")
+rep30(".carte .txt{font-size:16px;padding:2px 14px 0}", ".carte .txt{font-size:17px;padding:3px 14px 0}")
+
 # ---------- 10. les mots : le frondeur est devenu le mortier, le lancier le faucheur (les golems filmés) ----------
 for a, b in [('frondeurs', 'mortiers'), ('frondeur', 'mortier'), ('Frondeur', 'Mortier'), ('lanciers', 'faucheurs'), ('lancier', 'faucheur')]:
     h = h.replace(a, b)
 
 rep30("tous les golems sont projetés contre les murs ;", "tous les golems sont projetés jusqu’au bord du parvis ;")
+# (les textes courts des cartes sont vérifiés contre les règles à chaque construction)
+assert subprocess.run(['node', D + '/v33/verifier-textes.js'], capture_output=True, text=True).returncode == 0, 'textes courts des cartes : node v33/verifier-textes.js'
+
 # ---------- 11. on colle les règles, les sons, les mesures des planches (plus de modèles dessinés du combat du Barde) ----------
 logic30 = '\n'.join(l for l in open(D + '/logic30.js', encoding='utf8').read().split('\n') if 'module.exports' not in l)
 # Grosbec : celui que la conversation de l'Alchimiste a refait (sa version 18) : son attente (dans films-alchimiste.js) et une planche par geste
@@ -278,7 +288,7 @@ attente = json.loads(fa[fa.index('{', fa.index('const GFILMS')):fa.rindex('}') +
 gestes = json.load(open(A + '/outils/films/grosbec/sortie/grosbec-gestes.json', encoding='utf8'))
 GB_GESTES = ['appel', 'salve', 'colere', 'cri']      # ceux dont ce combat se sert
 gestes['films'] = {n: gestes['films'][n] for n in GB_GESTES}
-donnees = (open(D + '/v30/films-sage.js', encoding='utf8').read() + '\n' + open(D + '/v32/heros-sage.js', encoding='utf8').read() + "\n// (Grosbec filmé : les mesures de ses planches — combat-alchimiste/films-alchimiste.js et outils/films/grosbec/sortie/grosbec-gestes.json)\n"
+donnees = (open(D + '/v30/films-sage.js', encoding='utf8').read() + '\n' + open(D + '/v32/heros-sage.js', encoding='utf8').read() + '\n' + open(D + '/v33/textes-courts.js', encoding='utf8').read().replace("if (typeof module !== 'undefined') module.exports = COURT;\n", '') + "\n// (Grosbec filmé : les mesures de ses planches — combat-alchimiste/films-alchimiste.js et outils/films/grosbec/sortie/grosbec-gestes.json)\n"
            + 'const GBDATA = ' + json.dumps({'attente': attente, 'gestes': gestes}, separators=(',', ':')) + ';\n')
 page = h.replace('/*LOGIC*/', logic30 + '\n' + SON19 + '\n' + donnees)
 for mot in ['Golems.', 'Gros.', 'Ou.', 'gbCuire', 'GB.im[', 'GB.im)', 'GB.kc && ', 'makeBgAncien', 'GBDATA.face', 'T30.SPR', 'T30.GV', 'T30.HER', 'A.face', 'R8.spr.dos[']:
@@ -294,4 +304,4 @@ assert 'COUPE = { x: 1290, y: 520, w: 1242, h: 1570 }' in T
 if os.path.exists(D + '/temple/images/temple.jpg'): os.remove(D + '/temple/images/temple.jpg')                    # (l'image allégée de la version 30)
 for n in [attente['img']] + ['gb-' + g + '.webp' for g in GB_GESTES]: shutil.copyfile(A + '/images/golems/' + n, D + '/temple/images/' + n)
 if os.path.exists(D + '/temple/images/grosbec-face.webp'): os.remove(D + '/temple/images/grosbec-face.webp')     # (le Grosbec de la version 30)
-print('version 32 (le temple) : temple/index.html', len(page) // 1024, 'Ko')
+print('version 33 (le temple) : temple/index.html', len(page) // 1024, 'Ko')
