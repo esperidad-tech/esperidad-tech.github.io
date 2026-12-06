@@ -2927,6 +2927,8 @@ function avancerReparateurs(dt) {
    (Il n'y avait que le Barde qui gratte et une petite lueur : invisible sur un téléphone.) Proposé, et accepté (« ok, ça me va ») :
    1. une barre de lancement, comme dans World of Warcraft, au-dessus de la barre de vie : elle se remplit dans la couleur du sort, sans
       chiffres ; pleine, le sort part ; coupé, elle devient rouge un instant et disparaît ;
+      (15 h 35, après l'avoir vue : « un petit peu plus petite et en dessous du personnage, mais vraiment en dessous des pieds, sinon c'est pas
+      bon » — elle est maintenant petite, sans icône, et suit les pieds du héros à l'écran ; les barres de vie sont parties en haut de l'écran)
    2. le bouton touché s'allume et se remplit ; les autres boutons de sort s'assombrissent ;
    3. sous le héros, un cercle de lumière qui se remplit en même temps ; et la lueur du luth nettement plus forte. */
 const LANCE = { q: null, k: 0, issue: null, fin: 0, coupe: false, coul: { glace: '#5cc8ff', feu: '#ff8a2a', soin: '#5fe08a', acide: '#b8e62a' }, icone: { glace: '❄️', feu: '🔥', soin: '💚', acide: '🧪' }, bouton: { glace: 'bGlace', feu: 'bFeu', soin: 'bSoin', acide: 'bAcide' } };
@@ -2968,6 +2970,8 @@ function majLance(dt, t) {
     if (barre) barre.style.opacity = String(1 - u * u);
     if (u >= 1) { LANCE.q = null; LANCE.fin = 0; U.force.value = 0; haloSort.material.opacity = 0; if (barre) barre.style.display = 'none'; }
   }
+  // (Romain, 6 déc., 15 h 35 : la barre « en dessous du personnage, mais vraiment en dessous des pieds ») : elle suit ses pieds à l'écran
+  if (barre && LANCE.q) { const e = versEcran(h.x, h.y, solZ(h.x, h.y)); barre.style.left = e.x.toFixed(1) + 'px'; barre.style.top = Math.min(innerHeight - 13, e.y + 10).toFixed(1) + 'px'; }
   if (U.force.value > 0 || haloSort.material.opacity > 0) {
     cercleSort.position.copy(G(h.x, h.y, solZ(h.x, h.y) + 0.03));
     let d = null; try { if (LUTH && (h.luth === 'main' || h.luth === 'sort')) d = bouchePosJeu(0.3); } catch (_) {}

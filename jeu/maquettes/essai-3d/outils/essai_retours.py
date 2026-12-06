@@ -44,6 +44,23 @@ with sync_playwright() as p:
         E("__essai.avancer(0.8)"); regle('et s\'efface', not vu(pg, '#lance'))
         pg.close()
 
+        # ---------- les barres (Romain, 6 déc., 15 h 35 : les barres de vie plus sous le personnage ; la barre de lancement plus petite, sous ses pieds ; les boutons un peu plus petits)
+        print('== les barres et les boutons', flush=True)
+        pg = page(); E = pg.evaluate
+        E("window.__pilote = true; __essai.avancer(0.2); __essai.demarrerCombat(1, true); __essai.avancer(0.5); __essai.P2.prochaine = 999; __essai.h.x = 9.5; __essai.h.y = 8; __essai.avancer(0.1)")
+        R = lambda sel: E("(() => { const r = document.querySelector('%s').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, cx: r.left + r.width / 2 }; })()" % sel)
+        ar, he, pa = R('#vieArmure'), R('#vieHeros'), R('#bPause')
+        regle('la vie de Grosbec : en haut de l\'écran, au milieu', ar['y'] < 20 and abs(ar['cx'] - 422) < 2 and ar['y'] + ar['h'] < 40, ar)
+        regle('la vie du héros : en haut à gauche (comme dans le combat du Pisteur), sans toucher celle de Grosbec', he['y'] < 20 and he['x'] < 30 and he['x'] + he['w'] < ar['x'] - 8, he)
+        regle('⏸ en haut à droite ; « ↺ héros » caché pendant le combat', pa['x'] > 844 - 80 and pa['y'] < 20 and not vu(pg, '#autre'), pa)
+        E("__essai.lancer('feu'); __essai.avancer(0.6)"); la = R('#lance'); pied = E("__essai.ecran(__essai.h.x, __essai.h.y, 0)")
+        regle('la barre de lancement : petite (92 sur 9), juste sous les pieds du héros', abs(la['w'] - 92) < 1 and abs(la['h'] - 9) < 1 and abs(la['cx'] - pied['x']) < 3 and 4 < la['y'] - pied['y'] < 16, [la, pied])
+        E("__essai.avancer(4); __essai.h.x = 15.5; __essai.h.y = 13; __essai.avancer(0.3); __essai.lancer('glace'); __essai.avancer(0.5)"); la2 = R('#lance'); pied2 = E("__essai.ecran(__essai.h.x, __essai.h.y, 0)")
+        regle('elle suit le héros : ailleurs sur la place, elle est encore sous ses pieds', abs(la2['cx'] - pied2['x']) < 3 and 4 < la2['y'] - pied2['y'] < 16 and (abs(la2['cx'] - la['cx']) > 20 or abs(la2['y'] - la['y']) > 20), [la2, pied2])
+        t = [R(x)['w'] for x in ('#bFeu', '#bGlace', '#bSoin', '#bSaut')]
+        regle('les boutons de sort : 78 pour le gros, 60 pour les autres (avant : 86 et 66)', t == [78, 60, 60, 60], t)
+        pg.close()
+
         # ---------- les réparateurs du premier tiers
         print('== les réparateurs du premier tiers', flush=True)
         pg = page(); E = pg.evaluate
