@@ -9,6 +9,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { clone as cloneSquelette } from 'three/examples/jsm/utils/SkeletonUtils.js';   // (les réparateurs : plusieurs fois le même modèle articulé)
 import NJ from '../site/nuit/nuit.json';
+import { son, sonBoucle, sonArret, sonInit, sonRegler, sonMesure, NOMS_SONS, SONS } from './sons.js';   // (les sons du combat contre l'armure : 6 décembre)
 import SJ from '../site/pisteur/salle.json';   // (la salle du Pisteur peinte par Romain, de nuit : la caméra, les cases, les lumières, les portes ; outils/salle-pisteur/generer.py)   // (les 20 cristaux peints par Romain : leur pied, leur taille, leurs découpes ; outils/salle-nuit/cristaux_peints.py…)   // (la place de nuit : la caméra de la peinture, les cases du sol, les repères ; outils/salle-nuit/generer.py)
 
 const COMBAT = !!window.COMBAT;   // (2 décembre : le combat du Pisteur en 3D, jeu/maquettes/combat-pisteur-3d ; ce sont les règles du jeu qui mènent le héros, voir window.COMBAT.piloter)
@@ -934,7 +935,7 @@ function bouchePosJeu(devant) {   // le trou de la caisse (ou un peu devant), en
 const tirs = [], eclats = [], notes = [];
 let lumCharge = null;
 function annulerSort() {
-  if (h.sort) LANCE.issue = 'coupe';
+  if (h.sort) { LANCE.issue = 'coupe'; if (NUIT) son('coupe'); }
   h.sort = null; h.sortT = 0; rendreL(lumCharge); lumCharge = null; h.garde = 0; h.geste = undefined;
   if (h.luth === 'main') { h.luth = 'range'; h.tl = 0; }
   else if (h.luth === 'sort') { const k = reglagesLuth().k; h.luth = 'range'; h.tl = clamp(0.15 + 0.4 * (1 - k), 0, 0.55); }
@@ -942,6 +943,7 @@ function annulerSort() {
 function lancer(q) {
   if (PIST || h.sort || h.saut || h.proj || h.terre > 0 || (P2.actif && (P2.code.ouvert || P2.fini || P2.pause))) return;
   h.sort = q; h.sortT = 0; h.sortD = DUREE[q];
+  if (NUIT) son('charge', { q, d: DUREE[q] });
   if (h.luth === 'dos') { h.luth = 'sort'; h.tl = 0; }
   else if (h.luth === 'range') { const k = reglagesLuth().k; h.luth = 'sort'; h.tl = 0.25 + 0.4 * k; }
 }
@@ -974,14 +976,14 @@ function avancerTirs(dt) {
   for (let i = tirs.length - 1; i >= 0; i--) {
     const s = tirs[i], S = SORTS[s.q]; s.t += dt; if (s.cible && s.cible.etat === 'mort') s.cible = null;   // (son réparateur est déjà cassé : la note continue vers l'armure)
     const C = s.cible, dx = (C ? C.x : ARM.x) - s.x, dy = (C ? C.y : ARM.y + ARM.dy) - s.y, dd = Math.hypot(dx, dy), v = S.v * (NUIT ? 1.6 : 1), surPlace = NUIT && s.y > 1.5, zc = C ? C.z + 1.0 : surPlace ? 1.5 : ARM.zc;   // (la nuit, l'armure est plus loin : les notes vont plus vite ; elles traversent la place à hauteur d'homme — un cristal les arrête — et ne montent qu'au pied des marches)
-    if (dd < 0.5) { if (C) casserReparateur(C); else if (NUIT) toucheArmure(s); rendreL(s.l); boum(s); monde.remove(s.gr); monde.remove(s.sol); scene.remove(s.ruban); s.ruban.geometry.dispose(); s.ruban.material.dispose(); tirs.splice(i, 1); continue; }
+    if (dd < 0.5) { if (C) { son('impact', { q: s.q, sur: 'armure' }); casserReparateur(C); } else if (NUIT) toucheArmure(s); rendreL(s.l); boum(s); monde.remove(s.gr); monde.remove(s.sol); scene.remove(s.ruban); s.ruban.geometry.dispose(); s.ruban.material.dispose(); tirs.splice(i, 1); continue; }
     const xa = s.x, ya = s.y; s.x += dx / dd * v * dt; s.y += dy / dd * v * dt; s.z += (zc - s.z) * Math.min(1, dt * (C ? 4 : NUIT && !surPlace ? 3.5 : 2));
     // LES CRISTAUX ARRÊTENT LES SORTS (Romain, 5 déc., 16 h ; comme les colonnes du § 18.14) : la note éclate contre le cristal, y laisse un moment sa
     // lueur de feu ou de givre, et ne touche ni l'armure ni le réparateur caché derrière — il faut se décaler ou s'avancer pour tirer.
     const mur = NUIT ? cristalSurLeChemin(xa, ya, s.x, s.y) : null;
     if (mur) { s.x = mur.x; s.y = mur.y; s.z = Math.min(s.z, CR.haut * 0.8);
       const tache = sprite(T_LUEUR[s.q], 1, true); tache.position.copy(G(s.x, s.y, s.z)); tache.renderOrder = 5; monde.add(tache); eclats.push({ sp: tache, vx: 0, vy: 0, vz: 0, vie: 1.6, t: 0, s0: s.feu ? 1.9 : 1.3 });
-      REP.arretes = (REP.arretes || 0) + 1; rendreL(s.l); boum(s); monde.remove(s.gr); monde.remove(s.sol); scene.remove(s.ruban); s.ruban.geometry.dispose(); s.ruban.material.dispose(); tirs.splice(i, 1); continue; }
+      REP.arretes = (REP.arretes || 0) + 1; son('impact', { q: s.q, sur: 'cristal' }); rendreL(s.l); boum(s); monde.remove(s.gr); monde.remove(s.sol); scene.remove(s.ruban); s.ruban.geometry.dispose(); s.ruban.material.dispose(); tirs.splice(i, 1); continue; }
     s.gr.position.copy(G(s.x, s.y, s.z)); if (s.l) s.l.position.copy(s.gr.position); s.n.material.rotation = Math.sin(s.t * 8) * 0.2;
     ruban(s);
     s.petite -= dt; if (s.petite <= 0 && s.hist.length > 6) { s.petite = 0.06; notePortee(s); }
@@ -1324,7 +1326,7 @@ function sauter(mx, my) {
   h.saut = { t: 0, a, fait: 0, pose: false, dist: SAUT.dist }; h.a = a;
   if (NUIT && crev.ouvert) h.saut.dist = longueurSaut(a);
   if (PIST && PEINT) { const P = sautSalle(a); h.saut.dist = P.dist; h.saut.haut = P.haut; h.saut.allonge = true; }
-  h.sautR = SAUT.recharge; h.derap = null; incline.quaternion.identity();
+  h.sautR = SAUT.recharge; h.derap = null; incline.quaternion.identity(); if (NUIT) son('saut');
   if (PIST) { annulerCoup(); poussiere(h.x, h.y, a + Math.PI); }
 }
 /* la nuit, avec les crevasses (Romain, à la voix, 27 novembre 23 h) : il ne retombe JAMAIS dans une crevasse.
@@ -1392,7 +1394,7 @@ function poidsSaut() {
 }
 /* à l'atterrissage : un peu de poussière, et des petites notes dorées qui rebondissent autour des pieds */
 function atterrir() {
-  poussiere(h.x, h.y, h.a + Math.PI);
+  poussiere(h.x, h.y, h.a + Math.PI); if (NUIT) son('atterrir');
   if (PIST) return;   // (le Pisteur retombe sans bruit : juste un peu de poussière)
   for (let i = 0; i < 9; i++) {
     const a = i / 9 * 6.28 + Math.random() * 0.4, sp = sprite(PETITES.or[i % 2], 0.2 + Math.random() * 0.06, true); const x = h.x + Math.cos(a) * 0.2, y = h.y + Math.sin(a) * 0.15;
@@ -1487,7 +1489,7 @@ if (NUIT) {   // les cases des crevasses (pour la poussière quand elles s'ouvre
   groupes.forEach((g, k) => { if (!g.length) return; const m = g[Math.floor(g.length / 2)]; const l = new THREE.PointLight(k % 2 ? 0x46e6d2 : 0xa064ff, 0, 3.5, 1.6); l.position.copy(G(m.x, m.y, -0.4)); monde.add(l); crev.lum.push(l); });
 }
 function fissurer() {   // (pour l'essai : un bouton ; dans le jeu, c'est Grosbec qui frappe le sol, une seule fois)
-  if (!NUIT || crev.t >= 0) return; crev.t = 0; crev.ouvert = true;
+  if (!NUIT || crev.t >= 0) return; crev.t = 0; crev.ouvert = true; son('crevasses');
   if (!libre(h.x, h.y)) horsDuTrou();
   const b = $('bFissure'); if (b) b.classList.add('fait');
 }
@@ -2079,7 +2081,7 @@ function lancerCristaux() {
 }
 function lancerVague() {
   if (!peutVague()) return;
-  vg.t = 0; vg.tw = -1; vg.pris = 0; vg.passe = false; vg.secours = false; vg.tv = -1; vg.tvT = 0; vg.frappe = false; vg.lance = false;
+  vg.t = 0; vg.tw = -1; vg.pris = 0; vg.passe = false; vg.secours = false; vg.tv = -1; vg.tvT = 0; vg.frappe = false; vg.lance = false; son('vagueAnnonce');
   for (const c of vg.actifs) { c.ta = Infinity; c.mesh.material.uniforms.tPied.value = Math.min(254, arriveFeu(c.x, c.y - 0.6) * 24); }
   // il tape du pied : la fournaise part de là
   if (armure.pied) { armure.retourDe = armure.pied; armure.pied.reset().setEffectiveWeight(1).fadeIn(0.25).play(); armure.attente.fadeOut(0.25); if (armure.parle && armure.parle.isRunning()) armure.parle.fadeOut(0.3);
@@ -2141,7 +2143,7 @@ function coupDePoing(cote) {
   CP.cote = cotes.includes(cote) ? cote : cotes[Math.floor(Math.random() * cotes.length)]; const Z = CP.Z = CP.zones[CP.cote];
   CP.halo.material.color.copy(Z.teinteC); fondMat.uniforms.jourT.value.copy(Z.teinteC);
   fondMat.uniforms.vidC.value = Z.tex; fondMat.uniforms.coupImg.value = Z.img; fondMat.uniforms.refC.value = Z.ref; fondMat.uniforms.coupR.value = 0; CP.ecl.mesh.material.uniforms.teinte.value.copy(Z.teinteC); CP.lumGant.color.copy(Z.teinteC);
-  CP.t = 0; CP.lance = false; CP.frappe = false; CP.touche = false; CP.tf = undefined; armure.retourDe = armure.coup;
+  CP.t = 0; CP.lance = false; CP.frappe = false; CP.touche = false; CP.tf = undefined; armure.retourDe = armure.coup; son('coupAnnonce');
   // il vise la zone : tourné vers son milieu (un peu plus qu'en vrai, pour qu'on le voie bien)
   armure.vise = 1.6 * Math.atan2(Z.centre[0] - ARM.x, Z.centre[1] - ARM.y);
   armure.coup.reset().setEffectiveWeight(1).fadeIn(0.3).play(); armure.attente.fadeOut(0.3); if (armure.parle && armure.parle.isRunning()) armure.parle.fadeOut(0.3);
@@ -2173,7 +2175,7 @@ function avancerPoing(dt) {
     if (window.__pilote && E.el.readyState >= 2) { try { const d = E.el.duration || 4; const c = CP.t % (d - 0.1); if (Math.abs(E.el.currentTime - c) > 0.05) E.el.currentTime = c; } catch (_) {} }
   }
   if (!CP.frappe && CP.t >= imp) {   // l'impact : le sol tremble, un éclat doré sous ses poings
-    CP.frappe = true; fen.bouge = Math.max(fen.bouge, 1);
+    CP.frappe = true; fen.bouge = Math.max(fen.bouge, 1); son('coupImpact');
     const m = armure.m, a = m.getObjectByName('LeftHand'), b = m.getObjectByName('RightHand'); a.getWorldPosition(_vh); b.getWorldPosition(_va); _vh.add(_va).multiplyScalar(0.5); monde.worldToLocal(_vh);
     { const q = imgDe(_vh.x, -_vh.y, ARM.z); fondMat.uniforms.coupO.value.set(q.u, q.v); }   // (l'effet part de là où son poing touche le palier)
     CP.eclat.position.set(_vh.x, _vh.y, ARM.z + 0.3); CP.eclat.material.color.copy(I.teinteC); CP.lumPoing.position.set(_vh.x, _vh.y - 0.6, ARM.z + 0.8); CP.lumPoing.color.copy(I.teinteC); CP.tf = 0;
@@ -2269,7 +2271,7 @@ function avancerCristaux(dt, t) {   // le sort des cristaux, puis les cristaux t
         c.tombe.position.copy(G(c.x, c.y, z)); c.tombe.up.set(0, 0, 1); c.tombe.lookAt(cam.position.x, cam.position.y, z);
         mt.ancre.value.copy(G(c.x, c.y + 0.6, 0)); mt.flou.value = Math.min(TRAINEE, c.z0 / CHUTE / 40) / CR_H;
         if (T >= c.tI) {   // l'impact : le sol tremble, le cratère, un éclair violet ; le héros trop près est touché et repoussé
-          c.etat = 'impact'; c.tombe.visible = false; c.mesh.visible = true; c.ti = T;
+          c.etat = 'impact'; c.tombe.visible = false; c.mesh.visible = true; c.ti = T; son('cristalChute', { pan: clamp((c.x - 10.6) / 12, -0.8, 0.8) });
           fen.bouge = Math.max(fen.bouge, 0.5);
           const l = prendre(0xb98cff, 45, 8); if (l) { l.position.copy(G(c.x, c.y + 0.5, 1.2)); eclats.push({ lum: l, t: 0, vie: 0.45, I: 45 }); }
           orbeSousCristal(c);
@@ -2294,7 +2296,7 @@ function avancerCristaux(dt, t) {   // le sort des cristaux, puis les cristaux t
 }
 /* les cristaux brisés SANS vague (le passage au troisième tiers : « rien ne reste des deux premiers tiers ») : le même film de bris, la même
    fin que dans la vague (voir avancerVague, 4.) — seule l'horloge change */
-function briserCristaux() { if (vg.t >= 0 || vg.tc >= 0 || !vg.actifs.length || vg.casseT >= 0) return false; vg.casseT = 0; for (const V of VID.brise) arreter(V); return true; }
+function briserCristaux() { if (vg.t >= 0 || vg.tc >= 0 || !vg.actifs.length || vg.casseT >= 0) return false; vg.casseT = 0; son('cristalBrise'); for (const V of VID.brise) arreter(V); return true; }
 function avancerBris(dt) {
   if (!(vg.casseT >= 0) || vg.t >= 0) return; vg.casseT += dt;
   const tbG = [0, 1].map(g => vg.casseT - g * 0.35), okB = tbG.map((tb, g) => tb >= 0 && tb < BRISE_FIN + 0.1 ? jouerV(VID.brise[g], tb, true) : false);
@@ -2325,7 +2327,7 @@ function avancerVague(dt, t) {
   if (vg.t < 0) return; vg.t += dt; const T = vg.t;
   /* 1. il tape du pied ; la fournaise part quand son pied touche le palier, la vague un quart de seconde après */
   const DEP = PIED.frappe + 0.25, tw = T - DEP; vg.tw = tw;
-  if (!vg.frappe && T >= PIED.frappe) { vg.frappe = true; fen.bouge = Math.max(fen.bouge, 0.6); }
+  if (!vg.frappe && T >= PIED.frappe) { vg.frappe = true; fen.bouge = Math.max(fen.bouge, 0.6); son('vague'); }
   const tf = tw + 0.25;
   if (tf >= 0 && tf < 5.05) {
     const okF = jouerV(VID.four, tf, true), i = LUM_FOUR ? clamp(Math.round(tf * 24), 0, LUM_FOUR.length - 1) : 0, L = LUM_FOUR ? LUM_FOUR[i] : Math.max(0, Math.sin(Math.PI * tf / 4.5));
@@ -2420,13 +2422,14 @@ function blesser(n, quoi) {   // (quoi : 'tic' = les petits dégâts qui durent,
   if (!NUIT || h.terre > 0 || h.protege > 0 || n <= 0) return 0;
   if (P2.actif && (P2.phase === 'transfo' || P2.phase === 'explose' || P2.fini)) return 0;   // (entre deux tiers, et à la fin : plus rien ne le touche)
   h.vie = Math.max(0, h.vie - n);
+  if (quoi !== 'continu') son(quoi === 'tic' ? 'tic' : 'blesse');
   if (quoi === undefined && h.sort) annulerSort();   // (§ 18.14 : un gros coup reçu interrompt le sort ; les dégâts qui coulent — flammes, pierre brûlante, rayon —, non)
   if (quoi !== 'continu') mot('−' + Math.round(n), quoi === 'tic' ? '#ffb070' : '#ff6a4a', h.x + (Math.random() - 0.5) * 0.5, h.y, 2.3, quoi === 'tic' ? 0.75 : 1);
   if (quoi === 'tic' || quoi === 'onde') {   /* ('onde' : l'impulsion d'une orbe — un vrai coup, mais qu'on ne peut pas éviter : il ne coupe pas le sort) */ const v = $('rouge'); if (v) { v.style.transition = 'none'; v.style.opacity = '0.45'; requestAnimationFrame(() => { v.style.transition = 'opacity .5s'; v.style.opacity = '0'; }); } }
   if (h.vie <= 0) { h.terre = P2.actif ? P2R.mort.attente : 2.6; h.terre0 = h.terre; bulle('À terre !', '#ff6a4a'); projeter(); if (P2.actif) p2Mort(); }   // (hors du combat : un pis-aller court, pour les essais)
   return n;
 }
-function soignerHeros(n) { if (h.terre > 0) return; const v = Math.min(h.vieMax, h.vie + n); if (v > h.vie) mot('+' + Math.round(v - h.vie), '#8dffb0', h.x, h.y, 2.3); h.vie = v; }
+function soignerHeros(n) { if (h.terre > 0) return; const v = Math.min(h.vieMax, h.vie + n); son('soin'); if (v > h.vie) mot('+' + Math.round(v - h.vie), '#8dffb0', h.x, h.y, 2.3); h.vie = v; }
 function majVie(dt) {
   if (h.protege > 0) h.protege -= dt;
   if (h.terre > 0) { h.terre -= dt; if (h.terre <= 0) { h.terre = 0; h.vie = h.vieMax; h.protege = P2R.mort.intouchable; if (P2.actif) p2Relever(); } }
@@ -2451,10 +2454,13 @@ function appliquerChoc(dt) {
 }
 /* un sort touche l'armure : les dégâts (doublés par l'orbe), le chiffre, le choc, ce qui reste sur elle ; le bon sort arrête sa main */
 function toucheArmure(s) {
-  const S = SORTS[s.q], n = S.degats * (OR.bonus > 0 ? 2 : 1), feu = s.q === 'feu';
+  // (Romain, 6 déc., 18 h 36 : « quand on est dans un rayon, on ait un boost de 100 % de dégâts ») : debout dans le rayon d'une lanterne (on le coupe, il brûle 15 par seconde),
+  // les sorts font deux fois plus mal ; le bonus d'une orbe s'y ajoute (+100 % chacun)
+  const S = SORTS[s.q], boost = (OR.bonus > 0 ? 1 : 0) + (dansRayon() ? 1 : 0), n = S.degats * (1 + boost), feu = s.q === 'feu';
   const pris = blesserArmure(n); T2.touches++;
+  son('impact', { q: s.q, sur: pris === 'bulle' ? 'bulle' : pris === 'coque' ? 'coque' : 'armure' });
   // (le chiffre : à côté de lui, à hauteur d'épaule — au-dessus de sa crête, il sortait de l'écran d'un téléphone ; sous la bulle : rien, elle encaisse)
-  if (pris !== 'bulle') mot('−' + n, pris === 'coque' ? '#ffd98a' : OR.bonus > 0 ? '#ffe27a' : feu ? '#ffb070' : s.q === 'acide' ? '#d6ff70' : '#bfeaff', ARM.x + (Math.random() < 0.5 ? -1 : 1) * (1.9 + Math.random() * 0.5), ARM.y + 0.4, ARM.z + 2.3 + Math.random() * 0.5, feu || OR.bonus > 0 ? 2.6 : 1.9);
+  if (pris !== 'bulle') mot('−' + n, pris === 'coque' ? '#ffd98a' : boost ? '#ffe27a' : feu ? '#ffb070' : s.q === 'acide' ? '#d6ff70' : '#bfeaff', ARM.x + (Math.random() < 0.5 ? -1 : 1) * (1.9 + Math.random() * 0.5), ARM.y + 0.4, ARM.z + 2.3 + Math.random() * 0.5, feu || boost ? 2.6 : 1.9);
   if (pris === 'bulle') P2.ting = 1; else if (pris !== 'coque') chocArmure(feu ? 1 : 0.5, s.x < ARM.x ? 1 : -1);
   // ce qui éclate sur l'armure : la flamme (en givre pour la note glacée, verdâtre pour l'acide) ; puis des braises qui montent, ou des flocons qui tombent
   preparerMain(); if (HM.pret) { arreter(VID.fourT); HM.tt = 0; HM.tk = feu ? 1 : 0.62; const U = HM.touche.material.uniforms; U.froid.value = s.q === 'glace' ? 1 : 0; U.teinte.value.setRGB(...(s.q === 'acide' ? [0.55, 1.25, 0.25] : [1, 1, 1])); try { VID.fourT.el.playbackRate = 3; } catch (_) {} }
@@ -2504,21 +2510,21 @@ function gesteMain(q, v, tenue) {
   Object.assign(ZN, { geste: 0, gv: v, gTenue: tenue, gAct: a }); armure.retour = a.getClip().duration / v + tenue - 0.5;
 }
 function lancerMain(q) {
-  if (!peutMain() || !MAINS[q]) return; preparerMain();
+  if (!peutMain() || !MAINS[q]) return; preparerMain(); son('main', { q });
   Object.assign(ZN, { q, etat: 'leve', t: 0, r: 0, force: 0, fonte: 0, eclat: 0, fin: false, tic: 0, part: 0, pied: 0 });
   gesteMain(q, GESTE_M.v, GESTE_M.tenue);
   if (HM.pret) { HM.tv = 0; arreter(VID.fourM); HM.flamme.material.uniforms.froid.value = q === 'glace' ? 1 : 0; HM.ecl.material.uniforms.teinte.value.setHex(MAINS[q].coul); HM.halo.material.color.setHex(MAINS[q].coul);
     try { VID.fourM.el.playbackRate = 1; CP.ecl.el.currentTime = 0; if (!window.__pilote) CP.ecl.el.play().catch(() => {}); } catch (_) {} }
 }
 function contrer() {   // le bon sort a touché l'armure : sa main s'éteint, il recule fort, la zone fond
-  const M = MAINS[ZN.q]; ZN.contres++;
+  const M = MAINS[ZN.q]; ZN.contres++; son('contre');
   mot('Contré !', '#8dffb0', h.x, h.y, 2.25, 1.15); chocArmure(1.5);
   if (ZN.geste >= 0) { ZN.gAct.timeScale = ZN.gv; ZN.geste = -1; armure.retour = 0.01; }   // (il lâche son geste)
   bouffeeMain(M.contre === 'feu' ? 'feu' : 'glace', 26);
   ZN.etat = 'fond'; ZN.t = 0; h.ral = 1;
 }
 function exploser() {   // la place est pleine : il fait éclater le givre (ou la pierre) — 60 points, où qu'on soit sur la place
-  const M = MAINS[ZN.q]; ZN.etat = 'eclate'; ZN.t = 0; ZN.eclat = 1; ZN.eclats++; h.ral = 1;
+  const M = MAINS[ZN.q]; ZN.etat = 'eclate'; ZN.t = 0; ZN.eclat = 1; ZN.eclats++; h.ral = 1; son('eclate', { q: ZN.q });
   fen.bouge = Math.max(fen.bouge, 0.95);
   toucher(); blesser(M.eclat);
   const l = prendre(M.coul, 34, 14); if (l) { l.position.copy(G(h.x, h.y, 1.4)); eclats.push({ lum: l, t: 0, vie: 0.6, I: 34 }); }
@@ -2613,14 +2619,14 @@ function avancerLueurMain(dt, niveau) {
    s'il y en a 2 qui font des impulsions à 20 chacune, ça va commencer à donner envie de s'en occuper. »
    → elle n'explose plus au bout de 10 s : ELLE RESTE, et toutes les 5 s (comptées depuis qu'elle a touché le sol) elle lâche UNE IMPULSION :
      une onde de sa couleur qui traverse toute la place : 20 points.
+   (Romain, 18 h 36 : « quand on les a sur soi, le timer s'arrête, pète plus ») : PORTÉE, SON HORLOGE S'ARRÊTE, elle ne bat plus et se calme.
    Ce qui est de Claude, à faire valider :
    - l'impulsion touche PARTOUT sur la place, à travers les cristaux (sinon il suffirait de s'éloigner, et « ça passe outre ») ;
    - elle ne coupe pas le sort en cours (on ne peut pas l'éviter : un coup qu'on ne peut pas éviter et qui coupe les sorts, c'est injuste) ;
    - DEUX orbes au plus à la fois (ORBE.max ; à trois, 60 points toutes les 5 s : on meurt en boucle), 10 s au moins entre deux arrivées,
-     pas de nouvelle orbe pendant qu'on est à terre ;
-   - portée, elle continue de battre (on en porte une seule à la fois).
+     pas de nouvelle orbe pendant qu'on est à terre ; on en porte une seule à la fois.
    Son horloge : l'anneau au sol autour d'elle (là où l'on marche pour la prendre) se remplit en 5 s, rougit sur la fin, l'onde part, il
-   recommence. Portée : pas d'anneau au sol (le sol sous les pieds du héros reste libre) ; c'est l'orbe elle-même qui gonfle puis lâche son onde. */
+   recommence. Portée : pas d'anneau au sol (le sol sous les pieds du héros reste libre), et elle ne bat plus. */
 const ORBE = { pouls: 5, degats: 20, bonus: 15, max: 2, ecart: 10, rayon: 3.4, anneau: 1.25, prise: 0.95, depot: 1.9, onde: 27, coul: { or: 0xffc94a, rouge: 0xff3a24 } };
 const OR = { liste: [], jeux: [], pret: false, bonus: 0, bonusQ: null, rouge: 0, voulu: 0, prises: 0, bons: 0, mauvais: 0, explosees: 0, pouls: 0, tDerniere: -99, dernier: null,
   // (pour les essais et le reste du jeu : « l'orbe » = la plus ancienne des orbes présentes)
@@ -2697,7 +2703,7 @@ function lancerOrbe(q) {
   if (window.__orbe) { cx = window.__orbe[0]; cy = window.__orbe[1]; }   // (pour les essais)
   const c = ORBE.coul[q], o = { J, q, etat: 'vol', t: 0, tp: 0, tv: 0, x0: ARM.x, y0: ARM.y + 0.7, z0: ARM.z + 1.9, cx, cy, x: ARM.x, y: ARM.y + 0.7, z: ARM.z + 1.9, lum: prendre(c, 0, 6), eclat: 0 };
   J.mat.uniforms.coul.value.setHex(c); J.sol.material.color.setHex(c); J.cercle.material.uniforms.coul.value.setHex(c); J.fil.material.uniforms.coul.value.setHex(c); J.onde.material.color.setHex(c); J.m.visible = true;
-  OR.liste.push(o); OR.tDerniere = P2.t;
+  OR.liste.push(o); OR.tDerniere = P2.t; son('orbe');
   chocArmure(0.7); { const sp = sprite(T_LUEUR[q], 1, true); sp.material.depthTest = false; sp.renderOrder = 8; sp.position.copy(G(ARM.x, ARM.y + 0.6, ARM.z + 1.9)); monde.add(sp); eclats.push({ sp, vx: 0, vy: 0, vz: 0, vie: 0.5, t: 0, s0: 4 }); }
   return o;
 }
@@ -2707,7 +2713,7 @@ function oterOrbe(o) {   // (elle s'en va : ses dessins s'éteignent et retourne
 }
 function exploserOrbe(bon, o) {   // (bon : rapportée à la bonne lanterne — pas d'auréole, c'est la lanterne qui déborde ; sinon : à la mauvaise lanterne, elle explose)
   o = o || OR.liste[0]; if (!o) return; const c = ORBE.coul[o.q], x = o.x, y = o.y, J = o.J;
-  if (!bon) { OR.explosees++; J.ex = { t: 0, x, y, r: ORBE.rayon, d: 0.6 }; fen.bouge = Math.max(fen.bouge, 0.85);
+  if (!bon) { OR.explosees++; son('orbeMauvaise'); J.ex = { t: 0, x, y, r: ORBE.rayon, d: 0.6 }; fen.bouge = Math.max(fen.bouge, 0.85);
     const pris = Math.hypot(h.x - x, h.y - y) < ORBE.rayon ? blesser(ORBE.degats) : 0; if (pris) toucher(); OR.dernier = { t: P2.t, pris, quoi: 'explosion' };
     const ce = o.q === 'or' ? C_OR : C_ROUGE; for (let i = 0; i < 46; i++) { const a = Math.random() * 6.283, v = 2.5 + Math.random() * 5.5; etinc(x, y, Math.max(0.4, o.z), Math.cos(a) * v, Math.sin(a) * v, 1.5 + Math.random() * 4, 0.5 + Math.random() * 0.5, 0.2 + Math.random() * 0.16, i % 4 ? ce : C_BLANC, 8); } }
   const l = prendre(c, 55, 10); if (l) { l.position.copy(G(x, y, Math.max(0.6, o.z))); eclats.push({ lum: l, t: 0, vie: 0.5, I: 55 }); }
@@ -2715,7 +2721,7 @@ function exploserOrbe(bon, o) {   // (bon : rapportée à la bonne lanterne — 
 }
 /* l'impulsion : une onde de sa couleur traverse toute la place, à travers les cristaux ; 20 points où qu'on soit ; elle ne coupe pas le sort */
 function impulsionOrbe(o) {
-  OR.pouls++; o.eclat = 1; o.J.ex = { t: 0, x: o.x, y: o.y, r: ORBE.onde, d: 0.75 }; fen.bouge = Math.max(fen.bouge, 0.35);
+  OR.pouls++; son('impulsion'); o.eclat = 1; o.J.ex = { t: 0, x: o.x, y: o.y, r: ORBE.onde, d: 0.75 }; fen.bouge = Math.max(fen.bouge, 0.35);
   const pris = blesser(ORBE.degats, 'onde'); OR.dernier = { t: P2.t, pris, quoi: 'impulsion' }; p2Note('impulsion', { q: o.q, pris });
   const ce = o.q === 'or' ? C_OR : C_ROUGE; for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, v = 5 + Math.random() * 3; etinc(o.x, o.y, Math.max(0.3, o.z), Math.cos(a) * v, Math.sin(a) * v, 0.6 + Math.random() * 1.2, 0.4 + Math.random() * 0.3, 0.2, i % 3 ? ce : C_BLANC, 3); }
   const l = prendre(ORBE.coul[o.q], 34, 12); if (l) { l.position.copy(G(o.x, o.y, Math.max(0.6, o.z))); eclats.push({ lum: l, t: 0, vie: 0.4, I: 34 }); }
@@ -2761,20 +2767,22 @@ function avancerOrbes(dt, t) {
     const J = o.J; o.t += dt;
     if (o.etat === 'vol') {   // elle tombe de l'armure en cloche, rebondit un peu
       o.tv += dt; const u = Math.min(1, o.tv / 0.95); o.x = o.x0 + (o.cx - o.x0) * u; o.y = o.y0 + (o.cy - o.y0) * u; o.z = o.z0 + (0.55 - o.z0) * u + 2.6 * Math.sin(Math.PI * u) * (1 - 0.35 * u);
-      if (u >= 1) { o.etat = 'sol'; o.tv = 0; poussiere(o.x, o.y, Math.random() * 6.283); }
+      if (u >= 1) { o.etat = 'sol'; o.tv = 0; son('orbePose'); poussiere(o.x, o.y, Math.random() * 6.283); }
     } else if (o.etat === 'sol') {
       o.tv += dt; o.z = 0.55 + 0.25 * Math.abs(Math.sin(o.tv * 5)) * Math.exp(-o.tv * 2.5) + 0.06 * Math.sin(t * 2.4);
-      if (!portee && !h.proj && h.terre <= 0 && Math.hypot(h.x - o.x, h.y - o.y) < ORBE.prise) { o.etat = 'portee'; o.tv = 0; OR.prises++; portee = true; }   // on marche dessus : on la prend (une seule à la fois)
+      if (!portee && !h.proj && h.terre <= 0 && Math.hypot(h.x - o.x, h.y - o.y) < ORBE.prise) { o.etat = 'portee'; o.tv = 0; OR.prises++; portee = true; son('orbePrise'); }   // on marche dessus : on la prend (une seule à la fois)
     } else if (o.etat === 'portee') {   // au-dessus de la tête ; on peut tout faire
       o.tv += dt; const k = Math.min(1, dt * 12); o.x += (h.x - o.x) * k; o.y += (h.y - o.y) * k; o.z += (2.12 + 0.06 * Math.sin(t * 3) + corps.position.z - o.z) * k;
       for (const q of ['or', 'rouge']) { const L = RECEP[q]; if (Math.hypot(h.x - L.x, h.y - L.y) < ORBE.depot) { o.etat = 'depot'; o.tv = 0; o.vers = q; o.x0 = o.x; o.y0 = o.y; o.z0 = o.z; break; } }
     } else if (o.etat === 'depot') {   // elle file dans la lanterne
       o.tv += dt; const u = Math.min(1, o.tv / 0.3), L = RECEP[o.vers]; o.x = o.x0 + (L.x - o.x0) * u; o.y = o.y0 + (L.y - o.y0) * u; o.z = o.z0 + (L.z - o.z0) * u;
-      if (u >= 1) { if (o.vers === o.q) { OR.bons++; OR.bonus = ORBE.bonus; OR.bonusQ = o.q; OR.debord = { t: 0, q: o.q }; exploserOrbe(true, o); mot('× 2', '#ffe27a', h.x, h.y, 2.7, 1.3); } else { OR.mauvais++; exploserOrbe(false, o); } continue; }
+      if (u >= 1) { if (o.vers === o.q) { OR.bons++; son('orbeBonne'); OR.bonus = ORBE.bonus; OR.bonusQ = o.q; OR.debord = { t: 0, q: o.q }; exploserOrbe(true, o); mot('× 2', '#ffe27a', h.x, h.y, 2.7, 1.3); } else { OR.mauvais++; exploserOrbe(false, o); } continue; }
     }
     // son horloge : 5 s, comptées depuis qu'elle a touché le sol ; l'impulsion ; et ça recommence, tant qu'elle est là
-    if (o.etat === 'sol' || o.etat === 'portee') { o.tp += dt; if (o.tp >= ORBE.pouls) { o.tp -= ORBE.pouls; impulsionOrbe(o); J.cercle.material.uniforms.eclat.value = 1; } }
-    const U = clamp(o.tp / ORBE.pouls, 0, 1), bt2 = Math.sin(t * (5 + 22 * U * U)); o.eclat = Math.max(0, o.eclat - dt * 3);
+    // (Romain, 6 déc., 18 h 36 : « les orbes, quand on les a sur soi, le timer s'arrête, pète plus ») : son horloge n'avance qu'au sol ; portée, elle s'arrête (et reprend où elle en était si elle retombe)
+    if (o.etat === 'sol') { o.tp += dt; if (o.tp >= ORBE.pouls) { o.tp -= ORBE.pouls; impulsionOrbe(o); J.cercle.material.uniforms.eclat.value = 1; } }
+    const U0 = clamp(o.tp / ORBE.pouls, 0, 1); o.uv = o.uv === undefined ? U0 : o.uv + ((o.etat === 'portee' ? 0 : U0) - o.uv) * Math.min(1, dt * 5);   // (portée, elle se calme : ni gonflée, ni tremblante)
+    const U = o.uv, bt2 = Math.sin(t * (5 + 22 * U * U)); o.eclat = Math.max(0, o.eclat - dt * 3);
     // son dessin : elle gonfle et bat de plus en plus vite jusqu'à l'impulsion
     J.mat.uniforms.t.value = t; J.mat.uniforms.inst.value = U; J.mat.uniforms.force.value = 1 + 1.2 * o.eclat;
     _ra.copy(G(o.x, o.y, o.z)).applyMatrix4(monde.matrixWorld); J.m.position.copy(_ra); J.m.quaternion.copy(cam.quaternion);
@@ -2784,7 +2792,7 @@ function avancerOrbes(dt, t) {
     // son ombre et son anneau ; pendant qu'elle vole, ils sont déjà là où elle va tomber ; portée : ni l'un ni l'autre (le sol sous le héros reste libre)
     const vol = o.etat === 'vol', gx = vol ? o.cx : o.x, gy = vol ? o.cy : o.y, pres = vol ? doux(o.tv / 0.95) : 1, haut = vol ? 0 : Math.max(0, o.z - 0.55), auSol = vol || o.etat === 'sol';
     const ko = (0.55 + 0.45 * pres) * (1 - 0.25 * Math.min(1, haut)); J.ombre.position.copy(G(gx, gy, 0.015)); J.ombre.scale.set(1.7 * ko, 1.2 * ko, 1); J.ombre.material.opacity = auSol ? 0.35 + 0.65 * pres : 0;
-    const Uc = J.cercle.material.uniforms; J.cercle.position.copy(G(gx, gy, 0.02)); Uc.k.value = U; Uc.temps.value = t; Uc.force.value += ((auSol ? 1 : 0) - Uc.force.value) * Math.min(1, dt * 7);
+    const Uc = J.cercle.material.uniforms; J.cercle.position.copy(G(gx, gy, 0.02)); Uc.k.value = U0; Uc.temps.value = t; Uc.force.value += ((auSol ? 1 : 0) - Uc.force.value) * Math.min(1, dt * 7);
     const Lq = RECEP[o.q], vu = o.etat === 'depot' ? 0 : Math.min(1, o.t / 0.5);
     _rb.copy(G(Lq.x, Lq.y, Lq.z)).applyMatrix4(monde.matrixWorld); poserRuban(J.fil, _ra.copy(G(o.x, o.y, o.z)).applyMatrix4(monde.matrixWorld), _rb, 0.24 + 0.06 * Math.sin(t * 7), 0.8 * vu, t);
     if (Math.random() < dt * (3 + 22 * U)) { const a = Math.random() * 6.283, v = 0.6 + 2 * U; etinc(o.x, o.y, o.z, Math.cos(a) * v, Math.sin(a) * v * 0.6, (Math.random() - 0.3) * v, 0.35 + Math.random() * 0.3, 0.13, o.q === 'or' ? C_OR : C_ROUGE, 0); }
@@ -2919,7 +2927,7 @@ function blesserArmure(n) {   // (rend ce qui a encaissé : un nombre (l'armure)
 }
 const peutReparateurs = () => !!(NUIT && REP.modele && REP.actifs.filter(r => r.etat !== 'mort').length < REP.MAX);
 function lancerReparateurs(combien) {
-  if (!peutReparateurs()) return;
+  if (!peutReparateurs()) return; son('reparateur');
   const n = Math.min(combien || (Math.random() < 0.5 ? 1 : 2), REP.MAX - REP.actifs.filter(r => r.etat !== 'mort').length);
   for (let k = 0; k < n; k++) {
     const cote = REP.cote; REP.cote = 1 - REP.cote; const libres = REP.postes.filter(p => !REP.actifs.some(r => r.etat !== 'mort' && r.poste === p)); if (!libres.length) return;
@@ -2933,7 +2941,7 @@ function lancerReparateurs(combien) {
   }
 }
 function casserReparateur(r) {
-  if (r.etat === 'mort') return; r.etat = 'mort'; r.t = 0; r.act.mort.reset().play(); r.act.marche.crossFadeTo(r.act.mort, 0.12, false); r.act.rayon.crossFadeTo(r.act.mort, 0.12, false);
+  if (r.etat === 'mort') return; r.etat = 'mort'; r.t = 0; son('reparateurCasse'); r.act.mort.reset().play(); r.act.marche.crossFadeTo(r.act.mort, 0.12, false); r.act.rayon.crossFadeTo(r.act.mort, 0.12, false);
   r.rayon.visible = r.lueur.visible = r.tache.visible = r.cercle.visible = false; if (REP.cible === r) REP.cible = null;
   for (let i = 0; i < 14; i++) etincelle(r.x, r.y, r.z + 1.0, 'acide', 3);
 }
@@ -2957,7 +2965,7 @@ function avancerReparateurs(dt) {
       while (reste > 0 && r.i < r.ch.length) { const c = r.ch[r.i], dx = c[0] - r.x, dy = c[1] - r.y, d = Math.hypot(dx, dy); if (d <= reste) { r.x = c[0]; r.y = c[1]; r.z = c[2]; reste -= d; r.i++; } else { r.x += dx / d * reste; r.y += dy / d * reste; r.z += (c[2] - r.z) * reste / d; reste = 0; } }
       if (r.i < r.ch.length) { const c = r.ch[r.i]; r.a0 = Math.atan2(c[1] - r.y, c[0] - r.x); }
       else { r.etat = 'leve'; r.t = 0; r.a0 = Math.atan2(ARM.y - r.y, ARM.x - r.x); r.act.rayon.reset().play(); r.act.marche.crossFadeTo(r.act.rayon, 0.45, false); }
-    } else if (r.etat === 'leve') { if (r.t > 0.7) { r.etat = 'rayon'; r.tr = 0; if (P2.actif && P2.phase === 'bulle') P2.reserve = Math.min(P2R.reserveMax, P2.reserve + 50); } }   // (§ 18.14 : sous la bulle, ses 50 points attendent le tiers suivant)
+    } else if (r.etat === 'leve') { if (r.t > 0.7) { r.etat = 'rayon'; r.tr = 0; son('reparateurRayon'); if (P2.actif && P2.phase === 'bulle') P2.reserve = Math.min(P2R.reserveMax, P2.reserve + 50); } }   // (§ 18.14 : sous la bulle, ses 50 points attendent le tiers suivant)
     else if (r.etat === 'rayon') { r.tr += dt; soin += REP.SOIN * dt; }
     else if (r.etat === 'mort') { if (r.t > 2.2) r.op = Math.max(0, r.op - dt / 0.8);
       if (r.t > 3.1) { for (const o of [r.gr, r.ombre, r.cercle, r.rayon, r.lueur, r.tache]) o.visible = false; r.etat = null; REP.reserve.push(r); REP.actifs.splice(k, 1); continue; } }   // (il retourne dans la réserve)
@@ -2984,7 +2992,7 @@ function avancerReparateurs(dt) {
     armure.soinPlus = 0; const v0 = armure.vie; armure.vie = Math.min(armure.vieMax, armure.vie + soin); const b = $('vieArmure'), sousBulle = P2.actif && P2.phase !== 'combat';
     // (Romain, 6 déc., 14 h 05 : « il faut bien qu'on voie que Grosbec se fait soigner […] des signes qui montrent qu'il se fait soigner ») : chaque seconde, un « + » vert monte de lui (réparateurs et lasers)
     const gagne = armure.vie - v0; armure.soigne = gagne > 0;
-    if (gagne > 0) { armure.soinVu = (armure.soinVu || 0) + gagne; armure.soinT = (armure.soinT === undefined ? 0.6 : armure.soinT) + dt; if (armure.soinT >= 1) { armure.soinCote = -(armure.soinCote || 1); mot('+' + Math.max(1, Math.round(armure.soinVu)), '#7dff9a', ARM.x + armure.soinCote * (2.3 + Math.random() * 0.5), ARM.y + 0.3, ARM.z + 1.5 + Math.random() * 0.6, 1.7);   /* (à côté de lui, à gauche puis à droite : au-dessus de sa tête, le chiffre sortait de l'écran) */ armure.soinVu = 0; armure.soinT = 0; } } else { armure.soinT = 0.6; armure.soinVu = 0; }
+    if (gagne > 0) { armure.soinVu = (armure.soinVu || 0) + gagne; armure.soinT = (armure.soinT === undefined ? 0.6 : armure.soinT) + dt; if (armure.soinT >= 1) { armure.soinCote = -(armure.soinCote || 1); son('soinArmure'); mot('+' + Math.max(1, Math.round(armure.soinVu)), '#7dff9a', ARM.x + armure.soinCote * (2.3 + Math.random() * 0.5), ARM.y + 0.3, ARM.z + 1.5 + Math.random() * 0.6, 1.7);   /* (à côté de lui, à gauche puis à droite : au-dessus de sa tête, le chiffre sortait de l'écran) */ armure.soinVu = 0; armure.soinT = 0; } } else { armure.soinT = 0.6; armure.soinVu = 0; }
     if (b) { b.firstElementChild.style.width = (sousBulle ? 0 : 100 * armure.vie / armure.vieMax).toFixed(1) + '%'; b.classList.toggle('soin', soin > 0); b.lastElementChild.textContent = sousBulle ? '🛡' : String(Math.round(armure.vie));
       // (Romain, 6 déc., 16 h 14 : « la barre du boss, mets-la plutôt sous le boss en petit. Pas trop petit, mais petit quand même ») : sous ses pieds, elle le suit à l'écran ; les trois points des tiers juste dessous
       const e = versEcran(ARM.x, ARM.y, ARM.z), X = e.x.toFixed(1); b.style.transform = 'translate(' + X + 'px,' + (e.y + 13).toFixed(1) + 'px) translateX(-50%)'; const ti = $('tiers'); if (ti) ti.style.transform = 'translate(' + X + 'px,' + (e.y + 32).toFixed(1) + 'px) translateX(-50%)'; } }
@@ -3132,8 +3140,8 @@ function avancerForme(dt, t) {
   const F = armure.F, voulu = window.__forme !== undefined ? window.__forme : P2.actif ? Math.max(1, P2.tiers) : 1; F.tempsF.value = t;
   if (voulu !== FORME.voulu) {   // un nouveau tiers : ça se voit — un choc, une gerbe d'étincelles là où l'armure cède
     const monte = voulu > FORME.voulu; FORME.voulu = voulu;
-    if (monte && voulu === 2 && armure.m.visible) { chocArmure(1); for (let i = 0; i < 40; i++) { const a = Math.random() * 6.283, v = 2 + Math.random() * 5; etinc(ARM.x + (Math.random() - 0.5) * 0.5, ARM.y + 0.6, ARM.z + 2.0 + (Math.random() - 0.5) * 0.5, Math.cos(a) * v, 1.5 + Math.random() * 4, Math.sin(a) * v * 0.7 + 1, 0.5 + Math.random() * 0.6, 0.22, i % 3 ? C_OR : C_FEU, 7); } }
-    if (monte && voulu === 3 && armure.m.visible) { chocArmure(1); FORME.coude.getWorldPosition(_fa); monde.worldToLocal(_fa);
+    if (monte && voulu === 2 && armure.m.visible) { chocArmure(1); son('tiers2'); for (let i = 0; i < 40; i++) { const a = Math.random() * 6.283, v = 2 + Math.random() * 5; etinc(ARM.x + (Math.random() - 0.5) * 0.5, ARM.y + 0.6, ARM.z + 2.0 + (Math.random() - 0.5) * 0.5, Math.cos(a) * v, 1.5 + Math.random() * 4, Math.sin(a) * v * 0.7 + 1, 0.5 + Math.random() * 0.6, 0.22, i % 3 ? C_OR : C_FEU, 7); } }
+    if (monte && voulu === 3 && armure.m.visible) { chocArmure(1); son('tiers3'); FORME.coude.getWorldPosition(_fa); monde.worldToLocal(_fa);
       for (let i = 0; i < 46; i++) { const a = Math.random() * 6.283, v = 1.5 + Math.random() * 5; etinc(_fa.x + (Math.random() - 0.5) * 0.5, -_fa.y + 0.3, _fa.z - Math.random() * 0.8, Math.cos(a) * v, 1 + Math.random() * 3, Math.sin(a) * v * 0.6 + 1.5, 0.6 + Math.random() * 0.7, 0.24, i % 3 ? C_ROUGE : C_OR, 9); } }
   }
   const versV = voulu >= 2 ? 1 : 0, vers3 = voulu >= 3 ? 1 : 0;
@@ -3178,7 +3186,7 @@ const P2R = {
   releve: [10.6, 14.2],                                                       // (C) où l'on se relève : au milieu de la place, vers l'arrière
   doigts: { n: 5, ecart: 30, serre: 22, annonce: 2, demi: 0.55, reste: 0.5 },   // (R) cinq lignes, 2 s, 60 points ; (C) 30° entre deux, 1,1 pas de large
   rayon: { tous: 15, grace: 3, dure: 8, brule: 15, soigne: [5, 20], demi: 0.8 },   // (R) 3 s de répit, 15 par seconde dedans ; soigne de plus en plus (27 nov.) ; (C) 8 s ; (R, 6 déc. 14 h 05 : « ils soignent trop ») de 5 à 20 par seconde, deux fois moins : 100 points au lieu de 200
-  coque: { tous: [15, 20], pv: 50, dure: 8, annonce: 0.8 },                    // (R) 50 points en 8 s, sinon 60 ; (C) toutes les 15 à 20 s ; (R, 6 déc. 14 h 02) il l'annonce : il tape du pied, elle sort à ce moment-là
+  coque: { tous: [15, 20], pv: 50, dure: 10, annonce: 0.8 },                    // (R) 50 points en 8 s, sinon 60 ; (C) toutes les 15 à 20 s ; (R, 6 déc. 14 h 02) il l'annonce : il tape du pied, elle sort à ce moment-là ; (R, 18 h 36 : « 2 secondes de plus sur le bouclier ») 10 s
   rep: { ecart: 25, premier: 12, seul: 2 / 3 },                                // (R, 6 déc. 14 h 01 : « beaucoup de robots réparateurs » au premier tiers) (C) 25 s au moins entre deux arrivées, la première après 12 s ; un seul robot deux fois sur trois
   danse: { tous: 60, dure: 20, n: 5, r0: 9.65, w: 4.1, alerte: 0.6, degat: 30, premiere: 40, motif: [0, 1, 2, 3, 4, 3, 2, 1, 0] }   // (R) 1 par minute, 20 s, 30 par anneau ; (C) 5 anneaux
 };
@@ -3202,7 +3210,7 @@ function demarrerCombat(tiers, sansRecharger) {
     code: { ouvert: false, saisie: [], ralenti: 0 }, debutTiers: 0, stats: { tiers: [], morts: 0 }, journal: [] });
   h.vie = h.vieMax; h.terre = 0; h.protege = 0; OR.bonus = 0; OR.tDerniere = -99;
   if (tiers >= 2) OR.voulu = 1;   // (la lanterne de droite est rouge depuis les orbes)
-  document.body.classList.add('combat');
+  document.body.classList.add('combat'); son('combat');
   tiersSuivant(); return true;
 }
 function arreterCombat() { P2.actif = false; document.body.classList.remove('combat'); p2Recharger(0); }   // (retour à la page d'essai du Barde, toute neuve)
@@ -3260,7 +3268,7 @@ function p2Intervalle() {   // (R) sous la bulle : 4 s au départ, 3 s à mi-che
 
 /* ---------- la bulle, le symbole, le code ---------- */
 function entrerBulle() {
-  P2.phase = 'bulle'; P2.bulleT = 0; P2.symbole = SYMS[Math.floor(Math.random() * SYMS.length)]; P2.cri = null;
+  P2.phase = 'bulle'; P2.bulleT = 0; P2.symbole = SYMS[Math.floor(Math.random() * SYMS.length)]; P2.cri = null; son('bulle');
   P2.pisteurT = P2.reg.pisteur > 0 ? P2.reg.pisteur : Infinity;
   finRayon(); finCoque(false);   // (C) sous la bulle du troisième tiers : ni rayon ni coque (il ne peut plus perdre de vie : ce seraient de fausses menaces)
   P2.stats.tiers[P2.stats.tiers.length - 1].symbole = P2.t; fen.bouge = Math.max(fen.bouge, 0.6); p2Eclair(0.35);
@@ -3269,7 +3277,7 @@ function entrerBulle() {
 function pisteurCrie() {
   if (P2.phase !== 'bulle' || P2.cri) return false;
   let c; do { c = [0, 0, 0].map(() => SYMS[Math.floor(Math.random() * SYMS.length)]); } while (c[0] === c[1] && c[1] === c[2]);
-  P2.cri = c; p2Note('cri'); p2Ecrans(); return true;
+  P2.cri = c; son('pisteur'); p2Note('cri'); p2Ecrans(); return true;
 }
 function ouvrirCode() {
   if (P2.phase !== 'bulle' || !P2.cri || h.terre > 0 || P2.code.ouvert) return false;
@@ -3279,8 +3287,8 @@ function fermerCode() { if (!P2.code.ouvert) return false; P2.code.ouvert = fals
 function effacerCode() { if (!P2.code.ouvert || !P2.code.saisie.length) return false; P2.code.saisie.pop(); p2Ecrans(); return true; }
 function taperCode(sym) {
   const c = P2.code; if (!c.ouvert || c.saisie.length >= 3) return false;
-  c.saisie.push(sym);
-  if (c.saisie.length === 3) { if (P2.cri && c.saisie.join('') === P2.cri.join('')) reussirCode(); else { P2.stats.mauvais = (P2.stats.mauvais || 0) + 1; fermerCode(); p2Note('codeFaux'); } }
+  c.saisie.push(sym); son('touche');
+  if (c.saisie.length === 3) { if (P2.cri && c.saisie.join('') === P2.cri.join('')) reussirCode(); else { P2.stats.mauvais = (P2.stats.mauvais || 0) + 1; fermerCode(); son('codeFaux'); p2Note('codeFaux'); } }
   p2Ecrans(); return true;
 }
 function retirerOrbe() { for (const o of OR.liste.slice()) oterOrbe(o); }   // (toutes les orbes : la bulle tombe, le tiers change)
@@ -3292,7 +3300,7 @@ function reussirCode() {
   retirerOrbe(); for (const r of REP.actifs.slice()) casserReparateur(r);
   T3.doigts = null; T3.danse = null; finRayon(); finCoque(false);
   P2.symbole = null; P2.cri = null; P2.transfoT = 0; P2.transfoPas = 0;
-  P2.phase = P2.tiers >= 3 ? 'explose' : 'transfo';
+  P2.phase = P2.tiers >= 3 ? 'explose' : 'transfo'; son('codeBon'); sonArret('rayon');
   p2Eclair(0.7); chocArmure(2.2); fen.bouge = Math.max(fen.bouge, 0.85);
   p2Note('codeBon', { tiers: P2.tiers }); p2Ecrans();
 }
@@ -3303,12 +3311,13 @@ function p2Lent(dtReel) {   // le ralenti pour taper le code (le temps vrai le f
 
 /* ---------- la mort ---------- */
 function p2Mort() {
-  P2.stats.morts++; if (P2.code.ouvert) fermerCode();
+  P2.stats.morts++; son('mort'); if (P2.code.ouvert) fermerCode();
   lacherOrbes();   // (l'orbe qu'il portait reste là où il tombe)
   finRayon();                                                // (R, 27 nov.) le héros mort : plus de rayon, pas de double peine
   p2Note('mort'); p2Ecrans();
 }
 function p2Relever() {   // (C) au milieu de la place, vers l'arrière ; sur du sol libre
+  son('releve');
   let [x, y] = P2R.releve, ok = libre(x, y);
   for (let r = 0.4; r < 7 && !ok; r += 0.4) for (let k = 0; k < 16 && !ok; k++) { const a = k / 16 * 6.283, px = P2R.releve[0] + Math.cos(a) * r, py = P2R.releve[1] + Math.sin(a) * r; if (libre(px, py)) { x = px; y = py; ok = true; } }
   h.x = x; h.y = y; h.pousse = null; h.ral = 1; p2Note('releve'); p2Ecrans();
@@ -3363,7 +3372,7 @@ function lancerDoigts() {
     for (let e = 0; e < 60 && !libreDe(a); e++) a = angles(milieu + (Math.random() - 0.5) * 1.7);
     if (!libreDe(a)) a = angles(R.q === 'or' ? 0.12 : Math.PI - etendue - 0.12);   // (au pire : tout l'éventail de l'autre côté)
   }
-  T3.doigts = { a, t: 0, boum: false };
+  T3.doigts = { a, t: 0, boum: false }; son('doigts');
   fondMat.uniforms.dgA.value = a.slice(); fondMat.uniforms.dgP.value.z = D.demi;
   if (ZN.geste < 0 && armure.mainD && !(armure.pied && armure.pied.isRunning())) gesteMain('feu', 0.9, 1.05);   // (il tend la main : en haut au bout d'une seconde, tenue jusqu'à l'éclat ; pas pendant qu'il tape du pied pour son bouclier)
   if (HM.pret) { HM.tv = 0; arreter(VID.fourM); HM.flamme.material.uniforms.froid.value = 0; HM.ecl.material.uniforms.teinte.value.setHex(0xffb060); HM.halo.material.color.setHex(0xffa040); try { VID.fourM.el.playbackRate = 1.7; CP.ecl.el.currentTime = 0; if (!window.__pilote) CP.ecl.el.play().catch(() => {}); } catch (_) {} }
@@ -3377,9 +3386,11 @@ function lancerRayon(q) {
   T3.rayon = { q, L: RECEP[q], t: 0, coupe: false, u: 1, tic: 0, soin: 0, force: 0 };
   const c = ORBE.coul[q]; T3.faisceau.material.uniforms.coul.value.setHex(c); for (const b of T3.bouts) b.material.color.setHex(c);
   fen.bouge = Math.max(fen.bouge, 0.3);   // (6 déc. : la lanterne qui s'allume se remarque — la place tressaille, le bord de l'écran s'allume de son côté)
+  sonBoucle('rayon', { q, d: P2R.rayon.grace + P2R.rayon.dure, grace: P2R.rayon.grace });
   p2Note('attaque', { q: 'rayon', couleur: q }); return true;
 }
-function finRayon() { if (!T3.rayon) return; T3.rayon.fin = true; }   // (il s'éteint en un quart de seconde : avancerTiers3)
+const dansRayon = () => !!(T3.rayon && !T3.rayon.fin && T3.rayon.coupe);   // (le héros est dans le rayon d'une lanterne : ses sorts font deux fois plus mal — Romain, 6 déc., 18 h 36)
+function finRayon() { if (!T3.rayon) return; if (!T3.rayon.fin) sonArret('rayon'); T3.rayon.fin = true; }   // (il s'éteint en un quart de seconde : avancerTiers3)
 /* La coque d'énergie (R) : il s'entoure d'une boule d'énergie qui grossit et brille ; il faut lui enlever 50 points en 8 s, sinon elle explose
    dans toute la place : 60 points. N'importe quel sort la casse. */
 /* (Romain, 6 déc., 14 h 02 : « le sort de la bulle, c'est pas clair. Je pense que le boss, il doit faire une animation avant de mettre sa bulle, et que sa bulle,
@@ -3389,13 +3400,13 @@ function finRayon() { if (!T3.rayon) return; T3.rayon.fin = true; }   // (il s'�
       les 2 dernières secondes, elle crache des étincelles, lance des éclairs blancs, et la place tremble ;
    3. chaque coup qu'elle reçoit la fissure : on voit où on en est des 50 points. Pendant l'annonce, elle n'est pas encore là : les sorts touchent Grosbec. */
 function lancerCoque() {
-  if (T3.coque || T3.danse || !P2.pretObj) return false; T3.coque = { pv: P2R.coque.pv, t: -P2R.coque.annonce, coup: 0, fin: -1 };
+  if (T3.coque || T3.danse || !P2.pretObj) return false; T3.coque = { pv: P2R.coque.pv, t: -P2R.coque.annonce, coup: 0, fin: -1, ph: 0 }; son('coqueAnnonce');
   if (armure.pied && ZN.geste < 0 && CP.t < 0) { armure.retourDe = armure.pied; armure.pied.reset().setEffectiveWeight(1).fadeIn(0.25).play(); armure.attente.fadeOut(0.25); armure.retour = armure.pied.getClip().duration / armure.pied.timeScale - 0.4; }
   p2Note('attaque', { q: 'coque' }); return true;
 }
 function finCoque(cassee) {
   const C = T3.coque; if (!C || C.fin >= 0) return; C.fin = 0; C.cassee = !!cassee;
-  if (cassee) { p2Note('coqueCassee'); for (let i = 0; i < 26; i++) { const a = Math.random() * 6.283, b = (Math.random() - 0.3) * 1.6, v = 3 + Math.random() * 4, sp = sprite(T_LUEUR[i % 2 ? 'feu' : 'or'], 0.3, true); sp.material.depthTest = false; sp.renderOrder = 8; sp.position.copy(G(ARM.x, ARM.y, ARM.z + 1.9)); monde.add(sp); eclats.push({ sp, vx: Math.cos(a) * v, vy: 0.4, vz: b * v, vie: 0.5 + Math.random() * 0.5, t: 0, s0: 0.3 }); } }
+  if (cassee) { son('coqueCasse'); p2Note('coqueCassee'); for (let i = 0; i < 26; i++) { const a = Math.random() * 6.283, b = (Math.random() - 0.3) * 1.6, v = 3 + Math.random() * 4, sp = sprite(T_LUEUR[i % 2 ? 'feu' : 'or'], 0.3, true); sp.material.depthTest = false; sp.renderOrder = 8; sp.position.copy(G(ARM.x, ARM.y, ARM.z + 1.9)); monde.add(sp); eclats.push({ sp, vx: Math.cos(a) * v, vy: 0.4, vz: b * v, vie: 0.5 + Math.random() * 0.5, t: 0, s0: 0.3 }); } }
 }
 /* La danse des anneaux (R) : une fois par minute, pendant 20 s, toute seule. Il libère son énergie dans le sol : la place est découpée en
    anneaux autour de lui ; l'anneau sûr avance vers le fond, puis revient ; tous les autres explosent de lumière. 30 points par anneau raté. */
@@ -3403,7 +3414,7 @@ const anneauDe = (x, y) => clamp(Math.floor((Math.hypot(x - ARM.x, y - ARM.y) - 
 function lancerDanse() {
   T3.danse = { t: 0, k: 0, st: 0, explose: false, flash: 0 }; T3.doigts = null; if (T3.mainFil) T3.mainFil.visible = false; finRayon(); finCoque(false);   // (R) la danse arrive toute seule
   if (armure.pied && armure.pied.isRunning()) armure.pied.fadeOut(0.3);
-  fondMat.uniforms.an.value.set(P2R.danse.r0, P2R.danse.w, 0, 0);
+  fondMat.uniforms.an.value.set(P2R.danse.r0, P2R.danse.w, 0, 0); son('danse');
   if (armure.sort && ZN.geste < 0) { armure.retourDe = armure.sort; armure.sort.reset().setEffectiveWeight(1).fadeIn(0.35).play(); armure.attente.fadeOut(0.35); armure.retour = armure.sort.getClip().duration / armure.sort.timeScale - 0.45; }   // (il lève les deux mains)
   p2Note('attaque', { q: 'danse' });
 }
@@ -3414,7 +3425,7 @@ function avancerTiers3(dt, t) {
   if (Dg) {
     Dg.t += dt; niveau = Math.max(niveau, 0.3 + 0.7 * Math.min(1, Dg.t / D.annonce));
     if (!Dg.boum && Dg.t >= D.annonce) {
-      Dg.boum = true; fen.bouge = Math.max(fen.bouge, 0.6); p2Note('doigtsBoum');
+      Dg.boum = true; fen.bouge = Math.max(fen.bouge, 0.6); son('doigtsBoum'); p2Note('doigtsBoum');
       if (h.terre <= 0 && surDoigt(Dg.a, h.x, h.y, 0.18)) { projeter(); blesser(60); p2Note('touche', { q: 'doigts' }); }
       // (Romain, 6 déc., 14 h 07 : « j'aimerais bien qu'il y ait un peu plus d'effet quand il fait sa main au sol, tu sais, les rayons qui partent de sa main […]
       //  rajouter encore un petit effet visuel, un peu plus joli ») : à l'éclat, un mur d'étincelles jaillit de chaque ligne, du pied des marches jusqu'au fond
@@ -3433,16 +3444,20 @@ function avancerTiers3(dt, t) {
   const R = T3.rayon, C = P2R.rayon;
   if (R) {
     R.t += dt; const actif = R.t >= C.grace && !R.fin;
-    if (R.fin) { R.force -= dt * 4; if (R.force <= 0) { T3.rayon = null; U.ry.value.z = 0; T3.faisceau.visible = false; for (const b of T3.bouts) b.visible = false; rendreL(R.lum); R.lum = null; p2Note('rayonFin', { soin: Math.round(R.soin) }); } }
+    if (R.fin) { R.force -= dt * 4; if (R.force <= 0) { if (OR.aura && !(OR.bonus > 0)) { OR.aura.material.opacity = 0; OR.auraH.material.opacity = 0; } T3.rayon = null; U.ry.value.z = 0; T3.faisceau.visible = false; for (const b of T3.bouts) b.visible = false; rendreL(R.lum); R.lum = null; p2Note('rayonFin', { soin: Math.round(R.soin) }); } }
     else R.force = Math.min(1, R.force + dt * 3);
     if (T3.rayon) {
       const ax = R.L.x, ay = R.L.y, bx = ARM.x - ax, by = ARM.y - ay, u = clamp(((h.x - ax) * bx + (h.y - ay) * by) / (bx * bx + by * by), 0, 1), d = Math.hypot(h.x - (ax + bx * u), h.y - (ay + by * u));
-      R.coupe = !R.fin && h.terre <= 0 && d < C.demi; R.u = R.coupe ? u : 1;
+      const coupeAvant = R.coupe; R.coupe = !R.fin && h.terre <= 0 && d < C.demi; R.u = R.coupe ? u : 1; if (R.coupe && !coupeAvant && actif) son('rayonCoupe');
+      if (R.coupe && !coupeAvant) { mot('× 2', '#ffe27a', h.x, h.y, 2.7, 1.3); son('orbePrise'); }   // (18 h 36 : on entre dans le rayon — les sorts font deux fois plus mal)
       if (actif) {
         if (R.coupe) { R.tic += dt; if (R.tic >= 1) { R.tic -= 1; blesser(C.brule, 'tic'); } }   // (R) 15 par seconde ; ça ne coupe pas les sorts
         else if (P2.phase === 'combat') { const taux = C.soigne[0] + (C.soigne[1] - C.soigne[0]) * clamp((R.t - C.grace) / C.dure, 0, 1), s = taux * dt; armure.soinPlus = (armure.soinPlus || 0) + s; R.soin += s; }
       }
       if (!R.fin && R.t >= C.grace + C.dure) finRayon();
+      if (OR.aura && !(OR.bonus > 0)) { const vu = R.coupe ? 1 : 0, c = ORBE.coul[R.q]; R.aura = (R.aura || 0) + (vu - (R.aura || 0)) * Math.min(1, dt * 8);   // (l'aura du « × 2 », comme le trop-plein d'une orbe)
+        OR.aura.material.color.setHex(c); OR.aura.position.copy(G(h.x, h.y, 0.03)); OR.aura.rotation.z += dt * 2.2; const k = 2.3 + 0.2 * Math.sin(t * 5); OR.aura.scale.set(k, k, 1); OR.aura.material.opacity = 0.85 * R.aura;
+        OR.auraH.material.color.setHex(c); OR.auraH.position.copy(G(h.x, h.y, 1.0)); OR.auraH.material.opacity = (0.3 + 0.08 * Math.sin(t * 7)) * R.aura; }
       // son dessin : un ruban de la lanterne à Grosbec (ou au héros qui le coupe) ; fin et tremblant pendant le répit, large ensuite
       // (Romain, 6 déc., 14 h 05 : « on le voit pas forcément […] faut que ça soit un peu plus clair, il faut vraiment qu'on le voie ») : presque deux fois plus large,
       //  bien visible dès le répit ; et sur Grosbec, tant que le laser le soigne : une lumière verte sur l'armure, des étincelles vertes qui montent (et les « + », avec sa vie)
@@ -3468,19 +3483,20 @@ function avancerTiers3(dt, t) {
     const m = S.material.uniforms, K = P2R.coque; m.temps.value = t; Q.coup = Math.max(0, Q.coup - dt * 4);
     if (Q.fin < 0) {
       const avant = Q.t < 0; Q.t += dt; const an = Q.t < 0 ? 1 + Q.t / K.annonce : 1, u = clamp(Q.t / K.dure, 0, 1), bat = Math.sin(t * (4 + 20 * u * u)), tard = clamp((u - 0.75) / 0.25, 0, 1);
-      if (avant && Q.t >= 0) { fen.bouge = Math.max(fen.bouge, 0.6); Q.coup = 1;   // (son pied frappe : elle jaillit)
+      if (avant && Q.t >= 0) { fen.bouge = Math.max(fen.bouge, 0.6); Q.coup = 1; son('coque');   // (son pied frappe : elle jaillit)
         for (let i = 0; i < 30; i++) { const a = Math.random() * 6.283; etinc(ARM.x + Math.cos(a) * 1.6, ARM.y + 0.4, ARM.z + 0.2, Math.cos(a) * 3.5, 0.6, 2 + Math.random() * 4, 0.5 + Math.random() * 0.4, 0.22, i % 2 ? C_OR : C_FEU, 7); } }
       if (Q.t < 0 && Math.random() < dt * 34) { const a = Math.random() * 6.283; etinc(ARM.x + Math.cos(a) * 2.3, ARM.y + 0.4, ARM.z + 0.1, -Math.cos(a) * 2.2, 0, 1.6 + Math.random() * 2, 0.5, 0.18, C_OR, 0); }   // (l'annonce : l'énergie monte de ses pieds)
       S.visible = true; const k = Q.t < 0 ? 0.5 + 0.7 * an * an : (2.4 + 1.7 * u) * Math.min(1, 0.5 + Q.t / 0.36) * (1 + (0.02 + 0.05 * u) * bat); S.scale.set(k, k, k * 1.12);
       m.force.value = (Q.t < 0 ? 0.5 * an : 0.6 + 0.85 * u) * (0.65 + 0.35 * Q.pv / K.pv) * (1 + 0.12 * u * bat);
       m.jauge.value = Q.t < 0 ? 0 : u; m.fente.value = 1 - clamp(Q.pv / K.pv, 0, 1);
+      if (Q.t >= 0) { const p0 = Math.floor(Q.ph); Q.ph += dt * (1.1 + 3.6 * u * u); if (Math.floor(Q.ph) !== p0) son('coqueBat', { u }); }   // (son cœur : un battement sourd, de plus en plus rapide)
       m.c1.value.setHex(0xffa52e).lerp(_cCoque1, u); m.c2.value.setHex(0xffe6a0).lerp(_cCoque2, u);   // (de l'or au rouge)
       if (tard > 0) {   // (les 2 dernières secondes : des éclairs blancs, des étincelles, la place tremble)
         Q.coup = Math.max(Q.coup, 0.45 * tard * (0.5 + 0.5 * bat)); fen.bouge = Math.max(fen.bouge, 0.1 + 0.22 * tard);
         if (Math.random() < dt * 40 * tard) { const a = Math.random() * 6.283, b = Math.random() * 2 - 0.6, r = k * 0.95; etinc(ARM.x + Math.cos(a) * r, ARM.y + 0.3, ARM.z + 1.85 + b * r * 0.6, Math.cos(a) * 3, 0.5, b * 3, 0.4 + Math.random() * 0.3, 0.2, Math.random() < 0.5 ? C_ROUGE : C_BLANC, 5); } }
       niveau = Math.max(niveau, 0.5 + 0.5 * u);
       if (Q.t >= P2R.coque.dure) {   // trop tard : elle explose dans toute la place
-        finCoque(false); Q.boum = true; fen.bouge = Math.max(fen.bouge, 1); p2Eclair(0.75); p2Note('coqueExplose');
+        finCoque(false); Q.boum = true; fen.bouge = Math.max(fen.bouge, 1); son('coqueExplose'); p2Eclair(0.75); p2Note('coqueExplose');
         for (let i = 0; i < 70; i++) { const a = Math.random() * 6.283, v = 5 + Math.random() * 9; etinc(ARM.x, ARM.y + 0.5, ARM.z + 1.9, Math.cos(a) * v, 2 + Math.random() * 9, (Math.random() - 0.3) * 6, 0.6 + Math.random() * 0.6, 0.26, i % 3 ? C_ROUGE : C_BLANC, 6); }
         if (h.terre <= 0) { projeter(); blesser(60); }
       }
@@ -3497,7 +3513,7 @@ function avancerTiers3(dt, t) {
   if (Z) {
     const T = DZ.dure / DZ.motif.length; Z.t += dt; Z.st += dt; niveau = Math.max(niveau, 0.9);
     if (!Z.explose && Z.st >= T * DZ.alerte) {
-      Z.explose = true; Z.flash = 1; fen.bouge = Math.max(fen.bouge, 0.5); p2Note('anneauxBoum', { sur: DZ.motif[Z.k] });
+      Z.explose = true; Z.flash = 1; fen.bouge = Math.max(fen.bouge, 0.5); son('anneaux'); p2Note('anneauxBoum', { sur: DZ.motif[Z.k] });
       // (Romain, 6 déc., 14 h 09 : « j'aimerais bien que tu rajoutes des effets de particules un petit peu quand ça explose, par-dessus les effets que tu as déjà faits.
       //  Mais que ça soit pas trop lourd pour le téléphone. ») : 120 étincelles jaillissent des anneaux qui explosent (pas de l'anneau sûr), dans l'objet commun : un seul dessin
       for (let i = 0, n = 0; i < 500 && n < 120; i++) { const x = 0.6 + Math.random() * 20.3, y = 1.1 + Math.random() * 17.8; if (anneauDe(x, y) === DZ.motif[Z.k] || caseDe(GR.libre, x, y) !== 1 || dansCrevasse(x, y, 0)) continue; n++;
@@ -3547,8 +3563,8 @@ function avancerCombat(dt, t) {
     const av = P2.transfoT; P2.transfoT += dt; const T = P2.transfoT;
     fen.bouge = Math.max(fen.bouge, 0.35 + 0.5 * Math.min(1, T / 1.6));
     if (Math.random() < dt * 14) { const sp = sprite(T_LUEUR[Math.random() < 0.5 ? 'feu' : 'or'], 0.4, true); sp.material.depthTest = false; sp.renderOrder = 8; sp.position.copy(G(ARM.x + (Math.random() - 0.5) * 2, ARM.y + 0.4, ARM.z + 0.6 + Math.random() * 3)); monde.add(sp); eclats.push({ sp, vx: (Math.random() - 0.5) * 3, vy: 0, vz: 1 + Math.random() * 3, vie: 0.5 + Math.random() * 0.4, t: 0, s0: 0.5 }); }
-    if (av < 1.7 && T >= 1.7) { p2Eclair(1); armure.m.visible = false; const l = prendre(0xffd080, 90, 30); if (l) { l.position.copy(G(ARM.x, ARM.y + 1, ARM.z + 2)); eclats.push({ lum: l, t: 0, vie: 1.2, I: 90 }); } }
-    if (T >= P2R.explose) { P2.phase = 'fin'; P2.fini = true; P2.stats.total = P2.t; p2Note('fini'); p2Ecrans(); }
+    if (av < 1.7 && T >= 1.7) { p2Eclair(1); son('fin'); armure.m.visible = false; const l = prendre(0xffd080, 90, 30); if (l) { l.position.copy(G(ARM.x, ARM.y + 1, ARM.z + 2)); eclats.push({ lum: l, t: 0, vie: 1.2, I: 90 }); } }
+    if (T >= P2R.explose) { P2.phase = 'fin'; P2.fini = true; P2.stats.total = P2.t; son('victoire'); p2Note('fini'); p2Ecrans(); }
   }
 }
 
@@ -3575,6 +3591,7 @@ function p2Ecrans() {   // (les écrans ne bougent qu'aux événements)
   const k = set('code', code); if (k) { k.querySelector('.cri').textContent = P2.cri ? P2.cri.join(' ') : ''; [...k.querySelectorAll('.cases i')].forEach((e, i) => { e.textContent = P2.code.saisie[i] || ''; }); }
   set('menu', P2.actif && P2.pause);
   const f = set('fin', P2.fini); if (f && P2.fini) { const mn = x => Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0'); $$('finT').textContent = '⏱ ' + mn(P2.stats.total || P2.t) + '   ☠ ' + P2.stats.morts + '   ' + P2.stats.tiers.map((T, i) => '①②③'[3 - P2.stats.tiers.length + i] + ' ' + mn((T.code || P2.t) - T.debut)).join('  '); }
+  const so = $$('mSon'); if (so) so.textContent = SONS.actif ? '🔊 Son : oui' : '🔇 Son : non';
   const v = $$('mVie'); if (v) v.textContent = 'Vie : ' + P2.reg.vie; const pi = $$('mPisteur'); if (pi) pi.textContent = 'Pisteur : ' + (P2.reg.pisteur > 0 ? P2.reg.pisteur + ' s' : 'bouton');
 }
 if (NUIT && !PIST && !COMBAT && $$('bCombat')) {
@@ -3584,6 +3601,7 @@ if (NUIT && !PIST && !COMBAT && $$('bCombat')) {
   clic('mReprendre', () => { P2.pause = false; avant = performance.now(); p2Ecrans(); });
   clic('mArret', () => arreterCombat());
   clic('mVie', () => { P2.reg.vie = P2.reg.vie === 1000 ? 400 : 1000; p2Ecrans(); });
+  clic('mSon', () => { sonInit(); sonRegler(!SONS.actif); p2Ecrans(); });
   clic('mPisteur', () => { const L = [15, 30, 60, 0]; P2.reg.pisteur = L[(L.indexOf(P2.reg.pisteur) + 1) % L.length]; p2Ecrans(); });
   document.querySelectorAll('#menu [data-t]').forEach(b => b.addEventListener('click', ev => { ev.preventDefault(); p2Recharger(+b.dataset.t); }));
   clic('bCode', () => ouvrirCode()); clic('bPisteur', () => pisteurCrie()); clic('cEfface', () => effacerCode()); clic('cFerme', () => fermerCode()); clic('fRejouer', () => p2Recharger(1));
@@ -3620,7 +3638,7 @@ function etape(dt, t) {
       if (!lumCharge) lumCharge = prendre(SORTS[h.sort].charge, 0, 2.5);
       if (lumCharge) { const d = bouchePosJeu(0.3); lumCharge.position.copy(G(d.x, d.y, d.z)); lumCharge.intensity = 16 * doux(h.sortT / h.sortD); }   // (6 déc. : 9 → 16, « on n'a aucun indicateur »)
     }
-    if (h.sortT >= h.sortD) { if (h.sort === 'soin') soigner(); else partir(h.sort, LUTH ? bouchePosJeu() : null); LANCE.issue = 'parti'; h.dernier = h.sort; h.sort = null; h.garde = 0.9; h.geste = 0; h.eclair = false; rendreL(lumCharge); lumCharge = null; }
+    if (h.sortT >= h.sortD) { if (h.sort === 'soin') soigner(); else partir(h.sort, LUTH ? bouchePosJeu() : null); LANCE.issue = 'parti'; if (NUIT) son('part', { q: h.sort }); h.dernier = h.sort; h.sort = null; h.garde = 0.9; h.geste = 0; h.eclair = false; rendreL(lumCharge); lumCharge = null; }
   } else {
     if (h.luth === 'main') { h.garde -= dt; if (bouge || h.garde <= 0) { h.luth = 'range'; h.tl = 0; } }
 
@@ -3678,7 +3696,7 @@ function poser(nom, t) {   // (essai) un seul mouvement, à un instant donné
   for (const n in actions) { actions[n].play(); actions[n].setEffectiveWeight(n === nom ? 1 : 0); actions[n].timeScale = 0; }
   actions[nom].time = t; melangeur.update(0); MOD.updateMatrixWorld(true); const r = piedsModele(); for (const n of ['LeftUpLeg', 'LeftLeg', 'Hips']) { const o = MOD.getObjectByName(n); r[n + '_q'] = o.quaternion.toArray(); r[n + '_p'] = o.position.toArray(); } r.pistes = actions[nom].getClip().tracks.slice(0, 6).map(k => k.name); r.nbPistes = actions[nom].getClip().tracks.length; r.duree = actions[nom].getClip().duration; return r;
 }
-window.__essai = { THREE, rendu, scene, etape, QUAL, regler, ETI, etinc, LANCE, cercleSort, ARM, FORME, longueurSaut, SAUT_PLUS, armure, ZN, MAINS, OR, ORBE, HM, T2, RECEP, P2, P2R, T3, SYMS, demarrerCombat, p2Eligibles, p2Tirer, p2Intervalle, entrerBulle, pisteurCrie, ouvrirCode, fermerCode, taperCode, reussirCode, tiersSuivant, lancerDoigts, lancerRayon, lancerCoque, lancerDanse, surDoigt, anneauDe, briserCristaux, p2Calme, blesserArmure, retirerOrbe, finCoque, finRayon, pretAChaud: () => !!(REP.chaud && T2.chaud === 2), garderProgrammes, lancerMain, lancerOrbe, exploserOrbe, impulsionOrbe, oterOrbe, peutMain, peutOrbe, dansZone, distZone, blesser, chocArmure, piliersM: piliers, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
+window.__essai = { THREE, rendu, scene, etape, QUAL, regler, ETI, etinc, LANCE, cercleSort, ARM, FORME, dansRayon, toucheArmure, SONS, son, sonInit, sonRegler, sonMesure, NOMS_SONS, longueurSaut, SAUT_PLUS, armure, ZN, MAINS, OR, ORBE, HM, T2, RECEP, P2, P2R, T3, SYMS, demarrerCombat, p2Eligibles, p2Tirer, p2Intervalle, entrerBulle, pisteurCrie, ouvrirCode, fermerCode, taperCode, reussirCode, tiersSuivant, lancerDoigts, lancerRayon, lancerCoque, lancerDanse, surDoigt, anneauDe, briserCristaux, p2Calme, blesserArmure, retirerOrbe, finCoque, finRayon, pretAChaud: () => !!(REP.chaud && T2.chaud === 2), garderProgrammes, lancerMain, lancerOrbe, exploserOrbe, impulsionOrbe, oterOrbe, peutMain, peutOrbe, dansZone, distZone, blesser, chocArmure, piliersM: piliers, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
 /* le combat du Pisteur en 3D (2 décembre) : ce que combat-pisteur-3d/src/rendu3d.js utilise du moteur de l'essai */
 if (COMBAT) {
   window.V3 = { ecran: window.__essai.ecran,
@@ -3687,3 +3705,6 @@ if (COMBAT) {
   window.__moteur = { THREE, gl, scene, monde, cam, rendu, G, h, loco, actions, corps, barde, incline, COUPS, SAUT, SAUT_HAUT, matsOmbre, fumeeOmbre, poussiere, traineeDebut, traineeFin,
     get dagueMain() { return dagueMain; }, get melangeur() { return melangeur; }, sprite, T_LUEUR, eclats, prendre, rendreL, salle, fondMat, solHaut, solMarche, solSaute, solZ, charger, pret, doux, SJ, imgDe, fen, toile, texEtoile };
 }
+
+/* le son : les navigateurs n'en laissent sortir aucun avant le premier toucher — c'est lui qui le réveille (le choix du héros, « ▶ Combat », le pouce…) */
+if (NUIT && !PIST && !COMBAT) for (const ev of ['pointerdown', 'touchend', 'keydown']) addEventListener(ev, sonInit, { capture: true, passive: true });

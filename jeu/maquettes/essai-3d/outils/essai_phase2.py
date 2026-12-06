@@ -158,8 +158,8 @@ with sync_playwright() as p:
         E("__essai.armure.vie = 500; __essai.lancerCoque(); __essai.avancer(0.8 + 0.5)"); r = [E("__essai.blesserArmure(10)") for k in range(4)]; e1 = E("({ arm: __essai.armure.vie, pv: __essai.T3.coque.pv })")
         r5 = E("__essai.blesserArmure(10)"); E("__essai.avancer(0.5)"); r6 = E("__essai.blesserArmure(10)")
         regle('la coque prend les coups à la place de Grosbec ; à 50 points elle casse, et il redevient vulnérable', r == ['coque'] * 4 and e1 == {'arm': 500, 'pv': 10} and r5 == 'coque' and r6 == 10 and E("__essai.armure.vie") == 490, [r, e1, r5, r6])
-        E("__essai.h.vie = 100; __essai.lancerCoque(); __essai.avancer(0.8 + 7.9)"); v1 = E("__essai.h.vie"); E("__essai.avancer(0.3)"); v2 = E("__essai.h.vie")
-        regle('pas cassée en 8 s : elle explose dans toute la place, 60 points', v1 == 100 and v2 == 40, [v1, v2])
+        E("__essai.h.vie = 100; __essai.lancerCoque(); __essai.avancer(0.8 + 9.9)"); v1 = E("__essai.h.vie"); E("__essai.avancer(0.3)"); v2 = E("__essai.h.vie")
+        regle('pas cassée en 10 s : elle explose dans toute la place, 60 points', v1 == 100 and v2 == 40, [v1, v2])
         E("__essai.avancer(3); __essai.h.vie = 100")
         # la danse des anneaux
         E("__essai.lancerDoigts(); __essai.lancerDanse(); __essai.avancer(0.05)")

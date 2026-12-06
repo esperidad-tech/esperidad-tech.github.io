@@ -102,7 +102,7 @@ with sync_playwright() as p:
         E(pg, "__essai.lancerOrbe('rouge')"); va(pg, 5.8); v1 = E(pg, '__essai.h.vie'); va(pg, 0.4); v2 = E(pg, '__essai.h.vie'); va(pg, 4.6); v3 = E(pg, '__essai.h.vie'); va(pg, 0.5); v4 = E(pg, '__essai.h.vie')
         dit('laissée au sol : elle reste (%s après 11 s) ; une impulsion 5 s après avoir touché le sol, puis toutes les 5 s : 20 points, même loin (à %.1f pas) (vie %d → %d → %d → %d)' % (E(pg, '__essai.OR.etat'), E(pg, 'Math.hypot(__essai.h.x - 9, __essai.h.y - 5)'), v1, v2, v3, v4), [v1, v2, v3, v4] == [100, 80, 80, 60] and E(pg, "__essai.OR.etat === 'sol' && __essai.OR.liste.length === 1")); remise(pg)
         E(pg, "__essai.lancerOrbe('rouge')"); va(pg, 1.2); E(pg, '__essai.h.x = 9.0; __essai.h.y = 5.5'); va(pg, 5.2)
-        dit('portée : elle continue de battre, 20 points à l\'impulsion (vie %d), et on la porte toujours' % E(pg, '__essai.h.vie'), E(pg, "__essai.OR.etat === 'portee' && __essai.h.vie === 80")); remise(pg)
+        dit('portée : son horloge s\'arrête (6 décembre, 18 h 36), pas d\'impulsion en 5 s (vie %d), et on la porte toujours' % E(pg, '__essai.h.vie'), E(pg, "__essai.OR.etat === 'portee' && __essai.h.vie === 100")); remise(pg)
         # un cristal tombe sur l'orbe : elle est propulsée sur le côté, pas écrasée
         E(pg, 'window.__tirage = [[9.0,5.0],[4,9],[15.5,9],[6,13],[14,13],[17,15]]; window.__orbe = [9.0, 5.0]'); E(pg, "__essai.lancerOrbe('or')"); va(pg, 1.1); E(pg, '__essai.lancerCristaux()')
         for k in range(60):
