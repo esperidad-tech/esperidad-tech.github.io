@@ -203,9 +203,9 @@ def vers_bgra(pm):
     return np.dstack([c.clip(0, 255), a.clip(0, 255)]).astype(np.uint8)
 
 
-def finir(G, films, coup=None, extra=None, retouche=None, alias=None, variantes=None):
+def finir(G, films, coup=None, extra=None, retouche=None, alias=None, variantes=None, lumiere=None, net_=None):
     # films : {nom: [image de travail (couleurs × opacité)]} → images à la taille de la planche, lumière de nuit, mesures
-    kf = G.h_jeu * net(G.h_jeu) / G.H; meta = dict(type=G.type, haut=round(G.h_jeu * net(G.h_jeu), 1), sens=G.sens, coup=coup or {}, films={}, extra=dict(extra or {}))
+    nt = net_ or net(G.h_jeu); kf = G.h_jeu * nt / G.H; meta = dict(type=G.type, haut=round(G.h_jeu * nt, 1), sens=G.sens, coup=coup or {}, films={}, extra=dict(extra or {}))
     if alias: meta['extra']['alias'] = alias
     arr = {}
     if variantes:   # (la même animation, repeinte : le Colosse sans armure, le Frileux brûlant)
@@ -223,7 +223,7 @@ def finir(G, films, coup=None, extra=None, retouche=None, alias=None, variantes=
             if rt: im = rt(im)
             if retouche: im = retouche(nom, j, im)
             a = im[..., 3]; ys, xs = np.where(a > 6); x0, y0, x1, y1 = max(0, xs.min() - 2), max(0, ys.min() - 2), xs.max() + 3, ys.max() + 3
-            c = im[y0:y1, x0:x1].copy(); c[..., :3] = nuit(c[..., :3], c[..., 3], y0=G.tete - y0, y1=G.sol - y0)
+            c = im[y0:y1, x0:x1].copy(); c[..., :3] = nuit(c[..., :3], c[..., 3], lumiere or NUIT, y0=G.tete - y0, y1=G.sol - y0)
             f = c.astype(np.float32); al = f[..., 3:4] / 255; f[..., :3] *= al
             w, h = max(1, round((x1 - x0) * kf)), max(1, round((y1 - y0) * kf))
             f = cv2.resize(f, (w, h), interpolation=cv2.INTER_AREA); al = np.maximum(f[..., 3:4] / 255, 1e-4)

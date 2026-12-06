@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8">
+<!-- VERSION 32 du combat du Sage : la page qui DESSINE les trois héros en volume (le moteur du jeu : jeu/heros-vues/src), en tenue de
+     combat, pour en faire des planches d'images (heros.py la pilote avec un navigateur ; elle ne sert pas dans le jeu).
+     À ouvrir depuis le dossier jeu/ servi en http : maquettes/combat-sage/v32/heros-rendu.html -->
+<body style="margin:0;background:#223">
+<script src="../../../heros-vues/src/hv-base.js"></script><script src="../../../heros-vues/src/hv-tete.js"></script><script src="../../../heros-vues/src/hv-cheveux.js"></script>
+<script src="../../../heros-vues/src/hv-corps.js"></script><script src="../../../heros-vues/src/hv-pantin.js"></script><script src="../../../heros-vues/src/hv-poses.js"></script>
+<script src="../../../heros-vues/src/hv-positions.js"></script><script src="../../../heros-vues/src/hv-donjon.js"></script><script src="../../../heros-vues/src/hv-alchimiste.js"></script>
+<script src="../../../heros-vues/src/hv-sage.js"></script><script src="../../../heros-vues/src/hv-attente.js"></script>
+<script src="../../combat-barde/src/outils.js"></script><script src="../../combat-barde/src/barde.js"></script>
+<script>
+const HV = window.HerosVues;
+// les héros du donjon, avec leur allure du donjon et leur tenue de combat (les mêmes que dans le combat de l'Alchimiste et celui du Barde)
+const HEROS = {
+  alchimiste: { role: 'alchimiste', sexe: 'm', peau: 'p4', cheveux: 'noir', yeux: 'ambre', coiffure: 'courts', combat: true },
+  sage: { role: 'sage', sexe: 'f', peau: 'p5', cheveux: 'noir', yeux: 'ambre', coiffure: 'tresse', combat: true },
+  barde: { role: 'barde', sexe: 'm', peau: 'p2', cheveux: 'chatain', yeux: 'bleu', coiffure: 'courts', combat: true }
+};
+const CADRE = [-60, -110, 420, 560], SOL = 414, MILIEU = 150;        // le cadre de chaque image (les mesures du héros) : large, pour le bâton levé et la course
+const repos = HV.pose('repos');
+function pose(P, cap) { const F = HV.melange({}, repos, 1); for (const k in P) F[k] = P[k]; F.cap = cap; F.qx = 0; F.qz = 0; F.jx = 0; F.rx = 0; F.ry = 0; F.yo = 1; if (F.souffle === undefined || !('souffle' in P)) F.souffle = 0.5; F.anneau = 0; F.anneauT = 0; return F; }
+let num = 0;
+// une image du héros : la pose P vue sous l'angle cap, à k points d'image par mesure → une toile
+function image(qui, P, cap, k) {
+  return new Promise((ok, ko) => {
+    const w = Math.round(CADRE[2] * k), h = Math.round(CADRE[3] * k);
+    let svg = HV.svg(HEROS[qui], pose(P, cap), { id: 'h' + (++num), cadre: CADRE.join(' ') }).replace('<svg ', '<svg width="' + w + '" height="' + h + '" ');
+    const im = new Image();
+    im.onload = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h); ok(c); };
+    im.onerror = () => ko(new Error('image ' + qui));
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+}
+window.HR = { HV, HEROS, CADRE, SOL, MILIEU, pose, image };
+</script>

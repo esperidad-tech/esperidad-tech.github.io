@@ -99,7 +99,28 @@ body.plein.aide .panel{display:grid;position:fixed;top:0;right:0;bottom:0;width:
 .carte .niv{font-size:13px;font-weight:800;border-radius:99px;padding:2px 10px;background:#22305a}
 .carte .txt{font-size:16px;color:#c9d3ee;line-height:1.35}
 .carte.combo{background:linear-gradient(160deg,#3a2a08,#1a1430 70%);border-color:#ffb000 !important;box-shadow:0 0 22px rgba(255,176,0,.35)}
-@media (max-width:620px){.cartes{grid-template-columns:1fr;gap:8px}.carte{grid-template-columns:auto 1fr;justify-items:start;text-align:left;padding:10px 12px;column-gap:12px}.carte .ic{grid-row:span 4;font-size:38px;align-self:center}.carte .nom{font-size:17px}.carte .txt{font-size:14px}}
+.choixcard{gap:10px;padding:16px}
+.choixcard h2{font-size:clamp(21px,3.4vw,30px)}
+.choixcard>p{font-size:14px;color:#aab6d6;margin-top:-6px}
+.cartes{align-items:stretch}
+.carte{display:flex;flex-direction:column;gap:8px;justify-items:stretch;text-align:left;padding:0 0 11px;overflow:hidden;background:#0e1630;border:2px solid var(--cb,#33406b)!important;border-left:6px solid var(--c,#33406b)!important;border-radius:16px}
+.carte:active{transform:scale(.985)}
+.carte .tete{display:flex;align-items:center;gap:10px;padding:9px 11px;background:var(--cf,#17203f)}
+.carte .ic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:25px;line-height:1;background:rgba(8,12,26,.55);border:2px solid var(--c,#fff)}
+.carte .noms{flex:1;min-width:0;display:grid;gap:1px}
+.carte .fam{font-size:11px;letter-spacing:.09em;color:var(--c,#fff)}
+.carte .nom{font-size:18px;line-height:1.15;color:#fff}
+.carte .niv{flex:none;display:grid;justify-items:end;gap:1px;background:none;padding:0;border-radius:0}
+.carte .niv .pts{font-size:13px;letter-spacing:2px;color:var(--c,#fff);line-height:1}
+.carte .niv .pts i{font-style:normal;opacity:.25}
+.carte .niv small{font-size:11px;font-weight:800;color:#c9d3ee}
+.carte .txt{padding:1px 12px 0;font-size:17px;line-height:1.25;font-weight:700;color:#eef2fc}
+.carte .txt b{color:#ffe08a;font-weight:800;white-space:nowrap}
+.carte .pour{display:block;margin:auto 10px 0;padding:5px 9px;border-radius:9px;background:rgba(255,176,0,.13);font-size:12.5px;line-height:1.25;color:#ffcf66;font-weight:700}
+.carte.combo{background:linear-gradient(160deg,#3a2a08,#1a1430 70%)}
+.carte.combo .niv .pts{font-size:15px;letter-spacing:1px}
+@media (max-width:620px){.cartes{grid-template-columns:1fr;gap:9px}.choixcard{padding:13px 12px}}
+@media (min-width:621px){.carte .tete{padding:11px 12px}.carte .nom{font-size:19px}.carte .txt{font-size:17px;padding:3px 14px 0}.carte .pour{margin:auto 12px 0;font-size:13px}}
 .combos{margin:0;padding-left:20px;color:var(--mute);font-size:15px;line-height:1.5}
 .tool.off{opacity:.45;position:relative}
 .tool.off::after{content:'';position:absolute;left:8px;right:8px;top:50%;height:3px;background:#ff6a7a;transform:rotate(-40deg);border-radius:2px}
@@ -117,7 +138,7 @@ body.plein.aide .panel{display:grid;position:fixed;top:0;right:0;bottom:0;width:
 <body>
 <header>
   <h1>Le Sage contre Grosbec</h1>
-  <p>Maquette n° 31 : le combat du Sage dans le temple (la salle du Barde et de l’Alchimiste), avec les golems filmés et Grosbec filmé. Les règles sont celles de la version 29 ; les golems sortent de portails, au fond et sur les côtés.</p>
+  <p>Maquette n° 33 : le combat du Sage dans le temple (la salle du Barde et de l’Alchimiste), avec les golems filmés et Grosbec filmé. Les règles sont celles de la version 29 ; les golems sortent de portails, au fond et sur les côtés.</p>
 </header>
 <main class="game">
   <div class="stage" id="stage">
@@ -229,7 +250,7 @@ body.plein.aide .panel{display:grid;position:fixed;top:0;right:0;bottom:0;width:
     <div class="row"><button class="b yellow" id="bStart">Démarrer</button><button class="b yellow" id="bStartPlein">Commencer en plein écran</button></div>
   </div>
 </div>
-<div class="ov" id="ovChoix" hidden><div class="card choixcard"><h2>Une page du grimoire !</h2><p>Choisis un pouvoir. Le combat attend.</p><div class="cartes" id="cartes"></div></div></div>
+<div class="ov" id="ovChoix" hidden><div class="card choixcard"><h2>Choisis un pouvoir</h2><div class="cartes" id="cartes"></div></div></div>
 <div class="ov" id="ovPause" hidden><div class="card" style="max-width:420px"><h2>Pause</h2><p>Grosbec attend, lui aussi.</p><div class="row"><button class="b yellow" id="bResume">Reprendre</button></div><p class="mes" id="infoMesures"></p></div></div>
 <div class="ov" id="ovEnd" hidden>
   <div class="card" style="max-width:520px">
@@ -1981,6 +2002,77 @@ const SON = (() => {
 // (fabriqué par v30/planches.py : les images des golems filmés de ce combat ; ne pas modifier à la main)
 const SFILMS = {"cogneur":{"img":"s-cogneur.webp","haut":155.4,"sens":1,"coup":{"attaque":3},"films":{"marche":[[705,0,123,161,-64.5,-155.9],[450,0,123,163,-64.0,-154.9],[0,185,124,160,-64.0,-153.8],[246,347,127,156,-65.1,-154.3],[629,347,127,154,-65.1,-155.4],[400,506,127,151,-65.6,-155.9],[126,185,128,160,-67.8,-155.4],[575,0,128,163,-68.4,-154.3],[256,185,128,160,-68.4,-153.2],[375,347,127,156,-68.4,-153.8],[897,347,125,153,-67.3,-155.4],[132,506,125,152,-66.7,-155.9]],"attaque":[[665,185,121,157,-60.2,-155.9],[504,347,123,156,-59.7,-154.9],[386,185,122,160,-60.8,-158.1],[120,0,85,179,-69.0,-178.9],[207,0,118,176,-76.1,-176.2],[327,0,121,173,-76.6,-172.9],[0,0,118,183,-83.7,-155.9],[259,506,139,152,-69.0,-125.3],[758,347,137,154,-67.9,-127.0],[830,0,118,161,-59.1,-158.1],[788,185,121,157,-59.7,-155.9],[0,347,121,157,-60.2,-155.9]],"mort":[[123,347,121,157,-60.2,-155.9],[0,506,130,153,-65.1,-151.6],[684,506,149,139,-81.0,-133.5],[510,185,153,160,-83.7,-134.4],[529,506,153,145,-83.7,-119.3],[835,506,153,124,-83.7,-97.2],[0,661,153,100,-83.7,-74.8],[155,661,146,81,-82.9,-55.2],[303,661,145,71,-81.5,-44.5],[450,661,144,69,-80.5,-44.0]]}},"coureur":{"img":"s-coureur.webp","haut":96.6,"sens":1,"coup":{"attaque":4},"films":{"marche":[[251,124,79,104,-60.2,-107.7],[419,124,78,102,-60.2,-107.7],[473,0,78,113,-60.2,-107.1],[553,0,80,113,-60.8,-106.0],[724,0,81,111,-60.8,-106.0],[892,0,83,108,-60.8,-106.0],[77,124,84,105,-60.8,-106.5],[332,124,85,104,-60.2,-107.1],[163,124,86,105,-60.2,-107.7],[216,0,87,115,-61.9,-107.1],[387,0,84,114,-60.8,-107.1],[807,0,83,111,-60.2,-107.1]],"attaque":[[574,124,73,98,-7.3,-97.1],[499,124,73,99,-7.3,-97.1],[862,124,74,97,-6.3,-95.6],[650,233,74,80,-2.3,-92.7],[0,0,113,122,-48.0,-105.4],[115,0,99,117,-38.5,-99.5],[635,0,87,113,-25.7,-96.6],[305,0,80,115,-19.1,-98.1],[0,124,75,107,-11.2,-98.6],[140,233,75,96,-8.2,-95.1],[938,124,74,97,-7.3,-95.6],[649,124,74,98,-7.3,-97.1]],"mort":[[346,233,74,95,-8.7,-89.2],[558,233,90,87,-14.1,-78.4],[726,233,109,80,-31.3,-64.1],[422,233,134,94,-42.2,-76.9],[0,233,138,97,-43.2,-81.3],[725,124,135,98,-40.9,-82.3],[217,233,127,96,-33.3,-80.3],[837,233,127,75,-33.3,-59.2],[0,332,127,74,-33.3,-58.8],[129,332,127,74,-33.3,-58.8]]}},"brute":{"img":"s-brute.webp","haut":121.8,"sens":1,"coup":{"attaque":7},"films":{"marche":[[650,280,92,120,-19.8,-127.1],[789,151,92,123,-20.4,-127.1],[435,0,92,132,-20.4,-125.5],[826,0,92,127,-21.0,-124.8],[415,151,92,125,-21.6,-125.9],[883,151,92,123,-21.6,-126.5],[276,280,92,121,-21.6,-127.1],[509,151,92,125,-21.0,-127.1],[529,0,92,132,-21.0,-125.3],[732,0,92,128,-20.4,-124.8],[920,0,92,127,-19.8,-125.9],[695,151,92,124,-19.8,-127.1]],"attaque":[[0,280,90,123,-64.1,-122.4],[603,151,90,125,-63.5,-122.9],[231,151,90,126,-65.8,-120.2],[323,151,90,126,-65.2,-121.8],[840,280,89,118,-64.1,-116.0],[370,280,93,121,-65.8,-124.7],[322,0,111,137,-75.0,-109.7],[0,151,126,127,-83.6,-99.9],[623,0,107,130,-73.3,-103.4],[744,280,94,119,-66.5,-116.0],[184,280,90,122,-63.6,-121.2],[92,280,90,123,-64.1,-122.4]],"mort":[[128,151,101,127,-68.9,-135.0],[185,0,135,148,-83.8,-136.7],[0,0,183,149,-110.8,-131.0],[465,280,183,121,-110.8,-103.6],[0,405,183,104,-110.8,-88.0],[185,405,183,99,-110.8,-84.3],[370,405,183,91,-110.8,-76.7],[555,405,183,90,-110.8,-75.4],[740,405,183,90,-110.8,-75.4],[0,511,183,90,-110.8,-75.4]]}},"costaud":{"img":"s-costaud.webp","haut":201.6,"sens":1,"coup":{"attaque":8},"films":{"marche":[[603,1166,208,202,-132.4,-208.3],[417,958,208,205,-134.3,-208.3],[0,958,208,206,-135.2,-206.3],[660,530,206,210,-136.2,-203.5],[210,958,205,206,-138.2,-203.5],[627,958,206,205,-140.0,-205.4],[617,1373,210,201,-142.9,-208.3],[0,1373,210,202,-142.9,-208.3],[668,746,208,208,-141.0,-207.3],[451,530,207,212,-138.1,-205.4],[244,530,205,213,-135.2,-202.5],[0,746,205,210,-133.4,-204.5]],"attaque":[[0,1166,200,205,-59.4,-203.4],[212,1373,203,202,-66.0,-200.6],[0,1577,206,200,-67.0,-198.7],[526,0,177,268,-45.4,-267.3],[172,0,175,270,-43.4,-268.3],[349,0,175,270,-43.4,-269.3],[0,0,170,273,-40.6,-271.1],[0,530,242,214,-89.5,-160.2],[701,275,261,215,-89.5,-161.1],[511,275,188,217,-57.6,-197.8],[202,1166,197,204,-59.4,-202.5],[401,1166,200,204,-59.4,-202.4]],"mort":[[417,1373,198,202,-58.5,-200.6],[207,746,196,209,-58.5,-207.2],[263,275,246,231,-85.7,-216.6],[705,0,261,262,-89.5,-221.3],[0,275,261,253,-89.5,-204.0],[405,746,261,209,-89.5,-158.8],[208,1577,261,181,-89.5,-132.0],[471,1577,255,157,-89.5,-107.6],[728,1577,255,157,-89.5,-107.6],[0,1779,255,157,-89.5,-107.6]]}},"lanceur":{"img":"s-lanceur.webp","haut":147.0,"sens":1,"coup":{"attaque":6},"films":{"marche":[[253,0,118,160,-27.5,-161.5],[373,0,118,158,-27.5,-162.2],[240,178,118,155,-27.5,-163.6],[120,178,118,156,-27.5,-164.3],[360,178,119,155,-27.5,-164.3],[493,0,123,158,-27.5,-163.6],[738,0,122,157,-28.2,-161.5],[481,178,121,155,-28.2,-162.2],[604,178,120,154,-28.2,-163.6],[862,0,119,157,-28.2,-164.3],[0,178,118,157,-28.2,-164.3],[618,0,118,158,-28.2,-164.3]],"attaque":[[726,178,118,149,-60.4,-147.6],[846,178,118,149,-60.4,-147.6],[0,337,118,149,-60.4,-148.3],[480,337,117,147,-59.7,-146.4],[599,337,117,145,-59.7,-143.7],[718,337,117,144,-59.7,-143.0],[0,0,129,176,-68.6,-163.8],[131,0,120,175,-62.3,-167.4],[0,488,118,143,-60.4,-142.4],[120,337,118,149,-60.4,-147.6],[240,337,118,149,-60.4,-147.6],[360,337,118,149,-60.4,-147.6]],"mort":[[837,337,120,144,-62.3,-143.0],[120,488,151,134,-78.8,-124.0],[273,488,181,132,-93.3,-113.5],[384,633,193,113,-100.5,-89.1],[0,633,198,119,-105.4,-93.1],[645,488,189,125,-100.8,-99.6],[456,488,187,129,-98.5,-103.2],[200,633,182,116,-93.9,-90.7],[579,633,182,108,-93.9,-83.2],[763,633,182,108,-93.9,-83.2]]}},"dalle":{"img":"s-dalle.webp","haut":142.8,"sens":-1,"coup":{"attaque":7,"attaque-sans":7},"films":{"marche":[[427,700,141,138,-91.9,-141.5],[854,700,140,137,-91.9,-141.5],[458,553,141,142,-92.6,-140.2],[601,553,140,141,-92.6,-138.9],[743,553,140,141,-93.2,-139.6],[0,700,140,141,-93.2,-140.9],[142,700,139,140,-93.2,-141.5],[570,700,141,138,-93.2,-141.5],[713,700,139,138,-92.2,-141.5],[142,843,139,135,-92.6,-139.6],[283,843,139,135,-91.9,-139.6],[0,843,140,137,-91.9,-140.2]],"attaque":[[762,383,149,145,-35.4,-144.2],[612,383,148,148,-33.1,-147.0],[599,0,150,179,-33.4,-177.7],[299,0,147,202,-41.7,-200.7],[150,0,147,203,-42.4,-201.5],[0,0,148,204,-42.8,-202.9],[448,0,149,200,-28.5,-198.7],[751,0,196,176,-55.0,-123.9],[0,206,193,175,-55.0,-123.9],[0,553,154,145,-29.9,-142.8],[156,553,149,145,-35.4,-143.5],[307,553,149,145,-35.4,-144.2]],"marche-sans":[[0,1116,127,119,-58.0,-124.9],[770,1116,127,117,-58.5,-125.4],[0,1237,127,116,-58.5,-125.9],[512,1116,127,118,-58.0,-126.9],[129,1116,126,119,-57.6,-126.9],[257,1116,126,119,-56.1,-126.4],[129,1237,127,116,-56.1,-127.4],[258,1237,127,116,-55.6,-127.9],[641,1116,127,118,-56.1,-127.9],[756,982,126,120,-56.1,-127.9],[385,1116,125,119,-56.1,-127.4],[884,982,125,120,-56.6,-125.9]],"attaque-sans":[[558,843,144,132,-72.3,-130.5],[146,982,143,131,-71.7,-129.9],[291,982,143,131,-71.1,-129.4],[313,383,153,153,-75.6,-151.4],[355,206,145,170,-71.7,-168.2],[502,206,137,170,-67.2,-168.2],[641,206,131,170,-64.4,-168.2],[774,206,127,170,-61.6,-168.2],[424,843,132,133,-67.2,-120.9],[704,843,144,132,-72.3,-129.9],[850,843,144,132,-72.3,-130.5],[0,982,144,132,-72.3,-130.5]],"mort-sans":[[283,700,142,140,-70.3,-128.8],[468,383,142,150,-70.9,-128.8],[0,383,151,168,-76.0,-132.5],[195,206,158,171,-77.1,-128.2],[153,383,158,162,-77.1,-118.7],[436,982,158,130,-77.1,-87.4],[596,982,158,121,-77.1,-77.6],[387,1237,158,104,-77.1,-61.1],[547,1237,158,103,-77.1,-60.6],[707,1237,158,103,-77.1,-60.6]]}}};
 
+// LES TROIS HÉROS EN VOLUME du combat du Sage (version 32) : les mesures de leurs planches — fabriqué par v32/heros.py, ne pas retoucher.
+// haut : la hauteur du héros dans sa planche (des semelles au haut du crâne) ; une image : [où dans la planche x, y, largeur, hauteur,
+// décalage x, y depuis ses pieds] ; pour le Sage, en plus : où est le cristal de son bâton (depuis ses pieds ; 0, 0 : caché).
+// Les films du Sage : g = en garde, c = il court (8 images), l = le bâton levé ; le nombre = la direction (0 : face à nous, 90 :
+// vers la droite, 180 : de dos, 270 : vers la gauche).
+const HFILMS = {"sage":{"img":"h-sage.webp","haut":209.4,"films":{"g0":[[1425,450,89,218,-48.6,-211.4,-33.0,-178.3]],"c0":[[184,226,85,221,-49.6,-212.4,-33.9,-178.5],[402,0,86,223,-50.6,-208.4,-34.8,-173.0],[490,0,82,223,-50.6,-209.4,-35.4,-173.5],[574,0,82,223,-51.6,-214.4,-35.6,-177.5],[658,0,82,223,-50.6,-212.4,-35.6,-176.2],[742,0,85,223,-50.6,-208.4,-35.1,-172.4],[1758,0,84,222,-49.6,-209.4,-34.3,-175.4],[1844,0,89,222,-49.6,-214.4,-33.6,-180.2]],"l0":[[0,0,93,224,-50.6,-217.4,-29.9,-197.8]],"g45":[[271,226,80,221,-44.6,-211.4,-29.0,-178.2]],"c45":[[829,0,86,223,-33.6,-212.4,-11.8,-178.5],[917,0,85,223,-35.6,-208.4,-10.2,-173.0],[1004,0,81,223,-35.6,-209.4,-8.1,-173.4],[1087,0,89,223,-45.6,-214.4,-6.9,-177.5],[1178,0,78,223,-41.6,-212.4,-7.4,-176.1],[1258,0,80,223,-35.6,-208.4,-9.2,-172.5],[0,226,87,222,-34.6,-209.4,-11.3,-175.4],[1340,0,89,223,-33.6,-214.4,-12.3,-180.5]],"l45":[[95,0,91,224,-47.6,-217.4,-27.1,-197.6]],"g90":[[1431,0,62,223,-30.6,-211.4,-8.5,-177.9]],"c90":[[353,226,106,221,-48.6,-212.4,16.4,-178.3],[461,226,84,221,-38.6,-207.4,19.6,-173.0],[547,226,87,221,-37.6,-209.4,23.3,-173.8],[1726,226,96,220,-50.6,-213.4,25.1,-177.8],[636,226,91,221,-48.6,-212.4,24.1,-176.6],[1824,226,80,220,-38.6,-207.4,21.3,-172.9],[729,226,93,221,-37.6,-209.4,17.5,-175.3],[0,450,109,220,-50.6,-213.4,15.5,-180.3]],"l90":[[188,0,67,224,-29.6,-217.4,-9.4,-197.9]],"g135":[[824,226,68,221,-31.6,-211.4,15.9,-178.2]],"c135":[[512,450,94,219,-41.6,-212.4,34.3,-178.9],[608,450,91,219,-35.6,-208.4,37.3,-173.2],[1516,450,93,218,-34.6,-209.4,40.2,-173.6],[894,226,93,221,-33.6,-214.4,41.6,-177.7],[701,450,92,219,-33.6,-212.4,41.1,-176.4],[1611,450,92,218,-35.6,-208.4,38.5,-172.7],[1705,450,89,218,-35.6,-209.4,35.3,-175.4],[989,226,97,221,-45.6,-214.4,33.5,-180.1]],"l135":[[1495,0,73,223,-31.6,-217.4,13.5,-197.6]],"g180":[[1796,450,88,218,-39.6,-211.4,30.4,-178.1]],"c180":[[795,450,85,219,-35.6,-212.4,31.4,-178.5],[401,672,86,216,-35.6,-208.4,32.3,-173.1],[489,672,82,216,-31.6,-209.4,32.9,-173.8],[1088,226,81,221,-30.6,-214.4,33.1,-177.7],[882,450,82,219,-31.6,-212.4,33.0,-176.1],[573,672,85,216,-34.6,-208.4,32.5,-172.7],[660,672,84,216,-34.6,-209.4,31.6,-175.4],[1171,226,88,221,-38.6,-214.4,31.0,-180.2]],"l180":[[1570,0,93,223,-42.6,-217.4,27.5,-197.7]],"g225":[[1886,450,80,218,-35.6,-211.4,26.1,-178.3]],"c225":[[966,450,86,219,-52.6,-212.4,13.0,-179.6],[1181,672,85,215,-49.6,-208.4,0,0],[746,672,81,216,-45.6,-209.4,0,0],[1261,226,89,221,-43.6,-214.4,0,0],[1054,450,78,219,-36.6,-212.4,0,0],[829,672,80,216,-44.6,-208.4,0,0],[911,672,87,216,-52.6,-209.4,12.8,-176.1],[1352,226,89,221,-55.6,-214.4,12.9,-181.5]],"l225":[[1665,0,91,223,-43.6,-217.4,24.6,-197.7]],"g270":[[0,672,62,218,-31.6,-211.4,0,0]],"c270":[[1134,450,106,219,-57.6,-212.4,0,0],[1000,672,84,216,-45.6,-207.4,0,0],[64,672,87,218,-49.6,-209.4,0,0],[111,450,96,220,-45.6,-213.4,0,0],[1242,450,90,219,-42.6,-212.4,0,0],[319,672,80,217,-41.6,-207.4,0,0],[1086,672,93,216,-55.6,-209.4,0,0],[209,450,109,220,-58.6,-213.4,0,0]],"l270":[[257,0,67,224,-37.6,-217.4,8.6,-201.5]],"g315":[[153,672,68,218,-36.6,-211.4,0,0]],"c315":[[223,672,94,218,-52.6,-212.4,-36.9,-178.8],[320,450,91,220,-55.6,-208.4,-39.8,-173.1],[1443,226,93,221,-58.6,-209.4,-42.7,-173.6],[89,226,93,222,-59.6,-214.4,-44.1,-177.4],[1538,226,92,221,-58.6,-212.4,-43.5,-176.4],[1632,226,92,221,-56.6,-208.4,-41.0,-172.7],[1334,450,89,219,-53.6,-209.4,-37.9,-175.5],[413,450,97,220,-51.6,-214.4,-36.3,-180.4]],"l315":[[326,0,74,224,-42.6,-217.4,-16.0,-205.0]]}},"barde":{"img":"h-barde.webp","haut":209.4,"films":{"attente":[[1179,0,116,244,-80.6,-237.4],[1061,0,116,246,-80.6,-239.4],[0,0,116,247,-80.6,-240.4],[118,0,116,247,-80.6,-240.4],[236,0,116,247,-80.6,-240.4],[354,0,116,247,-80.6,-240.4]],"tir":[[472,0,115,247,-79.6,-240.4],[589,0,116,247,-80.6,-240.4],[707,0,116,247,-80.6,-240.4],[825,0,116,247,-80.6,-240.4],[943,0,116,247,-80.6,-240.4]],"coup":[[1803,0,121,227,-69.6,-220.4],[473,249,125,222,-71.6,-215.4],[357,249,114,225,-78.6,-217.4],[239,249,116,226,-80.6,-218.4],[0,249,117,227,-81.6,-219.4],[119,249,118,227,-82.6,-219.4],[1684,0,117,228,-81.6,-220.4],[1566,0,116,229,-80.6,-221.4],[1449,0,115,232,-79.6,-224.4],[1297,0,150,244,-80.6,-237.4]]}},"alchimiste":{"img":"h-alchimiste.webp","haut":209.4,"films":{"attente":[[0,0,95,218,-47.6,-211.4]],"tir":[[654,220,82,213,-35.6,-206.4],[471,220,99,214,-46.6,-207.4],[738,220,81,213,-48.6,-206.4],[821,220,81,213,-47.6,-206.4],[904,220,80,213,-46.6,-206.4],[572,220,80,214,-46.6,-207.4],[388,220,81,215,-47.6,-208.4],[97,0,81,218,-47.6,-211.4],[180,0,81,218,-47.6,-211.4],[263,0,89,218,-47.6,-211.4],[354,0,94,218,-47.6,-211.4]],"coup":[[1083,220,103,208,-50.6,-201.4],[1867,220,103,201,-51.6,-194.4],[0,440,99,201,-49.6,-194.4],[1770,220,95,202,-47.6,-194.4],[1382,220,95,203,-47.6,-195.4],[1479,220,95,203,-47.6,-195.4],[1576,220,95,203,-47.6,-195.4],[1673,220,95,203,-47.6,-195.4],[1285,220,95,204,-47.6,-196.4],[1188,220,95,205,-47.6,-198.4],[986,220,95,212,-47.6,-205.4],[450,0,95,218,-47.6,-211.4]],"scrute":[[547,0,95,218,-47.6,-211.4],[644,0,95,218,-47.6,-211.4],[741,0,95,218,-47.6,-211.4],[838,0,95,218,-47.6,-211.4],[935,0,95,218,-47.6,-211.4],[1032,0,95,218,-47.6,-211.4],[1129,0,95,218,-47.6,-211.4],[1226,0,95,218,-47.6,-211.4],[1323,0,95,218,-47.6,-211.4],[1420,0,95,218,-47.6,-211.4],[1517,0,94,218,-46.6,-211.4],[1613,0,94,218,-46.6,-211.4],[1709,0,94,218,-46.6,-211.4],[1805,0,95,218,-47.6,-211.4],[1902,0,95,218,-47.6,-211.4],[0,220,95,218,-47.6,-211.4],[97,220,95,218,-47.6,-211.4],[194,220,95,218,-47.6,-211.4],[291,220,95,218,-47.6,-211.4]]}}};
+
+// VERSION 33 du combat du Sage (6 décembre) — LES TEXTES COURTS DES CARTES.
+// Romain (6 déc., 10 h 01) : « Essaie de réduire au maximum que tu peux, vraiment au maximum, le texte des cartes. Parce qu'on doit
+// pouvoir lire vite. »
+// Ce sont les textes de la fenêtre des trois cartes (une page du grimoire). Le nom et l'image de la carte disent déjà de quoi on parle :
+// le texte ne garde que ce que la carte FAIT, et le chiffre qui change avec le niveau. Les règles ne changent pas ; leurs textes longs
+// (G.CARDS[id].txt, dans les règles) servent toujours pour le détail d'un pouvoir (la marge de la tablette, le message quand on touche
+// un pouvoir sur téléphone) et pour l'aide-mémoire.
+// Pour une rune nouvelle, le premier niveau dit comment la tracer ; les niveaux suivants ne le répètent pas.
+// Une carte = la liste de ses textes, niveau par niveau. `node v33/verifier-textes.js` vérifie que chaque carte y est, avec le bon nombre
+// de niveaux, et que chaque chiffre d'un texte court est bien dans le texte long des règles.
+const COURT = (() => {
+  const n = (f, ...v) => v.map(f);
+  return {
+    // le bâton
+    rapide: ['Le bâton tire plus vite.', 'Le bâton tire encore plus vite.', 'Le bâton tire 2 fois plus vite.'],
+    // les runes
+    encrier: n(x => `${x} d’encre max. Plein tout de suite.`, 14, 16, 18),
+    brulant: n(x => `Le trait laisse du feu ${x} s.`, 2, 3, 4),
+    epines: n(x => `Le mur blesse : ${x} par seconde.`, 1, 2, 3),
+    tonnerre: n(x => `Le V sonne les golems ${x} s.`, '1,5', '2,5', '3,5'),
+    chaine: n(x => `Le trait lance un éclair sur ${x} golems.`, 3, 5, 7),
+    solide: n(x => `Le mur dure ${x} s.`, 4, 5, 6),
+    large: ['Trait plus large.', 'Trait encore plus large.', 'Trait très large.'],
+    grandv: ['V 1,5 fois plus grand.', 'V 2 fois plus grand.', 'V sans limite.'],
+    long: ['Trait jusqu’à la moitié de la salle.', 'Trait à travers toute la salle.'],
+    plume: n(x => `Changer de rune en moins de ${x} s : −1 encre.`, 3, 4, 5),
+    trace: n(x => `Le trait laisse une trace ${x} s : elle ralentit.`, 4, 6, 8),
+    mine: n(x => `Les traces sonnent ${x} s.`, 1, '1,5', 2),
+    pure: n(x => `Encrier plein : trait géant, ${x} dégâts.`, 4, 5, 6),
+    lasso: n(x => `Le V sonne les gros golems ${x} s.`, 2, 3, 4),
+    eblouir: n(x => `Le trait sonne les survivants ${x} s.`, 1, 2, 3),
+    // les sorts
+    sceau: n(x => `Après une rune : feu autour des amis, ${x} s.`, 3, 4, 5),
+    bouclier: n(x => `Chaque ami bloque 1 coup. Revient en ${x} s.`, 20, 15, 10),
+    chouette: n(x => `À chaque rune, elle attaque : ${x} dégâts.`, 3, 5, 8),
+    mur: ['Trace un arc : un mur de 3 s.'],
+    spirale: ['Trace un escargot : repousse tout. Coût : la moitié.'],
+    dome: ['Trace un cercle : amis intouchables 2,5 s. Coût : 4.', 'Amis intouchables 4 s.', 'Amis intouchables 5,5 s.'],
+    cage: ['Cercle loin des amis : golems enfermés 3 s. Coût : 3.', 'Golems enfermés 4 s.', 'Golems enfermés 5 s.'],
+    collier: ['Trait sur un gros golem sonné : il t’aide 6 s.', 'Il t’aide 9 s. 2 à la fois.', 'Il t’aide 12 s. 3 à la fois.'],
+    // les cadeaux
+    aimant: ['Attire l’encre de plus loin.', 'Attire l’encre de plus loin.', 'Attire l’encre de plus loin.'],
+    pas: ['Tu cours plus vite.', 'Tu cours encore plus vite.', 'Tu cours très vite.'],
+    moisson: n(x => `Gros golems : +${x} encre.`, 1, 2, 3),
+    medit: n(x => `Sans graver ${x} s : l’encre remonte.`, 5, 4, 3),
+    soin: ['+5 de protection.'],
+    // les builds
+    chouettes: ['2 chouettes, avec des éclairs.', '4 chouettes.', 'Elles jettent les golems.'],
+    orage: ['Un golem qui éclate : foudre sur 3 autres.', 'La foudre fait éclater les sonnés.', 'Chaque rune : foudre sur 5 golems.'],
+    scribe: ['Runes à −1 encre. L’encre remonte seule.', 'Combo ×4 : 6 s d’encre gratuite.', 'Chaque rune part 2 fois. Frénésie dès ×3.'],
+    sanctuaire: ['Ton bouclier sonne les golems autour.', 'À la fin, il les projette au loin.', 'Et il fait éclater les sonnés.'],
+    miroir: ['Chaque rune est copiée en face.', '3 copies de chaque rune.', '7 copies, tout autour !'],
+    volcan: ['Feu 2 fois plus fort, et contagieux.', 'Un golem brûlé explose.', 'Les golems en feu paniquent. Trait de lave.'],
+    bowling: ['V à 1 d’encre. Les golems chassés renversent tout.', 'Les renversés deviennent des boulets.', 'Chaque boulet explose.'],
+    tornade: ['Escargot à 4 d’encre.', 'L’escargot devient une tornade.', 'Tornade plus longue, qui déchiquette.'],
+    rempart: ['Mur : +2 s, et il brûle.', 'Le mur repousse et sonne.', 'À la fin, le mur explose.'],
+    prison: ['Les golems en cage sont sonnés.', 'Cage : +2 s, et elle attire.', 'À la fin, la cage explose : 4 dégâts.'],
+    calli: ['3 runes différentes de suite : la 3e part 2 fois.', 'Ensuite, chaque rune part 2 fois, gratuite.', '5 de suite : une vague sonne toute la salle.'],
+    mines: ['Les traces explosent : 3 dégâts.', 'L’explosion fait éclater les sonnés.', 'Explosions en chaîne, 2 fois par trace.'],
+    soleil: ['Le trait géant sonne les survivants.', 'Le trait géant part en croix.', 'Puis une pluie de lumière sur 8 golems.'],
+    dompteur: ['Golems domptés : 2 fois plus forts, +4 s.', 'À la fin, ils explosent : 4 dégâts.', 'Dompte aussi les petits, et 2 de plus.'],
+  };
+})();
+
 // (Grosbec filmé : les mesures de ses planches — combat-alchimiste/films-alchimiste.js et outils/films/grosbec/sortie/grosbec-gestes.json)
 const GBDATA = {"attente":{"img":"a-grosbec.webp","haut":270.0,"sens":1,"coup":{},"films":{"attente":[[366,275,178,271,-90.4,-270.0],[0,275,180,272,-90.9,-271.1],[0,0,181,273,-91.5,-272.1],[183,0,183,273,-92.0,-272.6],[368,0,183,273,-92.0,-272.6],[553,0,183,273,-92.0,-272.6],[738,0,183,273,-92.0,-272.1],[182,275,182,272,-91.5,-271.6],[546,275,181,271,-90.9,-270.6],[729,275,180,270,-90.4,-269.5],[178,549,178,269,-89.9,-268.5],[535,549,176,268,-89.4,-267.4],[0,821,175,267,-88.9,-266.9],[177,821,174,267,-88.9,-266.4],[527,821,172,266,-88.3,-265.9],[701,821,172,266,-88.3,-265.9],[353,821,172,267,-88.9,-266.4],[713,549,173,268,-88.9,-267.4],[358,549,175,269,-89.4,-268.0],[0,549,176,270,-89.9,-269.0]]}},"gestes":{"haut":270.0,"films":{"appel":[[0,0,176,269,-89.4,-270.5],[360,271,177,268,-90.5,-269.5],[539,271,183,268,-92.0,-269.5],[724,271,190,268,-93.0,-269.5],[0,542,195,268,-93.0,-269.5],[380,812,198,267,-91.5,-269.0],[197,542,196,268,-89.4,-269.5],[395,542,195,268,-87.9,-269.5],[178,0,195,269,-93.0,-270.0],[375,0,202,269,-95.6,-270.5],[579,0,191,269,-86.9,-270.5],[772,0,196,269,-88.9,-270.5],[592,542,191,268,-89.4,-270.0],[580,812,196,267,-89.4,-269.0],[785,542,197,268,-90.0,-269.5],[778,812,197,267,-90.0,-269.0],[0,812,191,268,-90.0,-269.5],[193,812,185,268,-90.0,-269.5],[0,271,179,269,-90.0,-270.0],[181,271,177,269,-90.0,-270.0]],"salve":[[0,1422,175,260,-89.1,-270.5],[624,1422,182,259,-91.8,-269.5],[449,1684,205,256,-103.1,-266.8],[226,1684,221,257,-110.1,-267.8],[177,1422,219,260,-108.8,-270.5],[450,1151,217,263,-109.3,-273.2],[620,870,224,273,-111.5,-283.7],[669,0,220,283,-111.5,-293.4],[0,300,222,283,-111.5,-293.4],[224,300,223,283,-111.5,-293.4],[449,300,221,283,-108.5,-293.4],[672,300,216,283,-103.1,-293.4],[0,585,204,283,-91.3,-293.4],[206,585,189,283,-77.0,-293.4],[397,585,194,283,-81.6,-293.4],[593,585,192,283,-79.5,-293.4],[787,585,194,283,-81.1,-293.4],[0,870,199,279,-87.8,-289.9],[220,0,222,296,-109.3,-291.0],[0,0,218,298,-111.5,-292.6],[444,0,223,291,-111.5,-285.3],[224,1151,224,265,-111.5,-259.5],[0,1684,224,258,-111.5,-252.2],[398,1422,224,260,-111.5,-254.4],[669,1151,219,263,-111.5,-257.6],[0,1151,222,269,-111.5,-263.5],[401,870,217,274,-111.5,-268.4],[201,870,198,276,-111.5,-271.1]],"colere":[[0,0,177,269,-89.8,-270.5],[179,0,181,269,-91.9,-270.0],[541,0,180,268,-91.4,-269.0],[179,271,175,264,-88.8,-265.4],[377,539,170,261,-86.3,-262.3],[549,539,163,260,-82.2,-260.8],[214,803,164,259,-83.7,-260.3],[380,803,172,259,-86.8,-260.3],[714,539,174,260,-87.3,-261.3],[708,271,175,262,-88.8,-262.9],[533,271,173,263,-87.3,-264.4],[0,539,174,262,-86.8,-262.9],[554,803,179,259,-89.8,-260.3],[735,803,194,259,-94.4,-259.8],[428,1065,203,256,-95.9,-257.2],[633,1065,212,255,-105.4,-255.7],[0,1065,212,258,-105.4,-258.8],[214,1065,212,258,-105.4,-259.3],[0,803,212,260,-105.4,-260.8],[176,539,199,262,-104.6,-262.9],[356,271,175,264,-87.8,-264.9],[0,271,177,266,-87.3,-267.4],[723,0,175,268,-88.3,-269.0],[362,0,177,269,-89.8,-270.5]],"cri":[[179,0,176,268,-89.4,-270.5],[357,0,183,267,-93.0,-269.0],[0,271,193,263,-97.1,-264.9],[0,800,184,251,-93.0,-253.7],[810,536,180,252,-93.5,-254.2],[202,536,181,258,-97.6,-259.8],[802,271,182,262,-98.6,-263.9],[195,271,186,263,-99.6,-264.9],[0,536,200,262,-104.7,-256.8],[385,536,209,257,-105.0,-250.7],[0,1304,212,244,-105.0,-237.9],[428,1053,212,247,-105.0,-241.0],[614,800,212,249,-105.0,-242.5],[186,800,212,250,-105.0,-243.5],[0,1053,212,249,-105.0,-242.5],[214,1053,212,248,-105.0,-242.0],[642,1053,212,247,-105.0,-241.0],[400,800,212,250,-105.0,-243.5],[596,536,212,257,-105.0,-250.7],[383,271,212,263,-105.0,-257.3],[597,271,203,263,-103.2,-262.9],[721,0,189,264,-97.1,-266.4],[542,0,177,267,-89.9,-269.0],[0,0,177,269,-89.4,-270.5]]}}};
 
@@ -2002,7 +2094,7 @@ if (/[?&#]finesse=([\d.]+)/.test(location.href)) { FIN = Math.min(1, Math.max(0.
 function resize() { const r = stage.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(1.7e6 / Math.max(1, r.width * r.height))) * FIN; cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); R8.dpr = cv.width / Math.max(1, r.width); if (bg && bg.getContext) bg.width = bg.height = 0; bg = null; ensureSprites(); }
 const MES = { n: 0, t: 0, sec: 0, nsec: 0, pire: 0, baisses: 0, age: 0 };   // les images comptées pendant la partie
 function mesurer(dt) { if (dt <= 0 || dt > 0.5) return; MES.n++; MES.t += dt; MES.age += dt; MES.sec += dt; MES.nsec++; if (MES.sec >= 1) { if (MES.age > 4) MES.pire = MES.pire ? Math.min(MES.pire, Math.round(MES.nsec / MES.sec)) : Math.round(MES.nsec / MES.sec); MES.sec = MES.nsec = 0; } }
-function mesuresTxt() { return MES.n < 30 ? '' : `Mesures (version 31) : ${Math.round(MES.n / MES.t)} images par seconde, pire seconde ${MES.pire || '?'} · finesse ${Math.round(FIN * 100)} %, ${MES.baisses} baisse${MES.baisses > 1 ? 's' : ''} · ${Films.prets()} planches${GB.ok ? ' + Grosbec' : ''}${Temple.pret ? ' + temple' : ''} · écran ${innerWidth} × ${innerHeight} (× ${Math.round((devicePixelRatio || 1) * 10) / 10})`; }
+function mesuresTxt() { return MES.n < 30 ? '' : `Mesures (version 33) : ${Math.round(MES.n / MES.t)} images par seconde, pire seconde ${MES.pire || '?'} · finesse ${Math.round(FIN * 100)} %, ${MES.baisses} baisse${MES.baisses > 1 ? 's' : ''} · ${Films.prets()} planches${GB.ok ? ' + Grosbec' : ''}${Temple.pret ? ' + temple' : ''} · écran ${innerWidth} × ${innerHeight} (× ${Math.round((devicePixelRatio || 1) * 10) / 10})`; }
 function finesse(dt) {   // dt : le temps depuis l'image d'avant. Sous 25 images par seconde pendant 1,4 seconde : on dessine un peu moins fin.
   if (dt <= 0 || dt > 0.5 || QUAL.fige) return; QUAL.repos -= dt; if (QUAL.repos > 0) { QUAL.lent = QUAL.vu = QUAL.t0 = 0; return; }
   // une image pendant laquelle on a cuit un dessin (Grosbec, un golem) ne compte pas : ce n'est pas l'appareil qui rame
@@ -2093,7 +2185,7 @@ const T30 = {
   VF: 2085, VN: 3625,                             // le parvis où l'on se bat : du pied de l'escalier au bord de devant (lignes de l'image debout)
   FYMAX: 1.25,                                    // sur un écran très haut : la salle au plus 1,25 fois plus haute que large
   PERS: 0.24,                                     // la perspective de ce qui est debout : 0,87 au fond, 1 au milieu, 1,11 devant (version 30 : 0,69 à 1,27)
-  GOL: 1.75, HER: 1.5, OBJ: 1.3                   // les tailles : les golems, les héros, ce qu'on ramasse (1 = comme en version 29)
+  GOL: 1.75, OBJ: 1.3                             // les tailles : les golems, ce qu'on ramasse (1 = comme en version 29) ; les héros : HEROS.H
 };
 function view() {
   const cw = cv.width, ch = cv.height, dpr = R8.dpr || 1, cle = cw + 'x' + ch + 'x' + dpr;
@@ -2125,9 +2217,6 @@ function bandeBas(cw, ch) {
   const ix = 10 + 3 * S + 12 + 10, iw = cw - 20 - bw - ix;
   return { y0, h, S, dy: y0 + (h - S) / 2, ix, iw, iy: y0 + (h - 46) / 2 };
 }
-// d'un héros : pareil (ses dessins d'avant ont les pieds 28 points sous son milieu)
-function piedHeros(y) { const V = R8.vue || view(); return 28 * T30.HER * pkDe(y) / V.fy; }
-function poserHeros(x, y) { const F = piedHeros(y); ancre(x, y + F, T30.HER); ctx.translate(0, F - 28); }
 // d'un golem : de son milieu (là où on le touche) à ses pieds, dans les mesures de la salle (il est dessiné GOL fois plus grand, sur un sol étiré de fy)
 function piedDe(type, y) { const V = R8.vue || view(); return GOLEM[type].H * 0.45 * T30.GOL * pkDe(y) / V.fy; }
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -2323,6 +2412,65 @@ function drawCorps(c, t) {
   const P = GOLEM[c.type], D = SFILMS[P.f], nom = D.films.mort ? 'mort' : 'mort-sans', n = D.films[nom].length, age = t - c.t0;
   const i = Math.min(n - 1, Math.floor(age / 0.5 * n)), a = age < 0.75 ? 1 : Math.max(0, 1 - (age - 0.75) / 0.6);
   ancre(c.x, c.y, T30.GOL); ctx.translate(c.x, c.y); ctx.globalAlpha = a; Films.poser(P.f, nom, i, P.H, c.mir); ctx.restore();
+}
+
+// ----- les trois héros EN VOLUME (version 32) -----
+// Romain (6 déc., 9 h 30) : « tu peux refaire les 3 petits personnages avec les bons skins ». Ce sont les héros du jeu (le moteur des
+// héros en volume, jeu/heros-vues), en tenue de combat, les mêmes que dans le combat du Barde et celui de l'Alchimiste. Leur dessin
+// coûte cher : chaque image est dessinée une fois, HORS du jeu, par v32/heros.py, et rangée dans une planche (HFILMS, v32/heros-sage.js).
+//   - le Sage (celui qu'on promène) : huit directions, sans image retournée ; en garde, en course, le bâton levé quand on grave ;
+//   - le Barde et l'Alchimiste, de dos (ils regardent Grosbec) : le Barde bat la mesure et gratte son luth quand il tire sur Grosbec ;
+//     l'Alchimiste lance sa fiole, et regarde autour de lui de temps en temps ; tous deux encaissent quand un golem les frappe.
+const HEROS = { H: 116, noms: { S: 'sage', B: 'barde', A: 'alchimiste' }, etat: {} };     // H : leur hauteur dans la salle (des semelles au haut du crâne)
+const Heros = (() => {
+  const I = {};
+  function planche(q) { let p = I[q]; if (!p) { p = I[q] = { img: new Image(), ok: false }; p.img.onload = () => { p.ok = true; }; p.img.src = 'images/heros/' + HFILMS[q].img + '?v=32'; } return p.ok ? p.img : null; }
+  for (const q in HFILMS) planche(q);
+  // poser l'image i d'un film, ses pieds en (0, 0) ; rend ses mesures (ou null tant que la planche n'est pas là)
+  function poser(q, film, i) {
+    const D = HFILMS[q], im = planche(q), L = D.films[film]; if (!im || !L) return null;
+    const r = L[Math.max(0, Math.min(L.length - 1, i))], f = HEROS.H / D.haut; ctx.drawImage(im, r[0], r[1], r[2], r[3], r[4] * f, r[5] * f, r[2] * f, r[3] * f); return r;
+  }
+  return { poser, prets: () => Object.keys(HFILMS).filter(q => planche(q)).length, films: q => HFILMS[q].films };
+})();
+// d'un héros : de son milieu (là où les golems le frappent) à ses pieds, dans les mesures de la salle
+function piedHeros(y) { const V = R8.vue || view(); return HEROS.H * 0.45 * pkDe(y) / V.fy; }
+// à partir d'ici et jusqu'au prochain ctx.restore() : (0, 0) = ses pieds ; il garde sa forme et prend la taille de sa profondeur
+function poserHeros(x, y) { const F = piedHeros(y); ancre(x, y + F); ctx.translate(x, y + F); }
+// la direction du Sage (0 : face à nous, 90 : vers la droite, 180 : de dos…) : là où il va ; arrêté, là où son bâton vise
+function sageCap(A, sg, dx, dy, d) {
+  let vx = 0, vy = 0; if (d > 0.3) { vx = dx; vy = dy; } else if (!d && sg.aim) { vx = sg.aim[0]; vy = sg.aim[1]; }
+  if (!vx && !vy) return;
+  const cap = (Math.round(Math.atan2(vx, vy * view().fy) * 180 / Math.PI / 45) * 45 + 360) % 360;
+  if (cap !== A.cap && (d > 0.3 || R8.t - (A.capT || -9) > 0.35)) { A.cap = cap; A.capT = R8.t; }      // (arrêté, il ne se retourne pas à chaque tir)
+}
+function drawHero(f, t) {
+  const id = f.id, q = HEROS.noms[id], sage = id === 'S', H = HEROS.H, hit = f.flash > 0 ? Math.min(1, f.flash * 4) : 0;
+  const E = HEROS.etat[id] || (HEROS.etat[id] = { flash: 0, coupT: -9, att: t + 5 + Math.random() * 6, attT: -9 });
+  if ((f.flash || 0) > E.flash + 0.05) E.coupT = t; E.flash = f.flash || 0;       // il vient de prendre un coup
+  if (hit) ctx.translate(Math.sin(t * 60) * 2 * hit, 0);
+  if (sage && brush) { ctx.save(); ctx.scale(1.3, 1.3); runeCircle(0, 0, t); ctx.restore(); }      // le cercle de runes du Sage qui grave
+  ctx.fillStyle = 'rgba(0,0,0,.42)'; ctx.beginPath(); ctx.ellipse(0, 1, H * 0.27, H * 0.095, 0, 0, TAU); ctx.fill();
+  if (hit) { ctx.globalAlpha = hit * 0.55; ctx.drawImage(R8.spr.glowRed, -H * 0.55, -H * 1.02, H * 1.1, H * 1.1); ctx.globalAlpha = 1; }
+  let film = 'attente', i = 0;
+  if (sage) { const A = R8.sage, cap = A.cap === undefined ? 180 : A.cap; if (brush) film = 'l' + cap; else if (A.spd > 8) { film = 'c' + cap; i = Math.floor((A.pas || 0) * 8) % 8; } else film = 'g' + cap; }
+  else {
+    const T = R8.tir[id], L = Heros.films(q), vt = id === 'B' ? 16 : 20;
+    if (t - E.coupT < L.coup.length / 14) { film = 'coup'; i = Math.floor((t - E.coupT) * 14); }
+    else if (T && T.geste !== undefined && t - T.geste < L.tir.length / vt) { film = 'tir'; i = Math.floor((t - T.geste) * vt); }
+    else if (id === 'B') i = Math.floor((s.t * 2.5 % 1) * 6);                       // il bat la mesure, au tempo de la musique (150 battements par minute)
+    else { if (t > E.att) { E.attT = t; E.att = t + 9 + Math.random() * 8; } if (t - E.attT < L.scrute.length / 8) { film = 'scrute'; i = Math.floor((t - E.attT) * 8); } }
+  }
+  const r = Heros.poser(q, film, i);
+  if (r && hit) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = hit * 0.5; Heros.poser(q, film, i); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+  if (r && sage && (r[6] || r[7])) {      // le cristal de son bâton luit (plus fort quand on grave)
+    const e = H / HFILMS.sage.haut, g = brush ? 1 : 0, R = 15 + g * 10; ctx.globalAlpha = Math.min(1, 0.5 + Math.sin(t * 4) * 0.2 + g * 0.4); ctx.drawImage(R8.spr.glowCyan, r[6] * e - R, r[7] * e - R, R * 2, R * 2); ctx.globalAlpha = 1;
+  }
+  if (f.shield > 0 && !sage) {            // son bouclier de cristal
+    ctx.beginPath(); for (let k = 0; k < 6; k++) { const an = k / 6 * TAU + Math.PI / 6; ctx.lineTo(Math.cos(an) * H * 0.4, -H * 0.52 + Math.sin(an) * H * 0.66); } ctx.closePath();
+    ctx.fillStyle = 'rgba(160,235,255,.14)'; ctx.fill(); ctx.strokeStyle = `rgba(190,245,255,${0.6 + Math.sin(t * 3) * 0.2})`; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-H * 0.2, -H * 0.96); ctx.lineTo(-H * 0.29, -H * 0.72); ctx.stroke();
+  }
 }
 
 // ce que les amis lui ont fait : boue aux pieds, lianes, feu, danse, demi-tour
@@ -2536,53 +2684,6 @@ function boots(x, y, k, col) {
   ctx.fillStyle = col;
   for (const side of [-1, 1]) { const off = side * 6 + (side < 0 ? k : -k) * 5, lift = Math.max(0, side < 0 ? k : -k) * 3; ctx.beginPath(); ctx.ellipse(x + off, y - 2 - lift, 6, 3.6, 0, 0, TAU); ctx.fill(); }
 }
-function drawHero(f, t) {
-  const id = f.id, free = f.free, hit = f.flash > 0 ? Math.min(1, f.flash * 4) : 0;
-  const isSage = id === 'S', a = isSage ? R8.sage : { face: 1, spd: 0, phase: 0 };
-  const moving = isSage && a.spd > 8, k = moving ? Math.sin(a.phase) : 0, bob = moving ? Math.abs(Math.cos(a.phase)) * 1.6 : Math.sin(t * 2.2 + id.charCodeAt(0)) * 0.6;
-  let x = f.x, y = f.y, jump = 0;
-  if (f.leap) { const k = 1 - f.leap.t / f.leap.max, g = Math.sin(k * Math.PI); x += (f.leap.x - f.x) * g * 0.8; y += (f.leap.y - f.y) * g * 0.8; jump = g * 34; }
-  ctx.save(); ctx.translate(x, y + 28);
-  if (hit) ctx.translate(Math.sin(t * 60) * 2 * hit, 0);
-  // halo doré d'un ami libéré, cercle de runes du Sage qui grave
-  if (free) { ctx.globalAlpha = 0.5 + Math.sin(t * 3) * 0.2; ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 0, 30, 11, 0, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
-  if (isSage && brush) runeCircle(0, 0, t);
-  ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.beginPath(); ctx.ellipse(0, 1, 22, 8, 0, 0, TAU); ctx.fill();
-  if (jump) { ctx.translate(0, -jump); if (f.leap) a.face = f.leap.x >= f.x ? 1 : -1; }
-  ctx.scale(a.face, 1);
-  const by = -bob;
-  if (id === 'S') {
-    // cape, bottes, robe bleue brodée d'or, pèlerine, capuche, bâton
-    ctx.fillStyle = '#16306e'; ctx.beginPath(); ctx.moveTo(-12, by - 40); ctx.quadraticCurveTo(-24 - k * 3, by - 14, -19 + Math.sin(t * 3) * 2, by - 4); ctx.lineTo(8, by - 6); ctx.closePath(); ctx.fill();
-    boots(0, 0, k, '#3a2a1c');
-    robe(0, by - 40, 34, 36, '#3d6fe0', '#1c3a8a', '#f0c040');
-    ctx.fillStyle = '#f0c040'; for (const [rx, ry] of [[-6, -24], [5, -16], [-3, -10], [8, -28]]) { ctx.beginPath(); ctx.arc(rx, by + ry, 1.5, 0, TAU); ctx.fill(); }
-    ctx.fillStyle = '#5a86ec'; ctx.beginPath(); ctx.ellipse(0, by - 40, 17, 7, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = '#f0c040'; ctx.lineWidth = 1.6; ctx.stroke();
-    hood(1, by - 52, 26, 24, '#4c7de8', '#1c3a8a', '#f0c040');
-    const raise = brush ? 1 : 0, sx = 12, sy = by - 34 - raise * 14;
-    ctx.strokeStyle = '#7a5130'; ctx.lineWidth = 3.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(sx - 2, sy + 34); ctx.lineTo(sx + 4, sy - 16); ctx.stroke();
-    ctx.globalAlpha = 0.55 + Math.sin(t * 4) * 0.25 + raise * 0.3; ctx.drawImage(R8.spr.glowCyan, sx + 4 - 16, sy - 20 - 16, 32, 32); ctx.globalAlpha = 1;
-    ctx.fillStyle = '#bff3ff'; ctx.beginPath(); ctx.moveTo(sx + 4, sy - 26); ctx.lineTo(sx + 8, sy - 19); ctx.lineTo(sx + 4, sy - 13); ctx.lineTo(sx, sy - 19); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = SKIN; ctx.beginPath(); ctx.arc(sx, sy + 2, 3.4, 0, TAU); ctx.fill();
-  }
-  if (!isSage) {
-    // un ami, vu de dos : il fait face à Grosbec. Peint une fois, recopié ; un petit sursaut quand il tire sur Grosbec
-    const sp = R8.spr.dos[id], T = R8.tir[id], kick = T && T.kick > t ? (T.kick - t) / 0.2 * 4 : 0;
-    ctx.drawImage(sp.c, -sp.ox, -sp.oy + by - kick, sp.w, sp.h);
-    if (id === 'P' && f.leap) { ctx.strokeStyle = '#d8dde8'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(14, by - 30); ctx.lineTo(30, by - 40); ctx.stroke(); }   // la dague en avant
-    if (id === 'A') { for (let i = 0; i < 2; i++) { const p = (t * 1.3 + i * 0.5) % 1; ctx.globalAlpha = 1 - p; ctx.fillStyle = '#b8ffd0'; ctx.beginPath(); ctx.arc(21 + Math.sin(p * 9 + i) * 2, by - 68 - p * 12 - kick, 1.8, 0, TAU); ctx.fill(); } ctx.globalAlpha = 1; }   // sa fiole bouillonne
-  }
-  if (hit) { ctx.globalAlpha = hit * 0.55; ctx.fillStyle = '#ff2a3a'; ctx.beginPath(); ctx.ellipse(0, -34, 20, 32, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
-  if (f.shield > 0 && !f.free && id !== 'S') {
-    ctx.scale(a.face, 1);
-    ctx.beginPath(); for (let i = 0; i < 6; i++) { const an = i / 6 * TAU + Math.PI / 6; ctx.lineTo(Math.cos(an) * 30, -34 + Math.sin(an) * 40); } ctx.closePath();
-    ctx.fillStyle = 'rgba(160,235,255,.14)'; ctx.fill(); ctx.strokeStyle = `rgba(190,245,255,${0.6 + Math.sin(t * 3) * 0.2})`; ctx.lineWidth = 2.2; ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-16, -60); ctx.lineTo(-22, -44); ctx.stroke();
-  }
-  ctx.restore();
-  // le Barde libéré : deux notes qui tournent autour de lui
-  if (id === 'B' && free) for (let i = 0; i < 2; i++) { const an = t * 2 + i * Math.PI; note(x + Math.cos(an) * 26, y - 40 + Math.sin(an) * 8, '#ffe58a', 0.9); }
-}
 function runeCircle(x, y, t) {
   ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.38);
   ctx.strokeStyle = 'rgba(240,192,64,.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 42, 0, TAU); ctx.stroke();
@@ -2670,9 +2771,9 @@ function tirsAmis(t, dt) {
   if (!s.over) for (const f of s.friends) {
     const T = R8.tir[f.id] || (R8.tir[f.id] = { next: t + 1.2 + Math.random() * 3.5, kick: 0 });
     if (t < T.next || f.leap) continue;
-    T.next = t + (f.free ? 5.5 : 3.2) + Math.random() * 2.6; T.kick = t + 0.2;
+    T.next = t + (f.free ? 5.5 : 3.2) + Math.random() * 2.6; T.kick = t + 0.2; T.geste = t;
     const c = gbPoint(f.id === 'P' ? 'tete' : 'coeur');
-    R8.tirs.push({ id: f.id, x0: f.x + (f.id === 'A' ? 20 : f.id === 'P' ? -14 : 0), y0: f.y - (f.id === 'A' ? 30 : 8), x1: c.x + rnd(-16, 16), y1: c.y + rnd(-10, 14), t: 0, max: f.id === 'B' ? 0.24 : f.id === 'P' ? 0.42 : 0.8, col: f.id === 'A' ? ['#7ef0a0', '#ffb347', '#c77dff'][Math.floor(Math.random() * 3)] : '' });
+    R8.tirs.push({ id: f.id, x0: f.x + (f.id === 'A' ? 16 : -16), y0: f.y - (f.id === 'A' ? 46 : 8) / view().fy, x1: c.x + rnd(-16, 16), y1: c.y + rnd(-10, 14), t: 0, max: f.id === 'B' ? 0.24 : f.id === 'P' ? 0.42 : 0.8, col: f.id === 'A' ? ['#7ef0a0', '#ffb347', '#c77dff'][Math.floor(Math.random() * 3)] : '' });
   }
   for (const p of R8.tirs) {
     p.t += dt;
@@ -2863,8 +2964,8 @@ function trackUnits(dt) {
   }
   // le Sage
   const sg = s.sage, A = R8.sage, dx = sg.x - A.x, d = Math.hypot(dx, sg.y - A.y);
-  A.spd = dt > 0 ? d / dt : 0; if (d > 0.3 && Math.abs(dx) > 0.1) A.face = dx > 0 ? 1 : -1; else if (!d && sg.aim) A.face = sg.aim[0] >= 0 ? 1 : -1;
-  A.phase += d / 14; A.x = sg.x; A.y = sg.y;
+  A.spd = dt > 0 ? d / dt : 0; sageCap(A, sg, dx, sg.y - A.y, d);
+  A.pas = (A.pas || 0) + d / 115; A.phase += d / 14; A.x = sg.x; A.y = sg.y;
   // les murs qui disparaissent s'écroulent
   for (const w of R8.wallsPrev) if (!s.walls.includes(w)) for (let i = 0; i < w.pts.length; i += 3) burst(w.pts[i].x, w.pts[i].y, 2, { k: 'rock', col: '#6d6250', s0: 4, s1: 8, z: 10, v0: 20, v1: 80 });
   R8.wallsPrev = [...s.walls];
@@ -3414,16 +3515,21 @@ $('keys').addEventListener('click', e => {
 });
 
 // ----- la fenêtre des cartes -----
-const FAM = { baton: ['Le bâton', '#6fe3ff'], rune: ['Les runes', '#ffd23f'], sort: ['Nouveau sort', '#c77dff'], cadeau: ['Cadeau', '#7ef0a0'], combo: ['Combo !', '#ffb000'] };
+const FAM = { baton: ['Bâton', '#6fe3ff'], rune: ['Rune', '#ffd23f'], sort: ['Sort', '#c77dff'], cadeau: ['Cadeau', '#7ef0a0'], combo: ['Build', '#ffb000'] };
 function showChoice() {
   if (brush) setBrush(false);
   const box = $('cartes'); box.innerHTML = '';
+  const teinte = (c, a) => `rgba(${parseInt(c.slice(1, 3), 16)},${parseInt(c.slice(3, 5), 16)},${parseInt(c.slice(5, 7), 16)},${a})`;
+  const chiffres = x => x.replace(/([+−×]?\d+(?:[,.]\d+)?(?:\s(?:secondes?|dégâts?|fois|s)(?![a-zà-ÿ]))?)/g, '<b>$1</b>');     // les chiffres ressortent
   for (const id of s.choice.cards) {
-    const C = G.CARDS[id], l = id === 'soin' ? 0 : G.lv(s, id) + 1, f = FAM[C.fam];
-    const b = document.createElement('button'); b.className = 'carte'; b.style.borderColor = f[1] + '66';
-    if (C.fam === 'combo') { b.classList.add('combo'); b.innerHTML = `<span class="ic">${C.ic}</span><span class="fam" style="color:${f[1]}">Build${l > 1 ? ' · niveau ' + l : ''}</span><span class="nom">${C.nom}</span>${l === 1 ? `<span class="niv" style="color:${f[1]}">${G.CARDS[C.of[0]].ic} ${G.CARDS[C.of[0]].nom} + ${G.CARDS[C.of[1]].ic} ${G.CARDS[C.of[1]].nom}</span>` : `<span class="niv" style="color:${f[1]}">${'★'.repeat(l)}${'☆'.repeat(3 - l)}</span>`}<span class="txt">${C.txt(l)}</span>`; }
-    else b.innerHTML = `<span class="ic">${C.ic}</span><span class="fam" style="color:${f[1]}">${C.fam === 'sort' && l > 1 ? 'Sort' : f[0]}</span><span class="nom">${C.nom}</span>${l ? `<span class="niv" style="color:${f[1]}">${l === 1 ? (C.fam === 'sort' ? 'nouveau' : 'niveau 1') : 'niveau ' + l}</span>` : ''}<span class="txt">${C.txt(l || 1)}</span>${G.hint(s, id) ? `<span class="pour">${G.hint(s, id)}</span>` : ''}`;
-    b.onclick = () => { SON.play(C.fam === 'combo' ? 'combo' : 'card'); G.choose(s, id); $('ovChoix').hidden = true; last = 0; if (document.activeElement) document.activeElement.blur(); };
+    const C = G.CARDS[id], combo = C.fam === 'combo', l = id === 'soin' ? 0 : G.lv(s, id) + 1, f = FAM[C.fam], max = Math.min(3, C.max || 1);
+    const b = document.createElement('button'); b.className = 'carte' + (combo ? ' combo' : ''); b.style.setProperty('--c', f[1]); b.style.setProperty('--cf', teinte(f[1], 0.17)); b.style.setProperty('--cb', teinte(f[1], 0.55));
+    const niv = !l ? '' : `<span class="niv"><span class="pts">${combo ? '★'.repeat(l) + '<i>' + '★'.repeat(3 - l) + '</i>' : '●'.repeat(Math.min(l, max)) + '<i>' + '●'.repeat(Math.max(0, max - l)) + '</i>'}</span>${l === 1 ? '<small>nouveau</small>' : ''}</span>`;
+    // VERSION 33 : le texte COURT de la carte (v33/textes-courts.js) ; la ligne du build, courte elle aussi (« + Trait large = Volcan », « Prépare : Volcan »)
+    const T = COURT[id], txt = T ? T[Math.min(T.length, l || 1) - 1] : C.txt(l || 1), sansP = x => x.replace(/\s*\(.*\)$/, '');
+    const h1 = combo ? '' : G.hint(s, id), m1 = /^Avec « (.+) » : (.+)$/.exec(h1), m2 = /^Prépare : (.+)$/.exec(h1), pour = m1 ? `+ ${m1[1]} = ${sansP(m1[2])}` : m2 ? `Prépare : ${sansP(m2[1])}` : h1;
+    b.innerHTML = `<span class="tete"><span class="ic">${C.ic}</span><span class="noms"><span class="fam">${f[0]}</span><span class="nom">${sansP(C.nom)}</span></span>${niv}</span><span class="txt">${chiffres(txt)}</span>${pour ? `<span class="pour">🧩 ${pour}</span>` : ''}`;
+    b.onclick = () => { SON.play(combo ? 'combo' : 'card'); G.choose(s, id); $('ovChoix').hidden = true; last = 0; if (document.activeElement) document.activeElement.blur(); };
     box.appendChild(b);
   }
   $('ovChoix').hidden = false; SON.play('choice');
@@ -3455,7 +3561,7 @@ function finish() {
 const grandEcran = () => Math.min(innerWidth, innerHeight) >= 600 && (navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches);
 $('bStart').onclick = () => start();
 $('bAgain').onclick = start;
-{ const B = [$('bStart'), $('bStartPlein')], t0 = performance.now(), noms = B.map(b => b.textContent), pret = () => Temple.pret && GB.ok && Films.prets() >= 5;
+{ const B = [$('bStart'), $('bStartPlein')], t0 = performance.now(), noms = B.map(b => b.textContent), pret = () => Temple.pret && GB.ok && Films.prets() >= 5 && Heros.prets() >= 3;
   if (!pret()) { B.forEach(b => { b.disabled = true; b.textContent = 'Chargement…'; });
     const iv = setInterval(() => { if (pret() || performance.now() - t0 > 15000) { clearInterval(iv); B.forEach((b, i) => { b.disabled = false; if (b.textContent === 'Chargement…') b.textContent = noms[i]; }); } }, 150); } }
 $('bNew').onclick = start;
@@ -3508,7 +3614,7 @@ document.addEventListener('pointerdown', e => { if (!$('sonPanel').hidden && !e.
 soundUI();
 document.addEventListener('visibilitychange', () => SON.hidden(document.hidden));
 s = G.newGame(); paused = true; friendsPanel();
-window.__test = { get s() { return s; }, get chips() { return R8.chips || []; }, get sel() { return R8.sel; }, get detailVu() { return !!R8.detailVu; }, set paused(v) { paused = v; }, get q() { return FIN; }, get cuits() { return [Films.prets(), GB.ok ? 1 : 0, Temple.pret ? 1 : 0]; }, get caches() { return [TEXTES.size, MOTS.size]; }, get vue() { return view(); }, get portails() { return PORTAILS; }, pk: pkDe, geste: (g, m) => { GB.g = { film: g, mir: m || 1, t0: R8.t }; }, get dpr() { return R8.dpr; } };
+window.__test = { get s() { return s; }, get chips() { return R8.chips || []; }, get sel() { return R8.sel; }, get detailVu() { return !!R8.detailVu; }, set paused(v) { paused = v; }, get q() { return FIN; }, get cuits() { return [Films.prets(), GB.ok ? 1 : 0, Temple.pret ? 1 : 0]; }, get caches() { return [TEXTES.size, MOTS.size]; }, get vue() { return view(); }, get portails() { return PORTAILS; }, get tirs() { return R8.tirs; }, pk: pkDe, geste: (g, m) => { GB.g = { film: g, mir: m || 1, t0: R8.t }; }, get dpr() { return R8.dpr; } };
 }
 </script>
 </body>

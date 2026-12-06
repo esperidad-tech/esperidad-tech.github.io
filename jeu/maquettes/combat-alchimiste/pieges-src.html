@@ -1239,10 +1239,18 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
         if (abrite(V, e.x, e.y)) return;    // derrière une barricade : à l'abri
         mouiller(e);
         if (e.attrape) return;   // la liane le retient
-        if (e.t === "colosse" && !(e.denude > 0)) return;   // le Colosse ne bouge pas (il est juste trempé)
+        // le Colosse d'acier (tant qu'il a son armure) et les gros boss : la vague les fait juste reculer d'un pas, sans les renverser
+        // une vague ne prend qu'une fois un golem moyen ou gros (sinon elle le reprenait sans fin et l'emportait au bout de la salle) ;
+        // les petits rôdeurs, eux, elle les emporte jusqu'au bout, comme avant
+        var loin = e.boss || e.t === "colosse" && !(e.denude > 0) ? 0 : (VAGUE_LOIN[e.t] || 9999) * (e.shield ? 0.8 : 1);
+        if (loin < 9000) { if (e.vagueVue === V) return; e.vagueVue = V; }
+        if (loin === 0) { var rv = Math.atan2(e.y - V.y, e.x - V.x); e.vx += Math.cos(rv) * 170; e.vy += Math.sin(rv) * 170; return; }
         if (e.t === "chevalier") return;                      // le cuirassé non plus : il se met en boule, la vague lui passe dessus
         e.form = null; e.lie = null;
-        e.vague = V; e.vagueFin = d + ({ lourd: 60, chevalier: 70, colosse: 90 }[e.t] || (e.boss ? 80 : e.shield ? 150 : 9999));
+        // (version 19, Romain, 6 déc., 9 h 34 : « les petits, ils sont repoussés très loin avec la vague, mais plus le volume des golems
+        // augmente, moins ils sont repoussés loin… les colosses, repoussés très peu loin » — sinon on ne joue que la vague)
+        // la vague le porte sur 60 % du chemin, puis le lâche avec juste assez d'élan pour glisser le reste
+        e.vague = V; e.vagueFin = d + loin * 0.6; e.vagueV = loin < 9000 ? loin * 0.32 : null;
         e.etat = "glisse"; e.apresVol = false; e.z = 0; e.vz = 0; e.touche = {}; e.stunSol = 0; e.terreT = 0; e.chaine = V.chaine;
         e.cote = Math.cos(Math.atan2(e.y - V.y, e.x - V.x)) >= 0 ? 1 : -1;
         V.n++;
@@ -1275,7 +1283,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
   // un golem emporté : il reste sur la crête
   function majEmporte(e, dt) {
     var V = e.vague, ra = Math.atan2(e.y - V.y, e.x - V.x), dc = Math.hypot(e.x - V.x, e.y - V.y);
-    if (V.fini || dc >= e.vagueFin || e.etat !== "glisse") { var vr = 220 / Math.sqrt(e.T.m); e.vague = null; e.vx = Math.cos(ra) * vr; e.vy = Math.sin(ra) * vr; return false; }
+    if (V.fini || dc >= e.vagueFin || e.etat !== "glisse") { var vr = e.vagueV != null ? e.vagueV : 220 / Math.sqrt(e.T.m); e.vague = null; e.vx = Math.cos(ra) * vr; e.vy = Math.sin(ra) * vr; return false; }
     var av = Math.max(0, V.d - 6 - dc);
     e.x += Math.cos(ra) * av; e.y += Math.sin(ra) * av; e.vx = Math.cos(ra) * V.v; e.vy = Math.sin(ra) * V.v;
     e.mouille = Math.max(e.mouille, 7);
@@ -1353,6 +1361,10 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     if (e.mouille > 0) { e.colle = Math.max(e.colle, 7); e.mouille = 0; fxTxt(e.x, e.y, -30, "boue !", "#C9A46E"); return; }
     e.enfarine = Math.max(e.enfarine, 9);
   }
+  // jusqu'où la vague emporte chaque golem (en points du jeu, depuis là où elle le prend) : les petits jusqu'au bout, les gros à peine
+  // (les rôdeurs : jusqu'au bout de la vague ; le Colosse d'acier sans son armure : 110 ; avec son armure, et les gros boss : un pas
+  //  en arrière seulement, sans tomber ; le cuirassé : rien, il se met en boule — voir la vague)
+  var VAGUE_LOIN = { rapide: 9999, berserker: 260, bouclier: 200, souffleur: 150, cracheur: 150, porteur: 150, lourd: 55, colosse: 110 };
   function mouiller(e) {
     if (e.t === "frileux") { doucher(e); return; }
     if (e.panique > 0) { e.panique = 0; crac(e); e.mouille = 7; return; }
@@ -2537,6 +2549,10 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     var DF = Decor.F;
     if (DF) {
       Decor.lumieres(ctx, tps, Math.pow(Math.max(0, Math.sin(tps * 5.86)), 2) * 0.6, Math.min(3, S.phaseMus || 0), S.megaArme ? 0.5 : 0, LEGER ? 1 : 2);
+      // (version 19, Romain, 6 déc. : « il est collé par-dessus les bestioles qui l'entourent ») : GROSBEC EST DESSINÉ D'ABORD. Il est
+      // au pied de l'escalier, derrière les portails et derrière tout ce qui marche sur le parvis : les golems passent devant lui.
+      // (Sa barre de vie, son nom, son bouclier et sa bulle restent dessinés à leur tour, plus tard : dessinerBossDessus.)
+      dessinerBoss(tps);
       // (version 16) les quatre portails rouges, au fond du parvis : ils s'ouvrent quand un golem en sort
       PORTES.forEach(function (px, i) { var pt = S.portesT[i] || 0; Decor.portail(ctx, px, sy(9), Math.min(1, pt / 0.5), prof(9) * Math.max(0.42, ((S.portesH && pt > 0 ? S.portesH[i] : 0) || 0) * 0.0085), tps); });
     }
@@ -2553,7 +2569,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
       if (ctx.setLineDash) ctx.setLineDash([]);
     }
     var debout = [];
-    debout.push({ y: S.B.y, f: dessinerBoss });
+    debout.push({ y: S.B.y, f: dessinerBossDessus });
     S.BAR.forEach(function (b) { debout.push({ y: b.y, f: function (tps2) { dessinerBarricade(b, tps2); } }); });
     S.BB.forEach(function (B) { debout.push({ y: B.y, f: function () { dessinerBoule(B); } }); });
     debout.push({ y: FONTAINE.fy * L.D, f: dessinerFontaine });
@@ -2813,7 +2829,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
   function gbHaut() { return Decor.F ? GB_PX * (Decor.ligne(2000) - Decor.ligne(1000)) / 1000 : 160; }
   function gbGeste(nom) {
     var q = GBF_IMGS[nom];
-    if (!q) { q = GBF_IMGS[nom] = { img: new Image(), ok: false }; q.img.decoding = "async"; q.img.onload = function () { q.ok = true; }; q.img.src = "images/golems/gb-" + nom + ".webp?v=18"; }
+    if (!q) { q = GBF_IMGS[nom] = { img: new Image(), ok: false }; q.img.decoding = "async"; q.img.onload = function () { q.ok = true; }; q.img.src = "images/golems/gb-" + nom + ".webp?v=19"; }
     return q.ok ? q.img : null;
   }
   function chargerGrosbec() { planche("grosbec"); if (typeof FILMS !== "undefined" && FILMS.grosbec) for (var n in FILMS.grosbec.films) gbGeste(n); }
@@ -2823,20 +2839,30 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
   (function () { var j = Gros.jouer; Gros.jouer = function (nom, quand, cote) { if (GBF_MAP[nom]) { GBF.nom = GBF_MAP[nom]; GBF.t0 = quand; GBF.cote = cote || 1; } return j.apply(this, arguments); }; })();
   function filmGrosbec(tps, x, Y) {
     if (!gbPret()) return false;
-    var A = GF.grosbec, Ge = typeof FILMS !== "undefined" && FILMS.grosbec ? FILMS.grosbec.films : {}, f = gbHaut() / A.haut, nom = null, u = 0, mir = 1, img, L2, r;
-    if (S.B.pv <= 0) { if (!GBF.fin) GBF.fin = performance.now(); nom = "defaite"; u = Math.min(0.999, (performance.now() - GBF.fin) / 1500); }
-    else if (GBF.nom && tps >= GBF.t0 && tps - GBF.t0 < GBF_DUR[GBF.nom]) { nom = GBF.nom; u = (tps - GBF.t0) / GBF_DUR[nom]; if (nom === "appel" && GBF.cote < 0) mir = -1; }
-    if (nom && Ge[nom] && (img = gbGeste(nom))) {
-      // un geste : ses vraies images, l'une après l'autre (pas de fondu : c'est net)
-      L2 = Ge[nom]; r = L2[Math.min(L2.length - 1, Math.floor(u * L2.length))];
-      ctx.save(); ctx.translate(x, Y); ctx.scale(mir * f, f); ctx.drawImage(img, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]); ctx.restore();
-      return true;
+    var A = GF.grosbec, Ge = typeof FILMS !== "undefined" && FILMS.grosbec ? FILMS.grosbec.films : {}, f = gbHaut() / A.haut, nom = null, u = 0, mir = 1, img = null, L2, r, part = 0;
+    if (S.B.pv <= 0) { if (!GBF.fin) GBF.fin = performance.now(); nom = "defaite"; u = Math.min(0.999, (performance.now() - GBF.fin) / 1500); part = 1; }
+    else if (GBF.nom && tps >= GBF.t0 && tps - GBF.t0 < GBF_DUR[GBF.nom]) {
+      nom = GBF.nom; var dt0 = tps - GBF.t0, dur = GBF_DUR[nom]; u = dt0 / dur; if (nom === "appel" && GBF.cote < 0) mir = -1;
+      // (6 déc. au matin, Romain : « quand il fait ses animations, il se déplace ») : le geste arrive et repart en fondu sur l'attente
+      // (un dixième de seconde au début, deux à la fin) : plus de saut d'une image à l'autre
+      part = Math.min(1, dt0 / 0.1, (dur - dt0) / 0.2);
     }
-    // il attend : il respire (un mouvement tout petit et lent : là, l'image suivante peut se fondre par-dessus sans baver)
-    img = planche("grosbec"); L2 = A.films.attente; var n = L2.length, q = (tps % GBF_DUR.attente) / GBF_DUR.attente * n, i0 = Math.floor(q) % n, fr = q - Math.floor(q), r1 = L2[(i0 + 1) % n];
-    r = L2[i0];
-    ctx.save(); ctx.translate(x, Y); ctx.scale(f, f); ctx.drawImage(img, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]);
-    if (fr > 0.04) { ctx.globalAlpha *= fr; ctx.drawImage(img, r1[0], r1[1], r1[2], r1[3], r1[4], r1[5], r1[2], r1[3]); }
+    if (nom && Ge[nom]) img = gbGeste(nom);
+    if (!img) part = 0;
+    ctx.save(); ctx.translate(x, Y);
+    if (part < 1) {
+      // il attend : il respire (un mouvement tout petit et lent : là, l'image suivante peut se fondre par-dessus sans baver)
+      var im0 = planche("grosbec"), LA = A.films.attente, n = LA.length, q = (tps % GBF_DUR.attente) / GBF_DUR.attente * n, i0 = Math.floor(q) % n, fr = q - Math.floor(q), r1 = LA[(i0 + 1) % n];
+      r = LA[i0];
+      ctx.save(); ctx.scale(f, f); ctx.drawImage(im0, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]);
+      if (fr > 0.04) { ctx.globalAlpha *= fr; ctx.drawImage(im0, r1[0], r1[1], r1[2], r1[3], r1[4], r1[5], r1[2], r1[3]); }
+      ctx.restore();
+    }
+    if (part > 0) {
+      // un geste : ses vraies images, l'une après l'autre (pas de fondu entre elles : c'est net)
+      L2 = Ge[nom]; r = L2[Math.min(L2.length - 1, Math.floor(u * L2.length))]; var fg = gbHaut() / FILMS.grosbec.haut;
+      ctx.globalAlpha *= part; ctx.scale(mir * fg, fg); ctx.drawImage(img, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]);
+    }
     ctx.restore();
     return true;
   }
@@ -2876,9 +2902,12 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
       if (Math.random() < 0.5 * S.rageV) part({ x: x + (Math.random() - 0.5) * 16, y: S.B.y, z: 132, vx: (Math.random() - 0.5) * 30, vz: 70, g: -20, dur: 0.9, r: 4, r1: 11, c: "vapeur", a: 0.75 });
     }
     if (!filmGrosbec(tps, x, Y + 2)) Gros.dessiner(ctx, x, Y + 2);
+  }
+  function dessinerBossDessus(tps) {
+    var B = S.B, x = B.x, Y = Decor.F ? Decor.ligne(GROS_V) : sy(B.y), hG = gbPret() ? gbHaut() : 150;
     // son bouclier : un dôme doré, nid d'abeilles, qui s'allume quand un coup rebondit
     if (S.bouclierV > 0.02) {
-      var al = S.bouclierV * (1 + S.bouclierFlash * 2), cy = Y - 66, rx = 66, ry = 86;
+      var al = S.bouclierV * (1 + S.bouclierFlash * 2), cy = Y - hG * 0.44, rx = hG * 0.44, ry = hG * 0.575;
       var gd = ctx.createRadialGradient(x, cy, 12, x, cy, ry); gd.addColorStop(0, "rgba(242,194,48,0)"); gd.addColorStop(0.75, "rgba(242,194,48," + (0.12 * al) + ")"); gd.addColorStop(1, "rgba(255,230,140," + Math.min(0.9, 0.5 * al) + ")");
       ctx.fillStyle = gd; ell(x, cy, rx, ry); ctx.fill();
       ctx.save(); ell(x, cy, rx, ry); ctx.clip();
@@ -2897,7 +2926,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     if (S.bulle) {
       var bt = S.bulle, sc2 = bt.t > 1.3 ? 0.6 + (1.5 - bt.t) * 2 : 1;
       ctx.font = "800 13px 'Alegreya Sans', sans-serif"; var bw = ctx.measureText(bt.txt).width + 16;
-      var bx = clamp(x + 40 + bw / 2, bw / 2 + 4, W - bw / 2 - 4), byy = Y - 112;
+      var bx = clamp(x + 40 + bw / 2, bw / 2 + 4, W - bw / 2 - 4), byy = Y - hG * 0.75;
       ctx.save(); ctx.translate(bx, byy); ctx.scale(sc2, sc2); ctx.globalAlpha = Math.min(1, bt.t * 3);
       ctx.fillStyle = "#FFF8E6"; ctx.strokeStyle = "#1A1410"; ctx.lineWidth = 2;
       ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-bw / 2, -13, bw, 24, 10); else ctx.rect(-bw / 2, -13, bw, 24);
@@ -3252,7 +3281,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
   // (version 17, 5 déc. au soir) TOUS LES GOLEMS ANIMÉS : GFILMS (films-alchimiste.js, fabriqué par outils/golems/planches.py) —
   // six repris des vidéos du combat du Barde (rôdeur, porte-dalle, colosse de roche, mortier, bélier, cuirassé), les autres animés
   // ici à partir de leur image Higgsfield (outils/golems/anime.py). Une planche par type : images/golems/a-<type>.webp.
-  var GF = typeof GFILMS === "undefined" ? {} : GFILMS, GF_IMG = {}, FILM_TMP = null, V_IMG = "18";
+  var GF = typeof GFILMS === "undefined" ? {} : GFILMS, GF_IMG = {}, FILM_TMP = null, V_IMG = "19";
   var FILM_TEINTES = { mouille: "rgba(40,95,170,.3)", farine: "rgba(248,244,236,.55)", statue: "rgba(184,104,60,.84)", feu: "rgba(255,120,40,.32)", elec: "rgba(200,240,255,.5)", poison: "rgba(120,200,70,.32)", boue: "rgba(110,76,44,.5)", grille: "rgba(12,12,14,.5)" };
   function planche(t) {
     var D = GF[t]; if (!D) return null;
