@@ -1090,6 +1090,16 @@ function dessinerMetronome(now, b, joue) {
 }
 // l'ombre d'un golem sur les dalles : noire au milieu, qui s'efface sur les bords (Romain, 5 déc. : « il y a pas d'ombre »)
 function ombreSol() { return ombreSol.s || (ombreSol.s = Ou.sprite(80, 30, 40, 15, 2, x => { x.scale(1, 0.34); x.fillStyle = Ou.rad(x, 0, 0, 0, 40, [[0, 'rgba(0,0,0,.78)'], [0.45, 'rgba(0,0,0,.55)'], [1, 'rgba(0,0,0,0)']]); x.fillRect(-40, -40, 80, 80); })); }
+// (6 déc., 19 h 38 : « tous les golems ne sont pas posés sur le sol. Peut-être à cause de l'ombre au sol » : l'ombre était aussi
+//  large que le golem était HAUT, centrée sur ses pieds, et très douce : une flaque sombre sous lui, avec du sol clair entre ses
+//  pieds et le plus noir — il flottait au-dessus. Maintenant : une ombre à la largeur de son corps (Golems.pieds), un peu derrière
+//  ses pieds, plus une ombre de contact plate et serrée, très noire, pile sous les semelles.)
+function ombreContact() { return ombreContact.s || (ombreContact.s = Ou.sprite(80, 16, 40, 8, 2, x => { x.scale(1, 0.17); x.fillStyle = Ou.rad(x, 0, 0, 0, 40, [[0, 'rgba(0,0,0,.92)'], [0.55, 'rgba(0,0,0,.7)'], [1, 'rgba(0,0,0,0)']]); x.fillRect(-40, -40, 80, 80); })); }
+function ombreGolem(s, o, X, Y, sc) {
+  const T = D.TYPES[s.type], H = T.haut * sc * (o.grandit || 1), a = o.alpha == null ? 1 : o.alpha, p = Golems.pieds(s.type, o);
+  Ou.poser(g, ombreSol(), X, Y - H * 0.012, H * (p * 1.2 + 0.05) / 40, 0.72 * a);   // l'ombre douce, à la largeur de son corps
+  Ou.poser(g, ombreContact(), X, Y - H * 0.004, H * (p * 0.92) / 40, 0.85 * a);     // le contact, pile sous les semelles
+}
 function dessinerSbire(s, yy, now, pul) {
   const b = G.beat, T = D.TYPES[s.type], u = (now - s.tBouge) / 0.16;
   let x = drawX(s, now), y = yy;
@@ -1114,7 +1124,7 @@ function dessinerSbire(s, yy, now, pul) {
   if (ne < 1 && s.entree) { const e = Math.max(0, ne); o.grandit = 0.3 + 0.7 * ease(e); o.alpha = Math.min(1, 0.15 + e * 1.3); o.teinte = `rgba(110,4,0,${(0.9 * (1 - e)).toFixed(3)})`; }
   else if (s.entree) { G.chocs.push({ x: s.x, y: s.y, t0: now }); if (T.r >= 18) { G.secoue = Math.max(G.secoue, T.r >= 25 ? 0.45 : 0.2); if (ac) I.choc(ac.currentTime + 0.01, T.r / 18); } s.entree = null; }
   s.dernierO = o;
-  { const om = ombreSol(), k = T.haut * sc * 0.5 / 40 * (o.grandit || 1); Ou.poser(g, om, X, Y + 1, k, 0.9 * (o.alpha == null ? 1 : o.alpha)); } // son ombre sur les dalles
+  ombreGolem(s, o, X, VY(y), sc);   // son ombre sur les dalles (qui reste par terre quand il sautille d'un pas)
   const haut = SANS.includes('golems') ? Y - 40 : Golems.dessiner(g, s.type, X, Y, sc, o);
   const flash = Math.max(0, 1 - (now - s.tFlash) / 0.12);
   if (flash > 0.05) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = flash * 0.8; Golems.dessiner(g, s.type, X, Y, sc, { ...o, teinte: null, alpha: 1 }); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } // touché : il s'illumine

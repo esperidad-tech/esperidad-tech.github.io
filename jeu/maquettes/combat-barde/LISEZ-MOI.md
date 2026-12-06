@@ -239,3 +239,23 @@ accumulation… après, il n'y a plus rien qui marche… ça arrive toujours à 
 - `__barde.horloge()` (l'horloge du son, pour les essais).
 - **⚠️ Le combat de l'Alchimiste relit `src/films-data.js`** : recopier toutes les planches `images/golems/*-face.webp`,
   `porte-dalle-sans.webp` et `cuirasse-boule.webp` avant sa prochaine construction.
+
+## Les golems posés sur le sol (6 décembre, 19 h 38 ; version 11, `1796582790-5843`)
+
+Romain : « J'ai la sensation que tous les golems ne sont pas posés sur le sol. Peut-être à cause de l'ombre au sol. »
+
+- **Mesuré** : la vidéo de marche était calée sur sa première image, où le golem est encore de trois quarts (il se tourne vers nous
+  ensuite et se déplace un peu en se tournant) ; l'attaque et la mort sur l'image de face. En marchant, les pieds étaient jusqu'à
+  10 % de la hauteur du golem **au-dessus** du point où le jeu le pose (porte-dalle sans dalle 5 à 10 %, mortier 2 à 7 %), et
+  **décalés de côté** : le rôdeur marchait 25 % à gauche et attaquait 25 % à droite (il sautait de côté pour attaquer) ; colosse,
+  porte-dalle, bélier, mortier : 20 à 45 %. Et le gros du corps était dessiné à côté de l'endroit où le jeu croit le golem (rôdeur
+  27 %, porte-dalle 26 %, colosse 20 %). L'ombre, aussi large que le golem était haut et très douce, centrée sur ce point : une
+  flaque sombre à côté et en dessous, avec du sol clair entre elle et les pieds.
+- **`outils/films/poser.py`** (ne touche pas aux images, réécrit `src/films-data.js`) : la marche décalée en bloc pour que le haut
+  du corps soit au même endroit que dans la pose de face ; chaque image de marche remise les pieds sur la ligne du sol ; toutes
+  les images de chaque vue recentrées sur le gros du corps ; `ombre` = la demi-largeur du corps. Le faucheur : mesuré sans sa faux.
+  Ordre : `installer.py` → `reduire.py` → `poser.py` (une seule fois après chaque installation).
+- **L'ombre** (`jeu.js`, `ombreGolem`) : une ombre douce à la largeur du corps (`Golems.pieds`), un peu derrière les pieds, plus une
+  ombre de contact plate et très noire pile sous les semelles ; elle reste par terre quand le golem sautille d'un pas.
+- Reste : dans quelques images d'attaque (le coup du colosse, la dalle du porte-dalle), la poussière ou la lueur du choc forme un
+  rectangle flou au sol (le bord de la vidéo, adouci).
