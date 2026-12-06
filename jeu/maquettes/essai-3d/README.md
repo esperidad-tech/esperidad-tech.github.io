@@ -1191,6 +1191,30 @@ chargement, 37 à la fin : le sort, l'orbe, le laser, le bouclier, la main au so
 jeu avancé pas à pas recale la vidéo à chaque image. S'y fier seulement pour les colonnes « + programme, + image ».)
 **Pas vérifié** : rien sur un vrai téléphone ; les chiffres choisis (25 s, 5 à 20, 6,5 pas) attendent son avis en jouant.
 
+### Les barres, après qu'il a rejoué (6 décembre ; en ligne à 15 h 49, version 1796568557-a878)
+
+Romain, par écrit, 15 h 35, après avoir rejoué la version de 14 h 59 : « Bon, c'est bien, mais il faut que la barre de vie du boss, elle
+soit pas en bas du personnage ; que la barre de vie du personnage, elle soit pas non plus en bas du personnage ; et la barre de cast,
+elle soit un petit peu plus petite et en dessous du personnage, mais vraiment en dessous des pieds, sinon c'est pas bon. Peut-être
+réduire un tout petit peu les sorts, les boutons de sort sur le côté droit. Et sinon, tout est bien, il me semble. »
+
+- **La vie de Grosbec** : en haut de l'écran, au milieu (une barre fine), les trois points des tiers à sa droite.
+- **La vie du héros** : en haut à gauche, à la place qu'elle a dans le combat du Pisteur (Romain, 26 novembre : « la même interface que
+  le combat du Pisteur »). ⚠ Ces deux places sont de Claude : il a dit où il ne les voulait pas, pas où il les voulait.
+- **La barre de lancement** : 92 × 9 (avant : jusqu'à 250 × 15), sans l'icône, **juste sous les pieds du héros** ; elle le suit à
+  l'écran (`majLance` la replace à chaque image avec `versEcran`). Le cercle sous le héros et le bouton qui se remplit n'ont pas changé.
+- **Les boutons de sort** : 86 → 78 pour le gros, 66 → 60 pour les autres, resserrés d'autant.
+- **Ce qui a bougé pour faire de la place** : ⏸ est en haut à droite (comme dans le combat du Pisteur) ; « ↺ héros » est caché pendant
+  le combat (on sort par ⏸ puis « ✕ Arrêter ») ; le symbole à crier et le code du Pisteur sont sous la vie du héros ; le petit chiffre
+  des images par seconde est sous la vie du héros. Sur la page d'essai (hors combat), le haut à gauche est pris par les boutons
+  d'essai : la vie du héros se range sous celle de Grosbec.
+- **« Sinon, tout est bien, il me semble »** : pas de remarque sur les trois chiffres de Claude (25 s, 5 à 20, 6,5 pas), ni sur le reste.
+- **Toujours sans réponse** : les sons ; la forme de Grosbec à chaque tiers.
+- **Vérifié** : `essai_retours.py regles` (45 règles, dont 6 nouvelles sur les barres et les boutons), `essai_phase2.py tout` (52),
+  `essai_webkit_phase2.py` (13) ; deux tailles d'écran en photo (844 × 390 et 667 × 375 : `captures/retours-6dec/7-*.jpg`).
+  **Pas vérifié** : sur un vrai téléphone (l'encoche et les bords arrondis : les barres du haut tiennent compte des marges de l'écran,
+  mais personne ne l'a vu).
+
 ## La phase 2 en entier : les trois tiers enchaînés (6 décembre ; en ligne à 10 h 33, version 1796549582-99f0)
 
 Romain, à la voix (6 décembre, 9 h 38) : « Normalement tu as tout ce qu'il faut pour faire toute la phase 2. Avec tous les
