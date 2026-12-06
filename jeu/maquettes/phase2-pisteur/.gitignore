@@ -1,0 +1,10 @@
+# refait par construire.py / salle/modele.py ; les grosses copies viennent de combat-pisteur-3d et essai-3d
+build/
+salle/__pycache__/
+salle/rendu/*.exr
+salle/rendu/*.png
+salle/rendu/*.log
+site/*
+!site/index.html
+!site/jeu.js
+!site/combat3d.js

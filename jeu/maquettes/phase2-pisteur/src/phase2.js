@@ -1,0 +1,472 @@
+/* ======================= LA PHASE 2 DU PISTEUR (enquête 10) : DANS LE TEMPLE, DANS LE DOS DE GROSBEC =======================
+   Romain, 6 décembre, 14 h 12-14 h 17 : « une grande salle qui n'est pas la même que la phase 1 ; au milieu, Raban dans le cristal et
+   Elyra qui le soigne pour qu'il tienne le coup ; en haut, Grosbec de dos, avec une aura de feu : le Pisteur ne peut pas aller le taper ;
+   une console où l'on tape le code ; à chaque erreur, une nouvelle vague : il ne faut pas faire d'erreur ; les vagues d'ennemis
+   arrivent au fur et à mesure, de plus en plus compliquées. »
+   Le reste vient de la Bible (§ 18.4 et § 18.14, point 11) : une escouade toutes les 30 s, quatre au plus ; la console ; 200 points à la
+   dague une fois le code tapé (l'aura tombe, Grosbec est étourdi, plus d'escouade nouvelle) ; puis son code à lui, que les trois de
+   devant tapent ; trois tiers (les orbes au 2e, cuirassés, un colosse et la danse des anneaux au 3e) ; la mort (10 s, il garde ce qu'il
+   a fait, il revient dans l'ombre, dans un coin où les golems ne vont pas) ; les bandages illimités ; la vague de flammes (les trois de
+   devant le préviennent ; il se cache derrière les murs ; les golems ne craignent pas le feu).
+   LES TROIS DE DEVANT NE SONT PAS LÀ (une tablette seule) : un « faux devant » crie ses trois symboles au bout d'un moment (réglable dans
+   la pause, ou au bouton), puis tape le code du Pisteur quelques secondes après qu'il l'a montré.
+   (R) = Romain ; (C) = choix de Claude, à régler en jouant. Les règles du combat de la phase 1 ne changent pas (les golems, l'ombre, la dague…). */
+const P2P={
+  escouade:30,maxEsc:4,                      /* (R) une nouvelle escouade toutes les 30 s ; quatre au plus dans la salle, la suivante attend derrière la porte */
+  niveau:40,                                 /* (C) les escouades se durcissent toutes les 40 s d'un même tiers (R : « de plus en plus compliquées au fur et à mesure du temps ») */
+  devant:90,                                 /* (C) le faux devant crie ses symboles au bout de 90 s (réglable dans la pause ; 0 = au bouton) */
+  donne:7,                                   /* (C) le temps que les trois de devant mettent à taper le code du Pisteur */
+  aura:20,                                   /* (C) 20 points par seconde dans l'aura de feu (R : « elle l'empêche de s'approcher ») */
+  armure:200,                                /* (R) 200 points à la dague (10 s à 20 points par seconde), à chaque tiers */
+  mort:10,                                   /* (R) il revient au bout de 10 s, dans l'ombre */
+  vague:{tous:[40,55],annonce:2.6,v:9,brule:1.6,dps:30},   /* (R) prévenu par ceux de devant ; (C) toutes les 40 à 55 s, 2,6 s de préavis, le feu avance de 9 pas par seconde et reste 1,6 s ; 30 par seconde */
+  orbe:{tous:[22,32],vie:10,bonus:20,boom:20,rayon:2.4,premiere:12},   /* (R) 10 s avant d'exploser (20 points), sa dague ×2 pendant 20 s ; (C) une orbe toutes les 22 à 32 s */
+  danse:{tous:60,dure:20,premiere:30,n:5,w:3.6,alerte:0.6,degat:30,motif:[0,1,2,3,4,3,2,1,0]},   /* (R) 1 par minute, 20 s, 30 par anneau, les gardes dansent aussi ; (C) 5 anneaux de 3,6 pas */
+  colosse:0.5                                /* (R) un seul colosse, au milieu du troisième tiers */
+};
+const SYMS=['🌙','⭐','☀️','🔑','🍄','🐟','🌳','🔔','🎩','❤️','🔥','🐱'];   /* (les mêmes que ceux de devant : essai-3d, SYMS) */
+const HEROS=[{n:'Barde',e:'🎸'},{n:'Sage',e:'🦉'},{n:'Alchimiste',e:'⚗️'}];
+/* les escouades de chaque tiers, de la plus simple à la plus dure (C) ; « mortier » : il prend un poste */
+const ESCOUADES={
+  1:[['chien','chien'],['dalle','javelot'],['faucheur','chien'],['chien','chien','chien'],['belier','javelot'],['dalle','faucheur','javelot'],['belier','repare','faucheur'],['mortier','dalle','javelot'],['belier','belier','repare']],
+  2:[['dalle','javelot','chien'],['faucheur','chien','chien'],['belier','javelot','repare'],['dalle','faucheur','javelot'],['chien','chien','chien','javelot'],['mortier','dalle','belier'],['dalle','faucheur','repare','javelot'],['mortier','mortier','dalle','faucheur']],
+  3:[['cuirasse','javelot'],['cuirasse','chien','chien'],['dalle','cuirasse','javelot'],['cuirasse','faucheur','repare'],['cuirasse','cuirasse','javelot'],['belier','cuirasse','repare','chien'],['mortier','cuirasse','dalle']]
+};
+const ROUTES_P2=['C','A','B','F','D','E'];
+/* le temple, en coordonnées du jeu (X = x + DX) : salle/temple.py */
+const TP=(()=>{const T=MO.temple,g=T.grosbec;return{gx:g.x+DX,gy:g.y,porte0:g.porte[0]+DX,porte1:g.porte[1]+DX,aura:T.aura,
+  ax:g.x+DX,ay:0.8,                                                    /* (le bas de la porte, dans la salle : d'où part le feu) */
+  cx:T.console.ici[0]+DX,cy:T.console.ici[1],cr:T.console.r,
+  lo:[T.lanternes.or_[0]+DX,T.lanternes.or_[1]],lr:[T.lanternes.rouge[0]+DX,T.lanternes.rouge[1]],
+  dep:[T.niche.depart[0]+DX,T.niche.depart[1]],
+  cristal:{x:T.cristal.x+DX,y:T.cristal.y},elyra:{x:T.elyra.x+DX,y:T.elyra.y}};})();
+/* le dos de l'armure : une cible pour la dague, quand le code est tapé (comme un golem, mais il n'est pas dans G) */
+const ARMD={type:'colosse',nom:'armure',T:{h:5.5,armure:false,reac:9,r:1.3},x:TP.gx,y:0.95,z:0,r:1.25,hp:200,max:200,etat:'normal',fantome:false,flash:0,grp:-1,su:{x:0,y:0},suT:0,mode:'ronde',sonne:0,reagit:0,excl:0,armureP2:true};
+const PH2={tiers:1,etat:'chasse',tT:0,escT:2,sym:null,symT:-9,saisie:[],code:null,donneT:0,transT:0,mortT:0,auraK:1,auraTic:0,etourdi:0,
+  vg:null,vagueT:30,avert:0,orbe:null,orbeT:12,bonusT:0,danse:null,danseT:30,colosse:false,ouvert:false,rangEsc:0,nRoute:0,porteN:0,
+  stats:{erreurs:0,morts:0,tiers:[],debut:0},fini:false,cris:[],message:null,flashC:0,flashErr:0};
+window.PH2=PH2;window.TP=TP;window.ARMD=ARMD;
+
+/* ---------------- les escouades ---------------- */
+function escVivantes(){let n=0;for(const b of renforts){if(b.morte)continue;if(G.some(g=>g.grp===b.id&&g.etat!=='mort')||file.some(s=>s.spec.grp===b.id))n++;else b.morte=true;}return n;}
+function lancerEscouade(liste,force){
+  if(!liste){
+    const L=ESCOUADES[PH2.tiers],k=Math.min(L.length-1,Math.floor(PH2.tT/P2P.niveau)+PH2.rangEsc);
+    /* (C) pas deux fois de suite la même : on prend celle du niveau, ou celle d'avant */
+    let i=k;if(PH2.derEsc===i&&i>0)i--;PH2.derEsc=i;liste=L[i];
+  }
+  const postes=Object.values(MO.postes);
+  const m=liste.map(t=>t==='mortier'?{t:'mortier',poste:postes[Math.floor(Math.random()*postes.length)],a:Math.PI/2}:t);
+  const porte=(PH2.porteN++%2)?'p2':'p1',route=ROUTES_P2[PH2.nRoute++%ROUTES_P2.length];
+  lancerGroupe({porte,route,m});
+  PH2.stats.escouades=(PH2.stats.escouades||0)+1;
+}
+
+/* ---------------- les tiers ---------------- */
+function debutTiers(n){
+  Object.assign(PH2,{tiers:n,etat:'chasse',tT:0,escT:1.2,sym:null,saisie:[],code:null,donneT:0,transT:0,etourdi:0,vg:null,avert:0,orbe:null,danse:null,colosse:false,rangEsc:0,derEsc:-1});
+  PH2.vagueT=n<3?rnd(P2P.vague.tous[0],P2P.vague.tous[1])*0.6:1e9;
+  PH2.orbeT=n===2?P2P.orbe.premiere:1e9;PH2.danseT=n===3?P2P.danse.premiere:1e9;
+  ARMD.hp=ARMD.max=P2P.armure;ARMD.etat='normal';
+  P.cartes={fleche:1,sifflet:1,cape:1};                                 /* (C) les trois cartes dorées reviennent à chaque tiers */
+  PH2.stats.tiers.push({debut:tReel});
+  bandeau={a:`Tiers ${n} / 3`,b:'',t:tReel};
+  if(window.P3D&&P3D.tiers)P3D.tiers(n);
+  p2Ecrans();majBoutons();
+}
+/* (remplace la vague du combat de la phase 1 : demarrer(i) commence au tiers i + 1) */
+function demarrerVague(i){
+  vague=0;phase='vague';phaseT=0;file=[];tVague=0;groupesFaits=0;renforts=[];debutFait=true;dernierPlaquage=-9;
+  P.lentT=0;if(BLOQUE[P.etat]){P.etat='libre';P.t=0;}
+  if(OBS.some(o=>o.plantee)){OBS=OBS.filter(o=>!o.plantee);majGrille();}
+  javs=[];obus=[];leurres=[];
+  PH2.stats={erreurs:0,morts:0,tiers:[],debut:tReel,escouades:0};PH2.fini=false;PH2.mortT=0;PH2.bonusT=0;PH2.flashErr=0;
+  /* il entre dans le temple par son abri, en bas à droite, dans l'ombre */
+  P.x=TP.dep[0];P.y=TP.dep[1];P.lx=P.x;P.ly=P.y;P.vx3=null;P.fa=-Math.PI/2;P.ombre=true;P.ombreCD=0;P.fondu=1;
+  P.bandages=REG.bandage.nb;
+  debutTiers(i+1);
+}
+function passerVague(){   /* (la pause : « essai, tiers suivant ») */
+  for(const g of G)if(g.etat!=='mort'){g.etat='mort';g.t=0;g.zone=null;}file=[];for(const b of renforts)b.morte=true;javs=[];obus=[];
+  if(PH2.tiers<3)debutTiers(PH2.tiers+1);else p2Victoire();
+}
+
+/* ---------------- les trois de devant (faux) : leurs symboles, puis le code du Pisteur ---------------- */
+function p2Crier(){
+  if(PH2.sym||PH2.etat!=='chasse')return;
+  let c;do{c=[0,0,0].map(()=>SYMS[Math.floor(Math.random()*SYMS.length)]);}while(c[0]===c[1]&&c[1]===c[2]);
+  PH2.sym=c;PH2.symT=tReel;son('choix');son('or');p2Ecrans();
+}
+function p2Taper(s){
+  if(!PH2.ouvert||!PH2.sym||PH2.etat!=='chasse'||PH2.saisie.length>=3)return;
+  PH2.saisie.push(s);son('clic');
+  if(PH2.saisie.length===3){
+    if(PH2.saisie.join('')===PH2.sym.join(''))p2CodeBon();
+    else{
+      /* (R) « à chaque erreur, ça fait apparaître une nouvelle vague » : une escouade de plus, tout de suite, et plus dure (au-delà des quatre) */
+      PH2.stats.erreurs++;PH2.flashErr=1;PH2.saisie=[];son('refus');son('renfort',TP.cx,TP.cy);secousse(5);texte(P.x,P.y,2.3,'✗','#ff6a5a');
+      PH2.rangEsc++;lancerEscouade(null,true);PH2.escT=Math.max(PH2.escT,8);
+    }
+  }
+  p2Ecrans();
+}
+function p2Effacer(){if(PH2.saisie.length){PH2.saisie.pop();p2Ecrans();}}
+function p2CodeBon(){
+  /* le code est bon : l'aura tombe, Grosbec est étourdi, plus aucune escouade nouvelle (celles qui sont là restent) */
+  PH2.etat='frappe';PH2.saisie=[];PH2.etourdi=1;PH2.flashC=1;PH2.escT=1e9;PH2.avert=0;
+  if(PH2.vg&&PH2.vg.t<0)PH2.vg=null;if(PH2.danse)p2FinDanse();
+  ARMD.hp=ARMD.max=P2P.armure;
+  son('choix');son('gColosse2');secousse(8);flashB=0.4;texte(P.x,P.y,2.4,'✓','#9fe6c0');
+  PH2.stats.tiers[PH2.stats.tiers.length-1].code=tReel;
+  if(window.P3D&&P3D.etourdi)P3D.etourdi();
+  p2Ecrans();
+}
+function blesserArmure(dmg,src){
+  if(PH2.etat!=='frappe'||ARMD.hp<=0)return false;
+  ARMD.hp=Math.max(0,ARMD.hp-dmg);ARMD.flash=1;stats.degats+=dmg;
+  texte(ARMD.x+rnd(-0.4,0.4),ARMD.y,3.2,'−'+dmg,src==='embuscade'?'#d6c4ff':'#fff2c0');
+  etincelles(ARMD.x+rnd(-0.5,0.5),ARMD.y,rnd(1.6,3.4),src==='embuscade'?'#d6c4ff':'#ffd080',8);
+  son(src==='embuscade'?'assassin':'dague'+clamp(P.rangCoup||1,1,3),ARMD.x,ARMD.y);hitstop=Math.max(hitstop,0.04);
+  if(window.P3D&&P3D.touche)P3D.touche();
+  if(ARMD.hp<=0)p2Donne();
+  return true;
+}
+function p2Donne(){
+  /* les 200 points : son code à lui apparaît ; il le crie aux trois autres (ici, le faux devant le tape au bout de quelques secondes) */
+  let c;do{c=[0,0,0].map(()=>SYMS[Math.floor(Math.random()*SYMS.length)]);}while(c[0]===c[1]&&c[1]===c[2]);
+  PH2.etat='donne';PH2.code=c;PH2.donneT=P2P.donne;son('victoire');secousse(10);flashB=0.6;
+  PH2.stats.tiers[PH2.stats.tiers.length-1].frappe=tReel;
+  if(window.P3D&&P3D.brise)P3D.brise(PH2.tiers);
+  p2Ecrans();
+}
+function p2CodeTape(){
+  PH2.stats.tiers[PH2.stats.tiers.length-1].fin=tReel;
+  if(PH2.tiers>=3){p2Victoire();return;}
+  /* entre deux tiers : Grosbec se relève, gronde ; la bulle tombe devant ; le tiers suivant commence */
+  PH2.etat='transfo';PH2.transT=3.2;PH2.code=null;PH2.etourdi=0;son('gColosse4');secousse(6);
+  if(window.P3D&&P3D.colere)P3D.colere();
+  p2Ecrans();
+}
+function p2Victoire(){
+  PH2.etat='fin';PH2.fini=true;phase='fin';phaseT=0;PH2.code=null;PH2.etourdi=0;sortirOmbre('fin');
+  for(const g of G)if(g.etat!=='mort'){g.etat='mort';g.t=0;g.zone=null;}
+  if(window.P3D&&P3D.tombe)P3D.tombe();
+  son('gColosse5');secousse(14);flashB=0.8;p2Ecrans();
+  finDans=4.2;son('victoire');musique(false);
+}
+
+/* ---------------- la mort : 10 s, il garde ce qu'il a fait, il revient dans l'ombre, dans son abri ---------------- */
+function tomber(){
+  P.hp=0;P.etat='aterre';P.t=0;P.z=0;P.tampon=0;P.saigne=[];P.capeT=0;son('chute');stats.chutes++;vibrer([160,70,260]);
+  PH2.mortT=P2P.mort;PH2.stats.morts++;PH2.ouvert=false;PH2.saisie=[];
+  if(PH2.orbe&&PH2.orbe.porte)PH2.orbe=null;                       /* (l'orbe qu'il portait s'éteint) */
+  p2Ecrans();
+}
+function p2Relever(){
+  Object.assign(P,{x:TP.dep[0],y:TP.dep[1],z:0,hp:P.max,etat:'libre',t:0,saigne:[],lentT:0,vx3:null,fa:-Math.PI/2,ombre:true,ombreCD:0,rang:1});P.lx=P.x;P.ly=P.y;
+  /* les golems le perdent : il est revenu dans l'ombre, loin d'eux */
+  for(const g of G){g.voit=false;g.rem=0;g.hes=0;g.rue=-9;if(g.mode==='chasse'||g.mode==='fouille'){g.mode='ronde';g.ch=null;g.bruit=false;}}
+  grpVoit={};piste=[];pisteBase=0;nVoient=0;
+  eclatOmbre(P.x,P.y,0.6);son('ombre');majBoutons();p2Ecrans();
+}
+
+/* ---------------- la vague de flammes (tiers 1 et 2) : depuis les pieds de Grosbec, à travers toute la salle ---------------- */
+/* L'abri : derrière ce qui est haut (les colonnes, les statues, les paravents, le cristal…), sur une longueur à la mesure de l'objet ; le feu
+   se referme derrière. Les objets bas (bancs, vasques, la balustrade) ne protègent pas. Calculé une fois, rayon par rayon. */
+let ABRIS=null;const NA=240;
+function calculerAbris(){
+  ABRIS=[];
+  for(let i=0;i<NA;i++){
+    const a=Math.PI*(i+0.5)/NA,c=Math.cos(a),s=Math.sin(a),L=[];let dedans=null,fin=40;
+    for(let r=0.3;r<40;r+=0.08){
+      const x=TP.ax+c*r,y=TP.ay+s*r;
+      if(horsSalle(x,y,0.02)){fin=r;break;}
+      const o=obsEn(x,y,0.02,true);
+      if(o&&!dedans){dedans=o;}
+      else if(!o&&dedans){const t=dedans.c?2*dedans.r:Math.max(dedans.w,dedans.d),S=clamp(t*2.2,1.6,4.5);L.push([r,r+S]);dedans=null;}
+    }
+    ABRIS.push({L,fin});
+  }
+}
+function abrite(x,y){
+  if(!ABRIS)calculerAbris();
+  const a=Math.atan2(y-TP.ay,x-TP.ax);if(a<=0||a>=Math.PI)return true;
+  const i=clamp(Math.floor(a/Math.PI*NA),0,NA-1),d=hyp(x-TP.ax,y-TP.ay);
+  for(const [r0,r1] of ABRIS[i].L)if(d>=r0-0.1&&d<=r1)return true;
+  return false;
+}
+function majVagueFeu(dt){
+  const V=P2P.vague;
+  if(PH2.etat==='chasse'&&PH2.tiers<3&&!PH2.vg&&!PH2.danse){
+    PH2.vagueT-=dt;
+    if(PH2.vagueT<=V.annonce&&!PH2.avert){PH2.avert=1;son('alerte');son('gColosse1');if(window.P3D&&P3D.pied)P3D.pied();p2Ecrans();}   /* (R) ceux de devant crient « Pisteur, cache-toi ! » */
+    if(PH2.vagueT<=0){PH2.vg={t:0,tic:0};PH2.avert=0;PH2.vagueT=rnd(V.tous[0],V.tous[1]);son('zonde');secousse(7);p2Ecrans();}
+  }
+  const W=PH2.vg;if(!W)return;
+  W.t+=dt;W.tic-=dt;
+  const d=hyp(P.x-TP.ax,P.y-TP.ay),dans=W.t>=d/V.v&&W.t<=d/V.v+V.brule;
+  W.brule=dans&&P.y>TP.ay-0.1&&!abrite(P.x,P.y)&&P.etat!=='saut'&&P.etat!=='sautOmbre';
+  if(W.brule&&W.tic<=0&&P.etat!=='aterre'){W.tic=0.25;blesserP(Math.round(V.dps*0.25),{nom:'flammes',sx:TP.ax,sy:TP.ay});}
+  if(W.t>40/V.v+V.brule){PH2.vg=null;p2Ecrans();}
+}
+
+/* ---------------- les orbes (tiers 2) : elles tombent devant Grosbec ; la lanterne de leur couleur ; la dague ×2 ---------------- */
+function majOrbes(dt){
+  const O=P2P.orbe;
+  if(PH2.bonusT>0)PH2.bonusT=Math.max(0,PH2.bonusT-dt);
+  if(PH2.tiers===2&&PH2.etat==='chasse'&&!PH2.orbe){
+    PH2.orbeT-=dt;
+    if(PH2.orbeT<=0){
+      for(let k=0;k<60;k++){
+        const a=rnd(0.35,Math.PI-0.35),r=rnd(TP.aura+1.3,TP.aura+4.2),x=TP.ax+Math.cos(a)*r,y=TP.ay+Math.sin(a)*r;
+        if(horsSalle(x,y,0.6)||obsEn(x,y,0.6,false))continue;
+        PH2.orbe={x,y,z:6,coul:Math.random()<0.5?'or':'rouge',t:0,porte:false};son('or');if(window.P3D&&P3D.lache)P3D.lache();break;
+      }
+      PH2.orbeT=rnd(O.tous[0],O.tous[1]);
+    }
+  }
+  const B=PH2.orbe;if(!B)return;
+  B.t+=dt;B.z=Math.max(0,6-B.t*9);
+  if(B.porte){B.x=P.x;B.y=P.y;B.z=2.3;}
+  else if(B.z<=0&&P.etat!=='aterre'&&hyp(P.x-B.x,P.y-B.y)<0.9){B.porte=true;son('prise');texte(P.x,P.y,2.4,B.coul==='or'?'🟡':'🔴','#fff');}
+  if(B.porte){
+    for(const [L,c] of [[TP.lo,'or'],[TP.lr,'rouge']]){
+      if(hyp(P.x-L[0],P.y-L[1])<1.6){
+        if(c===B.coul){PH2.orbe=null;PH2.bonusT=O.bonus;son('soin');son('or');flashB=0.3;texte(P.x,P.y,2.6,'×2','#ffe08a');PH2.stats.orbes=(PH2.stats.orbes||0)+1;if(window.P3D&&P3D.lanterne)P3D.lanterne(c);}
+        else p2OrbeBoum();
+        return;
+      }
+    }
+  }
+  if(B.t>=O.vie)p2OrbeBoum();
+}
+function p2OrbeBoum(){
+  const B=PH2.orbe;if(!B)return;PH2.orbe=null;
+  son('impact',B.x,B.y);secousse(6);etincelles(B.x,B.y,1,B.coul==='or'?'#ffd060':'#ff5040',16);parts.push({k:'onde',x:B.x,y:B.y,z:0,ox:0,oy:0,vie:.4,max:.4,s:2.6});
+  if(P.etat!=='aterre'&&hyp(P.x-B.x,P.y-B.y)<P2P.orbe.rayon)blesserP(P2P.orbe.boom,{nom:'orbe',sx:B.x,sy:B.y});   /* (R) elle passe à travers les colonnes */
+  if(window.P3D&&P3D.orbeBoum)P3D.orbeBoum(B);
+}
+
+/* ---------------- la danse des anneaux (tiers 3) : les gardes dansent aussi ---------------- */
+const anneauDe=(x,y)=>clamp(Math.floor((hyp(x-TP.ax,y-TP.ay)-TP.aura)/P2P.danse.w),0,P2P.danse.n-1);
+function majDanse(dt){
+  const D=P2P.danse;
+  if(PH2.tiers===3&&PH2.etat==='chasse'&&!PH2.danse){
+    PH2.danseT-=dt;
+    if(PH2.danseT<=0){PH2.danse={t:0,k:0,st:0,explose:false};PH2.danseT=D.tous;son('gColosse3');if(window.P3D&&P3D.sort)P3D.sort();
+      for(const g of G){g.voit=false;g.rem=0;g.zone=null;if(g.mode==='chasse'||g.mode==='fouille'){g.mode='ronde';g.ch=null;}}   /* (R) ils oublient le Pisteur pour survivre */
+      p2Ecrans();}
+  }
+  const Z=PH2.danse;if(!Z)return;
+  const T=D.dure/D.motif.length;Z.t+=dt;Z.st+=dt;
+  if(!Z.explose&&Z.st>=T*D.alerte){
+    Z.explose=true;son('zanneau');secousse(5);const sur=D.motif[Z.k];
+    if(P.etat!=='aterre'&&P.etat!=='saut'&&P.etat!=='sautOmbre'&&anneauDe(P.x,P.y)!==sur)blesserP(D.degat,{nom:'anneaux',sx:TP.ax,sy:TP.ay});
+    for(const g of G)if(vivant(g)&&g.z<0.2&&anneauDe(g.x,g.y)!==sur)blesserG(g,D.degat,'anneau');
+  }
+  if(Z.st>=T){Z.k++;Z.st=0;Z.explose=false;if(Z.k>=D.motif.length)p2FinDanse();}
+}
+function p2FinDanse(){PH2.danse=null;p2Ecrans();}
+/* (golems.js : appelée pour chaque golem avant ses règles) pendant la danse, il file vers l'anneau qui ne va pas exploser */
+function p2Danse(g,dt){
+  const Z=PH2.danse;if(!Z||g.sonne>0||g.dort||g.boule||g.etat==='roule')return false;
+  const D=P2P.danse,sur=D.motif[Math.min(Z.k+(Z.explose?1:0),D.motif.length-1)];
+  if(g.etat!=='normal'){g.etat='normal';g.t=0;g.zone=null;g.z=0;}
+  g.voit=false;
+  const a=Math.atan2(g.y-TP.ay,g.x-TP.ax),R=TP.aura+(sur+0.5)*D.w;
+  if(anneauDe(g.x,g.y)!==sur){allerBut(g,TP.ax+Math.cos(a)*R,TP.ay+Math.sin(a)*R,g.vit*1.25,dt,0.3);g.regC=g.fa;}
+  else{g.regC=g.fa+Math.sin(tReel*2+g.id*5)*0.8;}
+  return true;
+}
+
+/* ---------------- la boucle ---------------- */
+function majVagues(dt){
+  phaseT+=dt;
+  for(let i=0;i<2;i++){alerteT[i]-=dt;alerte[i]=alerteT[i]>0?Math.min(1,alerte[i]+dt*5):Math.max(0,alerte[i]-dt*2.5);}
+  for(const s of file)if(!s.fait&&phaseT>=s.quand){s.fait=true;apparaitre(s.type,s.ou,s.spec,s.i);}
+  file=file.filter(s=>!s.fait);
+  if(essai||phase!=='vague')return;
+  tVague+=dt;PH2.tT+=dt;
+  if(P.bandages<50)P.bandages=REG.bandage.nb;                     /* (R) bandages illimités */
+  if(PH2.mortT>0){PH2.mortT-=dt;if(PH2.mortT<=0)p2Relever();}
+  PH2.flashC=Math.max(0,PH2.flashC-dt*1.5);PH2.flashErr=Math.max(0,PH2.flashErr-dt*1.8);
+  /* le faux devant */
+  if(PH2.etat==='chasse'&&!PH2.sym&&P2P.devant>0&&PH2.tT>=P2P.devant)p2Crier();
+  /* les escouades : pas pendant qu'il est à terre (R : « les malus ne s'accumulent pas ») */
+  if(PH2.etat==='chasse'&&PH2.mortT<=0){
+    PH2.escT-=dt;
+    if(PH2.escT<=0){if(escVivantes()<P2P.maxEsc){lancerEscouade();PH2.escT=P2P.escouade;}else PH2.escT=1.0;}
+    if(PH2.tiers===3&&!PH2.colosse&&PH2.tT>=Math.max(20,P2P.devant*P2P.colosse)){PH2.colosse=true;lancerEscouade(['colosse','repare'],true);son('colosseArrive');}
+  }
+  /* l'aura de feu */
+  PH2.auraK+=((PH2.etat==='chasse'||PH2.etat==='transfo'?1:0)-PH2.auraK)*Math.min(1,dt*(PH2.etat==='chasse'?2:3));
+  PH2.auraTic-=dt;
+  if(PH2.auraK>0.5&&P.etat!=='aterre'&&hyp(P.x-TP.gx,P.y-TP.gy)<TP.aura&&PH2.auraTic<=0){PH2.auraTic=0.5;blesserP(Math.round(P2P.aura*0.5),{nom:'aura',sx:TP.gx,sy:TP.gy-2});}
+  /* la console : il s'y tient, elle s'ouvre */
+  const pres=P.etat!=='aterre'&&hyp(P.x-TP.cx,P.y-TP.cy)<TP.cr&&PH2.etat==='chasse';
+  if(pres!==PH2.ouvert){PH2.ouvert=pres;if(!pres)PH2.saisie=[];else son('clic');p2Ecrans();}
+  majVagueFeu(dt);majOrbes(dt);majDanse(dt);
+  if(PH2.etat==='donne'){PH2.donneT-=dt;if(PH2.donneT<=0)p2CodeTape();}
+  else if(PH2.etat==='transfo'){PH2.transT-=dt;if(PH2.transT<=0)debutTiers(PH2.tiers+1);}
+  if(ARMD.flash>0)ARMD.flash=Math.max(0,ARMD.flash-dt*6);
+}
+
+/* ---------------- la dague et l'embuscade sur le dos de l'armure (quand le code est tapé) ---------------- */
+function armureAPortee(R){
+  if(PH2.etat!=='frappe'||ARMD.hp<=0)return null;
+  const d=hyp(ARMD.x-P.x,ARMD.y-P.y)-ARMD.r;return d<R?ARMD:null;
+}
+function cibleDague(marge){
+  const g=cibleDague0(marge),a=armureAPortee(REG.dague.portee+(marge||0));
+  if(!a)return g;if(!g)return a;
+  return hyp(a.x-P.x,a.y-P.y)-a.r<hyp(g.x-P.x,g.y-P.y)-g.r?a:g;
+}
+function cibleProche(R){
+  const g=cibleProche0(R),a=armureAPortee(R);
+  if(!a)return g;if(!g)return a;
+  return hyp(a.x-P.x,a.y-P.y)-a.r<hyp(g.x-P.x,g.y-P.y)-g.r?a:g;
+}
+function blesserG(g,dmg,src,opt){
+  if(PH2.bonusT>0&&DU_PISTEUR[src])dmg*=2;                        /* (R) l'orbe : sa dague fait deux fois plus de dégâts pendant 20 s */
+  if(g===ARMD)return blesserArmure(dmg,src);
+  return blesserG0(g,dmg,src,opt);
+}
+
+/* ---------------- ce qui se voit en HTML : les trois de devant, la console, son code, la mort ---------------- */
+const P2E={dev:$('p2devant'),con:$('p2console'),code:$('p2code'),mort:$('p2mort'),feu:$('p2feu'),btn:$('p2crier')};
+function p2Ecrans(){
+  if(!P2E.dev)return;
+  const jeu=etatJeu==='jeu'&&!PH2.fini;
+  /* les trois de devant : leurs symboles, criés (sur une vraie partie, ils les disent à voix haute) */
+  const voir=jeu&&PH2.etat==='chasse';
+  P2E.dev.classList.toggle('on',voir);
+  if(voir){P2E.dev.innerHTML=HEROS.map((h,i)=>`<div class="hero${PH2.sym?' crie':''}"><span class="tete">${h.e}</span><b>${PH2.sym?PH2.sym[i]:'…'}</b></div>`).join('');}
+  /* la console */
+  P2E.con.classList.toggle('on',jeu&&PH2.ouvert);
+  if(jeu&&PH2.ouvert){
+    const cases=HEROS.map((h,i)=>`<i class="case${PH2.saisie[i]?' pleine':''}"><span class="tete">${h.e}</span>${PH2.saisie[i]||''}</i>`).join('');
+    P2E.con.querySelector('.cases').innerHTML=cases;
+    P2E.con.classList.toggle('attend',!PH2.sym);P2E.con.classList.toggle('erreur',PH2.flashErr>0.3);
+  }
+  /* son code à lui */
+  P2E.code.classList.toggle('on',jeu&&PH2.etat==='donne'&&!!PH2.code);
+  if(PH2.code)P2E.code.innerHTML=`<span class="mega">📣</span>${PH2.code.map(s=>`<b>${s}</b>`).join('')}<span class="vers">${HEROS.map(h=>h.e).join(' ')}</span>`;
+  /* à terre */
+  P2E.mort.classList.toggle('on',jeu&&PH2.mortT>0);
+  /* « Pisteur, cache-toi ! » */
+  P2E.feu.classList.toggle('on',jeu&&(!!PH2.avert||!!PH2.vg));   /* (le cri reste tant que le feu court) */
+  if(P2E.btn)P2E.btn.classList.toggle('on',jeu&&PH2.etat==='chasse'&&!PH2.sym&&P2P.devant===0);
+}
+(()=>{
+  if(!P2E.con)return;
+  const T=P2E.con.querySelector('.touches');
+  for(const s of SYMS){const b=document.createElement('button');b.textContent=s;b.setAttribute('aria-label','Symbole '+s);
+    b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initSon();p2Taper(s);});T.appendChild(b);}
+  $('p2efface').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();p2Effacer();});
+  for(const el of [P2E.con,P2E.dev,P2E.code])el.addEventListener('pointerdown',e=>e.stopPropagation());
+  if(P2E.btn)P2E.btn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();p2Crier();});
+})();
+let p2MortVu=-1;
+function p2MajMort(){if(PH2.mortT>0){const n=Math.ceil(PH2.mortT);if(n!==p2MortVu){p2MortVu=n;P2E.mort.querySelector('b').textContent=n;}}}
+
+/* ---------------- dessiné sur le sol et par-dessus (vue.js les appelle) ---------------- */
+function p2Sol(){
+  /* l'aura de feu autour de Grosbec */
+  if(PH2.auraK>0.02){
+    const X=fx(TP.gx),Y=fy(TP.gy),R=TP.aura*FT,k=PH2.auraK,b=0.75+0.25*Math.sin(tReel*7);
+    const gr=sx.createRadialGradient(X,Y,R*0.2,X,Y,R);gr.addColorStop(0,`rgba(255,120,30,${0.55*k})`);gr.addColorStop(0.75,`rgba(255,70,20,${0.42*k*b})`);gr.addColorStop(1,'rgba(255,40,10,0)');
+    sx.fillStyle=gr;sx.beginPath();sx.arc(X,Y,R,0,TAU);sx.fill();
+    sx.strokeStyle=`rgba(255,150,60,${0.9*k*b})`;sx.lineWidth=3.2*LW;sx.setLineDash([10*LW,7*LW]);sx.lineDashOffset=-tReel*30;sx.beginPath();sx.arc(X,Y,R*0.98,0,Math.PI);sx.stroke();sx.setLineDash([]);
+  }
+  /* la vague de flammes : le feu qui avance, sauf derrière ce qui est haut */
+  if(PH2.vg){
+    const V=P2P.vague,W=PH2.vg,r1=W.t*V.v,r0=Math.max(0,r1-V.v*V.brule);if(!ABRIS)calculerAbris();
+    const X0=fx(TP.ax),Y0=fy(TP.ay),fl=0.85+0.15*Math.sin(tReel*23);
+    /* une seule teinte qui va du sol roussi (derrière) au front brûlant (devant) ; les flammes elles-mêmes sont en 3D (rendu-p2.js) */
+    const gr=sx.createRadialGradient(X0,Y0,r0*FT,X0,Y0,r1*FT);
+    gr.addColorStop(0,'rgba(255,60,10,0)');gr.addColorStop(0.55,`rgba(255,80,20,${0.16*fl})`);gr.addColorStop(0.88,`rgba(255,130,40,${0.42*fl})`);gr.addColorStop(1,`rgba(255,215,140,${0.7*fl})`);
+    sx.fillStyle=gr;sx.beginPath();
+    for(let i=0;i<NA;i++){
+      const A=ABRIS[i],a0=Math.PI*i/NA,a1=Math.PI*(i+1)/NA,lo=r0,hi=Math.min(r1,A.fin);if(hi<=lo)continue;
+      let segs=[[lo,hi]];for(const [s0,s1] of A.L){const n=[];for(const [u,v] of segs){if(s1<=u||s0>=v){n.push([u,v]);continue;}if(s0>u)n.push([u,s0]);if(s1<v)n.push([s1,v]);}segs=n;}
+      for(const [u,v] of segs){
+        sx.moveTo(X0+Math.cos(a0)*u*FT,Y0+Math.sin(a0)*u*FT);sx.lineTo(X0+Math.cos(a0)*v*FT,Y0+Math.sin(a0)*v*FT);
+        sx.lineTo(X0+Math.cos(a1)*v*FT,Y0+Math.sin(a1)*v*FT);sx.lineTo(X0+Math.cos(a1)*u*FT,Y0+Math.sin(a1)*u*FT);sx.closePath();
+      }
+    }
+    sx.fill();
+  }else if(PH2.avert){
+    /* le préavis : le sol rougeoie au pied de Grosbec */
+    const X=fx(TP.ax),Y=fy(TP.ay),R=(TP.aura+1.5)*FT,a=0.35+0.25*Math.sin(tReel*14);
+    const gr=sx.createRadialGradient(X,Y,0,X,Y,R);gr.addColorStop(0,`rgba(255,90,20,${a})`);gr.addColorStop(1,'rgba(255,60,10,0)');sx.fillStyle=gr;sx.beginPath();sx.arc(X,Y,R,0,Math.PI);sx.fill();
+  }
+  /* la danse des anneaux : de l'énergie qui monte dans les anneaux qui vont éclater ; celui qui reste calme est bordé d'or */
+  if(PH2.danse){
+    const D=P2P.danse,Z=PH2.danse,sur=D.motif[Z.k],T=D.dure/D.motif.length,X=fx(TP.ax),Y=fy(TP.ay);
+    const arc=(R,w,c)=>{sx.strokeStyle=c;sx.lineWidth=w;sx.beginPath();sx.arc(X,Y,R*FT,0,Math.PI);sx.stroke();};
+    for(let k=0;k<D.n;k++){
+      const a=TP.aura+k*D.w,b=k===D.n-1?a+D.w*2.2:a+D.w;
+      if(k===sur){sx.beginPath();sx.arc(X,Y,b*FT,0,Math.PI);sx.arc(X,Y,a*FT,Math.PI,0,true);sx.closePath();sx.fillStyle='rgba(255,246,210,.22)';sx.fill();arc(a+0.15,3*LW,'rgba(255,224,140,.9)');arc(b-0.15,3*LW,'rgba(255,224,140,.9)');continue;}
+      if(!Z.explose){const p=clamp(Z.st/(T*D.alerte),0,1);
+        for(let q=0;q<4;q++){const u=((tReel*0.9+q/4)%1),R=a+(b-a)*u;arc(R,(2+3*p)*LW,`rgba(255,${150-Math.floor(100*p)},${60-Math.floor(30*p)},${(0.3+0.6*p)*Math.sin(u*Math.PI)})`);}}
+      else{const p=clamp((Z.st-T*D.alerte)/(T*(1-D.alerte)),0,1);
+        sx.beginPath();sx.arc(X,Y,b*FT,0,Math.PI);sx.arc(X,Y,a*FT,Math.PI,0,true);sx.closePath();sx.fillStyle=`rgba(255,${230-Math.floor(120*p)},150,${0.65*(1-p)*(1-p)})`;sx.fill();}
+    }
+  }
+  /* l'orbe : son ombre au sol (Romain : « on ne sait pas exactement où elle est »), et elle qui tombe */
+  const B=PH2.orbe;
+  if(B&&!B.porte){const r=(0.5+0.25*(1-Math.min(1,B.z/6)))*FT,c=B.coul==='or'?'255,200,80':'255,70,50';
+    sx.fillStyle='rgba(0,0,0,.35)';sx.beginPath();sx.ellipse(fx(B.x),fy(B.y),r,r*0.8,0,0,TAU);sx.fill();
+    const p=clamp(B.t/P2P.orbe.vie,0,1);sx.strokeStyle=`rgba(${c},.85)`;sx.lineWidth=2.6*LW;sx.beginPath();sx.arc(fx(B.x),fy(B.y),0.75*FT,-Math.PI/2,-Math.PI/2+TAU*(1-p));sx.stroke();}
+  /* la console : un cercle bleu au sol, là où il faut se tenir */
+  if(PH2.etat==='chasse'){const a=PH2.sym?0.55+0.35*Math.sin(tReel*5):0.3;sx.strokeStyle=`rgba(110,230,255,${a})`;sx.lineWidth=2.6*LW;sx.setLineDash([7*LW,5*LW]);sx.beginPath();sx.arc(fx(TP.cx),fy(TP.cy),TP.cr*0.8*FT,0,TAU);sx.stroke();sx.setLineDash([]);}
+  /* les lanternes, quand il porte une orbe : celle de sa couleur l'appelle */
+  if(B&&B.porte){const L=B.coul==='or'?TP.lo:TP.lr,c=B.coul==='or'?'255,210,90':'255,80,60',p=(tReel*1.3)%1;sx.strokeStyle=`rgba(${c},${0.9*(1-p)})`;sx.lineWidth=3*LW;sx.beginPath();sx.arc(fx(L[0]),fy(L[1]),(0.7+p*1.2)*FT,0,TAU);sx.stroke();}
+}
+function p2Air(){
+  /* la barre du dos de l'armure (quand on peut la frapper) */
+  if(PH2.etat==='frappe'||PH2.etat==='donne'){
+    const e=scr(ARMD.x,ARMD.y-0.6,6.0);if(e){const w=150,k=clamp(ARMD.hp/ARMD.max,0,1),X=clamp(e[0],w/2+10,Ws-w/2-10),Y=clamp(e[1],86,Hs-60);
+      cx.fillStyle='rgba(0,0,0,.72)';cx.fillRect(X-w/2-2,Y-3,w+4,12);cx.fillStyle='#3a1210';cx.fillRect(X-w/2,Y-1,w,8);
+      cx.fillStyle=ARMD.flash>0?'#fff':'#ffb040';cx.fillRect(X-w/2,Y-1,w*k,8);
+      cx.font='900 11px Nunito,sans-serif';cx.textAlign='center';cx.textBaseline='bottom';cx.lineWidth=3;cx.strokeStyle='rgba(0,0,0,.8)';cx.strokeText(Math.ceil(ARMD.hp)+' / '+ARMD.max,X,Y-5);cx.fillStyle='#ffe08a';cx.fillText(Math.ceil(ARMD.hp)+' / '+ARMD.max,X,Y-5);
+      if(PH2.etat==='frappe')etoiles(X,Y-24,4,22);}
+  }
+  /* l'orbe qu'il porte : un anneau qui se vide au-dessus de sa tête */
+  const B=PH2.orbe;
+  if(B&&B.porte){const e=scr(P.x,P.y,3.0);if(e){const p=clamp(B.t/P2P.orbe.vie,0,1);cx.strokeStyle='rgba(0,0,0,.6)';cx.lineWidth=5;cx.beginPath();cx.arc(e[0],e[1],13,0,TAU);cx.stroke();
+    cx.strokeStyle=p>0.7?((((tReel*10)|0)%2)?'#fff':'#ff5040'):B.coul==='or'?'#ffd060':'#ff5040';cx.lineWidth=3.4;cx.beginPath();cx.arc(e[0],e[1],13,-Math.PI/2,-Math.PI/2+TAU*(1-p));cx.stroke();}}
+}
+function p2Interface(L){
+  /* le tiers, et ce qui se passe */
+  cx.font='800 12px Nunito,sans-serif';cx.textAlign='left';cx.textBaseline='top';
+  cx.fillStyle='rgba(241,231,208,.85)';cx.fillText(`Tiers ${PH2.tiers} / 3`,L,32);
+  cx.font='900 15px Nunito,sans-serif';cx.fillStyle=P.ombre?'#c8b6ff':nVoient>0?'#ff7a6a':'#9fe6c0';cx.fillText(P.ombre?'◐':nVoient>0?'◉':'○',L+80,30);
+  const ic=PH2.etat==='chasse'?'🔥':PH2.etat==='frappe'?'🗡️':PH2.etat==='donne'?'📣':'';
+  if(ic){cx.font='15px sans-serif';cx.fillText(ic,L+100,29);}
+  /* l'orbe bien rapportée : ×2 et ce qu'il en reste */
+  if(PH2.bonusT>0){const x=L+214,y=17,k=PH2.bonusT/P2P.orbe.bonus;cx.fillStyle='rgba(30,22,6,.85)';disque(x,y,12);cx.strokeStyle='#ffd23a';cx.lineWidth=2.4;cx.beginPath();cx.arc(x,y,12,-Math.PI/2,-Math.PI/2+TAU*k);cx.stroke();
+    cx.font='900 11px Nunito,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#ffe08a';cx.fillText('×2',x,y+0.5);}
+  if(PH2.flashErr>0){cx.globalAlpha=PH2.flashErr*0.35;cx.fillStyle='#ff2a10';cx.fillRect(0,0,Ws,Hs);cx.globalAlpha=1;}
+  if(PH2.flashC>0){cx.globalAlpha=PH2.flashC*0.3;cx.fillStyle='#8ff0ff';cx.fillRect(0,0,Ws,Hs);cx.globalAlpha=1;}
+  p2MajMort();
+}
+
+/* ---------------- la fin, la pause, le pont vers la 3D ---------------- */
+function montrerVictoire(){
+  etatJeu='fin';boutonsJeu(false);p2Ecrans();
+  finCarte.innerHTML=`<h1>Grosbec est tombé !</h1>
+  <div class="stats"><span>Durée</span><b>${duree()}</b><span>Golems tombés</span><b>${stats.tues}</b><span>Erreurs de code</span><b>${PH2.stats.erreurs}</b><span>Fois à terre</span><b>${PH2.stats.morts}</b><span>Orbes rapportées</span><b>${PH2.stats.orbes||0}</b><span>Escouades</span><b>${PH2.stats.escouades||0}</b></div>
+  <div class="bas"><button class="jaune" id="fRejouer">Rejouer</button></div>`;
+  finEl.classList.add('on');$('fRejouer').onclick=()=>demarrer(0,false);
+}
+(()=>{
+  const b=$('p2reg');if(!b)return;
+  const CHOIX=[30,60,90,120,180,240,0],nom=v=>v===0?'au bouton 📣':v<60?v+' s':v%60?Math.floor(v/60)+' min '+(v%60):v/60+' min';
+  try{const t=localStorage.getItem('p2pisteur_devant');if(t!==null&&CHOIX.includes(+t))P2P.devant=+t;}catch(e){}
+  const maj=()=>{b.textContent='Devant : '+nom(P2P.devant);};maj();
+  b.onclick=()=>{P2P.devant=CHOIX[(CHOIX.indexOf(P2P.devant)+1)%CHOIX.length];try{localStorage.setItem('p2pisteur_devant',P2P.devant);}catch(e){}maj();p2Ecrans();};
+})();
+window.P2P_V=P2P.vague;window.P2P=P2P;
+Object.assign(window.JEU,{horsSalle:(x,y,m)=>horsSalle(x,y,m),abrite:(x,y)=>abrite(x,y),PH2});
+window.__p2={PH2,P2P,TP,ARMD,p2Crier,p2Taper,p2CodeBon,p2Donne,p2CodeTape,debutTiers,lancerEscouade,escVivantes,abrite,anneauDe,blesserArmure,p2OrbeBoum};
