@@ -74,7 +74,9 @@ with sync_playwright() as p:
         E("__essai.lancerReparateurs(1); for (let k = 0; k < 80 && !__essai.REP.actifs.some(r => r.etat === 'rayon'); k++) __calme(0.25); __calme(1.5); __essai.casserReparateur(__essai.REP.actifs[0]); __calme(4)"); d = depuis(a, J())
         regle('un réparateur : il arrive, son rayon, le « + » de Grosbec, il casse', d.get('reparateur') == 1 and d.get('reparateurRayon') == 1 and d.get('reparateurCasse') == 1, d); a = J()
         E("__essai.P2.prochaine = 999; __essai.h.protege = 0; __essai.blesser(30); __essai.avancer(0.2); __essai.blesser(300); __essai.avancer(11)"); d = depuis(a, J()); regle('touché, puis à terre, puis relevé', d.get('blesse') == 2 and d.get('mort') == 1 and d.get('releve') == 1, d); a = J()
-        # la bulle, le code
+        # la bulle, le code (7 déc. au soir : les cristaux se brisent maintenant dès que le feu ne brûle plus ; un réparateur du premier tiers peut
+        # alors arriver pendant l'essai et soigner l'armure : on casse ceux qui sont là avant de vider l'armure)
+        E("__essai.REP.actifs.filter(r => r.etat !== 'mort').forEach(r => __essai.casserReparateur(r)); __essai.avancer(1.5)"); a = J()
         E("__essai.h.protege = 99; __essai.armure.vie = 0; __essai.avancer(0.5); __essai.pisteurCrie(); __essai.ouvrirCode(); __essai.taperCode('🌙'); __essai.taperCode('🌙'); __essai.taperCode('⭐'); __essai.avancer(0.3)"); d = depuis(a, J())
         regle('la bulle, le sifflet du Pisteur, les touches du code, le code faux', d.get('bulle') == 1 and d.get('pisteur') == 1 and d.get('touche') == 3 and (d.get('codeFaux') == 1 or d.get('codeBon') == 1), d); a = J()
         E("__essai.lancer('glace'); __essai.avancer(3.6)"); d = depuis(a, J()); regle('un sort sur la bulle', d.get('impact') == 1, d); a = J()

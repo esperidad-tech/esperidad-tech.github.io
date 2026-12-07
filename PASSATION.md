@@ -2,6 +2,8 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**7 décembre, 19 h 25 — ESSAI EN VRAIE 3D : ROCHERS POSÉS QUI S'EFFONDRENT, TREMBLEMENT ; HÉROS PLUS TRANSPARENT ; MORT SANS SE RELEVER ; BRIS TOUT DE SUITE ; PAS DE FEU AVANT LA VIDÉO (EN LIGNE, version `1796667953-ac1f`, https://claude.ai/artifact/4HpT1KZxu5ZvcuDkELP7rP) — PAS ENCORE JOUÉ PAR ROMAIN** — README de l'essai (« Les rochers posés qui s'effondrent… ») et Bible § 18.21. Outils : `outils/roches-tas.py` ; `ROC.tas`, `ROC.efface`, `ROC.secoue`, `TEINTE_ROC` ; `coupDevant` (gain de lumière) ; `BRISE_T0 = FIN` ; `twv` (vidéo pas prête = pas de feu). Test : `essai_sons.py` casse les réparateurs avant la bulle.
+
 **7 décembre, 18 h 53 — PHASE 3 CONTRE RABAN, VERSION 4 (LES RETOURS DE ROMAIN DE 18 H 26) : EN LIGNE, PAS ENCORE JOUÉE** —
 https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796666023-aeb1`). Raban debout, pieds calés au sol (`poserPieds()`) ; ailes à deux
 formes (à moitié fermées / grandes ouvertes), sans tremblement ; effets à vitesse fixe qui grossissent ; vagues agrandies en 4K et repeintes

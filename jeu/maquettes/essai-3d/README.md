@@ -1239,6 +1239,34 @@ Romain, par écrit, 16 h 14, après avoir rejoué la version de 15 h 49 : « La 
   préparé en cours de jeu) ; photos : `captures/retours-6dec/2-*.jpg`, `7-*.jpg`. **Pas vérifié** : sur un vrai téléphone ; la
   difficulté du deuxième tiers avec deux orbes (personne n'y a joué).
 
+### Les rochers posés qui s'effondrent ; quatre corrections de Romain (7 décembre ; en ligne à 19 h 25, version 1796667953-ac1f)
+
+Romain, à la voix vers 18 h 45 : « les rochers, c'est affreux […] je veux pas qu'il parte dans tous les sens […] qu'ils restent posés sur le sol
+et qu'après les débris soient sur le sol, et qui restent, et à un moment donné ils disparaissent » ; « juste générer une vidéo d'un caillou qui se
+fend et se casse et tombe en petits cailloux, mais sans le faire tomber […] et après tu as juste à faire tomber un caillou du ciel » ; « tu fais
+un peu trembler l'écran, comme ça, ça fera passer la pilule » ; « go » à 18 h 47. Puis, par écrit, 18 h 52 : « quand il fait ses coups au sol,
+le personnage devient transparent » ; « quand il y a la lave et qu'on meurt, le personnage se relève puis se recouche » ; « dès que le feu ne
+fait plus de dégâts après la vague de lave, direct tu lances l'animation des cristaux qui se brisent ». 18 h 59 : « je me prends des dégâts
+alors que la vague n'est pas encore arrivée ».
+
+- **Les rochers** : le jeu fait tomber le rocher (comme avant) ; au contact, il passe sur une vidéo où **le même rocher, posé, se fend et
+  s'effondre sur place en un tas de pierres** (Seedance 2.5 depuis une image du rocher posé sur fond vert ; `outils/roches-tas.py` : la première
+  image est le rocher entier, puis la fente et l'effondrement jusqu'à ce que plus rien ne bouge, en couleur, 256 couleurs ; `origine/roches/`).
+  Le tas reste **1,6 s** (`ROC.tas`) puis s'efface en 0,7 s (`ROC.efface`). Le rocher qui tombe et la vidéo ont la même teinte (`TEINTE_ROC`),
+  à la même taille. **L'écran tremble** au premier rocher (fort), puis un peu à chacun pendant la pluie (`ROC.secoue`).
+- **Le héros transparent** (`coupDevant`) : la correction de 15 h redessinait devant le héros tout ce qui changeait dans la vidéo du coup —
+  fissures et sol compris : on voyait la place à travers lui. Maintenant seulement ce qui éclaire (le gain de lumière sur l'image de départ),
+  72 % au plus.
+- **La mort** (combat) : le film « projeté » finissait debout, puis le héros se couchait pour ses 10 s. Mort, il ne joue plus ce film : il tombe
+  directement à la renverse (hors combat, inchangé).
+- **Les cristaux se brisent dès que le feu ne brûle plus** (`BRISE_T0 = FIN`, avant `FIN + 1,25 s`).
+- **Le feu avant la vague** : vérifié image par image (cinq endroits photographiés au moment où la carte dit « le feu est là ») : la carte
+  suit les flammes. Le défaut : vidéo lancée mais pas encore prête (fréquent sur iPhone) → on retombait sur l'horloge du jeu. Maintenant : pas
+  prête = pas de feu ; et 0,12 s de grâce. Seul le secours (vidéo bloquée) suit l'horloge.
+- **Vérifié** : `essai_roches.py`, `essai_tiers2.py regles`, `essai_sons.py moments` (un réparateur du premier tiers peut maintenant arriver
+  pendant l'essai : il est cassé avant la bulle), `mesure_programmes.py` (0) ; photos du coup au centre (le héros reste opaque sur les fissures).
+  La mort dans la lave : couché d'un seul mouvement, sans se relever. **Pas vérifié** : le démarrage de la vidéo sur un vrai iPhone.
+
 ### Les rochers refaits : ombres nettes qui foncent, pluie en 1,2 s, écrasement sans fumée (7 décembre ; en ligne à 18 h 40, version 1796665247-396a)
 
 Romain, à la voix vers 17 h 50, puis « vas-y » à 18 h 09 : l'ombre « pas assez claire […] que les bords soient un peu moins flous et qu'on voie

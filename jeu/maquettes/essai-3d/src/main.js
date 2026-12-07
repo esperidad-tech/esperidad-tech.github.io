@@ -404,7 +404,8 @@ const coupDevant = NUIT && fondMat.uniforms.coup ? (() => {
         vec2 p = vec2(mix(fen.x, fen.z, vU.x), mix(fen.w, fen.y, vU.y)); vec2 uv = clamp(p / img, vec2(0.0005), vec2(0.9995)); vec2 uvC = vec2(uv.x, 1.0 - uv.y);
         vec3 brute = coupSec > 0.5 ? texture2D(coupImg, uvC).rgb : texture2D(vidC, uvC).rgb, l = lin(brute);
         float gagne = 1.0 - smoothstep(coupR - 320.0, coupR, length(p - coupO));
-        float a = coup * change(brute, texture2D(refC, uvC).rgb) * gagne * (0.5 + 0.32 * smoothstep(0.02, 0.3, dot(l, vec3(0.2126, 0.7152, 0.0722))));   // (au plus fort, 82 % : on devine encore sa silhouette dans la lumière)
+        vec3 lr = lin(texture2D(refC, uvC).rgb); float gain = dot(l - lr, vec3(0.2126, 0.7152, 0.0722));
+        float a = coup * gagne * 0.72 * smoothstep(0.06, 0.35, gain);   // (seulement ce qui ÉCLAIRE : le feu, la lumière. 7 déc., 18 h 52, Romain : « quand il fait ses coups au sol, le personnage devient transparent » — avant, tout ce qui changeait passait devant lui, y compris les fissures et le sol de la vidéo : on voyait la place à travers lui)
         gl_FragColor = vec4(l, a);
         #include <colorspace_fragment>
       }`,
@@ -1991,7 +1992,7 @@ const CR_PX = 340 / CR.haut, CR_W = 432 / CR_PX, CR_H = 768 / CR_PX, CR_AU = 209
 const IMPACT_FIN = 22 / 24, BRISE_FIN = 69 / 24, BRISE_CASSE = 40 / 24, CHUTE = 0.17, TRAINEE = 14;   // (CHUTE : quatre images ; la traînée du flou : jusqu'à 14 pas)
 const SORT = { debut: 0.6, haut: 2.2, bas: 2.95 };   // (son mouvement : il ramasse l'énergie devant sa poitrine de 0,8 à 1,9 s, puis lance les deux mains au-dessus de sa tête à 2,1 s)
 const PIED = { frappe: 0.78 };   // (le moment où son pied touche le palier, depuis le lancer de la vague — mesuré sur son mouvement)
-const FIN = 6.4, ETEINT = 1.0, BRISE_T0 = FIN + ETEINT + 0.25;   // (tw : depuis le départ de la vidéo de la vague ; la place brûle jusqu'à FIN, puis s'éteint)
+const FIN = 6.4, ETEINT = 1.0, BRISE_T0 = FIN;   // (7 déc., 18 h 52, Romain : « dès que le feu ne fait plus de dégâts après la vague de lave, direct tu lances l'animation des cristaux qui se brisent » ; avant : 1,25 s après)   // (tw : depuis le départ de la vidéo de la vague ; la place brûle jusqu'à FIN, puis s'éteint)
 const vg = { t: -1, tc: -1, actifs: [], touche: 0, pret: false, tw: -1, braises: [], enchaine: null };
 let aCharger = 1;
 const charge = () => { if (--aCharger === 0) vg.pret = true; };
@@ -2470,7 +2471,8 @@ function avancerBris(dt) {
    Maintenant : toutes les ombres paraissent ensemble (de 1,0 à 2,2 s, en même temps que celles des cristaux), grandissent 2 s, bord net ; tous
    les rochers tombent en 1,2 s (de 3,0 à 4,2 s, juste après les cristaux, qui tombent de 2,0 à 3,5 s). Jamais deux rochers à moins de
    ROC.ecart pas : il reste toujours des passages. */
-const ROC = { n: 34, cibles: 8, r: 1.0, degat: 60, alerte: 2.0, chute: 0.2, debut: 3.0, fin: 4.2, ecart: 2.3, ecartVise: 1.5, taille: 1.35, eclat: 3.4, etourdi: 1.8, t: 0, liste: [], tex: null, info: null };
+const ROC = { n: 34, cibles: 8, r: 1.0, degat: 60, alerte: 2.0, chute: 0.2, debut: 3.0, fin: 4.2, ecart: 2.3, ecartVise: 1.5, taille: 1.35, tas: 1.6, efface: 0.7, etourdi: 1.8, t: 0, liste: [], tex: null, info: null };
+const TEINTE_ROC = 0xa39b93;   // (les rochers, un peu assombris : la place est de nuit)
 const ombreRoc = toile(64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.92)'); g.addColorStop(0.72, 'rgba(0,0,0,.86)'); g.addColorStop(0.86, 'rgba(0,0,0,.55)'); g.addColorStop(0.95, 'rgba(0,0,0,.12)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });   // (un bord net : du plein noir au vide en un quart du rayon — l'ombre des cristaux, elle, fond sur la moitié)
 if (NUIT) {
   fetch('nuit/roches/roches.json').then(r => r.json()).then(j => {
@@ -2485,7 +2487,7 @@ function placeLibre(x, y, places) {
 }
 function nettoyerRochers() { for (const R of ROC.liste) { monde.remove(R.ombre); scene.remove(R.tombe, R.eclat); monde.remove(R.tombe, R.eclat); R.ombre.material.dispose(); R.tombe.material.dispose(); R.eclat.material.map.dispose(); R.eclat.material.dispose(); } ROC.liste = []; }
 function lancerRochers(places) {
-  if (!ROC.tex || window.__sansRochers) return; nettoyerRochers(); ROC.t = 0; ROC.places = places;
+  if (!ROC.tex || window.__sansRochers) return; nettoyerRochers(); ROC.t = 0; ROC.places = places; ROC.secoue = false;
   const prises = [];
   for (let k = 0, essai = 0; k < ROC.n && essai < 4000; essai++) {
     const x = 0.5 + Math.random() * 20, y = 1.4 + Math.random() * 17.6; if (!placeLibre(x, y, places)) continue;
@@ -2497,11 +2499,11 @@ function lancerRochers(places) {
   for (const p of prises) {
     const v = Math.floor(Math.random() * ROC.tex.length), I = ROC.info.roches[v], C = ROC.info.chute[v];
     const ombre = new THREE.Mesh(ROC.geo, matDecal(ombreRoc, 0xffffff)); ombre.renderOrder = -8; ombre.visible = false; monde.add(ombre);
-    const tombe = new THREE.Sprite(new THREE.SpriteMaterial({ map: ROC.tex[v].chute, color: 0x8c857e, transparent: true, depthWrite: false, toneMapped: false }));   // (plus sombre : comme ses morceaux filmés)
+    const tombe = new THREE.Sprite(new THREE.SpriteMaterial({ map: ROC.tex[v].chute, color: TEINTE_ROC, transparent: true, depthWrite: false, toneMapped: false }));   // (la même teinte que le rocher posé de la vidéo : au choc, on passe de l'un à l'autre)
     tombe.center.set(0.5, 0); tombe.scale.set(ROC.taille, ROC.taille * C.h / C.w, 1); tombe.visible = false; monde.add(tombe);
     const tx = ROC.tex[v].eclat.clone(); tx.repeat.set(1 / I.cols, 1 / I.rows); tx.needsUpdate = true;
-    const eclat = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, color: 0xcfc6bb, transparent: true, depthWrite: false, toneMapped: false }));   // (la planche est en gris ; les rochers filmés sont déjà sombres (7 déc. au soir) : juste un gris un peu chaud — la place est de nuit)
-    const ew = clamp(ROC.taille / I.largeurRoc, 3.2, 5.0); eclat.center.set(I.u, 1 - I.v); eclat.scale.set(ew, ew * I.h / I.w, 1); eclat.visible = false; monde.add(eclat);   // (à l'échelle du rocher qui tombe)
+    const eclat = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, color: TEINTE_ROC, transparent: true, depthWrite: false, toneMapped: false }));
+    const ew = clamp(ROC.taille / I.largeurRoc, 1.5, 9); eclat.center.set(I.u, 1 - I.v); eclat.scale.set(ew, ew * I.h / I.w, 1); eclat.visible = false; monde.add(eclat);   // (à l'échelle du rocher qui tombe)
     ROC.liste.push({ x: p.x, y: p.y, tI: p.tI, tO: p.tI - ROC.alerte, vise: p.vise, v, etat: 'attente', ombre, tombe, eclat, wh: false });
   }
 }
@@ -2532,14 +2534,18 @@ function avancerRochers(dt) {
       if (T >= R.tI) {   // il s'écrase : mille morceaux ; dessous, 60 points et le héros tombe, sonné
         R.etat = 'eclat'; R.te = T; R.tombe.visible = false; R.ombre.visible = false; R.eclat.visible = true; R.eclat.position.copy(G(R.x, R.y, 0.02));
         const dR = Math.hypot(h.x - R.x, h.y - R.y); if (dR < 9 || Math.random() < 0.35) son('rocheImpact', { pan: R.pan, g: 0.85 * clamp(1.15 - dR / 10, 0.3, 1) });   // (« paf » : fort tout près, plus doux au loin)
-        fen.bouge = Math.max(fen.bouge, 0.3);
+        fen.bouge = Math.max(fen.bouge, ROC.secoue ? 0.45 : 0.75); ROC.secoue = true;   // (Romain, 18 h 47 : « tu fais un peu trembler l'écran, comme ça, ça fera passer la pilule » — un tremblement pour toute la pluie, plus fort au premier rocher)
         if (Math.hypot(h.x - R.x, h.y - R.y) < ROC.r && h.terre <= 0 && !(h.etourdi > 0)) { toucher(); if (blesser(ROC.degat) > 0 && h.vie > 0) etourdir(ROC.etourdi); }
       }
     }
     if (R.etat === 'eclat') {
       const I = ROC.info.roches[R.v], f = Math.floor((T - R.te) * I.fps);
-      if (f >= I.n) { R.etat = 'fini'; R.eclat.visible = false; }
-      else { const tx = R.eclat.material.map; tx.offset.set((f % I.cols) / I.cols, 1 - (Math.floor(f / I.cols) + 1) / I.rows); }
+      const g = Math.min(f, I.n - 1), tx = R.eclat.material.map; tx.offset.set((g % I.cols) / I.cols, 1 - (Math.floor(g / I.cols) + 1) / I.rows);
+      if (f >= I.n) { R.etat = 'tas'; R.tt = T; }   // (le tas reste posé : « les débris sur le sol […] et à un moment donné, ils disparaissent »)
+    }
+    if (R.etat === 'tas') {
+      const u = (T - R.tt - ROC.tas) / ROC.efface; R.eclat.material.opacity = clamp(1 - u, 0, 1);
+      if (u >= 1) { R.etat = 'fini'; R.eclat.visible = false; }
     }
   }
   if (ROC.liste.every(R => R.etat === 'fini')) nettoyerRochers();
@@ -2594,7 +2600,13 @@ function avancerVague(dt, t) {
      La carte d'arrivée suit bien l'anneau de flammes de sa vidéo, image par image (rotoscopie.py) ; mais le jeu la lisait avec SON horloge,
      et sur un téléphone la vidéo part souvent un peu en retard : les dégâts arrivaient avant les flammes qu'on voit. Maintenant, tant que la
      vidéo défile, on lit la carte à l'heure de la vidéo — ce qu'on voit. Et l'abri compte jusqu'au bord dessiné, qui ondule de ±0,17 pas.) */
-  const twv = !window.__pilote && vg.lance && !vg.secours && videoEl && videoEl.readyState >= 2 && !videoEl.ended && videoEl.currentTime < 5.1 ? videoEl.currentTime : tw;
+  /* (7 déc., 18 h 59, Romain : « je me prends des dégâts alors que la vague n'est pas encore arrivée ». Vérifié image par image (cinq endroits
+     de la place, photographiés au moment où la carte dit « le feu est là ») : la carte suit bien les flammes. Le défaut restant : tant que la
+     vidéo n'avait pas assez d'images prêtes (readyState < 2, fréquent sur iPhone au démarrage), on retombait sur l'horloge du jeu, en avance
+     sur ce qu'on voit. Maintenant : vidéo lancée mais pas encore prête = pas encore de feu ; et 0,12 s de grâce (l'image affichée a souvent
+     une ou deux images de retard sur la vidéo). Seul le secours (vidéo bloquée, la place en feu peinte d'un coup) suit l'horloge.) */
+  const vidVue = !window.__pilote && vg.lance && !vg.secours && videoEl;
+  const vfin = videoEl && (videoEl.ended || videoEl.currentTime >= 5.0), twv = vidVue ? (vfin ? tw : videoEl.readyState >= 2 ? Math.min(videoEl.currentTime, tw) : 0) - 0.12 : tw;
   const ta = arriveFeu(h.x, h.y), brule = twv >= ta && tw < FIN, abri = abrite(h.x, h.y);
   if (brule && !vg.passe) { vg.passe = true; if (abri) bulle('À l’abri !', '#8dffb0'); }
   if (vg.frappe && !vg.eteint) sonNappeNiveau('feu', brule && !abri ? 1.2 : abri && tw >= ta ? 0.7 : 1);
@@ -2676,7 +2688,7 @@ function blesser(n, quoi) {   // (quoi : 'tic' = les petits dégâts qui durent,
   if (quoi === undefined && h.sort) annulerSort();   // (§ 18.14 : un gros coup reçu interrompt le sort ; les dégâts qui coulent — flammes, pierre brûlante, rayon —, non)
   if (quoi !== 'continu') mot('−' + Math.round(n), quoi === 'tic' ? '#ffb070' : '#ff6a4a', h.x + (Math.random() - 0.5) * 0.5, h.y, 2.3, quoi === 'tic' ? 0.75 : 1);
   if (quoi === 'tic' || quoi === 'onde') {   /* ('onde' : l'impulsion d'une orbe — un vrai coup, mais qu'on ne peut pas éviter : il ne coupe pas le sort) */ const v = $('rouge'); if (v) { v.style.transition = 'none'; v.style.opacity = '0.45'; requestAnimationFrame(() => { v.style.transition = 'opacity .5s'; v.style.opacity = '0'; }); } }
-  if (h.vie <= 0) { h.terre = P2.actif ? P2R.mort.attente : 2.6; h.terre0 = h.terre; bulle('À terre !', '#ff6a4a'); projeter(); if (P2.actif) p2Mort(); sonVoix('tapis'); }   // (hors du combat : un pis-aller court, pour les essais)
+  if (h.vie <= 0) { h.terre = P2.actif ? P2R.mort.attente : 2.6; h.terre0 = h.terre; bulle('À terre !', '#ff6a4a'); if (P2.actif) { toucher(); if (h.sort) annulerSort(); if (h.proj) { h.proj = null; corps.position.z = 0; } h.saut = null; h.derap = null; loco.v = 0; p2Mort(); } else projeter(); sonVoix('tapis'); }   // (7 déc., 18 h 52, Romain : « quand il y a la lave et qu'on meurt, le personnage se relève puis se recouche » — le film « projeté » finit debout, puis il se couchait pour ses 10 s ; mort, il tombe maintenant directement à la renverse)   // (hors du combat : un pis-aller court, pour les essais)
   return n;
 }
 function soignerHeros(n) { if (h.terre > 0) return; const v = Math.min(h.vieMax, h.vie + n); son('soin'); if (v > h.vie) mot('+' + Math.round(v - h.vie), '#8dffb0', h.x, h.y, 2.3); h.vie = v; }

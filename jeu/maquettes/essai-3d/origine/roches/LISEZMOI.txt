@@ -11,3 +11,11 @@ Pour le jeu (site/nuit/roches/) :
   python3 outils/roches-atlas.py origine/roches/eclat-<k>.mp4 site/nuit/roches/eclat-<k>.png <info.json> : la planche de l'écrasement
   (python3 outils/roches-atlas.py <vidéo> <png> <json> 28 9 : 28 images détourées, en gris, les 9 dernières s'effacent ;
   puis en gris + transparence pour alléger) ; roches.json réunit les infos des trois.
+
+Refaits encore le 7 déc. vers 19 h (Romain, 18 h 47 : « juste générer une vidéo d'un caillou qui se fend et se casse et tombe en petits
+cailloux, mais sans le faire tomber […] et après tu as juste à faire tomber un caillou du ciel […] tu fais un peu trembler l'écran ») :
+- depart-0..2.png : maintenant le rocher POSÉ sur le sol vert (260 points de large, une ombre douce dessous).
+- eclat-0..2.mp4 : Seedance 2.5, 480p, 4 s : le rocher posé se fend et s'effondre sur place en un tas de pierres. Six essais, trois gardés :
+  eclat-0 = essai 501, eclat-1 = 502, eclat-2 = 505 (les trois autres pas regardés).
+- La planche : python3 outils/roches-tas.py origine/roches/eclat-<k>.mp4 site/nuit/roches/eclat-<k>.png <info.json> (première image = le
+  rocher entier, puis la fente et l'effondrement jusqu'à ce que plus rien ne bouge ; en couleur) ; puis 256 couleurs pour alléger.
