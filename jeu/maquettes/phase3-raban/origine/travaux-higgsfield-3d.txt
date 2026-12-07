@@ -36,3 +36,7 @@ raban sol(Charged_Ground_Slam, 127) a9a2b90c-4132-4d29-a21a-9bfc309bc2ee
 gaspard tombe(Knock_Down, 187) 793b61ac-4cb3-4e3f-8380-5960c413c254
 gaspard releve(Stand_Up2, 345) 97328824-60a9-4302-83e6-16fbd1900dfb
 videos: zone-vagues A e06650c4-3aac-4340-907c-0015cb750c7d ; zone-vagues B 069881e7-4d7a-4553-95f1-a7cbcb6b92e7 ; boule-charge 803d33ec-f0ab-48f2-99af-5bfbe1500901 ; boule-impact 731e8e61-644d-4b9f-ba38-7b29c35af45e
+# 7 déc. 15 h 20 — retours de Romain (15 h 10) : 3 vidéos de grosse attaque (une par endroit sûr), la boule en étapes, deux impacts
+zone-lanterne (vague) 9d180877-f6a6-4751-ba0f-2cd63a2134f7 ; zone-statue (geysers) 66e04b9d-6a6c-4806-8816-0fcae06e3d82 ; zone-fontaine (tourbillon) 387375fa-acc2-47b9-89af-3ebd3d12f4fa
+boule-etapes a3afa2fb-acdb-4156-a6e8-4b0b39b6ee1f ; impact-explosion a0599e81-6ec1-4997-be9e-36f2821e34dc ; impact-bouclier ca1435d2-818f-4a65-9597-5b0011142e0a ; (salle 21:9 media fc6282a0)
+2e tour : impact-explosion2 fde01e62-7e33-4b0f-8225-c5799c532116 ; boule-etapes2 d662e791-8e10-4160-a10c-ce987240d413 ; aura-charge c43eea4f-eff2-47f8-b8d5-80e4624ef3cd

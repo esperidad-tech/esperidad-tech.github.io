@@ -1,7 +1,46 @@
-# La phase 3 contre Raban — LE JEU EN 3D, VERSION 2 (7 décembre 2026, en ligne à 14 h 47 ; version 1 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
+# La phase 3 contre Raban — LE JEU EN 3D, VERSION 3 (7 décembre 2026, en ligne à 15 h 44 ; version 1 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796651251-0506`**, 7 déc. 14 h 47).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796654633-94c8`**, 7 déc. 15 h 44).
+
+**15 h 44 — VERSION 3** (version `1796654633-94c8`) : les retours de Romain (15 h 10, à la voix : « c'est toujours aussi moche » ;
+les personnages : la bonne échelle).
+- **La caméra suit le héros et zoome un peu** (R, « comme sur l'autre jeu », l'essai en vraie 3D) : `cadrer()` dans `src/monde.js` ;
+  Raban reste toujours en entier (sa tête sous sa barre de vie), le héros ne descend pas sous les 4/5 de l'écran ; zoom jusqu'à 1,4 ×
+  quand il s'approche de Raban (au départ, environ 1,2 × sur un iPhone).
+- **Raban plus impressionnant, côté corbeau** (R) : `src/raban-aura.js` — des ailes de corbeau (19 plumes noires par aile, liseré
+  d'énergie rouge) qui battent et s'ouvrent quand il prépare ; six filets d'énergie qui tournent autour de lui ; des plumes noires qui
+  tombent ; un cercle de runes rouges au sol ; l'énergie aspirée du sol vers lui quand il prépare ; son enveloppe rouge moins forte
+  (on voit son manteau). Plus près (y = 8) et plus grand (jusqu'à 2,8).
+- **Un gros sort à la fois, avec une longue préparation, des éclairs entre** (R, « tu n'es pas obligé de respecter le timing ») :
+  `suite()` dans `src/regles.js` — après 30 s des grosses zones, après 60 s zones et boules mêlées (jamais trois pareils de suite),
+  séparés par 9 à 12 s d'éclairs au début, 3,5 à 5,5 s vers 3 min 30 ; la zone : 6,5 s de préparation (c'est aussi l'annonce du
+  villageois) ; la boule : 5 s (le bouclier se crie 2,8 s avant) ; pas d'éclairs pendant qu'il prépare. Règles vérifiées :
+  `node tests/regles.js verif` (5 692 vérifications), 6 parties de robots gagnées.
+- **La grosse zone : trois vidéos, une par endroit sûr** (R) : Seedance 2.5 sur la peinture (`v3/brut/`, jobs dans
+  `origine/travaux-higgsfield-3d.txt`) : la lanterne = une vague de plasma qui inonde la salle ; la statue = des geysers d'énergie et
+  des rivières ; la fontaine = un tourbillon. Même cadrage au pixel que la v2 (écart < 1 px). **On ne montre de la vidéo que ce qui
+  change** (sa différence avec sa première image) : plus de voile. **Le voile blanc venait d'une erreur** : three.js ne décode pas les
+  couleurs d'une vidéo dans nos propres « shaders » (il ne le fait que dans ses matériaux) ; on les décode nous-mêmes maintenant.
+  **Plus rien ne montre l'endroit sûr avant la frappe** (plus de rond jaune) : seul un villageois le dit ; au moment où l'énergie
+  arrive, le marbre de l'endroit sûr reste intact, bordé d'énergie qui bouillonne. Raban : il se concentre (« Charged_Spell_Cast »
+  tenu), le sol rougit dans les fissures, l'énergie est aspirée vers lui, puis il frappe le sol (« Charged_Ground_Slam ») : l'énergie
+  jaillit (2 s dans la vidéo), la salle est couverte à la frappe (3 s), ça dure jusqu'à 7 s.
+- **La boule d'énergie en étapes** (R) : `boule.mp4` (job `d662e791`, 0,8 → 7,4 s accélérés à 5 s) : des filets qui tournent, se
+  resserrent, un cœur blanc, la boule de plasma qui rayonne — **tout dans le cadre** (vérifié au bord de l'image) ; elle grossit dans sa
+  main ; la lumière monte au sol sous lui ; puis elle file en 0,3 s. **L'impact est posé là où était le héros** (il ne le suit plus) :
+  sans bouclier, l'explosion (`explosion.mp4`, job `fde01e62`, adoucie sur les bords) et une onde au sol ; avec, le bouclier encaisse.
+- **Le bouclier de runes** (R, « comme le bouclier du Sage de l'enquête 3 ») : `src/bouclier3d.js` — un dôme bleu en 3D posé sur le
+  héros (le mien et ceux des amis), hexagones qui montent, les six runes du Sage qui tournent autour, un anneau en pointillés au sol,
+  des runes qui s'envolent quand il se lève ; touché par la boule : un éclat, une onde, des fêlures, puis il éclate en éclats bleus.
+- **Vibrations** (R) : touché par une grosse attaque : 1 s de vibration et une forte secousse ; évitée : un tout petit « tic ».
+  `navigator.vibrate` (Android) ; **sur iPhone, une page web ne peut pas vraiment vibrer** : on essaie le petit « tic » de Safari 18
+  (une case à bascule), répété pour la longue — à vérifier sur son iPhone.
+- Essayées et écartées : la vidéo de la boule n° 1 (`a3afa2fb` : la spirale touchait les bords), l'explosion n° 1 (`a0599e81` : un
+  anneau au sol coupé par le cadre), le bouclier filmé (`ca1435d2` : une bulle qui remplit tout le cadre), le tourbillon de fumée à ses
+  pieds (`c43eea4f` : il voilait l'image).
+- Essai image par image : `tests/etapes.py` (zone : préparation, poing, frappe, vague ; boule : filets, prête, lancée, impact sur un
+  ami avec bouclier ; mon bouclier ; à terre).
 
 **14 h 47 — VERSION 2** (version `1796651251-0506`) : les corrections de Romain (14 h 14, à la voix : « il n'y a rien qui va »).
 - **Les personnages presque deux fois plus petits** (R) : héros et villageois à 0,55 (`ECH` dans `src/monde.js`) ; leurs vitesses

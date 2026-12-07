@@ -33,14 +33,15 @@ var REG = {
   // les trois endroits sûrs (R : la fontaine, la lanterne, la statue cassée) ; (C) leur place et leur taille
   lieux: [{n: 'lanterne', x: 7.05, y: 6.24, r: 0.25, sur: 1.7}, {n: 'statue', x: 15.94, y: 9.17, r: 0.8, sur: 2.1}, {n: 'fontaine', x: 17.49, y: 14.27, r: 1.75, sur: 3.3}],
   lieuR: 0.45, surR: 1.4,   // (7 déc.) chaque lieu a sa taille : r (l'objet), sur (l'endroit sûr, depuis son centre) ; la statue = Elyra pétrifiée                    // l'objet (on ne marche pas dessus) ; l'endroit sûr autour de lui
-  zone: {annonce: 6},                         // (R, v4) 6 s entre l'annonce et la frappe (4 s : « carrément trop court »)
-  mega: {annonce: 2.8},                       // (R) moins de 3 s
+  zone: {annonce: 6.5},                       // (R, v4) 6 s entre l'annonce et la frappe (4 s : « carrément trop court ») ; (R, 7 déc. 15 h 10) Raban s'y prépare tout ce temps : 6,5 s
+  mega: {annonce: 2.8, prepa: 5},             // (R) moins de 3 s pour le bouclier ; (R, 7 déc. 15 h 10) Raban forme sa boule 5 s avant (tout le monde le voit, personne ne sait sur qui)
   infoMontree: 6,                             // (C) la partie faible bouge sur Grosbec pendant 6 s, sur la tablette qui doit la crier
   // la montée (R) : tranquille au début, puis ça se resserre en 3 ou 4 minutes, puis ça accélère doucement
   montee: {fin: 210, ajoutZones: 30, ajoutMega: 60,
     faible: {de: [22, 27], a: [15, 20]},      // (R) 15 à 20 s ; (C) 22 à 27 s au départ
     zones: {de: [9, 12], a: [6, 9], mini: 7},     // (R) ; (C, v4) jamais moins de 7 s : avec 6 s d'annonce, un seul endroit sûr à la fois
-    mega: {de: [18, 22], a: [13, 17], mini: 8},   // (R) 13 à 17 s ; (C) 18 à 22 s au départ
+    mega: {de: [18, 22], a: [13, 17], mini: 8},   // (ancien, avant le 7 déc. 15 h 10)
+    sorts: {de: [9, 12], a: [3.5, 5.5], mini: 2.5},   // (R, 7 déc. 15 h 10 : un gros sort préparé à la fois, des éclairs entre) (C) le temps d'éclairs entre deux gros sorts
     apres: 0.065, plancher: 0.6},             // (C) ensuite, 6,5 % plus serré chaque minute, jusqu'à 60 %
   reprise: 30,                                // (R) un point de reprise toutes les 30 s environ
   coups: {court: 22, normal: 45, long: 65}    // (C, v4) la vie de Grosbec, en attaques justes (environ 6 min pour « normal », d'après les robots)
@@ -102,18 +103,21 @@ function suite(partie) {
       t += ecart(r, 'faible', t);
     }
   })();
-  // les grosses zones (R : un seul endroit sûr pour toute l'équipe)
-  var t = REG.montee.ajoutZones;
-  while (t < FIN) { zones.push({k: 'zone', id: ++id, tA: arr(t), tI: arr(t + REG.zone.annonce), lieu: entier(r, 3)}); t += ecart(r, 'zones', t); }
-  // les méga attaques (R : jamais deux fois de suite sur le même ; pas en même temps qu'une zone)
-  t = REG.montee.ajoutMega; var avant = null;
+  // (R, 7 déc. 15 h 10) les gros sorts de Raban, UN À LA FOIS, chacun avec sa longue préparation, des éclairs entre deux :
+  //  la grosse zone (il se concentre 6,5 s : c'est l'annonce ; la vague dure 3 s) — un seul endroit sûr pour toute l'équipe ;
+  //  la boule d'énergie (il la forme 5 s ; le bouclier se crie 2,8 s avant) — jamais deux fois de suite sur le même.
+  //  Avant 60 s, seulement des zones (le deuxième combat ajoute une chose à la fois) ; ensuite, zones et boules mêlées (C : jamais trois pareils de suite).
+  var t = REG.montee.ajoutZones, avant = null, der = [];
   while (t < FIN) {
-    var tI = t + REG.mega.annonce;
-    // (C, 7 déc.) Raban ne prépare pas les deux à la fois : sa boule (2,6 s avant) jamais pendant sa grosse zone (2,6 s avant, 0,8 s après) — avant : 0,9 s d'écart
-    for (var z = 0; z < zones.length; z++) { var dz = tI - zones[z].tI; if (dz > -3.3 && dz < 3.5) { t += 0.05; tI += 0.05; z = -1; } }
-    var cand = ROLES.filter(function (x) { return x !== avant; }), c = cand[entier(r, cand.length)];
-    megas.push({k: 'mega', id: ++id, tA: arr(t), tI: arr(tI), cible: c}); avant = c;
-    t += ecart(r, 'mega', t);
+    var sorte = t < REG.montee.ajoutMega ? 'zone' : (der.length >= 2 && der[0] === der[1] ? (der[0] === 'zone' ? 'mega' : 'zone') : (r() < 0.5 ? 'zone' : 'mega'));
+    var fin;
+    if (sorte === 'zone') { var tIz = t + REG.zone.annonce; zones.push({k: 'zone', id: ++id, tA: arr(t), tI: arr(tIz), lieu: entier(r, 3)}); fin = tIz + PREPA.zone[1]; }
+    else {
+      var tIm = t + REG.mega.prepa, cand = ROLES.filter(function (x) { return x !== avant; }), c = cand[entier(r, cand.length)];
+      megas.push({k: 'mega', id: ++id, tA: arr(tIm - REG.mega.annonce), tI: arr(tIm), cible: c, tP: arr(t)}); avant = c; fin = tIm + PREPA.mega[1];
+    }
+    der.unshift(sorte); der.length = Math.min(der.length, 2);
+    t = fin + ecart(r, 'sorts', t);
   }
   // qui montre quoi : au hasard, jamais à soi-même, en équilibrant (R : pas de rôle fixe ; chacun crie à peu près autant)
   var tout = [];
@@ -256,7 +260,7 @@ function ronds(r) {
   return [{x: B.x, y: B.y, m: B.r + r}].concat(REG.lieux.map(function (l) { return {x: l.x, y: l.y, m: (l.r || REG.lieuR) + r}; }), OBJETS.map(function (o) { return {x: o.x, y: o.y, m: o.r + r}; }));
 }
 // (R, 7 déc. 14 h 14) « le temps qu'il fasse sa préparation de l'attaque, il arrête de faire les éclairs […] dès qu'il a fini, bam, il reprend »
-var PREPA = {zone: [2.7, 1.0], mega: [2.7, 0.6]};   // (C) secondes avant / après l'impact
+var PREPA = {zone: [REG.zone.annonce, 1.2], mega: [REG.mega.prepa, 0.8]};   // (R, 7 déc. 15 h 10) pas d'éclairs pendant qu'il prépare un gros sort (secondes avant / après l'impact)
 function enPreparation(S, T) {
   if (S.combat !== 2) return false;
   var su = S.su, i;

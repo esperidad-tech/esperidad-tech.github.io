@@ -20,6 +20,17 @@ function eclairs(c, S) {
   c.restore();
 }
 
+/* ---------- la vibration (R, 7 déc. 15 h 10) ---------- */
+var tic = null;
+function vibrer(ms) {
+  try { if (navigator.vibrate && navigator.vibrate(ms)) return; } catch (e) {}
+  try {   // l'iPhone ne connaît pas navigator.vibrate ; Safari 18 fait un petit « tic » quand une case à bascule change : un tic, ou une série pour une longue vibration
+    if (!tic) { tic = document.createElement('label'); tic.style.cssText = 'position:fixed;left:-99px;top:0;opacity:0;pointer-events:none'; tic.innerHTML = '<input type="checkbox" switch>'; document.body.appendChild(tic); }
+    var n = ms >= 300 ? Math.round(ms / 110) : 1;
+    for (var i = 0; i < n; i++) setTimeout(function () { tic.click(); }, i * 110);
+  } catch (e) {}
+}
+
 /* ---------- les attaques des héros ---------- */
 function trajet(S, s, role, depart) {
   var arrivee = Monde.centrePartie(s.part), k, a, b, hautA;
@@ -77,15 +88,7 @@ function monHeros(c, S) {
     c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 6; rond(c, tete[0], tete[1] - T * 0.75, rc); c.stroke();
     c.strokeStyle = col; c.lineWidth = 4; c.beginPath(); c.arc(tete[0], tete[1] - T * 0.75, rc, -Math.PI / 2, -Math.PI / 2 + q2 * TAU); c.stroke();
   }
-  if (h.bouclierFin > S.T) {   // la pierre de protection : une bulle d'hexagones qui tourne
-    var bq = (h.bouclierFin - S.T) / REG.bouclier.dure, Rb = T * 1.0;
-    c.save(); c.globalCompositeOperation = 'lighter';
-    c.fillStyle = 'rgba(255,200,90,' + (0.12 + 0.07 * Math.sin(t * 9)) + ')'; c.beginPath(); c.ellipse(cx, cy, Rb, Rb * 1.15, 0, 0, TAU); c.fill();
-    c.save(); c.beginPath(); c.ellipse(cx, cy, Rb, Rb * 1.15, 0, 0, TAU); c.clip(); c.translate(cx, cy); c.rotate(t * 0.6); c.globalAlpha = 0.45 + 0.4 * bq; var sb = spriteBouclier(); c.drawImage(sb, -Rb * 1.25, -Rb * 1.25, Rb * 2.5, Rb * 2.5); c.restore();
-    c.strokeStyle = 'rgba(255,225,150,' + (0.6 + 0.4 * bq) + ')'; c.lineWidth = 3; c.beginPath(); c.ellipse(cx, cy, Rb, Rb * 1.15, 0, 0, TAU); c.stroke();
-    Eff.halo(c, cx, cy, Rb * 1.6, '255,210,120', 0.35, 0.2);
-    c.restore();
-  }
+  // (R, 7 déc. 15 h 10) le bouclier : le dôme de runes bleu, en 3D, posé sur le héros (bouclier3d.js)
   if (h.coupe > 0) { c.save(); c.globalCompositeOperation = 'lighter'; Eff.halo(c, cx, cy, T * 0.8, '255,40,40', h.coupe * 1.6, 0.5); c.restore(); }
 }
 
@@ -215,16 +218,16 @@ function nouveautes(S) {
       var mn = Monde.persoPoint(S.moi, 'RightHand') || hp;
       Eff.gerbe(mn[0], mn[1], 12, {rgb: R.rgb, vit: 160, vie: 0.35, r: 2.5, sorte: 't'}); Eff.onde(mn[0], mn[1], 4, T * 0.9, 0.3, R.rgb, 3);
     } else if (e.type === 'zone') {
-      Eff.secouer(14);   // (7 déc.) l'onde, c'est la vidéo de toute la salle qui la montre (monde.js)
+      // (R, 7 déc. 15 h 10) touché : une longue vibration (1 s) et l'écran qui tremble fort ; évité : une toute petite vibration
+      if (!e.ok) { Eff.secouer(20); vibrer(1000); } else { Eff.secouer(8); vibrer(15); }
       var l = REG.lieux[e.lieu];
-      for (var i = 0; i < 90; i++) { var gx = 6 + Math.random() * 15, gy = 2 + Math.random() * 14; if (!P3.dansSol(gx, gy) || Math.hypot(gx - l.x, gy - l.y) < (l.sur || REG.surR)) continue;
-        var gp = P(gx, gy, 0); Eff.ajouter({x: gp[0], y: gp[1], vx: (Math.random() - 0.5) * 40, vy: -120 - Math.random() * 160, g: 220, max: 0.9, r: 3, rgb: Math.random() < 0.5 ? '255,120,60' : '255,220,150'}); }
-      var lp = P(l.x, l.y, 0); Eff.gerbe(lp[0], lp[1], 20, {rgb: '255,220,120', vit: 90, vie: 0.8, r: 3, monte: 60});
+      for (var i = 0; i < 70; i++) { var gx = 6 + Math.random() * 15, gy = 2 + Math.random() * 14; if (!P3.dansSol(gx, gy) || Math.hypot(gx - l.x, gy - l.y) < (l.sur || REG.surR)) continue;
+        var gp = P(gx, gy, 0); Eff.ajouter({x: gp[0], y: gp[1], vx: (Math.random() - 0.5) * 40, vy: -120 - Math.random() * 160, g: 220, max: 0.9, r: 3, rgb: Math.random() < 0.5 ? '255,60,50' : '255,170,160'}); }
     } else if (e.type === 'mega' && (e.moi || e.vuIci)) {
       var moi = e.moi, cib = moi ? hp : pointAmi(e.cible);
-      if (moi && e.ok) { Eff.gerbe(cib[0], cib[1] - T * 0.3, 40, {rgb: '255,215,140', vit: 300, vie: 0.6, r: 3, sorte: 't'}); Eff.onde(cib[0], cib[1] - T * 0.3, T * 0.5, T * 2.2, 0.5, '255,220,150', 5); }
-      else { Eff.gerbe(cib[0], cib[1], 50, {rgb: '255,60,40', vit: 340, vie: 0.7, r: 4, sorte: 't'}); Eff.onde(cib[0], cib[1], 4, T * 2.6, 0.6, '255,80,60', 6, K); }
-      Eff.secouer(e.moi ? 11 : 5);
+      if (moi && e.ok) { Eff.gerbe(cib[0], cib[1] - T * 0.3, 40, {rgb: '160,235,255', vit: 300, vie: 0.6, r: 3, sorte: 't'}); }   // (le bouclier éclate en éclats bleus : bouclier3d.js)
+      else Eff.gerbe(cib[0], cib[1], 40, {rgb: '255,60,40', vit: 340, vie: 0.7, r: 4, sorte: 't'});
+      if (moi) { if (e.ok) { Eff.secouer(9); vibrer(15); } else { Eff.secouer(20); vibrer(1000); } } else Eff.secouer(5);
     } else if (e.type === 'saut') { var pd = P(S.h.x, S.h.y, 0); Eff.onde(pd[0], pd[1], 2, T * 0.9, 0.35, '200,200,220', 2, K); Eff.gerbe(pd[0], pd[1], 8, {rgb: '180,180,200', vit: 60, vie: 0.4, r: 4, sorte: 'f'}); }
     else if (e.type === 'soigne') { Eff.gerbe(hp[0], hp[1], 24, {rgb: '110,240,140', vit: 80, vie: 0.8, r: 3, monte: 80}); Eff.onde(hp[0], hp[1], 4, T * 1.3, 0.5, '110,240,140', 3, K); }
     else if (e.type === 'bouclier') Eff.onde(hp[0], hp[1], T * 0.3, T * 1.4, 0.4, '255,215,140', 4);
@@ -234,6 +237,7 @@ function nouveautes(S) {
     else if (e.type === 'victoire') { var cc = Monde.centrePartie(1); Eff.gerbe(cc[0], cc[1], 120, {rgb: '255,220,160', vit: 420, vie: 1.4, r: 4, sorte: 't'}); Eff.onde(cc[0], cc[1], 10, V.W * 0.8, 1.4, '255,230,200', 8); Eff.secouer(16); }
     else if (e.type === 'tambour') Eff.secouer(8);
   });
+  Monde.signaux().forEach(function (q) { if (q.q === 'poing') { Eff.secouer(12); vibrer(20); } });
   S.eclairs.forEach(function (e) {
     if (e._d || e.t > S.reel) return; e._d = 1;
     var cible;
