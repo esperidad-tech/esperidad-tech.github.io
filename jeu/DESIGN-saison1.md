@@ -2,6 +2,8 @@
 
 ## La Bible du jeu : elle fait foi
 
+> **Nouveau (7 décembre, 15 h 44) : la phase 3 contre Raban, version 3 (§ 18.30) — en ligne, même adresse : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** : la caméra suit le héros et zoome un peu ; Raban en corbeau d'énergie (ailes de plumes noires bordées de rouge, filets d'énergie, plumes qui tombent, cercle de runes) ; un gros sort à la fois avec une longue préparation, des éclairs entre ; trois vidéos de grosse attaque (une par endroit sûr), sans voile ni rond jaune ; la boule d'énergie en étapes ; le bouclier de runes du Sage en 3D ; les vibrations. Pas encore jouée par Romain.
+>
 > **Nouveau (7 décembre, 14 h 47) : la phase 3 contre Raban, version 2 (§ 18.29) — en ligne, même adresse : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** : les corrections de Romain de 14 h 14 : héros presque deux fois plus petits ; Raban en entier, plus grand, plus près, ses parties faciles à toucher ; un geste pour chaque attaque ; pas d'éclairs pendant qu'il prépare ; la grosse zone = une vidéo de toute la salle (vagues d'énergie, sauf l'endroit sûr) ; la boule d'énergie « Dragon Ball » qui part sur un seul héros ; à terre 15 s sans noir et blanc ; tout chargé avant le combat. Pas encore jouée par Romain.
 >
 > **Nouveau (6 décembre, 17 h 20) : la phase 2 du Pisteur dans la salle peinte par Higgsfield (§ 18.26, fin) — en ligne, version 2, même adresse : https://claude.ai/artifact/AWFxFMk7sDBrSiY3Ehipfy** : un temple de marbre blanc et or, de nuit ; Raban (cape de plumes noires, yeux rouges) dans son cristal, Elyra en cristal doré qui le soigne ; les portes des gardes repeintes jusqu'au sol ; chaque objet recalé sur la peinture pour que le Pisteur passe derrière. Pas encore jouée par Romain.
@@ -8476,4 +8478,46 @@ avec la préparation et la pause des éclairs, **il reste peu de temps pour les 
 temps », il faut les espacer (par exemple 12 à 15 s) : à lui de dire.
 
 **À vérifier par Romain** : la taille de Raban et le toucher de ses parties sur son iPhone ; la beauté des vagues et de la boule ; la vitesse.
+**Pas fait** : les sons (R : plus tard).
+
+### 18.30 La phase 3 contre Raban, version 3 : les sorts de Raban refaits (7 décembre, 15 h 10 → 15 h 44) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796654633-94c8`) ; PAS ENCORE JOUÉE PAR ROMAIN
+
+**Ce que Romain a dit (15 h 10, à la voix : « c'est toujours aussi moche »)** : les personnages ont **la bonne échelle** ; **la caméra qui suit
+et zoome un peu, comme sur l'autre jeu** (l'essai en vraie 3D) ; **Raban** : le modèle « pas terrible, pas très impressionnant », il veut **des
+effets qui lui tournent autour, un côté corbeau, le côté magique**, et le grandir encore ; **la grosse attaque** : les joueurs ne doivent pas
+savoir où aller (un seul des quatre le sait) → **rien ne doit l'indiquer avant que ça pète** (plus de carte blanchâtre ni de rond jaune) ;
+**trois vidéos, une par endroit sûr**, trois effets différents, de l'énergie rouge, « en mode animation », très beaux, qui durent un peu ;
+**plus d'effets qui sortent du cadre** (« la bulle est coupée sur les côtés ») ; le voile blanc : « surtout pas » ; modèle : la vague de flammes
+de la phase 2 du Pisteur ; **la boule d'énergie** : énorme, qui grandit dans sa main, en plusieurs étapes (des volutes qui tournent, qui se
+concentrent, la boule qui se forme, qui rayonne), environ 5 s, puis lancée très vite ; la lumière qui monte au sol ; **Raban ne s'arrête jamais,
+des animations fluides** ; **le bouclier** : « une sorte de zone ronde buggée » → une jolie lueur bleue, **comme le bouclier du Sage de
+l'enquête 3, des runes qui tournent**, collé au personnage en 3D ; **l'impact ne doit pas suivre le personnage** ; avec bouclier : le bouclier
+encaisse et casse, le héros n'a rien ; sans : une explosion impressionnante ; **vibration** : touché → au moins 1 s (ou l'écran qui tremble) ;
+évité → une toute petite vibration ; « tu n'es pas obligé de respecter le timing… 5 à 10 secondes pour chaque gros sort ».
+
+**Ce qui est construit** (détail : `jeu/maquettes/phase3-raban/LISEZ-MOI.md`, en tête) :
+1. **La caméra suit et zoome** (R) : Raban toujours en entier (tête sous sa barre de vie), le héros jamais sous les 4/5 de l'écran ; jusqu'à
+   1,4 × près de Raban ; environ 1,2 × au départ sur un iPhone.
+2. **Raban en corbeau d'énergie** (R) : ailes de corbeau (plumes noires, liseré rouge) qui battent et s'ouvrent quand il prépare ; six filets
+   d'énergie autour de lui ; des plumes noires qui tombent ; un cercle de runes rouges au sol ; l'énergie du sol aspirée vers lui quand il
+   prépare ; moins de rouge sur lui (son manteau se voit) ; plus près (y = 8) et plus grand.
+3. **Un gros sort à la fois** (R) : grosse zone (6,5 s de préparation = l'annonce du villageois) ou boule (5 s ; le bouclier se crie 2,8 s avant),
+   jamais trois pareils de suite, des éclairs entre (9 à 12 s au début, 3,5 à 5,5 s vers 3 min 30). **Cela remplace le rythme d'avant**
+   (zones toutes les 6 à 9 s, § 18.19) : Romain a libéré le timing. La question du § 18.29 (espacer les zones) est donc réglée.
+4. **La grosse zone** (R) : trois vidéos Seedance faites sur la peinture (la lanterne : une vague de plasma qui inonde la salle ; la statue : des
+   geysers et des rivières ; la fontaine : un tourbillon) ; on ne montre de la vidéo que ce qui change ; l'endroit sûr apparaît seulement quand
+   l'énergie l'entoure (marbre intact, bord qui bouillonne). Raban se concentre, le sol rougit dans les fissures, puis il frappe le sol et tout
+   jaillit. **Le voile blanc de la v2 était une erreur de couleurs** (vidéo non décodée), corrigée.
+5. **La boule** (R) : la vidéo en étapes (filets, spirale, cœur blanc, boule de plasma), tout dans le cadre ; elle grossit dans sa main ; la
+   lumière monte au sol ; lancée en 0,3 s ; l'impact posé là où était le héros ; sans bouclier : l'explosion filmée et une onde au sol.
+6. **Le bouclier de runes du Sage, en 3D** (R) : dôme bleu, hexagones, les six runes du Sage qui tournent, anneau au sol, runes qui s'envolent ;
+   touché : éclat, fêlures, il éclate en éclats bleus. Sur moi et sur mes amis.
+7. **Vibrations** (R) : touché, 1 s et une forte secousse ; évité, un « tic ». **Limite** : sur iPhone, une page web ne peut pas vraiment vibrer
+   (on tente le petit « tic » de Safari 18) ; la secousse de l'écran marche partout.
+
+**Écarté** (dans `origine/videos/v3/`) : la première boule (sa spirale touchait les bords), la première explosion (un anneau coupé), le bouclier
+filmé (une bulle qui remplit le cadre), un tourbillon de fumée à ses pieds (il voilait l'image). Environ 800 crédits de vidéos, payés par le
+« cashback » Seedance.
+
+**À vérifier par Romain** : la beauté des trois vagues, de la boule, du bouclier ; Raban en corbeau ; le zoom ; la vibration sur son iPhone.
 **Pas fait** : les sons (R : plus tard).

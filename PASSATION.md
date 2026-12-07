@@ -1,6 +1,15 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 15 h 10)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 15 h 50)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**7 décembre, 15 h 44 — PHASE 3 CONTRE RABAN, VERSION 3 (LES RETOURS DE ROMAIN DE 15 H 10) : EN LIGNE, PAS ENCORE JOUÉE** —
+https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796654633-94c8`). La caméra suit le héros et zoome (Raban toujours en entier) ;
+Raban en corbeau d'énergie (ailes, filets, plumes, cercle de runes : `src/raban-aura.js`) ; un gros sort à la fois avec sa préparation
+(zone 6,5 s, boule 5 s), des éclairs entre (`suite()` refaite, `node tests/regles.js verif`) ; trois vidéos de grosse attaque, une par
+endroit sûr, sans voile (le voile venait des couleurs de vidéo non décodées) et sans rien qui montre l'endroit sûr avant la frappe ; la boule
+en étapes, l'impact fixe, l'explosion ; le bouclier de runes du Sage en 3D (`src/bouclier3d.js`) ; vibrations. Tout :
+`jeu/maquettes/phase3-raban/LISEZ-MOI.md` (en tête) et Bible § 18.30. GitHub : commit `67343bd`. Essai image par image : `jeu/tests/etapes.py`.
+**Attendu de Romain** : son avis en jouant (vagues, boule, bouclier, Raban corbeau, zoom, vibration sur iPhone). Sons : plus tard.
 
 **7 décembre, 15 h 00 — ESSAI EN VRAIE 3D : LES SONS REFAITS, LES CRIS DE GROSBEC, L'EXPLOSION DEVANT LE HÉROS, LE SAUT DE 5 PAS, LA VAGUE MORTELLE (EN LIGNE, version `1796652057-e562`, même adresse : https://claude.ai/artifact/4HpT1KZxu5ZvcuDkELP7rP) — PAS ENCORE ENTENDU PAR ROMAIN** — Romain, à la voix, 13 h 56 (« les sons, ils se coupent d'un coup net […] Ça s'arrête jamais net. C'est toujours en fondu » ; « Allez, refais-moi ça. Quand c'est fait, tu peux mettre en ligne »). Tout : `jeu/maquettes/essai-3d/README.md` (« Les sons refaits… ») et Bible § 18.21.
 - **Les sons** : tous refaits sur Higgsfield (Mirelo, ~80 crédits), plus longs, fin fondue (`outils/choisir_sons.py`, `outils/preparer_sons.py` → `site/sons/` + `sons.json`) ; des nappes (feu de la vague, sol qui gèle, pierre brûlante, place la nuit, armure qui ronronne : `sonNappe`) ; les montées calées sur le jeu ; jamais de coupure nette (`finirSon`). Le son se prépare pendant le chargement (`sonPrepare`) ; `moteur.js` a gagné l'option `sansGrotte`.
