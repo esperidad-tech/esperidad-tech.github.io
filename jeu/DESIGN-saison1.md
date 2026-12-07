@@ -8352,7 +8352,7 @@ Sources : `jeu/maquettes/phase2-pisteur/` (`LISEZ-MOI.md` : tous les fichiers, t
 - **Vérifié** : les 32 règles ; des photos de la nappe à plusieurs instants, des abris, de la console (proche, loin, dessus), de la danse ; deux chiens à l'abri : 0 point perdu. **Pas vérifié** : le mouvement en vrai (seulement des photos), un vrai téléphone (la nappe demande plus de calcul pendant 8 s). Détail : `jeu/maquettes/phase2-pisteur/LISEZ-MOI.md` (« Les retours de Romain »).
 - **Ouvert** : l'avis de Romain en jouant. **Ne rien construire de plus sans son go.**
 
-### 18.27 La phase 3 contre Raban : la salle, Raban et Elyra (6 décembre, 17 h 05 → 20 h 20) — PROPOSITIONS HIGGSFIELD, RIEN DE CHOISI, RIEN DE CONSTRUIT
+### 18.27 La phase 3 contre Raban : la salle, Raban et Elyra (6 décembre, 17 h 05 → 7 décembre, 10 h 20) — PROPOSITIONS HIGGSFIELD, RIEN DE CONSTRUIT
 
 **D'où ça vient** : Romain, par écrit, 16 h 54 : « On va commencer à pouvoir attaquer la phase 3. Travaille avec Higgsfield pour générer la salle et tout ce dont tu as besoin. » Le détail (jobs, tailles, fichiers) : `jeu/maquettes/phase3-raban/LISEZ-MOI.md`.
 
@@ -8388,3 +8388,39 @@ Sources : `jeu/maquettes/phase2-pisteur/` (`LISEZ-MOI.md` : tous les fichiers, t
 - **Raban** : **les pics de sa tête sont une extension de son crâne en cristal, de la même couleur que sa tête**, pas une couronne.
 - **La salle** : **Raban est posé là où était le cristal**, qui **rougit** ; **Raban en haut de l'image : la caméra recule** ; **les deux côtés du temple sont différents** (d'un côté **un arbre et un potager luxueux plein de fruits**, de l'autre **une fontaine**) ; **plus aucun mur de séparation**, on entre et on sort ; **les colonnes sont cassées** ; **les deux murets à côté du cristal et le muret en U sont détruits** (on passe dessus) ; **on sent l'explosion partie du cristal : les débris sont tous orientés depuis lui** ; **on reconnaît la pièce du Pisteur**.
 - **Proposé** [Claude, pas validé] : une salle rasée presque au sol, débris en étoile, verger et fontaine (la plus fidèle à l'explosion ; le mur du fond a disparu) ; une plus reconnaissable mais moins détruite ; Raban aux pics qui sortent du crâne ; Elyra en cristal coloré (cheveux miel, robe bleu et lavande, fioles de couleur, yeux arc-en-ciel). La forme d'énergie de Raban est à refaire d'après la nouvelle tête.
+
+**5ᵉ tour (7 décembre, 10 h 20)** — les retours de Romain [Romain, 10 h 10] :
+- **La salle** : la disposition et le genre de destruction de la salle rasée (4ᵉ tour) sont **les bons** (Raban sera sur le cristal rouge) ; mais **pas de texture « ChatGPT »** ; **la fontaine au premier plan à droite**, **le potager plus au premier plan** ; **une image en 4K pour zoomer** ; **le sol doit faire reconnaître la salle du Pisteur**.
+- **Raban et Elyra : « c'est bon »** [Romain] (Claude a compris : Raban aux pics du crâne, Elyra en cristal bleu et lavande ; à confirmer).
+- **Elyra est dans le décor de la phase 3, en statue** : **son cristal est devenu opaque**, et **l'explosion l'a un peu cassée** [Romain].
+- **Proposé** [Claude, pas validé] : la salle repeinte proprement (6348 × 2688), arbre à fruits et potager devant à gauche, fontaine devant à droite, sol du Pisteur (dalles de marbre blanc en losange, bande d'or, cercle d'or à rayons), statue d'Elyra fissurée, à genoux, la main tendue vers le cristal. Limites : la statue fait plus pierre que cristal ; le cercle d'or est devant le temple au lieu d'entourer le socle.
+
+### 18.28 La phase 3 contre Raban : le jeu en vraie 3D, version 1 (7 décembre, 10 h 48 → 11 h 46) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796640387-4920`) ; PAS ENCORE JOUÉE PAR ROMAIN
+
+**D'où ça vient** : Romain, à la voix, 10 h 48 – 10 h 50 : Raban en forme de combat (« plein d'énergie… il vole… des énergies rouges qui lui
+tournent autour… très menaçant ») ; les quatre héros en 3D ; les villageois principaux des enquêtes 1 à 3 en 3D, d'après leurs images du jeu ;
+« tu m'animes tout ça, tu fais les lumières, tu me les intègres dans le décor » ; les quatre jeux en synchronisé « comme on en avait parlé »,
+avec de jolis effets faits en vidéo avec Higgsfield (« les zones qu'il fait exploser ») ; « toute la phase 3… je te ferai mes corrections
+après. Allez au travail. » 11 h 10 : « Tu peux publier sur GitHub quand tu veux. »
+
+**Ce qui est construit** (détail : `jeu/maquettes/phase3-raban/LISEZ-MOI.md`, en tête) :
+1. **Les règles de la v4 (§ 18.19) telles quelles** : premier combat perdu au tambour, film du village, gros bouton jaune GO, deuxième combat
+   qui ajoute une chose à la fois ; partie faible commune montrée sur une seule tablette ; rebond 15 ; éclairs ; grosses zones annoncées 6 s
+   avant, un seul endroit sûr ; méga attaque et bouclier ; code des quatre symboles ; « On reprend » ; quatre tablettes calées par le numéro
+   de partie ; mode seul avec trois robots.
+2. **La salle explosée** (§ 18.27, salle 42 + statue à taille normale) **avec un ciel ajouté au-dessus** (Nano Banana, la peinture gardée au
+   pixel) pour que Raban tienne dans l'écran ; la caméra 3D calée sur le sol peint ; un pas = un mètre.
+3. **Les trois endroits sûrs (C)** : la lanterne (à gauche, dans le temple), **la statue d'Elyra** (la « statue cassée »), la fontaine ;
+   l'arbre et le potager restent un décor. La bulle du villageois montre le vrai objet (sa découpe dans la peinture).
+4. **Les quatre héros** de l'essai en vraie 3D, avec leurs mouvements ; l'attaque et le soin jouent un geste calé sur la charge.
+5. **Les villageois en 3D** (Gaspard, Mélusine, Odette, Tim, Victor ; Tripo + rigging Higgsfield, 4 mouvements chacun) ; **un par tablette
+   (C)** : Gaspard pour l'Alchimiste, Mélusine pour le Barde, Tim pour le Pisteur, Odette pour le Sage ; tous dans le film du village.
+6. **Raban, forme d'énergie, 3,5 m (C)** : il flotte au-dessus du cristal éclaté, enveloppe rouge, volutes autour des membres, colonne
+   d'énergie filmée, lumière rouge par-dessous ; un geste pour lancer, charger, frapper le sol, encaisser ; il suit le héros du regard.
+7. **La grosse zone** : les fissures peintes s'allument pendant l'annonce ; la vidéo d'éruption (Seedance, faite sur la peinture, calée au
+   pixel) ; à la frappe, des jaillissements filmés partout sauf à l'endroit sûr, cerné d'or.
+8. **La mort** : 0,9 s pour voir ce qui nous a tués (C), puis le noir et blanc et seulement le décor (R).
+
+**À vérifier par Romain** : la vitesse sur son iPhone ; le poids de la page (37 Mo) ; les choix (C) ci-dessus. **Pas fait** : sons propres à
+Raban ; l'arbre devant les personnages ; Mimi et le chien de Tim.
+

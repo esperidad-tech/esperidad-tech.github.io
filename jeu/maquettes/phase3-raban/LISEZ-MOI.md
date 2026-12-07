@@ -1,0 +1,260 @@
+# La phase 3 contre Raban — LE JEU EN 3D, VERSION 1 (7 décembre 2026, en ligne à 11 h 46) ; plus bas, les images (6 et 7 décembre)
+
+**En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version `1796640387-4920`). **Pas encore jouée par Romain.**
+
+Demande de Romain (7 décembre, à la voix, 10 h 48 – 10 h 50) : Raban en forme de combat (énergie, il vole, très menaçant) ; « les quatre
+héros en 3D (normalement on les a) » ; « les villageois principaux des enquêtes 1, 2, 3 » en 3D d'après leurs images du jeu ; « tu
+m'animes tout ça, tu fais les lumières, tu me les intègres dans le décor » ; « les 4 jeux en synchronisé, comme on en avait parlé, avec
+de jolis effets » faits en vidéo avec Higgsfield (« les zones qu'il fait exploser ») ; « toute la phase 3 […] je te ferai mes corrections
+après. Allez au travail. » Puis (11 h 10) : « Tu peux publier sur GitHub quand tu veux. »
+
+## Ce que c'est
+- **Les règles sont celles de la maquette v4** (`../phase3-essai/`, Bible § 18.19), reprises telles quelles : les deux combats (le premier
+  perdu au tambour, le film du village, le gros bouton jaune GO, le deuxième), la partie faible commune montrée sur une seule tablette,
+  le rebond (15), les éclairs, les grosses zones annoncées 6 s avant avec un seul endroit sûr, la méga attaque et le bouclier, le code des
+  quatre symboles, « On reprend », les quatre tablettes calées sur le même numéro (aucun réseau), le mode seul avec trois robots.
+- **Ce qui change** : tout se voit en 3D, dans la salle peinte (la salle du Pisteur explosée, avec un ciel ajouté au-dessus) :
+  - **la caméra** est celle de la peinture (`jeu/outils/camera.py` : focale 4 800 px, plongée 26°, hauteur 6,8 m, trouvée sur le sol
+    peint : la bande d'or du milieu, les lignes qui fuient, le cercle d'or) ; un pas des règles = un mètre ; x = X + 12, y = Z + 24 ;
+  - **le sol où l'on marche** : un contour tiré de la peinture (`SOL` dans `src/regles.js`) ; les trois endroits sûrs = **la lanterne**
+    (à gauche, dans le temple), **la statue d'Elyra** (la statue cassée, à droite), **la fontaine** (devant à droite) ; (C) chacun a sa
+    taille (`r`, `sur`) ;
+  - **les quatre héros** : les modèles de l'essai en vraie 3D (Barde, Pisteur, Sage, Alchimiste) et leurs mouvements (course, marche,
+    saut, projeté) ; l'attaque et le soin jouent un geste de la bibliothèque, calé sur les 3 s (2 s pour le soin) : le geste avance avec la
+    charge et la main lâche le sort au moment où il part ; mes trois amis suivent et font leur geste d'attaque de temps en temps ;
+  - **le villageois de ma tablette** (C) : Gaspard pour l'Alchimiste, Mélusine pour le Barde, Tim pour le Pisteur, Odette pour le Sage ;
+    il court vers l'endroit sûr, fait de grands signes (« Wave_for_Help ») quand il montre sa bulle ; **la bulle montre le vrai objet**
+    (la découpe de la lanterne, de la statue ou de la fontaine dans la peinture) ;
+  - **Raban**, 3,5 m, flotte au-dessus du cristal éclaté : son modèle (Tripo) en forme d'énergie (une double enveloppe rouge qui brille sur
+    les bords, des volutes qui tournent autour de ses mains, ses pieds, sa tête, son torse, la colonne d'énergie filmée derrière lui, une
+    lumière rouge par-dessous) ; ses gestes : il lance ses sorts (« mage_soell_cast ») pendant le combat, il charge (« Charged_Spell_Cast »)
+    avant une grosse zone ou une méga attaque, il frappe le sol (« Angry_Ground_Stomp ») au moment de la zone et pendant le tambour, il
+    encaisse (« Hit_Reaction ») quand un sort porte ; il suit mon héros du regard ; ses six parties à toucher suivent ses os ;
+  - **la grosse zone** : pendant l'annonce, les fissures rouges peintes s'allument et courent depuis le cristal ; puis la vidéo d'éruption
+    (Seedance, faite à partir de la peinture, recalée au pixel : `origine/videos/eruption-calage.json`) ; à la frappe, des jaillissements
+    d'énergie (la vidéo d'impact, trois copies décalées) partout sur le sol sauf à l'endroit sûr, cerné d'or ; le sol rougit ;
+  - **la méga attaque** : le rayon de Raban et l'éclat filmé sur le visé ; **les éclairs** de sa main au héros ; **le bouclier** : la bulle
+    d'hexagones, dorée (la pierre du village) ;
+  - **la mort** (C) : on voit d'abord ce qui nous a tués (0,9 s), puis le noir et blanc et plus que le décor (R) ;
+  - **le film du village** : tout le village accourt en 3D (Odette, Gaspard, Mélusine, Tim, Victor) vers les héros, la lumière de la pierre.
+- **Les objets qui passent devant les personnages** : la statue d'Elyra, la fontaine, la lanterne (`occ.py` : contours tracés à la main sur
+  la peinture, posés à la profondeur de leur pied). **Pas l'arbre** (presque hors du sol où l'on marche).
+
+## Les modèles (Higgsfield / Tripo, environ 330 crédits : rigging 25 × 8, Tripo 6 × environ 20)
+- **Raban** : la planche 552fa05d → 4 vues → Tripo multivues (`1cb380ed`) → tourné face à nous → 5 mouvements (`origine/travaux-higgsfield-3d.txt`).
+- **Les villageois** : leurs images du jeu (`Persos.pnj`) → une planche 3 vues dans le style des héros (Nano Banana 2.1 : Gaspard
+  `b4e9d7d9`, Mélusine `1f2cbbcc`, Odette `4ad12db3`, Tim `c8240f67`, Victor `815b5b8b` ; `origine/villageois/`) → 4 vues → Tripo
+  multivues → allégés à 30 000 triangles (`jeu/outils/preparer-rig.mjs`) → articulés avec 4 mouvements chacun (attente, marche, course,
+  appel). Mimi (le chat d'Odette) et le chien de Tim ne sont pas faits.
+- `jeu/outils/base-web.mjs` (images en WebP 1024), `heros_anim.mjs` (le mouvement seul), `englb.py` (le .glb en base64 dans un .json :
+  la page Claude ne sert pas les .glb) → `jeu/site/`.
+
+## Les vidéos (Seedance 2.5, payées par le « cashback » : 0 crédit)
+- `eruption.mp4` (`ecd8f6ae`, à partir de la peinture, 21:9) ; `impact.mp4` (`c6592def`, éclat rouge sur fond noir) ; `colonne.mp4`
+  (`cc8c8cc5`, colonne d'énergie rouge en boucle, sur fond noir).
+- **Le ciel ajouté** (Nano Banana 2.1 en retouche avec masque, `d97a57a9`, gardé ; l'autre, étoilé : `4cf78c00`) : 883 px au-dessus de la
+  peinture (`origine/ciel/composer.py` : la peinture gardée pixel pour pixel, seule la bande du haut vient du résultat, recalée, fondu de
+  50 px) → `origine/salle-phase3-avec-ciel.jpg`. Sans lui, Raban sortait de l'écran par le haut.
+
+## Les fichiers (`jeu/`)
+- `src/regles.js` : les règles de la v4, avec la salle explosée (le sol, les lieux, Raban) ; `src/pilote.js`, `src/effets.js`, `src/ecrans.js`,
+  `src/page.html` : repris de la v4 (petits changements marqués « 7 déc. ») ;
+- `src/monde.js` : **le monde en 3D** (three.js) : la peinture et ses effets (une seule passe : fissures, éruption, frappe, noir et blanc),
+  les découpes, les personnages, Raban et son énergie, les jaillissements ;
+- `src/dessin3d-tete.js` + `src/dessin3d-corps.js` : ce qui se dessine par-dessus (éclairs, attaques, bouclier, réticule, partie qui bouge,
+  bulle, haut de l'écran) ; `construire.py` y ajoute des fonctions reprises telles quelles de la v4 (`src/dessin.js`).
+- **Refaire la page** : `cd jeu/outils && npm install && cd .. && python3 construire.py` → `jeu/site/index.html` ; publier tout `jeu/site/`
+  avec `publish_files` sur l'identifiant ci-dessus (`base_version` = la version en ligne).
+- **Essais** : `python3 tests/voir.py <debut 1|2|3> <héros> <secondes…>` (photos) ; `python3 tests/zone.py <héros>` (une grosse zone en vrai temps).
+
+## Vérifié / pas vérifié
+- Vérifié (navigateur sans écran, sans carte graphique) : tout charge en 1 s en local, aucune erreur ; les deux combats, le tambour, le film
+  du village, une grosse zone (annonce, éruption, jaillissements, endroit sûr cerné d'or), le noir et blanc ; les règles tournent (node).
+- **Pas vérifié** : un vrai téléphone (la vitesse ! le moteur sans carte graphique fait 4 à 5 images par seconde, ça ne dit rien d'un
+  iPhone) ; le poids de la page (37 Mo : à surveiller en 4G) ; les quatre tablettes ensemble ; les attaques des héros vues de près ; le
+  rayon de la méga attaque.
+- **Choix de Claude qui attendent Romain** (C) : les trois repères (lanterne, statue d'Elyra, fontaine — l'arbre reste un décor) ; un
+  villageois par héros ; la taille de Raban (3,5 m) ; la vitesse des héros (4 m/s) ; 0,9 s de couleur avant le noir et blanc.
+- **Pas fait** : l'acide (abandonné en v4) ; des sons à part pour Raban ; l'arbre devant les personnages ; Mimi et le chien.
+
+
+---
+
+# La phase 3 contre Raban — la salle, Raban et Elyra (6 décembre 2026, à partir de 16 h 54 ; 2ᵉ tour à 18 h 10 ; 3ᵉ tour à 19 h 35 ; 4ᵉ tour à 20 h 20 ; 5ᵉ tour le 7 décembre, 10 h 20)
+
+Demande de Romain (par écrit, 16 h 54) : « On va commencer à pouvoir attaquer la phase 3. Travaille avec Higgsfield pour générer la
+salle et tout ce dont tu as besoin. »
+
+**Rien n'est construit.** Ce dossier garde les propositions d'images (Higgsfield, compte de Romain, 6 000 crédits au départ).
+**Rien n'est choisi** : on attend Romain. **Les tours 1 et 2 (images 1 à 13) sont REFUSÉS par Romain (19 h 27) ; seul compte le 3ᵉ tour (images 14 à 26)**, tout en bas.
+
+## Ce qui a guidé les images (Bible)
+- **Le boss est Raban** (§ 18.2, § 18.22, une ligne ⚠️ en tête des § 18.5, 18.16, 18.20) : un corps de cristal à peu près humain, un
+  visage que personne ne reconnaît, des **ailes de corbeau** ; son énergie est **rouge** (celle d'Elyra est dorée). Les maquettes de la
+  phase 3 (§ 18.16 à 18.20, `../phase3-essai/`) ont été faites pour Grosbec de lumière : leurs mécaniques restent tant que Romain n'a
+  rien dit d'autre (§ 18.22, point 3, question 7 : ce qu'on garde pour Raban).
+- **La salle** (maquette v4, `../phase3-essai/LISEZ-MOI.md`, « Comment on joue ») : vue d'en haut, en biais, sur tout l'écran ; le boss
+  au fond ; **la lanterne à gauche, la statue cassée à droite, la fontaine devant** (les trois repères des endroits sûrs, choisis par
+  Romain : des éléments de décor différents, pas des couleurs ; le rocher refusé).
+- Le style : la place de nuit de Romain (`../essai-3d/origine/nuit/place-vide.jpg`, envoyée sur Higgsfield : média
+  `75f51852-80b8-4782-acbf-1b3a449827c9`).
+
+## Les propositions (`origine/propositions/`)
+| N° | Quoi | Modèle | Job | Taille |
+|---|---|---|---|---|
+| 1 | **Le cœur du temple** : salle ronde, la prison de cristal de Raban brisée au fond, Elyra en statue de cristal à genoux à côté ; sol immense | GPT Image 2.6, 4k, high, 21:9 | `e3eceadd-1cf4-4cde-8d3e-479594f8d3c4` | 3840 × 1648 |
+| 2 | Le cœur du temple, autre version (vue plus basse, moins de sol) | Nano Banana 2.1, 4k, réflexion haute | `8c42bd71-5515-4d18-95c0-55419e557935` | 6336 × 2688 |
+| 3 | **La place de la phase 2, après la catastrophe** (porte du temple éteinte, fumée noire, fissures rouges) — **cadrage gardé** : moins de 3 px d'écart avec `place-vide.jpg` (la caméra de la place de nuit resservirait) | Nano Banana 2.1, retouche de la place | `a52ccc5c-5515-44f4-ac77-684ae96b2316` | 6336 × 2688 |
+| 4 | La place, autre version (cadrage un peu étiré : 9 à 12 px d'écart sur les côtés) | Nano Banana 2.1 | `54725c57-48b3-47c4-801a-65851df37141` | 6336 × 2688 |
+| 5 | **Raban, le sorcier de cristal** : corps de cristal fumé, veines rouges, couronne d'éclats, robe de cristal, grandes ailes de corbeau | Nano Banana 2.1, 2k (référence : le colosse `ac7fc064-…`) | `8c0cb90e-167e-4715-ba32-4d28746105e6` | 2752 × 1536 |
+| 6 | Raban en homme-corbeau (crâne à bec) — **ressemble à un golem** (il a pris les bandes de bronze de la référence) | Nano Banana 2.1, 2k | `5934ac65-b00d-40d1-a4c7-bd73abc446b0` | 2752 × 1536 |
+
+Adresses : `https://d8j0ntlcm91z4.cloudfront.net/user_35vaYojccOzTAhEZaveVaQbGX3G/hf_20261206_<heure>_<job>.png`.
+
+## L'avis de Claude (donné à Romain)
+- **La 1** : la plus logique pour l'histoire (on se bat là où Raban vient de sortir ; on voit ce qu'a coûté la défaite d'Elyra) et la
+  plus belle ; le sol est grand, bon pour courir. **Risque** : deux statues (Elyra au fond, la statue cassée à droite) : « la statue ! »
+  peut prêter à confusion. Idée : la même salle pourrait servir à la phase 2 du Pisteur (salle provisoire, à refaire par Higgsfield),
+  avec le cristal encore entier et Elyra debout.
+- **La 3** : la caméra est déjà réglée (moins de travail) ; mais on s'y est déjà battu en phase 2.
+- **Raban** : la 5 colle à la Bible ; la 6, non.
+
+## La suite (rien sans son go)
+1. Son choix de salle et de Raban (ou ce qu'il veut changer).
+2. La salle choisie en grand et propre (sans les défauts), puis la même **vide** (sans les repères) pour les découper façon Hades ;
+   la caméra calée sur la peinture.
+3. Raban : planche face / profil / dos, puis modèle 3D (Higgsfield / Tripo) et ses mouvements — avec son go.
+
+## 2ᵉ tour (18 h 10) : ce que Romain a dit, à la voix, en réponse aux questions (vers 18 h 05)
+Il n'a choisi ni salle ni Raban dans le 1ᵉʳ tour. Ses mots (résumés) :
+- **Il nous manque Raban, Elyra et la salle du temple : on les génère.**
+- **Raban** : un **homme de cristal**, avec un **habit à plumes en forme de corbeau** ; son habit et sa peau sont **un peu changés en
+  cristal** ; **une lumière un peu rougeâtre**.
+- **Elyra** : pareil, **une grande alchimiste changée en cristal** ; **il se dégage d'elle une lumière un peu dorée**.
+- **Le temple** : partir de **l'image de la phase 2 du Pisteur** (`../phase2-pisteur/salle/peinture/higgsfield-seedream-f934135b.png`,
+  job `f934135b-2579-4e48-b4cc-1e39e2817423`, faite par l'autre conversation à 17 h 20) : **marbre blanc, dorures en or, cristal un peu
+  blanc**.
+- **« Fais-moi des propositions »**, avec **l'esthétique du Pisteur, l'effet 3D** (référence envoyée : `../essai-3d/origine/pisteur-image-a.jpg`,
+  média `934e491f-1b19-43c0-bedb-b7365a333a5e`).
+
+| N° | Quoi | Modèle | Job |
+|---|---|---|---|
+| 7 | **Le temple, grande salle ronde ouverte** (colonnes seulement au bord, prison brisée au fond, Elyra en statue, lanterne à gauche, statue cassée à droite, fontaine devant) — le plus grand sol : **recommandé pour la phase 3** | GPT Image 2.6, 4k, high | `0745e60f-b2ee-448e-b55e-e61ccf4f5c26` (3840 × 1648) |
+| 8 | **La salle du Pisteur (phase 2) juste après** : même cadrage exact, prison brisée, Elyra statue, bancs et paravents enlevés, statue cassée à la place de la lanterne rouge, fontaine à la place de la balustrade du bas — même salle que la phase 2 du Pisteur ; mais les 8 colonnes encombrent, et il y a 3 statues + Elyra | Seedream 5.5, 4k (retouche) | `81fa6faa-6557-4db0-9c86-c881a4f56528` (4384 × 1872) |
+| 9 | La salle du Pisteur, 4 colonnes en moins, grands cercles d'or ; la prison est presque entière (raté) | Nano Banana 2.1, 4k | `6a6a00ea-4626-4a09-9b2b-03155df01a01` (6336 × 2688) |
+| 10 | **Raban, manteau de plumes** : homme de cristal fumé, fissures et yeux rouges, grand col et manteau de plumes de corbeau dont les pointes deviennent cristal, lumière rouge au cœur — **colle à sa description** | Nano Banana 2.1, 2k, trois vues | `654c48ea-272f-4808-8872-da162a794308` |
+| 11 | Raban, capuche et ailes repliées : visage de corbeau à bec sous la capuche (moins « homme ») | Nano Banana 2.1, 2k, trois vues | `13480b40-1235-433c-bf60-6e2d9822748b` |
+| 12 | **Elyra, robe de lumière** : cristal blanc laiteux, lumière dorée de l'intérieur, cheveux de cristal, robe d'alchimiste à larges manches, ceinture de fioles, médaillon d'or ; douce — **la plus « être de cristal »** | Nano Banana 2.1, 2k, trois vues | `73bfd130-c664-48ec-8162-a7b810db319c` |
+| 13 | Elyra, manteau d'alchimiste : tresse en couronne, bandeau d'or, manteau brodé, sangles et fioles, bottes ; veines d'or (plus « aventurière ») | Nano Banana 2.1, 2k, trois vues | `773f1de2-87a9-440d-b5cc-b0906dbdba72` |
+
+**L'avis de Claude** : la salle 7 pour la phase 3 (un vrai terrain de boss) ; la 8 si Romain tient à se battre exactement dans la salle du
+Pisteur (c'est logique : Raban sort de là), mais il faudra enlever des colonnes et des statues. Raban 10, Elyra 12. Les deux
+personnages sont en trois vues (profil, face, dos) dans le style du Pisteur : c'est ce qu'il faut pour en faire des modèles 3D ensuite.
+**Les trois statues de la salle 8** et **Elyra statue + la statue cassée** (salles 7, 8, 9) peuvent mêler « la statue ! » : à trancher.
+
+## 3ᵉ tour (19 h 35) — les tours 1 et 2 refusés, la nouvelle direction de Romain (à la voix, 19 h 27)
+« Pour moi, on n'a aucun Raban, aucune Elyra et aucune salle. Elles sont pas bonnes. » Puis « Vas-y, fais-moi ça » :
+- **Raban reste exactement là où est le cristal** (le milieu de la salle du Pisteur, phase 2) ; **le cristal a complètement explosé** : des
+  bouts de cristal, des éclats de verre de cristal tout autour.
+- **Deux formes** : **sa forme de cristal normale**, puis **sa forme pleine d'énergie** (il a absorbé Elyra et toute son énergie) :
+  surpuissant, **entouré d'énergie rouge** — on voit à l'intérieur sa forme de cristal d'origine, mais **il ne touche plus le sol, il est
+  surélevé**, dans **une enveloppe d'énergie rouge qui englobe tout son corps**, avec **des volutes rouges qui gravitent autour de tous ses
+  membres**.
+- **La tête de cristal doit faire un peu plus peur** : très cristallisée, **des pics au-dessus de la tête** (Romain a cité une série
+  connue comme image ; on ne la copie pas).
+- **Le manteau** : pas forcément des plumes partout ; à la base, c'est **son habit : un grand manteau noir**, où il avait mis des plumes
+  (sans doute pour avoir plus chaud).
+- **Elyra** : dans la salle du Pisteur, elle a une aura parce qu'elle **se concentre pour tenir le cristal** ; **sans se concentrer**,
+  l'aura se dissipe et on voit **une femme qui ressemble à une alchimiste, toute cristallisée** : pas effrayante, **de jolis cristaux
+  blancs, avec une petite lumière** ; **on reconnaît bien son visage d'origine, joli, simple** ; **pas de vrais habits en tissu : ses
+  habits se sont cristallisés**.
+- **La salle** : **la salle du Pisteur (phase 2), exactement la même architecture** ; pour la phase 3, **Raban a tout explosé** : **le
+  temple est ouvert, les murs sont explosés** ; dehors, **un beau jardin avec des débris et des cristaux** ; pendant le combat, on pourra
+  **sortir dans le jardin**, et **aller de l'autre côté** : **un chemin avec un lampadaire, un début d'arbre** ; il faut sentir que
+  **c'était très, très beau** avant l'explosion. **Elyra n'est plus dans la salle** (Raban l'a absorbée) [choix de Claude].
+
+**Comment** : la peinture du jeu de la salle du Pisteur (`../phase2-pisteur/salle/site/fond.jpg`, 4096 × 1749) réduite à 0,70 et posée au
+milieu d'une toile 21:9 de 4384 × 1872 (en x = 758, y = 324 ; 2867 × 1224) ; le gris autour = à peindre
+(`origine/temple-elargi-canevas.jpg`, média `f4a8230f-2885-4f57-a847-f5a5d92b8495` ; masque `origine/temple-elargi-masque.png`, média
+`d7fa5256-9302-4826-9a0e-83ef50049f85` : le tour, les murs de gauche et de droite, le cristal du milieu). Calage mesuré (SIFT +
+homographie, la salle d'origine contre chaque peinture).
+
+| N° | Quoi | Modèle | Job | Calage de la salle |
+|---|---|---|---|---|
+| 14 | **Salle explosée** : murs gauche et droit soufflés, jardin à cristaux à gauche, allée pavée avec lampadaire et arbres à droite, éclats au centre, fissures rouges | Seedream 5.5, 4k | `5d0ded91-8069-4c1f-9d89-7ee8ba5d8125` | **exact (≤ 1 px, 499 points)** |
+| 15 | **Salle explosée, la plus belle** : jardin luxuriant (cerisier en fleurs, kiosque, massifs, cristaux) à gauche, allée avec lampadaire et arbre à droite, éclats au sol | GPT Image 2.6, 4k, high | `52d6d415-da76-49d5-94a8-e0665eae23de` | redessinée : 14 à 56 px d'écart, détails changés (à recaler et à vérifier objet par objet) |
+| 16 | Salle explosée (Nano Banana, masque) : l'intérieur gardé, mais il a ajouté deux grands murs au bord de l'image (illogique) | Nano Banana 2.1, 4k, masque | `b76b5f92-536e-4f90-a2ea-bb56bb4e30d6` | ~ 20 px |
+| 17 | **Raban, forme de cristal** : cristal sombre et fumé, fissures rouges, visage de cristal décharné, yeux rouges, couronne de pics, long manteau noir en tissu, col et épaules de plumes de corbeau, bas et poignets qui virent au cristal | Nano Banana 2.1, 2k, trois vues | `484d470a-7919-440f-9d72-42f82f48c4d6` | — |
+| 18 | Raban, cristal pâle bleuté, crâne, cœur rouge, manteau ouvert sur le corps nu de cristal | Nano Banana 2.1, 2k | `05a08bef-2d3c-4884-b2ca-d540036b10d5` | — |
+| 19 | **Raban, forme d'énergie** (d'après le 17) : il flotte, bras écartés, enveloppe rouge, volutes autour des membres, cercle rouge au sol | GPT Image 2.6, 2k, high | `3a5d8eb2-604e-4512-8ac1-c640ceb33f83` | — |
+| 20 | Raban, forme d'énergie (d'après le 17) : enveloppe rouge qui épouse la silhouette, rubans rouges, pieds au-dessus du sol | Nano Banana 2.1, 2k | `879783a9-cb84-4a68-b98a-23bc9851a332` | — |
+| 21 | **Elyra adulte, cheveux longs** : cristal blanc laiteux, petite lumière au cœur, robe d'alchimiste à larges manches, ceinture de fioles, médaillon, tout en cristal ; pieds nus | Nano Banana 2.1, 2k (d'après le 12) | `eef5b3b9-5e68-4dfa-ae02-c01c02f1c214` | — |
+| 22 | **Elyra adulte, chignon** : même chose, chignon bas, manteau à col haut | Nano Banana 2.1, 2k (d'après le 12) | `38af2e5a-e17f-4f62-b8cd-d3e265b81cd2` | — |
+| 23-26 | Elyra d'après la référence du Pisteur : **elle sort en enfant** (les proportions des héros) — écartées | Nano Banana 2.1 | `b9caf48c-…`, `51a90ac0-…`, `ecdba0ea-…`, `af25aecd-…` | — |
+
+**L'avis de Claude** : salle **14** si l'architecture exacte prime (tout le travail de la salle du Pisteur resservirait, calage parfait) ;
+la **15** est plus belle (le jardin « c'était très beau »), mais l'intérieur est redessiné : tout serait à recaler. Une piste : garder la 14
+et faire repeindre ses jardins dans l'esprit de la 15 (masque sur le dehors seulement). Raban **17** (forme de cristal) et **19** (forme
+d'énergie). Elyra **21** ou **22**. **Points à surveiller** : la salle a été réduite à 0,70 pour voir dehors : il faudra l'agrandir
+(upscale) ; Raban 17 est d'un rendu plus réaliste que le Pisteur, très « crâne » ; dans la 14, les deux lanternes, les statues du fond, les
+paravents et les bancs sont toujours là (repères des endroits sûrs : à revoir avec Romain, la fontaine et la statue cassée n'y sont pas).
+
+## 4ᵉ tour (20 h 20) — les retours de Romain sur le 3ᵉ tour (à la voix, 20 h 10, avec les images 22, 14 et 17)
+- **Elyra (22)** : « on dirait juste une statue » ; **on ne voit pas le côté cristal** ; **pas de couleur** : il faut qu'elle ait **des couleurs**.
+- **Raban (17)** : les pics sur la tête font une **couronne** ; il préfère **une extension de sa tête en cristal**, pas des cristaux en
+  couronne ; **la couleur différente de sa tête fait bizarre**.
+- **La salle (14)** : là où est le cristal éclaté, **c'est là qu'est posé Raban** ; **le cristal devient un peu rouge** (le reflet rouge) ;
+  **Raban doit être en haut de l'image** : la caméra est mal placée, **il faut la reculer** ; **pas la même chose des deux côtés du
+  temple** : d'un côté **un arbre avec un potager, luxueux, plein de fruits**, de l'autre **plutôt une fontaine** ; **pas de murs de
+  séparation : les murs ont vraiment explosé, on peut entrer et sortir** ; **les colonnes aussi doivent être cassées** ; **on doit
+  reconnaître la pièce du Pisteur**, mais **ce qui entoure le cristal est vraiment cassé** : **les deux murets à côté du cristal**, **le
+  petit mur en U tout détruit (on doit pouvoir passer dessus)** ; **on doit sentir une explosion partie du cristal : tous les débris
+  orientés comme si le cristal les avait expulsés**.
+
+**Comment** : la salle 14 réduite à 0,85 et remontée (le socle du cristal passe de y 1061 à y 700 sur 1872) dans une toile 21:9 ; le gris
+en bas et sur les côtés = à peindre (`origine/temple-recule-canevas.jpg`, média `8cdfffc7-5a48-4ccf-946f-f87e06b49ac8`).
+
+| N° | Quoi | Modèle | Job |
+|---|---|---|---|
+| 27 | **Salle reculée, la plus « explosée »** : le temple rasé presque au sol (moignons de murs), colonnes couchées en étoile autour du socle, grande fissure en étoile, éclats rouges ; à gauche un grand arbre à fruits, carrés de légumes, paniers, lanternes ; à droite une fontaine sur une placette ; immense sol devant ; le cristal vers 28 % du haut — **le mur du fond (portes, statues) a disparu** : la pièce du Pisteur se reconnaît au sol (socle, ligne d'or, braseros) | GPT Image 2.6, 4k, high | `75550443-7f5e-46b0-8ad7-6bde447ed18f` |
+| 28 | Salle reculée, **la plus reconnaissable** (mur du fond, portes, statues) : colonnes cassées, verger-potager à gauche, fontaine à droite ; mais **le muret en U est intact** et il reste des pans de murs | Seedream 5.5, 4k | `cd791648-1bdd-480a-9aaf-6fa8ba476f72` |
+| 29 | Salle reculée : muret en U détruit, colonnes cassées, verger et fontaine ; mais **des murets bordent encore la salle** et il a ajouté des escaliers devant | Nano Banana 2.1, 4k | `4701e666-46c7-42f7-991c-a6248c66265c` |
+| 30 | **Raban, les pics sortent du crâne** (même cristal, même couleur que la tête, une crête qui descend derrière) — **corrigé** | Seedream 5.5 (retouche du 17) | `552fa05d-5561-438b-a239-7848ee31e326` |
+| 31 | Raban, autre retouche : les pics restent en couronne | Nano Banana 2.1 | `d3c8ec26-8bae-4ffc-91dd-766003975c4a` |
+| 32 | **Elyra en vrai cristal, couleurs** : cheveux miel, robe bleu ciel et lavande, ceinture ambre, fioles de couleur, médaillon d'or, petite lumière au cœur, éclats arc-en-ciel | Nano Banana 2.1 (d'après le 22) | `66cfc484-61e9-46a7-84c0-d60d9be9ad16` |
+| 33 | Elyra en vrai cristal, cheveux longs châtain doré, robe vert d'eau | Nano Banana 2.1 (d'après le 21) | `c8756948-095c-4e37-92b6-7e1dcbae6848` |
+| 34 | Elyra en vrai cristal, très brillante, irisée (presque une aura) | GPT Image 2.6 (d'après le 22) | `836e0380-f689-4771-a60f-d650c9b89984` |
+
+**L'avis de Claude** : salle **27** (c'est celle qui fait le plus « explosion partie du cristal », on sort partout, Raban en haut) ; si
+Romain veut reconnaître davantage la salle du Pisteur, y faire remettre des morceaux du mur du fond (les portes). Raban **30**. Elyra
+**32** (la 34 brille tant qu'on dirait son aura). La forme d'énergie de Raban (19-20) est à refaire d'après le 30 une fois la tête validée.
+
+## 5ᵉ tour (7 décembre, 10 h 20) — les retours de Romain (à la voix, 10 h 10)
+- **La salle 27** (GPT) : **« une sorte de texture dégueulasse que fait ChatGPT, c'est affreux »** ; mais **la disposition est bonne**
+  (Raban sera sur le cristal rouge) et **c'est le genre de destruction qu'il veut** ; à changer : **la fontaine au premier plan à droite**
+  (elle était au fond à droite), **le potager un peu plus au premier plan** ; **une sortie 4K pour pouvoir zoomer** ; **le sol : qu'on
+  reconnaisse bien la salle du Pisteur**.
+- **Raban et Elyra : « c'est bon »** — Claude a compris : **Raban 30** (`552fa05d-…`, pics du crâne) et **Elyra 32** (`66cfc484-…`,
+  cristal bleu et lavande) ; à confirmer par Romain.
+- **Dans le décor de la phase 3 : Elyra en statue**, son cristal **devenu opaque** (« statifiée »), **un peu cassée** par l'explosion.
+
+**Comment** : la 27 repeinte par Nano Banana 2.1 et Seedream 5.5 (références : la 27 pour la disposition, la salle du Pisteur
+`f934135b-…` pour le sol et les matières, Elyra 32 pour la statue) ; puis le sol repeint au masque (`origine/masque-salle-reculee-sol.png`,
+média `370180b8-d776-4451-ac39-74eeeddc0466`) ; puis la statue au masque (`origine/masque-salle-reculee-statue2.png`, média
+`a4fc8e73-8ad7-485a-87a7-7aef81f2a6e0`).
+
+| N° | Quoi | Modèle | Job |
+|---|---|---|---|
+| 35 | **La disposition voulue** : arbre à fruits et potager (carrés de légumes, citrouilles, paniers) au premier plan à gauche, fontaine au premier plan à droite, textures propres, 6336 × 2688 ; sol encore celui de la 27 ; statue en marbre avec un bras en trop par terre | Nano Banana 2.1, 4k | `4e7930e4-f831-446c-a269-db05a2c5eb44` |
+| 36 | Fontaine au premier plan à droite, potager devant à gauche mais l'arbre au fond ; statue avec un bras en trop | Nano Banana 2.1, 4k | `8d798b20-a202-4994-8ae5-edfa394b28ed` |
+| 37, 38 | Seedream : textures propres, mais fontaine et verger restés au fond (37 : deux fontaines) | Seedream 5.5, 4k | `f112a7da-…`, `74a31bee-…` |
+| 39 | La 35 avec **le sol du Pisteur** : grandes dalles de marbre blanc **en losange**, bande centrale bordée d'or, ligne d'or en travers, **grand cercle d'or à rayons** (mais devant le temple, pas autour du socle) ; statue encore avec un bras en trop | Nano Banana 2.1, 4k, masque | `4c40e760-dd08-4f8f-879a-aa31c6324de7` |
+| 40 | Sol du Pisteur mais toute la salle a bougé (socle descendu, statue géante devant) : raté | Nano Banana 2.1 | `cfb21f45-…` |
+| 41 | Statue seule sur la 35 : raté (bras en trop) | Nano Banana 2.1 | `367e489c-…` |
+| 42 | **La proposition** : la 39 avec **la statue d'Elyra refaite** (à genoux, une main tendue vers le cristal, l'autre sur le genou, fissurée, éclats à ses pieds, plus de bras en trop) — 6348 × 2688 | Nano Banana 2.1, 4k, masque | `ae392669-3001-4ef8-b89b-5b2a41aa8a89` |
+| 43 | Variante de statue : mains jointes, tête baissée, tournée vers nous | Nano Banana 2.1, 4k, masque | `9e7cc18c-78e9-4faa-8cc6-12fabbec17a6` |
+
+**Limites connues de la 42** (dites à Romain) : la statue ressemble plus à de la pierre fissurée qu'à du cristal (on voit peu de facettes) ;
+le cercle d'or à rayons est devant le temple, alors que dans la salle du Pisteur il entoure le socle ; le sol de la place de devant est lui
+aussi devenu du marbre blanc en losange.
