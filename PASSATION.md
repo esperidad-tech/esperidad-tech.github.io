@@ -13,6 +13,12 @@ l'info (`src/raban-or.js`, essai `tests/or.py`) ; le petit éclair 2D est retir�
 et Bible § 18.33. GitHub : commit `fcdc894`.
 **Attendu de Romain** : netteté des zones ; fluidité sur l'ordinateur (les chiffres du menu pause) ; la partie dorée assez claire ?
 
+**7 décembre, 20 h 28 — ESSAI EN VRAIE 3D : LA VAGUE NE BRÛLE PLUS APRÈS SON PASSAGE ; LES TAS DE PIERRES (EN LIGNE, version `1796671676-7c3c`)** —
+un endroit ne brûle que pendant le passage de l'anneau (`VAGUE_BRULE` = 1 s ; les 90 points en 1 s, ⚠ à valider) ; le bas des tas n'est plus
+coupé (la cause : `solOmbre` écrit la profondeur du sol ; `tasAncre` avec `gl_FragDepth`) ; ombre douce sous chaque tas (`outils/roches-pied.py`) ;
+les tas restent jusqu'à ce que l'anneau de flammes les fasse fondre. Essais : `essai_vague_degats.py`, `essai_tas.py`. README de l'essai et Bible § 18.21.
+**Attendu de Romain** : la vague en jouant (90 par seconde pendant le passage, est-ce juste ?) ; les tas sur son téléphone.
+
 **7 décembre, 19 h 47 — ESSAI EN VRAIE 3D : LE BAS DES TAS DE PIERRES N'EST PLUS COUPÉ (EN LIGNE, version `1796669261-0eb4`)** — `matTas` (profondeur du pied), marge et bords fondus dans `outils/roches-tas.py`, ombre douce sous le tas. README de l'essai et Bible § 18.21.
 
 **7 décembre, 19 h 34 — PHASE 3 CONTRE RABAN, VERSION 5 (LES RETOURS DE ROMAIN DE 19 H 08) : JOUÉE, REMPLACÉE PAR LA VERSION 6** —

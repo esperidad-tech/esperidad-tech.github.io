@@ -1239,6 +1239,31 @@ Romain, par écrit, 16 h 14, après avoir rejoué la version de 15 h 49 : « La 
   préparé en cours de jeu) ; photos : `captures/retours-6dec/2-*.jpg`, `7-*.jpg`. **Pas vérifié** : sur un vrai téléphone ; la
   difficulté du deuxième tiers avec deux orbes (personne n'y a joué).
 
+### La vague ne brûle plus après son passage ; les tas : bas non coupé, ombre, effacés par la vague (7 décembre ; en ligne à 20 h 28, version 1796671676-7c3c)
+
+Romain, 20 h 01 : « quand on a passé la vague de lave et qu'on sort un peu trop vite de la zone, on se prend les dégâts de la vague, alors
+que la vague, elle est passée depuis longtemps ». 20 h 03 : « les cailloux, il y a toujours des lignes coupées au niveau du bas du caillou » ;
+« il faudrait que tu crées une ombre pour l'incruster mieux dans le décor » ; « laisse les cailloux tant que la vague n'est pas passée. En fait,
+c'est la vague qui va effacer tous les cailloux ».
+
+- **La vague** : avant, un endroit brûlait de l'arrivée des flammes jusqu'à la fin du feu (6,4 s) — près de Grosbec, 5 s après le passage de
+  l'anneau. Mesuré sur la vidéo (`outils/duree_flammes.py`) : l'anneau reste 0,4 s sur un endroit (0,8 s au plus pour les trois quarts) ; à 1 s
+  il ne reste que la lave dans les fissures. Maintenant **un endroit ne brûle que pendant le passage de l'anneau : `VAGUE_BRULE` = 1 s**. Pour
+  rester mortelle si on ne bouge pas (règle de Romain : 30 d'un coup + 90), **les 90 points tombent pendant cette seconde (90 par seconde au lieu
+  de 30)**. ⚠ À valider par Romain. Vérifié (`outils/essai_vague_degats.py`) : immobile = mort ; sortir des flammes après 0,4 s = il survit (33) ;
+  aller là où l'anneau est passé il y a plus d'une seconde = aucun dégât.
+- **Le bas des tas** : la vraie cause était **le sol invisible qui reçoit l'ombre du héros (`solOmbre`)** : il écrit la profondeur du sol, et les
+  tas dessinés après lui (les plus près de nous) étaient coupés là où le sol, devant eux, passe devant leur panneau. La correction de 19 h 47
+  (tout le panneau à la profondeur de son pied) ne suffisait pas. Maintenant **chaque point du tas prend la plus proche de deux profondeurs :
+  celle de son pied, ou celle du sol vu à cet endroit de l'écran, un peu relevé** (`tasAncre`, `gl_FragDepth`). Vérifié en photo : plus de trait ;
+  le héros derrière un tas est caché par les pierres, devant un tas il reste devant (`captures/tas-7dec/heros-*.jpg`).
+- **L'ombre** : une tache noire très floue sous chaque tas, de la largeur de ses pierres (`roches.json`, « pied », `outils/roches-pied.py`),
+  qui s'étale avec l'effondrement (78 % au plus) ; l'ombre d'alerte s'efface en 0,25 s au choc.
+- **Les tas restent jusqu'à la vague** : quand l'anneau de flammes arrive sur un tas (la même carte que pour le héros), **il rougeoie et fond en
+  0,45 s** ; ceux que le feu n'atteint pas fondent à la fin du feu. Une nouvelle pluie sans vague entre les deux : les anciens tas fondent en 0,5 s.
+- Vérifié : `essai_tas.py` (photos `captures/tas-7dec/`), `essai_roches.py`, `essai_vague_degats.py`, `mesure_programmes.py` (0 programme préparé
+  en cours de jeu). **Pas vérifié** : sur un vrai téléphone.
+
 ### Le bas des tas de pierres n'est plus coupé (7 décembre ; en ligne à 19 h 47, version 1796669261-0eb4)
 
 Romain, 19 h 36 : « le bas des cailloux, il est coupé. Ça fait une ligne. Et ça, c'est pas beau du tout. » Deux causes : (1) le tas est un

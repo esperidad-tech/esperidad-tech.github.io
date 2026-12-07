@@ -1992,7 +1992,7 @@ const CR_PX = 340 / CR.haut, CR_W = 432 / CR_PX, CR_H = 768 / CR_PX, CR_AU = 209
 const IMPACT_FIN = 22 / 24, BRISE_FIN = 69 / 24, BRISE_CASSE = 40 / 24, CHUTE = 0.17, TRAINEE = 14;   // (CHUTE : quatre images ; la traînée du flou : jusqu'à 14 pas)
 const SORT = { debut: 0.6, haut: 2.2, bas: 2.95 };   // (son mouvement : il ramasse l'énergie devant sa poitrine de 0,8 à 1,9 s, puis lance les deux mains au-dessus de sa tête à 2,1 s)
 const PIED = { frappe: 0.78 };   // (le moment où son pied touche le palier, depuis le lancer de la vague — mesuré sur son mouvement)
-const FIN = 6.4, ETEINT = 1.0, BRISE_T0 = FIN;   // (7 déc., 18 h 52, Romain : « dès que le feu ne fait plus de dégâts après la vague de lave, direct tu lances l'animation des cristaux qui se brisent » ; avant : 1,25 s après)   // (tw : depuis le départ de la vidéo de la vague ; la place brûle jusqu'à FIN, puis s'éteint)
+const FIN = 6.4, ETEINT = 1.0, BRISE_T0 = FIN, VAGUE_BRULE = 1.0;   // (7 déc., 18 h 52, Romain : « dès que le feu ne fait plus de dégâts après la vague de lave, direct tu lances l'animation des cristaux qui se brisent » ; avant : 1,25 s après)   // (tw : depuis le départ de la vidéo de la vague ; la place brûle jusqu'à FIN, puis s'éteint)
 const vg = { t: -1, tc: -1, actifs: [], touche: 0, pret: false, tw: -1, braises: [], enchaine: null };
 let aCharger = 1;
 const charge = () => { if (--aCharger === 0) vg.pret = true; };
@@ -2471,13 +2471,34 @@ function avancerBris(dt) {
    Maintenant : toutes les ombres paraissent ensemble (de 1,0 à 2,2 s, en même temps que celles des cristaux), grandissent 2 s, bord net ; tous
    les rochers tombent en 1,2 s (de 3,0 à 4,2 s, juste après les cristaux, qui tombent de 2,0 à 3,5 s). Jamais deux rochers à moins de
    ROC.ecart pas : il reste toujours des passages. */
-const ROC = { n: 34, cibles: 8, r: 1.0, degat: 60, alerte: 2.0, chute: 0.2, debut: 3.0, fin: 4.2, ecart: 2.3, ecartVise: 1.5, taille: 1.35, tas: 1.6, efface: 0.7, etourdi: 1.8, t: 0, liste: [], tex: null, info: null };
+const ROC = { n: 34, cibles: 8, r: 1.0, degat: 60, alerte: 2.0, chute: 0.2, debut: 3.0, fin: 4.2, ecart: 2.3, ecartVise: 1.5, taille: 1.35, brule: 0.45, efface: 0.5, etourdi: 1.8, t: 0, liste: [], vieux: [], tex: null, info: null };
+/* (7 déc., 20 h 03, Romain : « laisse les cailloux tant que la vague n'est pas passée. En fait, c'est la vague qui va effacer tous les
+   cailloux. » Avant : le tas restait 1,6 s puis s'effaçait. Maintenant il reste ; quand l'anneau de flammes de la vague arrive sur lui
+   (la même carte d'arrivée que pour le héros), il rougeoie et fond en ROC.brule s. Ceux que le feu n'atteint pas : à la fin du feu.) */
 const TEINTE_ROC = 0xa39b93;   // (les rochers, un peu assombris : la place est de nuit)
-/* le tas de pierres : un panneau tourné vers la caméra, dont TOUT prend la profondeur d'un point 25 cm au-dessus du point de chute.
-   (7 déc., 19 h 36, Romain : « le bas des cailloux est coupé, ça fait une ligne ». Le bas du panneau, devant le point de chute, passait sous
-   le sol de la place dans la profondeur : coupé net. Comme pour les cristaux, toute l'image est maintenant à la profondeur de son pied.) */
-const tasAncre = sh => { sh.vertexShader = sh.vertexShader.replace('#include <logdepthbuf_vertex>', '{ vec4 cA = projectionMatrix * (modelViewMatrix * vec4(0.0, 0.0, 0.25, 1.0)); gl_Position.z = cA.z / cA.w * gl_Position.w; }\n#include <logdepthbuf_vertex>'); };
-function matTas(map) { const m = new THREE.SpriteMaterial({ map, color: TEINTE_ROC, transparent: true, depthWrite: false, toneMapped: false }); m.onBeforeCompile = tasAncre; m.customProgramCacheKey = () => 'tas-ancre'; return m; }
+/* le tas de pierres : un panneau tourné vers la caméra. Sa profondeur, point par point : celle d'un point 25 cm au-dessus du point de chute,
+   et, plus bas sur l'écran, jamais derrière le sol (juste devant lui).
+   (7 déc., 19 h 36 puis 20 h 03, Romain : « le bas des cailloux est coupé, ça fait une ligne » ; « il y a toujours des lignes coupées au
+   niveau du bas du caillou ». La vraie cause : le sol invisible qui reçoit l'ombre du héros (solOmbre) écrit la profondeur du sol ; les tas
+   dessinés après lui (ceux plus près de nous que le milieu de la place) étaient coupés là où le sol, devant eux, passe devant leur panneau.
+   Le 19 h 36 (tout le panneau à la profondeur de son pied) ne suffisait pas : le bas du panneau représente des pierres DEVANT le pied.
+   Maintenant, chaque point du tas prend la plus proche des deux profondeurs : celle du pied, ou celle du sol vu à cet endroit de l'écran,
+   un peu relevé. Le sol ne coupe plus rien ; un héros derrière le tas reste caché par lui, un héros devant reste devant.) */
+const tasAncre = sh => {
+  sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying float vZA;\nvarying float vZG;\nvoid main() {').replace('#include <logdepthbuf_vertex>',
+    `{ vec4 cA = projectionMatrix * (modelViewMatrix * vec4(0.0, 0.0, 0.25, 1.0)); vZA = cA.z / cA.w;
+      vec3 pS = (modelViewMatrix * vec4(0.0, 0.0, -0.02, 1.0)).xyz, nS = normalize(cross((modelViewMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xyz, (modelViewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz));
+      float dn = dot(nS, mvPosition.xyz), tS = abs(dn) > 1e-6 ? dot(nS, pS) / dn : -1.0;
+      vec4 cG = projectionMatrix * vec4(mvPosition.xyz * tS + nS * 0.06, 1.0); vZG = tS > 0.0 ? cG.z / cG.w : 1.0; }
+#include <logdepthbuf_vertex>`);
+  sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'varying float vZA;\nvarying float vZG;\nvoid main() {').replace('#include <logdepthbuf_fragment>',
+    '#include <logdepthbuf_fragment>\n\tgl_FragDepth = clamp(min(vZA, vZG), -1.0, 1.0) * 0.5 + 0.5;');
+};
+function matTas(map) { const m = new THREE.SpriteMaterial({ map, color: TEINTE_ROC, transparent: true, depthWrite: false, toneMapped: false }); m.onBeforeCompile = tasAncre; m.customProgramCacheKey = () => 'tas-sol'; return m; }
+/* l'ombre douce sous le tas (Romain, 20 h 03 : « il faudrait que tu crées une ombre pour l'incruster mieux dans le décor ») : une tache
+   noire très floue, de la largeur des pierres (roches.json, « pied » : outils/roches-pied.py), plus foncée au milieu, sous les pierres */
+const ombreTas = toile(64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); [[0, .9], [0.35, .82], [0.6, .55], [0.8, .22], [0.92, .06], [1, 0]].forEach(([t, a]) => g.addColorStop(t, 'rgba(0,0,0,' + a + ')')); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+const ROUGE_FEU = new THREE.Color(0xff8a48);
 const ombreRoc = toile(64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.92)'); g.addColorStop(0.72, 'rgba(0,0,0,.86)'); g.addColorStop(0.86, 'rgba(0,0,0,.55)'); g.addColorStop(0.95, 'rgba(0,0,0,.12)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });   // (un bord net : du plein noir au vide en un quart du rayon — l'ombre des cristaux, elle, fond sur la moitié)
 if (NUIT) {
   fetch('nuit/roches/roches.json').then(r => r.json()).then(j => {
@@ -2490,9 +2511,12 @@ function placeLibre(x, y, places) {
   return caseDe(GR.libre, x, y) === 1 && caseDe(GR.libre, x + 0.4, y) === 1 && caseDe(GR.libre, x - 0.4, y) === 1 && !(crev.ouvert && dansCrevasse(x, y, 0.5))
     && !places.some(p => Math.hypot(x - p[0], y - p[1]) < 1.9);   // (jamais sur un cristal : il reste planté)
 }
-function nettoyerRochers() { for (const R of ROC.liste) { monde.remove(R.ombre); scene.remove(R.tombe, R.eclat); monde.remove(R.tombe, R.eclat); R.ombre.material.dispose(); R.tombe.material.dispose(); R.eclat.material.map.dispose(); R.eclat.material.dispose(); } ROC.liste = []; }
+function jeterRocher(R) { monde.remove(R.ombre, R.ombreTas, R.tombe, R.eclat); R.ombre.material.dispose(); R.ombreTas.material.dispose(); R.tombe.material.dispose(); R.eclat.material.map.dispose(); R.eclat.material.dispose(); }
+function nettoyerRochers() { for (const R of ROC.liste) jeterRocher(R); ROC.liste = []; }
 function lancerRochers(places) {
-  if (!ROC.tex || window.__sansRochers) return; nettoyerRochers(); ROC.t = 0; ROC.places = places; ROC.secoue = false;
+  if (!ROC.tex || window.__sansRochers) return;
+  for (const R of ROC.liste) if (R.eclat.visible) { R.fond = 0; ROC.vieux.push(R); } else jeterRocher(R);   // (des tas d'une pluie d'avant, sans vague entre les deux : ils fondent vite)
+  ROC.liste = []; ROC.t = 0; ROC.places = places; ROC.secoue = false;
   const prises = [];
   for (let k = 0, essai = 0; k < ROC.n && essai < 4000; essai++) {
     const x = 0.5 + Math.random() * 20, y = 1.4 + Math.random() * 17.6; if (!placeLibre(x, y, places)) continue;
@@ -2509,7 +2533,9 @@ function lancerRochers(places) {
     const tx = ROC.tex[v].eclat.clone(); tx.repeat.set(1 / I.cols, 1 / I.rows); tx.needsUpdate = true;
     const eclat = new THREE.Sprite(matTas(tx));
     const ew = clamp(ROC.taille / I.largeurRoc, 1.5, 9); eclat.center.set(I.u, 1 - I.v); eclat.scale.set(ew, ew * I.h / I.w, 1); eclat.visible = false; monde.add(eclat);   // (à l'échelle du rocher qui tombe)
-    ROC.liste.push({ x: p.x, y: p.y, tI: p.tI, tO: p.tI - ROC.alerte, vise: p.vise, v, etat: 'attente', ombre, tombe, eclat, wh: false });
+    const pd = I.pied || [0.2, 0.8, 0.84], lt = (pd[1] - pd[0]) * ew;   // (la largeur des pierres du tas, en pas)
+    const ombreTasM = new THREE.Mesh(ROC.geo, matDecal(ombreTas, 0xffffff)); ombreTasM.renderOrder = -8; ombreTasM.visible = false; ombreTasM.scale.set(lt * 1.25, lt * 0.6, 1); monde.add(ombreTasM);
+    ROC.liste.push({ x: p.x, y: p.y, tI: p.tI, tO: p.tI - ROC.alerte, vise: p.vise, v, etat: 'attente', ombre, ombreTas: ombreTasM, dxT: ((pd[0] + pd[1]) / 2 - I.u) * ew, tombe, eclat, wh: false });
   }
 }
 function viserHeros(R) {   // (là où le héros sera quand le rocher tombe, à peu près : il faut bouger ; jamais trop près d'un autre rocher déjà annoncé)
@@ -2521,6 +2547,7 @@ function viserHeros(R) {   // (là où le héros sera quand le rocher tombe, à 
   return false;
 }
 function avancerRochers(dt) {
+  if (ROC.vieux.length) fondreVieuxTas(dt);
   if (!ROC.liste.length) return; ROC.t += dt; const T = ROC.t;
   for (const R of ROC.liste) {
     if (R.etat === 'attente' && T >= R.tO) {
@@ -2537,24 +2564,31 @@ function avancerRochers(dt) {
       const u = clamp((T - (R.tI - ROC.chute)) / ROC.chute, 0, 1); R.tombe.position.copy(G(R.x, R.y, R.z0 * (1 - u * u)));
       R.ombre.material.opacity = 0.9;
       if (T >= R.tI) {   // il s'écrase : mille morceaux ; dessous, 60 points et le héros tombe, sonné
-        R.etat = 'eclat'; R.te = T; R.tombe.visible = false; R.ombre.scale.set(2.3, 1.6, 1); R.ombre.material.opacity = 0.5; R.eclat.visible = true;   // (l'ombre reste, plus douce, sous le tas : il est posé au sol)
-        R.eclat.position.copy(G(R.x, R.y, 0.02));
+        R.etat = 'eclat'; R.te = T; R.tombe.visible = false; R.eclat.visible = true; R.ta = arriveFeu(R.x, R.y);   // (l'ombre d'alerte s'efface ; l'ombre douce du tas paraît)
+        R.eclat.position.copy(G(R.x, R.y, 0.02)); R.ombreTas.position.copy(G(R.x + R.dxT, R.y + 0.1, 0.012)); R.ombreTas.visible = true; R.ombreTas.material.opacity = 0;
         const dR = Math.hypot(h.x - R.x, h.y - R.y); if (dR < 9 || Math.random() < 0.35) son('rocheImpact', { pan: R.pan, g: 0.85 * clamp(1.15 - dR / 10, 0.3, 1) });   // (« paf » : fort tout près, plus doux au loin)
         fen.bouge = Math.max(fen.bouge, ROC.secoue ? 0.45 : 0.75); ROC.secoue = true;   // (Romain, 18 h 47 : « tu fais un peu trembler l'écran, comme ça, ça fera passer la pilule » — un tremblement pour toute la pluie, plus fort au premier rocher)
         if (Math.hypot(h.x - R.x, h.y - R.y) < ROC.r && h.terre <= 0 && !(h.etourdi > 0)) { toucher(); if (blesser(ROC.degat) > 0 && h.vie > 0) etourdir(ROC.etourdi); }
       }
     }
-    if (R.etat === 'eclat') {
-      const I = ROC.info.roches[R.v], f = Math.floor((T - R.te) * I.fps);
-      const g = Math.min(f, I.n - 1), tx = R.eclat.material.map; tx.offset.set((g % I.cols) / I.cols, 1 - (Math.floor(g / I.cols) + 1) / I.rows);
-      if (f >= I.n) { R.etat = 'tas'; R.tt = T; }   // (le tas reste posé : « les débris sur le sol […] et à un moment donné, ils disparaissent »)
+    if (R.etat === 'eclat' || R.etat === 'tas') {
+      const I = ROC.info.roches[R.v], de = T - R.te, f = Math.floor(de * I.fps);
+      if (R.etat === 'eclat') { const g = Math.min(f, I.n - 1), tx = R.eclat.material.map; tx.offset.set((g % I.cols) / I.cols, 1 - (Math.floor(g / I.cols) + 1) / I.rows); if (f >= I.n) R.etat = 'tas'; }   // (le tas reste posé jusqu'à la vague)
+      R.ombre.material.opacity = 0.9 * clamp(1 - de / 0.25, 0, 1); if (de > 0.25) R.ombre.visible = false;
+      R.ombreTas.material.opacity = 0.78 * clamp(0.35 + 0.65 * de / (I.n / I.fps), 0, 1);   // (elle s'étale avec les pierres)
+      if (vg.twv >= R.ta || (vg.twv > -1e8 && vg.tw >= FIN)) { R.etat = 'brule'; R.tb = T; R.ob = R.ombreTas.material.opacity; R.ombre.visible = false; }   // (la vague arrive sur lui)
     }
-    if (R.etat === 'tas') {
-      const u = (T - R.tt - ROC.tas) / ROC.efface; R.eclat.material.opacity = clamp(1 - u, 0, 1); R.ombre.material.opacity = 0.5 * clamp(1 - u, 0, 1);
-      if (u >= 1) { R.etat = 'fini'; R.eclat.visible = false; R.ombre.visible = false; }
+    if (R.etat === 'brule') {   // il rougeoie dans les flammes et fond
+      const u = (T - R.tb) / ROC.brule; R.eclat.material.color.setHex(TEINTE_ROC).lerp(ROUGE_FEU, clamp(u / 0.3, 0, 1));
+      R.eclat.material.opacity = 1 - doux(u); R.ombreTas.material.opacity = R.ob * (1 - doux(u));
+      if (u >= 1) { R.etat = 'fini'; R.eclat.visible = false; R.ombreTas.visible = false; }
     }
   }
   if (ROC.liste.every(R => R.etat === 'fini')) nettoyerRochers();
+}
+function fondreVieuxTas(dt) {   // (les tas d'une pluie d'avant : ils fondent en ROC.efface s)
+  for (const R of ROC.vieux) { R.fond += dt; const k = clamp(1 - R.fond / ROC.efface, 0, 1); R.eclat.material.opacity = k; R.ombreTas.material.opacity = Math.min(R.ombreTas.material.opacity, 0.78 * k); R.ombre.visible = false; }
+  ROC.vieux = ROC.vieux.filter(R => { if (R.fond < ROC.efface) return true; jeterRocher(R); return false; });
 }
 /* sonné (un rocher sur la tête) : il tombe à la renverse, ne bouge plus, ne lance rien, puis se relève ; des petites étoiles lui tournent autour */
 function etourdir(s) {
@@ -2578,7 +2612,7 @@ function avancerVague(dt, t) {
     else if (N.etape === 2 && peutCoup()) { coupDePoing(); vg.enchaine = null; }
   }
   etatBoutons();
-  if (vg.t < 0) { if (SONS.nappes.feu) sonNappeFin('feu', 1.5); return; } vg.t += dt; const T = vg.t;
+  if (vg.t < 0) { vg.twv = -1e9; if (SONS.nappes.feu) sonNappeFin('feu', 1.5); return; } vg.t += dt; const T = vg.t;
   /* 1. il tape du pied ; la fournaise part quand son pied touche le palier, la vague un quart de seconde après */
   const DEP = PIED.frappe + 0.25, tw = T - DEP; vg.tw = tw;
   if (!vg.frappe && T >= PIED.frappe) { vg.frappe = true; fen.bouge = Math.max(fen.bouge, 0.6); son('pasRobot'); son('vague'); sonNappe('feu', 'feuBoucle', { montee: 1.2, rev: 0.3 }); }   // (le pied du robot, la lave qui jaillit, puis le feu qui reste)
@@ -2613,11 +2647,17 @@ function avancerVague(dt, t) {
      une ou deux images de retard sur la vidéo). Seul le secours (vidéo bloquée, la place en feu peinte d'un coup) suit l'horloge.) */
   const vidVue = !window.__pilote && vg.lance && !vg.secours && videoEl;
   const vfin = videoEl && (videoEl.ended || videoEl.currentTime >= 5.0), twv = vidVue ? (vfin ? tw : videoEl.readyState >= 2 ? Math.min(videoEl.currentTime, tw) : 0) - 0.12 : tw;
-  const ta = arriveFeu(h.x, h.y), brule = twv >= ta && tw < FIN, abri = abrite(h.x, h.y);
+  /* (7 déc., 20 h 01, Romain : « quand on a passé la vague de lave et qu'on sort un peu trop vite de la zone, on se prend les dégâts de la
+     vague, alors que la vague, elle est passée depuis longtemps ». Avant : un endroit brûlait de l'arrivée des flammes jusqu'à FIN (6,4 s) ;
+     près de Grosbec, ça faisait 5 s après le passage de l'anneau. Mesuré sur sa vidéo (outils/duree_flammes.py) : l'anneau de flammes
+     reste 0,4 s sur un endroit (0,8 s au plus pour les trois quarts) ; à 1 s, il n'y a plus que la lave dans les fissures. Maintenant, un
+     endroit ne brûle que pendant le passage des flammes : VAGUE_BRULE s. Les 90 points du feu tombent pendant ce passage (90 par seconde
+     au lieu de 30) : qui ne bouge pas meurt toujours (30 + 90), qui sort vite survit, et derrière l'anneau on ne craint plus rien.) */
+  const ta = arriveFeu(h.x, h.y), brule = twv >= ta && twv < ta + VAGUE_BRULE && tw < FIN, abri = abrite(h.x, h.y); vg.twv = twv;
   if (brule && !vg.passe) { vg.passe = true; if (abri) bulle('À l’abri !', '#8dffb0'); }
   if (vg.frappe && !vg.eteint) sonNappeNiveau('feu', brule && !abri ? 1.2 : abri && tw >= ta ? 0.7 : 1);
   if (brule && !abri && !h.saut && !vg.coup30) { vg.coup30 = true; toucher(); blesser(30); }   // (7 déc., Romain : « quand on se prend la vague, on se prend 30 d'un coup. Et après il y a les tics […] 90 points. […] la salve de flamme elle soit mortelle. Mais que si on n'a pas bougé […] Si on a bougé trop tard, on peut survivre. » 30 d'un coup, un vrai coup : il coupe le sort ; puis 30 par seconde, 90 au plus : 120 en tout, plus que ses 100 points de vie)
-  else if (brule && !abri && !h.saut) { toucher(); const pris = Math.min(30 * dt, 90 - (vg.pris || 0)); if (pris > 0) { vg.pris = (vg.pris || 0) + pris; blesser(pris, 'continu'); vg.aff = (vg.aff || 0) + pris; if (vg.aff >= 9.99) { vg.aff -= 10; mot('−10', '#ff6a4a', h.x + (Math.random() - 0.5) * 0.5, h.y, 2.3, 0.85); } } }   // (30 points par seconde, 90 au plus pour une vague : § 18.14)
+  else if (brule && !abri && !h.saut) { toucher(); const pris = Math.min(90 / VAGUE_BRULE * dt, 90 - (vg.pris || 0)); if (pris > 0) { vg.pris = (vg.pris || 0) + pris; blesser(pris, 'continu'); vg.aff = (vg.aff || 0) + pris; if (vg.aff >= 9.99) { vg.aff -= 10; mot('−10', '#ff6a4a', h.x + (Math.random() - 0.5) * 0.5, h.y, 2.3, 0.85); } } }   // (90 au plus pour une vague : § 18.14 ; depuis le 7 déc. à 20 h, en VAGUE_BRULE s, le temps que l'anneau passe)
   let I = 0;
   const pp = imgDe(h.x, h.y, 0), lu = V > 0.01 && !vg.secours ? lumiereVague(pp.u, pp.v) : null;
   if (lu) {   // (la couleur de la vidéo sous ses pieds ; plus elle s'est allumée par rapport à la nuit, plus il prend sa lumière ; dans l'abri, beaucoup moins)
