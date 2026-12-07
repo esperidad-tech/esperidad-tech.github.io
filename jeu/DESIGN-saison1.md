@@ -2,6 +2,8 @@
 
 ## La Bible du jeu : elle fait foi
 
+> **Nouveau (7 décembre, 22 h 41) : la phase 3 contre Raban, version 7 (§ 18.34) — en ligne, même adresse : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** : le jeu choisit la finesse des grosses zones selon ce que l'appareil tient (pour l'ordinateur de Romain) ; nouvelle explosion quand on n'a pas mis son bouclier ; la boule est criée 2 s plus tôt et le bouclier dure 5 s. Pas encore jouée par Romain.
+>
 > **Nouveau (7 décembre, 20 h 02) : la phase 3 contre Raban, version 6 (§ 18.33) — en ligne, même adresse : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** : les grosses zones plus nettes ; moins lourd sur ordinateur ; plus de tremblement d'écran sur les grosses zones (la boule, si) ; la partie de Raban à viser devient toute dorée, avec des paillettes dorées (la lumière d'Elyra), sur la tablette qui a l'info. Pas encore jouée par Romain.
 >
 > **Nouveau (7 décembre, 19 h 34) : la phase 3 contre Raban, version 5 (§ 18.32) — en ligne, même adresse : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** : trois nouvelles grosses zones bien rouges (un immense corbeau puis une inondation ; des piliers de lumière puis une mer de lave ; trois tornades puis une mer qui tourbillonne), montrées telles quelles ; vidéos allégées (1920 px au lieu de 2880) pour ne plus ralentir le jeu ; la salle ne devient plus rose pendant la préparation des gros sorts. Pas encore jouée par Romain.
@@ -8611,3 +8613,30 @@ dorées**, comme si **Elyra donnait des indices**.
 
 **À vérifier par Romain** : la netteté des zones ; la fluidité sur l'ordinateur ; la partie dorée assez claire (et pas trop). **Pas fait** : les
 sons (R : plus tard).
+
+### 18.34 La phase 3 contre Raban, version 7 (7 décembre, 22 h 14 → 22 h 41) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796679689-5a03`) ; PAS ENCORE JOUÉE PAR ROMAIN
+
+**Ce que Romain a dit (à la voix)** :
+- 22 h 14 : sur l'ordinateur, **tout rame dès que Raban fait un gros sort**, puis c'est la catastrophe, **il n'arrive plus à rattraper** ;
+  c'est **toujours un peu flou** ; **le doré sur l'armure, c'est bien** (§ 18.33). Réponses aux questions : **Windows + Chrome** ; le flou,
+  **sur l'ordinateur seulement** ; la version 3, il ne sait plus.
+- 22 h 28 : l'effet de la boule qui s'écrase **sur le bouclier : plutôt bien fait** ; l'explosion **sur le héros sans bouclier : vraiment très très
+  moche, à refaire**.
+- 22 h 31 : **le temps est vraiment trop court : au moins 2 secondes de plus, pour avoir le temps de réagir** (compris comme : le temps entre le
+  cri « Bouclier, vite ! » et l'impact de la boule).
+
+**Ce qui est construit** (détail : `jeu/maquettes/phase3-raban/LISEZ-MOI.md`, en tête) :
+1. **L'ordinateur** : la vidéo des grosses zones est ce qui pèse. Le jeu la recalait par des sauts quand elle traînait. Sur l'ordinateur, chaque
+   saut la faisait traîner davantage : c'est le « n'arrive plus à rattraper ». **Plus aucun saut** : elle accélère un peu si elle traîne.
+   **Trois finesses de vidéo** : au chargement, un essai d'une seconde mesure ce que l'appareil tient (net sur un iPhone, plus léger sur un
+   ordinateur qui peine). Pendant le combat, si une zone fait ramer, les suivantes passent plus légères. La netteté de l'écran ne baisse plus
+   à cause d'une zone et **remonte** quand tout va bien (avant, elle restait basse : c'était une partie du flou sur l'ordinateur).
+   Claude ne peut pas l'essayer sur un vrai Windows : **à vérifier par Romain**. Si ça rame encore, la ligne du bas du menu pause donne les
+   chiffres.
+2. **L'explosion sans bouclier, refaite** : une boule de feu rouge-orangé avec un anneau de choc et des braises, d'environ 3 m autour du héros,
+   2 secondes ; elle n'est jamais coupée. Celle sur le bouclier ne change pas.
+3. **2 secondes de plus pour la boule** : « Bouclier, vite ! » est crié 4,8 s avant l'impact (avant : 2,8 s). **Le bouclier dure 5 s** (avant :
+   3 s) : sinon, levé dès le cri, il serait retombé avant l'impact. Les coéquipiers robots font pareil. La recharge ne change pas (10 s).
+
+**À vérifier par Romain** : l'ordinateur pendant les gros sorts ; la nouvelle explosion ; le temps pour la boule ; le bouclier de 5 s, qui protège
+aussi plus longtemps des éclairs (à dire s'il rend le combat trop facile). **Pas fait** : les sons (R : plus tard).

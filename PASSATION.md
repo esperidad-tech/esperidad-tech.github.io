@@ -1,8 +1,19 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 20 h 28)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 22 h 50)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
-**7 décembre, 20 h 02 — PHASE 3 CONTRE RABAN, VERSION 6 (LES RETOURS DE ROMAIN DE 19 H 46) : EN LIGNE, PAS ENCORE JOUÉE** —
+**7 décembre, 22 h 41 — PHASE 3 CONTRE RABAN, VERSION 7 (LES RETOURS DE ROMAIN DE 22 H 14 À 22 H 31) : EN LIGNE, PAS ENCORE JOUÉE** —
+https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796679689-5a03`). Romain : l'ordinateur (**Windows + Chrome**) rame dès un gros
+sort et « n'arrive plus à rattraper » ; le flou : **sur l'ordinateur seulement** (l'iPhone est fluide et net) ; le doré sur Raban : « c'est
+bien ». Fait : plus aucun saut dans les vidéos en pleine lecture (elles accélèrent un peu si elles traînent) ; les zones en **trois finesses**
+(2880 / 1920 / 1280 px) choisies par un **essai de 1,2 s au chargement** puis ajustées pendant le combat ; la finesse de l'écran ne baisse plus
+à cause d'une zone et **remonte** quand ça va mieux ; le menu pause montre la finesse des zones et l'essai. **L'explosion sans bouclier refaite**
+(R : « très très moche ») : boule de feu rouge-orangé (Seedance, job `695a8870`, `v7/explosion.py`). **2 s de plus pour réagir à la boule**
+(R) : criée 4,8 s avant, bouclier de 5 s. Tout : `jeu/maquettes/phase3-raban/LISEZ-MOI.md` (en tête) et Bible § 18.34. GitHub : commit `5263113`.
+**Attendu de Romain** : l'ordinateur suit-il enfin pendant les gros sorts (sinon : les chiffres du menu pause, ligne du bas) ; la nouvelle
+explosion ; le temps pour la boule.
+
+**7 décembre, 20 h 02 — PHASE 3 CONTRE RABAN, VERSION 6 (LES RETOURS DE ROMAIN DE 19 H 46) : JOUÉE, REMPLACÉE PAR LA VERSION 7** —
 https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796670144-3712`). Romain : zones « trop floues » → les trois vidéos de la v5
 agrandies en 4K (ByteDance aigc) puis réduites à 2880 px avec un peu de netteté (`v6/preparer_zones.py`, 12–16 Mo chacune ; la source reste
 douce par nature). « Sur l'ordinateur, pas fluide ; sur l'iPhone, fluide » → nombre de points dessinés plafonné (2,3 M ; iPhone pas touché),
