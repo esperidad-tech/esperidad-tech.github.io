@@ -2225,6 +2225,7 @@ function lumiereVague(px, py) {
   for (let j = j0 - 1; j <= j0 + 1; j++) for (let i = i0 - 1; i <= i0 + 1; i++) { const k = (j * 96 + i) * 4; for (let c = 0; c < 3; c++) { v[c] += li(LV.img[k + c]); r[c] += li(LV.ref[k + c]); } }
   return { v: v.map(a => a / 9), r: r.map(a => a / 9) };
 }
+const ABRI_FONDU = 0.9;
 const debout = c => c.etat === 'plante' || c.etat === 'impact' || (c.etat === 'brise' && c.tb < BRISE_CASSE);
 function cristalSurLeChemin(x0, y0, x1, y1) {   // (le premier cristal debout que coupe ce bout de trajet : l'endroit où la note le touche)
   const dx = x1 - x0, dy = y1 - y0, L2 = dx * dx + dy * dy, R = CR.rayon + 0.15; let mieux = null;
@@ -2509,7 +2510,10 @@ function avancerCristaux(dt, t) {   // le sort des cristaux, puis les cristaux t
     if (T > 1 && vg.actifs.every(c => c.etat === 'plante')) { vg.tc = -1; if (vg.casseApres) { vg.casseApres = false; briserCristaux(); } }   // (le sort est fini : les cristaux restent jusqu'à la vague — sauf si les crevasses se sont ouvertes pendant leur chute : nettoyerPlace)
   }
   const cri = fondMat.uniforms.cri.value;
-  vg.actifs.forEach(c => { if (debout(c) && c.etat !== 'brise') cri[c.k].set(c.x, c.y, CR.abri, 1); else cri[c.k].w = 0;
+  // (8 déc., 0 h 38, Romain : « les zones de sûreté derrière les cristaux, en forme de triangle, ils disparaissent d'un coup et c'est moche.
+  // Fais-les disparaître en fondu ») : quand le cristal commence à casser, son abri s'efface en ABRI_FONDU s (le dessin seulement)
+  vg.actifs.forEach(c => { c.abriW = debout(c) && c.etat !== 'brise' ? 1 : Math.max(0, (c.abriW ?? 0) - dt / ABRI_FONDU);
+    if (c.abriW > 0) cri[c.k].set(c.x, c.y, CR.abri, c.abriW * c.abriW * (3 - 2 * c.abriW)); else cri[c.k].w = 0;
     // (Romain, 5 déc. : « quand le cristal se brise, il faut qu'il ait la même teinte, exactement pareil » : planté, il montre déjà la
     // première image du film de son bris, à l'arrêt ; quand il casse, le film repart de là. Sans cette image : l'image fixe, comme avant.)
     if (c.etat === 'plante') { const Vb = VID.brise[c.grp]; c.mesh.material.uniforms.t.value = Vb.image0 && !Vb.parti ? Vb.tex : texPlante; } });

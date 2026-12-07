@@ -183,11 +183,26 @@ function direVoix(t, g, reaction) {
 }
 /* une attaque qu'il annonce : elle passe avant tout ; s'il était en train de rire ou de grogner, le cri s'éteint vite (en fondu) pour la laisser
    passer ; s'il annonçait déjà autre chose, la nouvelle attaque passe sans phrase (comme avant) */
+/* (8 déc., 0 h 38, Romain : « à la fin, Grosbec, il dit "je vous tiens" en boucle. Parce qu'il a qu'une seule réplique pour sa main […]
+   T'es pas obligé de mettre des répliques à chaque fois qu'il fait l'attaque de sa main. Et après, tu peux mettre des onomatopées aussi ») :
+   une attaque qui revient avant REPOS s (30 s s'il n'a plus qu'une phrase pour elle, 15 sinon) n'a pas de phrase : une fois sur deux, un cri
+   qui va avec (CRI_DE), sinon rien. */
+const CRI_DE = { geste: ['effort', 'rire'], gelez: ['effort', 'rire'], chaleur: ['effort', 'rire'], ciel: ['rire', 'effort'], brulez: ['rire', 'effort'],
+  genoux: ['effort'], lanterne: ['effort', 'rire'], toucher: ['rire', 'moque'], dansez: ['rire'], bulle: ['enerve'], reparez: ['enerve'], contre: ['aie'], tapis: ['rireFort'] };
+const DERNIERE_FOIS = {};
+const phrasesDe = g => Object.keys(ECH).filter(k => k.startsWith('voix-' + g) && /^[0-9]+$/.test(k.slice(5 + g.length)) && !enleve(k)).length;
 export function sonVoix(nom) {
   SONS.joues['voix-' + nom] = (SONS.joues['voix-' + nom] || 0) + 1; SONS.voix = nom;
   if (!A || !SONS.actif) return; const t = AC.currentTime + 0.02;
   if (t < voixFin - 0.3) { if (!voixReaction || !voixH) return; finirSon(voixH, AC.currentTime, 0.15); voixFin = 0; }
-  direVoix(voixReaction && voixFin === 0 ? t + 0.12 : t, groupeDe(nom), false);   // (7 déc., 15 h 29 : « il faudrait pas que ça soit forcément toujours les mêmes dialogues » : trois répliques par attaque)
+  let g = groupeDe(nom);
+  const n = phrasesDe(nom), repos = n <= 1 ? 30 : 15, tot = t < (DERNIERE_FOIS[nom] ?? -1e9) + repos;
+  if (tot && CRI_DE[nom] && !CRI_DE[nom].includes(g)) {   // (trop tôt pour une phrase : un cri, ou rien)
+    SONS.joues['repos-' + nom] = (SONS.joues['repos-' + nom] || 0) + 1;
+    if (Math.random() < 0.5) return;
+    const L = CRI_DE[nom].filter(aDesVoix); if (!L.length) return; g = L[Math.floor(Math.random() * L.length)];
+  }
+  if (direVoix(voixReaction && voixFin === 0 ? t + 0.12 : t, g, false) && !(CRI_DE[nom] || []).includes(g)) DERNIERE_FOIS[nom] = t;   // (7 déc., 15 h 29 : « il faudrait pas que ça soit forcément toujours les mêmes dialogues » : trois répliques par attaque)
 }
 /* une réaction (il rit quand un héros prend un gros coup, grogne quand on lui casse quelque chose…) : jamais par-dessus une autre voix ; pas plus
    d'une toutes les 3 s ; chaque famille attend o.pause s (5 par défaut) avant de revenir ; o.chance : pas à chaque fois */

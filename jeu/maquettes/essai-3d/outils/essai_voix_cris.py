@@ -28,12 +28,17 @@ with sync_playwright() as p:
     time.sleep(0.3); E("__essai.sonVoix('ciel')"); d = E('__essai.SONS.dit'); regle('une attaque annoncée coupe le rire (fondu) et passe', d == 'voix-ciel1', d)
     fin(); r = E("__essai.sonReaction('aie')"); r2 = E("__essai.sonReaction('enerve')"); regle('deux réactions de suite : la deuxième attend', r is True and r2 is False, (r, r2))
     r3 = E("__essai.sonReaction('enerve', { fort: true })"); d = E('__essai.SONS.dit'); regle('un grand moment (fort) passe quand même', r3 is True and d.startswith('voix-enerve'), d)
-    vus = {'contre': set(), 'tapis': set()}
-    for k in range(7):
-        for g in ('contre', 'tapis'):
-            fin(); E("__essai.sonVoix('%s')" % g); vus[g].add(E('__essai.SONS.dit').rstrip('0123456789'))
-    regle('« contre » se mélange aux « aïe »', vus['contre'] == {'voix-contre', 'voix-aie'}, sorted(vus['contre']))
-    regle('« au tapis » se mélange aux grands rires', vus['tapis'] == {'voix-tapis', 'voix-rireFort'}, sorted(vus['tapis']))
+    # (8 déc., 0 h 38 : « je vous tiens » en boucle) : une attaque qui revient trop tôt n'a pas de phrase — un cri qui va avec, ou rien
+    def dit(g):
+        fin(); avant = E('__essai.SONS.dits || 0'); E("__essai.sonVoix('%s')" % g); return E('__essai.SONS.dit') if E('__essai.SONS.dits || 0') > avant else None
+    G = [dit('geste') for k in range(7)]
+    print('      sa main, 7 fois de suite (toutes les 4 s) :', G, flush=True)
+    regle('« Je vous tiens ! » une seule fois en 30 s', G.count('voix-geste3') == 1, G.count('voix-geste3'))
+    regle('les autres fois : un cri (effort, rire) ou rien', all(d is None or d.rstrip('0123456789') in ('voix-effort', 'voix-rire') for d in G if d != 'voix-geste3') and G.count(None) >= 1, G)
+    C = [dit('contre') for k in range(5)]
+    regle('« contre » : une phrase au plus, et des « aïe »', C.count('voix-contre1') <= 1 and any(d and d.startswith('voix-aie') for d in C), C)
+    T = [dit('tapis') for k in range(5)]
+    regle('« au tapis » se mélange aux grands rires', all(d is None or d.rstrip('0123456789') in ('voix-tapis', 'voix-rireFort') for d in T) and any(d and d.startswith('voix-rireFort') for d in T), T)
     # un vrai combat : le héros se fait taper, les sorts partent, les orbes tombent
     E("__essai.avancer(0.2); __essai.P2.reg.pisteur = 3; document.querySelector('#bCombat').click(); __essai.avancer(0.1)")
     for k in range(240):

@@ -1,4 +1,4 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 0 h 30 ; essai en vraie 3D : 8 décembre, 0 h 25)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 0 h 50 ; essai en vraie 3D : 8 décembre, 0 h 49)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
@@ -15,6 +15,10 @@ GitHub : commit `c5e1a6d`. **Attendu de Romain** : les sons et la voix lui plais
 **Droits des sons (Romain, 8 déc. 0 h 20)** : on garde les sons Epidemic Sound tant que le jeu reste familial ; **avant toute vente**, ils ne
 sont très probablement pas couverts (abonnement Business d'Epidemic Sound, ou les refaire avec des banques pour jeux comme Sonniss) —
 Bible § 18.35.
+
+**8 décembre, 0 h 49 — ESSAI EN VRAIE 3D : ABRIS EN FONDU ; « JE VOUS TIENS » PLUS EN BOUCLE (EN LIGNE, version `1796687325-dddd`)** —
+`ABRI_FONDU` (`avancerCristaux`, `c.abriW`) ; `sonVoix` : `CRI_DE`, `DERNIERE_FOIS` (une phrase par attaque toutes les 30 s / 15 s, sinon un cri
+ou rien). Essais : `essai_abri_fondu.py`, `essai_voix_cris.py`. README de l'essai et Bible § 18.21.
 
 **8 décembre, 0 h 25 — ESSAI EN VRAIE 3D : LES 70 SONS REFAITS ; 45 CRIS DE GROSBEC (EN LIGNE, version `1796685818-6cb0`)** —
 sons générés pour nous (Mirelo par Higgsfield ; « combat », « victoire » : ElevenLabs Music) : `origine/sons-higgsfield/8dec/`, `<nom>-8.mp3`,

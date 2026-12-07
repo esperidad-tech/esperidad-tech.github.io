@@ -1239,6 +1239,21 @@ Romain, par écrit, 16 h 14, après avoir rejoué la version de 15 h 49 : « La 
   préparé en cours de jeu) ; photos : `captures/retours-6dec/2-*.jpg`, `7-*.jpg`. **Pas vérifié** : sur un vrai téléphone ; la
   difficulté du deuxième tiers avec deux orbes (personne n'y a joué).
 
+### Les abris s'effacent en fondu ; « Je vous tiens ! » plus en boucle (8 décembre ; en ligne à 0 h 49, version 1796687325-dddd)
+
+Romain, 0 h 38 : « Les zones de sûreté derrière les cristaux, là, en forme de triangle, ils disparaissent d'un coup et c'est moche. Fais-les
+disparaître en fondu. Et à la fin, Grosbec, il dit "je vous tiens" en boucle. Parce qu'il a qu'une seule réplique pour sa main […]. T'es pas
+obligé de mettre des répliques à chaque fois qu'il fait l'attaque de sa main. Et après, tu peux mettre des onomatopées aussi. »
+
+- **Les abris** (`avancerCristaux`, `ABRI_FONDU` = 0,9 s) : quand un cristal commence à casser, le dessin de son abri (la goutte et son bord
+  de flamme) s'efface en douceur au lieu de disparaître d'un coup (`c.abriW`, adouci). Le jeu ne change pas : l'abri compte comme avant
+  (`abrite`). Vérifié : `outils/essai_abri_fondu.py` (chaque abri passe de plein à éteint en 0,85 s, 24 à 25 valeurs entre les deux) ;
+  photos `captures/abri-8dec/`.
+- **Les phrases qui reviennent trop vite** (`src/sons.js`, `sonVoix`) : une attaque qui revient moins de 30 s après sa phrase (15 s si elle en
+  a plusieurs) n'a pas de phrase : une fois sur deux un cri qui va avec (`CRI_DE` : sa main → grognement ou rire ; l'annonce des cristaux →
+  rire ; la bulle → énervé…), sinon rien. Vérifié (`essai_voix_cris.py`) : sa main 7 fois de suite → « Je vous tiens ! » une fois, puis
+  des grognements, des rires et des silences.
+
 ### Les 70 sons refaits ; les cris de Grosbec (8 décembre ; en ligne à 0 h 25, version 1796685818-6cb0)
 
 Romain, 7 déc., 23 h 29 : « Est-ce que tu peux relancer des onomatopées de Grosbec pour caler des endroits où il n'y a plus du tout de voix ?
