@@ -1,3 +1,86 @@
+# La phase 3 contre Raban — LE JEU EN 3D, VERSION 1 (7 décembre 2026, en ligne à 11 h 46) ; plus bas, les images (6 et 7 décembre)
+
+**En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version `1796640387-4920`). **Pas encore jouée par Romain.**
+
+Demande de Romain (7 décembre, à la voix, 10 h 48 – 10 h 50) : Raban en forme de combat (énergie, il vole, très menaçant) ; « les quatre
+héros en 3D (normalement on les a) » ; « les villageois principaux des enquêtes 1, 2, 3 » en 3D d'après leurs images du jeu ; « tu
+m'animes tout ça, tu fais les lumières, tu me les intègres dans le décor » ; « les 4 jeux en synchronisé, comme on en avait parlé, avec
+de jolis effets » faits en vidéo avec Higgsfield (« les zones qu'il fait exploser ») ; « toute la phase 3 […] je te ferai mes corrections
+après. Allez au travail. » Puis (11 h 10) : « Tu peux publier sur GitHub quand tu veux. »
+
+## Ce que c'est
+- **Les règles sont celles de la maquette v4** (`../phase3-essai/`, Bible § 18.19), reprises telles quelles : les deux combats (le premier
+  perdu au tambour, le film du village, le gros bouton jaune GO, le deuxième), la partie faible commune montrée sur une seule tablette,
+  le rebond (15), les éclairs, les grosses zones annoncées 6 s avant avec un seul endroit sûr, la méga attaque et le bouclier, le code des
+  quatre symboles, « On reprend », les quatre tablettes calées sur le même numéro (aucun réseau), le mode seul avec trois robots.
+- **Ce qui change** : tout se voit en 3D, dans la salle peinte (la salle du Pisteur explosée, avec un ciel ajouté au-dessus) :
+  - **la caméra** est celle de la peinture (`jeu/outils/camera.py` : focale 4 800 px, plongée 26°, hauteur 6,8 m, trouvée sur le sol
+    peint : la bande d'or du milieu, les lignes qui fuient, le cercle d'or) ; un pas des règles = un mètre ; x = X + 12, y = Z + 24 ;
+  - **le sol où l'on marche** : un contour tiré de la peinture (`SOL` dans `src/regles.js`) ; les trois endroits sûrs = **la lanterne**
+    (à gauche, dans le temple), **la statue d'Elyra** (la statue cassée, à droite), **la fontaine** (devant à droite) ; (C) chacun a sa
+    taille (`r`, `sur`) ;
+  - **les quatre héros** : les modèles de l'essai en vraie 3D (Barde, Pisteur, Sage, Alchimiste) et leurs mouvements (course, marche,
+    saut, projeté) ; l'attaque et le soin jouent un geste de la bibliothèque, calé sur les 3 s (2 s pour le soin) : le geste avance avec la
+    charge et la main lâche le sort au moment où il part ; mes trois amis suivent et font leur geste d'attaque de temps en temps ;
+  - **le villageois de ma tablette** (C) : Gaspard pour l'Alchimiste, Mélusine pour le Barde, Tim pour le Pisteur, Odette pour le Sage ;
+    il court vers l'endroit sûr, fait de grands signes (« Wave_for_Help ») quand il montre sa bulle ; **la bulle montre le vrai objet**
+    (la découpe de la lanterne, de la statue ou de la fontaine dans la peinture) ;
+  - **Raban**, 3,5 m, flotte au-dessus du cristal éclaté : son modèle (Tripo) en forme d'énergie (une double enveloppe rouge qui brille sur
+    les bords, des volutes qui tournent autour de ses mains, ses pieds, sa tête, son torse, la colonne d'énergie filmée derrière lui, une
+    lumière rouge par-dessous) ; ses gestes : il lance ses sorts (« mage_soell_cast ») pendant le combat, il charge (« Charged_Spell_Cast »)
+    avant une grosse zone ou une méga attaque, il frappe le sol (« Angry_Ground_Stomp ») au moment de la zone et pendant le tambour, il
+    encaisse (« Hit_Reaction ») quand un sort porte ; il suit mon héros du regard ; ses six parties à toucher suivent ses os ;
+  - **la grosse zone** : pendant l'annonce, les fissures rouges peintes s'allument et courent depuis le cristal ; puis la vidéo d'éruption
+    (Seedance, faite à partir de la peinture, recalée au pixel : `origine/videos/eruption-calage.json`) ; à la frappe, des jaillissements
+    d'énergie (la vidéo d'impact, trois copies décalées) partout sur le sol sauf à l'endroit sûr, cerné d'or ; le sol rougit ;
+  - **la méga attaque** : le rayon de Raban et l'éclat filmé sur le visé ; **les éclairs** de sa main au héros ; **le bouclier** : la bulle
+    d'hexagones, dorée (la pierre du village) ;
+  - **la mort** (C) : on voit d'abord ce qui nous a tués (0,9 s), puis le noir et blanc et plus que le décor (R) ;
+  - **le film du village** : tout le village accourt en 3D (Odette, Gaspard, Mélusine, Tim, Victor) vers les héros, la lumière de la pierre.
+- **Les objets qui passent devant les personnages** : la statue d'Elyra, la fontaine, la lanterne (`occ.py` : contours tracés à la main sur
+  la peinture, posés à la profondeur de leur pied). **Pas l'arbre** (presque hors du sol où l'on marche).
+
+## Les modèles (Higgsfield / Tripo, environ 330 crédits : rigging 25 × 8, Tripo 6 × environ 20)
+- **Raban** : la planche 552fa05d → 4 vues → Tripo multivues (`1cb380ed`) → tourné face à nous → 5 mouvements (`origine/travaux-higgsfield-3d.txt`).
+- **Les villageois** : leurs images du jeu (`Persos.pnj`) → une planche 3 vues dans le style des héros (Nano Banana 2.1 : Gaspard
+  `b4e9d7d9`, Mélusine `1f2cbbcc`, Odette `4ad12db3`, Tim `c8240f67`, Victor `815b5b8b` ; `origine/villageois/`) → 4 vues → Tripo
+  multivues → allégés à 30 000 triangles (`jeu/outils/preparer-rig.mjs`) → articulés avec 4 mouvements chacun (attente, marche, course,
+  appel). Mimi (le chat d'Odette) et le chien de Tim ne sont pas faits.
+- `jeu/outils/base-web.mjs` (images en WebP 1024), `heros_anim.mjs` (le mouvement seul), `englb.py` (le .glb en base64 dans un .json :
+  la page Claude ne sert pas les .glb) → `jeu/site/`.
+
+## Les vidéos (Seedance 2.5, payées par le « cashback » : 0 crédit)
+- `eruption.mp4` (`ecd8f6ae`, à partir de la peinture, 21:9) ; `impact.mp4` (`c6592def`, éclat rouge sur fond noir) ; `colonne.mp4`
+  (`cc8c8cc5`, colonne d'énergie rouge en boucle, sur fond noir).
+- **Le ciel ajouté** (Nano Banana 2.1 en retouche avec masque, `d97a57a9`, gardé ; l'autre, étoilé : `4cf78c00`) : 883 px au-dessus de la
+  peinture (`origine/ciel/composer.py` : la peinture gardée pixel pour pixel, seule la bande du haut vient du résultat, recalée, fondu de
+  50 px) → `origine/salle-phase3-avec-ciel.jpg`. Sans lui, Raban sortait de l'écran par le haut.
+
+## Les fichiers (`jeu/`)
+- `src/regles.js` : les règles de la v4, avec la salle explosée (le sol, les lieux, Raban) ; `src/pilote.js`, `src/effets.js`, `src/ecrans.js`,
+  `src/page.html` : repris de la v4 (petits changements marqués « 7 déc. ») ;
+- `src/monde.js` : **le monde en 3D** (three.js) : la peinture et ses effets (une seule passe : fissures, éruption, frappe, noir et blanc),
+  les découpes, les personnages, Raban et son énergie, les jaillissements ;
+- `src/dessin3d-tete.js` + `src/dessin3d-corps.js` : ce qui se dessine par-dessus (éclairs, attaques, bouclier, réticule, partie qui bouge,
+  bulle, haut de l'écran) ; `construire.py` y ajoute des fonctions reprises telles quelles de la v4 (`src/dessin.js`).
+- **Refaire la page** : `cd jeu/outils && npm install && cd .. && python3 construire.py` → `jeu/site/index.html` ; publier tout `jeu/site/`
+  avec `publish_files` sur l'identifiant ci-dessus (`base_version` = la version en ligne).
+- **Essais** : `python3 tests/voir.py <debut 1|2|3> <héros> <secondes…>` (photos) ; `python3 tests/zone.py <héros>` (une grosse zone en vrai temps).
+
+## Vérifié / pas vérifié
+- Vérifié (navigateur sans écran, sans carte graphique) : tout charge en 1 s en local, aucune erreur ; les deux combats, le tambour, le film
+  du village, une grosse zone (annonce, éruption, jaillissements, endroit sûr cerné d'or), le noir et blanc ; les règles tournent (node).
+- **Pas vérifié** : un vrai téléphone (la vitesse ! le moteur sans carte graphique fait 4 à 5 images par seconde, ça ne dit rien d'un
+  iPhone) ; le poids de la page (37 Mo : à surveiller en 4G) ; les quatre tablettes ensemble ; les attaques des héros vues de près ; le
+  rayon de la méga attaque.
+- **Choix de Claude qui attendent Romain** (C) : les trois repères (lanterne, statue d'Elyra, fontaine — l'arbre reste un décor) ; un
+  villageois par héros ; la taille de Raban (3,5 m) ; la vitesse des héros (4 m/s) ; 0,9 s de couleur avant le noir et blanc.
+- **Pas fait** : l'acide (abandonné en v4) ; des sons à part pour Raban ; l'arbre devant les personnages ; Mimi et le chien.
+
+
+---
+
 # La phase 3 contre Raban — la salle, Raban et Elyra (6 décembre 2026, à partir de 16 h 54 ; 2ᵉ tour à 18 h 10 ; 3ᵉ tour à 19 h 35 ; 4ᵉ tour à 20 h 20 ; 5ᵉ tour le 7 décembre, 10 h 20)
 
 Demande de Romain (par écrit, 16 h 54) : « On va commencer à pouvoir attaquer la phase 3. Travaille avec Higgsfield pour générer la

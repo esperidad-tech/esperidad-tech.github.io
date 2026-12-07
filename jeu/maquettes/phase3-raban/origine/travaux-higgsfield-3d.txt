@@ -1,0 +1,31 @@
+# rigging des villageois (Higgsfield 3d_rigging, 8 crédits chacun) — 7 décembre, ~11 h 15
+# modèles : Tripo multivues allégés 30 000 triangles, tournés face à +z (preparer-rig.mjs) ; medias :
+# gaspard e3cbd984 (1,70 m) melusine 07d59c7f (1,65) odette b79d3228 (1,55) tim 23e3c088 (1,35) victor db0a7d0d (1,75)
+# Tripo multivues : gaspard 85d18d1d, melusine 39c04399, odette b319a87e, tim 66535f25, victor 16648e78
+gaspard attente 822763b8-1419-4dca-8c51-37a0bf7e35b8
+gaspard marche 7daf9dd6-1277-4757-b8a9-d09c6e3d939f
+gaspard course 861ceccf-037e-4b16-9b8d-7ed9bf0753a7
+gaspard appel 801b0d19-7834-416d-b6fe-d110eb51fa06
+melusine attente 1cfefcaa-9839-4910-af8e-6ce25a2f2c41
+melusine marche dca614db-f117-4bb9-82dd-67dc96054141
+melusine course 99e68400-9f11-42f5-a27f-904a2d36d1fa
+melusine appel 6859dfe8-ac09-4f47-bf13-aba30f6817ce
+odette attente f11e13cb-d24b-4456-a294-6113696ad714
+odette marche a662ce06-fe81-4b5f-8a21-e582b2a8c71a
+odette course 6d1954b3-b54e-40ea-b14b-380feea10085
+odette appel af0fcc09-1255-4173-9205-f2791a8eaf43
+tim attente 518d061e-c460-4af7-b5d3-c36fea47f4fd
+tim marche d53c6505-b7c2-4154-9230-b13780aa2f3c
+tim course f68131fc-1d0f-4260-9230-3b807a4aa750
+tim appel 941027a8-17f1-4359-bb8c-ef9a9463ed9c
+victor attente 7bb27066-7352-490f-ba96-bb16ebda96b9
+victor marche 2e2362ba-ebfd-4f70-a072-eb7cda2ab2ff
+victor course d0a047bc-29e9-48e9-a89f-64d4da611501
+victor appel 4e41e8fc-f0c9-4c2c-af6a-88e9d2b3b343
+# Raban (modèle Tripo 1cb380ed tourné, media ecddb708, 2,2 m) :
+raban attente 15de11b0-29e6-4d3c-ba66-a05d7c22d50e
+raban sort bc24f462-37b9-48e0-8994-a08b1f0c5721
+raban charge 1c9b4cc0-74f9-4bc3-a8ba-58586e017221
+raban touche e53af1e6-9d90-4af7-a0b9-2ad1dd68fc42
+raban colere a6d2ff64-fd06-484f-af97-e422c9546478
+videos: zone-eruption ecd8f6ae-65c0-47e8-b7fa-527839f8e85b ; impact c6592def-a77f-4c92-9722-c45f62512063 ; colonne-energie cc8c8cc5-3b38-426c-9a66-661b973655be
