@@ -1,0 +1,366 @@
+[
+ {
+  "index": 300,
+  "groupe": "approchez",
+  "noms": [
+   "approchez1",
+   "approchez2",
+   "approchez3"
+  ],
+  "params": {
+   "model": "seedance_2_0",
+   "duration": 12,
+   "resolution": "480p",
+   "generate_audio": true,
+   "genre": "comedy",
+   "aspect_ratio": "16:9",
+   "medias": [
+    {
+     "value": "c7f791ee-5c16-4813-9748-1b788309ee9a",
+     "role": "image_references"
+    },
+    {
+     "value": "f6154e21-28f6-4dd0-ab83-efb9b408801d",
+     "role": "audio_references"
+    }
+   ],
+   "prompt": "Gros plan sur ce vieux maire grincheux, chauve avec des touffes de cheveux blancs, aux commandes de son immense armure de fer, la nuit. C'est un vieillard de 80 ans, un papy colérique et comique, avec exactement la même voix que l'audio de référence : une voix de vieil homme éraillée et chevrotante. Il crie très fort, en français, en articulant bien, avec une pause d'une seconde entre chaque réplique :\n1. Ricanant, menaçant, puis il crie : « Approchez, petits héros… approchez ! »\n2. Moqueur, avec un petit rire de vieux : « Ha ! Vous croyez pouvoir battre ma belle armure ? »\n3. Furieux, il hurle : « Je vais vous apprendre le respect, moi ! »\nAucune musique, aucun bruitage, aucune autre voix : seulement sa voix."
+  }
+ },
+ {
+  "index": 301,
+  "groupe": "ciel",
+  "noms": [
+   "ciel1",
+   "ciel2",
+   "ciel3"
+  ],
+  "params": {
+   "model": "seedance_2_0",
+   "duration": 12,
+   "resolution": "480p",
+   "generate_audio": true,
+   "genre": "comedy",
+   "aspect_ratio": "16:9",
+   "medias": [
+    {
+     "value": "c7f791ee-5c16-4813-9748-1b788309ee9a",
+     "role": "image_references"
+    },
+    {
+     "value": "f6154e21-28f6-4dd0-ab83-efb9b408801d",
+     "role": "audio_references"
+    }
+   ],
+   "prompt": "Gros plan sur ce vieux maire grincheux, chauve avec des touffes de cheveux blancs, aux commandes de son immense armure de fer, la nuit. C'est un vieillard de 80 ans, un papy colérique et comique, avec exactement la même voix que l'audio de référence : une voix de vieil homme éraillée et chevrotante. Il crie très fort, en français, en articulant bien, avec une pause d'une seconde entre chaque réplique :\n1. Il hurle de toutes ses forces, les bras au ciel : « Que le plafond vous tombe sur la tête ! »\n2. Ravi et méchant : « Gare à vos caboches ! »\n3. Il éclate d'un rire de vieillard : « Il pleut des cailloux ! Ha ha ha ! »\nAucune musique, aucun bruitage, aucune autre voix : seulement sa voix."
+  }
+ },
+ {
+  "index": 302,
+  "groupe": "vague",
+  "noms": [
+   "brulez1",
+   "brulez2",
+   "brulez3"
+  ],
+  "params": {
+   "model": "seedance_2_0",
+   "duration": 12,
+   "resolution": "480p",
+   "generate_audio": true,
+   "genre": "comedy",
+   "aspect_ratio": "16:9",
+   "medias": [
+    {
+     "value": "c7f791ee-5c16-4813-9748-1b788309ee9a",
+     "role": "image_references"
+    },
+    {
+     "value": "f6154e21-28f6-4dd0-ab83-efb9b408801d",
+     "role": "audio_references"
+    }
+   ],
+   "prompt": "Gros plan sur ce vieux maire grincheux, chauve avec des touffes de cheveux blancs, aux commandes de son immense armure de fer, la nuit. C'est un vieillard de 80 ans, un papy colérique et comique, avec exactement la même voix que l'audio de référence : une voix de vieil homme éraillée et chevrotante. Il crie très fort, en français, en articulant bien, avec une pause d'une seconde entre chaque réplique :\n1. Il hurle, en étirant le mot : « Brûlez ! »\n2. Jubilant : « Attention, ça va chauffer ! »\n3. En ricanant : « Un peu de lave pour réchauffer mes vieux os ! »\nAucune musique, aucun bruitage, aucune autre voix : seulement sa voix."
+  }
+ },
+ {
+  "index": 303,
+  "groupe": "coup",
+  "noms": [
+   "genoux1",
+   "genoux2",
+   "genoux3"
+  ],
+  "params": {
+   "model": "seedance_2_0",
+   "duration": 12,
+   "resolution": "480p",
+   "generate_audio": true,
+   "genre": "comedy",
+   "aspect_ratio": "16:9",
+   "medias": [
+    {
+     "value": "c7f791ee-5c16-4813-9748-1b788309ee9a",
+     "role": "image_references"
+    },
+    {
+     "value": "f6154e21-28f6-4dd0-ab83-efb9b408801d",
+     "role": "audio_references"
+    }
+   ],
+   "prompt": "Gros plan sur ce vieux maire grincheux, chauve avec des touffes de cheveux blancs, aux commandes de son immense armure de fer, la nuit. C'est un vieillard de 80 ans, un papy colérique et comique, avec exactement la même voix que l'audio de référence : une voix de vieil homme éraillée et chevrotante. Il crie très fort, en français, en articulant bien, avec une pause d'une seconde entre chaque réplique :\n1. Un hurlement de rage : « À genoux ! »\n2. Dans un grognement d'effort : « Prenez ça, galopins ! »\n3. Rigolard, puis il crie le dernier mot : « Un petit coup de poing de papi ! »\nAucune musique, aucun bruitage, aucune autre voix : seulement sa voix."
+  }
+ },
+ {
+  "index": 304,
+  "groupe": "glace",
+  "noms": [
+   "gelez1",
+   "gelez2",
+   "gelez3"
+  ],
+  "params": {
+   "model": "seedance_2_0",
+   "duration": 12,
+   "resolution": "480p",
+   "generate_audio": true,
+   "genre": "comedy",
+   "aspect_ratio": "16:9",
+   "medias": [
+    {
+     "value": "c7f791ee-5c16-4813-9748-1b788309ee9a",
+     "role": "image_references"
+    },
+    {
+     "value": "f6154e21-28f6-4dd0-ab83-efb9b408801d",
+     "role": "audio_references"
+    }
+   ],
+   "prompt": "Gros plan sur ce vieux maire grincheux, chauve avec des touffes de cheveux blancs, aux commandes de son immense armure de fer, la nuit. C'est un vieillard de 80 ans, un papy colérique et comique, avec exactement la même voix que l'audio de référence : une voix de vieil homme éraillée et chevrotante. Il crie très fort, en français, en articulant bien, avec une pause d'une seconde entre chaque réplique :\n1. Il crie, glacial : « Gelez sur place ! »\n2. Narquois, faussement gentil : « Un petit courant d'air, mes chéris ? »\n3. Moqueur : « Attention, ça glisse ! »\nAucune musique, aucun bruitage, aucune autre voix : seulement sa voix."
+  }
+ },
+ {
+  "index": 305,
+  "groupe": "feu",
+  "noms": [
+   "chaleur1",
+   "chaleur2",
+   "chaleur3"
+  ],
+  "params": {
+   "model": "seedance_2_0",
+   "duration": 12,
+   "resolution": "480p",
+   "generate_audio": true,
+   "genre": "comedy",
+   "aspect_ratio": "16:9",
+   "medias": [
+    {
+     "value": "c7f791ee-5c16-4813-9748-1b788309ee9a",
+     "role": "image_references"
+    },
+    {
+     "value": "f6154e21-28f6-4dd0-ab83-efb9b408801d",
+     "role": "audio_references"
+    }
+   ],
+   "prompt": "Gros plan sur ce vieux maire grincheux, chauve avec des touffes de cheveux blancs, aux commandes de son immense armure de fer, la nuit. C'est un vieillard de 80 ans, un papy colérique et comique, avec exactement la même voix que l'audio de référence : une voix de vieil homme éraillée et chevrotante. Il crie très fort, en français, en articulant bien, avec une pause d'une seconde entre chaque réplique :\n1. Il crie : « Sentez la chaleur ! »\n2. En rigolant : « Ça brûle les pieds, hein ? »\n3. Il hurle, ravi : « Dansez sur la pierre brûlante ! »\nAucune musique, aucun bruitage, aucune autre voix : seulement sa voix."
+  }
+ },
+ {
+  "index": 306,
+  "groupe": "doigts",
+  "noms": [
+   "geste1",
+   "geste2",
+   "geste3"
+  ],
+  "params": {
+   "model": "seedance_2_0",
+   "duration": 12,
+   "resolution": "480p",
+   "generate_audio": true,
+   "genre": "comedy",
+   "aspect_ratio": "16:9",
+   "medias": [
+    {
+     "value": "c7f791ee-5c16-4813-9748-1b788309ee9a",
+     "role": "image_references"
+    },
+    {
+     "value": "f6154e21-28f6-4dd0-ab83-efb9b408801d",
+     "role": "audio_references"
+    }
+   ],
+   "prompt": "Gros plan sur ce vieux maire grincheux, chauve avec des touffes de cheveux blancs, aux commandes de son immense armure de fer, la nuit. C'est un vieillard de 80 ans, un papy colérique et comique, avec exactement la même voix que l'audio de référence : une voix de vieil homme éraillée et chevrotante. Il crie très fort, en français, en articulant bien, avec une pause d'une seconde entre chaque réplique :\n1. Il crie, autoritaire : « Plus un geste ! »\n2. Menaçant, en serrant les dents : « Ma main va vous écrabouiller ! »\n3. Triomphant : « Je vous tiens ! »\nAucune musique, aucun bruitage, aucune autre voix : seulement sa voix."
+  }
+ },
+ {
+  "index": 307,
+  "groupe": "lanterne",
+  "noms": [
+   "lanterne1",
+   "lanterne2",
+   "lanterne3"
+  ],
+  "params": {
+   "model": "seedance_2_0",
+   "duration": 12,
+   "resolution": "480p",
+   "generate_audio": true,
+   "genre": "comedy",
+   "aspect_ratio": "16:9",
+   "medias": [
+    {
+     "value": "c7f791ee-5c16-4813-9748-1b788309ee9a",
+     "role": "image_references"
+    },
+    {
+     "value": "f6154e21-28f6-4dd0-ab83-efb9b408801d",
+     "role": "audio_references"
+    }
+   ],
+   "prompt": "Gros plan sur ce vieux maire grincheux, chauve avec des touffes de cheveux blancs, aux commandes de son immense armure de fer, la nuit. C'est un vieillard de 80 ans, un papy colérique et comique, avec exactement la même voix que l'audio de référence : une voix de vieil homme éraillée et chevrotante. Il crie très fort, en français, en articulant bien, avec une pause d'une seconde entre chaque réplique :\n1. Il crie : « Lanterne, à moi ! »\n2. Soulagé, dans un grand soupir : « Ahhh… un peu d'énergie pour papi… »\n3. Content de lui : « Ça fait du bien, ça ! »\nAucune musique, aucun bruitage, aucune autre voix : seulement sa voix."
+  }
+ },
+ {
+  "index": 308,
+  "groupe": "coque",
+  "noms": [
+   "toucher1",
+   "toucher2",
+   "toucher3"
+  ],
+  "params": {
+   "model": "seedance_2_0",
+   "duration": 12,
+   "resolution": "480p",
+   "generate_audio": true,
+   "genre": "comedy",
+   "aspect_ratio": "16:9",
+   "medias": [
+    {
+     "value": "c7f791ee-5c16-4813-9748-1b788309ee9a",
+     "role": "image_references"
+    },
+    {
+     "value": "f6154e21-28f6-4dd0-ab83-efb9b408801d",
+     "role": "audio_references"
+    }
+   ],
+   "prompt": "Gros plan sur ce vieux maire grincheux, chauve avec des touffes de cheveux blancs, aux commandes de son immense armure de fer, la nuit. C'est un vieillard de 80 ans, un papy colérique et comique, avec exactement la même voix que l'audio de référence : une voix de vieil homme éraillée et chevrotante. Il crie très fort, en français, en articulant bien, avec une pause d'une seconde entre chaque réplique :\n1. Il crie, provocateur : « Essayez donc de me toucher ! »\n2. Amusé, en chantonnant, puis il crie le dernier mot : « Tic, tac… tic, tac… boum ! »\n3. Il ricane : « Ma bulle va tout faire sauter ! »\nAucune musique, aucun bruitage, aucune autre voix : seulement sa voix."
+  }
+ },
+ {
+  "index": 309,
+  "groupe": "danse",
+  "noms": [
+   "dansez1",
+   "dansez2",
+   "dansez3"
+  ],
+  "params": {
+   "model": "seedance_2_0",
+   "duration": 12,
+   "resolution": "480p",
+   "generate_audio": true,
+   "genre": "comedy",
+   "aspect_ratio": "16:9",
+   "medias": [
+    {
+     "value": "c7f791ee-5c16-4813-9748-1b788309ee9a",
+     "role": "image_references"
+    },
+    {
+     "value": "f6154e21-28f6-4dd0-ab83-efb9b408801d",
+     "role": "audio_references"
+    }
+   ],
+   "prompt": "Gros plan sur ce vieux maire grincheux, chauve avec des touffes de cheveux blancs, aux commandes de son immense armure de fer, la nuit. C'est un vieillard de 80 ans, un papy colérique et comique, avec exactement la même voix que l'audio de référence : une voix de vieil homme éraillée et chevrotante. Il crie très fort, en français, en articulant bien, avec une pause d'une seconde entre chaque réplique :\n1. Il hurle : « Dansez ! »\n2. En chantonnant, moqueur : « Et un, et deux, et trois ! »\n3. Ravi, il crie : « Allez, on danse, les petits ! »\nAucune musique, aucun bruitage, aucune autre voix : seulement sa voix."
+  }
+ },
+ {
+  "index": 310,
+  "groupe": "bulle",
+  "noms": [
+   "bulle1",
+   "bulle2",
+   "contre1"
+  ],
+  "params": {
+   "model": "seedance_2_0",
+   "duration": 12,
+   "resolution": "480p",
+   "generate_audio": true,
+   "genre": "comedy",
+   "aspect_ratio": "16:9",
+   "medias": [
+    {
+     "value": "c7f791ee-5c16-4813-9748-1b788309ee9a",
+     "role": "image_references"
+    },
+    {
+     "value": "f6154e21-28f6-4dd0-ab83-efb9b408801d",
+     "role": "audio_references"
+    }
+   ],
+   "prompt": "Gros plan sur ce vieux maire grincheux, chauve avec des touffes de cheveux blancs, aux commandes de son immense armure de fer, la nuit. C'est un vieillard de 80 ans, un papy colérique et comique, avec exactement la même voix que l'audio de référence : une voix de vieil homme éraillée et chevrotante. Il crie très fort, en français, en articulant bien, avec une pause d'une seconde entre chaque réplique :\n1. Essoufflé, paniqué : « Pause ! Pause, je répare ! »\n2. Il crie, vexé : « Vous ne m'aurez pas ! »\n3. Il gémit de douleur, comique : « Aïe ! Mes vieux os ! »\nAucune musique, aucun bruitage, aucune autre voix : seulement sa voix."
+  }
+ },
+ {
+  "index": 311,
+  "groupe": "tiers",
+  "noms": [
+   "assez1",
+   "payer1",
+   "fin1"
+  ],
+  "params": {
+   "model": "seedance_2_0",
+   "duration": 12,
+   "resolution": "480p",
+   "generate_audio": true,
+   "genre": "comedy",
+   "aspect_ratio": "16:9",
+   "medias": [
+    {
+     "value": "c7f791ee-5c16-4813-9748-1b788309ee9a",
+     "role": "image_references"
+    },
+    {
+     "value": "f6154e21-28f6-4dd0-ab83-efb9b408801d",
+     "role": "audio_references"
+    }
+   ],
+   "prompt": "Gros plan sur ce vieux maire grincheux, chauve avec des touffes de cheveux blancs, aux commandes de son immense armure de fer, la nuit. C'est un vieillard de 80 ans, un papy colérique et comique, avec exactement la même voix que l'audio de référence : une voix de vieil homme éraillée et chevrotante. Il crie très fort, en français, en articulant bien, avec une pause d'une seconde entre chaque réplique :\n1. Furieux, il hurle : « Assez ! Vous avez cabossé ma belle armure ! »\n2. Hors de lui, il hurle de rage : « Mon casque ! Vous allez me le payer ! »\n3. Désespéré, la voix qui se brise : « Non… non ! Pas mon armure ! »\nAucune musique, aucun bruitage, aucune autre voix : seulement sa voix."
+  }
+ },
+ {
+  "index": 312,
+  "groupe": "tapis",
+  "noms": [
+   "tapis1",
+   "tapis2",
+   "contre2"
+  ],
+  "params": {
+   "model": "seedance_2_0",
+   "duration": 12,
+   "resolution": "480p",
+   "generate_audio": true,
+   "genre": "comedy",
+   "aspect_ratio": "16:9",
+   "medias": [
+    {
+     "value": "c7f791ee-5c16-4813-9748-1b788309ee9a",
+     "role": "image_references"
+    },
+    {
+     "value": "f6154e21-28f6-4dd0-ab83-efb9b408801d",
+     "role": "audio_references"
+    }
+   ],
+   "prompt": "Gros plan sur ce vieux maire grincheux, chauve avec des touffes de cheveux blancs, aux commandes de son immense armure de fer, la nuit. C'est un vieillard de 80 ans, un papy colérique et comique, avec exactement la même voix que l'audio de référence : une voix de vieil homme éraillée et chevrotante. Il crie très fort, en français, en articulant bien, avec une pause d'une seconde entre chaque réplique :\n1. Il éclate de rire : « Ha ha ! Au tapis ! »\n2. Satisfait, moqueur : « Et un de moins ! »\n3. Vexé, il râle : « Oh, les garnements ! »\nAucune musique, aucun bruitage, aucune autre voix : seulement sa voix."
+  }
+ }
+]

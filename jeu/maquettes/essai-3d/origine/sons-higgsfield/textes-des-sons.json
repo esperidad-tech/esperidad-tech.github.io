@@ -186,27 +186,9 @@
 2
 ],
 [
-"cristalSiffle",
-2.0,
-"a huge crystal falling from the sky, descending whistling whoosh getting louder and closer",
-2
-],
-[
 "cristalChute",
 3.5,
 "a huge crystal boulder crashing down onto stone pavement, massive heavy impact, glassy ring, ground shake, rumble slowly fading out",
-2
-],
-[
-"cristalCraque",
-2.5,
-"a large crystal cracking under heat, creaking and splintering glass, crackles getting faster and louder",
-2
-],
-[
-"cristalBrise",
-4.0,
-"a huge crystal shattering, loud glass break, then many crystal shards falling and tinkling on the stone floor, slowly settling into silence",
 2
 ],
 [
@@ -438,21 +420,231 @@
 1
 ],
 [
-"ambiance",
-10.0,
-"quiet night ambience in a large stone city square, soft wind, distant crackling braziers, calm and steady",
-1
-],
-[
-"armureRonron",
-8.0,
-"a giant mechanical armor idling, low steady engine hum, soft hydraulic breathing, faint metallic ticks, constant",
-1
-],
-[
 "rayonBoucle",
 4.0,
 "continuous magical energy beam, steady electric hum with crackling, loopable (fait le 7 décembre au matin, gardé)",
 1
+],
+[
+"cristalCraque",
+2.2,
+"a block of ice cracking, sharp creaking fissures spreading through the ice, crisp crackles and snaps, no hiss",
+1
+],
+[
+"cristalCraque2",
+2.2,
+"thick glass slowly cracking under pressure, sharp tinkling fissure sounds, crisp glass creaks and snaps, no hiss",
+1
+],
+[
+"cristalCraque3",
+2.2,
+"a frozen crystal splitting, deep ice crack with sharp snaps, like a frozen lake cracking, no hiss",
+1
+],
+[
+"cristalCraque4",
+2.0,
+"a crystal fracturing, high crisp crack lines spreading, tiny glassy snaps and creaks, no hiss",
+1
+],
+[
+"cristalBrise",
+3.5,
+"a big block of ice shattering, crisp loud ice break, then ice shards falling and tinkling on a stone floor, then fading out to silence",
+1
+],
+[
+"cristalBrise2",
+3.5,
+"a large glass pane shattering, bright glass break, then many glass pieces raining and tinkling on a stone floor, then fading out to silence",
+1
+],
+[
+"cristalBrise3",
+3.5,
+"a huge crystal bursting into pieces, sharp glassy crash, then crystal fragments bouncing and tinkling on the ground, then fading out to silence",
+1
+],
+[
+"cristalBrise4",
+3.5,
+"an ice sculpture breaking apart, crunchy ice crash, chunks of ice falling and sliding on stone, then fading out to silence",
+1
+],
+[
+"chuteSiffle",
+0.9,
+"a short light whoosh of a heavy object falling fast from above, air swish",
+1
+],
+[
+"chuteSiffle2",
+0.9,
+"a quick descending air whoosh of a falling rock, short and light",
+1
+],
+[
+"chuteSiffle3",
+1.0,
+"a fast swoosh coming down from the sky, short and airy",
+1
+],
+[
+"rocheImpact",
+2.5,
+"a heavy rock boulder smashing onto a stone floor and shattering into many pieces, crunchy rock explosion, gravel scattering, then fading out to silence",
+1
+],
+[
+"rocheImpact2",
+2.5,
+"a big stone block crashing down and breaking apart, deep thud, rocks cracking, pebbles bouncing, then fading out to silence",
+1
+],
+[
+"rocheImpact3",
+2.5,
+"a boulder slamming into the ground, explosive rock shatter, dust and debris raining down, then fading out to silence",
+1
+],
+[
+"rocheImpact4",
+2.2,
+"a falling rock hitting stone, heavy crunch and crumble, small stones scattering, then fading out to silence",
+1
+],
+[
+"cristalChute2",
+3.0,
+"a huge crystal crashing into a stone floor, heavy deep thud with a glassy ring, ground rumble, then fading out to silence",
+1
+],
+[
+"cristalChute3",
+3.0,
+"a giant crystal spear slamming into the ground, crunchy impact, crystalline ringing, rocks cracking, then fading out to silence",
+1
+],
+[
+"coupBoum2",
+5.0,
+"a huge magical explosion erupting from the ground, deep boom, blast of light, rubble raining down, long rumble slowly fading out",
+1
+],
+[
+"anneaux2",
+2.5,
+"a ring of flames bursting out of the ground, fiery whoomp explosion, then fading out to silence",
+1
+],
+[
+"anneaux3",
+2.5,
+"a circle of fire exploding upward, roaring fire burst, then fading out to silence",
+1
+],
+[
+"cristalBrise2",
+3.0,
+"sudden loud glass shattering right at the very start, a thick glass pane exploding into pieces, then many small glass shards tinkling and falling on stone, fading out to silence",
+2
+],
+[
+"cristalBrise2",
+3.0,
+"sudden loud glass shattering right at the very start, a thick glass pane exploding into pieces, then many small glass shards tinkling and falling on stone, fading out to silence",
+3
+],
+[
+"coupBoum2",
+4.0,
+"sudden huge explosion right at the very start, deep magical boom blasting out of the ground, then rubble raining down and a long rumble slowly fading out to silence",
+2
+],
+[
+"coupBoum2",
+4.0,
+"sudden huge explosion right at the very start, deep magical boom blasting out of the ground, then rubble raining down and a long rumble slowly fading out to silence",
+3
+],
+[
+"rocheImpact2",
+2.5,
+"sudden heavy boulder impact right at the very start, a big rock smashing on a stone floor and bursting into pieces, then gravel scattering and fading out to silence",
+2
+],
+[
+"rocheImpact2",
+2.5,
+"sudden heavy boulder impact right at the very start, a big rock smashing on a stone floor and bursting into pieces, then gravel scattering and fading out to silence",
+3
+],
+[
+"rocheImpact4",
+2.5,
+"sudden loud rock crash right at the very start, a heavy stone block hitting the ground and cracking apart, small pebbles bouncing, then fading out to silence",
+2
+],
+[
+"rocheImpact4",
+2.5,
+"sudden loud rock crash right at the very start, a heavy stone block hitting the ground and cracking apart, small pebbles bouncing, then fading out to silence",
+3
+],
+[
+"cristalChute2",
+3.0,
+"sudden heavy impact right at the very start, a huge crystal slamming into a stone floor, deep thud with a bright glassy ring, then the ringing fading out to silence",
+2
+],
+[
+"cristalChute2",
+3.0,
+"sudden heavy impact right at the very start, a huge crystal slamming into a stone floor, deep thud with a bright glassy ring, then the ringing fading out to silence",
+3
+],
+[
+"cristalChute3",
+3.0,
+"sudden crunchy impact right at the very start, a giant ice crystal spear stabbing into the ground, ice crackling and ringing, then fading out to silence",
+2
+],
+[
+"cristalChute3",
+3.0,
+"sudden crunchy impact right at the very start, a giant ice crystal spear stabbing into the ground, ice crackling and ringing, then fading out to silence",
+3
+],
+[
+"anneaux2",
+2.5,
+"sudden fiery explosion right at the very start, a ring of flames bursting out of the ground with a loud whoomp, then crackling flames fading out to silence",
+2
+],
+[
+"anneaux2",
+2.5,
+"sudden fiery explosion right at the very start, a ring of flames bursting out of the ground with a loud whoomp, then crackling flames fading out to silence",
+3
+],
+[
+"anneaux3",
+2.5,
+"sudden fire burst right at the very start, a circle of fire erupting upward with a roar, then the fire dying down and fading out to silence",
+2
+],
+[
+"anneaux3",
+2.5,
+"sudden fire burst right at the very start, a circle of fire erupting upward with a roar, then the fire dying down and fading out to silence",
+3
+],
+[
+"cristalChute2",
+1.1,
+"sudden heavy impact right at the very start, a huge crystal slamming into a stone floor, deep thud with a bright glassy ring, then the ringing fading out to silence (la version 2, coupée à 1,9 s : son choc arrivait tard)",
+4
 ]
 ]

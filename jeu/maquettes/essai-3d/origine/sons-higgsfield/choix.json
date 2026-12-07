@@ -1,12 +1,15 @@
 {
+ "anneaux2": 3,
+ "anneaux3": 3,
  "coupAnnonce": 1,
  "coupBoum": 1,
+ "coupBoum2": 2,
  "coupFissures": 2,
  "coupImpact": 2,
- "cristalBrise": 2,
+ "cristalBrise2": 2,
  "cristalChute": 2,
- "cristalCraque": 1,
- "cristalSiffle": 2,
+ "cristalChute2": 4,
+ "cristalChute3": 3,
  "cristauxAppel": 2,
  "feuBoucle": 2,
  "givreBoucle": 2,
@@ -14,5 +17,7 @@
  "mainGlace": 2,
  "pasRobot": 2,
  "pierreBoucle": 2,
+ "rocheImpact2": 2,
+ "rocheImpact4": 2,
  "vague": 2
 }

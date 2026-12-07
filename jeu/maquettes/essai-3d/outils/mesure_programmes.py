@@ -19,6 +19,7 @@ with sync_playwright() as p:
         global total
         a, z = E(voir, [prep, duree]); total += z - a; print('%-62s programmes : %d → %d %s' % (nom, a, z, '' if z == a else '   *** %d de plus' % (z - a)), flush=True)
     scene('un sort (barre, bouton, cercle sous le héros)', "__essai.lancer('feu')", 3)
+    scene('les cristaux de trois couleurs et les rochers (7 déc. après-midi) ; le héros sonné', "__essai.h.protege = 99; __essai.lancerCristaux(); __essai.avancer(2.4); __essai.etourdir(1.8)", 6)
     scene('le coup de poing au centre (7 déc. : l\'explosion redessinée devant le héros)', "__essai.h.x = 10.4; __essai.h.y = 13; __essai.h.protege = 99; __essai.coupDePoing('centre')", 6)
     scene('deuxième tiers : une orbe (ombre, anneau, fil, colonne), deux impulsions', "__essai.demarrerCombat(2, true); __essai.P2.prochaine = 999; __essai.h.protege = 999; __essai.lancerOrbe('or')", 12)
     scene('une deuxième orbe, rouge, portée ; la mauvaise lanterne', "window.__orbe = [8, 5]; __essai.lancerOrbe('rouge'); __essai.avancer(1.2); __essai.h.x = 8; __essai.h.y = 5; __essai.avancer(0.3); __essai.h.x = 2.6; __essai.h.y = 15.4", 4)

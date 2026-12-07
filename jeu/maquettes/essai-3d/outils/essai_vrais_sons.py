@@ -1,4 +1,6 @@
 # essai_vrais_sons.py [chrome|webkit] : les vrais sons (7 déc.) dans la vraie page — tous chargés et décodés, et chaque moment joue le bon.
+# (7 déc. après-midi : un son peut avoir ses versions, nom2, nom3… que le jeu tire au hasard : on les compte toutes)
+VRAIS_DE = "Object.entries(__essai.SONS.vrais).filter(([k]) => k === '%s' || /^%s[0-9]+$/.test(k)).reduce((a, [, v]) => a + v, 0)"
 import time, sys
 from playwright.sync_api import sync_playwright
 moteur = sys.argv[1] if len(sys.argv) > 1 else 'chrome'; ok = True; err = []
@@ -25,7 +27,7 @@ with sync_playwright() as p:
         n = E('[__essai.SONS.charges, __essai.SONS.aCharger]'); regle('les vrais sons (et les voix de Grosbec) sont tous chargés et décodés', n[0] == n[1] and n[0] >= 85, n)
         if q == 'barde':
             for nom, o, f in ATTENDU:
-                avant = E("__essai.SONS.vrais['%s'] || 0" % f); E("__essai.son('%s', %s)" % (nom, o)); time.sleep(0.05); apres = E("__essai.SONS.vrais['%s'] || 0" % f)
+                avant = E(VRAIS_DE % (f, f)); E("__essai.son('%s', %s)" % (nom, o)); time.sleep(0.05); apres = E(VRAIS_DE % (f, f))
                 regle('%s %s → le vrai son « %s »' % (nom, o, f), apres == avant + 1, [avant, apres])
             E("__essai.sonBoucle('rayon', {q:'rouge', d: 6, grace: 2})"); r = E("({ v: __essai.SONS.vrais.rayonBoucle || 0, b: !!__essai.SONS.boucles.rayon })"); E("__essai.sonArret('rayon')")
             regle('le laser : le vrai bourdon, en boucle, qui s\'arrête', r['v'] == 1 and r['b'] and not E('!!__essai.SONS.boucles.rayon'), r)
@@ -36,7 +38,7 @@ with sync_playwright() as p:
             E("__essai.h.x = 10.6; __essai.h.y = 12.5; __essai.avancer(0.5)")
             for s, d in (('glace', 1.6), ('feu', 3.1), ('soin', 2.1)):
                 c = {'glace': pre + 'ChargeGlace', 'feu': pre + 'ChargeFeu', 'soin': pre + 'Soin'}[s]
-                a0 = E("__essai.SONS.vrais['%s'] || 0" % c); E("__essai.lancer('%s'); __essai.avancer(%f); __essai.avancer(3)" % (s, d)); a1 = E("__essai.SONS.vrais['%s'] || 0" % c)
+                a0 = E(VRAIS_DE % (c, c)); E("__essai.lancer('%s'); __essai.avancer(%f); __essai.avancer(3)" % (s, d)); a1 = E(VRAIS_DE % (c, c))
                 regle('%s : son propre son pendant le lancement (%s)' % (s, c), a1 == a0 + 1, [a0, a1])
             imp = E("Object.keys(__essai.SONS.vrais).filter(k => /mpact|Part|part/.test(k))")
             regle('ses sorts partent et touchent avec leurs vrais sons (' + ('fioles' if q == 'alchimiste' else 'runes') + ')', any(pre in k or k.startswith('part') for k in imp) and any('mpact' in k for k in imp), imp)

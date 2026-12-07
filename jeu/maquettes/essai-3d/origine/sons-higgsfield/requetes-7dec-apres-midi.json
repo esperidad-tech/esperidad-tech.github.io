@@ -1,0 +1,362 @@
+[
+ {
+  "index": 0,
+  "nom": "cristalCraque",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a block of ice cracking, sharp creaking fissures spreading through the ice, crisp crackles and snaps, no hiss",
+   "duration": 2.2
+  }
+ },
+ {
+  "index": 1,
+  "nom": "cristalCraque2",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "thick glass slowly cracking under pressure, sharp tinkling fissure sounds, crisp glass creaks and snaps, no hiss",
+   "duration": 2.2
+  }
+ },
+ {
+  "index": 2,
+  "nom": "cristalCraque3",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a frozen crystal splitting, deep ice crack with sharp snaps, like a frozen lake cracking, no hiss",
+   "duration": 2.2
+  }
+ },
+ {
+  "index": 3,
+  "nom": "cristalCraque4",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a crystal fracturing, high crisp crack lines spreading, tiny glassy snaps and creaks, no hiss",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 4,
+  "nom": "cristalBrise",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a big block of ice shattering, crisp loud ice break, then ice shards falling and tinkling on a stone floor, then fading out to silence",
+   "duration": 3.5
+  }
+ },
+ {
+  "index": 5,
+  "nom": "cristalBrise2",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a large glass pane shattering, bright glass break, then many glass pieces raining and tinkling on a stone floor, then fading out to silence",
+   "duration": 3.5
+  }
+ },
+ {
+  "index": 6,
+  "nom": "cristalBrise3",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a huge crystal bursting into pieces, sharp glassy crash, then crystal fragments bouncing and tinkling on the ground, then fading out to silence",
+   "duration": 3.5
+  }
+ },
+ {
+  "index": 7,
+  "nom": "cristalBrise4",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "an ice sculpture breaking apart, crunchy ice crash, chunks of ice falling and sliding on stone, then fading out to silence",
+   "duration": 3.5
+  }
+ },
+ {
+  "index": 8,
+  "nom": "chuteSiffle",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a short light whoosh of a heavy object falling fast from above, air swish",
+   "duration": 0.9
+  }
+ },
+ {
+  "index": 9,
+  "nom": "chuteSiffle2",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a quick descending air whoosh of a falling rock, short and light",
+   "duration": 0.9
+  }
+ },
+ {
+  "index": 10,
+  "nom": "chuteSiffle3",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a fast swoosh coming down from the sky, short and airy",
+   "duration": 1.0
+  }
+ },
+ {
+  "index": 11,
+  "nom": "rocheImpact",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a heavy rock boulder smashing onto a stone floor and shattering into many pieces, crunchy rock explosion, gravel scattering, then fading out to silence",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 12,
+  "nom": "rocheImpact2",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a big stone block crashing down and breaking apart, deep thud, rocks cracking, pebbles bouncing, then fading out to silence",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 13,
+  "nom": "rocheImpact3",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a boulder slamming into the ground, explosive rock shatter, dust and debris raining down, then fading out to silence",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 14,
+  "nom": "rocheImpact4",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a falling rock hitting stone, heavy crunch and crumble, small stones scattering, then fading out to silence",
+   "duration": 2.2
+  }
+ },
+ {
+  "index": 15,
+  "nom": "cristalChute2",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a huge crystal crashing into a stone floor, heavy deep thud with a glassy ring, ground rumble, then fading out to silence",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 16,
+  "nom": "cristalChute3",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a giant crystal spear slamming into the ground, crunchy impact, crystalline ringing, rocks cracking, then fading out to silence",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 17,
+  "nom": "coupBoum2",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a huge magical explosion erupting from the ground, deep boom, blast of light, rubble raining down, long rumble slowly fading out",
+   "duration": 5.0
+  }
+ },
+ {
+  "index": 18,
+  "nom": "anneaux2",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a ring of flames bursting out of the ground, fiery whoomp explosion, then fading out to silence",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 19,
+  "nom": "anneaux3",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a circle of fire exploding upward, roaring fire burst, then fading out to silence",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 20,
+  "nom": "cristalBrise2",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "sudden loud glass shattering right at the very start, a thick glass pane exploding into pieces, then many small glass shards tinkling and falling on stone, fading out to silence",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 21,
+  "nom": "cristalBrise2",
+  "v": 3,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "sudden loud glass shattering right at the very start, a thick glass pane exploding into pieces, then many small glass shards tinkling and falling on stone, fading out to silence",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 22,
+  "nom": "coupBoum2",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "sudden huge explosion right at the very start, deep magical boom blasting out of the ground, then rubble raining down and a long rumble slowly fading out to silence",
+   "duration": 4.0
+  }
+ },
+ {
+  "index": 23,
+  "nom": "coupBoum2",
+  "v": 3,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "sudden huge explosion right at the very start, deep magical boom blasting out of the ground, then rubble raining down and a long rumble slowly fading out to silence",
+   "duration": 4.0
+  }
+ },
+ {
+  "index": 24,
+  "nom": "rocheImpact2",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "sudden heavy boulder impact right at the very start, a big rock smashing on a stone floor and bursting into pieces, then gravel scattering and fading out to silence",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 25,
+  "nom": "rocheImpact2",
+  "v": 3,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "sudden heavy boulder impact right at the very start, a big rock smashing on a stone floor and bursting into pieces, then gravel scattering and fading out to silence",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 26,
+  "nom": "rocheImpact4",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "sudden loud rock crash right at the very start, a heavy stone block hitting the ground and cracking apart, small pebbles bouncing, then fading out to silence",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 27,
+  "nom": "rocheImpact4",
+  "v": 3,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "sudden loud rock crash right at the very start, a heavy stone block hitting the ground and cracking apart, small pebbles bouncing, then fading out to silence",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 28,
+  "nom": "cristalChute2",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "sudden heavy impact right at the very start, a huge crystal slamming into a stone floor, deep thud with a bright glassy ring, then the ringing fading out to silence",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 29,
+  "nom": "cristalChute2",
+  "v": 3,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "sudden heavy impact right at the very start, a huge crystal slamming into a stone floor, deep thud with a bright glassy ring, then the ringing fading out to silence",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 30,
+  "nom": "cristalChute3",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "sudden crunchy impact right at the very start, a giant ice crystal spear stabbing into the ground, ice crackling and ringing, then fading out to silence",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 31,
+  "nom": "cristalChute3",
+  "v": 3,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "sudden crunchy impact right at the very start, a giant ice crystal spear stabbing into the ground, ice crackling and ringing, then fading out to silence",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 32,
+  "nom": "anneaux2",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "sudden fiery explosion right at the very start, a ring of flames bursting out of the ground with a loud whoomp, then crackling flames fading out to silence",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 33,
+  "nom": "anneaux2",
+  "v": 3,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "sudden fiery explosion right at the very start, a ring of flames bursting out of the ground with a loud whoomp, then crackling flames fading out to silence",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 34,
+  "nom": "anneaux3",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "sudden fire burst right at the very start, a circle of fire erupting upward with a roar, then the fire dying down and fading out to silence",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 35,
+  "nom": "anneaux3",
+  "v": 3,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "sudden fire burst right at the very start, a circle of fire erupting upward with a roar, then the fire dying down and fading out to silence",
+   "duration": 2.5
+  }
+ }
+]

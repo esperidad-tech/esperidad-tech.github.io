@@ -1,0 +1,240 @@
+{
+ "approchez": [
+  [
+   "approchez1",
+   "Approchez, petits héros… approchez !",
+   "ricanant, menaçant, puis il crie"
+  ],
+  [
+   "approchez2",
+   "Ha ! Vous croyez pouvoir battre ma belle armure ?",
+   "moqueur, avec un petit rire de vieux"
+  ],
+  [
+   "approchez3",
+   "Je vais vous apprendre le respect, moi !",
+   "furieux, il hurle"
+  ]
+ ],
+ "ciel": [
+  [
+   "ciel1",
+   "Que le plafond vous tombe sur la tête !",
+   "il hurle de toutes ses forces, les bras au ciel"
+  ],
+  [
+   "ciel2",
+   "Gare à vos caboches !",
+   "ravi et méchant"
+  ],
+  [
+   "ciel3",
+   "Il pleut des cailloux ! Ha ha ha !",
+   "il éclate d'un rire de vieillard"
+  ]
+ ],
+ "vague": [
+  [
+   "brulez1",
+   "Brûlez !",
+   "il hurle, en étirant le mot"
+  ],
+  [
+   "brulez2",
+   "Attention, ça va chauffer !",
+   "jubilant"
+  ],
+  [
+   "brulez3",
+   "Un peu de lave pour réchauffer mes vieux os !",
+   "en ricanant"
+  ]
+ ],
+ "coup": [
+  [
+   "genoux1",
+   "À genoux !",
+   "un hurlement de rage"
+  ],
+  [
+   "genoux2",
+   "Prenez ça, galopins !",
+   "dans un grognement d'effort"
+  ],
+  [
+   "genoux3",
+   "Un petit coup de poing de papi !",
+   "rigolard, puis il crie le dernier mot"
+  ]
+ ],
+ "glace": [
+  [
+   "gelez1",
+   "Gelez sur place !",
+   "il crie, glacial"
+  ],
+  [
+   "gelez2",
+   "Un petit courant d'air, mes chéris ?",
+   "narquois, faussement gentil"
+  ],
+  [
+   "gelez3",
+   "Attention, ça glisse !",
+   "moqueur"
+  ]
+ ],
+ "feu": [
+  [
+   "chaleur1",
+   "Sentez la chaleur !",
+   "il crie"
+  ],
+  [
+   "chaleur2",
+   "Ça brûle les pieds, hein ?",
+   "en rigolant"
+  ],
+  [
+   "chaleur3",
+   "Dansez sur la pierre brûlante !",
+   "il hurle, ravi"
+  ]
+ ],
+ "doigts": [
+  [
+   "geste1",
+   "Plus un geste !",
+   "il crie, autoritaire"
+  ],
+  [
+   "geste2",
+   "Ma main va vous écrabouiller !",
+   "menaçant, en serrant les dents"
+  ],
+  [
+   "geste3",
+   "Je vous tiens !",
+   "triomphant"
+  ]
+ ],
+ "lanterne": [
+  [
+   "lanterne1",
+   "Lanterne, à moi !",
+   "il crie"
+  ],
+  [
+   "lanterne2",
+   "Ahhh… un peu d'énergie pour papi…",
+   "soulagé, dans un grand soupir"
+  ],
+  [
+   "lanterne3",
+   "Ça fait du bien, ça !",
+   "content de lui"
+  ]
+ ],
+ "coque": [
+  [
+   "toucher1",
+   "Essayez donc de me toucher !",
+   "il crie, provocateur"
+  ],
+  [
+   "toucher2",
+   "Tic, tac… tic, tac… boum !",
+   "amusé, en chantonnant, puis il crie le dernier mot"
+  ],
+  [
+   "toucher3",
+   "Ma bulle va tout faire sauter !",
+   "il ricane"
+  ]
+ ],
+ "danse": [
+  [
+   "dansez1",
+   "Dansez !",
+   "il hurle"
+  ],
+  [
+   "dansez2",
+   "Et un, et deux, et trois !",
+   "en chantonnant, moqueur"
+  ],
+  [
+   "dansez3",
+   "Allez, on danse, les petits !",
+   "ravi, il crie"
+  ]
+ ],
+ "bulle": [
+  [
+   "bulle1",
+   "Pause ! Pause, je répare !",
+   "essoufflé, paniqué"
+  ],
+  [
+   "bulle2",
+   "Vous ne m'aurez pas !",
+   "il crie, vexé"
+  ],
+  [
+   "contre1",
+   "Aïe ! Mes vieux os !",
+   "il gémit de douleur, comique"
+  ]
+ ],
+ "tiers": [
+  [
+   "assez1",
+   "Assez ! Vous avez cabossé ma belle armure !",
+   "furieux, il hurle"
+  ],
+  [
+   "payer1",
+   "Mon casque ! Vous allez me le payer !",
+   "hors de lui, il hurle de rage"
+  ],
+  [
+   "fin1",
+   "Non… non ! Pas mon armure !",
+   "désespéré, la voix qui se brise"
+  ]
+ ],
+ "tapis": [
+  [
+   "tapis1",
+   "Ha ha ! Au tapis !",
+   "il éclate de rire"
+  ],
+  [
+   "tapis2",
+   "Et un de moins !",
+   "satisfait, moqueur"
+  ],
+  [
+   "contre2",
+   "Oh, les garnements !",
+   "vexé, il râle"
+  ]
+ ],
+ "reparez": [
+  [
+   "reparez1",
+   "Mes petits robots, au travail !",
+   "autoritaire"
+  ],
+  [
+   "reparez2",
+   "Réparez-moi ça, bande de boulons rouillés !",
+   "grognon"
+  ],
+  [
+   "reparez3",
+   "Plus vite que ça, j'ai pas toute la nuit !",
+   "impatient"
+  ]
+ ]
+}

@@ -1239,6 +1239,66 @@ Romain, par écrit, 16 h 14, après avoir rejoué la version de 15 h 49 : « La 
   préparé en cours de jeu) ; photos : `captures/retours-6dec/2-*.jpg`, `7-*.jpg`. **Pas vérifié** : sur un vrai téléphone ; la
   difficulté du deuxième tiers avec deux orbes (personne n'y a joué).
 
+### Les rochers qui tombent du plafond, les cristaux de trois couleurs, les cris de Grosbec en vidéo, la feuille des sons (7 décembre ; en ligne à 17 h 27, version 1796660825-1e64)
+
+Romain, à la voix, 15 h 29, après avoir joué : les cristaux « pas tous bleus […] un peu plus de violet et de vert » ; l'attaque des cristaux
+« trop faible […] presque une aide pour les flammes » : il veut **qu'il fasse écrouler le plafond**, « des blocs de roches qui, quand ils touchent le
+sol, ils s'écrasent en 1000 morceaux […] et ils disparaissent instantanément », « des cailloux bruts, un peu sombres », qui « arrivent très vite à
+l'écran avec un flou de bouger », une zone d'ombre au sol d'abord, « qu'il y en ait plein partout, que ça soit difficile à éviter », **60 d'un coup**
+et « une animation où on tombe au sol […] le temps qu'on se relève […] comme si on était un peu étourdi » ; « le même nombre de cristaux ».
+La flamme : « je me suis pris la flamme alors que je n'étais pas dedans ». Les voix : « catastrophe […] une voix de papy qui crie […] du jeu
+d'acteur […] un petit peu d'humour […] au moins 3 dialogues différents […] génère une vidéo […] Seedance ». Les sons : « pas de son
+d'ambiance », les cristaux qui se brisent « on dirait un serpent », tous pareils ; « de la glace […] du verre qui se fêle » ; « un whoosh léger
+avant qu'il tombe […] et juste après, paf » ; des explosions différentes ; et « un tableau récapitulatif où il y a tous les sons […] refusé à
+refaire, soit validé ».
+
+**Les cristaux de trois couleurs** : les six d'une série sont deux bleu-violet (ceux d'avant), deux violets, deux verts, dans un ordre tiré au
+hasard. La couleur est tournée dans le programme de dessin (`teinter`, `TEINTES_CR`), sur le cristal debout comme sur celui qui tombe ; leur
+lumière au sol et l'éclat de leur chute prennent leur couleur (`LUM_CR`).
+
+**Les rochers** (bloc « LES ROCHERS », `ROC`) : à chaque série de cristaux, **42 rochers** tombent entre 1,9 s et 6,2 s après l'appel :
+**34 au hasard et 8 visés sur le héros** (là où il est au moment où leur ombre apparaît). Chacun : **une ombre au sol 1,15 s avant** (elle grandit et noircit,
+un peu plus large que la zone touchée), puis **le rocher arrive en 0,2 s, étiré par le flou**, et **s'écrase en mille morceaux** (un film de
+20 images, puis plus rien). Dessous (1 pas autour du point de chute) : **60 points** et **sonné 1,8 s** — il tombe au sol, des étoiles tournent
+au-dessus de lui, « Sonné ! », on ne peut ni bouger, ni lancer, ni sauter, puis il se relève. Un rocher ne tombe jamais sur un cristal ; ils ne
+font rien à Grosbec ni aux cristaux. Ce qu'il y a dedans : trois rochers bruts et sombres (GPT Image 2.6, sur fond vert), leur écrasement filmé
+(Seedance, sur fond vert ; `origine/roches/`), détourés en planches grises (`outils/roches-cle.py`, `roches-atlas.py` ; `site/nuit/roches/`).
+**Chiffres de Claude, ⚠ à valider en jouant** : un héros qui ne bouge pas est touché vers 2,2 s et tombe à 0 vers 6,5 s ; il faut bouger tout
+le temps.
+
+**La flamme** : la carte qui dit quand le feu arrive sous chaque point suit bien l'anneau de flammes de la vidéo, image par image (vérifiée) ;
+mais le jeu la lisait avec son horloge à lui, et sur un téléphone la vidéo part souvent un peu en retard : le feu « arrivait » avant qu'on le
+voie. **Maintenant, tant que la vidéo défile, on la lit à l'heure de la vidéo.** Et l'abri derrière un cristal compte jusqu'au bord dessiné de
+son ombre (qui ondule de ±0,17 pas) : 0,12 au lieu de −0,08.
+
+**Les cris de Grosbec refaits en vidéo** (`origine/voix-grosbec/`, `outils/voix_videos.py`) : 14 vidéos Seedance 2.0 (12 s, genre « comédie »,
+l'image de Grosbec et la voix de la première en référence ; environ 500 crédits) où un papy de 80 ans, colérique et comique, crie trois
+répliques ; on garde le son, coupé réplique par réplique : **42 répliques, 3 par attaque** (2 pour la bulle et pour un héros à terre, plus une
+quand on le contre : « Aïe ! Mes vieux os ! », « Oh, les garnements ! » ; une pour chaque tiers et pour la fin). Le jeu en tire une au hasard,
+jamais deux fois la même de suite (`variante`). La coupe : les mots de chaque vidéo sont reconnus et datés par une reconnaissance vocale
+(faster-whisper, modèle « small », `outils/transcrire.py`, `mots.json`) ; chaque réplique va du morceau de voix de son premier mot à celui de son
+dernier ; une phrase improvisée par la vidéo est jetée (une seule : « plus un portrait dit », dans « doigts ») ; chaque réplique coupée a été
+reconnue de nouveau pour vérifier qu'elle dit la bonne phrase. **Pas écoutées** : la voix a été choisie sur ce que la reconnaissance entend.
+
+**Les sons** (Higgsfield, Mirelo ; environ 25 crédits ; les textes : `origine/sons-higgsfield/textes-des-sons.json`) :
+- **plus de fond de place ni de ronron d'armure** (`ambiance`, `armureRonron` retirés) ;
+- **le cristal qui se fêle** (4 versions : un bloc de glace, du verre épais, un lac gelé, de fines fêlures) et **qui se brise** (4 : un bloc de
+  glace, une vitre, un gros cristal, une sculpture de glace) ; chacun des six tire la sienne, à son moment (de 0 à 0,3 s d'écart) ;
+- **un « whoosh » léger avant chaque chute** (`chuteSiffle`, 3 versions ; il finit pile au moment où ça touche), puis **« paf »** : le cristal
+  (3 versions) ou le rocher (`rocheImpact`, 4 versions). Les rochers : le whoosh seulement pour ceux qui tombent à moins de 6 pas du héros, le
+  « paf » plus doux au loin (et seulement un sur trois au-delà de 9 pas) — trente-quatre à la fois, ce serait un vacarme ;
+- **les explosions variées** : deux pour le coup de poing, trois pour les anneaux de feu ;
+- les sons qui frappaient trop tard (leur choc à la fin du fichier) ont été refaits avec « sudden … right at the very start » et choisis sur leur
+  courbe ; un seul recoupé à la main (`cristalChute2`, version 4 = la 2 coupée à 1,9 s).
+- `preparer_sons.py` : les versions numérotées (`cristalBrise3`…) suivent les règles de leur son (choc, montée).
+
+**La feuille des sons** (pour Romain) : https://claude.ai/artifact/KK6zUqbzkZUD1L2yhuonRh — les 133 sons et répliques, groupés par moment du
+combat (la voix de Grosbec en premier), un bouton pour écouter, ce que c'est, **Validé** ou **À refaire** et une note. Ses réponses vont dans la
+base de la page (collection `avis`, un document par son : `etat` = `ok` ou `refaire`, `note`) : Claude les lit (`db_list`). Refaire la page :
+`python3 outils/table_des_sons.py <dossier>` (descriptions : `outils/catalogue_sons.json`), puis la publier avec ses fichiers.
+
+**Vérifié** : `essai_sons.py tout` (les 129 vrais sons et voix finissent tous entre 21 et 50 dB sous leur plus fort ; à chaque moment son son : les cristaux et les rochers — cri, appel, whoosh, chutes, « paf »), `essai_vrais_sons.py` (chrome et webkit : les 133 fichiers chargés et décodés ; les versions comptées ensemble), `essai_roches.py` (42 rochers en tout : 34 au hasard et 8 visés ; un héros immobile touché à 2,3 s, sonné, à 0 à 6,5 s ; photos `captures/roches-7dec/`), `essai_retours.py regles`, `essai_phase2.py tout`, `essai_tiers2.py regles`, `essai_webkit_phase2.py`, `essai_mages.py`, `mesure_programmes.py` (0 programme préparé en cours de jeu, **cristaux et rochers compris** : en le mesurant, on a trouvé que les deux programmes du cristal — debout et qui tombe — se préparaient en pleine partie, à la première série et, d'après le fonctionnement de three.js, à chaque série suivante (leurs matières jetées, leurs numéros changeaient) : un à-coup ; corrigé : deux matières gardées en vie, `T2.garde`). **Pas vérifié** : l'écoute (pas de haut-parleur ici) ; la difficulté des rochers en jouant ; un vrai téléphone.
+
 ### Les sons refaits, les cris de Grosbec, l'explosion devant le héros, le saut, la vague mortelle (7 décembre ; en ligne à 15 h 00, version 1796652057-e562)
 
 Romain, à la voix, 13 h 56, après avoir joué : « quand il y a l'explosion centrale, […] le personnage, il est par-dessus l'explosion. […] les sons,

@@ -1,0 +1,9 @@
+Les rochers qui tombent du plafond (7 décembre, après-midi). Romain, 15 h 29 : « fais tomber des blocs de roches qui, quand ils touchent
+le sol, ils s'écrasent en 1000 morceaux […] génère-moi ces blocs de cailloux bruts, un peu sombres ».
+- r0.png, r1.png, r2.png : trois rochers bruts et sombres sur fond vert (Higgsfield, GPT Image 2.6).
+- depart-0..2.png : chaque rocher posé au-dessus du sol vert, l'image de départ de son film.
+- eclat-0..2.mp4 : le rocher qui tombe et s'écrase en mille morceaux, puis plus rien (Higgsfield, Seedance, sur fond vert).
+Pour le jeu (site/nuit/roches/) :
+  python3 outils/roches-cle.py …   : le rocher détouré, étiré (le flou de la chute) → chute-<k>.png
+  python3 outils/roches-atlas.py origine/roches/eclat-<k>.mp4 site/nuit/roches/eclat-<k>.png <info.json> : la planche de l'écrasement
+  (20 images, détourées, en gris) ; roches.json réunit les infos des trois.

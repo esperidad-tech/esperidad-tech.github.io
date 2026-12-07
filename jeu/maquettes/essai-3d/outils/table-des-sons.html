@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les sons du combat</title>
+<meta name="claude:search" content="Une feuille de bruitage pour écouter un par un les sons et les voix d'un combat de jeu vidéo. Chaque son a un bouton pour l'écouter, une courte description, et deux boutons Validé ou À refaire, avec une note. Ressemble à la fiche de cues d'un monteur son, sur un fond de nuit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* VOICE  : atelier de bruitage, calme et pratique ; on écoute, on tranche.
+   IDEA   : la feuille de cues d'un monteur son : une ligne par son, un tampon « Validé » ou « À refaire ».
+   PICTURE: la feuille elle-même, et en haut la barre des trois tas (validés, à refaire, à écouter).
+   COLOUR : nuit prune de Brumeval, jaune lanterne pour écouter, vert pour validé, rouge brique pour à refaire.
+   LAYOUT : une colonne de feuille, groupes par moment du combat, liens de groupes en haut. */
+:root{color-scheme:light dark;--bg:light-dark(#f4efe6,#19131f);--carte:light-dark(#fffdf8,#241c2c);--ink:light-dark(#1d1622,#efe8dc);--doux:light-dark(#6c6272,#b3a8b8);--trait:light-dark(#e4dccf,#3a2f43);--jaune:#ffd23f;--vert:light-dark(#178a5a,#3ccf91);--rouge:light-dark(#c8382a,#ff6a57)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Alegreya,Georgia,serif;line-height:1.05;text-wrap:balance;margin:0}
+.feuille{max-width:820px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px) 80px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="feuille">
+<style>
+.tete h1{font-size:clamp(32px,6vw,46px)}
+.tete p{margin:10px 0 0;color:var(--doux);max-width:62ch}
+.bilan{margin:22px 0 10px;display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:700}
+.bilan span{white-space:nowrap}.bilan .v{color:var(--vert)}.bilan .r{color:var(--rouge)}.bilan .a{color:var(--doux)}
+.barre{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--trait)}
+.barre i{display:block;height:100%;transition:width .3s}.barre .v{background:var(--vert)}.barre .r{background:var(--rouge)}
+.etat{min-height:1.5em;margin:8px 0 0;font-size:14px;color:var(--doux)}
+.filtres{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.filtres button{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--trait);background:none;font-weight:700}
+.filtres button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.liens{display:flex;gap:6px 14px;overflow-x:auto;padding:8px 0 4px;font-size:14px;scrollbar-width:thin}
+.liens a{flex:none;color:var(--doux)}
+</style>
+<header class="tete">
+  <h1>Les sons du combat</h1>
+  <p>Écoute chaque son, puis tranche : <b>Validé</b> ou <b>À refaire</b>. Si c'est à refaire, écris en deux mots ce qui ne va pas — je lis tes réponses directement.</p>
+  <div class="bilan" aria-live="polite"><span class="v" id="nv">0 validé</span><span class="r" id="nr">0 à refaire</span><span class="a" id="na">0 à écouter</span></div>
+  <div class="barre" aria-hidden="true"><i class="v" id="bv" style="width:0"></i><i class="r" id="br" style="width:0"></i></div>
+  <p class="etat" id="etat">Connexion…</p>
+  <div class="filtres" role="group" aria-label="Montrer">
+    <button type="button" data-f="tout" aria-pressed="true">Tout</button>
+    <button type="button" data-f="a" aria-pressed="false">À écouter</button>
+    <button type="button" data-f="r" aria-pressed="false">À refaire</button>
+    <button type="button" data-f="v" aria-pressed="false">Validés</button>
+  </div>
+  <nav class="liens" id="liens" aria-label="Les groupes"></nav>
+</header>
+
+<style>
+.groupe{margin-top:34px}.groupe h2{font-size:clamp(22px,3.6vw,28px);margin-bottom:12px}
+.groupe h3{margin:22px 0 8px;font-size:15px;color:var(--doux);font-weight:700}
+.son{display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 14px;padding:14px;margin-bottom:10px;background:var(--carte);border:1px solid var(--trait);border-radius:14px}
+.son[hidden]{display:none}
+.jouer{grid-row:span 2;width:56px;height:56px;border-radius:50%;border:0;background:var(--jaune);color:#111;display:grid;place-items:center;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.jouer svg{width:26px;height:26px}.jouer.en svg.p{display:none}.jouer:not(.en) svg.s{display:none}
+.txt b{display:block;font-size:17px}.txt span{display:block;color:var(--doux);font-size:15px}
+.txt small{color:var(--doux);font-size:13px;white-space:nowrap}
+.choix{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.choix button{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--trait);background:none;font-weight:700;font-size:15px}
+.choix .ok[aria-pressed=true]{background:var(--vert);border-color:var(--vert);color:#fff}
+.choix .ko[aria-pressed=true]{background:var(--rouge);border-color:var(--rouge);color:#fff}
+.note{grid-column:1/-1;width:100%;min-height:44px;font:inherit;font-size:16px;padding:8px 12px;border-radius:10px;border:2px solid var(--rouge);background:var(--bg);color:var(--ink)}
+.note[hidden]{display:none}
+.vide{color:var(--doux);margin-top:30px}
+@media(max-width:480px){.son{grid-template-columns:48px minmax(0,1fr);padding:12px}.jouer{width:48px;height:48px}}
+</style>
+<div id="liste"></div>
+<p class="vide" id="vide" hidden>Rien ici pour l'instant.</p>
+</main>
+
+<audio id="lecteur" preload="none"></audio>
+<script>
+{
+const D = /*DONNEES*/null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICONES = '<svg class="p" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
+let avis = {}, filtre = 'tout', db = null, local = false;
+
+/* la feuille */
+$('#liens').innerHTML = D.groupes.map((g, i) => `<a href="#g${i}">${esc(g.titre)}</a>`).join('');
+$('#liste').innerHTML = D.groupes.map((g, i) => `<section class="groupe" id="g${i}"><h2>${esc(g.titre)}</h2>` + g.sons.map(s =>
+  (s.sous ? `<h3>${esc(s.sous)}</h3>` : '') +
+  `<article class="son" data-id="${esc(s.id)}">
+    <button type="button" class="jouer" data-f="${esc(s.f)}" aria-label="Écouter : ${esc(s.t)}">${ICONES}</button>
+    <div class="txt"><b>${esc(s.t)}</b><span>${esc(s.q)} <small>· ${s.d.toFixed(1).replace('.', ',')} s</small></span></div>
+    <div class="choix"><button type="button" class="ok" aria-pressed="false">Validé</button><button type="button" class="ko" aria-pressed="false">À refaire</button></div>
+    <input class="note" type="text" placeholder="Ce qui ne va pas (facultatif)" aria-label="Ce qui ne va pas" hidden>
+  </article>`).join('') + '</section>').join('');
+const LIGNES = [...document.querySelectorAll('.son')];
+
+function etatDe(id) { const a = avis[id]; return a && (a.etat === 'ok' || a.etat === 'refaire') ? a.etat : null; }
+function peindre() {
+  let v = 0, r = 0;
+  for (const L of LIGNES) {
+    const id = L.dataset.id, e = etatDe(id), note = L.querySelector('.note');
+    L.querySelector('.ok').setAttribute('aria-pressed', e === 'ok'); L.querySelector('.ko').setAttribute('aria-pressed', e === 'refaire');
+    note.hidden = e !== 'refaire'; if (document.activeElement !== note) note.value = (avis[id] && avis[id].note) || '';
+    if (e === 'ok') v++; else if (e === 'refaire') r++;
+    L.hidden = !(filtre === 'tout' || (filtre === 'a' && !e) || (filtre === 'r' && e === 'refaire') || (filtre === 'v' && e === 'ok'));
+  }
+  const n = LIGNES.length, a = n - v - r;
+  $('#nv').textContent = v + (v > 1 ? ' validés' : ' validé'); $('#nr').textContent = r + ' à refaire'; $('#na').textContent = a + ' à écouter';
+  $('#bv').style.width = (100 * v / n) + '%'; $('#br').style.width = (100 * r / n) + '%';
+  for (const g of document.querySelectorAll('.groupe')) g.hidden = !g.querySelector('.son:not([hidden])');
+  $('#vide').hidden = LIGNES.some(L => !L.hidden);
+}
+
+/* écouter : un seul son à la fois ; toucher à nouveau l'arrête */
+const lecteur = $('#lecteur'); let bouton = null;
+function arreter() { lecteur.pause(); if (bouton) bouton.classList.remove('en'); bouton = null; }
+lecteur.addEventListener('ended', arreter);
+lecteur.addEventListener('error', () => { if (bouton) etat('Ce son ne se charge pas.'); arreter(); });
+
+/* garder les réponses : dans la base de la page (je peux les lire) ; sinon, seulement sur cet appareil */
+function etat(t) { $('#etat').textContent = t; }
+const enCours = {}, suivant = {};
+async function ecrire(id) {
+  const data = Object.assign({ etat: null, note: '' }, avis[id], { quand: new Date().toLocaleString('fr-FR') });
+  if (local || !db) { try { localStorage.setItem('sons-avis', JSON.stringify(avis)); } catch (_) {} return; }
+  if (enCours[id]) { suivant[id] = true; return; }
+  enCours[id] = true;
+  try { await db.doc('avis/' + id).set(data); etat('Enregistré.'); }
+  catch (e) { etat(e && e.code === 'invalid_argument' ? 'Cette page ne te laisse pas enregistrer.' : 'Pas enregistré : réessaie dans un instant.'); }
+  enCours[id] = false; if (suivant[id]) { suivant[id] = false; ecrire(id); }
+}
+const minuteurs = {};
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.f && b.closest('.filtres')) {
+    filtre = b.dataset.f; for (const x of document.querySelectorAll('.filtres button')) x.setAttribute('aria-pressed', x === b); peindre(); return;
+  }
+  if (b.classList.contains('jouer')) {
+    const meme = bouton === b; arreter(); if (meme) return;
+    bouton = b; b.classList.add('en'); lecteur.src = 'sons/' + b.dataset.f;
+    const p = lecteur.play(); if (p && p.catch) p.catch(() => { etat('Le téléphone a refusé de jouer le son : touche encore.'); arreter(); });
+    return;
+  }
+  const L = b.closest('.son'); if (!L) return;
+  const id = L.dataset.id, veut = b.classList.contains('ok') ? 'ok' : 'refaire';
+  const a = avis[id] = Object.assign({}, avis[id]); a.etat = a.etat === veut ? null : veut;
+  peindre(); ecrire(id);
+  if (a.etat === 'refaire') L.querySelector('.note').focus({ preventScroll: true });
+});
+document.addEventListener('input', ev => {
+  const n = ev.target.closest('.note'); if (!n) return;
+  const id = n.closest('.son').dataset.id; avis[id] = Object.assign({}, avis[id], { note: n.value.slice(0, 500) });
+  clearTimeout(minuteurs[id]); minuteurs[id] = setTimeout(() => { delete minuteurs[id]; ecrire(id); }, 900);
+});
+
+peindre();
+(async () => {
+  try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (_) { db = null; }
+  if (!db) {
+    local = true; try { avis = JSON.parse(localStorage.getItem('sons-avis') || '{}') || {}; } catch (_) { avis = {}; }
+    etat('Tes réponses restent seulement sur cet appareil (je ne pourrai pas les lire).'); peindre(); return;
+  }
+  const t = setTimeout(() => etat('Tes réponses ne se chargent pas encore…'), 10000);
+  db.collection('avis').onSnapshot(s => {
+    if (!s.metadata.fromCache) clearTimeout(t);
+    const neuf = {}; for (const d of s.docs) if (d.exists) neuf[d.id] = Object.assign({}, d.data());
+    for (const id in avis) if (enCours[id] || minuteurs[id]) neuf[id] = avis[id];
+    avis = neuf; peindre(); if (!s.metadata.fromCache) etat('Tes réponses sont enregistrées ici, et je peux les lire.');
+  }, () => { clearTimeout(t); etat('Tes réponses ne peuvent pas être enregistrées pour l\'instant.'); });
+})();
+}
+</script>
+</body>
+</html>

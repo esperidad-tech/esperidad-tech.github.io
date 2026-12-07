@@ -19,22 +19,24 @@ import sys, os, glob, json, subprocess, numpy as np, wave
 SR = 44100
 CHOCS = {'impactGlace', 'impactFeu', 'impactBulle', 'impactCristal', 'alchImpactGlace', 'alchImpactFeu', 'cristalChute', 'cristalBrise', 'coupImpact',
          'coupBoum', 'pasRobot', 'doigtsBoum', 'orbeMauvaise', 'reparateurCasse', 'eclateGlace', 'eclateFeu', 'coqueCasse', 'coqueExplose', 'anneaux',
-         'impulsion', 'atterrir', 'blesse', 'contre', 'rayonCoupe', 'coqueBat', 'tiers3', 'fin', 'combat'}   # (tiers2 : son armure qui gémit avant de céder — on le garde depuis le début)
-MONTEES = {'coupAnnonce', 'coupFissures', 'cristauxAppel', 'cristalSiffle', 'coqueAnnonce'}   # (doigts : sa montée est faite dans le jeu)
-BOUCLES = {'feuBoucle': 22050, 'givreBoucle': 22050, 'pierreBoucle': 22050, 'ambiance': 16000, 'armureRonron': 16000, 'rayonBoucle': 22050}
+         'impulsion', 'atterrir', 'blesse', 'contre', 'rayonCoupe', 'coqueBat', 'tiers3', 'fin', 'combat', 'rocheImpact'}   # (tiers2 : son armure qui gémit avant de céder — on le garde depuis le début)
+MONTEES = {'coupAnnonce', 'coupFissures', 'cristauxAppel', 'chuteSiffle', 'coqueAnnonce'}   # (doigts : sa montée est faite dans le jeu)
+BOUCLES = {'feuBoucle': 22050, 'givreBoucle': 22050, 'pierreBoucle': 22050, 'rayonBoucle': 22050}   # (7 déc., 15 h 29 : plus de fond de place ni de ronron d'armure — « pas de son d'ambiance »)
+import re
+base = lambda nom: re.sub(r'[0-9]+$', '', nom)   # (cristalBrise3, rocheImpact2… : les autres versions d'un son, que le jeu tire au hasard, suivent les règles du son)
 def lire(f):
     raw = subprocess.run(['ffmpeg', '-v', 'quiet', '-i', f, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout
     return np.frombuffer(raw, np.float32).astype(np.float64)
 def enveloppe(x, w=0.01): n = max(1, int(SR * w)); return np.convolve(np.abs(x), np.ones(n) / n, 'same')
 def preparer(nom, x):
     e = enveloppe(x); mx = e.max()
-    if nom in CHOCS: i0 = max(0, int(np.argmax(e > 0.5 * mx)) - int(0.03 * SR))      # (le choc : 30 ms avant qu'il soit à moitié de sa force)
+    if base(nom) in CHOCS: i0 = max(0, int(np.argmax(e > 0.5 * mx)) - int(0.03 * SR))      # (le choc : 30 ms avant qu'il soit à moitié de sa force)
     else: i0 = max(0, int(np.argmax(np.abs(x) > 0.02 * np.abs(x).max())) - int(0.005 * SR))
     x = x[i0:].copy(); e = enveloppe(x, 0.05)
     fin = len(x) - int(np.argmax(e[::-1] > 0.001 * e.max())); x = x[:max(fin + int(0.05 * SR), int(0.2 * SR))]   # (-60 dB : le silence d'après)
     n1 = int(0.004 * SR); x[:n1] *= np.linspace(0, 1, n1)
     n2 = min(len(x) - n1, max(int(0.5 * SR), len(x) // 3))
-    if nom in MONTEES: n2 = min(n2, int(0.25 * SR))   # (une montée finit sur son moment : le jeu la fond lui-même dans ce qui suit)
+    if base(nom) in MONTEES: n2 = min(n2, int(0.25 * SR))   # (une montée finit sur son moment : le jeu la fond lui-même dans ce qui suit)
     x[-n2:] *= 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, n2))
     w = int(0.4 * SR); r = np.sqrt(np.convolve(x ** 2, np.ones(w) / w, 'valid').max()) if len(x) > w else np.sqrt((x ** 2).mean())
     k = min(0.16 / max(r, 1e-6), 0.95 / max(np.abs(x).max(), 1e-6))   # (même force : -16 dB sur leur moment le plus fort ; jamais au-delà de 0,95)
@@ -58,7 +60,7 @@ for nom in noms:
         y, coupe, pic = preparer(nom, x); g = os.path.join(out, nom + '.mp3')
         subprocess.run(['ffmpeg', '-v', 'quiet', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '96k', g], input=np.clip(y, -1, 1).astype(np.float32).tobytes(), check=True)
         d = len(y) / SR; infos[nom] = {'d': round(d, 3), 'pic': round(pic, 3)}
-    total += os.path.getsize(g); print(f"{nom:18s} {d:5.2f} s  {os.path.getsize(g) // 1024:4d} ko" + (f"  (début coupé de {coupe:.2f} s)" if coupe > 0.05 else '') + (f"  pic à {infos[nom]['pic']:.2f} s" if nom in MONTEES else ''))
+    total += os.path.getsize(g); print(f"{nom:18s} {d:5.2f} s  {os.path.getsize(g) // 1024:4d} ko" + (f"  (début coupé de {coupe:.2f} s)" if coupe > 0.05 else '') + (f"  pic à {infos[nom]['pic']:.2f} s" if base(nom) in MONTEES else ''))
 for v in sorted(glob.glob(os.path.join(out, 'voix-*.mp3'))):   # (les voix : leur durée, pour qu'elles ne se marchent pas dessus)
     n = os.path.basename(v)[:-4]; d = float(subprocess.run(['ffprobe', '-v', 'quiet', '-show_entries', 'format=duration', '-of', 'csv=p=0', v], capture_output=True, text=True).stdout)
     infos[n] = {'d': round(d, 3), 'voix': True}; total += os.path.getsize(v)

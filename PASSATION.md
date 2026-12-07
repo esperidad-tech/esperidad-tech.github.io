@@ -1,6 +1,15 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 15 h 50)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 17 h 40)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**7 décembre, 17 h 27 — ESSAI EN VRAIE 3D : LES ROCHERS DU PLAFOND, LES CRISTAUX EN TROIS COULEURS, LES CRIS DE GROSBEC EN VIDÉO, LES NOUVEAUX SONS, LA FLAMME (EN LIGNE, version `1796660825-1e64`, même adresse : https://claude.ai/artifact/4HpT1KZxu5ZvcuDkELP7rP) — PAS ENCORE JOUÉ NI ENTENDU PAR ROMAIN** — Romain, à la voix, 15 h 29. Tout : `jeu/maquettes/essai-3d/README.md` (« Les rochers qui tombent du plafond… ») et Bible § 18.21.
+- **Les rochers** (`ROC` dans `src/main.js`) : 42 par série de cristaux (34 au hasard, 8 visés) ; ombre 1,15 s avant, chute floue en 0,2 s, écrasement filmé (Seedance sur fond vert → `site/nuit/roches/`) ; 60 points et sonné 1,8 s (`etourdir`). ⚠ chiffres de Claude. Essai : `outils/essai_roches.py`. Dans un essai où ils gênent : `window.__sansRochers = true`.
+- **Un à-coup corrigé** : les programmes du cristal se préparaient en pleine partie, sans doute à chaque série (`T2.garde` les garde ; `mesure_programmes.py` mesure maintenant cristaux et rochers).
+- **Les cristaux** : deux bleu-violet, deux violets, deux verts (`TEINTES_CR`, `teinter`). **La flamme** : les dégâts lisent la carte à l'heure de la vidéo.
+- **Les voix** : 14 vidéos Seedance 2.0 → 42 répliques (`origine/voix-grosbec/`, `outils/voix_videos.py`, reconnaissance vocale `outils/transcrire.py` : `pip install faster-whisper`, le modèle « small » se télécharge depuis huggingface.co). Le jeu tire une réplique au hasard (`variante`).
+- **Les sons** : plus d'ambiance ni de ronron ; cristal qui se fêle ×4, qui se brise ×4, whoosh ×3, chute de cristal ×3, rocher ×4, explosions ×2 et ×3 (`origine/sons-higgsfield/`, `choix.json`).
+- **LA FEUILLE DES SONS** : https://claude.ai/artifact/KK6zUqbzkZUD1L2yhuonRh (slug `944b936a-9e4d-401a-b283-239718d5d3dc`) — Romain y met Validé / À refaire + une note pour chaque son. **Pour lire ses réponses : `db_list` sur ce slug, collection `avis`** (un document par son, `etat` = `ok` ou `refaire`, `note`). Refaire la page : `outils/table_des_sons.py`.
+- **Attendu de Romain** : la feuille remplie ; les rochers en jouant ; les couleurs ; la flamme.
 
 **7 décembre, 15 h 44 — PHASE 3 CONTRE RABAN, VERSION 3 (LES RETOURS DE ROMAIN DE 15 H 10) : EN LIGNE, PAS ENCORE JOUÉE** —
 https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796654633-94c8`). La caméra suit le héros et zoome (Raban toujours en entier) ;

@@ -1,3 +1,8 @@
-Les cris de Grosbec (7 décembre) : dits par Higgsfield (ElevenLabs v4, voix « Desmond », stabilité 0,4 ; « ciel » et « approchez » 0,45),
-avant le casque. Les phrases et leurs moments : outils/voix_grosbec.py (VOIX). Pour les refaire prêtes pour le jeu :
-  python3 outils/voix_grosbec.py origine/voix-grosbec site/sons && python3 outils/preparer_sons.py origine/sons-higgsfield site/sons origine/sons-higgsfield/choix.json
+Les cris de Grosbec (7 décembre, après-midi : refaits). Romain, 15 h 29 : « je veux vraiment une voix de papy qui crie […] génère une vidéo
+[…] Seedance […] au moins 3 dialogues différents […] du jeu d'acteur ».
+Chaque video-<groupe>.mp3 est le son d'une vidéo Seedance 2.0 (12 s, 480p, genre « comédie », l'image de Grosbec et reference-voix.mp3 en
+référence de voix) où Grosbec dit trois répliques : requetes.json (les demandes), repliques.json (les répliques, leur texte, leur jeu).
+mots.json : les mots reconnus, datés (outils/transcrire.py : la reconnaissance vocale faster-whisper, modèle « small »).
+Pour refaire les voix prêtes pour le jeu (voix-<réplique>.mp3, trois par attaque) :
+  python3 outils/voix_videos.py origine/voix-grosbec origine/voix-grosbec/repliques.json site/sons origine/voix-grosbec/mots.json
+(Les anciennes voix, ElevenLabs « Desmond », sont dans l'historique git : refusées par Romain, « c'est catastrophe ».)

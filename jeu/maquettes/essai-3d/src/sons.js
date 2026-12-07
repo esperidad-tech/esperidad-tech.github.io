@@ -63,10 +63,10 @@ const ECH = {}; let INFOS = {};
 /* leurs forces, les unes par rapport aux autres (ils arrivent tous à la même force : ce que fait Grosbec est le plus fort, les petits gestes les plus doux) */
 const FORCE = { tic: 0.35, saut: 0.4, atterrir: 0.45, orbePrise: 0.6, touche: 0.5, reparateur: 0.9, reparateurRayon: 1.0, soinArmure: 0.55, coqueBat: 0.85, mainGlace: 0.8, mainFeu: 0.8,
   rayonCoupe: 0.7, blesse: 0.75, soin: 0.7, alchPart: 0.75, partGlace: 0.75, sagePartGlace: 0.8, impactGlace: 0.8, alchImpactGlace: 0.85, impactCristal: 0.8, impactBulle: 1.0,
-  bardePart: 0.35, cristalChute: 1.0, cristalBrise: 0.95, cristalCraque: 0.8, cristalSiffle: 0.55, cristauxAppel: 0.85, coupAnnonce: 0.9, coupImpact: 1.05, coupFissures: 1.0, coupBoum: 1.2,
+  bardePart: 0.35, cristalChute: 1.0, cristalBrise: 0.85, cristalCraque: 0.7, cristalSiffle: 0.55, chuteSiffle: 0.45, rocheImpact: 0.85, cristauxAppel: 0.85, coupAnnonce: 0.9, coupImpact: 1.05, coupFissures: 1.0, coupBoum: 1.2,
   pasRobot: 1.05, vagueAnnonce: 0.6, vague: 1.1, servo: 0.55, crevasses: 1.15, fin: 1.15, coqueExplose: 1.1, tiers2: 1.05, tiers3: 1.1, combat: 0.9,
   feuBoucle: 1.0, givreBoucle: 0.9, pierreBoucle: 0.9, ambiance: 0.35, armureRonron: 0.4, rayonBoucle: 1.0 };
-const forceDe = nom => FORCE[nom] ?? (nom.startsWith('voix-') ? 1.0 : 1);
+const forceDe = nom => FORCE[nom] ?? FORCE[nom.replace(/[0-9]+$/, '')] ?? (nom.startsWith('voix-') ? 1.0 : 1);
 async function chargerVrais() {
   if (SONS.aCharger || !AC) return; SONS.aCharger = -1;
   try { INFOS = await (await fetch('sons/sons.json')).json(); } catch (_) { INFOS = {}; }
@@ -108,7 +108,16 @@ function aligne(t, nom, o) {
   const pic = (INFOS[nom] && INFOS[nom].pic) || 0, d = o.jusqua ?? pic, depart = t + d - pic;
   return depart >= t ? vrai(depart, nom, o) : vrai(t, nom, Object.assign({}, o, { offset: t - depart }));
 }
-const EN_COURS = {};   // (les sons qu'un autre doit pouvoir éteindre : les fissures, quand l'explosion part)
+const EN_COURS = {};
+/* LES VARIANTES (Romain, 7 déc. : « les sons qui se brisent, ce sont tous les mêmes pour tous les cristaux […] il faut que les sons ils soient un
+   petit peu différents » ; « les explosions, j'aimerais que ce ne soient pas toutes les mêmes ») : un son peut avoir des sœurs (nom2, nom3… ;
+   les voix : voix-<nom>1, 2, 3) ; on en tire une au hasard, jamais deux fois de suite la même */
+const DERNIERE = {};
+function variante(nom) {
+  const L = Object.keys(ECH).filter(k => k === nom || (k.startsWith(nom) && /^[0-9]+$/.test(k.slice(nom.length))));
+  if (L.length < 2) return L[0] || nom; let k, n = 0; do { k = L[Math.floor(Math.random() * L.length)]; } while (k === DERNIERE[nom] && ++n < 8);
+  DERNIERE[nom] = k; return k;
+}   // (les sons qu'un autre doit pouvoir éteindre : les fissures, quand l'explosion part)
 const qui = () => window.QUI === 'sage' || window.QUI === 'alchimiste' ? window.QUI : 'barde';
 
 /* LES NAPPES (7 déc., Romain : « Et après, le bruit, il reste. Il reste, et le bruit, il s'éteint petit à petit » ; « tant que le sol est en
@@ -139,10 +148,8 @@ export function sonNappeFin(cle, fondu, sansCompter) {
 /* le fond de la place, la nuit (Romain : « comme il n'y aura pas de musique, il faut vraiment que les sons soient très présents » — jamais le
    silence) : un peu de vent, des braseros au loin ; et l'armure qui ronronne, tout bas, tant qu'elle tient debout */
 let armureTombee = false;
-function ambiance() {
-  if (!A || !SONS.actif || !SONS.eveille) return;
-  if (ECH.ambiance && !NAPPES.ambiance) sonNappe('ambiance', 'ambiance', { montee: 3 });
-  if (ECH.armureRonron && !NAPPES.armure && !armureTombee) sonNappe('armure', 'armureRonron', { montee: 3, pan: 0 });
+function ambiance() {   // (7 déc., 15 h 29, Romain : « j'ai l'impression que tu m'as mis un son sonore qui reste pendant tout le temps. Et ça, c'est chiant.
+  // Je veux vraiment qu'il y ait un son pour chaque chose, mais pas de son d'ambiance. » — le fond de la place et le ronron de l'armure sont retirés)
 }
 export function sonArmureTombe(oui) { armureTombee = !!oui; if (oui) sonNappeFin('armure', 3); else ambiance(); }
 
@@ -152,8 +159,8 @@ export function sonArmureTombe(oui) { armureTombee = !!oui; if (oui) sonNappeFin
 let voixFin = 0;
 export function sonVoix(nom) {
   SONS.joues['voix-' + nom] = (SONS.joues['voix-' + nom] || 0) + 1; SONS.voix = nom;
-  if (!A || !SONS.actif) return; const k = 'voix-' + nom; if (!ECH[k]) return;
-  const t = AC.currentTime + 0.02; if (t < voixFin - 0.3) return;
+  if (!A || !SONS.actif) return; const t = AC.currentTime + 0.02; if (t < voixFin - 0.3) return;
+  const k = variante('voix-' + nom); if (!ECH[k]) return;   // (7 déc., 15 h 29 : « il faudrait pas que ça soit forcément toujours les mêmes dialogues » : trois répliques par attaque)
   const H = vrai(t, k, { rev: 0.3, varie: 0 }); if (H) voixFin = H.fin;
 }
 
@@ -191,7 +198,9 @@ const VRAIS = {
   main(t, o) { vrai(t + 0.15, 'servo', { g: 0.8 }); return !!vrai(t, o.q === 'glace' ? 'mainGlace' : 'mainFeu', { rev: 0.25 }); },
   eclate(t, o) { return !!vrai(t, o.q === 'glace' ? 'eclateGlace' : 'eclateFeu', { rev: 0.3 }); },
   coqueBat(t, o) { const u = o.u || 0; return !!vrai(t, 'coqueBat', { vit: 1 + 0.3 * u, g: 0.6 + 0.7 * u, varie: 0 }); },
-  cristalChute(t, o) { return !!vrai(t, 'cristalChute', { pan: o.pan || 0, varie: 0.12, rev: 0.25 }); },
+  cristalChute(t, o) { return !!vrai(t, variante('cristalChute'), { pan: o.pan || 0, varie: 0.1, rev: 0.25 }); },
+  rocheImpact(t, o) { return !!vrai(t, variante('rocheImpact'), { pan: o.pan || 0, varie: 0.12, g: o.g ?? 1 }); },
+  chuteSiffle(t, o) { return !!aligne(t, variante('chuteSiffle'), { jusqua: o.jusqua, pan: o.pan || 0, varie: 0.15, g: o.g ?? 1 }); },   // (« un whoosh léger avant qu'il tombe […] et juste après, paf »)
   /* les montées : elles tombent pile sur leur moment (o.jusqua) */
   coupAnnonce(t, o) { vrai(t, 'servo', { g: 0.9, pan: o.pan || 0 }); return !!aligne(t, 'coupAnnonce', { jusqua: o.jusqua, pan: o.pan || 0 }); },
   coupFissures(t, o) {   // (les fissures : elles craquent, puis ça MONTE jusqu'à l'explosion — plus fort, plus aigu, et un grondement qui enfle et s'éclaircit ;
@@ -200,7 +209,8 @@ const VRAIS = {
     if (H) { try { tenir(H.g.gain, t); H.g.gain.setValueAtTime(H.v * 0.3, t); H.g.gain.exponentialRampToValueAtTime(H.v * 1.15, t + D); H.s.playbackRate.setValueAtTime(0.9, t); H.s.playbackRate.linearRampToValueAtTime(1.12, t + D); } catch (_) {} }
     try { const d = prise(t, { rev: 0.3, pan: o.pan || 0 }, D + 0.6); br(t, { coul: 'brun', lp: 160, lp2: 1500, lpt: D, env: [[0, 0], [D * 0.6, 0.35], [D, 1], [D + 0.15, 0]], g: 0.55 }, d); } catch (_) {}
     EN_COURS.fissures = H; return !!H; },
-  coupBoum(t, o) { finirSon(EN_COURS.fissures, t, 0.15); EN_COURS.fissures = null; return !!vrai(t, 'coupBoum', { pan: o.pan || 0, rev: 0.3, varie: 0.03 }); },
+  coupBoum(t, o) { finirSon(EN_COURS.fissures, t, 0.15); EN_COURS.fissures = null; return !!vrai(t, variante('coupBoum'), { pan: o.pan || 0, rev: 0.3, varie: 0.05 }); },
+  anneaux(t, o) { return !!vrai(t, variante('anneaux'), { pan: o.pan || 0, rev: 0.3, varie: 0.08 }); },
   cristauxAppel(t, o) { vrai(t + 0.3, 'servo', { g: 0.8 }); return !!aligne(t, 'cristauxAppel', { jusqua: o.jusqua, rev: 0.3 }); },
   cristalSiffle(t, o) { return !!aligne(t, 'cristalSiffle', { jusqua: o.jusqua, pan: o.pan || 0, varie: 0.1 }); },
   doigts(t, o) {   // (l'énergie de sa main dans le sol : elle monte pendant l'annonce, jusqu'à l'éclat — la montée faite ici aussi)
@@ -208,12 +218,12 @@ const VRAIS = {
     if (H) { try { tenir(H.g.gain, t); H.g.gain.setValueAtTime(H.v * 0.35, t); H.g.gain.exponentialRampToValueAtTime(H.v * 1.1, t + D); } catch (_) {} }
     EN_COURS.doigts = H; return !!H; },
   doigtsBoum(t, o) { finirSon(EN_COURS.doigts, t, 0.2); EN_COURS.doigts = null; return !!vrai(t, 'doigtsBoum', { rev: 0.3 }); },
-  cristalCraque(t, o) { return !!vrai(t, 'cristalCraque', { pan: o.pan || 0, varie: 0.08 }); },
-  cristalBrise(t, o) { return !!vrai(t, 'cristalBrise', { pan: o.pan || 0, rev: 0.3, varie: 0.05 }); },
+  cristalCraque(t, o) { return !!vrai(t, variante('cristalCraque'), { pan: o.pan || 0, varie: 0.12, g: o.g ?? 1 }); },
+  cristalBrise(t, o) { return !!vrai(t, variante('cristalBrise'), { pan: o.pan || 0, rev: 0.3, varie: 0.1, g: o.g ?? 1 }); },
 };
 for (const n of ['saut', 'atterrir', 'blesse', 'tic', 'soin', 'mort', 'releve', 'coupImpact', 'vagueAnnonce', 'vague', 'pasRobot', 'servo', 'reparateur', 'reparateurRayon',
   'reparateurCasse', 'contre', 'orbe', 'orbePose', 'orbePrise', 'impulsion', 'orbeBonne', 'orbeMauvaise', 'bulle', 'tiers2', 'tiers3', 'crevasses', 'rayonCoupe',
-  'soinArmure', 'coqueAnnonce', 'coque', 'coqueCasse', 'coqueExplose', 'danse', 'anneaux', 'combat', 'fin', 'victoire'])
+  'soinArmure', 'coqueAnnonce', 'coque', 'coqueCasse', 'coqueExplose', 'danse', 'combat', 'fin', 'victoire'])
   if (!VRAIS[n]) VRAIS[n] = (t, o) => !!vrai(t, n, { pan: o.pan || 0, rev: ['vague', 'crevasses', 'fin', 'coqueExplose', 'coupImpact', 'tiers3', 'combat', 'victoire', 'pasRobot'].includes(n) ? 0.3 : 0.16 });
 
 /* ---------- les sons fabriqués (ceux d'avant : ils servent tant que les vrais ne sont pas arrivés) ----------
@@ -297,7 +307,7 @@ const TABLE = {
   victoire(t) { const d = prise(t, { rev: 0.5 }, 3); [[62, 0], [66, 0.16], [69, 0.32], [74, 0.48], [78, 0.72], [81, 0.72], [74, 0.72]].forEach(([m, x]) => luth(t + x, m, 0.28, d)); cloche(t + 0.72, N(86), 2, 0.04, d); }
 };
 /* le plus petit écart entre deux fois le même son (plusieurs cristaux, plusieurs coups le même instant : pas de brouillard de bruit) */
-const ECART = { cristalChute: 0.07, cristalSiffle: 0.05, tic: 0.3, blesse: 0.12, impact: 0.05, touche: 0.03, soinArmure: 0.8, reparateur: 0.3, coqueBat: 0.12, atterrir: 0.1, anneaux: 0.3, servo: 0.6, cristalCraque: 0.25, cristalBrise: 0.25 };
+const ECART = { cristalChute: 0.07, cristalSiffle: 0.05, chuteSiffle: 0.06, rocheImpact: 0.06, tic: 0.3, blesse: 0.12, impact: 0.05, touche: 0.03, soinArmure: 0.8, reparateur: 0.3, coqueBat: 0.12, atterrir: 0.1, anneaux: 0.3, servo: 0.6, cristalCraque: 0.1, cristalBrise: 0.1 };
 
 export function son(nom, o) {
   SONS.joues[nom] = (SONS.joues[nom] || 0) + 1; SONS.dernier = nom;
