@@ -1,7 +1,47 @@
-# La phase 3 contre Raban — LE JEU EN 3D, VERSION 7 (7 décembre 2026, en ligne à 22 h 41 ; version 1 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
+# La phase 3 contre Raban — LE JEU EN 3D, VERSION 8 (8 décembre 2026, en ligne à 0 h 05 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796679689-5a03`**, 7 déc. 22 h 41).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796684702-a0d7`**, 8 déc. 0 h 05).
+
+**8 déc. 0 h 05 — VERSION 8 : LES SONS ET LA VOIX DE RABAN** (version `1796684702-a0d7`) : les retours de Romain (7 déc. 23 h 31 et 23 h 42).
+- **La partie à viser change moins vite à la fin** (R : « à la fin du combat… ça change trop vite les parties à cibler, réduis-moi ça ») :
+  `src/regles.js` : 22–27 s au début, puis **18–22 s** (avant 15–20) ; elle ne s'accélère plus après 3 min 30 (avant : jusqu'à 12–14 s).
+  Vérifié : `tests/regles.js` (6 parties gagnées, aucun souci).
+- **Les sons** (R : « dignes d'Hollywood… toute la durée du sort… en rapport avec ce qui se passe… des fondus comme il faut ») :
+  `sons/fabriquer.py`. Des prises professionnelles (Epidemic Sound, par Higgsfield ; liste et identifiants : `sons/sources.txt` ; les
+  fichiers bruts ne sont pas dans ce dépôt public, leur licence l'interdit) superposées et **recalées sur les temps du jeu**, avec des
+  couches faites ici (grondements qui montent, coups graves, l'écho d'une grande salle de pierre), des fondus partout, des fins qui
+  s'éloignent (le son devient sourd en s'éteignant). Sortie : `site/son-*.mp3` (39 fichiers, 5,7 Mo).
+  - **chaque grosse zone, de l'annonce jusqu'au reflux (11 s)** : la puissance qui monte (grondement grave, deux montées, crépitements,
+    Raban qui gronde) — la même pour les trois, le son ne dit pas où aller — puis le coup de poing au sol, puis ce que montre sa vidéo :
+    **la lanterne** : le cri d'un corbeau géant, ses ailes, la salle qui s'embrase ; **la statue** : les piliers de feu et de plasma, puis la
+    lave ; **la fontaine** : les tornades qui hurlent, puis le tourbillon ;
+  - **la boule (5 s)** : l'énergie qui se charge, l'électricité, un grondement qui monte, le lancer ; puis **l'explosion** (sans bouclier)
+    ou **l'impact sur le bouclier** (il encaisse, puis éclate en cristal à 1,45 s, comme à l'image) ;
+  - les **éclairs** (4 variantes, plus doux et plus sourds quand ils visent un ami), **mon attaque** (3 s de magie qui se rassemble, puis
+    elle part), **touché** (3 variantes), **rebond** (ça ricoche sur l'armure), **le soin**, **le bouclier** (il se lève et bourdonne 5 s),
+    **je suis touché**, **la mort**, **le retour**, **pris dans la zone**, **la victoire**, et une **ambiance** sombre en boucle (fondue sur
+    elle-même) ;
+  - dans le jeu (`src/ecrans.js`, « les sons ») : les zones et la boule suivent l'horloge du combat (si on arrive en route, le son arrive
+    en fondu au bon endroit) ; un sort coupé s'éteint en fondu ; la pause éteint tout en fondu et rallume en fondu ; un compresseur évite
+    les saturations ; « On reprend » coupe les sons en cours en fondu.
+- **La voix de Raban** (R : « des voix générées avec Seedance 2.5 en plus basse qualité vidéo… une grande voix mystérieuse, méchante,
+  un peu démoniaque, assez énervé… qu'on comprenne quand il fait sa grosse attaque ou sa méga attaque… des réactions quand il prend des
+  coups… par rapport à l'histoire ») : Seedance 2.5 en 480p (seulement le son ; 2 prises de 28–30 s, 6 répliques refaites en 5 s ; travaux
+  dans `origine/travaux-higgsfield-3d.txt`), **chaque réplique vérifiée mot à mot par une reconnaissance de la parole**
+  (faster-whisper, `sons/transcrire.py`), découpée, puis rendue démoniaque (`sons/voix.py` : plus grave, une deuxième voix une octave
+  dessous, du grain, l'écho de la salle). 15 répliques :
+  - grosse zone (au début de sa préparation) : « Assez joué ! », « Que tout brûle ! », « Personne ne m'échappe ! », « Le pouvoir
+    d'Elyra est à moi ! » ;
+  - boule : « Toi ! Tu vas disparaître ! », « Prends ça, misérable ! », « Ma colère va t'écraser ! » ;
+  - touché (une fois sur trois environ, au plus une toutes les 7 s) : « Argh ! Misérables ! », « Vous osez me frapper ?! », « Il ne peut en
+    rester qu'un ! », « Enfermé pendant mille ans… et vous croyez m'arrêter ?! » ;
+  - rebond (de temps en temps) : « Ha ! Même pas mal ! » ; je tombe : « Ha ha ha ! Un de moins ! » ou « Méfiez-vous du corbeau… » ; un long
+    silence : « Méfiez-vous du corbeau… » ; vaincu : « Non… NON ! ».
+  - écartées : « Des siècles enfermé… » (entendu « des ciels »), « Cette lumière… Elyra vous aide ?! » (deux essais incompréhensibles),
+    « … pas maintenant » (le mot ne se comprenait pas, et un essai sonnait comme un gros mot).
+  Pendant qu'il parle, le reste baisse de moitié, puis remonte en fondu.
+- Démo à écouter : `origine/sons/Demo sons combat Raban.mp3` (1 min 30, `sons/demo.py`).
 
 **22 h 41 — VERSION 7** (version `1796679689-5a03`) : les retours de Romain (22 h 14, 22 h 28, 22 h 31).
 - **L'ordinateur rame toujours** (R : « dès qu'il fait un gros sort, tout rame… il n'arrive plus à rattraper » ; Windows + Chrome ; le flou :

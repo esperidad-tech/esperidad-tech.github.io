@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 var P3 = window.P3, REG = P3.REG, Dessin = window.Dessin;
-var VERSION = 'contre Raban, version 7 (7 décembre, 23 h)';
+var VERSION = 'contre Raban, version 8 (8 décembre, 0 h 10)';
 var $ = function (id) { return document.getElementById(id); };
 var cv = $('c'), ctx = cv.getContext('2d');
 var S = null, pause = false, finMontree = false, fige = false, enJeu = false;
@@ -58,30 +58,126 @@ addEventListener('resize', taille);
 addEventListener('orientationchange', function () { setTimeout(taille, 250); setTimeout(taille, 800); });
 if (window.visualViewport) visualViewport.addEventListener('resize', function () { setTimeout(taille, 60); });
 
-/* ---------- les sons (tout petits, faits à la main : « tchac » quand ça porte, « ping » quand ça rebondit) ---------- */
-var AC = null;
-function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
-function son(nom) {
-  if (!S || !S.reg.sons || !AC) return;
-  var a = AC, t = a.currentTime, o, g;
-  function env(node, v, d) { g = a.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0008, t + d); node.connect(g); g.connect(a.destination); }
-  function bruit(d, f, q) { var b = a.createBuffer(1, Math.ceil(a.sampleRate * d), a.sampleRate), x = b.getChannelData(0); for (var i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; var s = a.createBufferSource(); s.buffer = b; var fl = a.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = q; s.connect(fl); s.start(t); return fl; }
-  if (nom === 'tchac') { env(bruit(0.12, 1400, 1.2), 0.5, 0.12); o = a.createOscillator(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(60, t + 0.15); env(o, 0.5, 0.16); o.start(t); o.stop(t + 0.2); }
-  else if (nom === 'ping') { o = a.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(1900, t); o.frequency.exponentialRampToValueAtTime(1500, t + 0.25); env(o, 0.22, 0.28); o.start(t); o.stop(t + 0.3); }
-  else if (nom === 'boum') { env(bruit(0.6, 180, 0.6), 1.1, 0.6); }
-  else if (nom === 'victoire') { [523, 659, 784, 1046].forEach(function (f, i) { var oo = a.createOscillator(), gg = a.createGain(), tt = t + i * 0.11; oo.type = 'triangle'; oo.frequency.value = f; gg.gain.setValueAtTime(0.0001, t); gg.gain.setValueAtTime(0.25, tt); gg.gain.exponentialRampToValueAtTime(0.001, tt + 0.35); oo.connect(gg); gg.connect(a.destination); oo.start(tt); oo.stop(tt + 0.4); }); }
-  else if (nom === 'rayon') { o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.5); env(o, 0.25, 0.5); o.start(t); o.stop(t + 0.55); }
+/* ---------- les sons (v8, R 7 déc. 23 h 31 : « des sons dignes d'Hollywood… toute la durée du sort… des fondus comme il faut ») ----------
+   Montés à part (sons/fabriquer.py : des prises professionnelles superposées et recalées sur les temps du jeu) ; ici on les joue au bon
+   moment : les grosses zones et la boule suivent l'horloge du combat (on peut les prendre en route, avec un fondu), le reste suit les
+   événements. Tout passe par des fondus ; la voix de Raban (R, 23 h 42) baisse un peu le reste pendant qu'il parle. */
+var AC = null, SONS = {}, BUS = {};
+var NOMS_SONS = ['zone-lanterne', 'zone-statue', 'zone-fontaine', 'boule', 'explosion', 'bouclier-impact', 'eclair-1', 'eclair-2', 'eclair-3', 'eclair-4',
+  'sort', 'touche-1', 'touche-2', 'touche-3', 'rebond-1', 'rebond-2', 'aie', 'soin', 'bouclier', 'mort', 'releve', 'zone-touche', 'victoire', 'ambiance'];
+var VOIX = {zone: ['v-zone-1', 'v-zone-2', 'v-zone-3', 'v-zone-4'], boule: ['v-boule-1', 'v-boule-2', 'v-boule-3'], touche: ['v-touche-1', 'v-touche-2', 'v-touche-3', 'v-touche-4'],
+  rebond: ['v-rebond'], rire: ['v-rire'], corbeau: ['v-corbeau'], defaite: ['v-defaite']};
+function creerAC() {
+  if (AC) return AC;
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; return null; }
+  var comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 3; comp.attack.value = 0.004; comp.release.value = 0.25;
+  BUS.maitre = AC.createGain(); BUS.maitre.connect(comp); comp.connect(AC.destination);
+  [['sorts', 0.9], ['actions', 0.75], ['voix', 1.0], ['ambiance', 0.3]].forEach(function (b) { BUS[b[0]] = AC.createGain(); BUS[b[0]].gain.value = b[1]; BUS[b[0]].connect(BUS.maitre); BUS[b[0]].base = b[1]; });
+  var tous = NOMS_SONS.slice(); for (var k in VOIX) tous = tous.concat(VOIX[k]);
+  tous.forEach(function (n) {   // tout est décodé d'avance (le contexte peut rester en veille jusqu'au bouton jaune)
+    fetch('son-' + n + '.mp3').then(function (r) { if (!r.ok) throw new Error(n); return r.arrayBuffer(); })
+      .then(function (b) { return new Promise(function (ok, ko) { AC.decodeAudioData(b, ok, ko); }); }).then(function (buf) { SONS[n] = buf; }).catch(function () {});
+  });
+  return AC;
+}
+function audio() { creerAC(); if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+creerAC();
+function jouer(nom, o) {
+  o = o || {};
+  if (!AC || !SONS[nom] || (S && S.reg && !S.reg.sons)) return null;
+  journalSons.push([S ? +S.T.toFixed(1) : 0, nom, +(o.offset || 0).toFixed(2)]); if (journalSons.length > 200) journalSons.shift();
+  var b = SONS[nom], t = AC.currentTime + (o.retard || 0), off = Math.max(0, o.offset || 0);
+  if (!o.boucle && off >= b.duration - 0.1) return null;
+  var src = AC.createBufferSource(); src.buffer = b; if (o.vitesse) src.playbackRate.value = o.vitesse;
+  if (o.boucle) { src.loop = true; src.loopStart = 0.05; src.loopEnd = b.duration - 0.05; }
+  var g = AC.createGain(), v = o.gain === undefined ? 1 : o.gain;
+  if (o.loin) { var f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2400; src.connect(f); f.connect(g); } else src.connect(g);
+  g.connect(BUS[o.bus || 'actions']);
+  var fi = o.fondu !== undefined ? o.fondu : (off > 0.05 ? 0.4 : 0.005);   // pris en route : il arrive en fondu
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + fi);
+  src.start(t, off % b.duration);
+  var h = {nom: nom, fin: false, fin_t: t + (b.duration - off) / (o.vitesse || 1), arreter: function (d) {
+    if (h.fin) return; h.fin = true; d = d || 0.3; var n = AC.currentTime;
+    try { g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), n); g.gain.linearRampToValueAtTime(0.0001, n + d); src.stop(n + d + 0.05); } catch (e) {}
+  }};
+  src.onended = function () { h.fin = true; };
+  return h;
+}
+var journalSons = []; window.__sons = function () { return {n: Object.keys(SONS).length, voix: Object.keys(SONS).filter(function (k) { return k.indexOf('v-') === 0; }).length, ac: AC && AC.state, cues: Object.keys(cues), journal: journalSons.slice(-60)}; };   // (pour les essais)
+function niveau(bus, x, d) { if (!BUS[bus]) return; var n = AC.currentTime; BUS[bus].gain.cancelScheduledValues(n); BUS[bus].gain.setValueAtTime(BUS[bus].gain.value, n); BUS[bus].gain.linearRampToValueAtTime(x, n + (d || 0.3)); }
+// la voix de Raban : jamais deux répliques l'une sur l'autre, jamais la même deux fois de suite ; le reste baisse un peu pendant qu'il parle
+var voixEnCours = null, derniereVoix = -99, dernierePhrase = {};
+function parler(sorte, force) {
+  if (!AC || !S) return;
+  var maintenant = AC.currentTime;
+  if (voixEnCours && !voixEnCours.fin && maintenant < voixEnCours.fin_t) { if (!force) return; voixEnCours.arreter(0.15); }
+  var l = VOIX[sorte].filter(function (n) { return SONS[n] && n !== dernierePhrase[sorte]; }); if (!l.length) l = VOIX[sorte].filter(function (n) { return SONS[n]; }); if (!l.length) return;
+  var n = l[Math.floor(Math.random() * l.length)]; dernierePhrase[sorte] = n;
+  voixEnCours = jouer(n, {bus: 'voix', retard: 0.05}); if (!voixEnCours) return;
+  derniereVoix = maintenant; var d = SONS[n].duration;
+  var parle = Math.max(1, d - 2.2);   // (la fin du fichier, c'est l'écho de la salle : on remonte le reste dès que les mots sont dits)
+  ['sorts', 'ambiance', 'actions'].forEach(function (b) { niveau(b, BUS[b].base * 0.5, 0.2); setTimeout(function () { niveau(b, BUS[b].base, 0.8); }, parle * 1000); });
+  voixEnCours.fin_t = maintenant + parle;
+}
+// ce qui suit l'horloge du combat : les grosses zones (de l'annonce jusqu'à ce que l'énergie reparte), la boule, les éclairs, l'ambiance
+var cues = {}, ambiance = null, sortEnCours = null, bouclierSon = null;
+var LIEUX_SON = ['lanterne', 'statue', 'fontaine'];
+function majSons(S) {
+  if (!AC || !S || !S.su || AC.state !== 'running') return;
+  var T = S.T, enCombat = S.etat === 'combat', k, z, m, cle;
+  if (enCombat && !ambiance) ambiance = jouer('ambiance', {bus: 'ambiance', boucle: true, fondu: 4});
+  for (k = 0; k < S.su.zones.length; k++) {
+    z = S.su.zones[k]; if (z.tA > T + 1) break; cle = 'z' + z.id;
+    var dansZ = T >= z.tA && T < z.tA + 11;
+    if (dansZ && !cues[cle] && enCombat) { cues[cle] = jouer('zone-' + LIEUX_SON[z.lieu], {bus: 'sorts', offset: T - z.tA}) || {fin: true}; if (T - z.tA < 0.6) parler('zone', true); }
+    else if (!dansZ && cues[cle] && T < z.tA) { if (cues[cle].arreter) cues[cle].arreter(0.4); delete cues[cle]; }
+  }
+  for (k = 0; k < S.su.megas.length; k++) {
+    m = S.su.megas[k]; if (m.tP > T + 1) break; cle = 'm' + m.id;
+    var dansM = T >= m.tP && T < m.tI + 0.4;
+    if (dansM && !cues[cle] && enCombat) { cues[cle] = jouer('boule', {bus: 'sorts', offset: T - m.tP}) || {fin: true}; if (T - m.tP < 0.6) parler('boule', true); }
+    else if (!dansM && cues[cle] && T < m.tP) { if (cues[cle].arreter) cues[cle].arreter(0.4); delete cues[cle]; }
+  }
+  (S.eclairs || []).forEach(function (e) {   // un éclair toutes les 2 s : courts, variés, plus doux quand il vise un ami
+    if (e._s || e.t > S.reel) return; e._s = 1;
+    var moi = e.vers === 'moi'; if (moi && !P3.vivant(S)) return;
+    jouer('eclair-' + (1 + Math.floor(Math.random() * 4)), {bus: 'sorts', gain: moi ? 0.5 : 0.25, loin: !moi, vitesse: 0.93 + Math.random() * 0.14});
+  });
+  // un long silence de Raban, hors des gros sorts : il nargue (« Méfiez-vous du corbeau… »)
+  if (enCombat && AC.currentTime - derniereVoix > 32 && Math.random() < 0.004 && !Object.keys(cues).some(function (c) { return cues[c] && !cues[c].fin; })) parler('corbeau');
+}
+function couperSons(d) { for (var c in cues) if (cues[c] && cues[c].arreter) cues[c].arreter(d || 0.5); cues = {}; if (sortEnCours) sortEnCours.arreter(0.2); if (bouclierSon) bouclierSon.arreter(0.3); }
+function sonsPause(p) {
+  if (!AC) return;
+  if (p) { niveau('maitre', 0.0001, 0.25); setTimeout(function () { if (pause && AC.state === 'running') AC.suspend(); }, 300); }
+  else { AC.resume().then(function () { niveau('maitre', 1, 0.45); }); }
 }
 function surEvt(e) {
-  if (e.type === 'touche') son('tchac'); else if (e.type === 'rebond') son('ping');
-  else if (e.type === 'zone') son('boum'); else if (e.type === 'symbole' || e.type === 'victoire') son('victoire');
-  else if (e.type === 'mega' && (e.moi || e.vuIci)) son('rayon');
+  if (!AC) return;
+  var t = e.type;
+  if (t === 'lance') { if (sortEnCours) sortEnCours.arreter(0.1); sortEnCours = jouer(e.quoi === 'soin' ? 'soin' : 'sort', {gain: e.quoi === 'soin' ? 0.9 : 0.85}); }
+  else if (t === 'sortCoupe') { if (sortEnCours) sortEnCours.arreter(0.15); sortEnCours = null; }
+  else if (t === 'touche') { jouer('touche-' + (1 + Math.floor(Math.random() * 3)), {gain: 0.9, vitesse: 0.95 + Math.random() * 0.1}); if (Math.random() < 0.3 && AC.currentTime - derniereVoix > 7) parler('touche'); }
+  else if (t === 'rebond') { jouer('rebond-' + (1 + Math.floor(Math.random() * 2)), {gain: 0.8}); if (Math.random() < 0.35 && AC.currentTime - derniereVoix > 10) parler('rebond'); }
+  else if (t === 'aie') jouer('aie', {gain: 0.7, vitesse: 0.95 + Math.random() * 0.1});
+  else if (t === 'bouclier') { if (bouclierSon) bouclierSon.arreter(0.1); bouclierSon = jouer('bouclier', {gain: 0.8}); }
+  else if (t === 'mega' && (e.moi || e.vuIci)) {
+    jouer(e.ok ? 'bouclier-impact' : 'explosion', {bus: 'sorts', gain: e.moi ? 1 : 0.55, loin: !e.moi});
+    if (e.moi && e.ok && bouclierSon) { var bs = bouclierSon; setTimeout(function () { bs.arreter(0.25); }, 1400); }   // il éclate à 1,45 s
+  }
+  else if (t === 'zone' && !e.ok) jouer('zone-touche', {bus: 'sorts', gain: 0.9});
+  else if (t === 'mort') { if (sortEnCours) sortEnCours.arreter(0.1); jouer('mort', {gain: 0.9}); if (AC.currentTime - derniereVoix > 3) setTimeout(function () { parler(Math.random() < 0.7 ? 'rire' : 'corbeau'); }, 900); }
+  else if (t === 'robotMort' && Math.random() < 0.25 && AC.currentTime - derniereVoix > 12) parler('rire');
+  else if (t === 'releve') jouer('releve', {gain: 0.8});
+  else if (t === 'reprise') couperSons(0.6);
+  else if (t === 'victoire') { couperSons(1.2); niveau('ambiance', 0.0001, 3); parler('defaite', true); setTimeout(function () { jouer('victoire', {gain: 0.9}); }, 1900); }
 }
 
 /* ---------- une partie ---------- */
 function nouvelle() {
   reglages.partie = +numero || 1;
   S = P3.nouvelle(reglages, (Date.now() & 0xffff) + 1);
+  couperSons(0.3); if (ambiance) { ambiance.arreter(0.5); ambiance = null; } voixEnCours = null; derniereVoix = -99;   // (v8) une nouvelle partie : les sons repartent de zéro
   S.surEvt = surEvt; S.attente = Math.max(S.attente, REG.lancement);
   finMontree = false; $('fin').classList.remove('on'); fermerSymboles(); Dessin.nouvellePartie();
   var bA = $('bAttaque'), RR = Dessin.ROLES[S.moi]; bA.querySelector('b').textContent = RR.ic; bA.style.borderColor = RR.c;
@@ -244,6 +340,7 @@ function majInterface() {
 function basculerPause() {
   if (!enJeu) return;
   pause = !pause; $('pause').classList.toggle('on', pause);
+  sonsPause(pause);   // (v8) les sons s'éteignent en fondu pendant la pause, et reviennent en fondu
   if (pause) { majMenu(); horloge.pauseT = performance.now(); fermerSymboles(); }
   else if (S && S.seul) horloge.zero += performance.now() - horloge.pauseT;   // en mode seul, le temps s'arrête ; à quatre, non
   joy.id = null; joy.mx = joy.my = 0;
@@ -306,7 +403,7 @@ function montrerFin() {
   $('stats').innerHTML = '<span>⏱</span><b>' + mmss(S.T) + '</b><span>💀</span><b>' + S.stats.morts + '</b><span>↺</span><b>' + S.stats.reprises + '</b>';
   $('fin').classList.add('on');
 }
-$('bRejouer').addEventListener('click', function () { $('fin').classList.remove('on'); enJeu = false; S = null; $('debut').classList.add('on'); });
+$('bRejouer').addEventListener('click', function () { $('fin').classList.remove('on'); enJeu = false; couperSons(0.5); if (ambiance) { ambiance.arreter(1); ambiance = null; } niveau('ambiance', BUS.ambiance ? BUS.ambiance.base : 0.3, 0.1); S = null; $('debut').classList.add('on'); });
 
 /* ---------- la boucle : le temps suit l'horloge (les quatre tablettes restent calées), pas le nombre d'images ---------- */
 var avant = performance.now(), ips = 60, nImg = 0, t0 = avant, MES = [], qualH = 0, qualMonte = -99, qualBloque = {};
@@ -334,6 +431,7 @@ function boucle(maintenant) {
     if (S.etat === 'fini' && !finMontree) { var ev = P3.dernier(S, 'victoire', 99); if (!ev || S.reel - ev.t > 2.2) montrerFin(); }   // (v4) d'abord, il tombe
   }
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (S && enJeu) majSons(S);
   if (S && enJeu) Dessin.tout(ctx, S, vue, W, H, joy, dctx); else { ctx.clearRect(0, 0, W, H); Monde.rendre(null, Math.min(0.05, (maintenant - (window.__dernierMenu || maintenant)) / 1000) || 1 / 60); window.__dernierMenu = maintenant; }
   majInterface();
 }

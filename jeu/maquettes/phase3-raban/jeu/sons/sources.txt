@@ -1,0 +1,7 @@
+Sons bruts (Epidemic Sound, par Higgsfield, 7 déc. 23 h 35, MP3 320 kb/s) — nom local → id
+riser-cloches b82b79ce ; riser-charge 8a4614ce ; boom-shatter a5e36b5b ; boom-profond 2eacaf3b ; corbeau 9516977f ; cri-demon dc0d9b9a
+ailes 28d526fb ; feu-eruption 04f017f7 ; feu-vagues 0c16c156 ; rayon-plasma a3ebd475 ; colonne-feu 4bc49adf ; flamme-gerbe 9d01fbc9
+lave 902447cb ; tornade 80be4367 ; vortex 70eccfd9 ; charge-anime ef324be6 ; electricite fd0749ae ; monte-ascend 518fcb32
+lancer-meteore c73feec1 ; bombe cafa0305 ; feu-embrase 9aa8cf60 ; bouclier-impacts f92154db ; cristal-brise 4759672f ; eclair-magique 0bcfcab7
+tonnerre 691e9370 ; sort-lumiere 61e9f7ae ; impact-magique 74a031d4 ; grognement 26497383 ; parade-metal 8cfd5ec5 ; soin 05d5b9a5
+bouclier-monte 69cbda71 ; champ-force 9d581001 ; coup-epique 2889336e ; releve 6da296ef ; victoire daeb0db9 ; ambiance a47e613d

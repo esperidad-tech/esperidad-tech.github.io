@@ -39,7 +39,8 @@ var REG = {
   infoMontree: 6,                             // (C) la partie faible bouge sur Grosbec pendant 6 s, sur la tablette qui doit la crier
   // la montée (R) : tranquille au début, puis ça se resserre en 3 ou 4 minutes, puis ça accélère doucement
   montee: {fin: 210, ajoutZones: 30, ajoutMega: 60,
-    faible: {de: [22, 27], a: [15, 20]},      // (R) 15 à 20 s ; (C) 22 à 27 s au départ
+    faible: {de: [22, 27], a: [18, 22]},      // (R) 15 à 20 s ; (C) 22 à 27 s au départ — (R, 7 déc. 23 h 31 : « à la fin du combat… ça change trop vite
+                                              // les parties à cibler. Réduis-moi ça ») : 18 à 22 s, et elle n'accélère plus après 3 min 30 (avant : jusqu'à 12–14 s)
     zones: {de: [9, 12], a: [6, 9], mini: 7},     // (R) ; (C, v4) jamais moins de 7 s : avec 6 s d'annonce, un seul endroit sûr à la fois
     mega: {de: [18, 22], a: [13, 17], mini: 8},   // (ancien, avant le 7 déc. 15 h 10)
     sorts: {de: [9, 12], a: [3.5, 5.5], mini: 2.5},   // (R, 7 déc. 15 h 10 : un gros sort préparé à la fois, des éclairs entre) (C) le temps d'éclairs entre deux gros sorts
@@ -81,7 +82,7 @@ function ecart(r, sorte, T) {
   var M = REG.montee, s = M[sorte], t0 = sorte === 'zones' ? M.ajoutZones : sorte === 'mega' ? M.ajoutMega : 0;
   var k = cl((T - t0) / (M.fin - t0), 0, 1);
   var a = lerp(s.de[0], s.a[0], k), b = lerp(s.de[1], s.a[1], k);
-  var f = T <= M.fin ? 1 : Math.max(M.plancher, 1 - M.apres * (T - M.fin) / 60);
+  var f = T <= M.fin || sorte === 'faible' ? 1 : Math.max(M.plancher, 1 - M.apres * (T - M.fin) / 60);   // (v7) la partie à viser ne s'accélère plus à la fin
   return Math.max(s.mini || 0, entre(r, a, b) * f);
 }
 

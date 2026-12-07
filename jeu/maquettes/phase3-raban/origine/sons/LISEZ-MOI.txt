@@ -1,0 +1,4 @@
+Les sons bruts (Epidemic Sound, téléchargés par Higgsfield) ne sont PAS mis ici : le dépôt est public et leur licence permet de les
+utiliser dans le jeu, pas de les redistribuer tels quels. Leur liste (nom local → identifiant) : jeu/sons/sources.txt ; pour les
+retrouver, chercher l'identifiant avec l'outil Higgsfield « search_sound_effects » / « download_sound_effect ».
+Ici : les prises de voix de Raban (Seedance 2.5, nos générations), leurs transcriptions (faster-whisper) et la démo à écouter.
