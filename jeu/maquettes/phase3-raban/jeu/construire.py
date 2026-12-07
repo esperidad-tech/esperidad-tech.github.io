@@ -31,7 +31,7 @@ s = lire(os.path.join(src, 'page.html'))
 # (7 déc.) le poids de tout ce qu'il faut avant le combat (le bouton ▶ affiche « ⏳ NN % » et attend que tout soit là)
 import json
 site = os.path.join(ici, 'site')
-besoin = [f for f in sorted(os.listdir(site)) if (f.endswith('.json') and f != 'occ.json') or f in ('fond.jpg', 'boule.mp4', 'explosion.mp4', 'impact-bouclier.mp4', 'colonne.mp4') or f.startswith('zone-')]
+besoin = [f for f in sorted(os.listdir(site)) if (f.endswith('.json') and f != 'occ.json') or f in ('fond.jpg', 'boule.mp4', 'explosion.mp4', 'impact-bouclier.mp4', 'colonne.mp4') or (f.startswith('zone-') and '-m' in f)]   # (v7) seule la finesse 1920 est chargée avant le combat ; la 2880 ou la 1280 viennent après si besoin
 s += '<script>window.TAILLES = ' + json.dumps({f: os.path.getsize(os.path.join(site, f)) for f in besoin}, separators=(',', ':')) + ';</script>\n'
 for nom, txt in [('regles.js', lire(os.path.join(src, 'regles.js'))), ('pilote.js', lire(os.path.join(src, 'pilote.js'))), ('effets.js', lire(os.path.join(src, 'effets.js'))),
                  ('monde.js', lire(os.path.join(ici, 'build', 'monde.js'))), ('dessin3d.js', dessin), ('ecrans.js', lire(os.path.join(src, 'ecrans.js')))]:

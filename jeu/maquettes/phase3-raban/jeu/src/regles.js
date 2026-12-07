@@ -23,7 +23,7 @@ var REG = {
   sort: {lance: 3, vol: 0.5, retour: 0.55, rebond: 15},   // (R, v4) une seule attaque, lente (3 s sur place) ; sur la mauvaise partie, elle revient sur moi : 15
   soin: {lance: 2, rend: 50},                 // (R) le soin de la phase 2
   saut: {L: 3, dur: 0.32, recharge: 1.5},     // (R) le saut de la phase 2
-  bouclier: {dure: 3},                        // (R) 3 s ; la recharge est dans les réglages (10 s de base)
+  bouclier: {dure: 5},                        // (R) 3 s ; la recharge est dans les réglages (10 s de base) — (v7) 5 s : la boule est criée 2 s plus tôt, le bouclier levé au cri doit encore tenir à l'impact
   bouge: 0.25,                                // (C) au-delà de ce petit coup de pouce, on bouge (et le sort est coupé)
   mort: {attente: 15, intouchable: 3},        // (R, 7 déc. 14 h 14) on revient tout seul après 15 s (avant : 10) ; (C) 3 s intouchable        // (R) on revient tout seul après 10 s ; (C) 3 s intouchable
   eclair: {tous: 2, montre: 0.55, tambour: 0.45},   // (R) des éclairs en permanence ; (C) un toutes les 2 s, 0,45 s pendant le tambour
@@ -34,7 +34,8 @@ var REG = {
   lieux: [{n: 'lanterne', x: 7.05, y: 6.24, r: 0.25, sur: 1.7}, {n: 'statue', x: 15.94, y: 9.17, r: 0.8, sur: 2.1}, {n: 'fontaine', x: 17.49, y: 14.27, r: 1.75, sur: 3.3}],
   lieuR: 0.45, surR: 1.4,   // (7 déc.) chaque lieu a sa taille : r (l'objet), sur (l'endroit sûr, depuis son centre) ; la statue = Elyra pétrifiée                    // l'objet (on ne marche pas dessus) ; l'endroit sûr autour de lui
   zone: {annonce: 6.5},                       // (R, v4) 6 s entre l'annonce et la frappe (4 s : « carrément trop court ») ; (R, 7 déc. 15 h 10) Raban s'y prépare tout ce temps : 6,5 s
-  mega: {annonce: 2.8, prepa: 5},             // (R) moins de 3 s pour le bouclier ; (R, 7 déc. 15 h 10) Raban forme sa boule 5 s avant (tout le monde le voit, personne ne sait sur qui)
+  mega: {annonce: 4.8, prepa: 5},             // (R) moins de 3 s pour le bouclier ; (R, 7 déc. 15 h 10) Raban forme sa boule 5 s avant (tout le monde le voit, personne ne sait sur qui)
+                                              // (R, 7 déc. 22 h 31 : « le temps est vraiment trop court… au moins 2 secondes de plus, pour qu'on ait le temps de réagir ») : criée 4,8 s avant
   infoMontree: 6,                             // (C) la partie faible bouge sur Grosbec pendant 6 s, sur la tablette qui doit la crier
   // la montée (R) : tranquille au début, puis ça se resserre en 3 ou 4 minutes, puis ça accélère doucement
   montee: {fin: 210, ajoutZones: 30, ajoutMega: 60,
@@ -309,7 +310,7 @@ function sauter(S, mx, my) {
 function bouclier(S) {
   var h = S.h;
   if (S.etat !== 'combat' || S.combat !== 2 || !vivant(S) || S.T < h.bouclierPret) return false;
-  h.bouclierFin = S.T + REG.bouclier.dure; h.bouclierPret = S.T + S.reg.recharge;   // (R) 3 s, puis la recharge (10 s)
+  h.bouclierFin = S.T + REG.bouclier.dure; h.bouclierPret = S.T + S.reg.recharge;   // (R) 3 s, puis la recharge (10 s) — (v7) 5 s
   evt(S, 'bouclier');
   return true;
 }

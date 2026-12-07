@@ -196,7 +196,8 @@ const pret = { tout: false, fond: false, videos: 0, erreur: null };
 const PROG = { recu: {}, total: window.TAILLES || {} };
 function progres() {
   let t = 0, r = 0; for (const f in PROG.total) { t += PROG.total[f]; r += Math.min(PROG.recu[f] || 0, PROG.total[f]); }
-  return pret.tout && pret.fond && pret.videos >= NB_VIDEOS ? 1 : (t ? Math.min(0.99, r / t) : 0);
+  lancerEssai();
+  return pret.tout && pret.fond && pret.videos >= NB_VIDEOS && ESSAI.fait ? 1 : (t ? Math.min(0.99, r / t) : 0);
 }
 async function lire(fichier) {   // fetch, en comptant les octets
   const r = await fetch(fichier); if (!r.ok) throw new Error(fichier + ' : ' + r.status);
@@ -214,10 +215,10 @@ function charger(nom) {
   return cache[nom];
 }
 const NB_VIDEOS = 7;
-function video(src, boucle) {
+function video(src, boucle, compter = true, quand = null) {
   const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.loop = !!boucle; v.preload = 'auto';
   lire(src).then(b => {   // la vidéo entière est dans la tablette (un « blob ») : rien à attendre du réseau pendant le combat
-    let compte = false; const ok = () => { if (!compte) { compte = true; pret.videos++; } };
+    let compte = false; const ok = () => { if (!compte) { compte = true; if (compter) pret.videos++; if (quand) quand(v); } };
     v.addEventListener('loadeddata', ok, { once: true }); setTimeout(ok, 3000);   // (l'iPhone ne prépare pas toujours une vidéo qu'on ne joue pas : elle est déjà là, ça suffit)
     v.src = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); v.load();
     if (boucle) v.play().catch(() => {});
@@ -245,13 +246,65 @@ function image(src, quoi) {
 //    trois tornades rouges et une mer qui tourbillonne. Chacune a ses temps (mesurés : v5/zones.json). En 1920 px : la 4K de la v4 ralentissait tout.
 //  - la boule d'énergie qui se forme (des filets qui tournent, se concentrent, un cœur blanc, la boule de plasma) : 5 s, tout dans le cadre ;
 //  - l'explosion de la boule ; l'aura (colonne) derrière lui.
-const VID = { zone: ['lanterne', 'statue', 'fontaine'].map(n => video('zone-' + n + '.mp4', false)), boule: video('boule.mp4', false), explosion: video('explosion.mp4', false), bouclier: video('impact-bouclier.mp4', false),
+// (v7, R 7 déc. 22 h 14 : « l'ordinateur (Windows + Chrome)… dès qu'il fait un gros sort, tout rame… il n'arrive plus à rattraper ») : les grosses
+// zones existent en trois finesses (0 : 2880 px, 1 : 1920, 2 : 1280 ; v6/preparer_zones.py, v7/preparer_niveaux.py). On charge d'abord la 1920 ;
+// au chargement, un essai mesure ce que l'appareil tient (envoyer une image de la vidéo à la carte graphique, et la suivre en temps réel) :
+// s'il est à l'aise, la 2880 se charge en arrière-plan (un iPhone : net) ; s'il peine, la 1280. Pendant le combat, si une zone fait ramer,
+// les suivantes passent à la finesse en dessous. (?zones=0|1|2 dans l'adresse : imposer une finesse, pour les essais.)
+const LIEUX = ['lanterne', 'statue', 'fontaine'], SUF_Z = ['', '-m', '-l'];
+const ZN = [null, null, null];   // par finesse : { v: [3 vidéos], tex: [3], ref: [3], n: éléments prêts (6 = tout) }
+const forceZ = (location.search.match(/zones=([012])/) || [])[1];
+let nivZ = forceZ !== undefined ? +forceZ : 1, nivVoulu = nivZ;
+const ESSAI = { fait: forceZ !== undefined, ms: null, suivi: null, choix: null };
+function zonesNiv(n, compter) {
+  if (ZN[n]) return ZN[n];
+  const z = ZN[n] = { v: [], tex: [], ref: [null, null, null], n: 0 };
+  LIEUX.forEach((l, i) => {
+    z.v[i] = video('zone-' + l + SUF_Z[n] + '.mp4', false, compter, () => { z.n++; });
+    z.tex[i] = texVideo(z.v[i]);
+    image('zone-' + l + SUF_Z[n] + '-ref.jpg', t => { z.ref[i] = t; z.n++; });
+  });
+  return z;
+}
+const VID = { get zone() { return ZN[nivZ].v; }, boule: video('boule.mp4', false), explosion: video('explosion.mp4', false), bouclier: video('impact-bouclier.mp4', false),
   colonne: video('colonne.mp4', true) };
 const ZONES_T = [{ eruption: 2.17, frappe: 3.95, fin: 6.9, duree: 8.0 }, { eruption: 2.25, frappe: 3.95, fin: 7.0, duree: 8.0 }, { eruption: 2.04, frappe: 3.75, fin: 6.7, duree: 8.0 }];
 let ZONE_T = ZONES_T[0];
 function texVideo(v) { const t = new THREE.VideoTexture(v); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t; }
-const TEXZ = VID.zone.map(texVideo), REFZ = [null, null, null];
-['lanterne', 'statue', 'fontaine'].forEach((n, i) => image('zone-' + n + '-ref.jpg', t => { REFZ[i] = t; }));
+zonesNiv(nivZ, true);
+// l'essai de l'appareil (une fois, au chargement, sur la vidéo de la lanterne en 1920 px, pendant 1,2 s) : combien de millisecondes pour envoyer
+// une image de la vidéo à la carte graphique, et quelle part des images la vidéo arrive à montrer en temps réel
+function essaiAppareil() { return new Promise(fin => {
+  const v = ZN[1].v[0], g = R.getContext(), tx = g.createTexture(), px = new Uint8Array(4), ms = [];
+  let vues = 0, t0 = 0, fini = false;
+  const finir = () => {
+    if (fini) return; fini = true; try { v.pause(); v.currentTime = 0; } catch (e) {}
+    g.deleteTexture(tx); R.resetState();
+    ms.sort((a, b) => a - b); const med = ms.length ? ms[ms.length >> 1] : 99, duree = (performance.now() - t0) / 1000, suivi = t0 ? Math.min(1, vues / Math.max(1, duree * 24)) : 0;
+    ESSAI.ms = +med.toFixed(1); ESSAI.suivi = +suivi.toFixed(2);
+    // 1920 px = 1,6 million de points ; la 2880 en a 2,25 fois plus, la 1280 2,25 fois moins
+    ESSAI.choix = med <= 4 && suivi >= 0.85 ? 0 : (med > 9 || suivi < 0.6 ? 2 : 1);
+    nivVoulu = ESSAI.choix; ESSAI.fait = true; fin();
+    if (nivVoulu !== 1) setTimeout(() => zonesNiv(nivVoulu, false), 0);
+  };
+  const image1 = () => {
+    if (fini) return;
+    const a = performance.now();
+    g.bindTexture(g.TEXTURE_2D, tx); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true);
+    try { g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, v); } catch (e) {}
+    g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px);   // attend que l'envoi soit fini
+    g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, false);
+    ms.push(performance.now() - a); vues++;
+    if (performance.now() - t0 > 1200) finir(); else v.requestVideoFrameCallback(image1);
+  };
+  try {
+    v.currentTime = 3.0;
+    v.play().then(() => { t0 = performance.now(); if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(image1); else finir(); }).catch(finir);
+  } catch (e) { finir(); }
+  setTimeout(finir, 4000);
+}); }
+let essaiLance = false;
+function lancerEssai() { if (!essaiLance && !ESSAI.fait && ZN[1].n >= 6 && pret.videos >= NB_VIDEOS) { essaiLance = true; fileAmorce = fileAmorce.then(() => essaiAppareil()); } }
 image('fond.jpg', t => { fondU.uFond.value = t; pret.fond = true; });
 // un effet filmé sur fond noir, posé dans la 3D : le noir retiré (ses noirs ne sont pas tout à fait noirs), un bord rond et très doux
 // (rien n'est jamais coupé net) ; teinte : la fumée grise devient rouge sombre
@@ -434,7 +487,7 @@ const FX = {};
 function plan(mat, ordre) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); m.renderOrder = ordre || 6; m.visible = false; scene.add(m); return m; }
 function creerEffets() {
   FX.boule = plan(matEffet(texVideo(VID.boule), [0.5, 0.5], 1.15, 0.5), 7);            // la boule qui se forme entre ses mains, puis qui file
-  FX.explo = plan(matEffet(texVideo(VID.explosion), [0.5, 0.5], 1.2, 0.5), 7);         // son explosion sur le héros (sans bouclier)
+  FX.explo = plan(matEffet(texVideo(VID.explosion), [0.5, 0.5], 1.2, 0.62), 7);        // son explosion sur le héros (sans bouclier) — (v7) refaite : une boule de feu rouge-orangé, ronde, au milieu d'un grand cadre noir
   FX.bouc = plan(matEffet(texVideo(VID.bouclier), [0.5, 0.42], 1.2, 0.75), 9);   // (la vidéo est déjà « énergie seule » : v4/energie_bouclier.py)   // (R, 7 déc. 18 h 26) l'énergie qui s'écrase et coule sur le bouclier (invisible dans la vidéo : c'est notre dôme bleu)
   FX.trait = plan(new THREE.MeshBasicMaterial({ map: rondTex, color: 0xff3020, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }), 6);
   FX.coeur = plan(new THREE.MeshBasicMaterial({ map: rondTex, color: 0xffd0c0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }), 8);
@@ -607,10 +660,14 @@ function energie(fini, S, dt) {
   }
   AURA.maj(p, RABAN.taille, c, cam, t, dt, p.visible);
 }
-function videoA(v, tv) {   // une vidéo jouée calée sur l'horloge du jeu : on la lance, puis on la laisse filer (recalée au plus toutes les 2 s, si elle s'écarte de plus de 0,6 s)
+function videoA(v, tv) {   // une vidéo jouée calée sur l'horloge du jeu : on la lance au bon moment, puis on la laisse filer
+  // (v7) plus jamais de saut en pleine lecture : sur un ordinateur qui peine, chaque saut redécode tout depuis l'image clé et le fait ramer
+  // davantage (« il n'arrive plus à rattraper ») ; si elle traîne, elle accélère un peu (jusqu'à ×1,25), si elle est en avance, elle ralentit
   const t = performance.now();
-  if (v.paused || v.ended) { if (!v.__lance || t - v.__lance > 400) { v.__lance = t; v.__recale = t; try { v.currentTime = Math.max(0, tv); } catch (e) {} v.play().catch(() => {}); } return; }
-  if (Math.abs(v.currentTime - tv) > 0.6 && t - (v.__recale || 0) > 2000) { v.__recale = t; try { v.currentTime = Math.max(0, tv); } catch (e) {} }
+  if (v.paused || v.ended) { if (!v.__lance || t - v.__lance > 400) { v.__lance = t; if (!v.__fixe) v.playbackRate = 1; try { v.currentTime = Math.max(0, tv); } catch (e) {} v.play().catch(() => {}); } return; }
+  if (v.__fixe) return;   // (les essais pas à pas tiennent la vidéo eux-mêmes)
+  const retard = tv - v.currentTime; if (v.currentTime > 0.8) v.__retard = Math.max(v.__retard || 0, retard);   // (le démarrage ne compte pas)
+  const r = Math.abs(retard) < 0.08 ? 1 : Math.max(0.85, Math.min(1.25, 1 + retard * 0.6)); if (Math.abs(v.playbackRate - r) > 0.02) v.playbackRate = r;
 }
 function cibleMega(S, mg, sol) {
   const ro = mg.cible, p = persos[ro], h = ro === S.moi ? S.h : S.amis[ro];
@@ -659,11 +716,12 @@ function effetsBoule(S, sort, dt) {
     FX.bouc.visible = true; FX.bouc.position.set(c.x, (0.5 - 0.37) * Hh, c.z); FX.bouc.quaternion.copy(cam.quaternion); FX.bouc.scale.set(L, Hh, 1);
     FX.bouc.material.uniforms.uF.value = 1.4 * Math.min(1, (1.6 - age) / 0.35);   // (elle s'éteint quand le bouclier éclate)
     FX.lum.visible = true; FX.lum.position.set(c.x, 0.7, c.z); FX.lum.intensity = 10 * Math.max(0, 1 - age / 1.2);
-  } else if (!etat.impactAvec && age < 1.9) {
-    // sans bouclier : l'explosion, accélérée (R : « elle devrait aller plus vite »)
-    const c = etat.impactOu, gr = 3.0;
-    FX.explo.visible = true; FX.explo.position.set(c.x, gr * 0.32, c.z); FX.explo.quaternion.copy(cam.quaternion); FX.explo.scale.setScalar(gr);
-    FX.explo.material.uniforms.uF.value = 1.25 * Math.min(1, (1.9 - age) / 0.5);
+  } else if (!etat.impactAvec && age < 2.1) {
+    // sans bouclier : l'explosion, accélérée (R : « elle devrait aller plus vite ») — (v7, R 22 h 28 : « très très moche, il faut la refaire ») :
+    // la nouvelle (v7/explosion.py) : 2,1 s, une boule de feu d'environ 3 m qui englobe le héros
+    const c = etat.impactOu, gr = 5.0;
+    FX.explo.visible = true; FX.explo.position.set(c.x, 0.7, c.z); FX.explo.quaternion.copy(cam.quaternion); FX.explo.scale.setScalar(gr);
+    FX.explo.material.uniforms.uF.value = 1.3 * Math.min(1, (2.1 - age) / 0.5);
     const o = Math.min(1, age / 0.45); FX.onde.visible = age < 0.45; FX.onde.position.set(c.x, 0.03, c.z); FX.onde.scale.setScalar(0.3 + 4.5 * o); FX.onde.material.opacity = 1 - o;
     FX.lum.visible = true; FX.lum.position.set(c.x, 0.7, c.z); FX.lum.intensity = 22 * Math.max(0, 1 - age / 0.7);
   }
@@ -683,12 +741,23 @@ function effetsZone(S, sort, dt) {
     ZONE_T = ZONES_T[z.lieu] || ZONES_T[0];
     const tv = u + ZONE_T.frappe;
     if (tv >= 0 && tv < ZONE_T.duree - 0.05) {
-      if (etat.vidZone !== z.id) { etat.vidZone = z.id; etat.vidLieu = z.lieu; VID.zone.forEach(v => { if (!v.paused) v.pause(); }); fondU.uVid.value = TEXZ[z.lieu]; fondU.uRef.value = REFZ[z.lieu]; }
-      videoA(VID.zone[z.lieu], tv);
+      if (etat.vidZone !== z.id) {
+        if (ZN[nivVoulu] && ZN[nivVoulu].n >= 6) nivZ = nivVoulu;   // la finesse voulue est prête : on la prend
+        etat.vidZone = z.id; etat.vidLieu = z.lieu; for (const zz of ZN) if (zz) zz.v.forEach(v => { if (!v.paused) v.pause(); });
+        etat.vidEl = ZN[nivZ].v[z.lieu]; etat.vidEl.__retard = 0; fondU.uVid.value = ZN[nivZ].tex[z.lieu]; fondU.uRef.value = ZN[nivZ].ref[z.lieu];
+        etat.zMes = { img: 0, t0: 0, fait: false };
+      }
+      videoA(etat.vidEl, tv);
+      // (v7) a-t-elle fait ramer ? (moins de 30 images par seconde pendant la vidéo, ou la vidéo qui traîne de plus d'une demi-seconde) :
+      // les zones suivantes passent à la finesse en dessous
+      const zm = etat.zMes; if (!zm.fait && tv > 0.5) { if (!zm.t0) zm.t0 = performance.now(); zm.img++; }
+      if (!zm.fait && tv > ZONE_T.frappe + 1.2) { zm.fait = true; const ips = zm.img / Math.max(0.1, (performance.now() - zm.t0) / 1000);
+        etat.dernZone = { ips: Math.round(ips), retard: +(etat.vidEl.__retard || 0).toFixed(2), niv: nivZ };
+        if ((ips < 30 || etat.vidEl.__retard > 0.5) && nivZ < 2 && forceZ === undefined) { nivVoulu = nivZ + 1; zonesNiv(nivVoulu, false); } }
       if (Math.abs(u + (ZONE_T.frappe - ZONE_T.eruption)) < 0.04 && etat.poingId !== z.id) { etat.poingId = z.id; etat.signaux.push({ q: 'poing' }); }
     }
   }
-  const v = etat.vidLieu !== undefined ? VID.zone[etat.vidLieu] : null, tvv = v ? v.currentTime : 0, on = v && !v.paused && !v.ended && fondU.uRef.value;
+  const v = etat.vidEl || null, tvv = v ? v.currentTime : 0, on = v && !v.paused && !v.ended && fondU.uRef.value;
   fondU.uVidOn.value = on ? Math.max(0, Math.min(1, tvv / 0.3, (ZONE_T.duree - tvv) / 0.6)) : 0;
   fondU.uVeines.value += (veines - fondU.uVeines.value) * Math.min(1, dt * 4);
   if (on) { const l = window.P3.REG.lieux[etat.vidLieu]; fondU.uSur.value.set(l.x - OXP, l.y - OYP, (l.sur || 1.4) * 0.92, 1); }
@@ -784,5 +853,8 @@ function rabanMain(cote) { if (!raban) return ecran(RABAN.x, RABAN.y, 2); return
 function persoPoint(role, nomOs, haut) { const p = role === 'villageois' ? monVillageois : persos[role]; if (!p) return null; return ecranDe(p.point(nomOs || 'Spine02', haut)); }
 
 function signaux() { const l = etat.signaux; etat.signaux = []; return l; }
-window.Monde = { signaux, placer, rendre, peint, ecran, ppm, versSol, centrePartie, partieSous, rabanMain, persoPoint, demarrer, changerRole, pret, VID, progres, PL: () => PL, PARTS, VILLAGEOIS_DE, ECH,
-  _: { BOUC, AURA, PAIL, VID, CAM, persos, village, get raban() { return raban; }, cam, R, fondU, OCC, FX, etat, RABAN, scene } };
+// (v7) pour le menu pause et l'adaptation de la qualité : une grosse zone est-elle en train de jouer ? quelle finesse, et que dit l'essai ?
+function zoneJoue() { const v = etat.vidEl; return !!(v && !v.paused && !v.ended); }
+function infoZones() { return { niv: nivZ, voulu: nivVoulu, essai: ESSAI, derniere: etat.dernZone || null, px: [2880, 1920, 1280][nivZ] }; }
+window.Monde = { signaux, placer, rendre, peint, ecran, ppm, versSol, centrePartie, partieSous, rabanMain, persoPoint, demarrer, changerRole, pret, VID, progres, PL: () => PL, PARTS, VILLAGEOIS_DE, ECH, zoneJoue, infoZones,
+  _: { BOUC, AURA, PAIL, VID, ZN, CAM, persos, village, get raban() { return raban; }, cam, R, fondU, OCC, FX, etat, RABAN, scene } };

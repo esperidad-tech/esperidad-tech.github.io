@@ -1,7 +1,32 @@
-# La phase 3 contre Raban — LE JEU EN 3D, VERSION 6 (7 décembre 2026, en ligne à 20 h 02 ; version 1 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
+# La phase 3 contre Raban — LE JEU EN 3D, VERSION 7 (7 décembre 2026, en ligne à 22 h 41 ; version 1 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796670144-3712`**, 7 déc. 20 h 02).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796679689-5a03`**, 7 déc. 22 h 41).
+
+**22 h 41 — VERSION 7** (version `1796679689-5a03`) : les retours de Romain (22 h 14, 22 h 28, 22 h 31).
+- **L'ordinateur rame toujours** (R : « dès qu'il fait un gros sort, tout rame… il n'arrive plus à rattraper » ; Windows + Chrome ; le flou :
+  sur l'ordinateur seulement ; l'iPhone est fluide et net). Ce qui pèse : la vidéo de la zone (2880 px) envoyée à la carte graphique à chaque
+  image de la vidéo — sur certains Windows, Chrome le fait lentement ; et le jeu **recalait la vidéo par des sauts** quand elle traînait,
+  ce qui la refaisait décoder depuis l'image clé et la faisait traîner davantage (le « n'arrive plus à rattraper »). Corrigé :
+  - **plus aucun saut en pleine lecture** : si la vidéo traîne, elle accélère un peu (jusqu'à ×1,25), si elle est en avance, elle ralentit ;
+  - **trois finesses** pour les zones (2880, 1920, 1280 px ; `v7/preparer_niveaux.py`) : on charge la 1920 ; **au chargement, un essai de
+    1,2 s** mesure combien de millisecondes il faut pour envoyer une image de la vidéo à la carte graphique et si la vidéo suit en temps réel
+    (≤ 4 ms et ≥ 85 % : la 2880 se charge en arrière-plan ; > 9 ms ou < 60 % : la 1280) ; **pendant le combat**, si une zone tombe sous
+    30 images/s ou que sa vidéo traîne de plus d'une demi-seconde, les suivantes passent à la finesse en dessous ; `?zones=0|1|2` dans
+    l'adresse impose une finesse (essais) ;
+  - la **finesse de l'écran** ne baisse plus à cause d'une zone (c'est la vidéo qui a ses finesses) et **remonte** quand ça va bien
+    (6 s au-dessus de 56 images/s ; si elle retombe dans les 20 s, on ne réessaie plus ce niveau) : avant, une fois baissée elle restait
+    basse → tout flou sur l'ordinateur ;
+  - le menu pause affiche aussi la finesse des zones, le résultat de l'essai et la dernière zone (images/s, retard).
+  Pas vérifiable ici (navigateur sans vraie carte graphique : l'essai y choisit la 1280, la mécanique tourne sans erreur).
+- **L'explosion sans bouclier refaite** (R : « vraiment très très moche, il faut la refaire » ; celle avec le bouclier : « plutôt bien ») :
+  l'ancienne ressemblait à une éclaboussure de peinture rose. Trois essais Seedance (1:1, 1080p, 5 s ; `origine/videos/v7/e0–e2.mp4`) ;
+  gardée **e2** (job `695a8870`) : une boule de feu rouge-orangé avec son anneau de choc et des braises (e0 : rouge rosé, écartée ; e1 :
+  cercle de runes, écartée). `v7/explosion.py` : sans le grand flash blanc (un carré), 0,83 → 4,5 s accéléré ×1,75 (2,1 s), arrondie et posée
+  au milieu d'un cadre noir 1,6 fois plus grand (jamais coupée) ; dans le jeu, environ 3 m autour du héros.
+- **2 s de plus pour réagir à la boule** (R : « le temps est vraiment trop court… au moins 2 secondes de plus ») : le bouclier est crié
+  **4,8 s** avant l'impact (avant : 2,8) ; **le bouclier dure 5 s** (avant : 3), sinon un bouclier levé au cri retomberait avant l'impact
+  (les robots aussi). Recharge inchangée (10 s). Vérifié : `tests/regles.js` (6 parties gagnées, aucun souci).
 
 **20 h 02 — VERSION 6** (version `1796670144-3712`) : les retours de Romain (19 h 46, à la voix).
 - **Les zones trop floues** (R : « il faut les mettre en meilleure qualité malgré tout ») : les trois vidéos de la v5 agrandies en 4K

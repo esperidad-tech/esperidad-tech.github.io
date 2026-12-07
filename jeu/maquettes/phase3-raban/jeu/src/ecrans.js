@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 var P3 = window.P3, REG = P3.REG, Dessin = window.Dessin;
-var VERSION = 'contre Raban, version 6 (7 décembre, 20 h 30)';
+var VERSION = 'contre Raban, version 7 (7 décembre, 23 h)';
 var $ = function (id) { return document.getElementById(id); };
 var cv = $('c'), ctx = cv.getContext('2d');
 var S = null, pause = false, finMontree = false, fige = false, enJeu = false;
@@ -267,7 +267,10 @@ function majMenu() {
   });
   $('noteQuatre').hidden = !(S && !S.seul && enJeu);
   var moy = MES.length ? Math.round(MES.reduce(function (a, b) { return a + b; }, 0) / MES.length) : ips, bas = MES.length ? Math.min.apply(null, MES) : ips;
-  $('mesures').textContent = 'Phase 3, ' + VERSION + ' · combat : ' + moy + ' images par seconde (au plus bas ' + bas + ') · écran ' + W + '×' + H + ' ×' + (+DPR.toFixed(2)) + ' · qualité ' + QUAL + (S ? ' · partie ' + S.partie : '');
+  var iz = window.Monde && Monde.infoZones ? Monde.infoZones() : null, tz = '';
+  if (iz) { tz = ' · zones ' + iz.px + ' px' + (iz.voulu !== iz.niv ? ' (→ ' + [2880, 1920, 1280][iz.voulu] + ')' : '') + (iz.essai && iz.essai.ms !== null ? ' (essai ' + iz.essai.ms + ' ms, suivi ' + Math.round(iz.essai.suivi * 100) + ' %)' : '') +
+    (iz.derniere ? ' · dernière zone ' + iz.derniere.ips + ' images/s, retard ' + iz.derniere.retard + ' s' : ''); }
+  $('mesures').textContent = 'Phase 3, ' + VERSION + ' · combat : ' + moy + ' images par seconde (au plus bas ' + bas + ') · écran ' + W + '×' + H + ' ×' + (+DPR.toFixed(2)) + ' · qualité ' + QUAL + tz + (S ? ' · partie ' + S.partie : '');
 }
 
 /* ---------- avant de jouer : son héros, seul ou à quatre ---------- */
@@ -306,7 +309,7 @@ function montrerFin() {
 $('bRejouer').addEventListener('click', function () { $('fin').classList.remove('on'); enJeu = false; S = null; $('debut').classList.add('on'); });
 
 /* ---------- la boucle : le temps suit l'horloge (les quatre tablettes restent calées), pas le nombre d'images ---------- */
-var avant = performance.now(), ips = 60, nImg = 0, t0 = avant, MES = [];
+var avant = performance.now(), ips = 60, nImg = 0, t0 = avant, MES = [], qualH = 0, qualMonte = -99, qualBloque = {};
 function boucle(maintenant) {
   requestAnimationFrame(boucle);
   var rc = cv.getBoundingClientRect(); if (Math.abs(rc.width - W) > 1 || Math.abs(rc.height - H) > 1) taille();   // (7 déc.) le téléphone a tourné : on se recale
@@ -314,7 +317,12 @@ function boucle(maintenant) {
     // (v4) l'appareil n'arrive pas à suivre ? on dessine un peu moins fin (jamais pendant une pause ou un écran)
     if (S && enJeu && !pause && !document.hidden && S.etat === 'combat') {
       MES.push(ips); if (MES.length > 30) MES.shift();   // (v6) les 30 dernières secondes de combat : montrées dans le menu pause (pour savoir si ça suit)
-      if (ips < 50 && QUAL > 0) { if (++qualT >= 2) { QUAL--; qualT = 0; taille(); } } else qualT = 0; } }
+      // (v7) pendant une grosse zone, on ne touche pas à la finesse de l'écran (c'est la vidéo qui pèse : elle a ses propres finesses) ;
+      // et la finesse remonte quand ça va bien (avant : une fois baissée, elle ne remontait jamais → tout restait flou sur l'ordinateur)
+      var zj = window.Monde && Monde.zoneJoue && Monde.zoneJoue();
+      if (zj) { qualT = 0; qualH = 0; }
+      else if (ips < 50 && QUAL > 0) { qualH = 0; if (++qualT >= 2) { if (S.reel - qualMonte < 20) qualBloque[QUAL] = true; QUAL--; qualT = 0; taille(); } }
+      else { qualT = 0; if (ips >= 56 && QUAL < 2 && !qualBloque[QUAL + 1]) { if (++qualH >= 6) { QUAL++; qualH = 0; qualMonte = S.reel; taille(); } } else qualH = 0; } } }
   if (S && enJeu && !fige && !(pause && S.seul)) {
     var cible = horloge.reel0 + (maintenant - horloge.zero) / 1000, n = 0;
     while (S.reel < cible - 1e-6 && n++ < 600) {

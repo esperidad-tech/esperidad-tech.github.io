@@ -50,7 +50,7 @@ function verif() {
     for (var i = 1; i < sorts.length; i++) non(sorts[i].d >= sorts[i - 1].f + 2.4, 'deux gros sorts qui se chevauchent ' + sorts[i - 1].d + ' ' + sorts[i].d);
     su.zones.forEach(function (z) { non(Math.abs(z.tI - z.tA - P3.REG.zone.annonce) < 0.02, 'annonce de la zone'); });
     for (i = 1; i < su.megas.length; i++) non(su.megas[i].cible !== su.megas[i - 1].cible, 'deux boules de suite sur le même');
-    su.megas.forEach(function (m) { non(m.tI - m.tA < 3, 'le bouclier crié moins de 3 s avant'); non(Math.abs(m.tI - m.tP - P3.REG.mega.prepa) < 0.02, 'la boule se forme 5 s'); });
+    su.megas.forEach(function (m) { non(m.tI - m.tA < P3.REG.bouclier.dure - 0.1, 'le bouclier crié trop tôt : levé au cri, il ne tiendrait pas jusqu\'à l\'impact'); non(m.tI - m.tA > 4.5, 'le bouclier crié au moins 4,5 s avant (v7 : R veut 2 s de plus)'); non(Math.abs(m.tI - m.tP - P3.REG.mega.prepa) < 0.02, 'la boule se forme 5 s'); });
     var s10 = sorts.filter(function (q) { return q.d > 570 && q.d < 630; });
     non(s10.length >= 5, 'vers 10 minutes, au moins 5 gros sorts par minute (' + s10.length + ')');
   });

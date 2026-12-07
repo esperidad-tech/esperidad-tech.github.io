@@ -13,11 +13,11 @@ try:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'])
         pg = b.new_page(viewport={'width': L, 'height': Hh}, device_scale_factor=1)
         msgs = []; pg.on('console', lambda m: msgs.append(m.type + ': ' + m.text)); pg.on('pageerror', lambda e: msgs.append('ERREUR: ' + str(e)))
-        pg.goto('http://localhost:8792/index.html'); pg.wait_for_timeout(1500)
+        pg.goto('http://localhost:8792/index.html' + os.environ.get('Q', '')); pg.wait_for_timeout(1500)
         pg.evaluate(f"() => {{ const r = window.__p3.reglages; r.mode = 'seul'; r.role = '{role}'; r.debut = 3; Monde.changerRole('{role}'); }}")
         pg.click(f'#roles button[data-r="{role}"]'); pg.click('#modes button[data-m="seul"]'); pg.wait_for_function('!document.getElementById("bGo").disabled', timeout=240000); pg.click('#bGo')
         pg.wait_for_function('window.__p3.S && window.__p3.S.etat === "combat" && window.__p3.S.combat === 2', timeout=60000)
-        pg.evaluate('() => { window.__p3.fige = true; for (const v of [Monde.VID.boule, Monde.VID.explosion].concat(Monde.VID.zone)) v.playbackRate = 0.0625; }')
+        pg.evaluate('() => { window.__p3.fige = true; for (const v of [Monde.VID.boule, Monde.VID.explosion].concat(...Monde._.ZN.filter(Boolean).map(z => z.v))) { v.playbackRate = 0.0625; v.__fixe = true; } }')
         def aller(T, garder=None):   # avancer jusqu'à T ; les dernières 0,6 s image par image (les animations suivent)
             pg.evaluate(f"""() => {{ const S = window.__p3.S, P3 = window.__p3.P3; let n = 0; const g = () => {{ S.h.pv = Math.max(S.h.pv, 60); {garder or ''} }};
               while (S.T < {T} - 0.6 && n++ < 40000) {{ g(); P3.pas(S, 1 / 24, {{mx: 0, my: 0}}); }}
