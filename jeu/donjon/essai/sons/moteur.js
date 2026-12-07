@@ -125,7 +125,7 @@ function Moteur(ctx, opt){
     cave = grotte = null; retours = [];
   };
   /* (en direct, comme avant : les deux tout de suite — fabriquée en plein jeu, la première ferait un petit à-coup) */
-  if(!horsLigne){ A.besoinCave(); A.besoinGrotte(); }
+  if(!horsLigne){ A.besoinCave(); if(!opt.sansGrotte) A.besoinGrotte(); }   /* (opt.sansGrotte : la grande grotte seulement si un son la demande — l'essai en 3D, 7 déc.) */
 
   /* plus tard (seulement en direct : hors ligne, rien ne traîne) */
   A.plusTard = function(sec, fn){ if(!horsLigne) setTimeout(fn, Math.max(0, sec) * 1000); };

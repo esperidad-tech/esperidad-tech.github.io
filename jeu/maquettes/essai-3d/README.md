@@ -1239,6 +1239,82 @@ Romain, par écrit, 16 h 14, après avoir rejoué la version de 15 h 49 : « La 
   préparé en cours de jeu) ; photos : `captures/retours-6dec/2-*.jpg`, `7-*.jpg`. **Pas vérifié** : sur un vrai téléphone ; la
   difficulté du deuxième tiers avec deux orbes (personne n'y a joué).
 
+### Les sons refaits, les cris de Grosbec, l'explosion devant le héros, le saut, la vague mortelle (7 décembre ; en ligne à 15 h 00, version 1796652057-e562)
+
+Romain, à la voix, 13 h 56, après avoir joué : « quand il y a l'explosion centrale, […] le personnage, il est par-dessus l'explosion. […] les sons,
+ça va pas. En fait, le problème, c'est que les sons, ils se coupent de façon comme ça, d'un coup net. Et en plus, ils sont un peu bizarres pour la
+plupart. […] il faut que les sons, ils s'arrêtent doucement. […] Ça s'arrête jamais net. C'est toujours en fondu. » Et : la vague (il crie, il tape
+du pied, la lave, puis le feu qui reste et s'éteint petit à petit), les cristaux (une brisure, puis le verre qui tombe), les chocs et l'explosion
+qu'on doit entendre venir (« des sortes de craquelures, puis le son, il monte, et après, boum »), le sol qui gèle tant que ça dure, des sons
+« quasiment tout le temps » (pas de musique), le Barde moins fort et moins clair, une petite saute au début, le saut plus long, la vague
+mortelle si on reste dedans, et Grosbec qui annonce ses attaques « d'une voix de vieillard […] à travers une sorte de casque […] harmonieux ».
+
+**Pourquoi ça coupait** (mesuré, `/tmp` : la force des 150 dernières ms de chaque son brut) : Mirelo rend pile la durée demandée ; on avait demandé
+des durées trop courtes, et presque tous les sons étaient encore à pleine force à leur dernière image (de 0 à −8 dB sous leur plus fort) ;
+`preparer_sons.py` les fondait en 80 ms : une coupure nette.
+
+**Les sons refaits** (Higgsfield, Mirelo ; 91 demandes, environ 80 crédits ; les textes : `origine/sons-higgsfield/textes-des-sons.json`) :
+- tous les sons, plus longs (une à trois secondes de plus que leur moment), avec « then slowly fading out » ; les plus importants en deux
+  versions, la meilleure gardée **sans l'écouter**, en la mesurant (`outils/choisir_sons.py` : une montée doit grandir, une nappe doit être égale,
+  un son qui finit doit s'éteindre ; deux choix forcés à l'œil sur leur courbe : `FORCES`) ;
+- `preparer_sons.py` : le silence d'après enlevé (sous −60 dB), puis **un fondu en cosinus sur le dernier tiers (au moins 0,5 s)** ; écrit
+  `site/sons/sons.json` (la durée de chaque son et, pour les montées, le dernier moment où elles sont au plus fort) ;
+- nouveaux : le pas du robot (`pasRobot`), la lave qui jaillit (`vague`), **le feu qui reste** (`feuBoucle`, une nappe), **le sol qui gèle**
+  (`givreBoucle`) et **la pierre brûlante** (`pierreBoucle`), tant que la zone grandit ; les fissures du coup de poing qui montent
+  (`coupFissures`) et l'explosion (`coupBoum`) ; l'appel des cristaux (`cristauxAppel`, ses mains au ciel), le sifflement de chaque cristal qui
+  tombe (`cristalSiffle`), le craquement (`cristalCraque`) puis l'éclat et le verre qui tombe (`cristalBrise`) ; les vérins de l'armure quand il
+  lève les bras (`servo`) ; et, pour que ce ne soit jamais le silence, **la place la nuit** (`ambiance` : un peu de vent, des braseros au loin)
+  et **l'armure qui ronronne** (`armureRonron`, tout bas, tant qu'elle tient debout).
+
+**Dans le jeu** (`src/sons.js`) :
+- **Jamais net** : chaque vrai son rend une poignée ; `finirSon` l'éteint par une rampe (0,15 à 2,6 s selon le cas), même quand on l'interrompt.
+  Le Barde coupé : ses cordes s'étouffent en 0,3 s ; le laser s'éteint en 0,6 s.
+- **Les nappes** (`sonNappe`, `sonNappeNiveau`, `sonNappeFin`) : un son en boucle tant que dure ce qu'il accompagne. La vague : le feu monte
+  au moment où le pied frappe, plus fort quand on brûle, plus doux à l'abri, puis s'éteint en même temps que les flammes et un peu après
+  (`ETEINT` + 1,6 s). La main de glace (ou de feu) : le sol qui gèle (ou chauffe) part avec la zone, plus fort quand on est dedans ; éclatée,
+  fondu en 0,6 s ; contrée, en 1,2 s.
+- **Les montées tombent pile** (`aligne`) : le gant de Grosbec crépite jusqu'au moment où son poing touche le sol ; l'appel des cristaux est au
+  plus fort quand ses mains sont en haut ; chaque cristal siffle depuis l'apparition de son ombre et touche le sol à la fin du sifflement.
+  Les fissures et les doigts : la montée est faite **dans le jeu** (Mirelo ne fait pas toujours monter ce qu'on lui demande) — plus fort, plus
+  aigu, et un grondement qui enfle et s'éclaircit (fabriqué), jusqu'au boum.
+- **L'ordre des choses** : la vague — il crie « Brûlez ! », il lève la jambe (vérins), le pied frappe (`pasRobot`), la lave jaillit, le feu
+  reste et s'éteint ; les cristaux brisés — chaque groupe craque quand son film de bris part, puis éclate et tombe en morceaux (`BRISE_CASSE`) ;
+  le coup de poing — il crie « À genoux ! », le gant monte, le poing frappe, les fissures montent, boum (à gauche, au milieu ou à droite).
+- **Les cris de Grosbec** (`sonVoix`, `outils/voix_grosbec.py`) : quinze phrases, une par attaque (« Approchez, petits héros ! », « Que le ciel
+  vous écrase ! », « Brûlez ! », « À genoux ! », « Gelez sur place ! », « Sentez la chaleur ! », « Mes petits, réparez-moi ! », « Vous ne
+  m'aurez pas ! », « Assez ! », « Vous allez me le payer ! », « Plus un geste ! », « Lanterne, à moi ! », « Essayez donc de me toucher ! »,
+  « Dansez ! », « Non… pas mon armure… »). Une voix d'homme d'ElevenLabs (« Desmond », la plus sombre des essayées ; dites d'une voix forte,
+  pas hurlées : criées, toutes montaient à 280 Hz, criard), puis le vieillard dans son casque : un ton plus bas, un léger chevrotement
+  (5,5 par seconde), 130 Hz–4,2 kHz, une bosse métallique vers 900 Hz, trois échos très courts (l'intérieur du casque), un peu de la place.
+  Une phrase à la fois. **Pas écoutées** : choisies sur leur hauteur et leur durée ; Romain dira.
+- **Le Barde** : 40 % moins fort, coupé au-dessus de 1,6 kHz (3 kHz avant), cordes moins brillantes, la cloche du dessus deux fois plus douce.
+- **La saute du début** : avant, tout se faisait au premier toucher (le moteur, ses deux réverbérations, les 24 cordes du luth calculées d'un
+  coup, puis le décodage des sons en pleine partie). Maintenant `sonPrepare()` fait tout pendant le chargement de la page (le moteur muet ; les
+  cordes une par une ; les sons un par un, le fond de la place d'abord) ; le premier toucher ne fait que le réveiller. La grande grotte
+  (4,5 s de réverbération) n'est plus fabriquée (`moteur.js` : `sansGrotte`). Chaque son ne coûte plus que deux branchements, sur des bus
+  faits une fois (avant : sept nœuds et une minuterie par son).
+
+**L'explosion devant le héros** : la vidéo de l'explosion fait partie du fond, peint avant lui. Un second quad, `coupDevant`, la redessine
+par-dessus — seulement sur ses pixels à lui (le héros les marque dans le stencil : `marquerHeros`), presque opaque là où elle jaillit le plus fort
+(82 % au plus : on devine encore sa silhouette). Allumé seulement pendant le coup ; son programme préparé d'avance (`chaufferTiers2`).
+
+**Le saut** : 5 pas au lieu de 3 (« quand on est en train de courir et qu'on saute, le saut ne sert à rien […] Peut-être pas 2 fois, mais genre
+plus loin ») — en 0,68 s : 7,3 pas/s, presque deux fois la course (4 pas/s) ; il monte un peu (0,18) ; au-dessus d'une crevasse il s'allonge
+toujours jusqu'à 6,5 pas au plus (`SAUT_PLUS = 6,5 − 5`).
+
+**La vague mortelle** : « quand on se prend la vague, on se prend 30 d'un coup. Et après il y a les tics […] 90 points. […] la salve de flamme
+elle soit mortelle. Mais que si on n'a pas bougé […] Si on a bougé trop tard, on peut survivre. » Au moment où le feu arrive sous lui (hors de
+l'abri, pas en l'air) : 30 d'un coup (un vrai coup : il coupe le sort), puis 30 par seconde, 90 au plus : 120 en tout pour ses 100 points.
+
+**Vérifié** (Chrome, et le moteur de Safari pour les sons et la phase 2) : `essai_sons.py tout` (les 85 vrais sons et voix finissent tous
+entre 22 et 48 dB sous leur plus fort ; les trois nappes tournent puis s'éteignent ; chaque moment du combat demande ses sons, ses cris, ses
+nappes et leurs fins), `essai_vrais_sons.py` (chrome et webkit : les 91 fichiers chargés et décodés), `essai_retours.py regles` et `saut` (un
+saut en courant : 5,5 pas en 0,70 s), `essai_tiers2.py regles` (la vague de plein fouet : 30 d'un coup, puis les brûlures, il tombe),
+`essai_phase2.py tout`, `essai_webkit_phase2.py`, `essai_mages.py`, `mesure_programmes.py` (0 programme préparé en cours de jeu, coup de
+poing compris). Photos de l'explosion devant le Barde et le Sage. Le décodage des sons, ici : 97 s depuis l'ouverture (la machine d'essai
+dessine sans carte graphique) ; sur un téléphone, quelques secondes. **Pas vérifié** : l'écoute. Aucun son, aucune voix n'a été écouté
+(pas de haut-parleur ici) : ils sont choisis et réglés sur des mesures. Romain dira lesquels ne vont pas.
+
 ### Grosbec refait (défoncé, puis détruit) ; les vrais sons (7 décembre ; en ligne à 12 h 06, version 1796641576-52cb)
 
 Romain, à la voix, 11 h 02, après avoir joué : « clairement, on voit pas la différence entre le premier tiers, deuxième tiers, troisième tiers. […]

@@ -1,0 +1,3 @@
+Les cris de Grosbec (7 décembre) : dits par Higgsfield (ElevenLabs v4, voix « Desmond », stabilité 0,4 ; « ciel » et « approchez » 0,45),
+avant le casque. Les phrases et leurs moments : outils/voix_grosbec.py (VOIX). Pour les refaire prêtes pour le jeu :
+  python3 outils/voix_grosbec.py origine/voix-grosbec site/sons && python3 outils/preparer_sons.py origine/sons-higgsfield site/sons origine/sons-higgsfield/choix.json

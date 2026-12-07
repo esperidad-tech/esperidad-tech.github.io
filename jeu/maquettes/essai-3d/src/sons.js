@@ -17,81 +17,169 @@
    moment du combat appelle bien son son. */
 import '../../../donjon/essai/sons/moteur.js';
 
-export const SONS = { actif: true, pret: false, joues: {}, dernier: null, volume: 0.75, boucles: {}, vrais: {}, charges: 0, aCharger: 0 };
+export const SONS = { actif: true, pret: false, joues: {}, dernier: null, volume: 0.75, boucles: {}, vrais: {}, charges: 0, aCharger: 0, nappes: {}, voix: null };
 try { if (localStorage.getItem('brumeval-essai3d-son') === 'non') SONS.actif = false; } catch (_) {}
 let AC = null, A = null, charge = null; const DERNIER = {};
 const N = m => 440 * Math.pow(2, (m - 69) / 12), al = (a, b) => a + Math.random() * (b - a);
 
-export function sonInit() {
-  if (AC) { if (AC.state === 'suspended') { try { AC.resume(); } catch (_) {} } return; }
-  if (!window.Moteur) return;
-  try {
-    AC = new (window.AudioContext || window.webkitAudioContext)(); A = window.Moteur(AC, { volume: SONS.actif ? SONS.volume : 0 }); SONS.pret = true;
-    // (les cordes du luth sont calculées une fois, ici, pas au milieu du combat)
-    for (const m of [38, 45, 46, 48, 50, 52, 53, 55, 57, 58, 60, 62, 64, 65, 67, 69, 70, 72, 74, 76, 77, 79, 81, 84]) A.pince(N(m), { t60: 1.4, eclat: 0.55, pos: 0.16 });
-  } catch (_) { AC = null; A = null; }
+/* LE DÉPART (7 déc., Romain : « J'ai remarqué qu'au début, il y avait une petite saute […] des ralentissements, je pense que c'est à cause du
+   son ») : avant, tout se faisait au premier toucher — le moteur, ses deux réverbérations, les 24 cordes du luth calculées d'un coup, puis les
+   64 sons décodés en pleine partie. Maintenant sonPrepare() fait tout pendant le chargement de la page (le navigateur laisse fabriquer un
+   moteur de son muet avant le premier toucher) : les cordes une par une entre deux images, les sons un par un ; le premier toucher ne fait
+   plus que le réveiller (sonInit). La grande grotte (4,5 s de réverbération), qui ne servait pas ici, n'est plus fabriquée. */
+const CORDES = [38, 45, 46, 48, 50, 52, 53, 55, 57, 58, 60, 62, 64, 65, 67, 69, 70, 72, 74, 76, 77, 79, 81, 84];
+const PINCE = { t60: 1.4, eclat: 0.4, pos: 0.16 };   // (7 déc. : moins brillant — eclat 0,55 avant ; Romain : « les notes elles sont très prononcées […] un peu moins clair »)
+export function sonPrepare() {
+  if (AC || !window.Moteur) return;
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); A = window.Moteur(AC, { volume: SONS.actif ? SONS.volume : 0, sansGrotte: true }); SONS.pret = true; }
+  catch (_) { AC = null; A = null; return; }
+  let i = 0; const corde = () => { if (i >= CORDES.length) return; try { A.pince(N(CORDES[i]), PINCE); } catch (_) {} i++; setTimeout(corde, 30); }; setTimeout(corde, 200);
   chargerVrais();
+}
+export function sonInit() {
+  if (!AC) sonPrepare(); if (!AC) return;
+  if (AC.state === 'suspended') { try { AC.resume(); } catch (_) {} }
+  SONS.eveille = true; ambiance();
 }
 export function sonRegler(actif) {
   SONS.actif = !!actif; try { localStorage.setItem('brumeval-essai3d-son', actif ? 'oui' : 'non'); } catch (_) {}
   if (A) A.volume.gain.setTargetAtTime(SONS.actif ? SONS.volume : 0, AC.currentTime, 0.05);
+  if (SONS.actif) ambiance();
 }
-/* une « prise » par son : un peu de la résonance de la place (o.rev), à gauche ou à droite (o.pan) ; elle se débranche toute seule */
+/* une « prise » par son fabriqué (le luth, les sons d'avant) : un peu de la résonance de la place (o.rev), à gauche ou à droite (o.pan) */
 function prise(t, o, dure) {
   const P = A.prise(t, 1), d = A.bus(P, Object.assign({ rev: 0.22, hp: 70 }, o || {})); A.plusTard(t - AC.currentTime + (dure || 2) + 3, () => { try { P.lacher(); } catch (_) {} }); d.P = P; return d;
 }
-const luth = (t, m, g, d, o) => A.joue(t, A.pince(N(m), { t60: 1.4, eclat: 0.55, pos: 0.16 }), Object.assign({ g, lp: 3600 }, o || {}), d);
+const luth = (t, m, g, d, o) => A.joue(t, A.pince(N(m), PINCE), Object.assign({ g, lp: 2200 }, o || {}), d);
 const br = (t, o, d) => A.bruit(t, o, d), tn = (t, o, d) => A.ton(t, o, d);
 const metal = (t, f, dur, g, d, idx) => A.cloche(t, f, { d: dur, rapport: 2.76, indice: idx == null ? 1.5 : idx, g }, d);
 const cloche = (t, f, dur, g, d) => A.cloche(t, f, { d: dur, rapport: 3.5, indice: 1.1, g }, d);
 const coup = (t, f, dur, g, d, o) => A.choc(t, Object.assign({ f: f * 1.7, f2: f * 0.75, d: dur, g: g * 0.8, corps: 2.0, corpsF: 480, blp: 1300 }, o || {}), d);
 
-/* ---------- les vrais sons ---------- */
-const FICHIERS = ['alchChargeFeu', 'alchChargeGlace', 'alchImpactFeu', 'alchImpactGlace', 'alchPart', 'alchSoin', 'anneaux', 'atterrir', 'bardePart', 'blesse', 'bulle', 'combat',
-  'contre', 'coque', 'coqueAnnonce', 'coqueBat', 'coqueCasse', 'coqueExplose', 'coupAnnonce', 'coupImpact', 'crevasses', 'cristalBrise', 'cristalChute', 'danse', 'doigts',
-  'doigtsBoum', 'eclateFeu', 'eclateGlace', 'fin', 'impactBulle', 'impactCristal', 'impactFeu', 'impactGlace', 'impulsion', 'mainFeu', 'mainGlace', 'mort', 'orbe', 'orbeBonne',
-  'orbeMauvaise', 'orbePose', 'orbePrise', 'partFeu', 'partGlace', 'rayonBoucle', 'rayonCoupe', 'releve', 'reparateur', 'reparateurCasse', 'reparateurRayon', 'sageChargeFeu',
-  'sageChargeGlace', 'sagePartFeu', 'sagePartGlace', 'sageSoin', 'saut', 'soin', 'soinArmure', 'tic', 'tiers2', 'tiers3', 'vague', 'vagueAnnonce', 'victoire'];
-const ECH = {};
+/* ---------- les vrais sons ----------
+   (7 déc., 13 h 56 : refaits plus longs, avec une fin qui s'éteint — outils/preparer_sons.py ; la liste, leurs durées et le moment où les
+   montées sont au plus fort : sons/sons.json) */
+const ECH = {}; let INFOS = {};
 /* leurs forces, les unes par rapport aux autres (ils arrivent tous à la même force : ce que fait Grosbec est le plus fort, les petits gestes les plus doux) */
-const FORCE = { tic: 0.35, saut: 0.4, atterrir: 0.45, orbePrise: 0.6, touche: 0.5, reparateur: 0.9, reparateurRayon: 1.0, soinArmure: 0.55, coqueBat: 0.85, mainGlace: 0.7, mainFeu: 0.75,
+const FORCE = { tic: 0.35, saut: 0.4, atterrir: 0.45, orbePrise: 0.6, touche: 0.5, reparateur: 0.9, reparateurRayon: 1.0, soinArmure: 0.55, coqueBat: 0.85, mainGlace: 0.8, mainFeu: 0.8,
   rayonCoupe: 0.7, blesse: 0.75, soin: 0.7, alchPart: 0.75, partGlace: 0.75, sagePartGlace: 0.8, impactGlace: 0.8, alchImpactGlace: 0.85, impactCristal: 0.8, impactBulle: 1.0,
-  bardePart: 0.45, cristalChute: 1.0, cristalBrise: 1.0, coupImpact: 1.1, vague: 1.1, crevasses: 1.15, fin: 1.15, coqueExplose: 1.1, tiers2: 1.05, tiers3: 1.1, combat: 0.9 };
+  bardePart: 0.35, cristalChute: 1.0, cristalBrise: 0.95, cristalCraque: 0.8, cristalSiffle: 0.55, cristauxAppel: 0.85, coupAnnonce: 0.9, coupImpact: 1.05, coupFissures: 1.0, coupBoum: 1.2,
+  pasRobot: 1.05, vagueAnnonce: 0.6, vague: 1.1, servo: 0.55, crevasses: 1.15, fin: 1.15, coqueExplose: 1.1, tiers2: 1.05, tiers3: 1.1, combat: 0.9,
+  feuBoucle: 1.0, givreBoucle: 0.9, pierreBoucle: 0.9, ambiance: 0.35, armureRonron: 0.4, rayonBoucle: 1.0 };
+const forceDe = nom => FORCE[nom] ?? (nom.startsWith('voix-') ? 1.0 : 1);
 async function chargerVrais() {
-  if (SONS.aCharger || !AC) return; SONS.aCharger = FICHIERS.length;
-  for (const n of FICHIERS) {   // (un par un, sans bloquer le jeu : environ 1,4 Mo en tout)
-    try { const r = await fetch('sons/' + n + (n === 'rayonBoucle' ? '.wav' : '.mp3')); const b = await r.arrayBuffer(); ECH[n] = await new Promise((ok, non) => { const p = AC.decodeAudioData(b, ok, non); if (p && p.then) p.then(ok, non); }); SONS.charges++; } catch (_) {}
+  if (SONS.aCharger || !AC) return; SONS.aCharger = -1;
+  try { INFOS = await (await fetch('sons/sons.json')).json(); } catch (_) { INFOS = {}; }
+  const noms = Object.keys(INFOS); SONS.aCharger = noms.length;
+  noms.sort((a, b) => (a === 'ambiance' || a === 'armureRonron' ? -1 : 0) - (b === 'ambiance' || b === 'armureRonron' ? -1 : 0));   // (le fond de la place d'abord)
+  for (const n of noms) {   // (un par un, sans bloquer le jeu)
+    try { const r = await fetch('sons/' + n + (INFOS[n].boucle ? '.wav' : '.mp3')); const b = await r.arrayBuffer(); ECH[n] = await new Promise((ok, non) => { const p = AC.decodeAudioData(b, ok, non); if (p && p.then) p.then(ok, non); }); SONS.charges++;
+      if (n === 'ambiance' || n === 'armureRonron') ambiance(); } catch (_) {}
   }
 }
-/* jouer un vrai son : dans la résonance de la place (un peu : ils ont déjà la leur), à gauche ou à droite (o.pan), un rien plus aigu ou plus grave
-   à chaque fois (o.varie) pour qu'un même son répété ne sonne pas comme une machine ; o.vit : plus vite (plus aigu) ou plus lent ; o.g : plus fort */
+/* Les sons se branchent sur quelques bus faits une fois pour toutes (à gauche, au milieu, à droite ; un peu ou beaucoup de la résonance de la
+   place) : un son ne coûte plus que deux petits branchements (avant : sept, et une minuterie pour les débrancher). */
+function bus(pan, rev) {
+  const p = Math.round(clamp(pan || 0, -1, 1) * 4) / 4, gros = (rev ?? 0.14) > 0.2, k = p + (gros ? 'g' : 'p'), B = A.__bus || (A.__bus = {});
+  if (!B[k]) { const P = A.prise(AC.currentTime, 1); B[k] = A.bus(P, { rev: gros ? 0.3 : 0.14, hp: 60, pan: p }); }
+  return B[k];
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+/* jouer un vrai son : à gauche ou à droite (o.pan), un rien plus aigu ou plus grave à chaque fois (o.varie) pour qu'un même son répété ne sonne
+   pas comme une machine ; o.vit : plus vite (plus aigu) ou plus lent ; o.g : plus fort ; o.offset : en le prenant plus loin que son début.
+   Rend une poignée : finirSon(poignée, quand, fondu) l'éteint en fondu — jamais net. */
 function vrai(t, nom, o) {
   const b = ECH[nom]; if (!b) return null; o = o || {};
-  const vit = (o.vit || 1) * (1 + (Math.random() - 0.5) * (o.varie ?? 0.06)), d = prise(t, { rev: o.rev ?? 0.14, pan: o.pan || 0, g: 1.6 * (FORCE[nom] ?? 1) * (o.g ?? 1) }, b.duration / vit + 0.5);
-  const s = AC.createBufferSource(); s.buffer = b; s.playbackRate.value = vit; s.connect(d); s.start(t); SONS.vrais[nom] = (SONS.vrais[nom] || 0) + 1; return { s, d };
+  const vit = (o.vit || 1) * (1 + (Math.random() - 0.5) * (o.varie ?? 0.04)), v = 1.6 * forceDe(nom) * (o.g ?? 1), off = Math.max(0, o.offset || 0);
+  if (off >= b.duration - 0.05) return null;
+  const g = AC.createGain(), s = AC.createBufferSource(); s.buffer = b; s.playbackRate.value = vit;
+  g.gain.setValueAtTime(off > 0 ? 0 : v, t); if (off > 0) g.gain.linearRampToValueAtTime(v, t + 0.06);   // (pris au milieu : un petit fondu d'entrée)
+  s.connect(g); g.connect(bus(o.pan, o.rev)); s.start(t, off); s.onended = () => { try { g.disconnect(); } catch (_) {} };
+  SONS.vrais[nom] = (SONS.vrais[nom] || 0) + 1; return { s, g, v, fin: t + (b.duration - off) / vit };
 }
+function tenir(p, t) { if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else { p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); } }
+function finirSon(H, t, fondu) {
+  if (!H || H.fini || !H.g) return; H.fini = true; fondu = Math.max(0.06, fondu ?? 0.4);
+  try { tenir(H.g.gain, t); H.g.gain.linearRampToValueAtTime(0, t + fondu); H.s.stop(t + fondu + 0.05); } catch (_) {}
+}
+/* une montée (o.jusqua : dans combien de secondes est le moment) : elle part pour que son moment le plus fort tombe pile dessus — le poing qui
+   touche le sol, le cristal qui tombe, l'explosion ; s'il reste moins de temps que sa montée, on la prend en route */
+function aligne(t, nom, o) {
+  const pic = (INFOS[nom] && INFOS[nom].pic) || 0, d = o.jusqua ?? pic, depart = t + d - pic;
+  return depart >= t ? vrai(depart, nom, o) : vrai(t, nom, Object.assign({}, o, { offset: t - depart }));
+}
+const EN_COURS = {};   // (les sons qu'un autre doit pouvoir éteindre : les fissures, quand l'explosion part)
 const qui = () => window.QUI === 'sage' || window.QUI === 'alchimiste' ? window.QUI : 'barde';
+
+/* LES NAPPES (7 déc., Romain : « Et après, le bruit, il reste. Il reste, et le bruit, il s'éteint petit à petit » ; « tant que le sol est en
+   train de geler, on fait le bruit […] du sol qui gèle. Et ça, c'est important de le garder jusqu'au bout. Et après, quand ça s'arrête, c'est
+   toujours transition douce, même quand on l'interrompt ») : un son qui tourne en boucle tant que dure ce qu'il accompagne — la lave qui brûle,
+   le sol qui gèle, la pierre brûlante, la place la nuit, l'armure qui ronronne. sonNappe(clé, son) le fait monter ; sonNappeNiveau(clé, n) le
+   rend plus ou moins fort ; sonNappeFin(clé, fondu) l'éteint en fondu. */
+const NAPPES = SONS.nappes;
+export function sonNappe(cle, nom, o) {
+  o = o || {}; SONS.joues['nappe:' + cle] = (SONS.joues['nappe:' + cle] || 0) + 1;
+  if (NAPPES[cle] && NAPPES[cle].nom === nom && !NAPPES[cle].fini && !NAPPES[cle].muet) return;   // (déjà là : on la garde)
+  sonNappeFin(cle, 0.4, true);
+  if (!A || !SONS.actif || !ECH[nom]) { NAPPES[cle] = { muet: true, nom, niveau: o.niveau ?? 1 }; return; }
+  const t = AC.currentTime + 0.012, b = ECH[nom], g = AC.createGain(), s = AC.createBufferSource(), v = 1.6 * forceDe(nom) * (o.g ?? 1), n = o.niveau ?? 1;
+  s.buffer = b; s.loop = true; s.playbackRate.value = o.vit || 1;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * n, t + (o.montee ?? 0.6));
+  s.connect(g); g.connect(bus(o.pan, o.rev)); s.start(t, Math.random() * b.duration * 0.9); s.onended = () => { try { g.disconnect(); } catch (_) {} };
+  NAPPES[cle] = { s, g, v, nom, niveau: n }; SONS.vrais[nom] = (SONS.vrais[nom] || 0) + 1;
+}
+export function sonNappeNiveau(cle, n, tau) {
+  const N = NAPPES[cle]; if (!N || N.fini || Math.abs(n - N.niveau) < 0.03) return; N.niveau = n; if (N.muet || !AC) return;
+  try { const t = AC.currentTime; tenir(N.g.gain, t); N.g.gain.setTargetAtTime(N.v * n, t, tau || 0.25); } catch (_) {}
+}
+export function sonNappeFin(cle, fondu, sansCompter) {
+  const N = NAPPES[cle]; if (!N) return; delete NAPPES[cle]; if (!sansCompter) SONS.joues['nappeFin:' + cle] = (SONS.joues['nappeFin:' + cle] || 0) + 1;
+  if (!N.muet && AC) finirSon(N, AC.currentTime, fondu ?? 1);
+}
+/* le fond de la place, la nuit (Romain : « comme il n'y aura pas de musique, il faut vraiment que les sons soient très présents » — jamais le
+   silence) : un peu de vent, des braseros au loin ; et l'armure qui ronronne, tout bas, tant qu'elle tient debout */
+let armureTombee = false;
+function ambiance() {
+  if (!A || !SONS.actif || !SONS.eveille) return;
+  if (ECH.ambiance && !NAPPES.ambiance) sonNappe('ambiance', 'ambiance', { montee: 3 });
+  if (ECH.armureRonron && !NAPPES.armure && !armureTombee) sonNappe('armure', 'armureRonron', { montee: 3, pan: 0 });
+}
+export function sonArmureTombe(oui) { armureTombee = !!oui; if (oui) sonNappeFin('armure', 3); else ambiance(); }
+
+/* LES CRIS DE GROSBEC (Romain, 7 déc. : « j'aimerais bien que Grosbec, il annonce un petit peu ses attaques […] des voix d'un vieillard en
+   train de crier à travers une sorte de casque. Mais que ça soit harmonieux ») : une phrase par attaque (outils/voix_grosbec.py). Une seule à la
+   fois : s'il parle encore, la nouvelle attaque passe sans phrase. */
+let voixFin = 0;
+export function sonVoix(nom) {
+  SONS.joues['voix-' + nom] = (SONS.joues['voix-' + nom] || 0) + 1; SONS.voix = nom;
+  if (!A || !SONS.actif) return; const k = 'voix-' + nom; if (!ECH[k]) return;
+  const t = AC.currentTime + 0.02; if (t < voixFin - 0.3) return;
+  const H = vrai(t, k, { rev: 0.3, varie: 0 }); if (H) voixFin = H.fin;
+}
+
 /* LES ACCORDS DU BARDE : pendant le lancement, il gratte des accords (pas des notes seules), de plus en plus fort ; quand le sort part, un grand
    accord final (une basse, toutes les cordes, et une note claire qui sonne au-dessus). Glace : la mineur, clair ; feu : ré mineur → si bémol → do → la,
-   grave et ample ; soin : do → fa → sol, doux. */
+   grave et ample ; soin : do → fa → sol, doux. (7 déc., Romain : « pour le bard, […] un peu moins fort, […] un peu moins clair » : moins fort de
+   40 %, plus sourds — coupés au-dessus de 1,6 kHz au lieu de 3 kHz —, cordes moins brillantes, la cloche du dessus deux fois plus douce.) */
 const GRILLE = { glace: [[57, 64, 69, 72, 76], [52, 59, 64, 68, 71], [57, 64, 69, 72, 76]], feu: [[50, 57, 62, 65, 69], [46, 53, 58, 62, 65], [48, 55, 60, 64, 67], [45, 52, 57, 61, 64]],
   soin: [[48, 55, 60, 64, 67], [53, 60, 65, 69, 72], [55, 62, 67, 71, 74]] };
 const FINAL = { glace: [45, 57, 64, 69, 72, 76, 81], feu: [38, 50, 57, 62, 65, 69, 74], soin: [48, 60, 64, 67, 72, 76, 79] };
-function gratte(t, notes, g, d, vers) { notes.forEach((m, i) => luth(t + i * (vers ? 0.022 : 0.016), m, g * (i ? 1 : 1.15), d, { lp: 3000 })); }
+function gratte(t, notes, g, d, vers) { notes.forEach((m, i) => luth(t + i * (vers ? 0.024 : 0.018), m, g * (i ? 1 : 1.15), d, { lp: 1600 })); }
 const VRAIS = {
   charge(t, o) {
     const D = o.d || 1.5, h = qui();
     if (h === 'barde') { const L = GRILLE[o.q] || GRILLE.glace, d = prise(t, { rev: 0.3 }, D + 0.5), n = L.length; charge = { d, fin: t + D };
-      for (let i = 0; i < n; i++) { const x = 0.02 + i * (D - 0.25) / n; gratte(t + x, L[i], 0.09 + 0.1 * (i / n), d, i % 2 === 0); if (D > 2.5) gratte(t + x + (D - 0.25) / n / 2, L[i], 0.06 + 0.06 * (i / n), d, false); }
+      for (let i = 0; i < n; i++) { const x = 0.02 + i * (D - 0.25) / n; gratte(t + x, L[i], 0.055 + 0.06 * (i / n), d, i % 2 === 0); if (D > 2.5) gratte(t + x + (D - 0.25) / n / 2, L[i], 0.036 + 0.036 * (i / n), d, false); }
       return true; }
     const nom = h === 'sage' ? (o.q === 'feu' ? 'sageChargeFeu' : o.q === 'soin' ? 'sageSoin' : 'sageChargeGlace') : (o.q === 'feu' ? 'alchChargeFeu' : o.q === 'soin' ? 'alchSoin' : 'alchChargeGlace');
-    const b = ECH[nom]; if (!b) return false; const r = vrai(t, nom, { vit: Math.min(1.15, Math.max(0.85, b.duration / D)), varie: 0 }); charge = r ? { d: r.d, s: r.s, fin: t + D } : null; return !!r;
+    const b = ECH[nom]; if (!b) return false; const r = vrai(t, nom, { vit: Math.min(1.15, Math.max(0.85, b.duration / (D + 0.6))), varie: 0 }); charge = r ? { H: r, fin: t + D } : null; return !!r;
   },
-  coupe(t) { if (charge) { try { charge.d.gain.setTargetAtTime(0, t, 0.03); if (charge.s) charge.s.stop(t + 0.3); } catch (_) {} charge = null; }   // (le sort coupé : le Barde étouffe ses cordes ; les autres, un petit souffle de magie qui retombe)
-    if (qui() === 'barde') { const d = prise(t, { g: 2.4, rev: 0.1 }, 0.4); luth(t, 52, 0.2, d, { lp: 900, d: 0.16 }); return true; } return !!vrai(t, 'contre', { g: 0.4, vit: 1.25 }); },
+  coupe(t) {   // (le sort coupé : le Barde étouffe ses cordes ; les autres, un petit souffle de magie qui retombe — toujours en fondu)
+    if (charge) { try { if (charge.H) finirSon(charge.H, t, 0.35); else { tenir(charge.d.gain, t); charge.d.gain.linearRampToValueAtTime(0, t + 0.3); } } catch (_) {} charge = null; }
+    if (qui() === 'barde') { const d = prise(t, { g: 1.6, rev: 0.1 }, 0.4); luth(t, 52, 0.14, d, { lp: 800, d: 0.16 }); return true; } return !!vrai(t, 'contre', { g: 0.4, vit: 1.25 }); },
   part(t, o) {
-    const h = qui(); if (charge && charge.s) { try { charge.d.gain.setTargetAtTime(0, t + 0.05, 0.08); charge.s.stop(t + 0.6); } catch (_) {} } charge = null;
-    if (h === 'barde') { const d = prise(t, { rev: 0.5, g: 1.3 }, 2.5); gratte(t, FINAL[o.q] || FINAL.glace, 0.2, d, true); cloche(t + 0.05, N((FINAL[o.q] || FINAL.glace)[6] + 12), 1.4, 0.03, d); if (o.q !== 'soin') vrai(t, 'bardePart', { g: 0.8 }); return true; }
+    const h = qui(); if (charge && charge.H) finirSon(charge.H, t + 0.05, 0.4); charge = null;
+    if (h === 'barde') { const d = prise(t, { rev: 0.5, g: 0.8 }, 2.5); gratte(t, FINAL[o.q] || FINAL.glace, 0.12, d, true); cloche(t + 0.05, N((FINAL[o.q] || FINAL.glace)[6] + 12), 1.4, 0.015, d); if (o.q !== 'soin') vrai(t, 'bardePart', { g: 0.8 }); return true; }
     if (o.q === 'soin') return true;   // (le soin : le son « soin », quand il soigne)
     if (h === 'sage') return !!vrai(t, o.q === 'feu' ? 'sagePartFeu' : 'sagePartGlace');
     vrai(t, 'alchPart'); if (o.q === 'feu') vrai(t + 0.02, 'partFeu', { g: 0.45 }); return true;
@@ -100,15 +188,33 @@ const VRAIS = {
     if (o.sur === 'bulle') return !!vrai(t, 'impactBulle'); if (o.sur === 'coque') return !!vrai(t, 'impactBulle', { vit: 0.8, g: 1.4 }); if (o.sur === 'cristal') return !!vrai(t, 'impactCristal');
     const alch = qui() === 'alchimiste'; return !!vrai(t, o.q === 'feu' ? (alch ? 'alchImpactFeu' : 'impactFeu') : (alch ? 'alchImpactGlace' : 'impactGlace'));
   },
-  main(t, o) { return !!vrai(t, o.q === 'glace' ? 'mainGlace' : 'mainFeu', { rev: 0.25 }); },
+  main(t, o) { vrai(t + 0.15, 'servo', { g: 0.8 }); return !!vrai(t, o.q === 'glace' ? 'mainGlace' : 'mainFeu', { rev: 0.25 }); },
   eclate(t, o) { return !!vrai(t, o.q === 'glace' ? 'eclateGlace' : 'eclateFeu', { rev: 0.3 }); },
   coqueBat(t, o) { const u = o.u || 0; return !!vrai(t, 'coqueBat', { vit: 1 + 0.3 * u, g: 0.6 + 0.7 * u, varie: 0 }); },
-  cristalChute(t, o) { return !!vrai(t, 'cristalChute', { pan: o.pan || 0, varie: 0.14, rev: 0.25 }); },
+  cristalChute(t, o) { return !!vrai(t, 'cristalChute', { pan: o.pan || 0, varie: 0.12, rev: 0.25 }); },
+  /* les montées : elles tombent pile sur leur moment (o.jusqua) */
+  coupAnnonce(t, o) { vrai(t, 'servo', { g: 0.9, pan: o.pan || 0 }); return !!aligne(t, 'coupAnnonce', { jusqua: o.jusqua, pan: o.pan || 0 }); },
+  coupFissures(t, o) {   // (les fissures : elles craquent, puis ça MONTE jusqu'à l'explosion — plus fort, plus aigu, et un grondement qui enfle et s'éclaircit ;
+    //  Mirelo ne fait pas toujours monter ce qu'on lui demande : la montée est faite ici, pour être sûre)
+    finirSon(EN_COURS.fissures, t, 0.2); const D = Math.max(0.4, o.jusqua || 1.4), H = aligne(t, 'coupFissures', { jusqua: D, pan: o.pan || 0, rev: 0.25, varie: 0 });
+    if (H) { try { tenir(H.g.gain, t); H.g.gain.setValueAtTime(H.v * 0.3, t); H.g.gain.exponentialRampToValueAtTime(H.v * 1.15, t + D); H.s.playbackRate.setValueAtTime(0.9, t); H.s.playbackRate.linearRampToValueAtTime(1.12, t + D); } catch (_) {} }
+    try { const d = prise(t, { rev: 0.3, pan: o.pan || 0 }, D + 0.6); br(t, { coul: 'brun', lp: 160, lp2: 1500, lpt: D, env: [[0, 0], [D * 0.6, 0.35], [D, 1], [D + 0.15, 0]], g: 0.55 }, d); } catch (_) {}
+    EN_COURS.fissures = H; return !!H; },
+  coupBoum(t, o) { finirSon(EN_COURS.fissures, t, 0.15); EN_COURS.fissures = null; return !!vrai(t, 'coupBoum', { pan: o.pan || 0, rev: 0.3, varie: 0.03 }); },
+  cristauxAppel(t, o) { vrai(t + 0.3, 'servo', { g: 0.8 }); return !!aligne(t, 'cristauxAppel', { jusqua: o.jusqua, rev: 0.3 }); },
+  cristalSiffle(t, o) { return !!aligne(t, 'cristalSiffle', { jusqua: o.jusqua, pan: o.pan || 0, varie: 0.1 }); },
+  doigts(t, o) {   // (l'énergie de sa main dans le sol : elle monte pendant l'annonce, jusqu'à l'éclat — la montée faite ici aussi)
+    const D = Math.max(0.4, o.jusqua || 2), H = vrai(t, 'doigts', { varie: 0 });
+    if (H) { try { tenir(H.g.gain, t); H.g.gain.setValueAtTime(H.v * 0.35, t); H.g.gain.exponentialRampToValueAtTime(H.v * 1.1, t + D); } catch (_) {} }
+    EN_COURS.doigts = H; return !!H; },
+  doigtsBoum(t, o) { finirSon(EN_COURS.doigts, t, 0.2); EN_COURS.doigts = null; return !!vrai(t, 'doigtsBoum', { rev: 0.3 }); },
+  cristalCraque(t, o) { return !!vrai(t, 'cristalCraque', { pan: o.pan || 0, varie: 0.08 }); },
+  cristalBrise(t, o) { return !!vrai(t, 'cristalBrise', { pan: o.pan || 0, rev: 0.3, varie: 0.05 }); },
 };
-for (const n of ['saut', 'atterrir', 'blesse', 'tic', 'soin', 'mort', 'releve', 'coupAnnonce', 'coupImpact', 'cristalBrise', 'vagueAnnonce', 'vague', 'reparateur', 'reparateurRayon',
-  'reparateurCasse', 'contre', 'orbe', 'orbePose', 'orbePrise', 'impulsion', 'orbeBonne', 'orbeMauvaise', 'bulle', 'tiers2', 'tiers3', 'crevasses', 'doigts', 'doigtsBoum', 'rayonCoupe',
+for (const n of ['saut', 'atterrir', 'blesse', 'tic', 'soin', 'mort', 'releve', 'coupImpact', 'vagueAnnonce', 'vague', 'pasRobot', 'servo', 'reparateur', 'reparateurRayon',
+  'reparateurCasse', 'contre', 'orbe', 'orbePose', 'orbePrise', 'impulsion', 'orbeBonne', 'orbeMauvaise', 'bulle', 'tiers2', 'tiers3', 'crevasses', 'rayonCoupe',
   'soinArmure', 'coqueAnnonce', 'coque', 'coqueCasse', 'coqueExplose', 'danse', 'anneaux', 'combat', 'fin', 'victoire'])
-  if (!VRAIS[n]) VRAIS[n] = (t, o) => !!vrai(t, n, { pan: o.pan || 0, rev: ['vague', 'crevasses', 'fin', 'coqueExplose', 'coupImpact', 'tiers3', 'combat', 'victoire'].includes(n) ? 0.3 : 0.16 });
+  if (!VRAIS[n]) VRAIS[n] = (t, o) => !!vrai(t, n, { pan: o.pan || 0, rev: ['vague', 'crevasses', 'fin', 'coqueExplose', 'coupImpact', 'tiers3', 'combat', 'victoire', 'pasRobot'].includes(n) ? 0.3 : 0.16 });
 
 /* ---------- les sons fabriqués (ceux d'avant : ils servent tant que les vrais ne sont pas arrivés) ----------
    (leurs forces — le « g » de chaque prise — réglées sur la mesure de outils/essai_sons.py : ce que fait le joueur s'entend nettement,
@@ -191,46 +297,56 @@ const TABLE = {
   victoire(t) { const d = prise(t, { rev: 0.5 }, 3); [[62, 0], [66, 0.16], [69, 0.32], [74, 0.48], [78, 0.72], [81, 0.72], [74, 0.72]].forEach(([m, x]) => luth(t + x, m, 0.28, d)); cloche(t + 0.72, N(86), 2, 0.04, d); }
 };
 /* le plus petit écart entre deux fois le même son (plusieurs cristaux, plusieurs coups le même instant : pas de brouillard de bruit) */
-const ECART = { cristalChute: 0.07, tic: 0.3, blesse: 0.12, impact: 0.05, touche: 0.03, soinArmure: 0.8, reparateur: 0.3, coqueBat: 0.12, atterrir: 0.1, anneaux: 0.3 };
+const ECART = { cristalChute: 0.07, cristalSiffle: 0.05, tic: 0.3, blesse: 0.12, impact: 0.05, touche: 0.03, soinArmure: 0.8, reparateur: 0.3, coqueBat: 0.12, atterrir: 0.1, anneaux: 0.3, servo: 0.6, cristalCraque: 0.25, cristalBrise: 0.25 };
 
 export function son(nom, o) {
   SONS.joues[nom] = (SONS.joues[nom] || 0) + 1; SONS.dernier = nom;
-  if (!A || !SONS.actif || !TABLE[nom]) return;
+  if (!A || !SONS.actif || !(TABLE[nom] || VRAIS[nom])) return;
   const t = AC.currentTime + 0.012; if (DERNIER[nom] !== undefined && t - DERNIER[nom] < (ECART[nom] || 0)) return; DERNIER[nom] = t;
   try { if (VRAIS[nom] && (nom === 'charge' && qui() === 'barde' || VRAIS[nom](t, o || {}))) { if (nom === 'charge' && qui() === 'barde') VRAIS.charge(t, o || {}); return; } } catch (_) {}
-  try { TABLE[nom](t, o || {}); } catch (_) {}
+  try { if (TABLE[nom]) TABLE[nom](t, o || {}); } catch (_) {}
 }
-/* le laser d'une lanterne : un bourdon doux qui dure (3 s de répit, tout bas ; puis plus fort, il bat : il soigne) ; sonArret l'éteint en un quart de seconde */
+/* le laser d'une lanterne : un bourdon doux qui dure (3 s de répit, tout bas ; puis plus fort, il bat : il soigne) ; sonArret l'éteint en fondu
+   (7 déc. : en 0,6 s — avant, en un quart de seconde) */
 export function sonBoucle(nom, o) {
   SONS.joues[nom] = (SONS.joues[nom] || 0) + 1; sonArret(nom, true);
   if (!A || !SONS.actif) { SONS.boucles[nom] = { muet: true }; return; }
   if (ECH.rayonBoucle) { try {   // (le vrai bourdon, en boucle : doux pendant le répit, puis fort quand il soigne ; un peu plus grave pour la lanterne rouge)
-    const t = AC.currentTime + 0.012, D = (o && o.d) || 11, g1 = (o && o.grace) || 3, d = prise(t, { rev: 0.25, pan: o && o.q === 'rouge' ? 0.45 : -0.45, g: 0 }, D + 1), s = AC.createBufferSource();
-    s.buffer = ECH.rayonBoucle; s.loop = true; s.playbackRate.value = o && o.q === 'rouge' ? 0.82 : 1; s.connect(d); s.start(t); s.stop(t + D + 0.5);
-    d.gain.setValueAtTime(0, t); d.gain.linearRampToValueAtTime(0.5, t + 0.3); d.gain.setValueAtTime(0.5, t + g1); d.gain.linearRampToValueAtTime(1.6, t + g1 + 0.3); d.gain.setValueAtTime(1.6, t + D - 0.2); d.gain.linearRampToValueAtTime(0, t + D);
-    SONS.boucles[nom] = { d, s, fin: t + D }; SONS.vrais.rayonBoucle = (SONS.vrais.rayonBoucle || 0) + 1; return;
+    const t = AC.currentTime + 0.012, D = (o && o.d) || 11, g1 = (o && o.grace) || 3, d = AC.createGain(), s = AC.createBufferSource();
+    d.connect(bus(o && o.q === 'rouge' ? 0.5 : -0.5, 0.25));
+    s.buffer = ECH.rayonBoucle; s.loop = true; s.playbackRate.value = o && o.q === 'rouge' ? 0.82 : 1; s.connect(d); s.start(t); s.stop(t + D + 1.2); s.onended = () => { try { d.disconnect(); } catch (_) {} };
+    d.gain.setValueAtTime(0, t); d.gain.linearRampToValueAtTime(0.5, t + 0.4); d.gain.setValueAtTime(0.5, t + g1); d.gain.linearRampToValueAtTime(1.6, t + g1 + 0.4); d.gain.setValueAtTime(1.6, t + D - 0.2); d.gain.linearRampToValueAtTime(0, t + D + 1);
+    SONS.boucles[nom] = { g: d, s, fin: t + D }; SONS.vrais.rayonBoucle = (SONS.vrais.rayonBoucle || 0) + 1; return;
   } catch (_) {} }
   try {
     const t = AC.currentTime + 0.012, D = (o && o.d) || 11, g1 = (o && o.grace) || 3, f = o && o.q === 'rouge' ? 147 : 196, d = prise(t, { rev: 0.35, pan: o && o.q === 'rouge' ? 0.45 : -0.45 }, D);
     tn(t, { f, env: [[0, 0], [0.3, 0.25], [g1, 0.3], [g1 + 0.3, 1], [D - 0.2, 1], [D, 0]], g: 0.1, trem: [5.5, 0.55] }, d);
     tn(t, { f: f * 2.005, env: [[0, 0], [0.3, 0.2], [g1, 0.25], [g1 + 0.3, 1], [D - 0.2, 1], [D, 0]], g: 0.045, trem: [5.5, 0.55] }, d);
     br(t, { coul: 'rose', bp: f * 4, bq: 6, env: [[0, 0], [g1, 0.2], [g1 + 0.3, 1], [D, 0]], g: 0.05 }, d);
-    SONS.boucles[nom] = { d, fin: t + D };
+    SONS.boucles[nom] = { g: d, fin: t + D };
   } catch (_) {}
 }
 export function sonArret(nom, sansCompter) {
   const B = SONS.boucles[nom]; if (!B) return; delete SONS.boucles[nom]; if (!sansCompter) SONS.joues[nom + 'Fin'] = (SONS.joues[nom + 'Fin'] || 0) + 1;
-  if (B.d && AC) { try { B.d.gain.cancelScheduledValues(AC.currentTime); B.d.gain.setTargetAtTime(0, AC.currentTime, 0.06); if (B.s) B.s.stop(AC.currentTime + 0.5); } catch (_) {} }
+  if (B.g && AC) { try { const t = AC.currentTime; tenir(B.g.gain, t); B.g.gain.linearRampToValueAtTime(0, t + 0.6); if (B.s) B.s.stop(t + 0.7); } catch (_) {} }
 }
 /* pour les essais : fabriquer un son « hors ligne » (rien ne sort du haut-parleur) et mesurer sa force et sa durée — outils/essai_sons.py */
 export async function sonMesure(nom, o, duree) {
   const C = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!C || !window.Moteur) return null;
-  const sr = 32000, ctx = new C(1, Math.ceil(sr * (duree || 4)), sr), avA = A, avAC = AC, avCh = charge, avActif = SONS.actif;
+  const sr = 32000, ctx = new C(1, Math.ceil(sr * (duree || 4)), sr), avA = A, avAC = AC, avCh = charge, avActif = SONS.actif, avF = EN_COURS.fissures;
   try { AC = ctx; A = window.Moteur(ctx, { horsLigne: true, volume: SONS.volume }); SONS.actif = true;
-    if (nom === 'rayon') { sonBoucle('rayon', o); delete SONS.boucles.rayon; } else if (!(VRAIS[nom] && (nom === 'charge' && qui() === 'barde' ? (VRAIS.charge(0.012, o || {}), true) : VRAIS[nom](0.012, o || {})))) TABLE[nom](0.012, o || {}); }   // (le vrai son quand il est chargé, comme dans le jeu)
-  finally { AC = avAC; A = avA; charge = avCh; SONS.actif = avActif; }
+    if (nom === 'rayon') { sonBoucle('rayon', o); delete SONS.boucles.rayon; }
+    else if (nom.startsWith('voix-')) vrai(0.012, nom, { rev: 0.3, varie: 0 });
+    else if (nom.startsWith('vrai:')) vrai(0.012, nom.slice(5), { varie: 0 });
+    else if (nom.startsWith('nappe:')) { const k = nom.slice(6); if (ECH[k]) { const H = vrai(0.012, k, {}); if (H) { H.s.loop = true; finirSon(H, (duree || 4) - 1.2, 1); } } }
+    else if (!(VRAIS[nom] && (nom === 'charge' && qui() === 'barde' ? (VRAIS.charge(0.012, o || {}), true) : VRAIS[nom](0.012, o || {})))) TABLE[nom](0.012, o || {}); }   // (le vrai son quand il est chargé, comme dans le jeu)
+  finally { AC = avAC; A = avA; charge = avCh; SONS.actif = avActif; EN_COURS.fissures = avF; }
   const buf = await ctx.startRendering(), d = buf.getChannelData(0); let pic = 0, s2 = 0, fin = 0;
   for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > pic) pic = a; s2 += a * a; if (a > 0.003) fin = i; }
-  return { pic: +pic.toFixed(3), rms: +Math.sqrt(s2 / d.length).toFixed(4), duree: +(fin / sr).toFixed(2) };
+  // (la fin : la force de ses 80 dernières millisecondes audibles, par rapport à son moment le plus fort — un son coupé net y est encore fort)
+  let fen = Math.floor(0.08 * sr), m = 0; for (let i = 0; i + fen < d.length; i += fen) { let q = 0; for (let j = i; j < i + fen; j++) q += d[j] * d[j]; m = Math.max(m, q); }
+  let q2 = 0; for (let j = Math.max(0, fin - fen); j < fin; j++) q2 += d[j] * d[j];
+  return { pic: +pic.toFixed(3), rms: +Math.sqrt(s2 / d.length).toFixed(4), duree: +(fin / sr).toFixed(2), finDb: +(10 * Math.log10((q2 + 1e-12) / (m + 1e-12))).toFixed(1) };
 }
 export const NOMS_SONS = Object.keys(TABLE);
+export const NOMS_VRAIS = () => Object.keys(INFOS);

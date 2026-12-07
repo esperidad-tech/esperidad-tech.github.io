@@ -19,10 +19,10 @@ with sync_playwright() as p:
             if E('!!(window.__essai&&window.__essai.pret)'): break
             time.sleep(0.5)
         E('window.__pilote = true; __essai.sonInit()')
-        for i in range(120):
-            if E('__essai.SONS.charges >= 64'): break
+        for i in range(500):
+            if E('__essai.SONS.aCharger > 0 && __essai.SONS.charges >= __essai.SONS.aCharger'): break
             time.sleep(0.5)
-        n = E('__essai.SONS.charges'); regle('les 64 vrais sons sont chargés et décodés', n == 64, n)
+        n = E('[__essai.SONS.charges, __essai.SONS.aCharger]'); regle('les vrais sons (et les voix de Grosbec) sont tous chargés et décodés', n[0] == n[1] and n[0] >= 85, n)
         if q == 'barde':
             for nom, o, f in ATTENDU:
                 avant = E("__essai.SONS.vrais['%s'] || 0" % f); E("__essai.son('%s', %s)" % (nom, o)); time.sleep(0.05); apres = E("__essai.SONS.vrais['%s'] || 0" % f)

@@ -1,6 +1,12 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 14 h 50)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 15 h 10)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**7 décembre, 15 h 00 — ESSAI EN VRAIE 3D : LES SONS REFAITS, LES CRIS DE GROSBEC, L'EXPLOSION DEVANT LE HÉROS, LE SAUT DE 5 PAS, LA VAGUE MORTELLE (EN LIGNE, version `1796652057-e562`, même adresse : https://claude.ai/artifact/4HpT1KZxu5ZvcuDkELP7rP) — PAS ENCORE ENTENDU PAR ROMAIN** — Romain, à la voix, 13 h 56 (« les sons, ils se coupent d'un coup net […] Ça s'arrête jamais net. C'est toujours en fondu » ; « Allez, refais-moi ça. Quand c'est fait, tu peux mettre en ligne »). Tout : `jeu/maquettes/essai-3d/README.md` (« Les sons refaits… ») et Bible § 18.21.
+- **Les sons** : tous refaits sur Higgsfield (Mirelo, ~80 crédits), plus longs, fin fondue (`outils/choisir_sons.py`, `outils/preparer_sons.py` → `site/sons/` + `sons.json`) ; des nappes (feu de la vague, sol qui gèle, pierre brûlante, place la nuit, armure qui ronronne : `sonNappe`) ; les montées calées sur le jeu ; jamais de coupure nette (`finirSon`). Le son se prépare pendant le chargement (`sonPrepare`) ; `moteur.js` a gagné l'option `sansGrotte`.
+- **Les cris de Grosbec** : 15 phrases (ElevenLabs v4 « Desmond », puis `outils/voix_grosbec.py` : vieillard dans un casque) ; brutes dans `origine/voix-grosbec/`.
+- **Le jeu** : l'explosion du coup de poing redessinée devant le héros (`coupDevant`, stencil) ; saut 5 pas ; vague 30 d'un coup + 90 en brûlant.
+- **Attendu de Romain** : son oreille (Claude n'a rien pu écouter) — si un son ou une voix ne va pas, on en refait une version (quelques centimes).
 
 **7 décembre, 14 h 47 — PHASE 3 CONTRE RABAN, VERSION 2 (LES CORRECTIONS DE ROMAIN DE 14 H 14) : EN LIGNE, PAS ENCORE JOUÉE** —
 https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (identifiant `f16114fe-4d35-457b-b881-c1a54c2a5042`, version `1796651251-0506`).

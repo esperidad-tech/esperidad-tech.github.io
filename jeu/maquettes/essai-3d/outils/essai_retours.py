@@ -224,7 +224,13 @@ with sync_playwright() as p:
         print('      %d traversées essayées ; crevasses de %.1f à %.1f pas de large ; sauts de %.1f à %.1f pas' % (len(res), min(larges), max(larges), min(min(r['a'], r['b']) for r in res), max(max(r['a'], r['b']) for r in res)), flush=True)
         regle('depuis le bord, on passe PARTOUT, dans les deux sens (tous les demi-pas, les deux crevasses)', len(res) >= 50 and not rates, rates[:6])
         regle('le saut ne dépasse jamais 6,5 pas (+ 0,2)', max(max(r['a'], r['b']) for r in res) <= 6.71)
-        E("__essai.h.x = 10.6; __essai.h.y = 10;"); d = E("__essai.longueurSaut(-Math.PI / 2)"); regle('loin d\'une crevasse : toujours 3 pas', d == 3, d)
+        E("__essai.h.x = 10.6; __essai.h.y = 10;"); d = E("__essai.longueurSaut(-Math.PI / 2)"); regle('loin d\'une crevasse : toujours 5 pas (3 jusqu\'au 7 déc.)', d == 5, d)
+        # (7 déc., Romain : « quand on est en train de courir et qu'on saute, le saut ne sert à rien […] genre plus loin, qui serve à quelque chose »)
+        E("__essai.h.x = 10.6; __essai.h.y = 10; __essai.h.sautR = 0; __essai.h.saut = null; __essai.joy.mx = 0; __essai.joy.my = -1; __essai.avancer(0.6)")
+        y0 = E("__essai.h.y"); E("__essai.sauter(0, -1)"); n = 0
+        while E("!!__essai.h.saut") and n < 40: E("__essai.avancer(0.05)"); n += 1
+        y1 = E("__essai.h.y"); E("__essai.joy.mx = 0; __essai.joy.my = 0")
+        regle('un saut en courant : il avance de 5 pas (plus l\'élan) en %.2f s — %.1f pas/s, la course en fait 4' % (n * 0.05, (y0 - y1) / (n * 0.05)), 4.9 <= y0 - y1 <= 6.2 and (y0 - y1) / (n * 0.05) > 6, [round(y0, 2), round(y1, 2), n])
         # un vrai saut, joué : il retombe de l'autre côté, et il est monté plus haut qu'un saut normal
         large = max(res, key=lambda r: r['large']);
         E("""(() => { const L = __essai.libre, h = __essai.h; const y = %f; let x = 0.6; while (x < 21 && L(x, y)) x += 0.05; h.x = x - 0.05; h.y = y; h.sautR = 0; h.saut = null; })()""" % large['y'])

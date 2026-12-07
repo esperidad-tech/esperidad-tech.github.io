@@ -1,66 +1,458 @@
 [
- ["impactGlace", 1.6, "ice spell shard hitting heavy metal armor, ice shattering into crystals, sharp metallic clang, fantasy game sound effect, close"],
- ["impactFeu", 2.0, "fireball spell exploding against heavy metal armor, fiery burst whoosh, deep metallic clang, fantasy game sound effect"],
- ["impactBulle", 1.4, "magic spell hitting a glowing energy shield and being deflected, resonant energy zap, fantasy game sound effect"],
- ["impactCristal", 1.3, "magic spell hitting a large crystal, glassy ringing clink, small crystal chips, fantasy game sound effect"],
- ["partGlace", 0.9, "ice magic spell cast, quick icy whoosh with crystalline sparkle, fantasy game sound effect"],
- ["partFeu", 1.2, "fire magic spell launched, big roaring fireball whoosh, fantasy game sound effect"],
- ["sageChargeGlace", 1.6, "magical rune glowing brighter, crystalline ice shimmer rising, soft mystical chimes, fantasy spell charging sound"],
- ["sageChargeFeu", 3.0, "drawing a glowing magic fire rune in the air, crackling magical fire tracing, rising mystical hum, fantasy spell charging"],
- ["sagePartFeu", 1.4, "spinning wheel of magic fire launched, whirling flames whoosh, mystical rune release, fantasy game sound"],
- ["sagePartGlace", 0.9, "sharp ice shard spell flung from a magic staff, icy swish, crystalline ring"],
- ["sageSoin", 2.0, "gentle healing magic, warm rising chimes and soft magical shimmer, fantasy"],
- ["alchChargeGlace", 1.6, "small glass potion vial clinking, shaking a bottle of liquid, liquid sloshing and bubbling, alchemist"],
- ["alchChargeFeu", 3.0, "alchemist preparing a fire bomb: glass bottle uncorked, liquid poured, rag fuse lit with a match strike, fire crackling"],
- ["alchPart", 0.8, "throwing a glass bottle, fast whoosh"],
- ["alchImpactGlace", 1.6, "glass potion bottle shattering on metal, freezing icy crackle and frost hiss"],
- ["alchImpactFeu", 2.0, "molotov glass bottle shattering on metal armor, fire burst whoosh, flames roaring"],
- ["alchSoin", 2.0, "drinking a potion from a glass vial, gulping, cork pop, then soft magical sparkle"],
- ["bardePart", 1.0, "magical musical spell whoosh, shimmering sparkle trail, fantasy"],
- ["saut", 0.6, "light quick jump, cloth rustle and small whoosh, footstep push off stone"],
- ["atterrir", 0.5, "landing on stone pavement with leather boots, light thud and scuff"],
- ["blesse", 0.7, "body hit by a fire blast, heavy thud with burning sizzle, no voice"],
- ["tic", 0.4, "short fire burn sizzle, quick hiss"],
- ["soin", 1.2, "healing spell applied, bright magical sparkle and warm chime"],
- ["mort", 1.8, "hero collapses on stone floor, body fall thud, dark low magical boom fading, no voice"],
- ["releve", 1.6, "magical revival, bright rising shimmer and chimes, light whoosh upward"],
- ["coupAnnonce", 1.3, "giant metal armored golem winding up a punch, heavy metal servo creak, groaning metal, deep rumble"],
- ["coupImpact", 2.2, "giant armored fist slamming into the stone ground, massive earth shaking impact, stone cracking, debris falling, epic"],
- ["cristalChute", 2.2, "huge crystal boulder crashing down onto stone pavement from the sky, massive heavy impact, ground shake, rumble"],
- ["cristalBrise", 2.6, "huge crystal shattering in an explosion, breaking glass, many crystal shards falling and bouncing on the stone floor"],
- ["vagueAnnonce", 2.0, "giant fire swelling and building up, roaring flames growing, deep ominous rumble"],
- ["vague", 3.6, "massive wave of lava and fire rushing across the ground, roaring flames, crackling, rumbling, epic fantasy"],
- ["reparateur", 1.0, "small mechanical repair robot arriving, servo motors whirring, small metal footsteps"],
- ["reparateurRayon", 1.4, "small robot starts an electric repair beam, energy hum starting, electric crackle"],
- ["reparateurCasse", 1.4, "small metal robot destroyed, metal crunch, electrical sparks, short circuit pop"],
- ["mainGlace", 2.2, "freezing frost spreading across stone ground, ice crackling and creaking, cold wind"],
- ["mainFeu", 2.2, "stone floor heating up red hot, sizzling, fire crackle, heat hiss"],
- ["contre", 1.0, "spell countering another spell, magical dispel burst, energy cancel whoosh"],
- ["eclateGlace", 1.6, "frost explosion, ice shattering burst everywhere, cold blast"],
- ["eclateFeu", 1.6, "hot stone floor exploding, fiery burst, rocks crackling"],
- ["orbe", 1.3, "glowing magical energy orb falling out of a machine and bouncing on stone, humming energy"],
- ["orbePrise", 0.8, "picking up a glowing magic orb, sparkling energy hum"],
- ["orbePose", 1.3, "magic energy orb absorbed into a glass lantern, magical whoosh and resonant glass hum"],
- ["impulsion", 1.3, "magical energy pulse shockwave, deep boom with electric crackle"],
- ["orbeBonne", 1.8, "magical power-up, rising energy surge, bright triumphant shimmer"],
- ["orbeMauvaise", 1.8, "magical energy orb explodes, explosion with electric crackle and debris"],
- ["bulle", 2.6, "massive magical energy shield forming around a giant, deep resonant hum swelling, power up"],
- ["tiers2", 2.6, "giant metal armor cracking and breaking apart, metal plates bending and falling, sparks, heavy metal groan"],
- ["tiers3", 3.0, "giant metal armor blowing apart, heavy metal debris crashing, electric sparks, roaring energy"],
- ["crevasses", 4.0, "earthquake, the ground splitting open, deep rumbling tremor, rocks crumbling and falling into crevasses, epic"],
- ["doigts", 2.0, "giant energy fingers charging, rising electric hum, crackling energy"],
- ["doigtsBoum", 1.6, "energy blast slamming the ground, explosion, crackling energy"],
- ["rayonCoupe", 0.7, "stepping into an energy beam, sharp electric zap and hum"],
- ["soinArmure", 1.0, "magical energy flowing into metal armor, recharging hum, soft chime"],
- ["rayonBoucle", 4.0, "continuous magical energy beam, steady electric hum with crackling, loopable"],
- ["coqueAnnonce", 1.6, "giant energy shield charging up, ominous rising hum"],
- ["coque", 2.0, "huge glowing energy shell forming around a giant, deep whoomp and resonant hum"],
- ["coqueBat", 0.7, "deep heavy heartbeat thump, ominous, single beat"],
- ["coqueCasse", 1.6, "energy shield cracking and shattering like magical glass"],
- ["coqueExplose", 3.0, "massive energy explosion shockwave, epic boom, debris and rumble"],
- ["danse", 2.2, "rings of fire erupting from the ground one after another, rumbling, roaring flames"],
- ["anneaux", 1.6, "ring of fire erupting from the ground, fiery explosion"],
- ["combat", 2.2, "epic battle start, big war drum hit and low brass stab, fantasy"],
- ["fin", 4.0, "giant metal armor collapsing to the ground, huge metal crash, explosion, debris falling, epic"],
- ["victoire", 3.0, "short triumphant fantasy fanfare, brass and drums, victory"]
+[
+"impactGlace",
+3.0,
+"an ice spell shard smashing into a giant heavy metal armor, ice shattering into crystals, sharp metallic clang, the ringing slowly fades out, fantasy game sound effect",
+1
+],
+[
+"impactFeu",
+3.0,
+"a fireball exploding against a giant heavy metal armor, fiery burst, deep metallic clang, flames crackling then slowly dying out, fantasy game sound effect",
+1
+],
+[
+"impactBulle",
+2.5,
+"a magic spell hitting a glowing energy shield and bouncing off, resonant energy zap, the shield hum slowly fades away",
+1
+],
+[
+"impactCristal",
+2.5,
+"a magic spell hitting a large crystal, glassy ringing clink, a few small crystal chips falling, the ringing slowly fades away",
+1
+],
+[
+"partGlace",
+2.0,
+"an ice magic spell launched, swift icy whoosh with crystalline sparkle trailing away, then slowly fading out to silence",
+1
+],
+[
+"partFeu",
+2.5,
+"a fire magic spell launched, roaring fireball whoosh flying away into the distance, then slowly fading out to silence",
+1
+],
+[
+"sageChargeGlace",
+2.5,
+"a glowing magic rune charging up, soft crystalline ice shimmer rising, gentle mystical chimes, smooth and calm",
+1
+],
+[
+"sageChargeFeu",
+4.0,
+"drawing a glowing magic fire rune in the air, warm crackling magical fire tracing, soft rising mystical hum, smooth",
+1
+],
+[
+"sagePartFeu",
+2.5,
+"a spinning wheel of magic fire flung forward, whirling flames whoosh flying away, then slowly fading out to silence",
+1
+],
+[
+"sagePartGlace",
+2.0,
+"a sharp ice shard flung from a magic staff, icy swish and crystalline ring trailing off, then slowly fading out to silence",
+1
+],
+[
+"sageSoin",
+3.0,
+"gentle healing magic, warm soft rising chimes and soft shimmer, then slowly fading out to silence",
+1
+],
+[
+"alchChargeGlace",
+2.5,
+"an alchemist shaking a small glass potion vial, liquid sloshing and bubbling, glass clinking softly",
+1
+],
+[
+"alchChargeFeu",
+4.0,
+"an alchemist preparing a fire bomb: a cork pops, liquid poured into a glass bottle, a match strikes and a small flame crackles",
+1
+],
+[
+"alchPart",
+1.6,
+"throwing a glass bottle, fast whoosh moving away, then slowly fading out to silence",
+1
+],
+[
+"alchImpactGlace",
+3.0,
+"a glass potion bottle shattering on metal armor, freezing icy crackle and frost hiss, then slowly fading out to silence",
+1
+],
+[
+"alchImpactFeu",
+3.0,
+"a fire bomb bottle shattering on metal armor, glass breaking, fiery burst, flames crackling then dying out",
+1
+],
+[
+"alchSoin",
+3.0,
+"drinking a potion from a glass vial, a cork pop, two gulps, then a soft magical sparkle, then slowly fading out to silence",
+1
+],
+[
+"bardePart",
+2.0,
+"a soft magical musical spell whoosh, warm shimmering sparkle trail, then slowly fading out to silence",
+1
+],
+[
+"saut",
+1.0,
+"a light quick jump, cloth rustle and a small whoosh, a footstep pushing off stone",
+1
+],
+[
+"atterrir",
+1.0,
+"landing on stone pavement with leather boots, soft thud and scuff",
+1
+],
+[
+"blesse",
+1.4,
+"a body hit by a fiery blast, heavy thud with a burning sizzle fading out, no voice",
+1
+],
+[
+"tic",
+0.8,
+"a short fire burn sizzle, quick soft hiss fading out",
+1
+],
+[
+"soin",
+2.2,
+"a healing spell applied, bright gentle magical sparkle and a warm chime, then slowly fading out to silence",
+1
+],
+[
+"mort",
+3.5,
+"a hero collapsing on a stone floor, body fall thud, then a dark low magical boom slowly fading out, no voice",
+1
+],
+[
+"releve",
+2.8,
+"a magical revival, bright rising shimmer and soft chimes, light whoosh upward, then slowly fading out to silence",
+1
+],
+[
+"contre",
+2.2,
+"a spell countering another spell, magical dispel burst, energy cancelling whoosh, then slowly fading out to silence",
+1
+],
+[
+"coupAnnonce",
+3.0,
+"a giant armored golem winding up a powerful punch: heavy metal servo groan, electric energy crackling and buzzing on its gauntlet, building up and getting louder and louder",
+2
+],
+[
+"coupImpact",
+3.5,
+"a giant armored metal fist slamming into the stone ground, massive heavy impact, ground shaking, stones cracking, rumble slowly fading out, epic",
+2
+],
+[
+"coupFissures",
+3.0,
+"the stone ground cracking open, stone crackling and splitting, glowing energy rising from below with a deep rumble building up, getting louder and louder, tension crescendo",
+2
+],
+[
+"coupBoum",
+5.0,
+"a massive explosion of light bursting out of the ground, deep powerful boom, shockwave, rocks and debris raining down, long rumbling tail slowly fading out, epic",
+2
+],
+[
+"cristauxAppel",
+3.5,
+"a giant summoning magic from the sky, crystalline energy gathering, shimmering magical hum rising and building up, ending in a bright crystalline flash",
+2
+],
+[
+"cristalSiffle",
+2.0,
+"a huge crystal falling from the sky, descending whistling whoosh getting louder and closer",
+2
+],
+[
+"cristalChute",
+3.5,
+"a huge crystal boulder crashing down onto stone pavement, massive heavy impact, glassy ring, ground shake, rumble slowly fading out",
+2
+],
+[
+"cristalCraque",
+2.5,
+"a large crystal cracking under heat, creaking and splintering glass, crackles getting faster and louder",
+2
+],
+[
+"cristalBrise",
+4.0,
+"a huge crystal shattering, loud glass break, then many crystal shards falling and tinkling on the stone floor, slowly settling into silence",
+2
+],
+[
+"pasRobot",
+2.5,
+"a giant metal robot stomping its heavy foot on stone, massive metallic clang and ground thud, hydraulic hiss, rumble fading out",
+2
+],
+[
+"vagueAnnonce",
+1.6,
+"a giant metal armor lifting its heavy leg, hydraulic servo groan and metal joints creaking",
+1
+],
+[
+"vague",
+5.0,
+"a massive wave of lava erupting and rushing across a stone square, roaring surge of fire, deep rumbling, epic",
+2
+],
+[
+"feuBoucle",
+10.0,
+"a huge fire burning across a large stone square, steady continuous roaring flames and crackling, constant intensity, no beginning and no ending",
+2
+],
+[
+"reparateur",
+2.0,
+"a small mechanical repair robot arriving, servo motors whirring, small metal footsteps, then slowly fading out to silence",
+1
+],
+[
+"reparateurRayon",
+2.5,
+"a small robot starting an electric repair beam, energy hum starting up, electric crackle",
+1
+],
+[
+"reparateurCasse",
+2.5,
+"a small metal robot destroyed, metal crunch, electrical sparks, short circuit pop, sparks fizzling out",
+1
+],
+[
+"mainGlace",
+3.0,
+"a giant casting an ice spell with a raised hand, freezing magical whoosh, crystalline shimmer, cold wind gust, then slowly fading out to silence",
+2
+],
+[
+"mainFeu",
+3.0,
+"a giant casting a fire spell with a raised hand, deep fiery magical whoosh, flames igniting with a roar, then slowly fading out to silence",
+2
+],
+[
+"givreBoucle",
+10.0,
+"frost spreading across a stone floor, continuous ice crackling and creaking, soft freezing hiss, cold wind, steady constant intensity",
+2
+],
+[
+"pierreBoucle",
+8.0,
+"a stone floor glowing red hot, continuous sizzling and hissing heat, low steady fire crackling, constant intensity",
+2
+],
+[
+"eclateGlace",
+3.0,
+"a frost explosion, ice shattering everywhere, cold blast, ice shards falling, then slowly fading out to silence",
+1
+],
+[
+"eclateFeu",
+3.0,
+"a red hot stone floor exploding, fiery burst, rocks cracking and embers crackling, then slowly fading out to silence",
+1
+],
+[
+"orbe",
+2.0,
+"a glowing magical energy orb dropping out of a machine and bouncing on stone, humming energy fading",
+1
+],
+[
+"orbePrise",
+1.5,
+"picking up a glowing magic orb, sparkling energy hum, fading",
+1
+],
+[
+"orbePose",
+2.0,
+"a magic energy orb absorbed into a glass lantern, magical whoosh and resonant glass hum, then slowly fading out to silence",
+1
+],
+[
+"impulsion",
+2.5,
+"a magical energy pulse shockwave, deep boom with electric crackle, then slowly fading out to silence",
+1
+],
+[
+"orbeBonne",
+2.5,
+"a magical power-up, rising energy surge, bright triumphant shimmer, then slowly fading out to silence",
+1
+],
+[
+"orbeMauvaise",
+3.0,
+"a magical energy orb exploding, explosion with electric crackle and debris, then slowly fading out to silence",
+1
+],
+[
+"bulle",
+3.5,
+"a massive magical energy shield forming around a giant, deep resonant hum swelling, then settling and fading",
+1
+],
+[
+"tiers2",
+4.0,
+"giant metal armor cracking and breaking apart, metal plates bending and falling, sparks, heavy metal groan, then slowly fading out to silence",
+1
+],
+[
+"tiers3",
+4.5,
+"giant metal armor blowing apart, heavy metal debris crashing down, electric sparks, roaring energy, then slowly fading out to silence",
+1
+],
+[
+"crevasses",
+6.0,
+"an earthquake, the ground splitting open, deep rumbling tremor, rocks crumbling and falling into crevasses, the rumble slowly fading out, epic",
+1
+],
+[
+"doigts",
+3.0,
+"giant energy fingers charging on the ground, rising electric hum, crackling energy building up, getting louder",
+1
+],
+[
+"doigtsBoum",
+3.0,
+"an energy blast slamming the ground in lines, explosion, crackling energy, rumble fading out",
+1
+],
+[
+"rayonCoupe",
+1.5,
+"stepping into an energy beam, sharp electric zap and hum, fading",
+1
+],
+[
+"soinArmure",
+2.0,
+"magical energy flowing into metal armor, recharging hum, soft chime, fading",
+1
+],
+[
+"coqueAnnonce",
+2.0,
+"a giant energy shield charging up, ominous rising hum",
+1
+],
+[
+"coque",
+3.0,
+"a huge glowing energy shell forming around a giant, deep whoomp and resonant hum, fading",
+1
+],
+[
+"coqueBat",
+1.2,
+"one deep heavy heartbeat thump, ominous, single beat with a short low decay",
+1
+],
+[
+"coqueCasse",
+2.5,
+"an energy shield cracking and shattering like magical glass, fragments fading out",
+1
+],
+[
+"coqueExplose",
+4.5,
+"a massive energy explosion shockwave, epic boom, debris and rumble slowly fading out",
+1
+],
+[
+"danse",
+3.5,
+"the ground charging with energy before rings of fire erupt, deep rising rumble and roaring flames, fading",
+1
+],
+[
+"anneaux",
+2.5,
+"a ring of fire erupting from the ground, fiery explosion, then slowly fading out to silence",
+1
+],
+[
+"combat",
+3.0,
+"epic battle start, one big war drum hit and a low brass stab, long reverb tail, fantasy",
+1
+],
+[
+"fin",
+6.0,
+"a giant metal armor collapsing to the ground, huge metal crash, explosion, debris falling, rumble slowly fading out, epic",
+1
+],
+[
+"victoire",
+4.5,
+"a short triumphant fantasy fanfare, brass and drums, victory, ending on a long held chord that fades out",
+1
+],
+[
+"servo",
+2.0,
+"a giant metal armor moving its heavy arms, hydraulic servo whir and hiss, metal joints creaking",
+1
+],
+[
+"ambiance",
+10.0,
+"quiet night ambience in a large stone city square, soft wind, distant crackling braziers, calm and steady",
+1
+],
+[
+"armureRonron",
+8.0,
+"a giant mechanical armor idling, low steady engine hum, soft hydraulic breathing, faint metallic ticks, constant",
+1
+],
+[
+"rayonBoucle",
+4.0,
+"continuous magical energy beam, steady electric hum with crackling, loopable (fait le 7 décembre au matin, gardé)",
+1
+]
 ]

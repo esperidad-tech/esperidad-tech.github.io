@@ -1,0 +1,18 @@
+{
+ "coupAnnonce": 1,
+ "coupBoum": 1,
+ "coupFissures": 2,
+ "coupImpact": 2,
+ "cristalBrise": 2,
+ "cristalChute": 2,
+ "cristalCraque": 1,
+ "cristalSiffle": 2,
+ "cristauxAppel": 2,
+ "feuBoucle": 2,
+ "givreBoucle": 2,
+ "mainFeu": 1,
+ "mainGlace": 2,
+ "pasRobot": 2,
+ "pierreBoucle": 2,
+ "vague": 2
+}

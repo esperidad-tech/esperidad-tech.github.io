@@ -1,16 +1,27 @@
-# preparer_sons.py <dossier des sons bruts> <dossier de sortie> : les vrais sons du combat (Higgsfield, Mirelo), prêts pour le jeu.
-# Romain, 7 décembre, 11 h 02 : « c'est pas des sons assez réalistes […] des petits sons un peu ridicules […] je veux des sons un peu épiques […]
-# des sons pour tout […] Le son, c'est très très important. »
-# Pour chaque son : la version choisie (CHOIX ; sinon la première), en mono ; les chocs commencent au choc (on coupe ce qui précède, pour
-# qu'il tombe pile au moment du jeu), les autres au premier bruit ; un fondu très court au début et à la fin ; tous à la même force
-# (la force moyenne de leur moment le plus fort), sans dépasser ; en MP3 (96 kbit/s). Le bourdon du laser : rebouclé sans à-coup, en WAV
-# (un MP3 ajoute un petit blanc au début : la boucle claquerait).
-import sys, os, glob, subprocess, numpy as np, wave
+# preparer_sons.py <dossier des sons bruts> <dossier de sortie> [choix.json] : les vrais sons du combat (Higgsfield, Mirelo), prêts pour le jeu.
+# Romain, 7 décembre, 11 h 02 : « c'est pas des sons assez réalistes […] je veux des sons un peu épiques […] des sons pour tout […] Le son, c'est
+# très très important. » Puis, à 13 h 56 : « les sons, ils se coupent de façon comme ça, d'un coup net […] il faut que les sons, ils s'arrêtent
+# doucement […] Ça s'arrête jamais net. C'est toujours en fondu. »
+# (La cause, mesurée : les premiers sons étaient demandés trop courts — Mirelo rend pile la durée demandée, et la plupart étaient encore à
+#  pleine force à leur dernière image ; on les fondait en 80 ms. Ils sont refaits plus longs, avec une fin qui s'éteint, et la fin est fondue
+#  ici sur au moins une demi-seconde.)
+# Pour chaque son : la version choisie (choix.json, fait par choisir_sons.py ; sinon la première), en mono ;
+#  - les chocs commencent au choc (pour tomber pile au moment du jeu), les autres au premier bruit ;
+#  - les montées (MONTEES : le bruit qui grandit jusqu'à un moment du jeu) : on note le dernier moment où elles sont au plus fort (« pic ») : le jeu les fait
+#    partir pour que ce pic tombe pile sur le moment (le poing qui touche, le cristal qui tombe, l'explosion) ;
+#  - la fin : le silence d'après enlevé (sous -60 dB), puis un fondu en cosinus sur le dernier tiers (au moins 0,5 s) ;
+#  - tous à la même force (la force moyenne de leur moment le plus fort), sans dépasser ; en MP3 (96 kbit/s) ;
+#  - les nappes (BOUCLES : la lave qui brûle, le sol qui gèle, la pierre brûlante, la place la nuit, l'armure qui ronronne, le laser) :
+#    rebouclées sans à-coup (la fin fondue dans le début), en WAV (un MP3 ajoute un petit blanc au début : la boucle claquerait).
+# Écrit aussi <sortie>/sons.json : pour chaque son, sa durée et son pic (le jeu s'en sert pour caler les montées).
+# Les voix de Grosbec (voix-*.mp3, faites par outils/voix_grosbec.py) sont déjà prêtes : on ne les touche pas ici.
+import sys, os, glob, json, subprocess, numpy as np, wave
 SR = 44100
-CHOIX = {'impactFeu': 1, 'impactCristal': 2, 'cristalChute': 2, 'cristalBrise': 2, 'vague': 2, 'crevasses': 1, 'orbeMauvaise': 2, 'rayonBoucle': 1}
 CHOCS = {'impactGlace', 'impactFeu', 'impactBulle', 'impactCristal', 'alchImpactGlace', 'alchImpactFeu', 'cristalChute', 'cristalBrise', 'coupImpact',
-         'doigtsBoum', 'orbeMauvaise', 'reparateurCasse', 'eclateGlace', 'eclateFeu', 'coqueCasse', 'coqueExplose', 'anneaux', 'impulsion', 'atterrir',
-         'blesse', 'contre', 'rayonCoupe', 'coqueBat', 'tiers2', 'tiers3'}
+         'coupBoum', 'pasRobot', 'doigtsBoum', 'orbeMauvaise', 'reparateurCasse', 'eclateGlace', 'eclateFeu', 'coqueCasse', 'coqueExplose', 'anneaux',
+         'impulsion', 'atterrir', 'blesse', 'contre', 'rayonCoupe', 'coqueBat', 'tiers3', 'fin', 'combat'}   # (tiers2 : son armure qui gémit avant de céder — on le garde depuis le début)
+MONTEES = {'coupAnnonce', 'coupFissures', 'cristauxAppel', 'cristalSiffle', 'coqueAnnonce'}   # (doigts : sa montée est faite dans le jeu)
+BOUCLES = {'feuBoucle': 22050, 'givreBoucle': 22050, 'pierreBoucle': 22050, 'ambiance': 16000, 'armureRonron': 16000, 'rayonBoucle': 22050}
 def lire(f):
     raw = subprocess.run(['ffmpeg', '-v', 'quiet', '-i', f, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout
     return np.frombuffer(raw, np.float32).astype(np.float64)
@@ -19,25 +30,37 @@ def preparer(nom, x):
     e = enveloppe(x); mx = e.max()
     if nom in CHOCS: i0 = max(0, int(np.argmax(e > 0.5 * mx)) - int(0.03 * SR))      # (le choc : 30 ms avant qu'il soit à moitié de sa force)
     else: i0 = max(0, int(np.argmax(np.abs(x) > 0.02 * np.abs(x).max())) - int(0.005 * SR))
-    x = x[i0:].copy(); fin = len(x) - int(np.argmax(enveloppe(x)[::-1] > 0.004 * mx)); x = x[:max(fin, int(0.1 * SR))]
-    n1, n2 = int(0.004 * SR), min(int(0.08 * SR), len(x) // 3); x[:n1] *= np.linspace(0, 1, n1); x[-n2:] *= np.linspace(1, 0, n2) ** 2
+    x = x[i0:].copy(); e = enveloppe(x, 0.05)
+    fin = len(x) - int(np.argmax(e[::-1] > 0.001 * e.max())); x = x[:max(fin + int(0.05 * SR), int(0.2 * SR))]   # (-60 dB : le silence d'après)
+    n1 = int(0.004 * SR); x[:n1] *= np.linspace(0, 1, n1)
+    n2 = min(len(x) - n1, max(int(0.5 * SR), len(x) // 3))
+    if nom in MONTEES: n2 = min(n2, int(0.25 * SR))   # (une montée finit sur son moment : le jeu la fond lui-même dans ce qui suit)
+    x[-n2:] *= 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, n2))
     w = int(0.4 * SR); r = np.sqrt(np.convolve(x ** 2, np.ones(w) / w, 'valid').max()) if len(x) > w else np.sqrt((x ** 2).mean())
     k = min(0.16 / max(r, 1e-6), 0.95 / max(np.abs(x).max(), 1e-6))   # (même force : -16 dB sur leur moment le plus fort ; jamais au-delà de 0,95)
-    return x * k, i0 / SR
-def boucle(x):   # le bourdon du laser : 3,3 s prises au milieu, la fin fondue dans le début
-    x = x[int(0.15 * SR):int(3.45 * SR)].copy(); c = int(0.4 * SR); a = np.linspace(0, 1, c)
-    tete = x[:c].copy(); x = x[c:]; x[-c:] = x[-c:] * np.sqrt(1 - a) + tete * np.sqrt(a)
-    r = np.sqrt((x ** 2).mean()); return x * min(0.12 / max(r, 1e-6), 0.9 / np.abs(x).max())
+    e8 = enveloppe(x, 0.08); pic = float(np.where(e8 >= e8.max() * 0.708)[0][-1] / SR)   # (le pic d'une montée : le DERNIER moment où elle est presque au plus fort, à 3 dB près — Mirelo fait souvent monter puis tenir)
+    return x * k, i0 / SR, pic
+def boucle(x, sr):   # une nappe : le milieu du son, la fin fondue dans le début (1 s, à puissance égale), puis rééchantillonnée
+    a, b = int(0.5 * SR), len(x) - int(0.3 * SR); x = x[a:b].copy(); c = int(1.0 * SR); t = np.linspace(0, np.pi / 2, c)
+    tete = x[:c].copy(); x = x[c:]; x[-c:] = x[-c:] * np.cos(t) + tete * np.sin(t)
+    r = np.sqrt((x ** 2).mean()); x = x * min(0.12 / max(r, 1e-6), 0.9 / np.abs(x).max())
+    return x[::SR // sr] if SR % sr == 0 else np.interp(np.arange(0, len(x), SR / sr), np.arange(len(x)), x)
 src, out = sys.argv[1], sys.argv[2]; os.makedirs(out, exist_ok=True)
-noms = sorted({os.path.basename(f).rsplit('-', 1)[0] for f in glob.glob(os.path.join(src, '*.mp3'))}); total = 0
+CHOIX = json.load(open(sys.argv[3])) if len(sys.argv) > 3 else {}
+noms = sorted({os.path.basename(f).rsplit('-', 1)[0] for f in glob.glob(os.path.join(src, '*.mp3'))}); total = 0; infos = {}
 for nom in noms:
     f = os.path.join(src, f"{nom}-{CHOIX.get(nom, 1)}.mp3"); x = lire(f)
-    if nom == 'rayonBoucle':
-        y = boucle(x); g = os.path.join(out, nom + '.wav'); s = (np.clip(y, -1, 1) * 32767).astype(np.int16)
-        y22 = s[::2]   # (22 050 Hz : un bourdon n'a pas besoin de plus)
-        with wave.open(g, 'wb') as W: W.setnchannels(1); W.setsampwidth(2); W.setframerate(SR // 2); W.writeframes(y22.tobytes())
+    if nom in BOUCLES:
+        sr = BOUCLES[nom]; y = boucle(x, sr); g = os.path.join(out, nom + '.wav'); s = (np.clip(y, -1, 1) * 32767).astype(np.int16)
+        with wave.open(g, 'wb') as W: W.setnchannels(1); W.setsampwidth(2); W.setframerate(sr); W.writeframes(s.tobytes())
+        infos[nom] = {'d': round(len(y) / sr, 3), 'boucle': True}; d = len(y) / sr; coupe = 0
     else:
-        y, coupe = preparer(nom, x); g = os.path.join(out, nom + '.mp3')
+        y, coupe, pic = preparer(nom, x); g = os.path.join(out, nom + '.mp3')
         subprocess.run(['ffmpeg', '-v', 'quiet', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '96k', g], input=np.clip(y, -1, 1).astype(np.float32).tobytes(), check=True)
-    total += os.path.getsize(g); print(f"{nom:18s} {len(y) / (SR // 2 if nom == 'rayonBoucle' else SR) if nom != 'rayonBoucle' else len(y) / SR:4.2f} s  {os.path.getsize(g) // 1024:3d} ko" + (f"  (coupé {coupe:.2f} s au début)" if nom != 'rayonBoucle' and coupe > 0.05 else ''))
-print(len(noms), 'sons,', total // 1024, 'ko en tout')
+        d = len(y) / SR; infos[nom] = {'d': round(d, 3), 'pic': round(pic, 3)}
+    total += os.path.getsize(g); print(f"{nom:18s} {d:5.2f} s  {os.path.getsize(g) // 1024:4d} ko" + (f"  (début coupé de {coupe:.2f} s)" if coupe > 0.05 else '') + (f"  pic à {infos[nom]['pic']:.2f} s" if nom in MONTEES else ''))
+for v in sorted(glob.glob(os.path.join(out, 'voix-*.mp3'))):   # (les voix : leur durée, pour qu'elles ne se marchent pas dessus)
+    n = os.path.basename(v)[:-4]; d = float(subprocess.run(['ffprobe', '-v', 'quiet', '-show_entries', 'format=duration', '-of', 'csv=p=0', v], capture_output=True, text=True).stdout)
+    infos[n] = {'d': round(d, 3), 'voix': True}; total += os.path.getsize(v)
+json.dump(infos, open(os.path.join(out, 'sons.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+print(len(infos), 'sons,', total // 1024, 'ko en tout')

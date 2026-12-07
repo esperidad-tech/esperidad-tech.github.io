@@ -117,7 +117,8 @@ with sync_playwright() as p:
         E(pg, '__essai.retirerOrbe()'); va(pg, 2)   # (on retire l'orbe du cristal ; on en remet une pendant la vague)
         E(pg, 'window.__orbe = [12.0, 6.0]; __essai.ORBE.pouls = 99; __essai.h.vie = 100; __essai.h.x = 10.6; __essai.h.y = 17.5'); E(pg, '__essai.lancerVague()'); va(pg, 0.5); E(pg, "__essai.lancerOrbe('rouge')"); va(pg, 6.0)
         dit('la vague passe sur l\'orbe : elle est toujours là (%s, sortie depuis %.1f s)' % tuple(E(pg, '[__essai.OR.etat, __essai.OR.t]')), E(pg, "__essai.OR.etat === 'sol'"))
-        dit('le premier tiers a maintenant ses dégâts : la vague prise de plein fouet, %d points perdus (90 au plus)' % (100 - E(pg, '__essai.h.vie')), 0 < 100 - E(pg, '__essai.h.vie') <= 90)
+        e = E(pg, '({ coup: __essai.vague.coup30, pris: __essai.vague.pris, terre: __essai.h.terre > 0, vie: __essai.h.vie })')
+        dit('la vague prise de plein fouet (7 déc.) : 30 d\'un coup, puis %d en brûlant (90 au plus) : il est tombé (%s)' % (e['pris'], e), e['coup'] and e['pris'] >= 69.9 and e['pris'] <= 90.01)
         print('\ntout bon' if ok and not err else '\n*** à revoir ***', '; erreurs :', err[:4])
     else:   # photos : téléphone couché, trois fois plus fin ; des gros plans de Grosbec, du sol autour du héros, des lanternes
         from PIL import Image

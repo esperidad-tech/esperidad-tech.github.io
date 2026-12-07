@@ -19,8 +19,8 @@ with sync_playwright() as p:
             if pg.evaluate('!!(window.__essai&&window.__essai.pret&&window.__essai.vague.pret&&window.__essai.armure.coup&&window.__essai.CP.zones&&window.__essai.pretAChaud())'): break
             time.sleep(0.5)
         pg.evaluate('__essai.sonInit()')   # (7 déc. : les vrais sons, chargés après le premier toucher ; on les attend)
-        for i in range(120):
-            if pg.evaluate('__essai.SONS.charges >= 64'): break
+        for i in range(500):
+            if pg.evaluate('__essai.SONS.aCharger > 0 && __essai.SONS.charges >= __essai.SONS.aCharger'): break
             time.sleep(0.5)
         return pg
     if quoi in ('tout', 'mesures'):
@@ -36,11 +36,20 @@ with sync_playwright() as p:
                 m = E("([n, o, d]) => __essai.sonMesure(n, o, d)", [n, o, 13 if n == 'rayon' else 5]); cle = n + (' ' + '/'.join(str(v) for v in o.values()) if o else ''); M[cle] = m
                 if m is None or m['pic'] < 0.03: faibles.append((cle, m))
                 elif m['pic'] > 0.985: forts.append((cle, m))
-                if m and m['duree'] > (12.5 if n == 'rayon' else 5.2): longs.append((cle, m))
+                if m and m['duree'] > (12.5 if n == 'rayon' else 7.5): longs.append((cle, m))
         for k in sorted(M, key=lambda k: -M[k]['pic']): print('      %-26s pic %.2f  moyenne %.3f  %.1f s' % (k, M[k]['pic'], M[k]['rms'], M[k]['duree']), flush=True)
         regle('aucun son muet (le plus faible doit se voir sur la mesure : pic au-dessus de 0,03)', not faibles, faibles)
         regle('aucun son ne sature (pic sous 0,985, avant même le limiteur du moteur)', not forts, forts)
-        regle('aucun son ne traîne plus de 5,2 s (sauf le laser, qui dure tant qu\'il est là)', not longs, longs)
+        regle('aucun son ne traîne plus de 7,5 s (sauf le laser, qui dure tant qu\'il est là)', not longs, longs)
+        # (7 déc., Romain : « les sons, ils se coupent de façon comme ça, d'un coup net […] Ça s'arrête jamais net. C'est toujours en fondu. »)
+        vrais = [n for n in E("__essai.NOMS_VRAIS()") if not n.endswith('Boucle') and n not in ('ambiance', 'armureRonron')]; nets = []; FD = {}
+        for n in vrais:
+            m = E("([n]) => __essai.sonMesure('vrai:' + n, {}, 8)", [n]); FD[n] = m
+            if not m or m['pic'] < 0.02 or m['finDb'] > -18: nets.append((n, m and m['finDb']))
+        print('      %d vrais sons et voix mesurés ; leur fin : de %.0f à %.0f dB sous leur moment le plus fort' % (len(vrais), min(FD[n]['finDb'] for n in FD if FD[n]), max(FD[n]['finDb'] for n in FD if FD[n])), flush=True)
+        regle('chaque vrai son (et chaque voix) finit en s\'éteignant : ses 80 dernières ms au moins 18 dB sous son moment le plus fort', not nets, nets)
+        for n in ('feuBoucle', 'givreBoucle', 'pierreBoucle'):
+            m = E("([n]) => __essai.sonMesure('nappe:' + n, {}, 6)", [n]); regle('la nappe « %s » tourne, puis s\'éteint en fondu (fin à %s dB)' % (n, m and m['finDb']), m and m['pic'] > 0.03 and m['finDb'] < -18, m)
         pics = [M[k]['pic'] for k in M]; regle('les petits gestes restent plus doux que les coups de Grosbec (7 déc. : « des sons épiques »)', max(M[k]['rms'] for k in M if k.split(' ')[0] in ('saut', 'atterrir', 'tic', 'orbePrise')) < min(M[k]['rms'] for k in M if k.split(' ')[0] in ('coupImpact', 'vague', 'crevasses', 'fin')), '')
         pg.close()
     if quoi in ('tout', 'moments'):
@@ -56,9 +65,10 @@ with sync_playwright() as p:
         E("__essai.lancer('feu'); __essai.avancer(0.8); __essai.sauter(1, 0); __essai.avancer(1.2)"); d = depuis(a, J())
         regle('un sort coupé par un saut : la corde étouffée, le saut, la réception ; pas de note qui part', d.get('charge') == 1 and d.get('coupe') == 1 and d.get('saut') == 1 and d.get('atterrir') == 1 and 'part' not in d, d); a = J()
         E("__essai.avancer(2); __essai.lancer('soin'); __essai.avancer(2.3)"); d = depuis(a, J()); regle('le soin', d.get('charge') == 1 and d.get('soin') == 1, d); a = J()
-        E("__essai.coupDePoing('centre'); __essai.h.protege = 99; __essai.avancer(4.5)"); d = depuis(a, J()); regle('le coup de poing : le grondement de l\'annonce, puis l\'impact', d.get('coupAnnonce') == 1 and d.get('coupImpact') == 1, d); a = J()
-        E("for (let k = 0; k < 40 && !__essai.peutCristaux(); k++) __essai.avancer(0.25); __essai.lancerCristaux(); __essai.avancer(5)"); d = depuis(a, J()); regle('les cristaux : un choc par cristal qui tombe (six)', d.get('cristalChute') == 6, d); a = J()
-        E("for (let k = 0; k < 40 && !__essai.peutVague(); k++) __essai.avancer(0.25); __essai.lancerVague(); __essai.avancer(7)"); d = depuis(a, J()); regle('la vague : l\'annonce, puis le souffle du feu', d.get('vagueAnnonce') == 1 and d.get('vague') == 1, d); a = J()
+        E("__essai.coupDePoing('centre'); __essai.h.protege = 99; __essai.avancer(4.5)"); d = depuis(a, J()); regle('le coup de poing : il crie, son gant crépite jusqu\'à l\'impact, les fissures montent, puis l\'explosion', d.get('voix-genoux') == 1 and d.get('coupAnnonce') == 1 and d.get('coupImpact') == 1 and d.get('coupFissures') == 1 and d.get('coupBoum') == 1, d); a = J()
+        E("for (let k = 0; k < 40 && !__essai.peutCristaux(); k++) __essai.avancer(0.25); __essai.lancerCristaux(); __essai.avancer(5)"); d = depuis(a, J()); regle('les cristaux : il crie, l\'appel monte, chaque cristal siffle puis tombe (six)', d.get('voix-ciel') == 1 and d.get('cristauxAppel') == 1 and d.get('cristalSiffle') == 6 and d.get('cristalChute') == 6, d); a = J()
+        E("for (let k = 0; k < 40 && !__essai.peutVague(); k++) __essai.avancer(0.25); __essai.lancerVague(); __essai.avancer(7)"); d = depuis(a, J()); regle('la vague : il crie, il tape du pied, la lave jaillit, le feu reste', d.get('voix-brulez') == 1 and d.get('vagueAnnonce') == 1 and d.get('pasRobot') == 1 and d.get('vague') == 1 and d.get('nappe:feu') == 1 and 'nappeFin:feu' not in d, d); a = J()
+        E("__essai.avancer(6)"); d = depuis(a, J()); regle('la vague, la fin : le feu s\'éteint en fondu, puis les cristaux craquent et se brisent', d.get('nappeFin:feu') == 1 and d.get('cristalCraque', 0) >= 1 and d.get('cristalBrise', 0) >= 1, d); a = J()
         E("window.__calme = (s) => { for (let k = 0; k < s / 0.25; k++) { __essai.P2.prochaine = 999; __essai.avancer(0.25); } }; __calme(4)")
         a = J()
         E("__essai.lancerReparateurs(1); for (let k = 0; k < 80 && !__essai.REP.actifs.some(r => r.etat === 'rayon'); k++) __calme(0.25); __calme(1.5); __essai.casserReparateur(__essai.REP.actifs[0]); __calme(4)"); d = depuis(a, J())
@@ -73,7 +83,7 @@ with sync_playwright() as p:
         E("__essai.P2.prochaine = 999; window.__orbe = [8, 5]; __essai.h.x = 15; __essai.h.y = 14; __essai.lancerOrbe('or'); __essai.avancer(6.2)"); d = depuis(a, J()); regle('une orbe : elle sort, se pose, son impulsion', d.get('orbe') == 1 and d.get('orbePose') == 1 and d.get('impulsion') == 1 and d.get('blesse', 0) == 0, d); a = J()
         L = E("[__essai.RECEP.or.x, __essai.RECEP.or.y]"); E("__essai.h.x = 8; __essai.h.y = 5; __essai.avancer(0.3); __essai.h.x = %f; __essai.h.y = %f; __essai.avancer(0.6)" % (L[0] + 1.2, L[1] - 0.8)); d = depuis(a, J())
         regle('on la prend, on la rapporte : le carillon de la bonne lanterne', d.get('orbePrise') == 1 and d.get('orbeBonne') == 1, d); a = J()
-        E("__essai.h.x = 10.6; __essai.h.y = 10; __essai.lancerMain('glace'); __essai.avancer(14)"); d = depuis(a, J()); regle('la main glacée : elle se lève, puis le givre éclate', d.get('main') == 1 and d.get('eclate') == 1, d); a = J()
+        E("__essai.h.x = 10.6; __essai.h.y = 10; __essai.lancerMain('glace'); __essai.avancer(14)"); d = depuis(a, J()); regle('la main glacée : il crie, elle se lève, le sol gèle tant que ça dure, puis le givre éclate et le bruit s\'éteint en fondu', d.get('voix-gelez') == 1 and d.get('main') == 1 and d.get('nappe:zone') == 1 and d.get('eclate') == 1 and d.get('nappeFin:zone', 0) >= 1, d); a = J()
         # le troisième tiers
         E("for (let k = 0; k < 40 && __essai.ZN.q; k++) __essai.avancer(0.5); __essai.armure.vie = 0; __essai.avancer(0.5); __essai.pisteurCrie(); __essai.reussirCode(); for (let k = 0; k < 60 && __essai.P2.tiers < 3; k++) __essai.avancer(0.5); __essai.avancer(1); __essai.P2.prochaine = 999; __essai.T3.tR = __essai.T3.tC = __essai.T3.tD = 9999"); d = depuis(a, J())
         regle('vers le troisième tiers : les crevasses, le bras de Grosbec qui cède', E("__essai.P2.tiers") == 3 and d.get('crevasses') == 1 and d.get('tiers3') == 1, d); a = J()
