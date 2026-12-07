@@ -1,6 +1,16 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 12 h 15)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 14 h 50)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**7 décembre, 14 h 47 — PHASE 3 CONTRE RABAN, VERSION 2 (LES CORRECTIONS DE ROMAIN DE 14 H 14) : EN LIGNE, PAS ENCORE JOUÉE** —
+https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (identifiant `f16114fe-4d35-457b-b881-c1a54c2a5042`, version `1796651251-0506`).
+Héros et villageois à 0,55 ; Raban en entier, plus près (y = 7,5) et plus grand, taille réglée pour chaque écran, partie la plus proche du
+doigt ; un geste par attaque (éclair main droite, frappe du sol, boule) ; pas d'éclairs pendant qu'il prépare ; grosse zone = vidéo de toute
+la salle (vagues d'énergie) sauf l'endroit sûr ; boule d'énergie « Dragon Ball » sur un seul héros, puis dôme ; à terre 15 s, sans gris, tout
+continue ; tout téléchargé avant le combat (« ⏳ NN % »). Tout : `jeu/maquettes/phase3-raban/LISEZ-MOI.md` (en tête) et Bible § 18.29.
+Sources sur GitHub (`brumeval-sources`, commit `1c48b16`). Essai image par image : `jeu/tests/etapes.py`.
+**Attendu de Romain** : son avis en jouant (taille de Raban et toucher sur iPhone, beauté des vagues et de la boule) ; s'il veut espacer les
+grosses zones (7 à 9 s au plus fort : peu de place pour les éclairs) ; confirmer que le bug « tout aplati » a disparu. Sons : plus tard.
 
 **7 décembre, 12 h 06 — ESSAI EN VRAIE 3D : GROSBEC REFAIT (DÉFONCÉ, PUIS DÉTRUIT, GROSBEC AUX COMMANDES) ET LES VRAIS SONS (EN LIGNE, version `1796641576-52cb`, même adresse : https://claude.ai/artifact/4HpT1KZxu5ZvcuDkELP7rP) — PAS ENCORE VU NI ENTENDU PAR ROMAIN** — Romain, à la voix, 11 h 02 (« on voit pas la différence entre les tiers » ; « je veux des sons pour tout, épiques »). README de l'essai (« Grosbec refait… ; les vrais sons ») ; Bible § 18.21.
 - **Grosbec** : 2ᵉ tiers = le modèle « très abîmé » d'hier ; 3ᵉ tiers refait (`outils/armure/plan4.json`, `origine/glb/armure-detruite.glb`) : sans casque (Grosbec le maire aux commandes), cuirasse détruite, sans bras droit (bras d'énergie) ni jambe gauche (fil de métal fait dans le jeu) ; étincelles.

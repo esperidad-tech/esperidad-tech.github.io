@@ -2,6 +2,8 @@
 
 ## La Bible du jeu : elle fait foi
 
+> **Nouveau (7 décembre, 14 h 47) : la phase 3 contre Raban, version 2 (§ 18.29) — en ligne, même adresse : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** : les corrections de Romain de 14 h 14 : héros presque deux fois plus petits ; Raban en entier, plus grand, plus près, ses parties faciles à toucher ; un geste pour chaque attaque ; pas d'éclairs pendant qu'il prépare ; la grosse zone = une vidéo de toute la salle (vagues d'énergie, sauf l'endroit sûr) ; la boule d'énergie « Dragon Ball » qui part sur un seul héros ; à terre 15 s sans noir et blanc ; tout chargé avant le combat. Pas encore jouée par Romain.
+>
 > **Nouveau (6 décembre, 17 h 20) : la phase 2 du Pisteur dans la salle peinte par Higgsfield (§ 18.26, fin) — en ligne, version 2, même adresse : https://claude.ai/artifact/AWFxFMk7sDBrSiY3Ehipfy** : un temple de marbre blanc et or, de nuit ; Raban (cape de plumes noires, yeux rouges) dans son cristal, Elyra en cristal doré qui le soigne ; les portes des gardes repeintes jusqu'au sol ; chaque objet recalé sur la peinture pour que le Pisteur passe derrière. Pas encore jouée par Romain.
 >
 > **Nouveau (6 décembre, 15 h 32) : chantier 6, la phase 2 du Pisteur (§ 18.26) — EN LIGNE, hors du jeu : https://claude.ai/artifact/AWFxFMk7sDBrSiY3Ehipfy** : un temple blanc et or **provisoire** (fait dans Blender, à remplacer par la salle Higgsfield de Romain) ; Raban dans son cristal au milieu, Elyra qui le soigne ; Grosbec de dos en haut, dans son aura de feu, le rayon d'Elyra dans son dos ; la console à gauche (une erreur = une escouade de plus) ; une escouade toutes les 30 s, de plus en plus dures ; les trois tiers (orbes, cuirassés, colosse, danse des anneaux) ; la vague de flammes ; un « faux devant » à la place des trois autres tablettes. Pas encore jouée par Romain.
@@ -8426,3 +8428,48 @@ après. Allez au travail. » 11 h 10 : « Tu peux publier sur GitHub quand tu ve
 **À vérifier par Romain** : la vitesse sur son iPhone ; le poids de la page (37 Mo) ; les choix (C) ci-dessus. **Pas fait** : sons propres à
 Raban ; l'arbre devant les personnages ; Mimi et le chien de Tim.
 
+### 18.29 La phase 3 contre Raban, version 2 : les corrections de Romain (7 décembre, 14 h 14 → 14 h 47) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796651251-0506`) ; PAS ENCORE JOUÉE PAR ROMAIN
+
+**Entre les deux** : 13 h 58, Romain : « un énorme bug qui a tout aplati », injouable sur son iPhone. Pas reproduit (WebKit, couché ou debout).
+Version 1.1 (14 h 02, `1796648516-4e4b`) : la page prend la taille réelle de l'écran et se recale à chaque image (cause probable : le
+téléphone tourné après l'ouverture). Son message de 14 h 14 n'en parle plus ; **à confirmer**.
+
+**Ce que Romain a dit (14 h 14, à la voix : « il n'y a rien qui va »)** : les personnages bien animés mais **beaucoup trop gros pour la salle,
+à réduire presque de moitié** ; **Raban à moitié coupé** : il doit se voir en entier et **on doit pouvoir toucher ses jambes, son torse, ses
+bras, sa tête** ; lui « peut être grand », il vole (dans la cinématique, les héros deviendront grands) ; **les sorts « très très moches »** :
+des **vidéos Higgsfield de toute la salle**, comme contre Grosbec, des **vagues d'énergie** (« pas de l'électricité ») ; **bien animer Raban**
+pour qu'on sente venir chaque attaque ; **l'éclair rouge lui plaît** (« assez sympa »), c'est son sort principal, avec un geste à chaque fois ;
+**pendant qu'il prépare sa grosse attaque, plus d'éclairs** (« souffler un peu »), puis la vidéo « qui fait tout péter au sol », puis « bam, il
+reprend les éclairs » ; **l'attaque sur un seul héros** (le bouclier) : encore sur fond noir et en gerbe d'électricité → **une boule d'énergie
+qu'il prépare, comme Dragon Ball Z, et lance d'un coup, très vite** ; **on ne doit pas savoir qui est visé** (si tout le monde lève le
+bouclier, plus personne n'en a) ; **à la mort, plus de gris** : le combat continue, les robots jouent, on voit tout, le héros est **à terre
+avec un compte à rebours de 15 s** (comme contre Grosbec) ; **les sons plus tard** ; **l'optimisation** : que les vidéos s'affichent bien,
+« au pire tu fais en sorte qu'on puisse télécharger les trucs avant le combat… c'est toi qui gères ».
+
+**Ce qui est construit** (détail : `jeu/maquettes/phase3-raban/LISEZ-MOI.md`, en tête) :
+1. **Héros et villageois à 0,55** (R) ; leurs pas et tout ce qui les entoure (bouclier, cercles, bulles) suivent.
+2. **Raban (R)** : il vole (0,6 m) devant le cristal (y = 7,5 au lieu de 4,5 : plus près, donc plus grand ; on ne marche pas sous lui,
+   rayon 1,5) ; sa taille est réglée pour chaque écran (le haut de sa tête juste sous sa barre de vie ; iPhone 16 Pro couché : environ
+   135 px de haut) ; bras et jambes un peu écartés ; **toucher Raban n'importe où donne la partie la plus proche du doigt**.
+   **Limite (à dire à Romain)** : sur téléphone, ses parties ne sont qu'à 25-30 px les unes des autres ; sur tablette, bien plus grand.
+3. **Un geste pour chaque attaque (R)** : l'éclair (« mage_soell_cast_7 », la main droite tendue au moment où il part, et l'éclair part de
+   cette main) ; la grosse zone (il se concentre, lève le poing, « Charged_Ground_Slam » : le poing au sol au moment de la frappe) ; la boule
+   (« mage_soell_cast_3 » : il la forme entre ses mains et la pousse). Héros : « Knock_Down » (tomber), « Stand_Up2 » (se relever).
+4. **Pas d'éclairs pendant qu'il prépare (R)** : de 2,7 s avant une zone ou une boule jusqu'à 1 s (zone) ou 0,6 s (boule) après.
+5. **La grosse zone (R)** : une vidéo Seedance de toute la salle faite sur la peinture et recalée au pixel (vagues et dômes d'énergie qui
+   sortent du sol de partout) ; **elle remplace la peinture partout sauf sur l'endroit sûr**, calme et cerclé d'or ; son plus fort tombe sur
+   la frappe. (C) une seule vidéo pour les trois endroits sûrs (l'endroit sûr découpé par le calcul).
+6. **La boule d'énergie (R)** : une boule tourbillonnante (vidéo, le noir retiré) grossit entre ses mains 2,35 s sans montrer la cible,
+   puis file en 0,25 s avec une traînée sur un seul héros et éclate en dôme d'énergie (vidéo). Plus de rayon, plus de fond noir.
+7. **À terre (R)** : le héros tombe et reste au sol 15 s avec un compte à rebours au-dessus de lui ; tout continue ; il se relève.
+8. **Tout est téléchargé avant le combat (R)** : le bouton ▶ affiche « ⏳ NN % » et ne s'allume que quand tout est là ; les vidéos sont
+   gardées dans la tablette ; les ombres de calcul préparées avant.
+9. (C) **la boule ne tombe jamais pendant qu'il prépare une zone** (3,3 s avant, 3,5 s après ; avant : 0,9 s d'écart).
+10. Corrigé au passage : la lumière rouge de Raban n'était pas allumée ; la partie qui bouge sur Raban faisait planter le dessin.
+
+**Question pour Romain (non tranchée)** : au plus fort du combat, les grosses zones reviennent toutes les 7 à 9 s (son réglage, § 18.19) ;
+avec la préparation et la pause des éclairs, **il reste peu de temps pour les éclairs**. S'il veut que la grosse attaque vienne « de temps en
+temps », il faut les espacer (par exemple 12 à 15 s) : à lui de dire.
+
+**À vérifier par Romain** : la taille de Raban et le toucher de ses parties sur son iPhone ; la beauté des vagues et de la boule ; la vitesse.
+**Pas fait** : les sons (R : plus tard).
