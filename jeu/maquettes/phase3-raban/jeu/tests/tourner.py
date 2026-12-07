@@ -10,7 +10,7 @@ try:
         pg.goto('http://localhost:8795/index.html'); pg.wait_for_timeout(3000)
         pg.set_viewport_size({'width': 874, 'height': 402}); pg.wait_for_timeout(800)
         pg.evaluate("() => { const r = window.__p3.reglages; r.debut = 2; r.mode = 'seul'; r.role = 'sage'; Monde.changerRole('sage'); }")
-        pg.tap('#roles button[data-r="sage"]'); pg.tap('#modes button[data-m="seul"]'); pg.tap('#bGo')
+        pg.tap('#roles button[data-r="sage"]'); pg.tap('#modes button[data-m="seul"]'); pg.wait_for_function('!document.getElementById("bGo").disabled', timeout=240000); pg.tap('#bGo')
         pg.wait_for_function('Monde.pret.tout', timeout=240000); pg.wait_for_timeout(3000)
         pg.evaluate("() => Monde.placer(402, 874, 1)")   # comme si l'iPhone avait donné l'ancienne taille
         pg.wait_for_timeout(1500); pg.screenshot(path='/tmp/wk-tourne.png')

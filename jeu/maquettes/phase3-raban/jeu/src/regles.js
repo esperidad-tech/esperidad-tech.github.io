@@ -18,14 +18,14 @@
 var ROLES = ['pisteur', 'alchimiste', 'barde', 'sage'];
 var REG = {
   salle: {L: 24, P: 16.6},                     // (C, v3) plus large que profonde, pour remplir l'écran d'un téléphone couché ; Grosbec au fond (y = 0)
-  grosbec: {x: 12, y: 3.98, r: 1.9},          // (C, 7 déc.) Raban, au-dessus du cristal éclaté ; on ne passe pas dessous            // (C) son pied ; on ne marche pas dessus
-  heros: {pv: 100, r: 0.35, vit: 4.0, x: 12, y: 12.2},   // (C, 7 déc.) 4 m/s : la salle est plus grande que celle de la v4   // (R) la course de la phase 2 : 3,6 pas par seconde
+  grosbec: {x: 12, y: 7.5, r: 1.5},            // (C, 7 déc.) Raban, au-dessus du cristal éclaté ; on ne passe pas dessous            // (C) son pied ; on ne marche pas dessus
+  heros: {pv: 100, r: 0.22, vit: 3.2, x: 12, y: 12.2},   // (7 déc. 14 h 14) les héros deux fois plus petits dans la salle ; (C) 3,2 m/s   // (C, 7 déc.) 4 m/s : la salle est plus grande que celle de la v4   // (R) la course de la phase 2 : 3,6 pas par seconde
   sort: {lance: 3, vol: 0.5, retour: 0.55, rebond: 15},   // (R, v4) une seule attaque, lente (3 s sur place) ; sur la mauvaise partie, elle revient sur moi : 15
   soin: {lance: 2, rend: 50},                 // (R) le soin de la phase 2
   saut: {L: 3, dur: 0.32, recharge: 1.5},     // (R) le saut de la phase 2
   bouclier: {dure: 3},                        // (R) 3 s ; la recharge est dans les réglages (10 s de base)
   bouge: 0.25,                                // (C) au-delà de ce petit coup de pouce, on bouge (et le sort est coupé)
-  mort: {attente: 10, intouchable: 3},        // (R) on revient tout seul après 10 s ; (C) 3 s intouchable
+  mort: {attente: 15, intouchable: 3},        // (R, 7 déc. 14 h 14) on revient tout seul après 15 s (avant : 10) ; (C) 3 s intouchable        // (R) on revient tout seul après 10 s ; (C) 3 s intouchable
   eclair: {tous: 2, montre: 0.55, tambour: 0.45},   // (R) des éclairs en permanence ; (C) un toutes les 2 s, 0,45 s pendant le tambour
   combat1: {tenir: 60, tambour: 10},          // (R) une minute, puis 10 s de tambour, et tout le monde tombe
   film: 8,                                    // (C) le film d'Odette, avant le bouton jaune
@@ -109,7 +109,8 @@ function suite(partie) {
   t = REG.montee.ajoutMega; var avant = null;
   while (t < FIN) {
     var tI = t + REG.mega.annonce;
-    for (var z = 0; z < zones.length; z++) if (Math.abs(zones[z].tI - tI) < 0.9) { t += 1; tI += 1; z = -1; }
+    // (C, 7 déc.) Raban ne prépare pas les deux à la fois : sa boule (2,6 s avant) jamais pendant sa grosse zone (2,6 s avant, 0,8 s après) — avant : 0,9 s d'écart
+    for (var z = 0; z < zones.length; z++) { var dz = tI - zones[z].tI; if (dz > -3.3 && dz < 3.5) { t += 0.05; tI += 0.05; z = -1; } }
     var cand = ROLES.filter(function (x) { return x !== avant; }), c = cand[entier(r, cand.length)];
     megas.push({k: 'mega', id: ++id, tA: arr(t), tI: arr(tI), cible: c}); avant = c;
     t += ecart(r, 'mega', t);
@@ -253,6 +254,15 @@ function versSol(o, r) {   // le point du bord le plus proche, un peu à l'inté
 function ronds(r) {
   var B = REG.grosbec;
   return [{x: B.x, y: B.y, m: B.r + r}].concat(REG.lieux.map(function (l) { return {x: l.x, y: l.y, m: (l.r || REG.lieuR) + r}; }), OBJETS.map(function (o) { return {x: o.x, y: o.y, m: o.r + r}; }));
+}
+// (R, 7 déc. 14 h 14) « le temps qu'il fasse sa préparation de l'attaque, il arrête de faire les éclairs […] dès qu'il a fini, bam, il reprend »
+var PREPA = {zone: [2.7, 1.0], mega: [2.7, 0.6]};   // (C) secondes avant / après l'impact
+function enPreparation(S, T) {
+  if (S.combat !== 2) return false;
+  var su = S.su, i;
+  for (i = 0; i < su.zones.length; i++) { var z = su.zones[i]; if (T > z.tI - PREPA.zone[0] && T < z.tI + PREPA.zone[1]) return true; if (z.tI > T + 10) break; }
+  for (i = 0; i < su.megas.length; i++) { var m = su.megas[i]; if (T > m.tI - PREPA.mega[0] && T < m.tI + PREPA.mega[1]) return true; if (m.tI > T + 10) break; }
+  return false;
 }
 function libreEn(x, y, r) {
   if (!dansSol(x, y)) return false;
@@ -537,6 +547,7 @@ function pas(S, dt, entree) {
   if (neufs.length) S.tirs = S.tirs.concat(neufs);
   // les éclairs : en permanence, de sa main jusqu'au héros, impossibles à éviter (le bouclier les arrête)
   var tambour = S.combat === 1 && T >= REG.combat1.tenir;
+  if (T >= S.prochainEclair && enPreparation(S, T)) S.prochainEclair = T + 0.25;   // (R, 7 déc.) il prépare une grosse attaque : pas d'éclairs, on souffle
   if (T >= S.prochainEclair) {
     S.prochainEclair = T + (tambour ? REG.eclair.tambour : REG.eclair.tous);
     if (vivant(S)) {
@@ -604,7 +615,7 @@ function pas(S, dt, entree) {
   suivre(S, dt);
 }
 /* les coéquipiers et le villageois suivent mon héros, chacun avec son temps de réaction (R) */
-var PLACES = [[-1.7, 0.15], [1.7, 0.15], [0.9, -1.5]];   // (7 déc.) en mètres   // (C) à côté et derrière moi, pour ne jamais cacher mon héros
+var PLACES = [[-1.0, 0.1], [1.0, 0.1], [0.55, -0.9]];   // (7 déc.) plus serrés : les héros sont plus petits   // (7 déc.) en mètres   // (C) à côté et derrière moi, pour ne jamais cacher mon héros
 function suivre(S, dt) {
   var h = S.h, i = 0;
   for (var ro in S.amis) {
@@ -618,7 +629,7 @@ function suivre(S, dt) {
   }
   var vg = S.villageois, cx, cy;
   if (vg.court && S.T < vg.court.fin && vivant(S)) { var l = REG.lieux[vg.court.lieu], ax = 12 - l.x, ay = 11 - l.y, an = Math.hypot(ax, ay) || 1, rr = (l.r || 0.4) + 0.55; cx = l.x + ax / an * rr; cy = l.y + ay / an * rr; }
-  else { vg.court = null; cx = h.x - 1.1; cy = h.y + 1.35; }
+  else { vg.court = null; cx = h.x - 0.7; cy = h.y + 0.85; }
   var ddx = cx - vg.x, ddy = cy - vg.y, dd = Math.hypot(ddx, ddy), vv = (vg.court ? 5.0 : 3.8) * dt;
   if (dd > 0.05) { var kk = Math.min(1, vv / dd); vg.x += ddx * kk; vg.y += ddy * kk; }
   pousser(vg, 0.3);
@@ -637,6 +648,6 @@ G.P3 = {REG: REG, DEFAUT: DEFAUT, ROLES: ROLES, PARTIES: PARTIES, MOTS: MOTS, SY
   hash: hash, rngDe: rngDe, suite: suite, faibleA: faibleA, symboles: symboles, ecart: ecart,
   nouvelle: nouvelle, pas: pas, lancer: lancer, sauter: sauter, bouclier: bouclier, viser: viser, taper: taper, victoire: victoire,
   reprendre: reprendre, pointDeReprise: pointDeReprise, mesInfos: mesInfos, choisirBulle: choisirBulle, candidatsBulle: candidatsBulle, relayer: relayer, relayerZone: relayerZone, aRelayer: aRelayer, relayerPart: relayerPart, partMontree: partMontree,
-  allerC2: allerC2, SOL: SOL, dansSol: dansSol, demarrerC2: demarrerC2, dernier: dernier, vivant: vivant, protege: protege, aLAbri: aLAbri, libreEn: libreEn};
+  allerC2: allerC2, SOL: SOL, dansSol: dansSol, enPreparation: enPreparation, PREPA: PREPA, demarrerC2: demarrerC2, dernier: dernier, vivant: vivant, protege: protege, aLAbri: aLAbri, libreEn: libreEn};
 if (typeof module !== 'undefined') module.exports = G.P3;
 })(typeof window !== 'undefined' ? window : globalThis);

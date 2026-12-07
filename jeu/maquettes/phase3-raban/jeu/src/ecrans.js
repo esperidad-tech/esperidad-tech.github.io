@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 var P3 = window.P3, REG = P3.REG, Dessin = window.Dessin;
-var VERSION = 'contre Raban, version 1 (7 décembre)';
+var VERSION = 'contre Raban, version 2 (7 décembre après-midi)';
 var $ = function (id) { return document.getElementById(id); };
 var cv = $('c'), ctx = cv.getContext('2d');
 var S = null, pause = false, finMontree = false, fige = false, enJeu = false;
@@ -31,7 +31,7 @@ var QUAL = 2, qualT = 0;   // (v4) la qualité baisse toute seule si l'appareil 
 function taille() {
   var rc = cv.getBoundingClientRect(); W = Math.round(rc.width) || innerWidth; H = Math.round(rc.height) || innerHeight; DPR = Math.min([1, 1.5, 2][QUAL], window.devicePixelRatio || 1);
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-  if (window.Monde) Monde.placer(W, H, DPR);
+  if (window.Monde) Monde.placer(W, H, DPR, marges().h);
   var L = REG.salle, K = Dessin.K, sa = marges();
   // la salle aussi grande que l'écran le permet : le sol touche le bas, Grosbec touche presque le haut ; le mur et le sol continuent sur les côtés
   var u = Math.min(H, 0.5 * W, 450);   // la taille des pouces : la hauteur d'un téléphone couché (un pouce reste un pouce : plafonnée sur tablette)
@@ -205,9 +205,9 @@ function cls(el, c, v) { if (el.classList.contains(c) !== !!v) el.classList.togg
 function majInterface() {
   var en = S && enJeu && S.etat === 'combat', h = S && S.h, viv = S && P3.vivant(S);
   BOUTONS.forEach(function (id) { cls($(id), 'on', en && viv); });
-  cls($('groupe'), 'on', en && viv);   // (R) mort : plus aucune info
+  cls($('groupe'), 'on', en);   // (7 déc. 14 h 14) mort : on continue de tout voir (le groupe aussi) ; seules les bulles d'info disparaissent
   cls($('bPause'), 'on', enJeu && !finMontree); cls($('bReprise'), 'on', en && S.combat === 2);
-  cls(cv, 'mort', en && !viv);
+  // (R, 7 déc. 14 h 14) plus de noir et blanc à la mort : le combat continue sous nos yeux, le héros est à terre, 15 s
   if (!S || !en) return;
   var c1 = S.combat === 1, sout = S.combat === 2 && S.boss <= 0;
   cls($('bBouclier'), 'on', en && viv && !c1);   // (R) au premier combat : pas de pierre de protection
@@ -278,8 +278,12 @@ function majDebut() {
   roles.querySelectorAll('button').forEach(function (b) { b.classList.toggle('choisi', b.dataset.r === reglages.role); });
   $('modes').querySelectorAll('button').forEach(function (b) { b.classList.toggle('choisi', b.dataset.m === reglages.mode); });
   cls($('numero'), 'on', reglages.mode === 'quatre'); $('numVal').textContent = numero || '—';
-  $('bGo').disabled = reglages.mode === 'quatre' && !numero; $('bGo').style.opacity = $('bGo').disabled ? 0.35 : 1;
+  // (7 déc.) on ne lance pas tant que tout n'est pas chargé (modèles, vidéos) : rien ne se charge en plein combat
+  var pr = window.Monde ? Monde.progres() : 1, pret = pr >= 1;
+  $('bGo').disabled = (reglages.mode === 'quatre' && !numero) || !pret; $('bGo').style.opacity = $('bGo').disabled ? 0.45 : 1;
+  var txt = pret ? '▶' : '⏳ ' + Math.floor(pr * 100) + ' %'; if ($('bGo').textContent !== txt) $('bGo').textContent = txt;
 }
+setInterval(function () { if (!enJeu) majDebut(); }, 250);
 majDebut();
 $('bGo').addEventListener('click', function () { if (!$('bGo').disabled) demarrer(); });
 $('bReglages').addEventListener('click', function () { $('debut').classList.remove('on'); $('pause').classList.add('on'); majMenu(); });
@@ -323,5 +327,6 @@ requestAnimationFrame(boucle);
 
 window.__p3 = {get S() { return S; }, set fige(v) { fige = v; }, P3: P3, geste: geste, vue: vue, dctx: dctx, demarrer: demarrer, reglages: reglages,
   get ips() { return ips; }, get qualite() { return QUAL; }, VERSION: VERSION, toucherAmi: function (ro) { toucherAmi(ro, cadres[ro]); }, caler: caler,
-  jaune: function () { $('bJaune').dispatchEvent(new PointerEvent('pointerdown')); }};
+  jaune: function () { $('bJaune').dispatchEvent(new PointerEvent('pointerdown')); },
+  etape: function (dt) { P3.pas(S, dt, {mx: 0, my: 0}); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); Dessin.tout(ctx, S, vue, W, H, joy, dctx); }};   // pour les essais : avancer image par image
 })();

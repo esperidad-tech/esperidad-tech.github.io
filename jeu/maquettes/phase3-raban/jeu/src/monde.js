@@ -21,7 +21,8 @@ const PARTS = ['tete', 'torse', 'brasG', 'brasD', 'jambeG', 'jambeD'];
 // les parties vues de l'écran : Raban nous fait face, son bras droit est à gauche de l'écran
 const OS_PART = { tete: ['Head'], torse: ['Spine02', 'Spine01'], brasG: ['RightForeArm', 'RightArm'], brasD: ['LeftForeArm', 'LeftArm'], jambeG: ['RightLeg', 'RightUpLeg'], jambeD: ['LeftLeg', 'LeftUpLeg'] };
 const VILLAGEOIS_DE = { alchimiste: 'gaspard', barde: 'melusine', pisteur: 'tim', sage: 'odette' };   // (C) un villageois par tablette
-const TAILLE_HEROS = 1.55 / 1.5;
+const ECH = 0.55;   // (R, 7 déc. 14 h 14) « les personnages beaucoup trop gros par rapport à la salle : il faut les réduire presque de moitié »
+const TAILLE_HEROS = 1.55 / 1.5 * ECH;
 
 const can = document.getElementById('c3');
 const R = new THREE.WebGLRenderer({ canvas: can, antialias: true, powerPreference: 'high-performance' });
@@ -33,8 +34,8 @@ let W = 1, H = 1, DPR = 1, PL = { ox: 0, oy: 0, s: 1 };
 const horloge = { t: 0 };
 
 /* ---------- la projection : la caméra de la peinture, posée sur l'écran ---------- */
-function placer(w, h, dpr) {
-  W = w; H = h; DPR = dpr;
+function placer(w, h, dpr, hautSur) {
+  W = w; H = h; DPR = dpr; const marge = (hautSur || 0) + 17;   // (7 déc.) sous la barre de vie de Raban (et sous la barre de l'appli, s'il y en a une)
   let s = Math.max(W / IW, H / (IH + HAUT));
   if (W / (s * IW) < 0.8) s = W / (0.8 * IW);          // jamais moins de 80 % de la largeur de la salle (tablette)
   const ox = (W - IW * s) / 2;
@@ -42,6 +43,16 @@ function placer(w, h, dpr) {
   PL = { ox, oy, s };
   R.setPixelRatio(dpr); R.setSize(W, H, false);
   fondU.uRes.value.set(W * dpr, H * dpr); fondU.uDpr.value = dpr; fondU.uEcran.value.set(W, H);
+  // (R, 7 déc. 14 h 14) Raban en entier à l'écran, le plus grand possible : sa tête (et ses pics) sous la barre de vie ;
+  // s'il ne tient pas assez grand, on descend un peu la salle (on rogne au plus 170 px peints du bas, le jardin du premier plan)
+  const haut = t => { decaler(0, 0); return ecran(RABAN.x, RABAN.y, RABAN.vol + 0.12 + 2.1 * t)[1]; };   // le haut de sa tête (os « head_end » : 1,98 m à la taille 1), quand il remonte en flottant
+  for (let rog = 0; rog <= 170; rog += 17) {
+    PL.oy = H - (IH - rog) * s;
+    if (haut(RABAN.min) < marge && rog < 170) continue;
+    let a = RABAN.min, b = RABAN.max; if (haut(b) >= marge) a = b; else for (let k = 0; k < 18; k++) { const m = (a + b) / 2; if (haut(m) >= marge) a = m; else b = m; }
+    RABAN.taille = a; break;
+  }
+  if (raban) raban.m.scale.setScalar(RABAN.taille);
   decaler(0, 0);
 }
 function decaler(dx, dy) {   // la secousse de l'écran : la peinture et la 3D bougent ensemble
@@ -65,7 +76,7 @@ function versSol(sx, sy) {   // un point de l'écran → le sol (en pas)
 /* ---------- le fond : la peinture, les fissures qui s'allument, l'éruption, le sol qui flambe, le noir et blanc ---------- */
 const fondU = {
   uFond: { value: null }, uPlace: { value: new THREE.Vector3() }, uRes: { value: new THREE.Vector2(1, 1) }, uDpr: { value: 1 }, uT: { value: 0 },
-  uVeines: { value: 0 }, uFrappe: { value: 0 }, uVid: { value: null }, uVidOn: { value: 0 }, uVidA: { value: new THREE.Vector4(0.346352, 0.000919, -14.2039, -6.72286) },
+  uVeines: { value: 0 }, uFrappe: { value: 0 }, uVid: { value: null }, uVidOn: { value: 0 }, uVidA: { value: new THREE.Vector4(0.3456743, 0.0019105, -12.8444619, -1.2971751) },
   uVidT: { value: new THREE.Vector2(2206, 946) }, uEcran: { value: new THREE.Vector2(1, 1) }, uSur: { value: new THREE.Vector4(0, 0, 0, 0) }, uGris: { value: 0 }, uFlash: { value: 0 }, uRouge: { value: 0 }
 };
 const fondMat = new THREE.ShaderMaterial({
@@ -104,21 +115,20 @@ const fondMat = new THREE.ShaderMaterial({
         col += vec3(1.0, 0.13, 0.08) * fis * salle * onde * pulse * 1.5 * uVeines;
         col += vec3(0.35, 0.02, 0.02) * salle * onde * 0.05 * uVeines;
       }
-      // l'éruption filmée (Seedance, calée sur la peinture) : on n'ajoute que ce qu'elle allume
+      // (R, 7 déc. 14 h 14) la grosse zone : la vidéo Higgsfield de toute la salle (des vagues d'énergie qui sortent du sol de partout),
+      // calée au pixel sur la peinture ; elle la remplace partout, sauf sur l'endroit sûr, qui reste calme et bordé d'or
       if (uVidOn > 0.0) {
         vec2 vp = vec2(uVidA.x * p.x + uVidA.y * p.y + uVidA.z, -uVidA.y * p.x + uVidA.x * p.y + uVidA.w);
-        vec3 v = texture2D(uVid, vec2(vp.x / uVidT.x, 1.0 - vp.y / uVidT.y)).rgb;
-        vec3 add = max(v - col - 0.09, 0.0); add *= vec3(1.0, 0.55, 0.55) * smoothstep(0.0, 0.15, add.r - add.b);
-        float zoneV = mix(1.0, smoothstep(12.5, 9.0, abs(G.x)) * smoothstep(-30.0, -26.0, G.y), sol);
-        col += add * 1.1 * uVidOn * mix(1.0, horsSur, sol) * zoneV;
+        vec2 uvv = vec2(vp.x / uVidT.x, 1.0 - vp.y / uVidT.y);
+        float dedans = step(0.0, uvv.x) * step(uvv.x, 1.0) * step(0.0, uvv.y) * step(uvv.y, 1.0);
+        vec3 v = texture2D(uVid, clamp(uvv, 0.0, 1.0)).rgb;
+        col = mix(col, v, uVidOn * dedans * mix(1.0, horsSur, sol));
       }
-      // la frappe : tout le sol flambe d'énergie rouge, sauf l'endroit sûr (bordé d'or)
-      if (uFrappe > 0.0) {
-        float fl = fbm(vec2(G.x * 0.7, G.y * 0.7 - uT * 2.0));
-        float feu = sol * horsSur * smoothstep(12.5, 8.5, abs(G.x)) * smoothstep(-29.0, -25.0, G.y) * smoothstep(-4.5, -8.0, G.y) * uFrappe;
-        col = mix(col, col * vec3(1.15, 0.55, 0.5), feu * 0.55);
-        col += vec3(0.8, 0.10, 0.04) * feu * (0.12 + 0.35 * fl);
-        if (uSur.w > 0.5) { float ds = length(G - uSur.xy); float bord = exp(-pow((ds - uSur.z) / 0.18, 2.0)) * sol; col += vec3(1.0, 0.78, 0.32) * bord * uFrappe * 1.4; }
+      if (uSur.w > 0.5) {   // l'endroit sûr : un anneau d'or au sol, et une lueur douce dedans
+        float ds = length(G - uSur.xy), k = max(uFrappe, uVidOn);
+        float bord = exp(-pow((ds - uSur.z) / 0.16, 2.0)) * sol;
+        col += vec3(1.0, 0.78, 0.32) * bord * k * (1.2 + 0.4 * sin(uT * 8.0));
+        col += vec3(1.0, 0.85, 0.5) * (1.0 - smoothstep(0.0, uSur.z, ds)) * sol * k * 0.12;
       }
       col += vec3(0.9, 0.08, 0.06) * uRouge * (0.25 + 0.75 * fis);
       col = mix(col, vec3(dot(col, vec3(0.299, 0.587, 0.114))) * 0.8, uGris);
@@ -135,7 +145,7 @@ fondScene.add(new THREE.Mesh(tri, fondMat));
 scene.add(new THREE.HemisphereLight(0x9c8fd0, 0x3a2430, 1.5));
 const lune = new THREE.DirectionalLight(0xb9c4ff, 1.3); lune.position.set(-6, 14, -2); scene.add(lune);
 const face = new THREE.DirectionalLight(0xffe2d0, 0.55); face.position.set(1, 5, 10); scene.add(face);
-const lumRaban = new THREE.PointLight(0xff2418, 22, 16, 1.4); lumRaban.position.set(0, 0.6, -17.6);   // devant lui, en bas : il est éclairé par-dessous, ses pieds rougissent le sol autour scene.add(lumRaban);
+const lumRaban = new THREE.PointLight(0xff2418, 22, 16, 1.4); lumRaban.position.set(0, 0.6, -17.6); scene.add(lumRaban);   // devant lui, en bas : il est éclairé par-dessous, ses pieds rougissent le sol autour
 const lumFontaine = new THREE.PointLight(0xb8d8ff, 10, 9, 1.5); lumFontaine.position.set(5.5, 1.6, -9.6); scene.add(lumFontaine);
 const lumLanterne = new THREE.PointLight(0xffc070, 8, 8, 1.5); lumLanterne.position.set(-4.95, 2.1, -17.7); scene.add(lumLanterne);
 const lumArbre = new THREE.PointLight(0xffb060, 7, 9, 1.5); lumArbre.position.set(-6.0, 2.4, -9.5); scene.add(lumArbre);
@@ -144,39 +154,53 @@ const lumArbre = new THREE.PointLight(0xffb060, 7, 9, 1.5); lumArbre.position.se
 const gl = new GLTFLoader();
 gl.register(p => { p.textureLoader = new THREE.TextureLoader(p.options.manager); return { name: 'images_par_img' }; });
 const cache = {};
+const pret = { tout: false, fond: false, videos: 0, erreur: null };
+// (7 déc. 14 h 14) tout est chargé AVANT le combat, avec le compte (le bouton ▶ affiche « ⏳ 63 % ») : rien ne se charge en plein combat
+const PROG = { recu: {}, total: window.TAILLES || {} };
+function progres() {
+  let t = 0, r = 0; for (const f in PROG.total) { t += PROG.total[f]; r += Math.min(PROG.recu[f] || 0, PROG.total[f]); }
+  return pret.tout && pret.fond && pret.videos >= NB_VIDEOS ? 1 : (t ? Math.min(0.99, r / t) : 0);
+}
+async function lire(fichier) {   // fetch, en comptant les octets
+  const r = await fetch(fichier); if (!r.ok) throw new Error(fichier + ' : ' + r.status);
+  if (!r.body || !r.body.getReader) { const b = await r.arrayBuffer(); PROG.recu[fichier] = b.byteLength; return b; }
+  const lec = r.body.getReader(), morceaux = []; let n = 0;
+  for (;;) { const { done, value } = await lec.read(); if (done) break; morceaux.push(value); n += value.length; PROG.recu[fichier] = n; }
+  const u = new Uint8Array(n); let o = 0; for (const m of morceaux) { u.set(m, o); o += m.length; } return u.buffer;
+}
 function charger(nom) {
   if (cache[nom]) return cache[nom];
-  cache[nom] = fetch(nom + '.json').then(r => { if (!r.ok) throw new Error(nom + ' : ' + r.status); return r.json(); }).then(j => new Promise((ok, ko) => {
+  cache[nom] = lire(nom + '.json').then(b => JSON.parse(new TextDecoder().decode(b))).then(j => new Promise((ok, ko) => {
     const t = atob(j.glb), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i);
     gl.parse(u.buffer, '', ok, ko);
   }));
   return cache[nom];
 }
+const NB_VIDEOS = 4;
 function video(src, boucle) {
-  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.loop = !!boucle; v.preload = 'auto'; v.crossOrigin = 'anonymous';
-  fetch(src).then(r => r.blob()).then(b => { v.src = URL.createObjectURL(b); v.load(); if (boucle) v.play().catch(() => {}); }).catch(() => {});
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.loop = !!boucle; v.preload = 'auto';
+  lire(src).then(b => {   // la vidéo entière est dans la tablette (un « blob ») : rien à attendre du réseau pendant le combat
+    let compte = false; const ok = () => { if (!compte) { compte = true; pret.videos++; } };
+    v.addEventListener('loadeddata', ok, { once: true }); setTimeout(ok, 3000);   // (l'iPhone ne prépare pas toujours une vidéo qu'on ne joue pas : elle est déjà là, ça suffit)
+    v.src = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); v.load();
+    v.play().then(() => { if (!boucle) { v.pause(); v.currentTime = 0; } }).catch(() => {});
+  }).catch(e => { pret.erreur = String(e); });
   return v;
 }
-const VID = { eruption: video('eruption.mp4', false), impact: video('impact.mp4', false), colonne: video('colonne.mp4', true) };
-const VIDJ = [0, 1, 2].map(() => video('impact.mp4', false));   // trois copies, décalées, pour que les jaillissements ne soient pas tous au même instant
-const JAIL = [];
-function jaillissements() {
-  const tex = VIDJ.map(v => { const t = new THREE.VideoTexture(v); t.colorSpace = THREE.SRGBColorSpace; return t; });
-  for (let y = 2.5; y <= 16.2; y += 2.6) for (let x = 6.5; x <= 21.5; x += 2.9) {
-    const xx = x + ((Math.round(y * 10) % 2) ? 1.3 : 0), i = JAIL.length;
-    if (!window.P3 || !window.P3.dansSol(xx, y) || Math.hypot(xx - 12, y - 3.98) < 2.4) continue;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
-      uniforms: { uV: { value: tex[i % 3] }, uF: { value: 0.5 } },
-      vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      // le noir de la vidéo retiré (ses noirs ne sont pas tout à fait noirs), un bord rond et doux : on ne voit jamais le carré
-      fragmentShader: 'uniform sampler2D uV; uniform float uF; varying vec2 vU; void main(){ vec3 c = texture2D(uV, vU).rgb; c = max(c - 0.08, 0.0) * 1.15; vec2 d = (vU - vec2(0.5, 0.45)) * vec2(1.0, 1.25); float r = 1.0 - smoothstep(0.22, 0.5, length(d)); gl_FragColor = vec4(c * r * uF, 1.0);\n#include <colorspace_fragment>\n }' }));
-    m.userData = { x: xx, y, k: i % 3 }; m.visible = false; m.renderOrder = 5; scene.add(m); JAIL.push(m);
-  }
+// les vidéos Higgsfield : la grosse zone (toute la salle, Seedance, calée au pixel), la boule d'énergie (qui se forme), son impact (un dôme), l'aura de Raban
+const VID = { vagues: video('vagues.mp4', false), boule: video('boule.mp4', true), dome: video('dome.mp4', false), colonne: video('colonne.mp4', true) };
+const VID_PIC = 88 / 24;   // l'instant où la vague d'énergie filmée est au plus fort (image 88 sur 145)
+function texVideo(v) { const t = new THREE.VideoTexture(v); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t; }
+fondU.uVid.value = texVideo(VID.vagues);
+lire('fond.jpg').then(b => new THREE.TextureLoader().load(URL.createObjectURL(new Blob([b], { type: 'image/jpeg' })), t => {
+  t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; fondU.uFond.value = t; pret.fond = true; })).catch(e => { pret.erreur = String(e); });
+// un effet filmé sur fond noir, posé dans la 3D : le noir retiré (ses noirs ne sont pas tout à fait noirs), un bord rond et doux
+function matEffet(tex, centre, force) {
+  return new THREE.ShaderMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: true,
+    uniforms: { uV: { value: tex }, uF: { value: force || 1 }, uC: { value: new THREE.Vector2(centre ? centre[0] : 0.5, centre ? centre[1] : 0.5) }, uR: { value: 0.5 } },
+    vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform sampler2D uV; uniform float uF, uR; uniform vec2 uC; varying vec2 vU; void main(){ vec3 c = texture2D(uV, vU).rgb; c = max(c - 0.06, 0.0) * 1.1; float r = 1.0 - smoothstep(uR * 0.55, uR, length(vU - uC)); gl_FragColor = vec4(c * r * uF, 1.0);\n#include <colorspace_fragment>\n }' });
 }
-const texVid = new THREE.VideoTexture(VID.eruption); texVid.colorSpace = THREE.SRGBColorSpace; fondU.uVid.value = texVid;
-new THREE.TextureLoader().load('fond.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; fondU.uFond.value = t; pret.fond = true; });
-const pret = { fond: false };
-
 /* ---------- les objets qui passent devant : posés à la profondeur de leur pied ---------- */
 function profondeur(u, v) {   // la profondeur (le long de l'axe de la caméra) du point du sol vu en (u, v)
   const dx = (u - CX) / F, dy = -(v - CY) / F, c = Math.cos(PITCH), s = Math.sin(PITCH);
@@ -236,6 +260,7 @@ class Perso {
 }
 
 /* ---------- les héros : leurs modèles et leurs gestes (repris de l'essai en vraie 3D) ---------- */
+const COMMUNS = { tombe: 'h-tombe', releve: 'h-releve' };
 const HEROS = {
   barde:      { m: 'h-barde',      course: 'h-anim-charge', marche: 'h-anim-marche', saut: 'h-anim-saut', projete: 'h-anim-projete', attaque: ['h-s-glace', 0.3, 1.37, 2.1], soin: ['h-s-soin', 0.3, 1.6, 2.3] },
   pisteur:    { m: 'h-pisteur',    course: 'h-p-course',    marche: 'h-p-marche',    saut: 'h-p-saut',    projete: 'h-anim-projete', attaque: ['h-a-feu', 2.0, 5.3, 6.2], soin: ['h-a-soin', 1.4, 3.4, 4.6] },
@@ -247,21 +272,21 @@ let village = {}, raban = null, monVillageois = null, nomVillageois = null;
 function clipDe(g) { return g.animations[0]; }
 async function chargerHeros(role) {
   const d = HEROS[role], g = await charger(d.m), p = new Perso(g, TAILLE_HEROS); p.role = role; p.gestes = {};
-  const noms = ['course', 'marche', 'saut', 'projete', 'attaque', 'soin'];
+  const noms = ['course', 'marche', 'saut', 'projete', 'attaque', 'soin', 'tombe', 'releve'];
   await Promise.all(noms.map(async n => {
-    const src = Array.isArray(d[n]) ? d[n][0] : d[n], a = await charger(src).catch(() => null); if (!a || !clipDe(a)) return;
+    const dn = d[n] || COMMUNS[n], src = Array.isArray(dn) ? dn[0] : dn, a = await charger(src).catch(() => null); if (!a || !clipDe(a)) return;
     p.ajouter(n, clipDe(a), hanchesY(a.scene)); if (Array.isArray(d[n])) p.gestes[n] = d[n].slice(1);
   }));
   p.jouer('attente'); persos[role] = p; return p;
 }
 async function chargerVillageois(nom) {
-  const g = await charger('v-' + nom), p = new Perso(g, 1); p.nomV = nom;
+  const g = await charger('v-' + nom), p = new Perso(g, ECH); p.nomV = nom;
   await Promise.all(['marche', 'course', 'appel'].map(async n => { const a = await charger('v-' + nom + '-' + n).catch(() => null); if (a && clipDe(a)) p.ajouter(n, clipDe(a), hanchesY(a.scene)); }));
   p.jouer('attente', { temps: Math.random() * 1.5 }); village[nom] = p; return p;
 }
 
 /* ---------- Raban, forme d'énergie ---------- */
-const RABAN = { x: 12, y: 3.98, vol: 0.5, taille: 1.6 };   // (C) 3,5 m : imposant, et il tient sous la barre de vie
+const RABAN = { x: 12, y: 7.5, vol: 0.6, taille: 1.5, max: 2.4, min: 1.0 };   // (R, 7 déc. 14 h 14) il vole, devant le cristal, le plus grand possible ; sa taille est réglée par placer()   // (R, 7 déc.) en entier à l'écran, assez grand pour toucher ses parties ; la taille est réglée par placer()
 let enveloppes = [], volutes = null, colonne = null;
 const envU = { uT: { value: 0 }, uFort: { value: 1 } };
 function enveloppe(mesh, gonfle, coul, force) {
@@ -279,7 +304,7 @@ function enveloppe(mesh, gonfle, coul, force) {
 }
 async function chargerRaban() {
   const g = await charger('raban'), p = new Perso(g, RABAN.taille);
-  await Promise.all(['sort', 'charge', 'touche', 'colere'].map(async n => { const a = await charger('raban-' + n).catch(() => null); if (a && clipDe(a)) p.ajouter(n, clipDe(a), hanchesY(a.scene)); }));
+  await Promise.all(['sort', 'charge', 'touche', 'colere', 'eclair', 'boule', 'sol'].map(async n => { const a = await charger('raban-' + n).catch(() => null); if (a && clipDe(a)) p.ajouter(n, clipDe(a), hanchesY(a.scene)); }));
   p.m.traverse(o => { if (o.isSkinnedMesh && !o.userData.env) { o.material = o.material.clone(); o.material.emissive = new THREE.Color(0x160002); o.material.emissiveIntensity = 1;
     enveloppes.push(enveloppe(o, 0.03, 0xff2a18, 0.55), enveloppe(o, 0.10, 0xff1208, 0.32)); } });
   enveloppes.forEach(e => e.userData.env = true);
@@ -293,7 +318,7 @@ async function chargerRaban() {
   volutes = new THREE.Points(gv, mv); volutes.frustumCulled = false; volutes.renderOrder = 4; scene.add(volutes);
   volutes.userData.os = ['LeftHand', 'RightHand', 'LeftFoot', 'RightFoot', 'Head', 'Spine01', 'LeftForeArm'];
   // la colonne d'énergie (vidéo Higgsfield sur fond noir, en boucle), derrière lui
-  const tc = new THREE.VideoTexture(VID.colonne); tc.colorSpace = THREE.SRGBColorSpace;
+  const tc = texVideo(VID.colonne);
   colonne = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 4.6), new THREE.MeshBasicMaterial({ map: tc, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: 0.7 }));
   colonne.renderOrder = 0; scene.add(colonne);
   p.jouer('attente'); raban = p; return p;
@@ -302,30 +327,61 @@ async function chargerRaban() {
 /* ---------- la mise en route ---------- */
 let monRole = null, charge = null;
 function demarrer(role) {
-  monRole = role; if (!JAIL.length) jaillissements(); nomVillageois = VILLAGEOIS_DE[role];
+  monRole = role; nomVillageois = VILLAGEOIS_DE[role];
   if (charge) return charge;
-  charge = Promise.all([chargerRaban()].concat(Object.keys(HEROS).map(chargerHeros)).concat([chargerVillageois(nomVillageois)]))
-    .then(() => { monVillageois = village[nomVillageois]; pret.tout = true; ['gaspard', 'melusine', 'odette', 'tim', 'victor'].forEach(n => { if (!village[n]) chargerVillageois(n).then(p => p.montrer(false)); }); })
+  charge = Promise.all([chargerRaban()].concat(Object.keys(HEROS).map(chargerHeros)).concat(['gaspard', 'melusine', 'odette', 'tim', 'victor'].map(chargerVillageois)))
+    .then(() => {
+      monVillageois = village[nomVillageois];
+      for (const n in village) village[n].montrer(false);
+      try { R.compile(scene, cam); } catch (e) {}   // les ombres de calcul (shaders) préparées avant le combat : pas d'à-coup au premier sort
+      pret.tout = true;
+    })
     .catch(e => { pret.erreur = String(e); console.error(e); });
   return charge;
 }
-function changerRole(role) { monRole = role; const n = VILLAGEOIS_DE[role]; if (n !== nomVillageois) { nomVillageois = n; (village[n] ? Promise.resolve(village[n]) : chargerVillageois(n)).then(p => { monVillageois = p; }); } }
+function changerRole(role) { monRole = role; const n = VILLAGEOIS_DE[role]; nomVillageois = n; if (village[n]) monVillageois = village[n]; }
+
+/* ---------- les effets de Raban dans la 3D ---------- */
+// la boule d'énergie : elle se forme entre ses mains (vidéo Higgsfield), part comme une flèche sur un seul héros, et éclate en dôme (vidéo)
+const FX = {};
+function creerEffets() {
+  FX.boule = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), matEffet(texVideo(VID.boule), [0.5, 0.5], 1.2)); FX.boule.renderOrder = 6; scene.add(FX.boule);
+  FX.dome = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), matEffet(texVideo(VID.dome), [0.5, 0.55], 1.0)); FX.dome.renderOrder = 6; scene.add(FX.dome);
+  FX.dome.material.uniforms.uR.value = 0.62;
+  FX.trait = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: rondTex, color: 0xff3020, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  FX.trait.renderOrder = 6; scene.add(FX.trait);
+  FX.coeur = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: rondTex, color: 0xffd0c0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  FX.coeur.renderOrder = 7; scene.add(FX.coeur);
+  FX.lum = new THREE.PointLight(0xff3020, 0, 9, 1.4); scene.add(FX.lum);
+  for (const k in FX) FX[k].visible = false;
+}
+creerEffets();
 
 /* ---------- ce que fait chacun, image par image ---------- */
-const etat = { vuEvt: -1, tirAmi: {}, rabanGeste: null, rabanGesteFin: 0, frappeT: -99, zoneSur: null, vidDebut: -99, megaT: -99, prev: {} };
-const VID_PIC = 58 / 24;   // l'instant où l'éruption filmée est la plus forte (image 58 sur 121)
+const etat = { vuEvt: -1, rabanGeste: null, rabanGesteFin: 0, vidZone: null, vidDebut: -99, prev: {}, domeT: -99, domeOu: null, mort: false };
 function angleVers(x0, y0, x1, y1) { return Math.atan2(x1 - x0, y1 - y0); }
+function vitesseCourse(v) { return Math.max(0.8, Math.min(1.9, v / (3.6 * ECH))); }
 function piloterHeros(p, S, h, dt, moi) {
-  const vivant = moi ? (h.mort <= 0 || h.mort > 10 - 0.9) : !(S.seul && h.mort > 0);
   const film = S.etat === 'film';
-  p.montrer((vivant || film) && !(etat.mortVue && !film));
-  if (!p.visible) return;
+  p.montrer(true);
+  // (R, 7 déc. 14 h 14) mort : il tombe et reste à terre (15 s), tout continue autour ; puis il se relève
+  if (moi && h.mort > 0 && !film) {
+    p.poser(h.x, h.y, 0);
+    if (p.nom !== 'tombe') p.jouer('tombe', { une: true, fondu: 0.12 });
+    p.releve = true; return;
+  }
+  if (!moi && S.seul && h.mort > 0 && !film) { p.poser(h.x, h.y, 0); if (p.nom !== 'tombe') p.jouer('tombe', { une: true, fondu: 0.12 }); return; }
   let z = 0;
-  if (moi && h.saut) z = Math.sin(Math.min(1, h.saut.t / 0.32) * Math.PI) * 0.55;
+  if (moi && h.saut) z = Math.sin(Math.min(1, h.saut.t / 0.32) * Math.PI) * 0.4;
   p.poser(h.x, h.y, z);
   const pr = etat.prev[p.role] || { x: h.x, y: h.y }, vx = (h.x - pr.x) / Math.max(dt, 1e-3), vy = (h.y - pr.y) / Math.max(dt, 1e-3), v = Math.hypot(vx, vy);
   etat.prev[p.role] = { x: h.x, y: h.y };
   const versRaban = angleVers(h.x, h.y, RABAN.x, RABAN.y);
+  if (p.releve && v < 0.3 && !h.lance) {   // il se relève (on peut couper en bougeant)
+    if (p.nom !== 'releve') { p.jouer('releve', { une: true, fondu: 0.1, vitesse: 1.5 }); p.releveFin = horloge.t + 3.1 / 1.5; }
+    if (horloge.t < p.releveFin) { p.tourner(versRaban, dt, 4); return; }
+  }
+  p.releve = false;
   if (moi && h.saut) { p.jouer('saut', { une: true, vitesse: 0.9 / 0.32 * 0.45 }); p.tourner(Math.atan2(h.saut.dx, h.saut.dy), dt, 20); return; }
   if (moi && h.lance) {
     const g = p.gestes[h.lance.quoi === 'soin' ? 'soin' : 'attaque'], k = h.lance.t / h.lance.dur;
@@ -345,131 +401,180 @@ function piloterHeros(p, S, h, dt, moi) {
       p.geste('attaque', kk <= 1 ? g[0] + (g[1] - g[0]) * kk : g[1] + (g[2] - g[1]) * (kk - 1)); p.tourner(versRaban, dt, 8); return;
     }
   }
-  if (v > 0.6) { p.jouer(v > 2.2 ? 'course' : 'marche', { vitesse: v > 2.2 ? Math.max(0.8, v / 4.0) : v / 1.3 }); p.tourner(Math.atan2(vx, vy), dt, 12); }
-  else { p.jouer('attente'); p.tourner(film ? versRaban : versRaban, dt, 4); }
+  if (v > 0.5) { p.jouer(v > 1.6 ? 'course' : 'marche', { vitesse: v > 1.6 ? vitesseCourse(v) : Math.max(0.6, v / (1.3 * ECH)) }); p.tourner(Math.atan2(vx, vy), dt, 12); }
+  else { p.jouer('attente'); p.tourner(versRaban, dt, 4); }
 }
 function piloterVillageois(p, S, dt, x, y, appel) {
-  p.montrer(!etat.mortVue || S.etat === 'film'); if (!p.visible) return;
+  p.montrer(true);
   p.poser(x, y, 0);
   const pr = etat.prev['v' + p.nomV] || { x, y }, vx = (x - pr.x) / Math.max(dt, 1e-3), vy = (y - pr.y) / Math.max(dt, 1e-3), v = Math.hypot(vx, vy);
   etat.prev['v' + p.nomV] = { x, y };
-  if (v > 0.5) { p.jouer(v > 2.4 ? 'course' : 'marche', { vitesse: v > 2.4 ? Math.max(0.8, v / 4.2) : v / 1.3 }); p.tourner(Math.atan2(vx, vy), dt, 12); }
+  if (v > 0.4) { p.jouer(v > 1.7 ? 'course' : 'marche', { vitesse: v > 1.7 ? vitesseCourse(v) : Math.max(0.6, v / (1.3 * ECH)) }); p.tourner(Math.atan2(vx, vy), dt, 12); }
   else if (appel) { p.jouer('appel'); p.tourner(angleVers(x, y, 12, 16.5), dt, 6); }
   else { p.jouer('attente'); p.tourner(angleVers(x, y, RABAN.x, RABAN.y), dt, 4); }
 }
-function prochain(liste, T, champ) { for (const z of liste) if (z[champ] >= T) return z; return null; }
+function prochain(liste, T, champ) { for (const z of liste) if (z[champ] >= T - 1.5) return z; return null; }
+
+/* ---------- Raban : chaque attaque a son geste, on la sent venir ---------- */
+// l'éclair (son attaque de base) : à chaque éclair, il tend la main droite (« mage_soell_cast_7 », la main en avant à 1,1 s) ;
+// la grosse zone : il charge (« Charged_Spell_Cast »), puis frappe le sol (« Charged_Ground_Slam », le poing au sol à 1,9 s) au moment où tout éclate ;
+// la boule d'énergie : il la forme entre ses mains et la pousse (« mage_soell_cast_3 », les mains en avant à 1,45 s), elle file sur un seul héros.
+const GESTE = { eclair: { pic: 1.1, vit: 1.35 }, sol: { pic: 1.9 }, boule: { pic: 1.45 } };
+const _qp = new THREE.Quaternion(), _qw = new THREE.Quaternion(), _ax = new THREE.Vector3();
+function tournerMonde(b, axe, ang) { if (!b) return; b.parent.getWorldQuaternion(_qp); _qw.setFromAxisAngle(axe, ang); const inv = _qp.clone().invert(); b.quaternion.premultiply(inv.multiply(_qw).multiply(_qp)); }
+const ECARTES = ['LeftArm', 'RightArm', 'LeftUpLeg', 'RightUpLeg'];
+function defaire(p) { for (const n of ECARTES) { const b = p.os[n]; if (b && b.userData.q0) b.quaternion.copy(b.userData.q0); } }
+function ecarter(p, k) {
+  for (const n of ECARTES) { const b = p.os[n]; if (b) (b.userData.q0 || (b.userData.q0 = new THREE.Quaternion())).copy(b.quaternion); }   // (R, 7 déc.) bras et jambes écartés : on peut toucher chaque partie
+  if (k <= 0.01) return;
+  p.m.updateMatrixWorld(true);
+  _ax.set(Math.sin(p.a), 0, Math.cos(p.a));
+  tournerMonde(p.os.LeftArm, _ax, 0.55 * k); tournerMonde(p.os.RightArm, _ax, -0.55 * k * (p.brasDroitLibre ? 1 : 0.4));
+  tournerMonde(p.os.LeftUpLeg, _ax, 0.16 * k); tournerMonde(p.os.RightUpLeg, _ax, -0.16 * k);
+  p.m.updateMatrixWorld(true);
+}
 function piloterRaban(S, dt) {
   const p = raban; if (!p) return;
-  const t = horloge.t, mort = etat.mortVue && S.etat !== 'film';
-  p.montrer(!mort);
-  const fini = S.etat === 'fini';
+  const t = horloge.t, T = S.T, su = S.su, enC2 = S.combat === 2 && S.etat === 'combat', fini = S.etat === 'fini';
+  p.montrer(true);
   p.poser(RABAN.x, RABAN.y, RABAN.vol + Math.sin(t * 1.3) * 0.12);
-  // il suit mon héros du regard (un peu)
-  const cible = Math.max(-0.6, Math.min(0.6, angleVers(RABAN.x, RABAN.y, S.h.x, S.h.y)));
-  p.tourner(cible, dt, 2);
-  // ses gestes : la grosse zone (il charge, puis il frappe le sol), le tambour, les coups reçus, les éclairs
-  const T = S.T, su = S.su, enC2 = S.combat === 2 && S.etat === 'combat';
+  p.tourner(Math.max(-0.5, Math.min(0.5, angleVers(RABAN.x, RABAN.y, S.h.x, S.h.y))), dt, 2);
+  let voulu = 'attente', o = { vitesse: 0.9 }, ec = 1;
   const z = enC2 ? prochain(su.zones, T, 'tI') : null, mg = enC2 ? prochain(su.megas, T, 'tI') : null;
-  let voulu = S.etat === 'combat' && S.attente <= 0 ? 'sort' : 'attente', o = { vitesse: 0.85 };
-  if (z && z.tI - T < 2.7) { voulu = 'charge'; o = { une: true, vitesse: 1 }; }
-  else if (z && T - (z.tI - 99) < 0) { /* rien */ }
-  if (enC2) { const zp = su.zones.filter(q => q.tI <= T && T - q.tI < 1.4)[0]; if (zp) { voulu = 'colere'; o = { une: true, vitesse: 1 }; } }
-  if (mg && mg.tI - T < 2.2 && voulu === 'sort') { voulu = 'charge'; o = { une: true, vitesse: 1.2 }; }
-  if (S.combat === 1 && S.vus && S.vus.tambour && S.etat === 'combat') { voulu = 'colere'; o = { vitesse: 1.25 }; }
-  if (etat.rabanGeste && horloge.t < etat.rabanGesteFin) { voulu = etat.rabanGeste; o = { une: true, vitesse: 1.5 }; }
+  const prep = window.P3 && window.P3.enPreparation(S, T);
+  if (S.etat === 'combat' && S.attente <= 0 && !prep) {   // l'éclair : le geste démarre pour que la main soit tendue au moment où il part
+    const avant = S.prochainEclair - T, tambour = S.combat === 1 && S.vus && S.vus.tambour;
+    if (tambour) { voulu = 'colere'; o = { vitesse: 1.25 }; }
+    else if (avant <= GESTE.eclair.pic / GESTE.eclair.vit + 0.02 && etat.eclairPour !== S.prochainEclair) {
+      etat.eclairPour = S.prochainEclair; p.jouer('eclair', { une: true, relancer: true, vitesse: GESTE.eclair.vit, fondu: 0.15, temps: Math.max(0, GESTE.eclair.pic - avant * GESTE.eclair.vit) });
+      etat.eclairFin = t + 2.7 / GESTE.eclair.vit;
+    }
+    if (!tambour && t < (etat.eclairFin || 0)) voulu = 'eclair';
+  }
+  if (z && T > z.tI - 2.6 && T < z.tI + 1.0) {   // la grosse zone : il se concentre (0,7 s), lève le poing, frappe le sol à l'impact
+    if (T < z.tI - GESTE.sol.pic) { voulu = 'charge'; o = { une: true, vitesse: 2.0 }; }
+    else { voulu = 'sol'; o = { une: true, vitesse: 1, temps: Math.max(0, GESTE.sol.pic - (z.tI - T)) }; }
+  }
+  if (mg && T > mg.tI - 2.6 && T < mg.tI + 0.8) {   // la boule d'énergie (la méga attaque) : la poussée tombe 0,25 s avant l'impact
+    const vit = GESTE.boule.pic / 2.35; voulu = 'boule'; o = { une: true, vitesse: vit, temps: Math.max(0, (T - (mg.tI - 2.6)) * vit) };
+  }
+  if (etat.rabanGeste && t < etat.rabanGesteFin && voulu !== 'sol' && voulu !== 'boule') { voulu = etat.rabanGeste; o = { une: true, vitesse: 1.5 }; }
   if (fini) { voulu = 'touche'; o = { une: true, vitesse: 0.35 }; }
-  p.jouer(voulu, o);
+  if (voulu !== 'eclair') p.jouer(voulu, o);
+  p.brasDroitLibre = voulu === 'attente';
+  p.ecart = (p.ecart || 0) + (((voulu === 'attente' || voulu === 'eclair') ? 1 : 0) - (p.ecart || 0)) * Math.min(1, dt * 4);
   energie(voulu, fini, S, dt);
+  boule(S, mg, dt);
 }
 function piloterRabanEnergie(dt) { energie('attente', false, null, dt); }
 function energie(voulu, fini, S, dt) {
   const p = raban, t = horloge.t;
-  // l'énergie : plus forte quand il charge, quand il frappe, quand il tambourine
-  const fort = (voulu === 'charge' || voulu === 'colere') ? 1.6 : 1.0;
+  const fort = (voulu === 'charge' || voulu === 'sol' || voulu === 'boule' || voulu === 'colere') ? 1.7 : 1.0;
   envU.uFort.value += (fort * (fini && S ? Math.max(0, 1 - (S.reel - (S.finT || S.reel)) / 3) : 1) - envU.uFort.value) * Math.min(1, dt * 4);
+  lumRaban.position.set(RABAN.x - OXP, 0.6, RABAN.y - OYP + 1.9);
   lumRaban.intensity = 22 * envU.uFort.value * (0.85 + 0.15 * Math.sin(t * 13) * Math.sin(t * 7.3));
   if (colonne) {
     const c = p.point('Spine01', 1.4); colonne.position.set(c.x, c.y + 0.3, c.z - 0.6); colonne.quaternion.copy(cam.quaternion);
-    colonne.material.opacity = 0.42 * envU.uFort.value; colonne.visible = p.visible;
+    colonne.scale.setScalar(RABAN.taille / 1.3); colonne.material.opacity = 0.42 * envU.uFort.value; colonne.visible = p.visible;
   }
   if (volutes) {
     volutes.visible = p.visible;
     const pos = volutes.geometry.attributes.position.array, tai = volutes.geometry.attributes.taille.array, alp = volutes.geometry.attributes.alpha.array;
-    const os = volutes.userData.os; let k = 0;
+    const os = volutes.userData.os; let k = 0, e = RABAN.taille / 1.3;
     os.forEach((nom, j) => {
-      const c = p.point(nom); const rr = nom === 'Spine01' ? 0.55 : nom === 'Head' ? 0.32 : 0.24;
+      const c = p.point(nom); const rr = (nom === 'Spine01' ? 0.55 : nom === 'Head' ? 0.32 : 0.24) * e;
       for (let i = 0; i < 26; i++) {
         const u = i / 26, ph = t * (2.6 + j * 0.3) - u * 2.2 + j * 1.7, ax = j % 2 ? 1 : -1;
         const r2 = rr * (1 + 0.35 * Math.sin(t * 3 + j + u * 6));
-        pos[k * 3] = c.x + Math.cos(ph * ax) * r2; pos[k * 3 + 1] = c.y + Math.sin(ph * 1.7) * r2 * 0.6 + (u - 0.5) * 0.25; pos[k * 3 + 2] = c.z + Math.sin(ph * ax) * r2;
-        tai[k] = (1 - u) * 0.16 + 0.03; alp[k] = (1 - u) * 0.9 * Math.min(1.4, envU.uFort.value); k++;
+        pos[k * 3] = c.x + Math.cos(ph * ax) * r2; pos[k * 3 + 1] = c.y + Math.sin(ph * 1.7) * r2 * 0.6 + (u - 0.5) * 0.25 * e; pos[k * 3 + 2] = c.z + Math.sin(ph * ax) * r2;
+        tai[k] = ((1 - u) * 0.16 + 0.03) * e; alp[k] = (1 - u) * 0.9 * Math.min(1.4, envU.uFort.value); k++;
       }
     });
     volutes.geometry.attributes.position.needsUpdate = true; volutes.geometry.attributes.taille.needsUpdate = true; volutes.geometry.attributes.alpha.needsUpdate = true;
     volutes.material.uniforms.uEch.value = cam.projectionMatrix.elements[5] * H / 2 * 0.02 * 50;
   }
 }
+function boule(S, mg, dt) {
+  for (const k in FX) FX[k].visible = false;
+  const T = S.T, t = horloge.t;
+  if (mg && T > mg.tI - 2.6 && T < mg.tI) {
+    const k = (T - (mg.tI - 2.6)) / 2.35, mains = raban.point('RightHand').add(raban.point('LeftHand')).multiplyScalar(0.5);
+    const devant = new THREE.Vector3(Math.sin(raban.a), 0, Math.cos(raban.a)).multiplyScalar(0.35 * RABAN.taille);
+    let pos = mains.add(devant), taille = (0.3 + 0.95 * Math.min(1, k)) * RABAN.taille;   // (7 déc.) une boule entre ses mains, pas un mur
+    if (k >= 1) {   // elle file : 0,25 s, très vite, sur un seul héros
+      const u = Math.min(1, (T - (mg.tI - 0.25)) / 0.25), cible = cibleMega(S, mg);
+      const dep = pos.clone(); pos = dep.clone().lerp(cible, u * u); taille *= 0.7;
+      FX.trait.visible = true; const mil = dep.clone().lerp(pos, 0.5); FX.trait.position.copy(mil); FX.trait.quaternion.copy(cam.quaternion);
+      const a = ecranDe(dep), b = ecranDe(pos), ang = Math.atan2(-(b[1] - a[1]), b[0] - a[0]); FX.trait.rotateZ(ang);
+      FX.trait.scale.set(Math.max(0.3, dep.distanceTo(pos)), 0.35 * RABAN.taille / 1.3, 1);
+    }
+    FX.boule.visible = FX.coeur.visible = true; FX.boule.position.copy(pos); FX.boule.quaternion.copy(cam.quaternion); FX.boule.scale.setScalar(taille);
+    FX.coeur.position.copy(pos); FX.coeur.quaternion.copy(cam.quaternion); FX.coeur.scale.setScalar(taille * (0.32 + 0.06 * Math.sin(t * 20)));
+    FX.lum.visible = true; FX.lum.position.copy(pos); FX.lum.intensity = 6 + 10 * Math.min(1, k);
+    if (VID.boule.paused) VID.boule.play().catch(() => {});
+  }
+  // l'impact : un dôme d'énergie (vidéo) sur le héros visé
+  if (mg && T >= mg.tI && etat.domeId !== mg.id) { etat.domeId = mg.id; etat.domeT = t; etat.domeOu = mg; try { VID.dome.currentTime = 0.15; VID.dome.play().catch(() => {}); } catch (e) {} }
+  if (etat.domeOu && t - etat.domeT < 3.4) {
+    const c = cibleMega(S, etat.domeOu, true), tai = 4.2 * ECH * 1.6;
+    FX.dome.visible = true; FX.dome.position.set(c.x, tai * 0.12, c.z); FX.dome.quaternion.copy(cam.quaternion); FX.dome.scale.setScalar(tai);
+    FX.lum.visible = true; FX.lum.position.set(c.x, 0.8, c.z); FX.lum.intensity = 14 * Math.max(0, 1 - (t - etat.domeT) / 1.5);
+  }
+}
+function cibleMega(S, mg, sol) {
+  const ro = mg.cible === S.moi ? S.moi : mg.cible, p = persos[ro];
+  const h = ro === S.moi ? S.h : S.amis[ro];
+  if (sol || !p) return monde(h.x, h.y, 0).clone();
+  return p.point('Spine02', 0.5);
+}
 
-/* ---------- la grosse zone : l'annonce (les fissures), l'éruption filmée, le sol qui flambe ---------- */
+/* ---------- la grosse zone : les fissures (annonce), puis la vague d'énergie filmée sur toute la salle, sauf à l'endroit sûr ---------- */
 function piloterZones(S) {
   const T = S.T, enC2 = S.combat === 2 && S.etat === 'combat';
   let veines = 0, frappe = 0, sur = null;
   if (enC2) {
     for (const z of S.su.zones) {
       const avant = z.tI - T;
-      if (avant > 0 && avant <= 6) veines = Math.max(veines, Math.min(1, (6 - avant) / 3.5));
-      if (avant <= 0 && avant > -1.6) { frappe = Math.max(frappe, 1 + avant / 1.6); sur = z.lieu; }
-      if (avant <= VID_PIC && avant > -1.5 && etat.vidZone !== z.id) {   // l'éruption filmée : on la lance pour que son pic tombe sur la frappe
-        etat.vidZone = z.id; try { VID.eruption.currentTime = Math.max(0, VID_PIC - avant); VID.eruption.play().catch(() => {}); } catch (e) {}
+      if (avant > 0 && avant <= 6) veines = Math.max(veines, Math.min(1, (6 - avant) / 3.5) * (avant > VID_PIC ? 1 : avant / VID_PIC));
+      if (avant <= 0 && avant > -2.2) { frappe = Math.max(frappe, 1 + avant / 2.2); }
+      if (avant <= VID_PIC + 0.3 && avant > -2.2) sur = z.lieu;
+      if (avant <= VID_PIC && avant > -1.5 && etat.vidZone !== z.id) {   // la vague filmée : son pic tombe sur la frappe
+        etat.vidZone = z.id; try { VID.vagues.currentTime = Math.max(0, VID_PIC - avant); VID.vagues.play().catch(() => {}); } catch (e) {}
         etat.vidDebut = horloge.t;
       }
     }
   }
-  // les jaillissements : leur pic (vers 1,2 s dans la vidéo) tombe sur la frappe
-  if (enC2) for (const z of S.su.zones) {
-    const avant = z.tI - T;
-    if (avant <= 1.15 && avant > -1.2 && etat.jailZone !== z.id) {
-      etat.jailZone = z.id; etat.jailFin = horloge.t + 3.2 - Math.max(0, 1.15 - avant); const l = window.P3.REG.lieux[z.lieu];
-      VIDJ.forEach((v, k) => { try { v.currentTime = 0.05 + k * 0.12 + (1.15 - avant); v.play().catch(() => {}); } catch (e) {} });
-      JAIL.forEach(m => { const d = Math.hypot(m.userData.x - l.x, m.userData.y - l.y); m.userData.on = d > (l.sur || 1.4) + 1.1; });
-    }
-  }
-  const jailOn = horloge.t < (etat.jailFin || 0);
-  JAIL.forEach(m => {
-    m.visible = jailOn && m.userData.on;
-    if (!m.visible) return;
-    const tai = 3.3 * (0.85 + 0.3 * ((m.userData.x * 7 + m.userData.y * 3) % 1));
-    const v = monde(m.userData.x, m.userData.y, 0.05 * tai + 0.1); m.position.copy(v); m.scale.set(tai, tai, 1); m.quaternion.copy(cam.quaternion);
-  });
-  const vidK = VID.eruption.paused ? 0 : Math.min(1, (horloge.t - etat.vidDebut) / 0.3);
-  fondU.uVidOn.value = vidK;
+  const tv = VID.vagues.currentTime, on = !VID.vagues.paused && !VID.vagues.ended;
+  // on entre et on sort de la vidéo en fondu (ses premières et dernières images sont la peinture)
+  fondU.uVidOn.value = on ? Math.max(0, Math.min(1, tv / 0.5, (6.0 - tv) / 1.1)) : 0;
   fondU.uVeines.value += (veines - fondU.uVeines.value) * 0.15;
+  for (const m of OCC) {   // la statue, la fontaine, la lanterne (devant les héros) prennent la couleur de la vague
+    const k = fondU.uVidOn.value * (m.userData.occ === 'lanterne' && sur === 0 ? 0 : 1);
+    m.material.color.setRGB(1 + 0.15 * k, 1 - 0.28 * k, 1 - 0.2 * k);
+  }
   fondU.uFrappe.value = frappe;
-  if (sur !== null && S.su) { const l = window.P3.REG.lieux[sur]; fondU.uSur.value.set(l.x - OXP, l.y - OYP, l.sur || 1.4, 1); }
-  else if (frappe <= 0 && vidK <= 0) fondU.uSur.value.w = 0;
+  if (sur !== null) { const l = window.P3.REG.lieux[sur]; fondU.uSur.value.set(l.x - OXP, l.y - OYP, l.sur || 1.4, 1); }
+  else if (fondU.uVidOn.value <= 0) fondU.uSur.value.w = 0;
 }
 
 /* ---------- l'image ---------- */
-let dernier = performance.now();
 function rendre(S, dt, sec) {
   decaler(sec ? sec[0] : 0, sec ? sec[1] : 0);
   horloge.t += dt; fondU.uT.value = horloge.t; envU.uT.value = horloge.t;
+  fondU.uGris.value = 0;   // (R, 7 déc. 14 h 14) plus jamais de noir et blanc
   if (S) {
-    const vivant = S.h.mort <= 0 || S.h.mort > 10 - 0.9;   // (C) on voit d'abord ce qui nous a tués, puis le noir et blanc
-    etat.mortVue = !vivant;
-    fondU.uGris.value += ((vivant || S.etat === 'film' || S.etat === 'fini' ? 0 : 1) - fondU.uGris.value) * Math.min(1, dt * 5);
     if (pret.tout) {
       piloterHeros(persos[S.moi], S, S.h, dt, true);
       for (const ro in S.amis) if (persos[ro]) piloterHeros(persos[ro], S, S.amis[ro], dt, false);
       const vg = S.villageois, bu = S.bulle, appel = !!(bu && bu.type === 'villageois');
-      if (monVillageois) piloterVillageois(monVillageois, S, dt, vg.x, vg.y, appel && vivant);
+      if (monVillageois) piloterVillageois(monVillageois, S, dt, vg.x, vg.y, appel && S.h.mort <= 0);
       // le film d'Odette : tout le village accourt
       for (const n in village) {
         const p = village[n]; if (p === monVillageois) continue;
         if (S.etat === 'film') {
           const i = ['odette', 'gaspard', 'melusine', 'tim', 'victor'].indexOf(n), k = Math.min(1, (8 - S.attente) / 3.2);
-          const x0 = 9 + i * 1.6, y0 = 17.4, x1 = S.h.x - 3 + i * 1.5, y1 = S.h.y + 1.6 + (i % 2) * 0.7;
-          p.montrer(true); piloterVillageois(p, S, dt, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, k >= 1);
+          const x0 = 9.5 + i * 1.1, y0 = 17.2, x1 = S.h.x - 2 + i * 0.9, y1 = S.h.y + 1.1 + (i % 2) * 0.5;
+          piloterVillageois(p, S, dt, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, k >= 1);
         } else p.montrer(false);
       }
       piloterRaban(S, dt);
@@ -477,14 +582,14 @@ function rendre(S, dt, sec) {
     piloterZones(S);
     nouveautes(S);
   } else {   // le menu : la salle, Raban qui flotte, personne d'autre
-    fondU.uGris.value = 0; fondU.uVeines.value = 0; fondU.uFrappe.value = 0; fondU.uVidOn.value = 0;
+    fondU.uVeines.value = 0; fondU.uFrappe.value = 0; fondU.uVidOn.value = 0;
     for (const r in persos) persos[r].montrer(false); for (const n in village) village[n].montrer(false);
-    if (raban) { raban.montrer(true); raban.poser(RABAN.x, RABAN.y, RABAN.vol + Math.sin(horloge.t * 1.3) * 0.12); raban.jouer('attente'); piloterRabanEnergie(dt); }
+    if (raban) { raban.montrer(true); raban.poser(RABAN.x, RABAN.y, RABAN.vol + Math.sin(horloge.t * 1.3) * 0.12); raban.jouer('attente'); raban.ecart = 1; raban.brasDroitLibre = true; piloterRabanEnergie(dt); }
+    for (const k in FX) FX[k].visible = false;
   }
-  const gris = fondU.uGris.value > 0.5; OCC.forEach(m => { m.visible = !gris; });
-  for (const r in persos) persos[r].mix.update(dt);
+  for (const r in persos) if (persos[r].visible) persos[r].mix.update(dt);
   for (const n in village) if (village[n].visible) village[n].mix.update(dt);
-  if (raban) raban.mix.update(dt);
+  if (raban) { defaire(raban); raban.mix.update(dt); ecarter(raban, raban.ecart || 0); }
   R.setRenderTarget(null); R.clear();
   R.render(fondScene, fondCam);
   R.clearDepth();
@@ -495,7 +600,7 @@ function nouveautes(S) {
     if (e.t <= etat.vuEvt) continue; etat.vuEvt = e.t;
     if (e.type === 'touche') { etat.rabanGeste = 'touche'; etat.rabanGesteFin = horloge.t + 0.9; }
     if (e.type === 'victoire') S.finT = S.reel;
-    if (e.type === 'mort' || e.type === 'retour') fondU.uFlash.value = 0.35;
+    if (e.type === 'retour') fondU.uFlash.value = 0.25;
   }
   fondU.uFlash.value *= 0.9;
 }
@@ -506,17 +611,20 @@ function centrePartie(i) {
   const os = OS_PART[nom]; let v;
   if (os.length > 1 && raban.os[os[0]] && raban.os[os[1]]) v = raban.point(os[0]).add(raban.point(os[1])).multiplyScalar(0.5);
   else v = raban.point(os[0]);
-  if (nom === 'tete') v.y += 0.08;
+  if (nom === 'tete') v.y += 0.1 * RABAN.taille;
   return ecranDe(v);
 }
+// (R, 7 déc.) toucher Raban n'importe où : on prend la partie la plus proche du doigt (dans sa silhouette, un peu élargie)
 function partieSous(sx, sy) {
   if (!raban || !raban.visible) return -1;
-  let best = -1, bd = 1e9; const r = Math.max(34, ppm(RABAN.x, RABAN.y) * 0.55);
-  for (let i = 0; i < 6; i++) { const c = centrePartie(i), d = Math.hypot(c[0] - sx, c[1] - sy); if (d < bd) { bd = d; best = i; } }
-  return bd < r ? best : -1;
+  const c = [0, 1, 2, 3, 4, 5].map(centrePartie), xs = c.map(q => q[0]), ys = c.map(q => q[1]);
+  const m = Math.max(28, (Math.max(...ys) - Math.min(...ys)) * 0.25);
+  if (sx < Math.min(...xs) - m || sx > Math.max(...xs) + m || sy < Math.min(...ys) - m * 1.3 || sy > Math.max(...ys) + m) return -1;
+  let best = -1, bd = 1e9; for (let i = 0; i < 6; i++) { const d = Math.hypot(c[i][0] - sx, c[i][1] - sy); if (d < bd) { bd = d; best = i; } }
+  return best;
 }
 function rabanMain(cote) { if (!raban) return ecran(RABAN.x, RABAN.y, 2); return ecranDe(raban.point(cote < 0 ? 'RightHand' : 'LeftHand')); }
 function persoPoint(role, nomOs, haut) { const p = role === 'villageois' ? monVillageois : persos[role]; if (!p) return null; return ecranDe(p.point(nomOs || 'Spine02', haut)); }
 
-window.Monde = { placer, rendre, ecran, ppm, versSol, centrePartie, partieSous, rabanMain, persoPoint, demarrer, changerRole, pret, VID, PL: () => PL, PARTS, VILLAGEOIS_DE,
-  _: { persos, village, get raban() { return raban; }, cam, R, fondU, OCC, JAIL, VIDJ, etat } };
+window.Monde = { placer, rendre, ecran, ppm, versSol, centrePartie, partieSous, rabanMain, persoPoint, demarrer, changerRole, pret, VID, progres, PL: () => PL, PARTS, VILLAGEOIS_DE, ECH,
+  _: { persos, village, get raban() { return raban; }, cam, R, fondU, OCC, FX, etat, RABAN } };

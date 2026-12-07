@@ -29,3 +29,10 @@ raban charge 1c9b4cc0-74f9-4bc3-a8ba-58586e017221
 raban touche e53af1e6-9d90-4af7-a0b9-2ad1dd68fc42
 raban colere a6d2ff64-fd06-484f-af97-e422c9546478
 videos: zone-eruption ecd8f6ae-65c0-47e8-b7fa-527839f8e85b ; impact c6592def-a77f-4c92-9722-c45f62512063 ; colonne-energie cc8c8cc5-3b38-426c-9a66-661b973655be
+# 7 déc. 14 h 20 — retours de Romain (14 h 14) : nouveaux mouvements et vidéos
+raban eclair(mage_soell_cast_7, 136) 1a47214f-acb0-42ae-9442-e4d8a88771de
+raban boule(mage_soell_cast_3, 132) 31a046c1-3593-4172-b0c9-5a9c534202a7
+raban sol(Charged_Ground_Slam, 127) a9a2b90c-4132-4d29-a21a-9bfc309bc2ee
+gaspard tombe(Knock_Down, 187) 793b61ac-4cb3-4e3f-8380-5960c413c254
+gaspard releve(Stand_Up2, 345) 97328824-60a9-4302-83e6-16fbd1900dfb
+videos: zone-vagues A e06650c4-3aac-4340-907c-0015cb750c7d ; zone-vagues B 069881e7-4d7a-4553-95f1-a7cbcb6b92e7 ; boule-charge 803d33ec-f0ab-48f2-99af-5bfbe1500901 ; boule-impact 731e8e61-644d-4b9f-ba38-7b29c35af45e

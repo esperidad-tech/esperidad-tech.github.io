@@ -1,7 +1,37 @@
-# La phase 3 contre Raban — LE JEU EN 3D, VERSION 1 (7 décembre 2026, en ligne à 11 h 46) ; plus bas, les images (6 et 7 décembre)
+# La phase 3 contre Raban — LE JEU EN 3D, VERSION 2 (7 décembre 2026, en ligne à 14 h 47 ; version 1 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796648516-4e4b`**, 7 déc. 14 h 02).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796651251-0506`**, 7 déc. 14 h 47).
+
+**14 h 47 — VERSION 2** (version `1796651251-0506`) : les corrections de Romain (14 h 14, à la voix : « il n'y a rien qui va »).
+- **Les personnages presque deux fois plus petits** (R) : héros et villageois à 0,55 (`ECH` dans `src/monde.js`) ; leurs vitesses
+  d'animation suivent ; tout ce qui les entoure (bouclier, cercles, bulles) aussi (`V.T` = 0,6 × pixels par mètre).
+- **Raban en entier, le plus grand possible** (R) : il vole (0,6 m) devant le cristal (y = 7,5, avant 4,5 : plus près, donc plus grand) ;
+  `placer()` règle sa taille pour que le haut de sa tête passe juste sous sa barre de vie (sur un iPhone 16 Pro couché : 1,63, environ
+  135 px de haut) ; bras et jambes un peu écartés (rotation des os après l'animation) ; **toucher Raban n'importe où donne la partie la
+  plus proche du doigt** (dans sa silhouette élargie). Limite honnête : sur téléphone, ses parties sont à 25-30 px les unes des autres.
+- **Un geste pour chaque attaque** (R) : à chaque éclair, il tend la main droite (« mage_soell_cast_7 », la main en avant à 1,1 s, calée
+  sur le départ de l'éclair ; l'éclair part toujours de cette main) ; la grosse zone : il se concentre (0,7 s), lève le poing et frappe
+  le sol (« Charged_Ground_Slam », le poing au sol à 1,9 s = la frappe) ; la boule : il la forme entre ses mains et la pousse
+  (« mage_soell_cast_3 », ralenti : la poussée tombe 0,25 s avant l'impact).
+- **Pas d'éclairs pendant qu'il prépare** (R) : 2,7 s avant une zone ou une boule, jusqu'à 1 s (zone) ou 0,6 s (boule) après (`PREPA`,
+  `enPreparation()` dans `src/regles.js`).
+- **La grosse zone en vidéo de toute la salle** (R) : `vagues.mp4` (Seedance 2.5, `069881e7`, faite à partir de la peinture, recalée au
+  pixel : `origine/videos/zoneB-calage.json`), des vagues et des dômes d'énergie qui sortent du sol de partout ; **elle remplace la
+  peinture partout sauf sur l'endroit sûr**, qui reste calme, cerclé d'or ; elle commence 3,7 s avant la frappe pour que son plus fort
+  (image 88) tombe dessus. (C) une seule vidéo pour les trois endroits sûrs : l'endroit sûr est découpé par le calcul.
+- **La boule d'énergie** (R, « comme Dragon Ball Z ») : une boule tourbillonnante (`boule.mp4`, `803d33ec`, sur fond noir : le noir est
+  retiré) grossit entre ses mains 2,35 s ; on ne sait pas sur qui elle va ; puis elle file en 0,25 s, avec une traînée, sur un seul héros
+  et éclate en dôme d'énergie (`dome.mp4`, `731e8e61`). Plus de rayon dessiné, plus d'éclat sur fond noir.
+- **À terre** (R) : plus de noir et blanc ; le héros tombe (« Knock_Down ») et reste au sol 15 s (avant 10) avec un compte à rebours
+  au-dessus de lui ; tout continue autour (Raban, les éclairs, les robots, la barre de vie) ; puis il se relève (« Stand_Up2 »).
+- **Rien ne se charge pendant le combat** (R, « c'est toi qui gères ») : modèles, peinture et vidéos sont téléchargés entièrement avant
+  (le bouton ▶ affiche « ⏳ NN % » et attend ; `window.TAILLES`, écrit par `construire.py`) ; les vidéos sont gardées dans la tablette.
+- (C) la boule n'arrive jamais pendant qu'il prépare une zone : au moins 3,3 s avant et 3,5 s après (avant : 0,9 s).
+- Corrigé au passage : la lumière rouge de Raban n'était pas allumée ; la partie qui bouge sur Raban faisait planter le dessin.
+- Supprimés : `eruption.mp4`, `impact.mp4`, les jaillissements. Essai image par image : `tests/etapes.py` (le temps du jeu figé et
+  avancé à la main).
+- **Pas encore** : les sons (R : « on verra plus tard »).
 
 **14 h 02 — version 1.1** : Romain (13 h 58) : « un énorme bug qui a tout aplati », injouable (sur son iPhone). Pas reproduit (WebKit, le
 moteur de Safari, couché ou debout : l'image est juste). Cause la plus probable : le téléphone tourné après l'ouverture de la page ; sur

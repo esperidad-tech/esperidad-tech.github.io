@@ -4,7 +4,7 @@ function eclairs(c, S) {
   c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.lineJoin = 'round';
   S.eclairs.forEach(function (e) {
     if (S.reel < e.t) return;
-    var main = Monde.rabanMain(e.main), cible;
+    var main = Monde.rabanMain(-1), cible;   // (R, 7 déc.) toujours de la main qu'il tend (son geste d'éclair)
     if (e.vers === 'moi') { if (!P3.vivant(S)) return; cible = piedsHeros(S); }
     else { var a = S.amis[e.vers]; if (!a || (S.seul && a.mort > 0)) return; cible = pointAmi(e.vers); }
     var u = (S.reel - e.t) / REG.eclair.montre, g = Math.floor(S.reel * 30) * 7 + e.t * 13, f = 1 - u;
@@ -99,7 +99,7 @@ function viseur(c, S) {
   c.fillStyle = 'rgba(255,255,255,.9)'; rond(c, q[0], q[1], 2.5); c.fill();
 }
 function partieQuiBouge(c, S) {
-  var p = P3.partMontree(S); if (p === null || p === undefined || p < 0) return;
+  var x = P3.partMontree(S); if (!x || !(x.val >= 0)) return; var p = x.val;   // (7 déc.) c'est une info (sa valeur : la partie), pas un numéro
   var q = Monde.centrePartie(p), t = S.reel, T = V.T;
   c.save(); c.globalCompositeOperation = 'lighter';
   var pul = 0.6 + 0.4 * Math.sin(t * 14);
@@ -114,32 +114,17 @@ function partieQuiBouge(c, S) {
   if (Math.random() < 0.6) Eff.ajouter({x: q[0], y: q[1], vx: (Math.random() - 0.5) * 160, vy: -60 - Math.random() * 120, g: 260, max: 0.5, r: 2.2, rgb: '255,220,150', sorte: 't'});
 }
 
-/* ---------- la méga attaque : le rayon (chez le visé, et chez celui qui a prévenu) et l'éclat filmé ---------- */
-var impacts = [];
-function megaRayons(c, S) {
-  if (S.combat !== 2 || S.etat !== 'combat') return;
-  S.su.megas.forEach(function (mg) {
-    var d = S.T - mg.tI; if (d < -0.5 || d > 0.6) return;
-    var moi = mg.cible === S.moi, vu = moi || (mg.donneur === S.moi && P3.vivant(S)); if (!vu) return;
-    var cible = moi ? piedsHeros(S) : pointAmi(mg.cible), main = Monde.rabanMain(1), f = d < 0 ? (d + 0.5) / 0.5 : 1 - d / 0.6;
-    c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-    [[V.T * 0.9, 'rgba(255,30,30,' + 0.3 * f + ')'], [V.T * 0.4, 'rgba(255,90,70,' + 0.7 * f + ')'], [V.T * 0.12, 'rgba(255,245,235,' + f + ')']].forEach(function (L) {
-      c.strokeStyle = L[1]; c.lineWidth = L[0] * (d < 0 ? 0.35 : 1); c.beginPath(); c.moveTo(main[0], main[1]); c.lineTo(cible[0], cible[1]); c.stroke(); });
-    c.restore();
-  });
-}
-function dessinerImpacts(c, S) {
-  var v = Monde.VID.impact;
-  impacts = impacts.filter(function (im) {
-    var age = S.reel - im.t; if (age > 3.6) return false;
-    if (v.readyState >= 2) {
-      var tz = 0.9 + age; if (Math.abs(v.currentTime - tz) > 0.25) { try { v.currentTime = tz; } catch (e) {} }
-      if (v.paused) v.play().catch(function () {});
-      var q = im.ou(), L = V.T * 5.5;
-      c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, 3.6 - age); c.drawImage(v, q[0] - L / 2, q[1] - L * 0.62, L, L); c.restore();
-    }
-    return true;
-  });
+/* ---------- à terre : le compte à rebours (15 s), au-dessus du héros couché ; le combat continue autour ---------- */
+function aTerre(c, S) {
+  var h = S.h, reste = Math.max(0, h.mort), k = reste / REG.mort.attente, T = V.T;
+  var p = Monde.persoPoint(S.moi, 'Spine02') || P(h.x, h.y, 0.3), r = Math.max(24, T * 0.75);
+  var x = cl(p[0], r + 8, V.W - r - 8), y = Math.max(r + 34, p[1] - T * 1.2 - r);
+  c.save();
+  c.fillStyle = 'rgba(12,8,16,.74)'; rond(c, x, y, r); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.16)'; c.lineWidth = 5; rond(c, x, y, r - 4); c.stroke();
+  c.strokeStyle = '#ffd23a'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.arc(x, y, r - 4, -Math.PI / 2, -Math.PI / 2 + k * TAU); c.stroke();
+  c.fillStyle = '#fff'; c.font = '900 ' + Math.round(r * 0.95) + 'px Nunito,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(Math.ceil(reste)), x, y + 1);
+  c.restore();
 }
 
 /* ---------- la bulle (une seule à la fois) ---------- */
@@ -230,7 +215,7 @@ function nouveautes(S) {
       var mn = Monde.persoPoint(S.moi, 'RightHand') || hp;
       Eff.gerbe(mn[0], mn[1], 12, {rgb: R.rgb, vit: 160, vie: 0.35, r: 2.5, sorte: 't'}); Eff.onde(mn[0], mn[1], 4, T * 0.9, 0.3, R.rgb, 3);
     } else if (e.type === 'zone') {
-      Eff.secouer(14); var bq = P(B.x, B.y, 0); Eff.onde(bq[0], bq[1], T, T * 14, 0.8, '255,120,80', 6, K);
+      Eff.secouer(14);   // (7 déc.) l'onde, c'est la vidéo de toute la salle qui la montre (monde.js)
       var l = REG.lieux[e.lieu];
       for (var i = 0; i < 90; i++) { var gx = 6 + Math.random() * 15, gy = 2 + Math.random() * 14; if (!P3.dansSol(gx, gy) || Math.hypot(gx - l.x, gy - l.y) < (l.sur || REG.surR)) continue;
         var gp = P(gx, gy, 0); Eff.ajouter({x: gp[0], y: gp[1], vx: (Math.random() - 0.5) * 40, vy: -120 - Math.random() * 160, g: 220, max: 0.9, r: 3, rgb: Math.random() < 0.5 ? '255,120,60' : '255,220,150'}); }
@@ -239,7 +224,6 @@ function nouveautes(S) {
       var moi = e.moi, cib = moi ? hp : pointAmi(e.cible);
       if (moi && e.ok) { Eff.gerbe(cib[0], cib[1] - T * 0.3, 40, {rgb: '255,215,140', vit: 300, vie: 0.6, r: 3, sorte: 't'}); Eff.onde(cib[0], cib[1] - T * 0.3, T * 0.5, T * 2.2, 0.5, '255,220,150', 5); }
       else { Eff.gerbe(cib[0], cib[1], 50, {rgb: '255,60,40', vit: 340, vie: 0.7, r: 4, sorte: 't'}); Eff.onde(cib[0], cib[1], 4, T * 2.6, 0.6, '255,80,60', 6, K); }
-      impacts.push({t: S.reel, ou: moi ? function () { return piedsHeros(S); } : function () { return pointAmi(e.cible); }});
       Eff.secouer(e.moi ? 11 : 5);
     } else if (e.type === 'saut') { var pd = P(S.h.x, S.h.y, 0); Eff.onde(pd[0], pd[1], 2, T * 0.9, 0.35, '200,200,220', 2, K); Eff.gerbe(pd[0], pd[1], 8, {rgb: '180,180,200', vit: 60, vie: 0.4, r: 4, sorte: 'f'}); }
     else if (e.type === 'soigne') { Eff.gerbe(hp[0], hp[1], 24, {rgb: '110,240,140', vit: 80, vie: 0.8, r: 3, monte: 80}); Eff.onde(hp[0], hp[1], 4, T * 1.3, 0.5, '110,240,140', 3, K); }
@@ -267,7 +251,7 @@ function tout(c, S, vue, W, H, joy, ctx) {
   var sec = Eff.decalage();
   c.clearRect(0, 0, W, H);
   Monde.rendre(S, Math.max(dt, 1 / 120), sec);
-  V.W = W; V.H = H; V.T = Math.max(22, Monde.ppm(S.h.x, S.h.y));
+  V.W = W; V.H = H; V.T = Math.max(14, Monde.ppm(S.h.x, S.h.y) * 0.6);   // (7 déc.) les héros sont deux fois plus petits : tout ce qui les entoure aussi
   Eff.maj(dt);
   if (!Monde.pret.tout) {   // le chargement des modèles
     chargeTxt += dt; c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(0, 0, W, H);
@@ -278,21 +262,15 @@ function tout(c, S, vue, W, H, joy, ctx) {
   c.save(); c.translate(sec[0], sec[1]);
   if (S.etat === 'film' || S.etat === 'go') { film(c, S, W, H); Eff.dessiner(c); c.restore(); return; }
   ctx.boites = [];
-  var mort = !P3.vivant(S);
-  if (!mort) {
-    nouveautes(S);
-    partieQuiBouge(c, S);
-    viseur(c, S);
-    monHeros(c, S);
-    eclairs(c, S);
-    megaRayons(c, S);
-    attaquesAmis(c, S);
-    mesAttaques(c, S);
-    dessinerImpacts(c, S);
-    Eff.dessiner(c);
-    bulle(c, S, ctx);
-    haut(c, S, W, H);
-  } else nouveautes(S);
+  var mort = !P3.vivant(S);   // (R, 7 déc. 14 h 14) à terre : on continue de tout voir (les attaques de Raban, les robots), avec le compte à rebours
+  nouveautes(S);
+  if (!mort) { partieQuiBouge(c, S); viseur(c, S); monHeros(c, S); }
+  eclairs(c, S);
+  attaquesAmis(c, S);
+  mesAttaques(c, S);
+  Eff.dessiner(c);
+  if (!mort) bulle(c, S, ctx); else aTerre(c, S);
+  haut(c, S, W, H);
   c.restore();
   if (joy && joy.id === null && !mort && joy.rx) {
     c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 2; rond(c, joy.rx, joy.ry, joy.R); c.stroke();
@@ -304,7 +282,7 @@ function tout(c, S, vue, W, H, joy, ctx) {
   }
   if (S.attente > 0 && S.etat === 'combat') { c.fillStyle = 'rgba(0,0,0,' + (0.35 * S.attente / REG.lancement) + ')'; c.fillRect(0, 0, W, H); }
 }
-function nouvellePartie() { vuAmi = {}; dernierReel = null; departs = {}; impacts = []; Eff.vider(); }
+function nouvellePartie() { vuAmi = {}; dernierReel = null; departs = {}; Eff.vider(); }
 G.Dessin = {tout: tout, ROLES: ROLES, VILLAGEOIS: VILLAGEOIS, K: K, DESSUS: DESSUS, versSalle: function (sx, sy) { return Monde.versSol(sx, sy); },
   X: function () { return 0; }, Y: function () { return 0; }, partieSous: function (x, y) { return Monde.partieSous(x, y); },
   centrePartie: function (i) { return Monde.centrePartie(i); }, V: V, nouvellePartie: nouvellePartie};

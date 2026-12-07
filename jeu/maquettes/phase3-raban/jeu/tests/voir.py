@@ -15,7 +15,7 @@ try:
         pg.goto('http://localhost:8790/index.html'); pg.wait_for_timeout(2500)
         pg.screenshot(path='/tmp/p3-menu.png')
         pg.evaluate(f"() => {{ const r = window.__p3.reglages; r.debut = {debut}; r.mode = 'seul'; r.role = '{role}'; Monde.changerRole('{role}'); }}")
-        pg.click(f'#roles button[data-r="{role}"]'); pg.click('#modes button[data-m="seul"]'); pg.click('#bGo')
+        pg.click(f'#roles button[data-r="{role}"]'); pg.click('#modes button[data-m="seul"]'); pg.wait_for_function('!document.getElementById("bGo").disabled', timeout=240000); pg.click('#bGo')
         t0 = time.time()
         pg.wait_for_function('window.Monde && (Monde.pret.tout || Monde.pret.erreur)', timeout=240000)
         print('chargé en', round(time.time() - t0, 1), 's', pg.evaluate('Monde.pret.erreur || "ok"'))
