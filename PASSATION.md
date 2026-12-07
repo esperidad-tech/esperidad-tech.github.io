@@ -1,6 +1,16 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 10 h 20)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 11 h 50)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**7 décembre, 11 h 50 — PHASE 3 CONTRE RABAN, VERSION 1 EN VRAIE 3D : EN LIGNE, PAS ENCORE JOUÉE** — https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q
+(identifiant `f16114fe-4d35-457b-b881-c1a54c2a5042`, version `1796640387-4920`). Romain, à la voix, 10 h 48 – 10 h 50 : « fais-moi toute la phase 3 »
+(Raban en forme de combat, les quatre héros, les villageois en 3D, animés, éclairés, dans le décor, les quatre tablettes, les effets en vidéo
+Higgsfield). Les règles de la v4 telles quelles, dans la salle du Pisteur explosée (+ un ciel ajouté) ; caméra calée sur le sol peint ; Raban
+(Tripo, 5 mouvements, enveloppe et volutes d'énergie, colonne filmée) ; 5 villageois (Tripo + rigging, 4 mouvements) ; la grosse zone :
+fissures, éruption Seedance calée au pixel, jaillissements filmés. Tout : `jeu/maquettes/phase3-raban/LISEZ-MOI.md` (en tête) et Bible § 18.28.
+**Sources** : `jeu/maquettes/phase3-raban/jeu/` (`python3 construire.py` → `jeu/site/`, puis `publish_files`). **GitHub marche à nouveau depuis
+cette conversation** (Romain a donné l'accès à 11 h 10). Environ 330 crédits Higgsfield de 3D (vidéos payées par le « cashback »).
+**À faire ensuite** : les corrections de Romain après qu'il a joué ; vérifier la vitesse sur son iPhone.
 
 **7 décembre, 10 h 20 — PHASE 3 CONTRE RABAN : 5ᵉ TOUR — LA SALLE PRESQUE AU POINT (RIEN DE CONSTRUIT)** — Romain, à la voix, 10 h 10 : la salle 27 (GPT) a « une texture dégueulasse », mais **la disposition et la destruction sont les bonnes** ; **fontaine au premier plan à droite, potager plus au premier plan**, **sortie 4K**, **le sol de la salle du Pisteur** ; **Raban et Elyra : « c'est bon »** (compris : Raban 30, Elyra 32, à confirmer) ; **Elyra en statue dans le décor**, cristal devenu opaque, un peu cassée. Tout : `jeu/maquettes/phase3-raban/LISEZ-MOI.md` (« 5ᵉ tour ») et Bible § 18.27.
 - **Proposé** : salle **42** (`ae392669-3001-4ef8-b89b-5b2a41aa8a89`, 6348 × 2688, Nano Banana 2.1 repeint + deux retouches au masque) : arbre à fruits et potager devant à gauche, fontaine devant à droite, sol du Pisteur (dalles en losange, bande d'or, cercle d'or à rayons), statue d'Elyra fissurée à droite du socle ; variante 43 (statue mains jointes). Envoyée aussi en fichier à Romain (`salle-phase3-proposition.jpg`).
