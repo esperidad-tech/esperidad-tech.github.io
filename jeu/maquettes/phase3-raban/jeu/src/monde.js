@@ -15,7 +15,9 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { Boucliers } from './bouclier3d.js';
 import { AuraRaban } from './raban-aura.js';
 import { marquerParties, dorerCorps, eteindreRouge, coucheOr, Paillettes, majOr } from './raban-or.js';
+import { Cristal } from './cristal3d.js';
 
+const MARGE_Q = (window.P3 && window.P3.REG.cristal ? window.P3.REG.cristal.marge : 0.8).toFixed(2);
 const IW = 6348, IH = 2688, HAUT = 883, F = 4800,   // HAUT : le ciel ajouté au-dessus de la peinture (Nano Banana, pour que Raban tienne dans l'écran)
       CX = IW / 2, CY = IH / 2, PITCH = 26 * Math.PI / 180, HC = 6.8;
 const OXP = 12, OYP = 24;
@@ -102,20 +104,23 @@ function versSol(sx, sy) {   // un point de l'écran → le sol (en pas)
 const fondU = {
   uFond: { value: null }, uPlace: { value: new THREE.Vector3() }, uRes: { value: new THREE.Vector2(1, 1) }, uDpr: { value: 1 }, uT: { value: 0 },
   uVeines: { value: 0 }, uFrappe: { value: 0 }, uVid: { value: null }, uVidOn: { value: 0 }, uVidA: { value: new THREE.Vector4(0.3456743, 0.0019105, -12.8444619, -1.2971751) },
-  uVidT: { value: new THREE.Vector2(2206, 946) }, uRef: { value: null }, uLueur: { value: new THREE.Vector4(0, 0, 1, 0) }, uEcran: { value: new THREE.Vector2(1, 1) }, uSur: { value: new THREE.Vector4(0, 0, 0, 0) }, uGris: { value: 0 }, uFlash: { value: 0 }, uRouge: { value: 0 }
+  uVidT: { value: new THREE.Vector2(2206, 946) }, uRef: { value: null }, uLueur: { value: new THREE.Vector4(0, 0, 1, 0) }, uEcran: { value: new THREE.Vector2(1, 1) }, uSur: { value: new THREE.Vector4(0, 0, 0, 0) }, uGris: { value: 0 }, uFlash: { value: 0 }, uRouge: { value: 0 },
+  uCorb: { value: new THREE.Vector4(-1, -1, 0, 0) }   // (v9) le corbeau : les quarts visés (deux au plus), l'avertissement (chez le prisonnier), la frappe (partout)
 };
 const fondMat = new THREE.ShaderMaterial({
   uniforms: fondU, depthTest: false, depthWrite: false, toneMapped: false,
   vertexShader: 'varying vec2 vE; void main(){ vE = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }',
   fragmentShader: `
     uniform sampler2D uFond, uVid, uRef; uniform vec3 uPlace; uniform vec2 uRes, uVidT; uniform float uDpr, uT, uVeines, uFrappe, uVidOn, uGris, uFlash, uRouge;
-    uniform vec4 uVidA, uSur, uLueur; uniform vec2 uEcran; varying vec2 vE;
+    uniform vec4 uVidA, uSur, uLueur, uCorb; uniform vec2 uEcran; varying vec2 vE;
     const float IW = ${IW}.0, IH = ${IH}.0, HAUT = ${HAUT}.0, F = ${F}.0, CX = ${CX}.0, CY = ${CY}.0, HC = ${HC}, CP = ${Math.cos(PITCH).toFixed(6)}, SP = ${Math.sin(PITCH).toFixed(6)};
     float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float bruit(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
       return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
     float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * bruit(p); p *= 2.03; a *= 0.5; } return s; }
     vec3 lin(vec3 c){ return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
+    // (v9) la distance (en mètres) entre un point du sol et un quart de la salle (0 dedans) : coupée par la bande d'or (X = 0) et le bord du temple (Z = -13,7)
+    float horsQ(vec2 G, float q){ float dx = (q > 0.5 && q < 2.5) ? max(0.0, -G.x) : max(0.0, G.x); float dy = q < 1.5 ? max(0.0, G.y + 13.7) : max(0.0, -13.7 - G.y); return length(vec2(dx, dy)); }
     void main(){
       vec2 css = vec2(vE.x, 1.0 - vE.y) * uEcran;
       vec2 p = (css - uPlace.xy) / uPlace.z;
@@ -166,6 +171,27 @@ const fondMat = new THREE.ShaderMaterial({
           col += vec3(1.0, 0.25, 0.2) * bord * (0.6 + 0.9 * bruit(G * 5.0 + vec2(0.0, -uT * 4.0)));
         }
         col = mix(col, v, m * hors);   // (R, 7 déc. 19 h 08 : la vidéo telle quelle ; le rouge « repeint » de la v4 était moche — et lourd)
+      }
+      // (v9, R) LE CORBEAU : chez le prisonnier, le quart visé rougit et palpite (lui seul le voit) ; partout, la frappe : l'énergie rouge couvre le quart
+      // (et un peu autour : « le rond dépasse un peu »), bouillonne, puis s'éteint
+      if (uCorb.z > 0.0 || uCorb.w > 0.0) {
+        float salleC = sol * smoothstep(-7.3, -6.4, G.x) * (1.0 - smoothstep(9.6, 10.5, G.x)) * smoothstep(-23.4, -22.7, G.y) * (1.0 - smoothstep(-7.6, -6.9, G.y));
+        float dq = 99.0; if (uCorb.x >= 0.0) dq = horsQ(G, uCorb.x); if (uCorb.y >= 0.0) dq = min(dq, horsQ(G, uCorb.y));
+        float nz = fbm(G * 1.3 + vec2(uT * 0.7, -uT * 0.5)), M = ${MARGE_Q} + (nz - 0.5) * 0.55;
+        float dedans = (1.0 - smoothstep(M - 0.15, M + 0.15, dq)) * salleC;
+        if (uCorb.z > 0.0) {
+          float k = uCorb.z, puls = 0.55 + 0.45 * sin(uT * (5.0 + 9.0 * k));
+          float bord = exp(-pow((dq - M) / 0.18, 2.0)) * salleC;
+          float rayures = smoothstep(0.55, 0.95, sin((G.x + G.y) * 3.2 - uT * 6.0)) * dedans;
+          col = mix(col, col * vec3(1.0, 0.32, 0.3), dedans * (0.5 + 0.3 * k));   // (le prisonnier doit le voir tout de suite : bien rouge, et de plus en plus)
+          col += vec3(1.0, 0.12, 0.08) * (dedans * (0.25 + 0.45 * k) * puls + bord * (1.5 + 1.0 * k) * puls + rayures * 0.15 * k);
+        }
+        if (uCorb.w > 0.0) {
+          float f = uCorb.w, flam = fbm(G * 2.2 + vec2(0.0, -uT * 3.0)), coeur = fbm(G * 0.8 - vec2(uT, 0.0));
+          vec3 e = vec3(1.0, 0.1, 0.06) * (0.9 + 1.4 * flam) + vec3(1.0, 0.65, 0.45) * pow(flam, 3.0) * 2.5;
+          col = mix(col, e, dedans * min(1.0, f * (0.75 + 0.5 * coeur)));
+          col += vec3(1.0, 0.35, 0.2) * exp(-pow((dq - M) / 0.25, 2.0)) * salleC * f * 1.5;
+        }
       }
       col += vec3(0.9, 0.08, 0.06) * uRouge * (0.25 + 0.75 * fis);
       col = mix(col, vec3(dot(col, vec3(0.299, 0.587, 0.114))) * 0.8, uGris);
@@ -501,6 +527,9 @@ creerEffets();
 const BOUC = Boucliers(scene, rondTex);
 const AURA = AuraRaban(scene, rondTex);
 const PAIL = Paillettes(scene, rondTex);   // (v6) les paillettes dorées d'Elyra autour de la partie à viser
+const CRIS = Cristal(scene);   // (v9) le cristal de Raban
+const CENTRES_Q = [[8.8, 5.2], [17.5, 5.0], [15.0, 13.2], [10.4, 12.8]];   // (v9) le milieu de chaque quart (lanterne, statue, fontaine, arbre)
+const etatCristal = { pres: 1 };
 
 /* ---------- ce que fait chacun, image par image ---------- */
 const etat = { vuEvt: -1, rabanGeste: null, rabanGesteFin: 0, vidZone: null, prev: {}, mort: false, charge: 0, signaux: [] };
@@ -516,6 +545,12 @@ function piloterHeros(p, S, h, dt, moi) {
     p.releve = true; return;
   }
   if (!moi && S.seul && h.mort > 0 && !film) { p.poser(h.x, h.y, 0); if (p.nom !== 'tombe') p.jouer('tombe', { une: true, fondu: 0.12 }); return; }
+  // (v9) enfermé dans le cristal : il flotte un peu, figé, au ralenti, face à nous
+  const crP = S.combat === 2 && window.P3 ? window.P3.cristalA(S.su, S.T) : null;
+  if (crP && !film && crP.prisonnier === p.role && S.T < crP.casse) {
+    const KC = window.P3.REG.cristal.centre; p.poser(KC.x, KC.y, 0.16 + 0.05 * Math.sin(horloge.t * 1.3)); p.jouer('attente', { vitesse: 0.22 }); p.tourner(0, dt, 3);
+    etat.prev[p.role] = { x: KC.x, y: KC.y }; p.releve = false; p.lache = null; return;
+  }
   let z = 0;
   if (moi && h.saut) z = Math.sin(Math.min(1, h.saut.t / 0.32) * Math.PI) * 0.4;
   p.poser(h.x, h.y, z);
@@ -590,7 +625,10 @@ function lisse(a, b, x) { const k = Math.max(0, Math.min(1, (x - a) / (b - a)));
 function piloterRaban(S, dt) {
   const p = raban; if (!p) return;
   const t = horloge.t, T = S.T, fini = S.etat === 'fini';
-  p.montrer(true);
+  // (v9) pendant un cristal, Raban n'est plus là : il monte et se défait en corbeau (0,2 → 0,9 s), puis revient à la fin (la dernière seconde)
+  const crR = S.combat === 2 && window.P3 ? window.P3.cristalA(S.su, T) : null;
+  etatCristal.pres = !crR ? 1 : (T - crR.t0 < 0.9 ? 1 - lisse(0.2, 0.9, T - crR.t0) : (T > crR.fin - 1.1 ? lisse(crR.fin - 1.1, crR.fin - 0.15, T) : 0));
+  p.montrer(etatCristal.pres > 0.02);
   p.poser(RABAN.x, RABAN.y, 0);
   p.tourner(Math.max(-0.5, Math.min(0.5, angleVers(RABAN.x, RABAN.y, S.h.x, S.h.y))), dt, 2);
   const sort = fini ? null : sortEnCours(S, T);
@@ -612,6 +650,8 @@ function piloterRaban(S, dt) {
     if (u < -0.3) { const k = (u + BPREP) / (BPREP - 0.3); pose = { nom: 'boule', t: 1.2 * Math.pow(lisse(0, 0.25, k), 0.8) + 0.04 * Math.sin(t * 9) * lisse(0.2, 0.5, k) }; charge = 0.25 + 0.75 * k; }
     else if (u < 0) pose = { nom: 'boule', t: 1.2 + 0.35 * (u + 0.3) / 0.3 }, charge = 1;
     else { voulu = 'boule'; o = { une: true, vitesse: 1, temps: 1.55 + u, fondu: 0.05 }; charge = Math.max(0, 1 - u); }
+  } else if (crR) {   // (v9) il se concentre en disparaissant, et en revenant
+    pose = { nom: 'charge', t: 1.35 * lisse(0, 0.6, T - crR.t0 < 2 ? T - crR.t0 : crR.fin - T) }; charge = 1;
   } else if (S.etat === 'combat' && S.attente <= 0) {   // entre deux gros sorts : l'éclair, sans arrêt (la main droite tendue au moment où il part)
     const avant = S.prochainEclair - T, tambour = S.combat === 1 && S.vus && S.vus.tambour;
     if (tambour) { voulu = 'colere'; o = { vitesse: 1.25 }; }
@@ -635,7 +675,7 @@ function piloterRaban(S, dt) {
 function piloterRabanEnergie(dt) { energie(false, null, dt); }
 function energie(fini, S, dt) {
   const p = raban, t = horloge.t, c = etat.charge;
-  envU.uFort.value = (1 + 0.9 * c) * (fini && S ? Math.max(0, 1 - (S.reel - (S.finT || S.reel)) / 3) : 1);
+  envU.uFort.value = (1 + 0.9 * c) * (fini && S ? Math.max(0, 1 - (S.reel - (S.finT || S.reel)) / 3) : 1) * (S ? etatCristal.pres : 1);
   lumRaban.position.set(RABAN.x - OXP, 0.6, RABAN.y - OYP + 1.9);
   lumRaban.intensity = (16 + 12 * c) * envU.uFort.value * (0.85 + 0.15 * Math.sin(t * 13) * Math.sin(t * 7.3));
   if (colonne) {
@@ -658,7 +698,7 @@ function energie(fini, S, dt) {
     volutes.geometry.attributes.position.needsUpdate = true; volutes.geometry.attributes.taille.needsUpdate = true; volutes.geometry.attributes.alpha.needsUpdate = true;
     volutes.material.uniforms.uEch.value = cam.projectionMatrix.elements[5] * H / 2 * 0.02 * 50;
   }
-  AURA.maj(p, RABAN.taille, c, cam, t, dt, p.visible);
+  AURA.maj(p, RABAN.taille * (S ? Math.max(0.05, etatCristal.pres) : 1), c, cam, t, dt, p.visible);
 }
 function videoA(v, tv) {   // une vidéo jouée calée sur l'horloge du jeu : on la lance au bon moment, puis on la laisse filer
   // (v7) plus jamais de saut en pleine lecture : sur un ordinateur qui peine, chaque saut redécode tout depuis l'image clé et le fait ramer
@@ -773,7 +813,7 @@ function effetsZone(S, sort, dt) {
 
 /* ---------- l'image ---------- */
 function rendre(S, dt, sec) {
-  cadrer(dt, S && S.etat !== 'film' && S.etat !== 'go' ? S.h : null);
+  cadrer(dt, S && S.etat !== 'film' && S.etat !== 'go' && !(window.P3 && window.P3.enPrison && window.P3.enPrison(S)) ? S.h : null);   // (v9) le prisonnier voit toute la salle
   decaler(sec ? sec[0] : 0, sec ? sec[1] : 0);
   horloge.t += dt; fondU.uT.value = horloge.t; envU.uT.value = horloge.t;
   fondU.uGris.value = 0;   // (R, 7 déc. 14 h 14) plus jamais de noir et blanc
@@ -793,6 +833,7 @@ function rendre(S, dt, sec) {
         } else p.montrer(false);
       }
       piloterRaban(S, dt);
+      majCristal(S, dt);
       // les boucliers de runes (le mien et ceux de mes amis) : posés sur eux à chaque image
       BOUC.cameraQ.copy(cam.quaternion);
       for (const ro of ['pisteur', 'alchimiste', 'barde', 'sage']) {
@@ -810,7 +851,9 @@ function rendre(S, dt, sec) {
   }
   for (const r in persos) if (persos[r].visible) persos[r].mix.update(dt);
   for (const n in village) if (village[n].visible) village[n].mix.update(dt);
-  if (raban) { defaire(raban); raban.mix.update(dt); ecarter(raban, raban.ecart || 0); poserPieds(raban); }
+  if (raban) { raban.racine.scale.setScalar(1); defaire(raban); raban.mix.update(dt); ecarter(raban, raban.ecart || 0); poserPieds(raban);
+    const pr = S ? etatCristal.pres : 1; if (pr < 0.999) { raban.racine.position.y += (1 - pr) * 2.4; raban.racine.scale.setScalar(Math.max(0.001, pr)); raban.racine.updateMatrixWorld(true); }
+    raban.ombre.material.opacity = 0.55 * pr; }
   // (R, 7 déc. 19 h 46) la partie à viser, pour la tablette qui a l'info : tout le membre doré, des paillettes dorées autour (Elyra)
   let partOr = -1;
   if (S && raban && raban.visible && S.etat === 'combat' && S.h && !(S.h.mort > 0) && window.P3 && window.P3.partMontree) { const x = window.P3.partMontree(S); if (x && x.val >= 0) partOr = x.val; }
@@ -821,10 +864,34 @@ function rendre(S, dt, sec) {
   R.clearDepth();
   R.render(scene, cam);
 }
+// (v9) le cristal (sa pousse, ses fissures), et sur le sol : le quart que le corbeau vise (chez le prisonnier) et sa frappe (partout)
+function majCristal(S, dt) {
+  const P3 = window.P3, cr = S.combat === 2 && P3 ? P3.cristalA(S.su, S.T) : null, T = S.T;
+  fondU.uCorb.value.set(-1, -1, 0, 0);
+  if (!cr || T >= cr.casse) { CRIS.maj(false); }
+  else {
+    const KC = P3.REG.cristal.centre, k = lisse(0.25, 1.25, T - cr.t0), fente = Math.max(0, Math.min(1, (T - cr.tenu) / (cr.casse - cr.tenu)));
+    CRIS.maj(true, monde(KC.x, KC.y, 0).clone(), k, fente, horloge.t);
+  }
+  if (!cr) return;
+  const prison = P3.enPrison(S);
+  for (const p of cr.piques) {
+    if (T < p.tA - 0.01 || T >= p.tI + 1.8) continue;
+    const avert = prison && T < p.tI ? 0.2 + 0.8 * lisse(p.tA, p.tI, T) : 0;
+    const frappe = T >= p.tI - 0.08 ? (T < p.tI ? 1 : Math.max(0, 1 - (T - p.tI) / 1.7)) : 0;
+    fondU.uCorb.value.set(p.quarts[0], p.quarts.length > 1 ? p.quarts[1] : -1, avert, frappe);
+    if (frappe > 0) {   // la lumière de la frappe éclaire les héros qui sont dedans
+      const c = CENTRES_Q[p.quarts[0]]; FX.lum.visible = true; FX.lum.position.copy(monde(c[0], c[1], 1.0)); FX.lum.intensity = 26 * frappe * frappe;
+    }
+    break;
+  }
+}
+function cristalEcran() { const KC = window.P3.REG.cristal.centre; return ecran(KC.x, KC.y, 0.85); }
+function quartEcran(q, z) { const c = CENTRES_Q[q]; return ecran(c[0], c[1], z || 0); }
 function nouveautes(S) {
   for (const e of S.evts) {
     if (e.t <= etat.vuEvt) continue; etat.vuEvt = e.t;
-    if (e.type === 'touche') { etat.rabanGeste = 'touche'; etat.rabanGesteFin = horloge.t + 0.9; }
+    if (e.type === 'touche' && !e.cristal) { etat.rabanGeste = 'touche'; etat.rabanGesteFin = horloge.t + 0.9; }
     if (e.type === 'victoire') S.finT = S.reel;
     if (e.type === 'retour') fondU.uFlash.value = 0.25;
   }
@@ -856,5 +923,5 @@ function signaux() { const l = etat.signaux; etat.signaux = []; return l; }
 // (v7) pour le menu pause et l'adaptation de la qualité : une grosse zone est-elle en train de jouer ? quelle finesse, et que dit l'essai ?
 function zoneJoue() { const v = etat.vidEl; return !!(v && !v.paused && !v.ended); }
 function infoZones() { return { niv: nivZ, voulu: nivVoulu, essai: ESSAI, derniere: etat.dernZone || null, px: [2880, 1920, 1280][nivZ] }; }
-window.Monde = { signaux, placer, rendre, peint, ecran, ppm, versSol, centrePartie, partieSous, rabanMain, persoPoint, demarrer, changerRole, pret, VID, progres, PL: () => PL, PARTS, VILLAGEOIS_DE, ECH, zoneJoue, infoZones,
-  _: { BOUC, AURA, PAIL, VID, ZN, CAM, persos, village, get raban() { return raban; }, cam, R, fondU, OCC, FX, etat, RABAN, scene } };
+window.Monde = { cristalEcran, quartEcran, CENTRES_Q, presenceRaban: () => etatCristal.pres, signaux, placer, rendre, peint, ecran, ppm, versSol, centrePartie, partieSous, rabanMain, persoPoint, demarrer, changerRole, pret, VID, progres, PL: () => PL, PARTS, VILLAGEOIS_DE, ECH, zoneJoue, infoZones,
+  _: { CRIS, BOUC, AURA, PAIL, VID, ZN, CAM, persos, village, get raban() { return raban; }, cam, R, fondU, OCC, FX, etat, RABAN, scene } };

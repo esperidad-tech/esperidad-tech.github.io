@@ -1,6 +1,22 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 0 h 50 ; essai en vraie 3D : 8 décembre, 0 h 49)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 0 h 55 ; essai en vraie 3D : 8 décembre, 0 h 49)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**8 décembre, 0 h 50 — PHASE 3 CONTRE RABAN, VERSION 9 : LE CRISTAL (GO DE ROMAIN À 0 H 06 ET 0 H 24) : EN LIGNE, PAS ENCORE JOUÉE** —
+https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796687519-1fca`). Le rebondissement choisi par Romain : **quatre fois (une par héros),
+Raban enferme un héros dans un cristal au centre** ; pendant **25 s**, plus rien d'autre : Raban vole en **corbeau d'énergie** et **pique sur un des
+quatre quarts de la salle** (l'arbre, la fontaine, la statue, la lanterne ; le rond dépasse de 0,8 m ; parfois **deux quarts** : il se dédouble) ;
+**seul le prisonnier voit le quart** (vue d'ensemble, facettes de cristal sur les bords) et **le crie** ; les autres prennent **60 points** s'ils y
+sont ; **tirer sur le cristal = un coup juste sur Raban** ; le cristal **se fissure** (pas de chiffres) puis **éclate**. Vie de Raban **25/50/72**.
+Tout : Bible **§ 18.36** et `jeu/maquettes/phase3-raban/LISEZ-MOI.md` (en tête). Essais : `tests/regles.js verif`, `tests/cristal.py`,
+`tests/webkit_cristal.py`. **Attendu de Romain** : son avis en jouant (les temps, les 60 points, la lisibilité du quart chez le prisonnier, le corbeau,
+le cristal). **En discussion, rien de construit, pas de go** : le bouquet final (le code lance une dernière phase, Raban en boule d'énergie ; la
+dernière idée de Claude, « chacun protège un ami », est sans réponse).
+**⚠ GITHUB : PAS ENVOYÉ.** Cette conversation n'a pas le droit d'écrire sur `brumeval-sources` (refus du dépôt ; Claude n'a pas cherché à le
+contourner). Le travail est un seul commit local par-dessus `5355822`. **Copie de secours** : le correctif complet (sources, essais, Bible § 18.36,
+LISEZ-MOI, cette entrée) est publié dans la page elle-même, `sources/phase3-v9-cristal.patch.txt` (lire avec l'outil Artifact, `path`) ;
+**à appliquer par la prochaine conversation qui a GitHub** (`git am` sur `brumeval-sources`), puis reconstruire (`python3 construire.py`) : la page
+en ligne a déjà la version 9.
 
 **8 décembre, 0 h 05 — PHASE 3 CONTRE RABAN, VERSION 8 : LES SONS ET LA VOIX DE RABAN (RETOURS DE ROMAIN DE 23 H 31 ET 23 H 42) : EN LIGNE,
 PAS ENCORE JOUÉE** — https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796684702-a0d7`). La partie à viser change moins vite à la

@@ -20,6 +20,143 @@ function eclairs(c, S) {
   c.restore();
 }
 
+
+/* ==========================================================
+   (v9, R 8 déc. 0 h 24) LE CRISTAL ET LE CORBEAU, par-dessus la 3D
+   - le CORBEAU D'ÉNERGIE (R : « un corbeau qui pique, avec des grandes ailes… des effets magnifiques d'énergie… toujours rouge ») :
+     peint une fois dans plusieurs poses d'ailes (toiles gardées), puis posé à chaque image : il tourne au-dessus de la salle (à peine
+     visible chez les autres : « presque invisible »), pique sur son quart (on le voit tomber, trop tard pour fuir), remonte ; dédoublé,
+     ils sont deux ;
+   - chez le PRISONNIER : la vue à travers le cristal (R : « des multiples facettes… lisible avant tout, juste joli ») — des facettes sur
+     les bords seulement, le milieu net ; des fissures qui avancent (l'horloge du cristal) ; puis tout vole en éclats ;
+   - les éclats, la frappe, les coups sur le cristal.
+   ========================================================== */
+var POSES = {};
+function spriteCorbeau(f, s) {   // f : les ailes (-1 rabattues vers la queue … 1 levées) ; s : leur ouverture (0,55 … 1)
+  var cle = f.toFixed(2) + '|' + s.toFixed(2); if (POSES[cle]) return POSES[cle];
+  var L = 640, Hh = 420, cv = toile(L, Hh), x = cv.getContext('2d'); x.translate(L / 2, Hh / 2 - 10);
+  var tipY = -20 - 70 * f, aile = function (d) {   // d = -1 : l'aile gauche ; 1 : la droite
+    var Wx = d * 118 * s, Wy = -52 - 34 * f, Tx = d * 255 * s, Ty = tipY;
+    x.moveTo(d * 20, -32);
+    x.bezierCurveTo(d * 60 * s, -70 - 10 * f, Wx - d * 20, Wy - 18, Wx, Wy);
+    x.bezierCurveTo(Wx + d * 60 * s, Wy - 6, Tx - d * 30 * s, Ty - 16, Tx, Ty);
+    for (var i = 0; i < 5; i++) {   // les cinq grandes plumes du bout de l'aile, comme des doigts
+      var fx = Tx - d * i * 24 * s, fy = Ty + 6 + i * 13 + (f < 0 ? -i * 4 * f : 0), nx = fx - d * 12 * s, ny = fy - 2 + 16;
+      if (i) x.lineTo(fx, fy);
+      x.lineTo(fx - d * 6 * s, fy + 22); x.lineTo(nx, ny);
+    }
+    x.bezierCurveTo(d * 120 * s, 22 - 18 * f, d * 70 * s, 30 - 10 * f, d * 36, 24);
+    x.lineTo(d * 20, 10);
+  };
+  var forme = function () {
+    x.beginPath(); aile(-1); x.closePath(); x.moveTo(0, 0); aile(1); x.closePath();
+    x.moveTo(26, 0); x.ellipse(0, 0, 26, 60, 0, 0, Math.PI * 2);   // le corps
+    x.moveTo(22, -60); x.arc(0, -60, 22, 0, Math.PI * 2);         // la tête
+    x.moveTo(-9, -76); x.lineTo(0, -112); x.lineTo(9, -76); x.closePath();   // le bec
+    x.moveTo(-16, 48); x.lineTo(-44, 128); x.lineTo(-22, 120); x.lineTo(-12, 140); x.lineTo(0, 128); x.lineTo(12, 140); x.lineTo(22, 120); x.lineTo(44, 128); x.lineTo(16, 48); x.closePath();   // la queue en éventail
+  };
+  // 1. la lueur (floue, rouge profond) ; 2. le corps d'énergie (cœur clair, bords rouges) ; 3. les plumes et le liseré
+  x.save(); x.filter = 'blur(14px)'; x.globalAlpha = 0.9; x.fillStyle = 'rgb(255,30,20)'; forme(); x.fill(); x.restore();
+  var g = x.createRadialGradient(0, -20, 6, 0, -10, 260); g.addColorStop(0, 'rgba(255,235,220,1)'); g.addColorStop(0.18, 'rgba(255,120,90,0.95)'); g.addColorStop(0.5, 'rgba(255,40,30,0.85)'); g.addColorStop(1, 'rgba(150,0,10,0.75)');
+  x.fillStyle = g; forme(); x.fill();
+  x.strokeStyle = 'rgba(255,225,215,0.85)'; x.lineWidth = 2.2; forme(); x.stroke();
+  x.strokeStyle = 'rgba(255,240,230,0.5)'; x.lineWidth = 1.4;
+  [-1, 1].forEach(function (d) { for (var i = 0; i < 7; i++) { var k = i / 6; x.beginPath(); x.moveTo(d * (24 + 90 * k) * s, -40 - 20 * f * k); x.lineTo(d * (60 + 190 * k) * s, (-10 - 60 * f) * k + 30 - 10 * k); x.stroke(); } });
+  x.fillStyle = '#fff'; x.beginPath(); x.arc(-7, -64, 3.2, 0, Math.PI * 2); x.arc(7, -64, 3.2, 0, Math.PI * 2); x.fill();   // les yeux, blancs
+  POSES[cle] = cv; return cv;
+}
+function ciel(t, k) { var a = t * 0.9 + k * Math.PI; return [12 + Math.cos(a) * 3.4, 7.5 + Math.sin(a) * 1.5, 3.5 + 0.3 * Math.sin(t * 1.7 + k)]; }
+function melange(a, b, q, arc) { return [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, a[2] + (b[2] - a[2]) * q + (arc || 0) * Math.sin(q * Math.PI)]; }
+// où est le corbeau (k = 0) et son double (k = 1) au temps T : [x, y, z] (en pas, z en mètres), et sa pose ; null : pas là
+function corbeau(cr, T, k) {
+  var u = T - cr.t0, R = [12, 8.0, 2.2], C = Monde.CENTRES_Q;
+  if (u < 0.45 || T >= cr.fin - 0.4) return null;
+  if (T >= cr.casse + 0.2) return k ? null : {p: melange(ciel(T, 0), R, lisse01((T - cr.casse - 0.2) / (cr.fin - 0.6 - cr.casse)), 0), pique: false};   // il redescend à sa place
+  if (u < 1.6) return k ? null : {p: melange(R, ciel(T, 0), lisse01((u - 0.45) / 1.15), 1.2), pique: false};   // il sort de Raban et monte
+  var pq = null; for (var i = 0; i < cr.piques.length; i++) if (cr.piques[i].tA <= T) pq = cr.piques[i];
+  if (k === 1 && (!pq || pq.quarts.length < 2 || T >= pq.tI)) return null;
+  if (pq && T >= pq.tI - 0.45 && T < pq.tI) {   // le piqué : il plonge sur le milieu de son quart
+    var q = (T - (pq.tI - 0.45)) / 0.45, c = C[pq.quarts[k]]; return {p: melange(ciel(pq.tI - 0.45, k), [c[0], c[1], 0.3], q * q, 0), pique: true};
+  }
+  if (pq && T >= pq.tI && T < pq.tI + 1.0) {   // il a éclaté au sol ; il se reforme et remonte
+    if (T < pq.tI + 0.15) return null; var c0 = C[pq.quarts[0]]; return {p: melange([c0[0], c0[1], 0.4], ciel(T, 0), lisse01((T - pq.tI - 0.15) / 0.85), 0.6), pique: false};
+  }
+  if (k === 1) return {p: melange(ciel(T, 0), ciel(T, 1), lisse01((T - pq.tA) / 0.7), 0.4), pique: false};   // il se dédouble
+  return {p: ciel(T, 0), pique: false};
+}
+function lisse01(q) { q = cl(q, 0, 1); return q * q * (3 - 2 * q); }
+var dernierCorbeau = {};
+function corbeaux(c, S, crP) {
+  var cr = S.combat === 2 ? P3.cristalA(S.su, S.T) : null; if (!cr) { dernierCorbeau = {}; return; }
+  var prison = P3.enPrison(S), t = S.reel;
+  for (var k = 0; k < 2; k++) {
+    var o = corbeau(cr, S.T, k); if (!o) { delete dernierCorbeau[k]; continue; }
+    var e = Monde.ecran(o.p[0], o.p[1], o.p[2]), a = Monde.ecran(o.p[0], o.p[1], 0), b = Monde.ecran(o.p[0], o.p[1], 1), ppm = Math.abs(a[1] - b[1]);
+    var av = dernierCorbeau[k], ang = av ? Math.atan2(e[1] - av[1], e[0] - av[0]) : -Math.PI / 2;
+    if (av && Math.hypot(e[0] - av[0], e[1] - av[1]) < 0.3) ang = av[2]; dernierCorbeau[k] = [e[0], e[1], ang];
+    var envergure = (o.pique ? 6.2 : 4.4) * ppm, sp, al;
+    if (o.pique) { sp = spriteCorbeau(-0.8, 0.62); al = 1; }
+    else { var fl = Math.sin(t * 2.4 * Math.PI * 2 / 2.4 + k); sp = spriteCorbeau(Math.round(fl * 4) / 4, 1 - 0.1 * Math.abs(fl)); al = prison ? 0.95 : 0.4; }   // (R) chez les autres : à peine visible
+    var sc = envergure / 510;
+    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = al; c.translate(e[0], e[1]); c.rotate(ang + Math.PI / 2);
+    c.drawImage(sp, -sp.width / 2 * sc, -(sp.height / 2 - 10) * sc, sp.width * sc, sp.height * sc); c.restore();
+    if (Math.random() < (o.pique ? 1 : 0.5)) Eff.ajouter({x: e[0] + (Math.random() - 0.5) * envergure * 0.5, y: e[1] + (Math.random() - 0.5) * envergure * 0.2, vx: (Math.random() - 0.5) * 30, vy: -10 - Math.random() * 30, max: 0.6, r: 2.5, rgb: Math.random() < 0.6 ? '255,50,30' : '255,170,140'});   // une traînée d'étincelles
+  }
+}
+// la vue à travers le cristal (le prisonnier) : des facettes sur les bords, le milieu net ; les fissures avancent ; tout vole en éclats
+var FACETTES = null;
+function facettesDe(W, H) {
+  if (FACETTES && FACETTES.W === W && FACETTES.H === H) return FACETTES;
+  var r = Math.random, l = [], n = 26;   // des triangles plantés le long du bord, pointe vers le milieu
+  for (var i = 0; i < n; i++) {
+    var a = i / n * TAU + (r() - 0.5) * 0.12, b = (i + 1) / n * TAU + (r() - 0.5) * 0.12;
+    var bord = function (an) { var cx = Math.cos(an), cy = Math.sin(an), k = Math.min(Math.abs((W / 2 + 4) / (cx || 1e-6)), Math.abs((H / 2 + 4) / (cy || 1e-6))); return [W / 2 + cx * k, H / 2 + cy * k]; };
+    var m = (a + b) / 2, prof = 0.8 + r() * 0.1, pa = bord(a), pb = bord(b), pm = bord(m);   // (R : « lisible avant tout ») les facettes restent sur les bords
+    var pt = [W / 2 + (pm[0] - W / 2) * prof, H / 2 + (pm[1] - H / 2) * prof];
+    l.push({p: [pa, pb, pt], lum: r(), ph: r() * 6, dir: [Math.cos(m), Math.sin(m)]});
+  }
+  // les fissures : courtes, en zigzag, qui partent du bord et restent près du bord (jamais au milieu), avec une petite branche
+  var fentes = [], u = Math.min(W, H);
+  for (i = 0; i < 12; i++) { var an = r() * TAU, pts = [], cx0 = Math.cos(an), cy0 = Math.sin(an), k0 = Math.min(Math.abs((W / 2) / (cx0 || 1e-6)), Math.abs((H / 2) / (cy0 || 1e-6)));
+    var x0 = W / 2 + cx0 * k0, y0 = H / 2 + cy0 * k0, dir = Math.atan2(H / 2 - y0, W / 2 - x0);
+    for (var j = 0; j < 5; j++) { pts.push([x0, y0]); var tu = dir + (r() - 0.5) * 1.5; x0 += Math.cos(tu) * u * 0.035; y0 += Math.sin(tu) * u * 0.035; }
+    var bi = 2, br = [pts[bi]], bx0 = pts[bi][0], by0 = pts[bi][1]; for (j = 0; j < 2; j++) { var tb = dir + (r() < 0.5 ? 1 : -1) * (0.8 + r() * 0.5); bx0 += Math.cos(tb) * u * 0.03; by0 += Math.sin(tb) * u * 0.03; br.push([bx0, by0]); }
+    fentes.push({pts: pts, br: br, quand: i / 12 * 0.9 + r() * 0.06}); }
+  FACETTES = {W: W, H: H, l: l, fentes: fentes}; return FACETTES;
+}
+function facettes(c, S, W, H) {
+  var cr = S.combat === 2 ? P3.cristalA(S.su, S.T) : null; if (!cr || cr.prisonnier !== S.moi) return;
+  var T = S.T, u = T - cr.t0, F = facettesDe(W, H), t = S.reel;
+  var entre = lisse01((u - 0.4) / 0.8), sortie = T >= cr.casse ? (T - cr.casse) / 0.6 : 0; if (sortie >= 1 || entre <= 0) return;
+  var fente = cl((T - cr.tenu) / (cr.casse - cr.tenu), 0, 1), pouls = fente > 0.82 ? Math.pow(Math.sin(t * (6 + 10 * (fente - 0.82) / 0.18)) * 0.5 + 0.5, 2) : 0;
+  c.save();
+  // un voile rose très léger sur les bords (on est dans le cristal), jamais au milieu
+  var vg = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, Math.max(W, H) * 0.62);
+  vg.addColorStop(0, 'rgba(120,10,30,0)'); vg.addColorStop(1, 'rgba(120,10,30,' + (0.35 * entre * (1 - sortie)) + ')'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
+  c.globalCompositeOperation = 'lighter';
+  F.l.forEach(function (f) {
+    var dx = f.dir[0] * sortie * W * 0.4, dy = f.dir[1] * sortie * H * 0.4, al = entre * (1 - sortie);
+    c.beginPath(); f.p.forEach(function (q, i) { var x = q[0] + dx, y = q[1] + dy; if (i) c.lineTo(x, y); else c.moveTo(x, y); }); c.closePath();
+    var reflet = 0.5 + 0.5 * Math.sin(t * 0.9 + f.ph);
+    var g = c.createLinearGradient(f.p[0][0], f.p[0][1], f.p[2][0], f.p[2][1]);
+    g.addColorStop(0, 'rgba(255,120,140,' + (0.16 + 0.12 * f.lum) * al + ')'); g.addColorStop(1, 'rgba(255,220,230,' + (0.03 + 0.07 * reflet) * al + ')');
+    c.fillStyle = g; c.fill();
+    c.strokeStyle = 'rgba(255,235,240,' + (0.18 + 0.22 * reflet + 0.3 * pouls) * al + ')'; c.lineWidth = 1.2; c.stroke();
+  });
+  // les fissures : elles avancent avec le temps du cristal
+  c.lineCap = 'round';
+  F.fentes.forEach(function (fe) {
+    var k = cl((fente - fe.quand) / 0.12, 0, 1); if (k <= 0) return;
+    var n = Math.max(2, Math.ceil(fe.pts.length * k)); c.beginPath();
+    for (var i = 0; i < n; i++) { var q = fe.pts[i]; if (i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }
+    if (k >= 1) { c.moveTo(fe.br[0][0], fe.br[0][1]); for (i = 1; i < fe.br.length; i++) c.lineTo(fe.br[i][0], fe.br[i][1]); }
+    c.strokeStyle = 'rgba(255,90,120,' + 0.3 * (1 - sortie) + ')'; c.lineWidth = 5; c.stroke();
+    c.strokeStyle = 'rgba(255,245,248,' + (0.8 + 0.2 * pouls) * (1 - sortie) + ')'; c.lineWidth = 1.4; c.stroke();
+  });
+  if (pouls > 0) { c.fillStyle = 'rgba(255,200,215,' + 0.1 * pouls + ')'; c.fillRect(0, 0, W, H); }
+  c.restore();
+}
+
 /* ---------- la vibration (R, 7 déc. 15 h 10) ---------- */
 var tic = null;
 function vibrer(ms) {
@@ -33,7 +170,7 @@ function vibrer(ms) {
 
 /* ---------- les attaques des héros ---------- */
 function trajet(S, s, role, depart) {
-  var arrivee = Monde.centrePartie(s.part), k, a, b, hautA;
+  var arrivee = s.cristal || (SG.S && SG.S.cristal && SG.S.T < SG.S.cristal.casse) ? Monde.cristalEcran() : Monde.centrePartie(s.part), k, a, b, hautA;   // (v9) pendant un cristal, on tire sur le cristal
   if (s.retour) { a = arrivee; b = piedsHeros(S); k = cl(s.t / REG.sort.retour, 0, 1); hautA = V.T * 0.6; }
   else { a = depart || Monde.persoPoint(role, role === 'barde' || role === 'sage' ? 'RightHand' : 'RightHand') || P(s.x, s.y, 1.2); b = arrivee; k = cl(s.t / REG.sort.vol, 0, 1); hautA = role === 'pisteur' ? V.T * 0.3 : role === 'alchimiste' ? V.T * 1.6 : V.T * 0.8; }
   var kk = role === 'pisteur' && !s.retour ? 1 - Math.pow(1 - k, 1.6) : k;
@@ -51,15 +188,17 @@ function mesAttaques(c, S) {
 var vuAmi = {};
 function attaquesAmis(c, S) {   // pour l'image seulement : elles tapent au hasard (même horloge que leurs gestes dans monde.js)
   if (S.etat !== 'combat' || S.attente > 0) return;
-  var i = 0;
+  var i = 0, crA = S.cristal && S.T < S.cristal.casse ? S.cristal : null;
+  if (S.cristal && !crA) return;   // (v9) Raban revient : on attend
   ['pisteur', 'alchimiste', 'barde', 'sage'].forEach(function (ro) {
     if (ro === S.moi) return;
     var a = S.amis[ro], per = 3.6 + i * 0.55, ph = (S.reel + i * 1.3) % per, cyc = Math.floor((S.reel + i * 1.3) / per); i++;
     if (!a || (S.seul && a.mort > 0)) return;
+    if (crA && (crA.prisonnier === ro || S.T < crA.tenu)) return;   // (v9) le prisonnier ne tire pas ; les autres attendent que le cristal soit pris
     if (S.combat === 2 && S.seul && a.boss <= 0) return;
     var part = Math.floor(bruit(cyc * 3 + i * 17) * 6), dep = Monde.persoPoint(ro, 'RightHand') || P(a.x, a.y, 1.2);
-    if (ph < 0.5) attaque(c, S, ro, {t: ph, part: part, x: a.x, y: a.y}, trajet(S, {t: ph, part: part}, ro, dep), false);
-    else if (vuAmi[ro] !== cyc && ph < 0.7) { vuAmi[ro] = cyc; var q = Monde.centrePartie(part); Eff.gerbe(q[0], q[1], 7, {rgb: ROLES[ro].rgb, vit: 90, vie: 0.35, r: 2.4}); }
+    if (ph < 0.5) attaque(c, S, ro, {t: ph, part: part, x: a.x, y: a.y}, trajet(S, {t: ph, part: part, cristal: !!crA}, ro, dep), false);
+    else if (vuAmi[ro] !== cyc && ph < 0.7) { vuAmi[ro] = cyc; var q = crA ? Monde.cristalEcran() : Monde.centrePartie(part); Eff.gerbe(q[0], q[1], 7, {rgb: ROLES[ro].rgb, vit: 90, vie: 0.35, r: 2.4}); }
   });
 }
 
@@ -130,6 +269,7 @@ function iconeLieu3(c, x, y, s, i) {
   var k = Math.min(s * 1.25 / im.naturalWidth, s * 1.25 / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
   c.drawImage(im, x - w / 2, y - h / 2, w, h);
 }
+function iconeQuart(c, x, y, s, q) { if (q < 3) iconeLieu3(c, x, y, s, q); else emoji(c, '🌳', x, y, s * 0.95); }   // (v9) l'arbre n'a pas de découpe
 function bulle(c, S, ctx) {
   var bu = S.bulle; ctx.boites = [];
   if (!bu) return;
@@ -140,6 +280,9 @@ function bulle(c, S, ctx) {
     s = Math.max(30, V.T * 1.0); pad = 7;
     larg = x.quoi === 'zone' ? s * 1.3 + pad * 2 : s * 2 + pad * 3; hautB = s * 1.3 + pad * 2;
     cx = tv[0]; cy = tv[1] - V.T * 0.35;
+  } else if (x && x.quoi === 'corbeau') {   // (v9) le robot enfermé crie le quart (l'objet de la salle : la lanterne, la statue, la fontaine, l'arbre)
+    var tc = Monde.persoPoint(bu.de, 'Head') || Monde.cristalEcran(); s = Math.max(30, V.T * 1.0); pad = 7;
+    larg = x.val.length * s * 1.3 + pad * 2; hautB = s * 1.3 + pad * 2; cx = tc[0]; cy = tc[1] - V.T * 0.9;
   } else {
     var tete = Monde.persoPoint(bu.de, 'Head') || pointAmi(bu.de), txt = texteCri(bu), big = !!bu.sym; fs = Math.max(15, Math.round(V.T * 0.46));
     c.font = '900 ' + (big ? fs * 1.8 : fs) + 'px Nunito,' + EMO;
@@ -153,13 +296,16 @@ function bulle(c, S, ctx) {
     if (o.x < V.W / 2) bx = Math.max(bx, o.x + o.r + 6); else bx = Math.min(bx, o.x - o.r - 6 - larg);
   });
   c.save(); c.translate(cx, by + hautB); c.scale(sc, sc); c.translate(-cx, -(by + hautB));
-  var fond2 = mega ? 'rgba(70,10,14,.94)' : 'rgba(250,246,235,.97)';
+  var corb = !!(x && x.quoi === 'corbeau'), fond2 = mega || corb ? 'rgba(70,10,14,.94)' : 'rgba(250,246,235,.97)';
   c.fillStyle = fond2; rr(c, bx, by, larg, hautB, 11); c.fill();
-  c.strokeStyle = mega ? 'rgba(255,70,60,' + (0.6 + 0.4 * Math.sin(t * 18)) + ')' : bu.type === 'ami' ? ROLES[bu.de].c : '#11141d'; c.lineWidth = mega || bu.type === 'ami' ? 3 : 2; c.stroke();
+  c.strokeStyle = mega || corb ? 'rgba(255,70,60,' + (0.6 + 0.4 * Math.sin(t * 18)) + ')' : bu.type === 'ami' ? ROLES[bu.de].c : '#11141d'; c.lineWidth = mega || bu.type === 'ami' ? 3 : 2; c.stroke();
   var qx = cl(cx, bx + 12, bx + larg - 12);
   c.beginPath(); c.moveTo(qx - 7, by + hautB - 1); c.lineTo(cx, by + hautB + 9); c.lineTo(qx + 7, by + hautB - 1); c.fillStyle = fond2; c.fill();
   var my = by + hautB / 2;
-  if (bu.type === 'villageois') {
+  if (corb) {
+    x.val.forEach(function (q, i) { iconeQuart(c, bx + pad + s * 0.65 + i * s * 1.3, my, s, q); });
+    var reste2 = cl((x.tFin - S.T) / (x.tFin - x.tA), 0, 1); c.fillStyle = '#ff5a4a'; c.fillRect(bx + 9, by + hautB - 4.5, (larg - 18) * reste2, 2.5);
+  } else if (bu.type === 'villageois') {
     var x1 = bx + pad + (x.quoi === 'zone' ? s * 0.65 : s / 2), x2 = bx + pad * 2 + s * 1.5;
     if (x.quoi === 'zone') iconeLieu3(c, x1, my, s, x.val);
     else { teteRonde(c, x1, my, s * 0.9, x.cible); emoji(c, '🛡️', x2, my, s * 0.8); }
@@ -191,7 +337,33 @@ function nouveautes(S) {
   S.evts.forEach(function (e) {
     if (e._d) return; e._d = 1;
     var R = ROLES[S.moi], hp = piedsHeros(S);
-    if (e.type === 'touche') {
+    if (e.type === 'touche' && e.cristal) {   // (v9) un coup sur le cristal : des éclats roses, une petite onde
+      var qc = Monde.cristalEcran();
+      Eff.gerbe(qc[0], qc[1], 22, {rgb: R.rgb, vit: 260, vie: 0.45, r: 3, sorte: 't', blanc: 0.8});
+      Eff.gerbe(qc[0], qc[1], 12, {rgb: '255,190,210', vit: 200, vie: 0.7, r: 4, sorte: 'e', g: 300});
+      Eff.onde(qc[0], qc[1], T * 0.3, T * 1.6, 0.4, '255,200,215', 3);
+    } else if (e.type === 'cristal') {   // l'enlèvement : un éclair rouge, le héros happé au centre
+      var c0 = Monde.cristalEcran();
+      Eff.gerbe(c0[0], c0[1], 60, {rgb: '255,60,70', vit: 300, vie: 0.8, r: 3.5, sorte: 't', blanc: 0.6});
+      Eff.onde(c0[0], c0[1], T * 0.4, T * 4, 0.7, '255,90,110', 5, K); Eff.onde(c0[0], c0[1], T * 0.2, T * 2.4, 0.5, '255,220,230', 3);
+      if (e.moi) { vibrer(300); Eff.secouer(8); }
+    } else if (e.type === 'cristalCasse') {   // le cristal éclate : les éclats partent dans tous les sens
+      var c1 = Monde.cristalEcran();
+      Eff.gerbe(c1[0], c1[1] - T * 0.4, 70, {rgb: '255,200,215', vit: 420, vie: 1.1, r: 5, sorte: 'e', g: 420});
+      Eff.gerbe(c1[0], c1[1] - T * 0.4, 40, {rgb: '255,90,110', vit: 300, vie: 0.7, r: 3, sorte: 't', blanc: 0.9});
+      Eff.onde(c1[0], c1[1], T * 0.4, T * 3.6, 0.6, '255,230,235', 5, K); Eff.gerbe(c1[0], c1[1] - T * 0.4, 14, {rgb: '255,235,240', vit: 60, vie: 0.5, r: 14});
+      if (e.moi) vibrer(120);
+    } else if (e.type === 'corbeau') {   // la frappe : l'énergie rouge sur le quart (le sol : monde.js), des gerbes, des ondes
+      e.quarts.forEach(function (q) {
+        var cq = Monde.quartEcran(q), C = Monde.CENTRES_Q[q];
+        Eff.onde(cq[0], cq[1], T * 0.5, T * 7, 0.8, '255,80,50', 7, K); Eff.onde(cq[0], cq[1], T * 0.3, T * 4.5, 0.6, '255,220,200', 3, K);
+        for (var i = 0; i < 45; i++) { var gx = C[0] + (Math.random() - 0.5) * 6, gy = C[1] + (Math.random() - 0.5) * 5.5; if (!P3.dansSol(gx, gy) || P3.quartDe(gx, gy) !== q) continue;
+          var gp = P(gx, gy, 0); Eff.ajouter({x: gp[0], y: gp[1], vx: (Math.random() - 0.5) * 50, vy: -140 - Math.random() * 200, g: 240, max: 1.0, r: 3.2, rgb: Math.random() < 0.5 ? '255,50,35' : '255,180,150'}); }
+      });
+      if (e.touche) { vibrer(1000); Eff.secouer(10); } else vibrer(15);
+    } else if (e.type === 'rabanRevient') {
+      var rr2 = Monde.rabanMain(-1); Eff.gerbe(rr2[0], rr2[1], 40, {rgb: '255,50,40', vit: 260, vie: 0.7, r: 3, sorte: 't'});
+    } else if (e.type === 'touche') {
       var q = Monde.centrePartie(e.part);
       Eff.gerbe(q[0], q[1], 26, {rgb: R.rgb, vit: 320, vie: 0.5, r: 3, sorte: 't', blanc: 0.8});
       Eff.gerbe(q[0], q[1], 14, {rgb: '255,90,60', vit: 220, vie: 0.8, r: 4, sorte: 'e', g: 300});
@@ -223,6 +395,7 @@ function nouveautes(S) {
     else if (e.type === 'soigne') { Eff.gerbe(hp[0], hp[1], 24, {rgb: '110,240,140', vit: 80, vie: 0.8, r: 3, monte: 80}); Eff.onde(hp[0], hp[1], 4, T * 1.3, 0.5, '110,240,140', 3, K); }
     else if (e.type === 'bouclier') Eff.onde(hp[0], hp[1], T * 0.3, T * 1.4, 0.4, '255,215,140', 4);
     else if (e.type === 'mort') { Eff.gerbe(hp[0], hp[1], 30, {rgb: '255,100,80', vit: 200, vie: 0.7, r: 3, sorte: 't'}); Eff.secouer(9); }
+    else if (e.type === 'relais' && e.quart !== undefined) { var cr3 = Monde.quartEcran(e.quart); Eff.onde(cr3[0], cr3[1], T * 0.3, T * 3, 0.5, '255,214,90', 4, K); }   // (v9) mode seul : j'ai crié ce quart
     else if (e.type === 'relais') Eff.onde(hp[0], hp[1] - T * 0.4, T * 0.3, T * 2.2, 0.5, '255,214,90', 3);
     else if (e.type === 'symbole') { Eff.gerbe(V.W / 2, 60, 40, {rgb: '255,214,90', vit: 260, vie: 0.9, r: 3, sorte: 't'}); }
     else if (e.type === 'victoire') { var cc = Monde.centrePartie(1); Eff.gerbe(cc[0], cc[1], 120, {rgb: '255,220,160', vit: 420, vie: 1.4, r: 4, sorte: 't'}); Eff.onde(cc[0], cc[1], 10, V.W * 0.8, 1.4, '255,230,200', 8); Eff.secouer(16); }
@@ -259,25 +432,28 @@ function tout(c, S, vue, W, H, joy, ctx) {
   ctx.boites = [];
   var mort = !P3.vivant(S);   // (R, 7 déc. 14 h 14) à terre : on continue de tout voir (les attaques de Raban, les robots), avec le compte à rebours
   nouveautes(S);
-  if (!mort) { partieQuiBouge(c, S); viseur(c, S); monHeros(c, S); }
+  var crT = S.combat === 2 ? P3.cristalA(S.su, S.T) : null, prison = P3.enPrison(S);
+  if (!mort && !prison) { partieQuiBouge(c, S); if (!crT) viseur(c, S); monHeros(c, S); }
   eclairs(c, S);
   attaquesAmis(c, S);
   mesAttaques(c, S);
+  corbeaux(c, S);
   Eff.dessiner(c);
   if (!mort) bulle(c, S, ctx); else aTerre(c, S);
+  facettes(c, S, W, H);   // (v9) la vue à travers le cristal, chez le prisonnier
   haut(c, S, W, H);
   c.restore();
-  if (joy && joy.id === null && !mort && joy.rx) {
+  if (joy && joy.id === null && !mort && !prison && joy.rx) {
     c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 2; rond(c, joy.rx, joy.ry, joy.R); c.stroke();
     c.fillStyle = 'rgba(255,255,255,.1)'; rond(c, joy.rx, joy.ry, joy.R * 0.42); c.fill();
   }
-  if (joy && joy.id !== null && !mort) {
+  if (joy && joy.id !== null && !mort && !prison) {
     c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3; rond(c, joy.bx, joy.by, joy.R); c.stroke();
     c.fillStyle = 'rgba(255,255,255,.35)'; rond(c, joy.bx + joy.vx * joy.R, joy.by + joy.vy * joy.R, joy.R * 0.42); c.fill();
   }
   if (S.attente > 0 && S.etat === 'combat') { c.fillStyle = 'rgba(0,0,0,' + (0.35 * S.attente / REG.lancement) + ')'; c.fillRect(0, 0, W, H); }
 }
-function nouvellePartie() { vuAmi = {}; dernierReel = null; departs = {}; Eff.vider(); }
+function nouvellePartie() { vuAmi = {}; dernierReel = null; departs = {}; dernierCorbeau = {}; FACETTES = null; Eff.vider(); }
 G.Dessin = {tout: tout, ROLES: ROLES, VILLAGEOIS: VILLAGEOIS, K: K, DESSUS: DESSUS, versSalle: function (sx, sy) { return Monde.versSol(sx, sy); },
   X: function () { return 0; }, Y: function () { return 0; }, partieSous: function (x, y) { return Monde.partieSous(x, y); },
   centrePartie: function (i) { return Monde.centrePartie(i); }, V: V, nouvellePartie: nouvellePartie};

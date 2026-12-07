@@ -23,6 +23,12 @@ Pilote.prototype.manette = function (S) {
     this.sait['p' + pm.ref] = 1;
     if (this.r() >= this.oubli) { P.viser(S, pm.val); this.connue = true; }
   }
+  // (v9) enfermé dans le cristal : il regarde où le corbeau va piquer et le « crie » (il touche le quart qui s'allume)
+  if (P.enPrison(S)) {
+    var pv = P.piqueVu(S.cristal, T);
+    if (pv && T >= pv.tA + this.relaisDelai && !this.sait['k' + pv.id]) { this.sait['k' + pv.id] = 1; if (this.r() >= this.oubli) pv.quarts.forEach(function (q) { var c = Pilote.CENTRES[q]; P.crierCorbeau(S, c[0], c[1]); }); }
+    return {mx: 0, my: 0};
+  }
   // (v3) il ne voit qu'une bulle à la fois, comme le joueur
   var bu = S.bulle;
   if (bu && T >= bu.debut + (bu.type === 'ami' ? this.reaction : this.relaisDelai) && !this.sait[bu.cle]) {
@@ -30,7 +36,8 @@ Pilote.prototype.manette = function (S) {
     if (this.r() >= this.oubli) {
       var x = bu.x;
       if (bu.type === 'ami' && x) {
-        if (x.quoi === 'zone') this.but = {lieu: x.val, fin: T + 6};
+        if (x.quoi === 'corbeau') { var loin = [0, 1, 2, 3].filter(function (q) { return x.val.indexOf(q) < 0; }), qq = loin.sort(function (a, b) { return Math.hypot(Pilote.CENTRES[a][0] - h.x, Pilote.CENTRES[a][1] - h.y) - Math.hypot(Pilote.CENTRES[b][0] - h.x, Pilote.CENTRES[b][1] - h.y); })[0]; this.but = {x: Pilote.CENTRES[qq][0], y: Pilote.CENTRES[qq][1], fin: x.tFin + 0.2}; }   // (v9) fuir le quart crié
+        else if (x.quoi === 'zone') this.but = {lieu: x.val, fin: T + 6};
         else if (x.quoi === 'mega') P.bouclier(S);
         else if (x.quoi === 'part') { P.viser(S, x.val); this.connue = true; }
       } else if (bu.type === 'villageois') {
@@ -41,13 +48,14 @@ Pilote.prototype.manette = function (S) {
   }
   // courir à l'endroit sûr
   if (this.but && T < this.but.fin) {
-    var l = REG.lieux[this.but.lieu], dx = l.x - h.x, dy = l.y + 0.8 - h.y, d = Math.hypot(dx, dy);
+    var l = this.but.lieu !== undefined ? {x: REG.lieux[this.but.lieu].x, y: REG.lieux[this.but.lieu].y + 0.8} : this.but, dx = l.x - h.x, dy = l.y - h.y, d = Math.hypot(dx, dy);
     if (d > 0.5) { if (d > 2.5 && h.sautT <= 0) P.sauter(S, dx / d, dy / d); return {mx: dx / d, my: dy / d}; }
   } else this.but = null;
   // se soigner, ou taper
   if (!h.lance) {
     if (h.pv <= 50) P.lancer(S, 'soin');
     else if (S.combat === 1) { if (h.pv > 75 && this.r() < 0.02) P.lancer(S, 'sort'); }
+    else if (S.boss > 0 && S.cristal && T < S.cristal.casse) P.lancer(S, 'sort');   // (v9) pendant un cristal : tout coup sur le cristal compte
     else if (S.boss > 0) {
       if (!this.connue && T - this.depuis > 10) { P.viser(S, Math.floor(this.r() * 6)); this.connue = true; }   // il tente au hasard
       if (this.connue) P.lancer(S, 'sort');
@@ -55,6 +63,7 @@ Pilote.prototype.manette = function (S) {
   }
   return {mx: 0, my: 0};
 };
+Pilote.CENTRES = [[8.8, 5.2], [17.5, 5.0], [15.0, 13.2], [10.4, 12.8]];   // (v9) le milieu de chaque quart, loin des bords (lanterne, statue, fontaine, arbre)
 G.Pilote = Pilote;
 if (typeof module !== 'undefined') module.exports = Pilote;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,7 +1,31 @@
-# La phase 3 contre Raban — LE JEU EN 3D, VERSION 8 (8 décembre 2026, en ligne à 0 h 05 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
+# La phase 3 contre Raban — LE JEU EN 3D, VERSION 9 : LE CRISTAL (8 décembre 2026, en ligne à 0 h 50 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796684702-a0d7`**, 8 déc. 0 h 05).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796687519-1fca`**, 8 déc. 0 h 50).
+
+**8 déc. 0 h 50 — VERSION 9 : LE CRISTAL** (R, 0 h 06 et 0 h 24 : « fabrique-moi la phase 3 avec le cristal », « Vas-y, go ») — Bible § 18.36.
+- **Les règles** (`src/regles.js`) : `REG.cristal` (tous les chiffres, (R)/(C)) ; `suite()` fabrique d'abord `cristaux` (hasard à part,
+  `rngDe('cristaux|' + partie)`) : quatre cristaux, un prisonnier chacun (`prisonnier`), `t0`, `tenu`, `casse`, `fin`, et leurs `piques`
+  (`tA` = ce que voit le prisonnier, `tI` = la frappe, `quarts`) ; les faiblesses, les zones et les boules sautent les fenêtres des cristaux ;
+  `cristaux(S, T)` dans le pas de temps (l'enlèvement, les piqués, l'éclat, le retour : événements `cristal`, `corbeauVise`, `corbeau`,
+  `cristalCasse`, `rabanRevient`) ; `h.prison` (ni bouger, ni sort, ni saut, ni bouclier, rien ne le touche) ; `quartDe`, `horsQuart`, `dansPique`
+  (marge 0,8 m) ; un sort parti pendant un cristal (`tir.cristal`) = un coup juste ; `enPreparation` : pas d'éclairs ; la reprise et `allerC2`
+  ne tombent jamais dedans ; mode seul : `crierCorbeau(S, x, y)` (le prisonnier touche le quart), `robotCorbeau`, le robot enfermé crie le quart
+  (`S.cris`, `quoi: 'corbeau'`) ; plus de cri de partie pendant un cristal. **La vie de Raban : 25 / 50 / 72** (avant 22 / 45 / 65).
+- **La 3D** : `src/cristal3d.js` (le cristal : prismes à six faces, `ShaderMaterial` dos + face, arêtes `EdgesGeometry`, fissures qui apparaissent
+  par morceaux, battement avant l'éclat, lumière rose dedans) ; `src/monde.js` : `majCristal` (le cristal, et `uCorb` = les quarts visés,
+  l'avertissement chez le prisonnier, la frappe partout, dans le fond : fonction `horsQ` du « shader »), `etatCristal.pres` (Raban monte, rétrécit
+  et disparaît ; revient la dernière seconde), le prisonnier flotte au ralenti au centre, la caméra du prisonnier montre toute la salle.
+- **Par-dessus** (`src/dessin3d-corps.js`) : `spriteCorbeau` (le corbeau d'énergie peint une fois par pose d'ailes), `corbeau()` (où il est : il sort
+  de Raban, tourne, se dédouble, pique, remonte, revient), `corbeaux()` (à 40 % chez les autres), `facettes()` (le prisonnier : facettes au bord,
+  fissures qui avancent, tout vole en éclats) ; les tirs vont sur le cristal ; la bulle du robot enfermé montre l'objet du quart (`iconeQuart`).
+- **Les sons** (`src/ecrans.js`, `majSons`) : rien de nouveau ; des morceaux des sons v8 calés sur les temps du cristal (`zone-lanterne` pris à 0,72 s
+  pour la montée des 4 s, à 4,85 s pour le cri du corbeau ; `bouclier` ; `bouclier-impact` à 1,3 s pour l'éclat ; « Méfiez-vous du corbeau… »).
+- **Essais** : `node tests/regles.js verif` (+ les règles du cristal) ; `node tests/regles.js parties=6` ; `python3 tests/cristal.py prisonnier|autre [n]`
+  (photos à chaque moment, le temps avancé à la main) ; `python3 tests/webkit_cristal.py prisonnier|autre` (Safari).
+- **Pas vérifié** : un vrai téléphone, quatre tablettes, les sons à l'oreille.
+- **En discussion, pas construit** : le bouquet final (Bible § 18.36, fin).
+
 
 **8 déc. 0 h 05 — VERSION 8 : LES SONS ET LA VOIX DE RABAN** (version `1796684702-a0d7`) : les retours de Romain (7 déc. 23 h 31 et 23 h 42).
 - **La partie à viser change moins vite à la fin** (R : « à la fin du combat… ça change trop vite les parties à cibler, réduis-moi ça ») :

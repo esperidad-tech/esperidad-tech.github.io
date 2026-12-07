@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 var P3 = window.P3, REG = P3.REG, Dessin = window.Dessin;
-var VERSION = 'contre Raban, version 8 (8 décembre, 0 h 10)';
+var VERSION = 'contre Raban, version 9 : le cristal (8 décembre)';
 var $ = function (id) { return document.getElementById(id); };
 var cv = $('c'), ctx = cv.getContext('2d');
 var S = null, pause = false, finMontree = false, fige = false, enJeu = false;
@@ -143,6 +143,23 @@ function majSons(S) {
     var moi = e.vers === 'moi'; if (moi && !P3.vivant(S)) return;
     jouer('eclair-' + (1 + Math.floor(Math.random() * 4)), {bus: 'sorts', gain: moi ? 0.5 : 0.25, loin: !moi, vitesse: 0.93 + Math.random() * 0.14});
   });
+  // (v9) le cristal : l'enlèvement (le cri du corbeau géant, le cristal qui se lève ; « Méfiez-vous du corbeau… »), chaque piqué (la puissance
+  // qui monte 4 s — la même partout : le son ne dit pas où —, le coup, le cri et les ailes), le cristal qui éclate, Raban qui revient
+  (S.su.cristaux || []).forEach(function (c) {
+    if (T < c.t0 - 1 || T > c.fin + 2 || !enCombat) return;
+    var pose = function (cle, debut, fin, nom, o) {
+      var dedans = T >= debut && T < fin;
+      if (dedans && !cues[cle]) { o = o || {}; o.offset = (o.offset || 0) + (T - debut); o.bus = o.bus || 'sorts'; var h = jouer(nom, o) || {fin: true}; h.finCue = fin; cues[cle] = h; }
+      else if (cues[cle] && !cues[cle].fin && T >= cues[cle].finCue && cues[cle].arreter) cues[cle].arreter(0.4);
+      else if (!dedans && cues[cle] && T < debut) { if (cues[cle].arreter) cues[cle].arreter(0.3); delete cues[cle]; }
+    };
+    pose('kc1' + c.id, c.t0, c.t0 + 2.6, 'zone-lanterne', {offset: 4.85, gain: 0.85});
+    pose('kc2' + c.id, c.t0 + 0.25, c.t0 + 1.7, 'bouclier', {gain: 0.6, fondu: 0.05});
+    if (T >= c.t0 + 0.9 && T < c.t0 + 2 && !cues['kv' + c.id]) { cues['kv' + c.id] = {fin: true}; parler('corbeau', true); }
+    c.piques.forEach(function (p) { pose('kp' + p.id, p.tA, p.tI + 1.15, 'zone-lanterne', {offset: 4.72 - P3.REG.cristal.annonce, gain: 0.9}); });
+    pose('kx' + c.id, c.casse, c.casse + 1.6, 'bouclier-impact', {offset: 1.3, gain: 1});
+    pose('kr' + c.id, c.fin - 1.2, c.fin + 0.6, 'zone-lanterne', {offset: 4.9, gain: 0.55});
+  });
   // un long silence de Raban, hors des gros sorts : il nargue (« Méfiez-vous du corbeau… »)
   if (enCombat && AC.currentTime - derniereVoix > 32 && Math.random() < 0.004 && !Object.keys(cues).some(function (c) { return cues[c] && !cues[c].fin; })) parler('corbeau');
 }
@@ -157,7 +174,8 @@ function surEvt(e) {
   var t = e.type;
   if (t === 'lance') { if (sortEnCours) sortEnCours.arreter(0.1); sortEnCours = jouer(e.quoi === 'soin' ? 'soin' : 'sort', {gain: e.quoi === 'soin' ? 0.9 : 0.85}); }
   else if (t === 'sortCoupe') { if (sortEnCours) sortEnCours.arreter(0.15); sortEnCours = null; }
-  else if (t === 'touche') { jouer('touche-' + (1 + Math.floor(Math.random() * 3)), {gain: 0.9, vitesse: 0.95 + Math.random() * 0.1}); if (Math.random() < 0.3 && AC.currentTime - derniereVoix > 7) parler('touche'); }
+  else if (t === 'touche') { jouer('touche-' + (1 + Math.floor(Math.random() * 3)), {gain: 0.9, vitesse: e.cristal ? 1.25 + Math.random() * 0.1 : 0.95 + Math.random() * 0.1}); if (!e.cristal && Math.random() < 0.3 && AC.currentTime - derniereVoix > 7) parler('touche'); }   // (v9) sur le cristal : plus aigu, et Raban (en corbeau) ne parle pas
+  else if (t === 'corbeau' && e.touche) jouer('zone-touche', {bus: 'sorts', gain: 0.8});
   else if (t === 'rebond') { jouer('rebond-' + (1 + Math.floor(Math.random() * 2)), {gain: 0.8}); if (Math.random() < 0.35 && AC.currentTime - derniereVoix > 10) parler('rebond'); }
   else if (t === 'aie') jouer('aie', {gain: 0.7, vitesse: 0.95 + Math.random() * 0.1});
   else if (t === 'bouclier') { if (bouclierSon) bouclierSon.arreter(0.1); bouclierSon = jouer('bouclier', {gain: 0.8}); }
@@ -203,6 +221,7 @@ cv.addEventListener('pointerdown', function (e) {
   for (var i = 0; i < dctx.boites.length; i++) { var b = dctx.boites[i]; if (e.clientX >= b.x - 6 && e.clientX <= b.x + b.w + 6 && e.clientY >= b.y - 6 && e.clientY <= b.y + b.h + 6) {
     if (S.seul) { if (b.info.quoi === 'zone') P3.relayerZone(S); else P3.relayer(S, b.info.cible); }
     return; } }
+  if (P3.enPrison(S)) { if (S.seul) { var sol = Monde.versSol(e.clientX, e.clientY); if (sol) P3.crierCorbeau(S, sol[0], sol[1]); } return; }   // (v9) enfermé : on ne bouge pas ; seul, on « crie » en touchant le quart
   var p = Dessin.partieSous(e.clientX, e.clientY);
   if (p >= 0 && P3.vivant(S)) { P3.viser(S, p); return; }
   if (e.clientX < W * 0.55 && joy.id === null) {
@@ -305,14 +324,14 @@ $('bReprise').addEventListener('pointerdown', function (e) {
 /* ---------- chaque image : les boutons, le groupe ---------- */
 function cls(el, c, v) { if (el.classList.contains(c) !== !!v) el.classList.toggle(c, !!v); }
 function majInterface() {
-  var en = S && enJeu && S.etat === 'combat', h = S && S.h, viv = S && P3.vivant(S);
-  BOUTONS.forEach(function (id) { cls($(id), 'on', en && viv); });
+  var en = S && enJeu && S.etat === 'combat', h = S && S.h, viv = S && P3.vivant(S), pris = S && P3.enPrison(S);
+  BOUTONS.forEach(function (id) { cls($(id), 'on', en && viv && !pris); });   // (v9) enfermé dans le cristal : plus de boutons (on regarde, on crie)
   cls($('groupe'), 'on', en);   // (7 déc. 14 h 14) mort : on continue de tout voir (le groupe aussi) ; seules les bulles d'info disparaissent
   cls($('bPause'), 'on', enJeu && !finMontree); cls($('bReprise'), 'on', en && S.combat === 2);
   // (R, 7 déc. 14 h 14) plus de noir et blanc à la mort : le combat continue sous nos yeux, le héros est à terre, 15 s
   if (!S || !en) return;
   var c1 = S.combat === 1, sout = S.combat === 2 && S.boss <= 0;
-  cls($('bBouclier'), 'on', en && viv && !c1);   // (R) au premier combat : pas de pierre de protection
+  cls($('bBouclier'), 'on', en && viv && !c1 && !pris);   // (R) au premier combat : pas de pierre de protection
   [['bAttaque', 'sort'], ['bSoin', 'soin']].forEach(function (b) {
     var el = $(b[0]); cls(el, 'eteint', b[1] !== 'soin' && sout);
     el.style.setProperty('--p', h.lance && h.lance.quoi === b[1] ? (h.lance.t / h.lance.dur).toFixed(3) : 0);

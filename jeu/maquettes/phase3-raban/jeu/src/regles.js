@@ -46,8 +46,28 @@ var REG = {
     sorts: {de: [9, 12], a: [3.5, 5.5], mini: 2.5},   // (R, 7 déc. 15 h 10 : un gros sort préparé à la fois, des éclairs entre) (C) le temps d'éclairs entre deux gros sorts
     apres: 0.065, plancher: 0.6},             // (C) ensuite, 6,5 % plus serré chaque minute, jusqu'à 60 %
   reprise: 30,                                // (R) un point de reprise toutes les 30 s environ
-  coups: {court: 22, normal: 45, long: 65}    // (C, v4) la vie de Grosbec, en attaques justes (environ 6 min pour « normal », d'après les robots)
+  coups: {court: 25, normal: 50, long: 72},   // (C, v4) la vie de Grosbec, en attaques justes (environ 6 min pour « normal », d'après les robots) — (v9) 22/45/65 → 25/50/72 : les coups sur le cristal comptent ; sans ça, on gagnait en 5 min 30 avant le quatrième cristal
+  // (v9, R 8 déc. 0 h 24 : « le cristal ») Raban enferme un héros dans un cristal, au centre (là où il était) ; une fois par héros, quatre fois
+  // en tout, sans qu'on puisse l'éviter. Pendant ce temps tout le reste s'arrête : Raban vole en corbeau et pique sur un quart de la salle
+  // (parfois deux d'un coup : il se dédouble) ; seul le prisonnier voit où, et le crie. Les tablettes ne se parlent pas : le cristal dure
+  // un temps fixe (il se fissure, puis éclate) ; un sort qui le touche compte comme un coup juste sur Raban, sur la tablette de celui qui tire.
+  cristal: {debuts: [80, 155, 230, 305], jeu: 5,    // (C) le début des quatre cristaux (± 5 s, le même hasard partout), toutes les 75 s : le premier une fois toutes les attaques connues ; le quatrième avant 6 min (d'après les robots)
+    prise: 1.6, tenu: 25, retour: 2.0,              // (R) environ 25 s dans le cristal ; (C) 1,6 s pour l'enfermer, 2 s pour que Raban revienne
+    premier: 3.0, annonce: 4.0, entre: 1.2,         // (C) le premier piqué annoncé 3 s après le début ; 4 s entre ce que voit le prisonnier et le piqué ; 1,2 s de calme entre deux
+    piques: 4, doubles: [0, 1, 1, 2],               // (R) quatre piqués par cristal ; « de temps en temps il se dédouble » : (C) aucun au premier cristal, puis 1, 1, 2
+    degats: 60, marge: 0.8,                         // (C) 60 points (pas d'un coup : les trois autres ne voient rien) ; (R) le rond dépasse un peu du quart
+    centre: {x: 12, y: 7.5}, sortie: {x: 12, y: 9.6},
+    coupe: {x: 12, y: 10.3}}                        // (R) la salle coupée en quatre : la bande d'or du milieu (x = 12) et le bord du temple (y = 10,3)
 };
+// (v9, R) les quatre quarts de la salle : 0 la lanterne (au fond à gauche), 1 la statue (au fond à droite), 2 la fontaine (devant à droite), 3 l'arbre (devant à gauche)
+var QUARTS = ['lanterne', 'statue', 'fontaine', 'arbre'];
+function quartDe(x, y) { var C = REG.cristal.coupe; return x < C.x ? (y < C.y ? 0 : 3) : (y < C.y ? 1 : 2); }
+function horsQuart(x, y, q) {   // la distance (en mètres) entre ce point et le quart q (0 dedans)
+  var C = REG.cristal.coupe, droite = q === 1 || q === 2, fond = q === 0 || q === 1;
+  var dx = droite ? Math.max(0, C.x - x) : Math.max(0, x - C.x), dy = fond ? Math.max(0, y - C.y) : Math.max(0, C.y - y);
+  return Math.hypot(dx, dy);
+}
+function dansPique(x, y, quarts) { for (var i = 0; i < quarts.length; i++) if (horsQuart(x, y, quarts[i]) <= REG.cristal.marge) return true; return false; }
 var DEFAUT = {
   mode: 'seul',       // 'seul' (trois robots) | 'quatre' (quatre tablettes)
   eclairs2: 10,       // (R : à régler en jouant) dégâts d'un éclair, deuxième combat : 0 | 5 | 10 | 15 | 20
@@ -62,7 +82,7 @@ var DEFAUT = {
 };
 var PARTIES = ['tete', 'torse', 'brasG', 'brasD', 'jambeG', 'jambeD'];   // (R) six parties ; gauche et droite vues de l'écran
 var MOTS = {tete: 'La tête !', torse: 'Le torse !', brasG: 'Bras gauche !', brasD: 'Bras droit !',
-  jambeG: 'Jambe gauche !', jambeD: 'Jambe droite !', lanterne: 'La lanterne !', statue: 'La statue !', fontaine: 'La fontaine !', mega: 'Bouclier, vite !'};
+  jambeG: 'Jambe gauche !', jambeD: 'Jambe droite !', lanterne: 'La lanterne !', statue: 'La statue !', fontaine: 'La fontaine !', arbre: 'L\'arbre !', mega: 'Bouclier, vite !'};
 var SYMS = ['🌙', '⭐', '☀️', '🔑', '🍄', '🐟', '🌳', '🔔', '🎩', '❤️', '🐱'];   // les symboles du jeu
 
 /* ---------- le hasard partagé (le même sur les quatre tablettes) ---------- */
@@ -94,11 +114,32 @@ function suite(partie) {
   if (CACHE[partie]) return CACHE[partie];
   var r = rngDe('phase3-v4|' + partie), FIN = 20 * 60, id = 0;
   var faibles = [], zones = [], megas = [], infos = [], cris = {pisteur: 0, alchimiste: 0, barde: 0, sage: 0};
+  // (v9) les quatre cristaux, d'abord (un hasard à part) : qui est enfermé (chacun une fois), et les piqués du corbeau
+  var cristaux = [];
+  (function () {
+    var K = REG.cristal, rc = rngDe('cristaux|' + partie), ordre = ROLES.slice();
+    for (var i = ordre.length - 1; i > 0; i--) { var j = entier(rc, i + 1), x = ordre[i]; ordre[i] = ordre[j]; ordre[j] = x; }
+    K.debuts.forEach(function (d, n) {
+      var t0 = arr(d + (rc() * 2 - 1) * K.jeu), c = {k: 'cristal', id: ++id, n: n, t0: t0, prisonnier: ordre[n], piques: []};
+      c.tenu = arr(t0 + K.prise); c.casse = arr(c.tenu + K.tenu); c.fin = arr(c.casse + K.retour);
+      var tA = c.t0 + K.premier, av = -1, nd = K.doubles[n] || 0;
+      for (var p = 0; p < K.piques; p++) {
+        var double = p >= K.piques - nd, q;
+        if (double) { var a = entier(rc, 4), b; do { b = entier(rc, 4); } while (b === a); q = [a, b]; }
+        else { do { a = entier(rc, 4); } while (a === av); q = [a]; av = a; }
+        c.piques.push({id: ++id, tA: arr(tA), tI: arr(tA + K.annonce), quarts: q});
+        tA += K.annonce + K.entre;
+      }
+      cristaux.push(c);
+    });
+  })();
+  function fenetre(t, avant, apres) { for (var i = 0; i < cristaux.length; i++) { var c = cristaux[i]; if (t >= c.t0 - avant && t < c.fin + apres) return c; } return null; }
   // (R, v4) la faiblesse : UNE partie de Grosbec, la même pour toute l'équipe ; elle change toutes les 15 à 20 s (22 à 27 au début)
   (function () {
     var t = 2, av = null;
     while (t < FIN) {
-      var p;
+      var p, cf = fenetre(t, REG.infoMontree, 0);
+      if (cf) t = cf.fin + 0.5;                                       // (v9) pas de nouvelle faiblesse pendant un cristal : une neuve quand Raban revient
       do { p = entier(r, 6); } while (av && av.part === p);
       av = {k: 'faible', id: ++id, t: arr(t), part: p};
       faibles.push(av);
@@ -111,7 +152,10 @@ function suite(partie) {
   //  Avant 60 s, seulement des zones (le deuxième combat ajoute une chose à la fois) ; ensuite, zones et boules mêlées (C : jamais trois pareils de suite).
   var t = REG.montee.ajoutZones, avant = null, der = [];
   while (t < FIN) {
-    var sorte = t < REG.montee.ajoutMega ? 'zone' : (der.length >= 2 && der[0] === der[1] ? (der[0] === 'zone' ? 'mega' : 'zone') : (r() < 0.5 ? 'zone' : 'mega'));
+    // (v9) rien de gros pendant un cristal (ni sa préparation qui déborderait dessus) : il reprend 3 s après le retour de Raban
+    var cz = null; for (var ic = 0; ic < cristaux.length; ic++) { var cc = cristaux[ic]; if (t - 1 < cc.fin && t + REG.zone.annonce + PREPA.zone[1] + 2 > cc.t0) { cz = cc; break; } }
+    if (cz) { t = cz.fin + 3; continue; }
+    var sorte =t < REG.montee.ajoutMega ? 'zone' : (der.length >= 2 && der[0] === der[1] ? (der[0] === 'zone' ? 'mega' : 'zone') : (r() < 0.5 ? 'zone' : 'mega'));
     var fin;
     if (sorte === 'zone') { var tIz = t + REG.zone.annonce; zones.push({k: 'zone', id: ++id, tA: arr(t), tI: arr(tIz), lieu: entier(r, 3)}); fin = tIz + PREPA.zone[1]; }
     else {
@@ -140,10 +184,16 @@ function suite(partie) {
     else { inf.val = null; inf.tFin = x.ref.tI; x.ref.donneur = g; }
     infos.push(inf);
   });
-  var S = {partie: partie, faibles: faibles, zones: zones, megas: megas, infos: infos, cris: cris};
+  var S = {partie: partie, faibles: faibles, zones: zones, megas: megas, infos: infos, cris: cris, cristaux: cristaux};
   CACHE[partie] = S;
   return S;
 }
+/* (v9) le cristal en cours au temps T (de l'enlèvement jusqu'au retour de Raban), ou null */
+function cristalA(su, T) { var l = su.cristaux || []; for (var i = 0; i < l.length; i++) { var c = l[i]; if (T >= c.t0 && T < c.fin) return c; } return null; }
+function fenetreCristal(su, t, avant, apres) { var l = su.cristaux || []; for (var i = 0; i < l.length; i++) { var c = l[i]; if (t >= c.t0 - (avant || 0) && t < c.fin + (apres || 0)) return c; } return null; }
+/* (v9) le piqué que le prisonnier voit en ce moment (annoncé, pas encore tombé), ou null */
+function piqueVu(c, T) { if (!c) return null; for (var i = 0; i < c.piques.length; i++) { var p = c.piques[i]; if (T >= p.tA && T < p.tI) return p; } return null; }
+function enPrison(S) { return !!(S.cristal && S.cristal.prisonnier === S.moi && S.T < S.cristal.casse); }
 /* la faiblesse (la même pour tous) au temps T */
 function faibleA(su, T) {
   var f = null;
@@ -169,7 +219,8 @@ function nouvelle(reglages, graine) {
     rnd: rngDe('local|' + (graine || 1) + '|' + Date.now()),   // le hasard local (les éclairs, les robots) : pas besoin d'être partagé
     combat: 1, etat: 'combat', T: 0, reel: 0, attente: 0,
     h: {x: H.x, y: H.y, pv: H.pv, dx: 0, dy: -1, lance: null, saut: null, sautT: 0, mort: 0, intouchable: 0, coupe: 0,
-        bouclierFin: -1, bouclierPret: 0, bouge: false},
+        bouclierFin: -1, bouclierPret: 0, bouge: false, prison: false},
+    cristal: null,                               // (v9) le cristal en cours (null hors des cristaux)
     cible: 1,                                    // la partie visée : le torse au départ
     boss: 0, bossMax: 0, faible: null,
     vus: {}, tirs: [], prochainEclair: 1.5, eclairs: [],
@@ -200,6 +251,8 @@ function protege(S) { return S.h.bouclierFin > S.T || S.h.intouchable > 0; }
 function allerC2(S, T0) {
   var H = REG.heros, h = S.h;
   S.combat = 2; S.etat = 'combat'; S.T = T0 || 0; S.attente = REG.lancement;
+  var cf = fenetreCristal(S.su, S.T, 0, 0); if (cf) S.T = cf.fin + 1;   // (v9) jamais au milieu d'un cristal
+  S.cristal = null; h.prison = false;
   S.bossMax = REG.coups[S.reg.vie] || REG.coups.normal; S.boss = S.bossMax;
   h.pv = H.pv; h.mort = 0; h.intouchable = 0; h.lance = null; h.saut = null; h.x = H.x; h.y = H.y; h.bouclierFin = -1; h.bouclierPret = 0;
   S.vus = {}; marquerPasse(S); S.prochainEclair = S.T + 1.5;
@@ -213,13 +266,17 @@ function marquerPasse(S) {   // tout ce qui a commencé avant S.T est considér�
   su.zones.forEach(function (z) { if (z.tA < S.T) { S.vus['z' + z.id] = 1; S.vus['zi' + z.id] = 1; } });
   su.megas.forEach(function (m) { if (m.tA < S.T) { S.vus['m' + m.id] = 1; S.vus['mi' + m.id] = 1; } });
   su.faibles.forEach(function (f) { if (f.t < S.T) S.vus['f' + f.id] = 1; });
+  (su.cristaux || []).forEach(function (c) {   // (v9)
+    if (c.t0 < S.T) S.vus['k' + c.id] = 1; if (c.casse < S.T) S.vus['kc' + c.id] = 1; if (c.fin < S.T) S.vus['kr' + c.id] = 1;
+    c.piques.forEach(function (p) { if (p.tA < S.T) S.vus['ka' + p.id] = 1; if (p.tI < S.T) S.vus['ki' + p.id] = 1; });
+  });
   S.faible = faibleA(su, S.T);
 }
 
 /* ---------- le héros prend des coups ---------- */
 function blesser(S, n, source) {
   var h = S.h;
-  if (!vivant(S) || protege(S) || S.etat !== 'combat') return false;
+  if (!vivant(S) || protege(S) || S.etat !== 'combat' || h.prison) return false;   // (v9) dans le cristal, rien ne le touche
   h.pv -= n; h.coupe = 0.35;
   evt(S, 'aie', {n: n, source: source});
   if (h.pv <= 0) mourir(S, source);
@@ -266,6 +323,7 @@ var PREPA = {zone: [REG.zone.annonce, 1.2], mega: [REG.mega.prepa, 0.8]};   // (
 function enPreparation(S, T) {
   if (S.combat !== 2) return false;
   var su = S.su, i;
+  if (fenetreCristal(su, T, 0.5, 0.8)) return true;   // (v9) pendant un cristal, tout le reste s'arrête (R)
   for (i = 0; i < su.zones.length; i++) { var z = su.zones[i]; if (T > z.tI - PREPA.zone[0] && T < z.tI + PREPA.zone[1]) return true; if (z.tI > T + 10) break; }
   for (i = 0; i < su.megas.length; i++) { var m = su.megas[i]; if (T > m.tI - PREPA.mega[0] && T < m.tI + PREPA.mega[1]) return true; if (m.tI > T + 10) break; }
   return false;
@@ -290,7 +348,7 @@ function aLAbri(x, y, lieu) { var l = REG.lieux[lieu]; return Math.hypot(x - l.x
 /* ---------- les gestes ---------- */
 function lancer(S, quoi) {
   var h = S.h;
-  if (S.etat !== 'combat' || S.attente > 0 || !vivant(S) || h.lance || h.saut) return false;
+  if (S.etat !== 'combat' || S.attente > 0 || !vivant(S) || h.lance || h.saut || h.prison) return false;
   if (h.bouge) return false;                                         // (R) on ne lance pas en courant
   if (quoi !== 'soin' && quoi !== 'sort') return false;
   if (quoi === 'sort' && S.boss <= 0 && S.combat === 2) return false;   // (R) en soutien, l'attaque est grise
@@ -301,7 +359,7 @@ function lancer(S, quoi) {
 }
 function sauter(S, mx, my) {
   var h = S.h;
-  if (S.etat !== 'combat' || S.attente > 0 || !vivant(S) || h.saut || h.sautT > 0) return false;
+  if (S.etat !== 'combat' || S.attente > 0 || !vivant(S) || h.saut || h.sautT > 0 || h.prison) return false;
   var n = Math.hypot(mx || 0, my || 0), dx = n > 0.2 ? mx / n : h.dx, dy = n > 0.2 ? my / n : h.dy;
   h.saut = {t: 0, dx: dx, dy: dy}; h.sautT = REG.saut.recharge;
   if (h.lance) { h.lance = null; evt(S, 'sortCoupe', {par: 'saut'}); }
@@ -310,7 +368,7 @@ function sauter(S, mx, my) {
 }
 function bouclier(S) {
   var h = S.h;
-  if (S.etat !== 'combat' || S.combat !== 2 || !vivant(S) || S.T < h.bouclierPret) return false;
+  if (S.etat !== 'combat' || S.combat !== 2 || !vivant(S) || S.T < h.bouclierPret || h.prison) return false;
   h.bouclierFin = S.T + REG.bouclier.dure; h.bouclierPret = S.T + S.reg.recharge;   // (R) 3 s, puis la recharge (10 s) — (v7) 5 s
   evt(S, 'bouclier');
   return true;
@@ -335,13 +393,16 @@ function victoire(S) {
 }
 
 /* ---------- « On reprend » : le dernier point de reprise (toutes les 30 s), sans rien afficher ---------- */
-function pointDeReprise(T) { return Math.floor(T / REG.reprise) * REG.reprise; }
+function pointDeReprise(T, su) {
+  var p = Math.floor(T / REG.reprise) * REG.reprise, c = su ? fenetreCristal(su, p, 1, 0) : null;
+  return c ? Math.max(0, c.t0 - 2) : p;   // (v9) au milieu d'un cristal : on le reprend depuis son début
+}
 function reprendre(S) {
   if (S.combat !== 2) return false;
   var h = S.h, H = REG.heros;
-  S.T = pointDeReprise(S.T); S.attente = REG.lancement;
+  S.T = pointDeReprise(S.T, S.su); S.attente = REG.lancement; S.cristal = null; h.prison = false;
   h.pv = H.pv; h.mort = 0; h.intouchable = 0; h.lance = null; h.saut = null; h.bouclierFin = -1; h.bouclierPret = 0;   // (R) chacun garde la vie de Grosbec
-  S.vus = {}; marquerPasse(S); S.prochainEclair = S.T + 1.5; S.tirs = []; S.cris = []; S.bulle = null;
+  S.vus = {}; marquerPasse(S); S.prochainEclair = S.T + 1.5; S.tirs = []; S.cris = []; S.bulle = null; S.dit = {}; S.relais = {};   // (v9) ce qui revient après la reprise se remontre
   for (var ro in S.amis) { var a = S.amis[ro]; a.mort = 0; a.bouclierFin = -1; a.bouclierPret = 0; a.voix = 0; a.prochainCoup = S.T + 2 + 2 * S.rnd(); }
   S.stats.reprises++;
   evt(S, 'reprise');
@@ -386,7 +447,7 @@ function aRelayer(S, ami) { var bu = S.bulle; return !!(S.seul && bu && bu.type 
    L'endroit sûr passe avant tout (il coupe la bulle en cours), puis le bouclier, puis le reste, du plus ancien au plus récent.
    Une bulle reste au moins 1,8 s (2,2 s pour un cri), puis laisse la place s'il y a autre chose à montrer ;
    l'endroit sûr et le bouclier disparaissent à la frappe ; en mode seul, une info relayée disparaît. */
-function prioBulle(c) { var q = c.x ? c.x.quoi : 'sym'; return q === 'zone' ? 0 : q === 'mega' ? 1 : c.type === 'villageois' ? 2 : q === 'sym' ? 4 : 3; }
+function prioBulle(c) { var q = c.x ? c.x.quoi : 'sym'; return q === 'zone' || q === 'corbeau' ? 0 : q === 'mega' ? 1 : c.type === 'villageois' ? 2 : q === 'sym' ? 4 : 3; }
 function candidatsBulle(S) {
   var l = [], T = S.T;
   mesInfos(S).forEach(function (x) {
@@ -398,6 +459,7 @@ function candidatsBulle(S) {
   S.cris.forEach(function (c, i) {
     var cle = 'c' + (c.x ? c.x.ref + c.x.quoi : 's' + c.de + Math.round(c.t));
     if (T < c.t || T >= c.fin || S.dit[cle]) return;
+    if (S.cristal && c.x && c.x.quoi === 'part') return;   // (v9) pendant un cristal, Raban n'est pas là : on ne crie pas une partie
     l.push({cle: cle, type: 'ami', de: c.de, x: c.x || null, sym: c.sym || null, age: c.t, fin: c.fin, mini: 2.2});
   });
   l.forEach(function (c) { c.prio = prioBulle(c); });
@@ -461,6 +523,11 @@ function robotsJouent(S, dt) {
     var a = S.amis[ro];
     if (a.mort > 0) { a.mort -= dt; continue; }
     if (S.combat !== 2) continue;
+    var cr = S.cristal;
+    if (cr && T < cr.casse) {   // (v9) pendant un cristal : les robots libres tapent le cristal (chaque coup compte)
+      if (ro !== cr.prisonnier && T >= cr.tenu && a.boss > 0 && T >= a.prochainCoup) { a.boss -= 1; a.prochainCoup = T + 4 + 2.5 * S.rnd(); if (a.boss <= 0) { a.symboleCrie = -99; evt(S, 'robotSymbole', {ami: ro}); } }
+      continue;
+    }
     var f = faibleA(su, T);
     // il tape quand il connaît la partie faible (v4)
     if (f && a.boss > 0 && T >= a.prochainCoup) {
@@ -490,6 +557,68 @@ function robotMega(S, a, m) {
 }
 function robotMeurt(S, a, source) { a.mort = REG.mort.attente; evt(S, 'robotMort', {ami: a.role, source: source}); }
 
+/* ---------- (v9) le cristal : l'enlèvement, les piqués du corbeau, le cristal qui éclate, Raban qui revient ----------
+   Tout suit la suite partagée (les mêmes temps sur les quatre tablettes). Le prisonnier ne craint rien ; il voit où le corbeau va
+   piquer et le crie. Les autres ne voient rien venir : pris dans le quart (ou juste au bord), 60 points. */
+function cristaux(S, T) {
+  var su = S.su, h = S.h, K = REG.cristal;
+  S.cristal = cristalA(su, T);
+  (su.cristaux || []).forEach(function (c) {
+    if (T < c.t0 - 0.01 || T >= c.fin + 1) return;
+    var moi = c.prisonnier === S.moi;
+    if (T >= c.t0 && !S.vus['k' + c.id]) {
+      S.vus['k' + c.id] = 1;
+      if (moi) { h.prison = true; h.mort = 0; h.pv = REG.heros.pv; h.intouchable = 0; h.lance = null; h.saut = null; S.bulle = null; }
+      else if (S.amis[c.prisonnier]) S.amis[c.prisonnier].mort = 0;
+      evt(S, 'cristal', {id: c.id, prisonnier: c.prisonnier, moi: moi});
+    }
+    c.piques.forEach(function (p) {
+      if (T >= p.tA && !S.vus['ka' + p.id]) {
+        S.vus['ka' + p.id] = 1;
+        evt(S, 'corbeauVise', {id: p.id, quarts: p.quarts, moi: moi});   // (seule la tablette du prisonnier le montre)
+        if (S.seul && !moi && S.amis[c.prisonnier] && S.rnd() <= S.reg.robots) {   // mode seul : le robot enfermé crie où le corbeau va piquer
+          var debut = T + 0.3 + 0.5 * S.rnd();
+          S.cris.push({de: c.prisonnier, x: {quoi: 'corbeau', val: p.quarts, ref: 'k' + p.id, tA: p.tA, tFin: p.tI}, t: debut, fin: p.tI});
+          S.relais['crie' + p.id] = debut;
+        }
+      }
+      if (T >= p.tI && !S.vus['ki' + p.id]) {
+        S.vus['ki' + p.id] = 1;
+        var dedans = !moi && vivant(S) && dansPique(h.x, h.y, p.quarts), ok = !dedans || protege(S);
+        if (!ok) { S.stats.corbeaux = (S.stats.corbeaux || 0) + 1; blesser(S, K.degats, 'corbeau'); }
+        evt(S, 'corbeau', {id: p.id, quarts: p.quarts, ok: ok, moi: moi, touche: !ok});
+        if (S.seul) for (var ro in S.amis) if (ro !== c.prisonnier) robotCorbeau(S, S.amis[ro], p, c);
+      }
+    });
+    if (T >= c.casse && !S.vus['kc' + c.id]) {
+      S.vus['kc' + c.id] = 1;
+      if (moi) { h.prison = false; h.x = K.sortie.x; h.y = K.sortie.y; h.intouchable = 1.5; pousser(h, REG.heros.r); }
+      evt(S, 'cristalCasse', {id: c.id, prisonnier: c.prisonnier, moi: moi});
+    }
+    if (T >= c.fin && !S.vus['kr' + c.id]) { S.vus['kr' + c.id] = 1; evt(S, 'rabanRevient', {id: c.id}); }
+  });
+  if (!S.cristal || T >= S.cristal.casse) h.prison = false;
+}
+// mode seul, je suis enfermé : toucher le quart qui s'allume, c'est le crier aux robots
+function crierCorbeau(S, x, y) {
+  if (!S.seul || !enPrison(S)) return false;
+  var p = piqueVu(S.cristal, S.T); if (!p) return false;
+  var q = quartDe(x, y); if (p.quarts.indexOf(q) < 0 || S.relais['kq' + p.id + '_' + q] !== undefined) return false;
+  S.relais['kq' + p.id + '_' + q] = S.T; S.stats.relaisFaits++;
+  evt(S, 'relais', {ami: 'tous', quart: q});
+  return true;
+}
+function robotCorbeau(S, a, p, c) {
+  if (a.mort > 0) return;
+  if (a.bouclierFin > p.tI) return;
+  var sait;
+  if (c.prisonnier === S.moi) sait = p.quarts.every(function (q) { var t = S.relais['kq' + p.id + '_' + q]; return t !== undefined && t <= p.tI - 1.0; });
+  else { var tc = S.relais['crie' + p.id]; sait = tc !== undefined && tc <= p.tI - 1.0 && S.rnd() < 0.95; }
+  if (sait) return;
+  if (p.tI >= a.bouclierPret && S.rnd() < 0.5) { a.bouclierFin = p.tI + 1; a.bouclierPret = p.tI + S.reg.recharge; return; }   // le joker
+  if (S.rnd() < 0.45) robotMeurt(S, a, 'corbeau');   // (60 points : pas toujours la mort ; un robot n'a pas de vie, on tire au sort)
+}
+
 /* ---------- un pas de temps ---------- */
 function pas(S, dt, entree) {
   S.reel += dt;
@@ -506,8 +635,9 @@ function pas(S, dt, entree) {
   if (h.sautT > 0) h.sautT = Math.max(0, h.sautT - dt);
   // se déplacer
   var mx = entree ? entree.mx || 0 : 0, my = entree ? entree.my || 0 : 0, m = Math.hypot(mx, my);
-  h.bouge = vivant(S) && m > REG.bouge;
-  if (vivant(S)) {
+  h.bouge = vivant(S) && !h.prison && m > REG.bouge;
+  if (h.prison) { var KC = REG.cristal.centre; h.x = KC.x; h.y = KC.y; h.lance = null; h.saut = null; }   // (v9) enfermé : il ne bouge plus
+  else if (vivant(S)) {
     if (h.saut) {
       var v = REG.saut.L / REG.saut.dur;
       h.x += h.saut.dx * v * dt; h.y += h.saut.dy * v * dt; h.saut.t += dt;
@@ -525,7 +655,7 @@ function pas(S, dt, entree) {
     if (h.lance.t >= h.lance.dur) {
       var q = h.lance.quoi; h.lance = null;
       if (q === 'soin') { h.pv = Math.min(REG.heros.pv, h.pv + REG.soin.rend); S.stats.soins++; evt(S, 'soigne'); }
-      else { S.tirs.push({quoi: q, x: h.x, y: h.y, t: 0, part: S.cible}); S.stats.sorts++; evt(S, 'part', {quoi: q, cible: S.cible}); }
+      else { var surC = !!(S.cristal && S.T < S.cristal.casse); S.tirs.push({quoi: q, x: h.x, y: h.y, t: 0, part: S.cible, cristal: surC}); S.stats.sorts++; evt(S, 'part', {quoi: q, cible: S.cible, cristal: surC}); }   // (v9) pendant un cristal, le sort part sur le cristal
     }
   }
   // l'attaque vole jusqu'à Grosbec : sur la partie faible, elle fait mal ; ailleurs, elle rebondit et revient sur moi (v4 : 15)
@@ -539,6 +669,14 @@ function pas(S, dt, entree) {
       return false;
     }
     if (s.t < REG.sort.vol) return true;
+    // (v9, R) un sort qui touche le cristal compte comme un coup juste sur Raban (sur MA tablette) ; et si Raban n'est pas là, rien ne rebondit
+    if (s.cristal || (S.cristal && T < S.cristal.casse)) {
+      if (S.boss > 0 && S.combat === 2) {
+        S.boss = Math.max(0, S.boss - 1); S.stats.justes++; S.stats.cristal = (S.stats.cristal || 0) + 1; evt(S, 'touche', {part: s.part, quoi: s.quoi, reste: S.boss, cristal: true});
+        if (S.boss <= 0) { S.symboleT = S.reel; S.stats.symboleT = T; evt(S, 'symbole'); if (victoire(S)) { S.etat = 'fini'; evt(S, 'victoire'); } }
+      }
+      return false;
+    }
     var f = S.combat === 2 ? S.faible : faibleA(suiteC1(S), T);
     var bon = f && f.part === s.part;
     if (bon && S.boss > 0) {
@@ -609,6 +747,7 @@ function pas(S, dt, entree) {
       if (S.seul) robotMega(S, S.amis[mg.cible], mg);
     }
   });
+  cristaux(S, T);
   if (S.seul) { robotsCrient(S); robotsJouent(S, dt); }
   S.cris = S.cris.filter(function (c) { return S.T < c.fin; });
   choisirBulle(S);
@@ -626,6 +765,7 @@ function suivre(S, dt) {
   var h = S.h, i = 0;
   for (var ro in S.amis) {
     var a = S.amis[ro], pl = PLACES[i++];
+    if (S.cristal && S.cristal.prisonnier === ro && S.T < S.cristal.casse) { var KC = REG.cristal.centre; a.x = KC.x; a.y = KC.y; a.hist = []; continue; }   // (v9) enfermé dans le cristal
     a.hist.push([S.reel, h.x, h.y]); while (a.hist.length > 2 && S.reel - a.hist[1][0] > a.delai) a.hist.shift();
     var cible = a.hist[0], tx = cible[1] + pl[0], ty = cible[2] + pl[1];
     var dx = tx - a.x, dy = ty - a.y, d = Math.hypot(dx, dy), v = REG.heros.vit * 1.05 * dt;
@@ -654,6 +794,7 @@ G.P3 = {REG: REG, DEFAUT: DEFAUT, ROLES: ROLES, PARTIES: PARTIES, MOTS: MOTS, SY
   hash: hash, rngDe: rngDe, suite: suite, faibleA: faibleA, symboles: symboles, ecart: ecart,
   nouvelle: nouvelle, pas: pas, lancer: lancer, sauter: sauter, bouclier: bouclier, viser: viser, taper: taper, victoire: victoire,
   reprendre: reprendre, pointDeReprise: pointDeReprise, mesInfos: mesInfos, choisirBulle: choisirBulle, candidatsBulle: candidatsBulle, relayer: relayer, relayerZone: relayerZone, aRelayer: aRelayer, relayerPart: relayerPart, partMontree: partMontree,
+  QUARTS: QUARTS, quartDe: quartDe, horsQuart: horsQuart, dansPique: dansPique, cristalA: cristalA, fenetreCristal: fenetreCristal, piqueVu: piqueVu, enPrison: enPrison, crierCorbeau: crierCorbeau,
   allerC2: allerC2, SOL: SOL, dansSol: dansSol, enPreparation: enPreparation, PREPA: PREPA, demarrerC2: demarrerC2, dernier: dernier, vivant: vivant, protege: protege, aLAbri: aLAbri, libreEn: libreEn};
 if (typeof module !== 'undefined') module.exports = G.P3;
 })(typeof window !== 'undefined' ? window : globalThis);

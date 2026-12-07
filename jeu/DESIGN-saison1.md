@@ -8693,3 +8693,63 @@ pour des vidéos ; pour un **jeu vendu**, ils ne sont très probablement pas cou
 qui couvre les jeux, ou refaire les sons avec des banques prévues pour les jeux, comme Sonniss). La voix de Raban vient de nos propres
 générations Seedance (à vérifier dans les conditions de Higgsfield). **Romain : « on garde » ces sons tant que le jeu reste familial.**
 **À revoir avant toute vente du jeu.**
+
+### 18.36 La phase 3 contre Raban, version 9 : le cristal (8 décembre, 0 h 06 → 0 h 50) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796687519-1fca`) ; PAS ENCORE JOUÉE PAR ROMAIN
+
+**Pourquoi (Romain, à la voix, 8 déc. vers 0 h)** : pour un boss de fin, le combat contre Raban n'a « qu'une seule phase, toujours plus ou moins
+la même ». Parmi quatre idées de rebondissements proposées par Claude (un changement de forme, une pause avec des créatures, la salle qui casse,
+**un héros enlevé**), il a pris **le héros enlevé** (« je trouve ça rigolo »), façon caméra de *Five Nights at Freddy's*. Go : « Bon, déjà, ce que je
+te propose, c'est de me fabriquer la phase 3 avec le cristal » (0 h 06), puis, après le point des tablettes, « Vas-y, go » (0 h 24).
+
+**Décidé par Romain** :
+- Raban **disparaît plus ou moins** et **enferme un héros dans un cristal** (comme lui l'a été) ; le cristal est **au centre, là où était Raban** ;
+  c'est **une attaque qu'on ne peut pas éviter** ; elle arrive **quatre fois**, **une fois par héros** ; **les passages restent courts**.
+- **Pendant le cristal, il ne reste que le corbeau et le cristal** (plus d'éclairs, de grosses zones ni de boule).
+- **Raban vole dans les airs** et, de temps en temps, **vient se poser comme un corbeau** : **une grosse attaque de zone rouge, un corbeau qui pique,
+  avec de grandes ailes**, de **beaux effets d'énergie, toujours rouge** (même direction artistique).
+- **La salle est divisée en quatre** : **l'arbre, la fontaine, la statue, la lanterne**. Le piqué frappe **un quart**, et **le rond dépasse un peu**
+  autour (« pour que ce soit joli, des ronds »). **De temps en temps, il se dédouble** et prend **deux zones** à la fois.
+- **Seul le prisonnier voit la zone** ; **les autres ne la voient pas** ; il doit **le leur dire**. Sa vue : **comme à travers un cristal, avec des
+  facettes** — mais **lisible avant tout**, les facettes juste pour faire joli.
+- Les tablettes ne se parlent pas (Claude l'avait oublié, Romain l'a rappelé) : **le cristal dure un temps fixe** (« on met juste un timer ») ;
+  **tirer sur le cristal compte comme frapper Raban**. Claude : **pas de chiffres qui défilent** (Romain n'aime pas les minuteurs) : **le cristal
+  se fissure** et c'est lui l'horloge ; accepté (« Vas-y, go »).
+
+**Ce qui est construit** (détail : `jeu/maquettes/phase3-raban/LISEZ-MOI.md`, en tête) :
+1. **Les règles** (`src/regles.js`, `REG.cristal`, `cristaux()`) : quatre cristaux (au début à **80, 155, 230, 305 s** du deuxième combat, ± 5 s,
+   le même hasard sur les quatre tablettes) ; **chacun enfermé une fois** (ordre au hasard partagé) ; 1,6 s pour l'enfermer, **25 s** dans le cristal,
+   2 s pour que Raban revienne ; **quatre piqués** par cristal, chacun **montré 4 s avant** au prisonnier, 1,2 s de calme entre deux ; **dédoublés** :
+   0 au premier cristal, puis 1, 1, 2 (les derniers piqués) ; **rien d'autre** pendant (ni zone, ni boule, ni éclair, ni nouvelle partie à viser :
+   une neuve quand Raban revient) ; la reprise (« On reprend ») ne tombe jamais au milieu d'un cristal (elle le reprend depuis son début).
+2. **Les quarts** : coupés par la **bande d'or** du milieu (x = 12) et le **bord du temple** (y = 10,3) : 0 la lanterne (au fond à gauche), 1 la statue
+   (au fond à droite), 2 la fontaine (devant à droite), 3 l'arbre (devant à gauche). Touché si on est dans le quart **ou à moins de 0,8 m** :
+   **le milieu de la salle n'est jamais sûr**, il faut vraiment changer de quart.
+3. **Le prisonnier** : au centre, il flotte au ralenti dans le cristal ; **rien ne le touche** ; **plus de boutons** (on regarde et on crie) ; sa caméra
+   **montre toute la salle** ; **des facettes de cristal sur les bords** (le milieu reste net), **des fissures qui avancent** pendant les 25 s, un voile
+   rose léger ; juste avant d'éclater, le cristal **bat de plus en plus vite**. **Lui seul voit le quart visé** : il **rougit, son bord palpite, de plus
+   en plus fort** jusqu'au piqué. En mode seul, **toucher le quart qui s'allume** le « crie » aux robots.
+4. **Les autres** : le cristal au centre (un amas de prismes rouge sombre, presque transparent, arêtes qui brillent, le héros visible dedans, une
+   lumière rose à l'intérieur ; il pousse du sol, se fissure, éclate en éclats roses) ; **Raban monte et se défait** en corbeau (et revient à la fin) ;
+   le **corbeau d'énergie** tourne au-dessus de la salle, **à peine visible** chez eux ; il **pique** en 0,45 s (on le voit tomber, trop tard pour
+   fuir) ; **la frappe** : l'énergie rouge couvre le quart (et un peu autour), bouillonne et s'éteint en 1,7 s, gerbes et ondes, le téléphone vibre ;
+   **60 points** si on est dedans (le bouclier protège). **Chaque sort sur le cristal = un coup juste sur Raban** (aucun rebond). En mode seul, le
+   robot enfermé crie le quart (une bulle avec l'objet : la lanterne, la statue, la fontaine, ou un arbre).
+5. **Les sons** (repris des sons de la v8, rien de nouveau à acheter) : l'enlèvement = le cri du corbeau géant + le cristal qui se lève + « Méfiez-vous
+   du corbeau… » ; chaque piqué = la puissance qui monte pendant 4 s (la même partout : le son ne dit pas où), le coup, le cri et les ailes ; le cristal
+   qui éclate = l'éclat du bouclier ; Raban qui revient = le cri du corbeau.
+6. **La vie de Raban** passe de 22 / 45 / 65 à **25 / 50 / 72** coups justes : les coups sur le cristal comptent, et sans ça on gagnait en 5 min 30,
+   avant le quatrième cristal. Aux robots : **6 parties gagnées sur 6**, 5 min 45 à 6 min 30, **les quatre cristaux vus**.
+
+**Choix de Claude, à valider par Romain (C)** : les temps (4 s pour crier et courir, 25 s, quatre piqués, l'ordre des dédoublements) ; **60 points**
+(pas d'un coup : les trois autres ne voient rien) ; la marge de 0,8 m ; le prisonnier qui voit toute la salle (la peinture ne peut pas se voir de
+tout en haut : c'est la vue d'ensemble, pas une vraie vue du dessus) ; le corbeau à peine visible chez les autres ; le cristal rouge sombre (celui
+de Raban) ; le prisonnier soigné en entrant.
+
+**Vérifié** : `node tests/regles.js verif` (4 690 vérifications, aucun souci) ; `node tests/regles.js parties=6` (pilote bon et moyen : tout gagné) ;
+`python3 tests/cristal.py prisonnier|autre` (photos à chaque moment) ; `python3 tests/webkit_cristal.py` (le moteur de Safari : aucune erreur).
+**Pas vérifié** : un vrai téléphone ; quatre tablettes ensemble ; les sons écoutés.
+
+**Encore en discussion, RIEN DE CONSTRUIT (pas de go)** : **le bouquet final**. Le code des quatre symboles **ne finirait plus le combat : il lancerait
+une dernière phase**, Raban en **boule d'énergie**, une épreuve où il faut communiquer. Écartés par Romain : le « coup ensemble » (les tablettes ne
+peuvent pas vérifier qu'on frappe en même temps) ; des ordres criés (« Baissez-vous ! », « Protégez-vous ! ») : « ça ressemble au début, c'est pas
+terrible ». Dernière idée de Claude, sans réponse : **chacun protège un ami** (sa tablette ne montre que ce qui menace l'ami d'à côté).

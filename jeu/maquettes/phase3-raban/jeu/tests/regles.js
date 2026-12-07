@@ -37,7 +37,7 @@ function verif() {
       for (var i = 1; i < l.length; i++) {
         var d = l[i].t - l[i - 1].t, T = l[i - 1].t;
         if (T < 5) non(d >= 21.9 && d <= 27.1, 'faiblesse au début ' + d);
-        if (T >= 210 && T < 230) non(d >= 14.8 && d <= 20.1, 'faiblesse vers 3 min 30 ' + d);
+        if (T >= 210 && T < 230 && !su.cristaux.some(function (c) { return T < c.fin && T + d > c.t0 - 6; })) non(d >= 17.8 && d <= 22.1, 'faiblesse vers 3 min 30 (v8 : 18 à 22 s) ' + d);   // (v9) sauf autour d'un cristal
         non(d >= 15 * 0.6 - 0.01, 'faiblesse jamais trop serrée ' + d);
         non(l[i].part !== l[i - 1].part, 'la faiblesse change vraiment');
         non(l[i].elem === undefined && l[i].h === undefined, 'une seule faiblesse pour toute l\'équipe, sans élément');
@@ -95,7 +95,7 @@ function verif() {
   while (S.T < m.tI + 0.1) { zs.forEach(function (zz) { if (zz.tA <= S.T && S.T < zz.tI) { var l = P3.REG.lieux[zz.lieu]; S.h.x = l.x; S.h.y = l.y + 1; } }); P3.pas(S, 0.05, null); }
   non(!P3.vivant(S), 'la méga attaque sans bouclier tue');
   // « On reprend » : le dernier point de reprise, la vie de Grosbec gardée
-  S = S0(); S.T = 95; S.boss = 7; S.h.mort = 5; P3.reprendre(S); non(S.T === 90 && S.boss === 7 && P3.vivant(S) && S.h.pv === 100, 'On reprend : 90 s, Grosbec gardé, vivant');
+  S = S0(); S.T = 65; S.boss = 7; S.h.mort = 5; P3.reprendre(S); non(S.T === 60 && S.boss === 7 && P3.vivant(S) && S.h.pv === 100, 'On reprend : 60 s, Grosbec gardé, vivant');   // (v9 : 90 s tombe dans le premier cristal)
   non(P3.pointDeReprise(29.9) === 0 && P3.pointDeReprise(30) === 30, 'les points de reprise');
   // le code : le mien se met tout seul ; trois à taper ; un faux ne passe pas
   S = S0(); S.boss = 0;
@@ -148,8 +148,63 @@ function verif() {
     var m = retard.length ? Math.max.apply(null, retard) : 0;
     non(m < 2.2, 'l\'endroit sûr arrive à l\'écran moins de 2,2 s après l\'annonce (le plus long : ' + m.toFixed(2) + ' s)');
   });
+  // (v9) LE CRISTAL : quatre fois, chacun une fois ; rien d'autre pendant ; le corbeau ; le prisonnier ; les coups sur le cristal
+  [1, 47, 512, 999].forEach(function (partie) {
+    var su = P3.suite(partie), K = P3.REG.cristal, cr = su.cristaux;
+    non(cr.length === 4, 'quatre cristaux');
+    non(cr.map(function (c) { return c.prisonnier; }).sort().join() === P3.ROLES.slice().sort().join(), 'chaque héros enfermé une fois');
+    var dans = function (a, b) { return cr.some(function (c) { return b > c.t0 && a < c.fin; }); };
+    non(!su.zones.some(function (z) { return dans(z.tA, z.tI + 1.2); }), 'pas de grosse zone pendant un cristal');
+    non(!su.megas.some(function (m) { return dans(m.tP, m.tI + 0.8); }), 'pas de boule pendant un cristal');
+    non(!su.faibles.some(function (f) { return dans(f.t, f.t + 0.01); }), 'pas de nouvelle faiblesse pendant un cristal');
+    cr.forEach(function (c, i) {
+      non(Math.abs(c.casse - c.t0 - K.prise - K.tenu) < 0.02, 'le cristal tient 25 s');
+      non(c.piques.length === K.piques, 'quatre piqués');
+      non(c.piques.filter(function (p) { return p.quarts.length === 2; }).length === K.doubles[i], 'les dédoublements : ' + K.doubles[i]);
+      c.piques.forEach(function (p) { non(p.tA >= c.tenu && p.tI <= c.casse - 1, 'les piqués pendant que le cristal tient'); non(Math.abs(p.tI - p.tA - K.annonce) < 0.02, '4 s pour crier et courir');
+        non(p.quarts.length === 1 || p.quarts[0] !== p.quarts[1], 'deux quarts différents'); });
+      for (var j = 1; j < c.piques.length; j++) non(c.piques[j].tA >= c.piques[j - 1].tI + 1, 'un piqué à la fois');
+      if (i) non(c.t0 > cr[i - 1].fin + 30, 'du temps entre deux cristaux');
+    });
+    non(!P3.fenetreCristal(su, P3.pointDeReprise(cr[1].t0 + 10, su), 1, 0), 'la reprise ne tombe jamais au milieu d\'un cristal');
+  });
+  non(P3.quartDe(8, 5) === 0 && P3.quartDe(16, 5) === 1 && P3.quartDe(16, 13) === 2 && P3.quartDe(9, 13) === 3, 'les quatre quarts');
+  non(P3.dansPique(12.5, 5, [0]) && !P3.dansPique(13.2, 5, [0]) && P3.dansPique(8, 10.9, [0]) && !P3.dansPique(8, 11.3, [0]), 'le rond dépasse un peu (0,8 m)');
+  (function () {
+    var su = P3.suite(47), c = su.cristaux[0], p = c.piques[0], q = p.quarts[0];
+    var moi = P3.ROLES.filter(function (r) { return r !== c.prisonnier; })[0];
+    var C = Pilote.CENTRES;
+    // le prisonnier : enfermé au centre, rien ne le touche, il ne peut rien faire ; libre quand le cristal éclate
+    function vers(S, T) { P3.allerC2(S, Math.min(T, c.t0 - 0.2)); S.attente = 0; while (S.T < T) P3.pas(S, 0.05, null); return S; }
+    var S = vers(S0({role: c.prisonnier, eclairs2: 10}), c.t0 - 1);
+    while (S.T < c.t0 + 2) P3.pas(S, 0.05, {mx: 1, my: 0});
+    non(S.h.prison && S.h.x === K0().centre.x && S.h.y === K0().centre.y, 'le prisonnier est au centre, dans le cristal');
+    non(!P3.lancer(S, 'sort') && !P3.sauter(S, 1, 0) && !P3.bouclier(S), 'enfermé : ni sort, ni saut, ni bouclier');
+    while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null); non(S.h.pv === 100, 'le corbeau ne touche pas le prisonnier');
+    while (S.T < c.casse + 0.1) P3.pas(S, 0.05, null); non(!S.h.prison && P3.vivant(S) && Math.abs(S.h.y - K0().sortie.y) < 0.6, 'le cristal éclate : il est libre');
+    // les autres : dans le quart (ou juste au bord), 60 ; ailleurs, rien ; pas d'éclairs pendant le cristal
+    S = vers(S0({role: moi, eclairs2: 10}), c.t0 - 0.2);
+    var ailleurs = [0, 1, 2, 3].filter(function (x) { return p.quarts.indexOf(x) < 0; })[0];
+    S.h.x = C[ailleurs][0]; S.h.y = C[ailleurs][1]; var pv0 = S.h.pv;
+    while (S.T < p.tA) P3.pas(S, 0.05, null); non(S.h.pv === pv0, 'pas d\'éclairs pendant le cristal (' + pv0 + ' → ' + S.h.pv + ')');
+    S.h.x = C[q][0]; S.h.y = C[q][1]; while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null);
+    non(S.h.pv === pv0 - 60, 'dans le quart visé : 60 (' + S.h.pv + ')');
+    S = vers(S0({role: moi, eclairs2: 0}), p.tA - 0.1); S.h.x = C[ailleurs][0]; S.h.y = C[ailleurs][1];
+    while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null); non(S.h.pv === 100, 'ailleurs : rien');
+    S = vers(S0({role: moi, eclairs2: 0}), p.tA - 0.1); S.h.x = C[q][0]; S.h.y = C[q][1];
+    while (S.T < p.tI - 1) P3.pas(S, 0.05, null); P3.bouclier(S); while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null); non(S.h.pv === 100, 'le bouclier protège du corbeau');
+    // un sort qui touche le cristal compte, quelle que soit la partie visée
+    S = vers(S0({role: moi, eclairs2: 0}), c.tenu + 0.2); S.h.x = C[ailleurs][0]; S.h.y = C[ailleurs][1];
+    var b0 = S.boss; P3.viser(S, 0); non(P3.lancer(S, 'sort'), 'on tire sur le cristal'); for (var k = 0; k < 75; k++) P3.pas(S, 0.05, null);
+    non(S.boss === b0 - 1 && S.stats.rebonds === 0, 'un sort sur le cristal = un coup juste sur Raban');
+    // mode seul : enfermé, je crie en touchant le quart qui s'allume
+    var S4 = P3.nouvelle({mode: 'seul', role: c.prisonnier, debut: 2, robots: 1}, 47); vers(S4, p.tA + 0.2);
+    non(!P3.crierCorbeau(S4, C[ailleurs][0], C[ailleurs][1]) && P3.crierCorbeau(S4, C[q][0], C[q][1]), 'mode seul : toucher le bon quart le crie aux robots');
+  })();
+  // (v9) des parties entières : le cristal ne bloque rien (les quatre passent, les parties se gagnent)
   console.log(n + ' vérifications, ' + soucis + ' souci(s)');
 }
+function K0() { return P3.REG.cristal; }
 
 function parties() {
   var N = +(A.parties || 6), res = [];
