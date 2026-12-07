@@ -2463,7 +2463,15 @@ function avancerBris(dt) {
    un « whoosh » léger, il tombe du haut de l'écran en un éclair, flou (nuit/roches/chute-*.png), et éclate en mille morceaux (la vidéo
    Seedance détourée, nuit/roches/eclat-*.png, image par image), qui disparaissent aussitôt. Dessous : 60 points, et le héros tombe, sonné
    (ROC.etourdi s : il ne bouge plus, ne lance rien, puis se relève). Trois rochers différents (Higgsfield : images GPT Image, vidéos Seedance 2.5). */
-const ROC = { n: 34, cibles: 8, r: 1.0, degat: 60, alerte: 1.15, chute: 0.2, debut: 1.9, fin: 6.2, taille: 1.35, eclat: 3.4, etourdi: 1.8, t: 0, liste: [], tex: null, info: null };
+/* (7 déc., 18 h 09 — Romain, à la voix vers 17 h 50, puis « vas-y » : « l'ombre, elle est pas assez claire […] j'aimerais que les bords soient un
+   peu moins flous et qu'on voie bien la trace qui grandit et qu'on ait le temps de bouger et de partir » ; « la pluie de cailloux […] je voudrais
+   qu'ils tombent tous plus ou moins au même moment, sur à peu près une seconde, une seconde et demie » ; « comme les cristaux : d'abord il y a
+   l'ombre, on se décale, et ensuite les cristaux tombent ». Avant : ombre 1,15 s, rochers échelonnés de 1,9 à 6,2 s.)
+   Maintenant : toutes les ombres paraissent ensemble (de 1,0 à 2,2 s, en même temps que celles des cristaux), grandissent 2 s, bord net ; tous
+   les rochers tombent en 1,2 s (de 3,0 à 4,2 s, juste après les cristaux, qui tombent de 2,0 à 3,5 s). Jamais deux rochers à moins de
+   ROC.ecart pas : il reste toujours des passages. */
+const ROC = { n: 34, cibles: 8, r: 1.0, degat: 60, alerte: 2.0, chute: 0.2, debut: 3.0, fin: 4.2, ecart: 2.3, ecartVise: 1.5, taille: 1.35, eclat: 3.4, etourdi: 1.8, t: 0, liste: [], tex: null, info: null };
+const ombreRoc = toile(64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.92)'); g.addColorStop(0.72, 'rgba(0,0,0,.86)'); g.addColorStop(0.86, 'rgba(0,0,0,.55)'); g.addColorStop(0.95, 'rgba(0,0,0,.12)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });   // (un bord net : du plein noir au vide en un quart du rayon — l'ombre des cristaux, elle, fond sur la moitié)
 if (NUIT) {
   fetch('nuit/roches/roches.json').then(r => r.json()).then(j => {
     const ld = new THREE.TextureLoader(), cl = t => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t; };
@@ -2482,42 +2490,45 @@ function lancerRochers(places) {
   for (let k = 0, essai = 0; k < ROC.n && essai < 4000; essai++) {
     const x = 0.5 + Math.random() * 20, y = 1.4 + Math.random() * 17.6; if (!placeLibre(x, y, places)) continue;
     const tI = ROC.debut + Math.random() * (ROC.fin - ROC.debut);
-    if (prises.some(p => Math.abs(p.tI - tI) < 0.9 && Math.hypot(p.x - x, p.y - y) < 2.2)) continue;
+    if (prises.some(p => Math.hypot(p.x - x, p.y - y) < ROC.ecart)) continue;   // (ils tombent tous ensemble : écartés les uns des autres)
     prises.push({ x, y, tI, vise: false }); k++;
   }
-  for (let k = 0; k < ROC.cibles; k++) prises.push({ x: h.x, y: h.y, tI: ROC.debut + 0.35 + k * (ROC.fin - ROC.debut - 0.35) / (ROC.cibles - 1), vise: true });
+  for (let k = 0; k < ROC.cibles; k++) prises.push({ x: h.x, y: h.y, tI: ROC.debut + 0.1 + k * (ROC.fin - ROC.debut - 0.1) / (ROC.cibles - 1), vise: true });
   for (const p of prises) {
     const v = Math.floor(Math.random() * ROC.tex.length), I = ROC.info.roches[v], C = ROC.info.chute[v];
-    const ombre = new THREE.Mesh(ROC.geo, matDecal(ombreChute, 0xffffff)); ombre.renderOrder = -8; ombre.visible = false; monde.add(ombre);
-    const tombe = new THREE.Sprite(new THREE.SpriteMaterial({ map: ROC.tex[v].chute, transparent: true, depthWrite: false, toneMapped: false }));
+    const ombre = new THREE.Mesh(ROC.geo, matDecal(ombreRoc, 0xffffff)); ombre.renderOrder = -8; ombre.visible = false; monde.add(ombre);
+    const tombe = new THREE.Sprite(new THREE.SpriteMaterial({ map: ROC.tex[v].chute, color: 0x8c857e, transparent: true, depthWrite: false, toneMapped: false }));   // (plus sombre : comme ses morceaux filmés)
     tombe.center.set(0.5, 0); tombe.scale.set(ROC.taille, ROC.taille * C.h / C.w, 1); tombe.visible = false; monde.add(tombe);
     const tx = ROC.tex[v].eclat.clone(); tx.repeat.set(1 / I.cols, 1 / I.rows); tx.needsUpdate = true;
-    const eclat = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, color: 0x9c9187, transparent: true, depthWrite: false, toneMapped: false }));   // (la planche est en gris : un gris chaud, sombre — « des cailloux bruts, un peu sombres » — la place est de nuit)
+    const eclat = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, color: 0xcfc6bb, transparent: true, depthWrite: false, toneMapped: false }));   // (la planche est en gris ; les rochers filmés sont déjà sombres (7 déc. au soir) : juste un gris un peu chaud — la place est de nuit)
     const ew = clamp(ROC.taille / I.largeurRoc, 3.2, 5.0); eclat.center.set(I.u, 1 - I.v); eclat.scale.set(ew, ew * I.h / I.w, 1); eclat.visible = false; monde.add(eclat);   // (à l'échelle du rocher qui tombe)
     ROC.liste.push({ x: p.x, y: p.y, tI: p.tI, tO: p.tI - ROC.alerte, vise: p.vise, v, etat: 'attente', ombre, tombe, eclat, wh: false });
   }
 }
-function viserHeros(R) {   // (là où le héros sera quand le rocher tombe, à peu près : il faut bouger)
-  const vx = Math.cos(h.a) * (loco.v || 0), vy = Math.sin(h.a) * (loco.v || 0), L = ROC.alerte * 0.35;
-  for (const f of [1, 0.5, 0]) { const x = h.x + vx * L * f, y = h.y + vy * L * f; if (placeLibre(x, y, ROC.places || [])) { R.x = x; R.y = y; return true; } }
+function viserHeros(R) {   // (là où le héros sera quand le rocher tombe, à peu près : il faut bouger ; jamais trop près d'un autre rocher déjà annoncé)
+  if (h.etourdi > 0 || h.terre > 0) return false;
+  const vx = Math.cos(h.a) * (loco.v || 0), vy = Math.sin(h.a) * (loco.v || 0), L = ROC.alerte * 0.35, a0 = Math.random() * 6.283;
+  const libre = (x, y, surLui) => placeLibre(x, y, ROC.places || []) && !ROC.liste.some(Q => Q !== R && (surLui ? Q.pose : !Q.vise || Q.pose) && Math.hypot(Q.x - x, Q.y - y) < ROC.ecartVise);   // (sur lui : seuls les autres rochers qui le visent comptent — un héros qui ne bouge pas est toujours visé)   // (les rochers au hasard sont placés d'avance ; ceux qui visent, quand leur ombre paraît)
+  for (const f of [1, 0.5, 0]) { const x = h.x + vx * L * f, y = h.y + vy * L * f; if (libre(x, y, true)) { R.x = x; R.y = y; R.pose = true; return true; } }
+  for (const d of [ROC.ecartVise, ROC.ecartVise * 1.6]) for (let k = 0; k < 8; k++) { const a = a0 + k * 0.785, x = h.x + Math.cos(a) * d, y = h.y + Math.sin(a) * d; if (libre(x, y)) { R.x = x; R.y = y; R.pose = true; return true; } }   // (déjà un rocher sur lui : juste à côté)
   return false;
 }
 function avancerRochers(dt) {
   if (!ROC.liste.length) return; ROC.t += dt; const T = ROC.t;
   for (const R of ROC.liste) {
     if (R.etat === 'attente' && T >= R.tO) {
-      if (R.vise && (h.etourdi > 0 || h.terre > 0 || !viserHeros(R))) { let n = 0; do { R.x = 0.5 + Math.random() * 20; R.y = 1.4 + Math.random() * 17.6; } while (!placeLibre(R.x, R.y, ROC.places || []) && ++n < 200); }
+      if (R.vise && !viserHeros(R)) { R.etat = 'fini'; continue; }   // (pas de place assez loin des autres rochers, ou le héros est déjà à terre : ce rocher-là ne tombe pas)
       R.etat = 'ombre'; R.ombre.position.copy(G(R.x, R.y, 0.01)); R.ombre.visible = true; R.pan = clamp((R.x - 10.6) / 12, -0.8, 0.8);
     }
     if (R.etat === 'ombre') {   // l'ombre grandit, de plus en plus noire (comme celle des cristaux) ; un peu plus grande que la zone touchée
-      const u = clamp((T - R.tO) / (R.tI - ROC.chute - R.tO), 0, 1), e = 1 - Math.pow(1 - u, 1.6), r = 0.5 + (ROC.r * 2.25 - 0.5) * e;
-      R.ombre.scale.set(r, r * 0.9, 1); R.ombre.material.opacity = 0.85 * Math.min(1, (T - R.tO) / 0.12) * (0.55 + 0.45 * e);
+      const u = clamp((T - R.tO) / (R.tI - ROC.chute - R.tO), 0, 1), e = 1 - Math.pow(1 - u, 1.3), r = 0.4 + (ROC.r * 2.25 - 0.4) * e;   // (2,25 de large à la fin : son bord net tombe sur la zone touchée, 1 pas autour du point)
+      R.ombre.scale.set(r, r * 0.9, 1); R.ombre.material.opacity = Math.min(1, (T - R.tO) / 0.15) * (0.2 + 0.72 * e);   // (Romain, 18 h 28 : « au début elles sont claires, mais plus elles grandissent, plus elles deviennent foncées […] comme si la pierre était en train d'arriver » — le bord reste net)
       if (!R.wh && T >= R.tI - 0.55) { R.wh = true; if (Math.hypot(h.x - R.x, h.y - R.y) < 6) son('chuteSiffle', { jusqua: R.tI - T, pan: R.pan, g: 0.7 }); }   // (le « whoosh » : seulement ceux qui tombent près du héros — trente-quatre à la fois, ce serait un vacarme)
       if (T >= R.tI - ROC.chute) { R.etat = 'chute'; R.z0 = hautHorsEcran(R.x, R.y); R.tombe.visible = true; }
     }
     if (R.etat === 'chute') {
       const u = clamp((T - (R.tI - ROC.chute)) / ROC.chute, 0, 1); R.tombe.position.copy(G(R.x, R.y, R.z0 * (1 - u * u)));
-      R.ombre.material.opacity = 0.85;
+      R.ombre.material.opacity = 0.9;
       if (T >= R.tI) {   // il s'écrase : mille morceaux ; dessous, 60 points et le héros tombe, sonné
         R.etat = 'eclat'; R.te = T; R.tombe.visible = false; R.ombre.visible = false; R.eclat.visible = true; R.eclat.position.copy(G(R.x, R.y, 0.02));
         const dR = Math.hypot(h.x - R.x, h.y - R.y); if (dR < 9 || Math.random() < 0.35) son('rocheImpact', { pan: R.pan, g: 0.85 * clamp(1.15 - dR / 10, 0.3, 1) });   // (« paf » : fort tout près, plus doux au loin)

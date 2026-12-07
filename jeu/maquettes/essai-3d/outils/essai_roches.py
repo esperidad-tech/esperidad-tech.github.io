@@ -16,7 +16,7 @@ with sync_playwright() as p:
     time.sleep(2); E('window.__pilote = true; __essai.avancer(0.3); __essai.h.x = 10.6; __essai.h.y = 11; __essai.h.vie = 100')
     E('__essai.lancerCristaux()'); print('rochers :', E('__essai.ROC.liste.length'), flush=True)
     t = 0; vu = []
-    for cible in [1.4, 2.3, 2.6, 3.0, 3.6, 4.4, 5.2, 6.5]:
+    for cible in [1.3, 1.9, 2.5, 3.1, 3.3, 3.5, 3.9, 4.3, 5.0]:
         while t < cible - 1e-6: E('__essai.avancer(1/30)'); t += 1 / 30
         time.sleep(0.4); pg.screenshot(path='captures/roches-7dec/roches-%.1f.jpg' % cible)
         s = E("({ vie: Math.round(__essai.h.vie), et: +(__essai.h.etourdi || 0).toFixed(2), etats: __essai.ROC.liste.reduce((a, R) => (a[R.etat] = (a[R.etat] || 0) + 1, a), {}) })"); print(cible, s, flush=True)

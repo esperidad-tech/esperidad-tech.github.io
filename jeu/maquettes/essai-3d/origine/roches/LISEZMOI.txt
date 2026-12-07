@@ -1,9 +1,13 @@
 Les rochers qui tombent du plafond (7 décembre, après-midi). Romain, 15 h 29 : « fais tomber des blocs de roches qui, quand ils touchent
 le sol, ils s'écrasent en 1000 morceaux […] génère-moi ces blocs de cailloux bruts, un peu sombres ».
 - r0.png, r1.png, r2.png : trois rochers bruts et sombres sur fond vert (Higgsfield, GPT Image 2.6).
-- depart-0..2.png : chaque rocher posé au-dessus du sol vert, l'image de départ de son film.
-- eclat-0..2.mp4 : le rocher qui tombe et s'écrase en mille morceaux, puis plus rien (Higgsfield, Seedance, sur fond vert).
+- depart-0..2.png : chaque rocher, petit (170 points de large), en haut d'une image toute verte : l'image de départ de son film.
+- eclat-0..2.mp4 (refaits le 7 déc. au soir ; Romain : « un caillou qui tombe et qui s'émiette au sol […] pas de fumée, pas d'explosion »,
+  « que tout le caillou soit à l'intérieur de la vidéo ») : Seedance 2.5, 480p, 4 s, sans son, vue plongeante sur un sol vert ; le rocher
+  tombe, se fend en gros morceaux et en gravier qui roule un peu, tout reste dans le cadre. Six essais (12 crédits chacun), trois gardés :
+  eclat-0 = essai 400, eclat-1 = 402, eclat-2 = 405 (404 : un flash blanc ; 403 : il tombait en biais).
 Pour le jeu (site/nuit/roches/) :
   python3 outils/roches-cle.py …   : le rocher détouré, étiré (le flou de la chute) → chute-<k>.png
   python3 outils/roches-atlas.py origine/roches/eclat-<k>.mp4 site/nuit/roches/eclat-<k>.png <info.json> : la planche de l'écrasement
-  (20 images, détourées, en gris) ; roches.json réunit les infos des trois.
+  (python3 outils/roches-atlas.py <vidéo> <png> <json> 28 9 : 28 images détourées, en gris, les 9 dernières s'effacent ;
+  puis en gris + transparence pour alléger) ; roches.json réunit les infos des trois.

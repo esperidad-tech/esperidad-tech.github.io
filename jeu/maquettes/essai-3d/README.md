@@ -1239,6 +1239,35 @@ Romain, par écrit, 16 h 14, après avoir rejoué la version de 15 h 49 : « La 
   préparé en cours de jeu) ; photos : `captures/retours-6dec/2-*.jpg`, `7-*.jpg`. **Pas vérifié** : sur un vrai téléphone ; la
   difficulté du deuxième tiers avec deux orbes (personne n'y a joué).
 
+### Les rochers refaits : ombres nettes qui foncent, pluie en 1,2 s, écrasement sans fumée (7 décembre ; en ligne à 18 h 40, version 1796665247-396a)
+
+Romain, à la voix vers 17 h 50, puis « vas-y » à 18 h 09 : l'ombre « pas assez claire […] que les bords soient un peu moins flous et qu'on voie
+bien la trace qui grandit et qu'on ait le temps de bouger et de partir » ; la pluie « sur 2 secondes […] qu'ils tombent tous plus ou moins au même
+moment, sur à peu près une seconde, une seconde et demie », « comme les cristaux : d'abord il y a l'ombre, on se décale, et ensuite les cristaux
+tombent » ; la vidéo : « un caillou qui tombe et qui s'émiette […] sur le sol […] pas de fumée, pas d'explosion », « que tout le caillou soit à
+l'intérieur de la vidéo ». Puis, 18 h 28 : « au début elles sont claires, mais plus elles grandissent, plus elles deviennent foncées […] comme si la
+pierre était en train d'arriver ».
+
+- **Les ombres** (`ombreRoc`) : bord net (du plein au vide sur le dernier quart du rayon) ; elles paraissent petites et claires, grandissent et
+  foncent pendant **2 s** (`ROC.alerte`), jusqu'à 2,25 pas de large : leur bord tombe sur la zone touchée.
+- **La pluie** : les ombres paraissent de 1,0 à 2,2 s après l'appel (avec celles des cristaux), **tous les rochers tombent de 3,0 à 4,2 s**
+  (`ROC.debut`, `ROC.fin` ; les cristaux tombent de 2,0 à 3,5 s). Jamais deux rochers au hasard à moins de 2,3 pas (`ROC.ecart`) : il reste des
+  passages. Les 8 qui visent le héros prennent leur place quand leur ombre paraît : sur lui (ou devant lui s'il court) si aucun autre rocher qui
+  le vise n'y est déjà, sinon juste à côté (à 1,5 pas, `ROC.ecartVise`) ; un héros à terre ou sonné n'est pas visé. Un héros qui ne bouge pas est
+  touché une fois (60 points, sonné : les suivants ne le touchent plus).
+- **L'écrasement** : six nouvelles vidéos Seedance 2.5 (480p, 4 s, sans son, 72 crédits — payés par le remboursement Seedance), vue plongeante sur
+  un sol vert, le rocher petit dans l'image ; trois gardées (`origine/roches/LISEZMOI.txt`). Planches de 28 images (1,2 s), les 9 dernières
+  s'effacent ; un fondu seulement tout au bord (`outils/roches-atlas.py`, réglable). Les morceaux un peu éclaircis (`0xcfc6bb`), le rocher qui tombe
+  assombri (`0x8c857e`) pour aller avec.
+- Les « paf » : un toutes les 0,1 s au plus (`ECART.rocheImpact`), les « whoosh » toutes les 0,08 s.
+- **Vérifié** : `essai_roches.py` (photos `captures/roches-7dec/` : les ombres claires puis foncées, l'écrasement ; un héros immobile touché à
+  3,3 s, 60 points, sonné), `essai_sons.py moments`, `essai_phase2.py tout`, `mesure_programmes.py` (0). **Pas vérifié** : en jouant (le temps
+  pour sortir des ombres, la difficulté), un vrai téléphone.
+
+**Les voix de Grosbec** : Romain les refait lui-même en vidéo. Le prompt de base et les 42 répliques (plus simples, avec des onomatopées ; ⚠ les 15
+que la reconnaissance vocale a mal entendues) : `origine/voix-grosbec/prompts-pour-romain.md` (aussi dans le projet : `claude/voix-grosbec-prompts.md`).
+**Les sons** : Romain a rempli la feuille (64 « à refaire » sur 91) ; il fera les sons lui-même (conseillé : Adobe Firefly, sa licence permet de vendre le jeu).
+
 ### Les rochers qui tombent du plafond, les cristaux de trois couleurs, les cris de Grosbec en vidéo, la feuille des sons (7 décembre ; en ligne à 17 h 27, version 1796660825-1e64)
 
 Romain, à la voix, 15 h 29, après avoir joué : les cristaux « pas tous bleus […] un peu plus de violet et de vert » ; l'attaque des cristaux

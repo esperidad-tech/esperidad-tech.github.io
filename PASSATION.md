@@ -1,6 +1,11 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 17 h 40)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 18 h 50)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**7 décembre, 18 h 40 — ESSAI EN VRAIE 3D : LES ROCHERS REFAITS (OMBRES NETTES QUI FONCENT, PLUIE EN 1,2 S, ÉCRASEMENT SANS FUMÉE) (EN LIGNE, version `1796665247-396a`, https://claude.ai/artifact/4HpT1KZxu5ZvcuDkELP7rP) — PAS ENCORE JOUÉ PAR ROMAIN** — README de l'essai (« Les rochers refaits… ») et Bible § 18.21.
+- `ROC` : alerte 2 s, chutes de 3,0 à 4,2 s, `ecart` 2,3, `ecartVise` 1,5 ; `ombreRoc` ; nouvelles vidéos `origine/roches/eclat-*.mp4` (Seedance 2.5) → `outils/roches-atlas.py … 28 9`.
+- **Les voix** : Romain les refait LUI-MÊME en vidéo, d'après `claude/voix-grosbec-prompts.md` (projet) = `origine/voix-grosbec/prompts-pour-romain.md`. Quand il envoie ses vidéos (nommées `ciel2`…) : `outils/transcrire.py` puis `outils/voix_videos.py` (une réplique par vidéo : adapter `repliques.json`), remplacer `site/sons/voix-*.mp3`.
+- **Les sons** : la feuille est remplie (`db_list` slug `944b936a-9e4d-401a-b283-239718d5d3dc`, collection `avis` : 64 « refaire », 27 « ok », pas encore les voix). Romain fera les sons lui-même (Adobe Firefly conseillé). Les intégrer : `origine/sons-higgsfield/` + `choix.json` + `outils/preparer_sons.py`.
 
 **7 décembre, 17 h 27 — ESSAI EN VRAIE 3D : LES ROCHERS DU PLAFOND, LES CRISTAUX EN TROIS COULEURS, LES CRIS DE GROSBEC EN VIDÉO, LES NOUVEAUX SONS, LA FLAMME (EN LIGNE, version `1796660825-1e64`, même adresse : https://claude.ai/artifact/4HpT1KZxu5ZvcuDkELP7rP) — PAS ENCORE JOUÉ NI ENTENDU PAR ROMAIN** — Romain, à la voix, 15 h 29. Tout : `jeu/maquettes/essai-3d/README.md` (« Les rochers qui tombent du plafond… ») et Bible § 18.21.
 - **Les rochers** (`ROC` dans `src/main.js`) : 42 par série de cristaux (34 au hasard, 8 visés) ; ombre 1,15 s avant, chute floue en 0,2 s, écrasement filmé (Seedance sur fond vert → `site/nuit/roches/`) ; 60 points et sonné 1,8 s (`etourdir`). ⚠ chiffres de Claude. Essai : `outils/essai_roches.py`. Dans un essai où ils gênent : `window.__sansRochers = true`.
