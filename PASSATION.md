@@ -1,6 +1,17 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 22 h 50 ; essai en vraie 3D : 23 h 17)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 0 h 15 ; essai en vraie 3D : 7 décembre, 23 h 17)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**8 décembre, 0 h 05 — PHASE 3 CONTRE RABAN, VERSION 8 : LES SONS ET LA VOIX DE RABAN (RETOURS DE ROMAIN DE 23 H 31 ET 23 H 42) : EN LIGNE,
+PAS ENCORE JOUÉE** — https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796684702-a0d7`). La partie à viser change moins vite à la
+fin (18–22 s, plus d'accélération après 3 min 30). **Les sons** (`sons/fabriquer.py`) : des prises pro (Epidemic Sound par Higgsfield ;
+identifiants dans `sons/sources.txt`, **fichiers bruts jamais dans le dépôt public** : licence) superposées et recalées sur les temps du
+jeu, toute la durée de chaque gros sort (zones de l'annonce au reflux, une par endroit sûr ; boule ; explosion ; bouclier qui éclate à
+1,45 s), éclairs, attaques, soin, bouclier, mort, victoire, ambiance ; fondus partout ; moteur dans `src/ecrans.js` (« les sons »).
+**La voix de Raban** : Seedance 2.5 en 480p (seulement le son), vérifiée mot à mot (faster-whisper, `sons/transcrire.py`), rendue
+démoniaque (`sons/voix.py`) : 15 répliques (zone, boule, touché, rebond, « un de moins », « méfiez-vous du corbeau », « Non… NON ! »).
+Démo : `origine/sons/Demo sons combat Raban.mp3` (envoyée à Romain). Tout : `jeu/maquettes/phase3-raban/LISEZ-MOI.md` et Bible § 18.35.
+GitHub : commit `c5e1a6d`. **Attendu de Romain** : les sons et la voix lui plaisent-ils ; l'ordinateur suit-il (v7, pas encore de retour clair).
 
 **7 décembre, 23 h 17 — ESSAI EN VRAIE 3D : LES CREVASSES NETTOIENT LA PLACE ; LES 70 SONS « À REFAIRE » ENLEVÉS (EN LIGNE, version `1796681815-b97d`)** —
 `nettoyerPlace` (appelé par `fissurer`) ; les sons enlevés : `origine/sons-higgsfield/enleves.json`, `sons.json` (`enleve`), `sons.js` (le silence à

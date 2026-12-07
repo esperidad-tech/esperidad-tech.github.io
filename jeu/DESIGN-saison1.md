@@ -2,6 +2,8 @@
 
 ## La Bible du jeu : elle fait foi
 
+> **Nouveau (8 décembre, 0 h 05) : la phase 3 contre Raban, version 8 (§ 18.35) — en ligne, même adresse : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** : les sons du combat (chaque gros sort du début à la fin, les coups, le bouclier, les éclairs, une ambiance) et la voix de Raban (grande voix démoniaque : il annonce ses gros sorts, réagit aux coups, se moque, parle de l'histoire) ; la partie à viser change moins vite à la fin. Pas encore jouée par Romain.
+>
 > **Nouveau (7 décembre, 22 h 41) : la phase 3 contre Raban, version 7 (§ 18.34) — en ligne, même adresse : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** : le jeu choisit la finesse des grosses zones selon ce que l'appareil tient (pour l'ordinateur de Romain) ; nouvelle explosion quand on n'a pas mis son bouclier ; la boule est criée 2 s plus tôt et le bouclier dure 5 s. Pas encore jouée par Romain.
 >
 > **Nouveau (7 décembre, 20 h 02) : la phase 3 contre Raban, version 6 (§ 18.33) — en ligne, même adresse : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** : les grosses zones plus nettes ; moins lourd sur ordinateur ; plus de tremblement d'écran sur les grosses zones (la boule, si) ; la partie de Raban à viser devient toute dorée, avec des paillettes dorées (la lumière d'Elyra), sur la tablette qui a l'info. Pas encore jouée par Romain.
@@ -8643,4 +8645,41 @@ sons (R : plus tard).
    3 s) : sinon, levé dès le cri, il serait retombé avant l'impact. Les coéquipiers robots font pareil. La recharge ne change pas (10 s).
 
 **À vérifier par Romain** : l'ordinateur pendant les gros sorts ; la nouvelle explosion ; le temps pour la boule ; le bouclier de 5 s, qui protège
-aussi plus longtemps des éclairs (à dire s'il rend le combat trop facile). **Pas fait** : les sons (R : plus tard).
+aussi plus longtemps des éclairs (à dire s'il rend le combat trop facile). **Pas fait** : les sons (R : plus tard ; faits en § 18.35).
+
+### 18.35 La phase 3 contre Raban, version 8 : les sons et la voix de Raban (7 décembre, 23 h 31 → 8 décembre, 0 h 05) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796684702-a0d7`) ; PAS ENCORE JOUÉE PAR ROMAIN
+
+**Ce que Romain a dit (à la voix)** :
+- 23 h 31 : à la fin du combat, **la partie à viser change trop vite** : réduire ça. Puis **faire les sons** : **dignes d'Hollywood**, sur **toute la
+  durée du sort**, **en rapport avec ce qui se passe**, **toujours des transitions douces, des fondus comme il faut**, de jolis sons bien
+  travaillés, **fabriqués par Claude**.
+- 23 h 42 : **des voix générées avec Seedance 2.5 (en basse qualité vidéo)** : **Raban avec une grande voix un peu mystérieuse, méchante, un peu
+  démoniaque, assez énervé** ; qu'on comprenne quand il fait **sa grosse attaque** ou **sa méga attaque** ; **des réactions quand il prend des
+  coups**, **en rapport avec l'histoire**. « Je te laisse faire tout ça. »
+
+**Ce qui est construit** (détail : `jeu/maquettes/phase3-raban/LISEZ-MOI.md`, en tête) :
+1. **La partie à viser** change toutes les 22–27 s au début, puis toutes les **18–22 s** (avant 15–20), et **elle ne s'accélère plus** à la fin
+   (avant : jusqu'à 12–14 s). Le reste du combat continue d'accélérer comme avant.
+2. **Les sons** : Claude les a montés à partir de prises de bruiteurs professionnels (une banque de sons, par Higgsfield), superposées,
+   recalées sur les images du jeu, avec ses propres couches (grondements, coups graves, l'écho d'une grande salle de pierre) :
+   - **chaque grosse zone, de l'annonce au reflux** : la puissance qui monte (la même pour les trois : le son ne dit pas où aller), le coup de
+     poing au sol, puis ce que montre la vidéo — **la lanterne** : le cri d'un corbeau géant, ses ailes, la salle qui s'embrase ; **la statue** :
+     les piliers de feu, puis la lave ; **la fontaine** : les tornades qui hurlent ;
+   - **la boule** : 5 s d'énergie qui se charge, le lancer, puis l'explosion (sans bouclier) ou le bouclier qui encaisse et éclate en
+     cristal ;
+   - les éclairs, mon attaque (3 s de magie qui se rassemble, puis elle part), la bonne partie touchée, le rebond sur l'armure, le soin, le
+     bouclier qui bourdonne, la mort, le retour, la victoire, et une ambiance sombre ;
+   - tout arrive et repart **en fondu** (la pause aussi).
+3. **La voix de Raban** : générée avec Seedance 2.5 (en petite vidéo, on ne garde que le son), chaque phrase vérifiée par une reconnaissance
+   de la parole, rendue plus grave et démoniaque (une deuxième voix une octave dessous, l'écho de la salle). Quand il parle, le reste baisse.
+   - **Grosse zone** : « Assez joué ! », « Que tout brûle ! », « Personne ne m'échappe ! », « Le pouvoir d'Elyra est à moi ! »
+   - **Boule** : « Toi ! Tu vas disparaître ! », « Prends ça, misérable ! », « Ma colère va t'écraser ! »
+   - **Touché** (pas à chaque coup) : « Argh ! Misérables ! », « Vous osez me frapper ?! », « Il ne peut en rester qu'un ! », « Enfermé pendant
+     mille ans… et vous croyez m'arrêter ?! »
+   - **Mauvaise partie** : « Ha ! Même pas mal ! » ; **un héros tombe** : « Ha ha ha ! Un de moins ! » ou « Méfiez-vous du corbeau… » ;
+     **vaincu** : « Non… NON ! »
+   - Écartées parce qu'on ne les comprenait pas : « Des siècles enfermé… », « Cette lumière… Elyra vous aide ?! », « … pas maintenant ».
+4. Une **démo d'1 min 30** a été envoyée à Romain pour écouter sans jouer.
+
+**À vérifier par Romain** : les sons (assez forts, assez beaux, rien de trop) ; la voix de Raban (assez démoniaque, compréhensible, pas trop
+souvent) ; la partie à viser à la fin ; l'ordinateur (version 7). **Pas fait** : la voix des héros ou des villageois ; une musique.
