@@ -41,7 +41,7 @@ function placer(w, h, dpr) {
   const oy = H - IH * s;                                 // le bas de la peinture en bas de l'écran ; au-dessus, le ciel (puis la nuit)
   PL = { ox, oy, s };
   R.setPixelRatio(dpr); R.setSize(W, H, false);
-  fondU.uRes.value.set(W * dpr, H * dpr); fondU.uDpr.value = dpr;
+  fondU.uRes.value.set(W * dpr, H * dpr); fondU.uDpr.value = dpr; fondU.uEcran.value.set(W, H);
   decaler(0, 0);
 }
 function decaler(dx, dy) {   // la secousse de l'écran : la peinture et la 3D bougent ensemble
@@ -66,21 +66,21 @@ function versSol(sx, sy) {   // un point de l'écran → le sol (en pas)
 const fondU = {
   uFond: { value: null }, uPlace: { value: new THREE.Vector3() }, uRes: { value: new THREE.Vector2(1, 1) }, uDpr: { value: 1 }, uT: { value: 0 },
   uVeines: { value: 0 }, uFrappe: { value: 0 }, uVid: { value: null }, uVidOn: { value: 0 }, uVidA: { value: new THREE.Vector4(0.346352, 0.000919, -14.2039, -6.72286) },
-  uVidT: { value: new THREE.Vector2(2206, 946) }, uSur: { value: new THREE.Vector4(0, 0, 0, 0) }, uGris: { value: 0 }, uFlash: { value: 0 }, uRouge: { value: 0 }
+  uVidT: { value: new THREE.Vector2(2206, 946) }, uEcran: { value: new THREE.Vector2(1, 1) }, uSur: { value: new THREE.Vector4(0, 0, 0, 0) }, uGris: { value: 0 }, uFlash: { value: 0 }, uRouge: { value: 0 }
 };
 const fondMat = new THREE.ShaderMaterial({
   uniforms: fondU, depthTest: false, depthWrite: false, toneMapped: false,
-  vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }',
+  vertexShader: 'varying vec2 vE; void main(){ vE = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }',
   fragmentShader: `
     uniform sampler2D uFond, uVid; uniform vec3 uPlace; uniform vec2 uRes, uVidT; uniform float uDpr, uT, uVeines, uFrappe, uVidOn, uGris, uFlash, uRouge;
-    uniform vec4 uVidA, uSur;
+    uniform vec4 uVidA, uSur; uniform vec2 uEcran; varying vec2 vE;
     const float IW = ${IW}.0, IH = ${IH}.0, HAUT = ${HAUT}.0, F = ${F}.0, CX = ${CX}.0, CY = ${CY}.0, HC = ${HC}, CP = ${Math.cos(PITCH).toFixed(6)}, SP = ${Math.sin(PITCH).toFixed(6)};
     float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float bruit(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
       return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
     float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * bruit(p); p *= 2.03; a *= 0.5; } return s; }
     void main(){
-      vec2 css = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;
+      vec2 css = vec2(vE.x, 1.0 - vE.y) * uEcran;
       vec2 p = (css - uPlace.xy) / uPlace.z;
       if (p.x < 0.0 || p.y < -HAUT || p.x > IW || p.y > IH) {   // hors de la peinture : la nuit
         float k = clamp(css.y / max(1.0, uPlace.y), 0.0, 1.0); gl_FragColor = vec4(mix(vec3(0.02, 0.02, 0.05), vec3(0.06, 0.05, 0.1), k), 1.0);

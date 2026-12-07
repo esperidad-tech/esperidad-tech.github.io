@@ -29,7 +29,7 @@ function marges() { var cs = getComputedStyle(sonde); return {h: parseFloat(cs.p
 function place(id, x, y, d) { var el = $(id); el.style.width = el.style.height = d + 'px'; el.style.left = (x - d / 2) + 'px'; el.style.top = (y - d / 2) + 'px'; el.style.fontSize = (d * 0.36) + 'px'; }
 var QUAL = 2, qualT = 0;   // (v4) la qualité baisse toute seule si l'appareil n'arrive pas à suivre (2 : belle ; 1 ; 0 : vieille tablette)
 function taille() {
-  W = innerWidth; H = innerHeight; DPR = Math.min([1, 1.5, 2][QUAL], window.devicePixelRatio || 1);
+  var rc = cv.getBoundingClientRect(); W = Math.round(rc.width) || innerWidth; H = Math.round(rc.height) || innerHeight; DPR = Math.min([1, 1.5, 2][QUAL], window.devicePixelRatio || 1);
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   if (window.Monde) Monde.placer(W, H, DPR);
   var L = REG.salle, K = Dessin.K, sa = marges();
@@ -50,6 +50,8 @@ function taille() {
   dctx.evite = BOUTONS.map(function (id) { var el = $(id), d = parseFloat(el.style.width); return {x: parseFloat(el.style.left) + d / 2, y: parseFloat(el.style.top) + d / 2, r: d / 2}; });   // la bulle ne passe pas dessous
 }
 addEventListener('resize', taille);
+addEventListener('orientationchange', function () { setTimeout(taille, 250); setTimeout(taille, 800); });
+if (window.visualViewport) visualViewport.addEventListener('resize', function () { setTimeout(taille, 60); });
 
 /* ---------- les sons (tout petits, faits à la main : « tchac » quand ça porte, « ping » quand ça rebondit) ---------- */
 var AC = null;
@@ -296,6 +298,7 @@ $('bRejouer').addEventListener('click', function () { $('fin').classList.remove(
 var avant = performance.now(), ips = 60, nImg = 0, t0 = avant;
 function boucle(maintenant) {
   requestAnimationFrame(boucle);
+  var rc = cv.getBoundingClientRect(); if (Math.abs(rc.width - W) > 1 || Math.abs(rc.height - H) > 1) taille();   // (7 déc.) le téléphone a tourné : on se recale
   nImg++; if (maintenant - t0 > 1000) { ips = Math.round(nImg * 1000 / (maintenant - t0)); nImg = 0; t0 = maintenant;
     // (v4) l'appareil n'arrive pas à suivre ? on dessine un peu moins fin (jamais pendant une pause ou un écran)
     if (S && enJeu && !pause && !document.hidden && S.etat === 'combat') { if (ips < 42 && QUAL > 0) { if (++qualT >= 2) { QUAL--; qualT = 0; taille(); } } else qualT = 0; } }

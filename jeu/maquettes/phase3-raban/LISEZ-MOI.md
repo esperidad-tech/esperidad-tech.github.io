@@ -1,7 +1,13 @@
 # La phase 3 contre Raban — LE JEU EN 3D, VERSION 1 (7 décembre 2026, en ligne à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version `1796640387-4920`). **Pas encore jouée par Romain.**
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796648516-4e4b`**, 7 déc. 14 h 02).
+
+**14 h 02 — version 1.1** : Romain (13 h 58) : « un énorme bug qui a tout aplati », injouable (sur son iPhone). Pas reproduit (WebKit, le
+moteur de Safari, couché ou debout : l'image est juste). Cause la plus probable : le téléphone tourné après l'ouverture de la page ; sur
+iPhone, la taille de l'écran donnée à ce moment peut être encore l'ancienne (debout) → toute l'image écrasée. Corrigé : la page prend la
+taille réelle de la toile et se recale à chaque image si elle change (`ecrans.js`) ; le fond ne dépend plus de la taille interne de l'image
+(`monde.js`). **À confirmer par Romain** ; sinon, il faut sa capture d'écran. Essais : `tests/webkit.py`, `tests/tourner.py` (WebKit).
 
 Demande de Romain (7 décembre, à la voix, 10 h 48 – 10 h 50) : Raban en forme de combat (énergie, il vole, très menaçant) ; « les quatre
 héros en 3D (normalement on les a) » ; « les villageois principaux des enquêtes 1, 2, 3 » en 3D d'après leurs images du jeu ; « tu
