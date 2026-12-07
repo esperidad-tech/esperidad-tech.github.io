@@ -1,7 +1,30 @@
-# La phase 3 contre Raban — LE JEU EN 3D, VERSION 4 (7 décembre 2026, en ligne à 18 h 53 ; version 1 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
+# La phase 3 contre Raban — LE JEU EN 3D, VERSION 5 (7 décembre 2026, en ligne à 19 h 34 ; version 1 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796666023-aeb1`**, 7 déc. 18 h 53).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796668435-758c`**, 7 déc. 19 h 34).
+
+**19 h 34 — VERSION 5** (version `1796668435-758c`) : les retours de Romain (19 h 08, à la voix).
+- **Trois nouvelles grosses zones, bien rouges** (R : « le rouge que tu as mis, c'est moche… refais 3 nouvelles vidéos bien rouges, encore
+  plus folles ») : Seedance 2.5, sur la peinture (première et dernière image = la salle), 21:9, 1080p, 8 s, payées par le cashback
+  (`origine/videos/v5/`). **0 la lanterne** : un immense corbeau rouge déploie ses ailes au-dessus de Raban, puis la salle est inondée
+  d'énergie rouge (un anneau qui pulse au centre) ; **1 la statue** : des piliers de lumière rouge jaillissent, puis une mer de lave aux veines
+  brillantes ; **2 la fontaine** : trois tornades rouges, puis une mer rouge qui tourbillonne. Chacune a ses temps (mesurés,
+  `v5/zones.json`) : l'énergie jaillit vers 2,0–2,25 s, le sol est couvert vers 3,75–4 s (la frappe), elle repart vers 6,7–7 s
+  (`ZONES_T` dans `src/monde.js`). Calage contrôlé sur zoneB : écart < 0,5 px. La vidéo est montrée **telle quelle** (la « repeinture »
+  rouge de la v4 est retirée). Le haut de la vidéo s'efface doucement dans le ciel (les tornades et les ailes ne sont plus coupées net).
+  Le modèle n'épargne pas toujours l'endroit sûr : c'est le jeu qui le garde intact (comme avant).
+- **Le ralentissement** (R : « un énorme bug… tout est ralenti… pas en dessous de 30 images ») : les vidéos de la v4 faisaient 2880 px
+  (agrandies en 4K puis réduites) : chaque image était lourde à décoder et à envoyer à la carte graphique. Maintenant **1920 × 824**, une
+  image clé par seconde (`-g 24` : se recaler ne coûte presque rien), ~4 Mo chacune ; la boule, l'explosion et l'impact sur le bouclier
+  réencodés pareil. Le jeu ne recale plus la vidéo à chaque image (au plus toutes les 2 s, si elle s'écarte de plus de 0,6 s), et au
+  chargement les vidéos sont préparées **l'une après l'autre** (avant : toutes en même temps). Pas mesuré sur un vrai iPhone.
+- **Trouvé et corrigé : la salle devenait rose pendant la préparation des gros sorts.** L'effet « les fissures rouges s'allument » prenait
+  aussi tout ce qui est orangé dans la peinture (l'arbre, la fontaine, les allées dorées, les lanternes) : il ne prend plus que le vrai
+  rouge, autour du cristal. Et la statue, la fontaine, la lanterne ne rougissent plus que quand l'énergie couvre vraiment le sol (avant :
+  roses dès le début de la vidéo), en rouge plus profond.
+- Les premières images de référence (pour ne montrer que ce qui change) passent en taille réelle (1920 px) : moins de petits points qui
+  scintillent avant l'éruption.
+- Essais : `tests/etapes.py` (nouveau : `LIEU=0|1|2` pour choisir la vidéo), `tests/webkit.py` (les 7 vidéos prêtes, aucune erreur).
 
 **18 h 53 — VERSION 4** (version `1796666023-aeb1`) : les retours de Romain (18 h 26, à la voix).
 - **Raban ne flotte plus** (R, « traque ses pieds pour le fixer au sol ») : `mesurerPieds()` / `poserPieds()` dans `src/monde.js` — au repos,

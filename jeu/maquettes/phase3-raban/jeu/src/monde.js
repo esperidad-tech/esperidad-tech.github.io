@@ -115,14 +115,6 @@ const fondMat = new THREE.ShaderMaterial({
       return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
     float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * bruit(p); p *= 2.03; a *= 0.5; } return s; }
     vec3 lin(vec3 c){ return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
-    // (R, 7 déc. 18 h 26 : « pas rouge… un peu roses ») l'énergie des vidéos repeinte dans le rouge de Raban, selon sa clarté
-    vec3 rouge(float L){
-      L = pow(clamp(L, 0.0, 1.0), 1.35);   // (plus de contraste : des creux sombres, des crêtes vives)
-      vec3 c = mix(vec3(0.04, 0.0, 0.004), vec3(0.3, 0.004, 0.006), smoothstep(0.0, 0.08, L));
-      c = mix(c, vec3(0.75, 0.02, 0.025), smoothstep(0.06, 0.25, L));
-      c = mix(c, vec3(1.0, 0.12, 0.07), smoothstep(0.25, 0.55, L));
-      return mix(c, vec3(1.0, 0.5, 0.38), smoothstep(0.6, 0.95, L));
-    }
     void main(){
       vec2 css = vec2(vE.x, 1.0 - vE.y) * uEcran;
       vec2 p = (css - uPlace.xy) / uPlace.z;
@@ -138,7 +130,9 @@ const fondMat = new THREE.ShaderMaterial({
       float dRaban = length(G - vec2(0.0, -20.02));
       // les fissures peintes (rouge sombre) : elles s'allument et courent depuis le cristal pendant l'annonce
       float lum = dot(col, vec3(0.3, 0.55, 0.15));
-      float fis = clamp((col.r - max(col.g * 1.15, col.b * 0.95)) * 5.0, 0.0, 1.0) * (1.0 - smoothstep(0.25, 0.6, lum)) * sol;
+      // (v5) seulement le vrai rouge, autour du cristal : l'ancien réglage prenait aussi l'orangé (l'arbre, la fontaine, les allées dorées,
+      // les lanternes) et teintait toute la salle en rose pendant la préparation des gros sorts
+      float fis = clamp((col.r - max(col.g * 2.2, col.b * 1.6)) * 7.0, 0.0, 1.0) * (1.0 - smoothstep(0.25, 0.6, lum)) * sol * smoothstep(11.0, 6.5, dRaban);
       if (uVeines > 0.0) {
         float front = uVeines * 30.0, onde = smoothstep(front, front - 4.0, dRaban);
         float pulse = 0.65 + 0.35 * sin(uT * 9.0 - dRaban * 0.9);
@@ -157,7 +151,8 @@ const fondMat = new THREE.ShaderMaterial({
       if (uVidOn > 0.0) {
         vec2 vp = vec2(uVidA.x * p.x + uVidA.y * p.y + uVidA.z, -uVidA.y * p.x + uVidA.x * p.y + uVidA.w);
         vec2 uvv = vec2(vp.x / uVidT.x, 1.0 - vp.y / uVidT.y);
-        float dedans = step(0.0, uvv.x) * step(uvv.x, 1.0) * step(0.0, uvv.y) * step(uvv.y, 1.0);
+        float dedans = step(0.0, uvv.x) * step(uvv.x, 1.0) * step(0.0, uvv.y) * step(uvv.y, 1.0)
+                     * smoothstep(0.0, 0.1, vp.y / uVidT.y);   // (v5) le haut de la vidéo s'efface doucement dans le ciel : les tornades et les ailes du corbeau ne sont jamais coupées net
         uvv = clamp(uvv, 0.0, 1.0);
         vec3 v = lin(texture2D(uVid, uvv).rgb), r0 = texture2D(uRef, uvv).rgb;   // (la vidéo : à décoder nous-mêmes ; la première image l'est déjà)
         float dd = max(abs(v.r - r0.r), max(abs(v.g - r0.g), abs(v.b - r0.b)));
@@ -169,15 +164,7 @@ const fondMat = new THREE.ShaderMaterial({
           float bord = exp(-pow((ds - seuil - 0.15) / 0.14, 2.0)) * m;
           col += vec3(1.0, 0.25, 0.2) * bord * (0.6 + 0.9 * bruit(G * 5.0 + vec2(0.0, -uT * 4.0)));
         }
-        // ce qui est de l'énergie (rouge bien plus que vert et bleu) est repeint en rouge Raban, un peu plus net (on accentue la différence
-        // avec les voisins) ; le reste de ce qui change (la lumière sur les murs, les statues) garde la vidéo, à moitié
-        float energie = smoothstep(0.08, 0.3, v.r - max(v.g, v.b));
-        vec2 px = 1.5 / vec2(2880.0, 1236.0); vec3 Y = vec3(0.3, 0.55, 0.15);
-        float L = dot(v, Y), La = 0.25 * (dot(lin(texture2D(uVid, uvv + vec2(px.x, 0.0)).rgb), Y) + dot(lin(texture2D(uVid, uvv - vec2(px.x, 0.0)).rgb), Y)
-          + dot(lin(texture2D(uVid, uvv + vec2(0.0, px.y)).rgb), Y) + dot(lin(texture2D(uVid, uvv - vec2(0.0, px.y)).rgb), Y));
-        L = max(0.0, L + 0.9 * (L - La));
-        col = mix(col, v, m * hors * (1.0 - energie) * 0.6);
-        col = mix(col, rouge(L), m * hors * energie);
+        col = mix(col, v, m * hors);   // (R, 7 déc. 19 h 08 : la vidéo telle quelle ; le rouge « repeint » de la v4 était moche — et lourd)
       }
       col += vec3(0.9, 0.08, 0.06) * uRouge * (0.25 + 0.75 * fis);
       col = mix(col, vec3(dot(col, vec3(0.299, 0.587, 0.114))) * 0.8, uGris);
@@ -232,9 +219,18 @@ function video(src, boucle) {
     let compte = false; const ok = () => { if (!compte) { compte = true; pret.videos++; } };
     v.addEventListener('loadeddata', ok, { once: true }); setTimeout(ok, 3000);   // (l'iPhone ne prépare pas toujours une vidéo qu'on ne joue pas : elle est déjà là, ça suffit)
     v.src = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); v.load();
-    v.play().then(() => { if (!boucle) { v.pause(); v.currentTime = 0; } }).catch(() => {});
+    if (boucle) v.play().catch(() => {});
+    else amorcer(v);
   }).catch(e => { pret.erreur = String(e); });
   return v;
+}
+// on fait jouer chaque vidéo un instant, l'une après l'autre (l'iPhone prépare ainsi sa première image), jamais deux à la fois
+let fileAmorce = Promise.resolve();
+function amorcer(v) {
+  fileAmorce = fileAmorce.then(() => new Promise(ok => {
+    let fait = false; const fin = () => { if (fait) return; fait = true; try { v.pause(); v.currentTime = 0; } catch (e) {} ok(); };   // (une seule fois : jamais d'arrêt surprise en plein combat)
+    v.play().then(() => setTimeout(fin, 60)).catch(fin); setTimeout(fin, 1500);
+  }));
 }
 function image(src, quoi) {
   lire(src).then(b => new THREE.TextureLoader().load(URL.createObjectURL(new Blob([b], { type: 'image/jpeg' })), t => {
@@ -243,11 +239,15 @@ function image(src, quoi) {
 // les vidéos Higgsfield (Seedance 2.5, 7 déc. 15 h 20) :
 //  - la grosse zone : une vidéo de toute la salle par endroit sûr (0 la lanterne : la vague ; 1 la statue : les geysers ; 2 la fontaine : le
 //    tourbillon), faites sur la peinture, calées au pixel ; l'énergie jaillit à 2 s, le sol est couvert à 3 s (c'est la frappe), elle repart à 7 s ;
+//    (v5, R 7 déc. 19 h 08 : « 3 nouvelles vidéos bien rouges, encore plus folles ») 0 la lanterne : un immense corbeau rouge déploie ses ailes
+//    puis la salle est inondée d'énergie ; 1 la statue : des piliers de lumière rouge, puis une mer de lave aux veines brillantes ; 2 la fontaine :
+//    trois tornades rouges et une mer qui tourbillonne. Chacune a ses temps (mesurés : v5/zones.json). En 1920 px : la 4K de la v4 ralentissait tout.
 //  - la boule d'énergie qui se forme (des filets qui tournent, se concentrent, un cœur blanc, la boule de plasma) : 5 s, tout dans le cadre ;
 //  - l'explosion de la boule ; l'aura (colonne) derrière lui.
 const VID = { zone: ['lanterne', 'statue', 'fontaine'].map(n => video('zone-' + n + '.mp4', false)), boule: video('boule.mp4', false), explosion: video('explosion.mp4', false), bouclier: video('impact-bouclier.mp4', false),
   colonne: video('colonne.mp4', true) };
-const ZONE_T = { eruption: 2.0, frappe: 3.0, duree: 8.0 };
+const ZONES_T = [{ eruption: 2.17, frappe: 3.95, fin: 6.9, duree: 8.0 }, { eruption: 2.25, frappe: 3.95, fin: 7.0, duree: 8.0 }, { eruption: 2.04, frappe: 3.75, fin: 6.7, duree: 8.0 }];
+let ZONE_T = ZONES_T[0];
 function texVideo(v) { const t = new THREE.VideoTexture(v); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t; }
 const TEXZ = VID.zone.map(texVideo), REFZ = [null, null, null];
 ['lanterne', 'statue', 'fontaine'].forEach((n, i) => image('zone-' + n + '-ref.jpg', t => { REFZ[i] = t; }));
@@ -542,6 +542,7 @@ function piloterRaban(S, dt) {
     // LA GROSSE ZONE : il se concentre longtemps (« Charged_Spell_Cast », tenu, qui tremble), les ailes grandes ouvertes, l'énergie monte
     // en tourbillon à ses pieds ; puis il lève le poing et frappe le sol (« Charged_Ground_Slam ») : l'énergie jaillit (2 s dans la vidéo) ;
     // la vague couvre la salle à l'impact (3 s)
+    ZONE_T = ZONES_T[sort.z.lieu] || ZONES_T[0];
     const u = sort.u, uPoing = -(ZONE_T.frappe - ZONE_T.eruption), u0 = uPoing - GESTE.sol.pic;
     if (u < u0) {
       const k = (u + ZPREP) / (u0 + ZPREP);
@@ -602,8 +603,10 @@ function energie(fini, S, dt) {
   }
   AURA.maj(p, RABAN.taille, c, cam, t, dt, p.visible);
 }
-function videoA(v, tv) {   // une vidéo jouée calée sur l'horloge du jeu (on ne la recale que si elle s'écarte : pas d'à-coups)
-  if (Math.abs(v.currentTime - tv) > 0.2 || v.paused) { try { v.currentTime = Math.max(0, tv); } catch (e) {} if (v.paused) v.play().catch(() => {}); }
+function videoA(v, tv) {   // une vidéo jouée calée sur l'horloge du jeu : on la lance, puis on la laisse filer (recalée au plus toutes les 2 s, si elle s'écarte de plus de 0,6 s)
+  const t = performance.now();
+  if (v.paused || v.ended) { if (!v.__lance || t - v.__lance > 400) { v.__lance = t; v.__recale = t; try { v.currentTime = Math.max(0, tv); } catch (e) {} v.play().catch(() => {}); } return; }
+  if (Math.abs(v.currentTime - tv) > 0.6 && t - (v.__recale || 0) > 2000) { v.__recale = t; try { v.currentTime = Math.max(0, tv); } catch (e) {} }
 }
 function cibleMega(S, mg, sol) {
   const ro = mg.cible, p = persos[ro], h = ro === S.moi ? S.h : S.amis[ro];
@@ -673,6 +676,7 @@ function effetsZone(S, sort, dt) {
       fondU.uLueur.value.set(RABAN.x - OXP, RABAN.y - OYP, 2.2 * RABAN.taille, 0.1 + 0.9 * k * (0.9 + 0.1 * Math.sin(t * 9))); }
     veines = u < 0 ? lisse(-ZPREP, -1.0, u) : 0;
     // la vague filmée (la vidéo de cet endroit sûr) : elle part 3 s avant l'impact (l'énergie jaillit quand son poing frappe le sol)
+    ZONE_T = ZONES_T[z.lieu] || ZONES_T[0];
     const tv = u + ZONE_T.frappe;
     if (tv >= 0 && tv < ZONE_T.duree - 0.05) {
       if (etat.vidZone !== z.id) { etat.vidZone = z.id; etat.vidLieu = z.lieu; VID.zone.forEach(v => { if (!v.paused) v.pause(); }); fondU.uVid.value = TEXZ[z.lieu]; fondU.uRef.value = REFZ[z.lieu]; }
@@ -685,9 +689,12 @@ function effetsZone(S, sort, dt) {
   fondU.uVeines.value += (veines - fondU.uVeines.value) * Math.min(1, dt * 4);
   if (on) { const l = window.P3.REG.lieux[etat.vidLieu]; fondU.uSur.value.set(l.x - OXP, l.y - OYP, (l.sur || 1.4) * 0.92, 1); }
   else fondU.uSur.value.w = 0;
-  for (const m of OCC) {   // la statue, la fontaine, la lanterne (devant les héros) prennent la couleur de la vague (sauf celle de l'endroit sûr)
-    const k = fondU.uVidOn.value * (on && ['lanterne', 'statue', 'fontaine'][etat.vidLieu] === m.userData.occ ? 0.2 : 1);
-    m.material.color.setRGB(1 + 0.15 * k, 1 - 0.3 * k, 1 - 0.25 * k);
+  // la statue, la fontaine, la lanterne (devant les héros) prennent la couleur de la vague (sauf celle de l'endroit sûr) — (v5) seulement
+  // quand l'énergie couvre vraiment le sol, et en rouge profond (avant : rosées dès le début de la vidéo, avant même que l'énergie arrive)
+  const couvre = on ? lisse(ZONE_T.eruption, ZONE_T.frappe, tvv) * (1 - lisse(ZONE_T.fin - 0.8, ZONE_T.fin + 0.3, tvv)) : 0;
+  for (const m of OCC) {
+    const k = fondU.uVidOn.value * couvre * (on && ['lanterne', 'statue', 'fontaine'][etat.vidLieu] === m.userData.occ ? 0.2 : 1);
+    m.material.color.setRGB(1, 1 - 0.5 * k, 1 - 0.55 * k);
   }
 }
 
@@ -770,4 +777,4 @@ function persoPoint(role, nomOs, haut) { const p = role === 'villageois' ? monVi
 
 function signaux() { const l = etat.signaux; etat.signaux = []; return l; }
 window.Monde = { signaux, placer, rendre, peint, ecran, ppm, versSol, centrePartie, partieSous, rabanMain, persoPoint, demarrer, changerRole, pret, VID, progres, PL: () => PL, PARTS, VILLAGEOIS_DE, ECH,
-  _: { BOUC, AURA, VID, CAM, persos, village, get raban() { return raban; }, cam, R, fondU, OCC, FX, etat, RABAN } };
+  _: { BOUC, AURA, VID, CAM, persos, village, get raban() { return raban; }, cam, R, fondU, OCC, FX, etat, RABAN, scene } };

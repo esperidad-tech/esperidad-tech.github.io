@@ -30,12 +30,15 @@ try:
             pg.screenshot(path=f'/tmp/e-{nom}.png')
             print(nom, pg.evaluate("() => { const S = window.__p3.S, M = Monde._; return {T: +S.T.toFixed(2), anim: M.raban.nom, charge: +M.etat.charge.toFixed(2), vid: +M.fondU.uVidOn.value.toFixed(2), avec: M.etat.impactAvec, bouc: M.FX.bouc.visible, cible: (S.su.megas.find(m => Math.abs(m.tI - S.T) < 2) || {}).cible, bf: Object.fromEntries(Object.entries(S.amis).map(([k, a]) => [k, +a.bouclierFin.toFixed(1)])), sur: M.fondU.uSur.value.w, pv: Math.round(S.h.pv), mort: +S.h.mort.toFixed(1), boule: M.FX.boule.visible, explo: M.FX.explo.visible, zoom: +(M.CAM.base * innerHeight / M.CAM.Hw).toFixed(2)}; }"))
         S0 = pg.evaluate("() => { const S = window.__p3.S; return {T: S.T, zones: S.su.zones.filter(z => z.tA > S.T + 1).slice(0, 3), megas: S.su.megas.filter(m => m.tP > S.T + 1).slice(0, 6)}; }")
-        z = S0['zones'][0]; print('zone', z)
+        z = S0['zones'][0]
+        if os.environ.get('LIEU'):   # (v5) choisir la vidéo à photographier : LIEU=0 la lanterne, 1 la statue, 2 la fontaine
+            z['lieu'] = int(os.environ['LIEU']); pg.evaluate(f"() => {{ const z = window.__p3.S.su.zones.find(z => z.id === {json.dumps(z['id'])}); z.lieu = {z['lieu']}; }}")
+        FR = [3.95, 3.95, 3.75][z['lieu']]; ER = [2.17, 2.25, 2.04][z['lieu']]; print('zone', z)
         aller(z['tA'] - 0.2)
         pg.evaluate(f"() => {{ const S = window.__p3.S, l = window.__p3.P3.REG.lieux[{z['lieu']}]; S.h.x = l.x - 0.3; S.h.y = l.y + (l.r || 0.5) + 0.5; }}")
-        for nom, d in [('z1-prepare', -5.0), ('z2-concentre', -2.2), ('z3-poing', -0.95), ('z4-frappe', 0.0), ('z5-vague', 1.5)]:
+        for nom, d in [('z1-prepare', -5.0), ('z2-concentre', -2.6), ('z3-poing', ER - FR + 0.15), ('z3b-jaillit', ER - FR + 0.9), ('z4-frappe', 0.0), ('z5-vague', 1.2), ('z6-reflux', 2.6)]:
             aller(z['tI'] + d)
-            if d >= -3: print('  vidéo', video(f"Monde.VID.zone[{z['lieu']}]", 3.0 + d))
+            if d >= -FR: print('  vidéo', video(f"Monde.VID.zone[{z['lieu']}]", FR + d))
             photo(nom)
         # la boule sur un ami, qui lève son bouclier
         mA = next((m for m in S0['megas'] if m['cible'] != role and m['tP'] > z['tI'] + 2), None)

@@ -43,3 +43,5 @@ boule-etapes a3afa2fb-acdb-4156-a6e8-4b0b39b6ee1f ; impact-explosion a0599e81-6e
 # 7 déc. 18 h 30 — retours de Romain (18 h 26)
 impact sur bouclier invisible : 04b09578-10c7-4f4f-bf49-ab95a57dcd1b ; 4a4ca661-4d90-496b-b803-ad6b4217d932 ; ea0895c6-b240-44db-a086-6c17bb932911
 zones agrandies en 4K (ByteDance, préréglage aigc) : lanterne f4b9094c-098b-4ab7-93cf-d5bbddc9d05e ; statue 8f0129f8-1c9e-4212-a27b-31234f27172b ; fontaine 530b0ed1-111b-43b9-ba01-b3e3c2c9049e
+# 7 déc. 19 h 10 — retours de Romain (19 h 08) : 3 nouvelles grosses zones, bien rouges, plus folles
+zone-lanterne (corbeau géant, raz-de-marée) 1dc409e6-ce71-419b-9b8c-9b4db2f542cf ; zone-statue (piliers en chaîne) 144bb076-c7f6-4438-9606-b17852d460bf ; zone-fontaine (trois tornades) 9676b677-f6d4-47c6-b134-660edbfb0528
