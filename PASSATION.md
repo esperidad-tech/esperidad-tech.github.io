@@ -12,6 +12,9 @@ jeu, toute la durée de chaque gros sort (zones de l'annonce au reflux, une par 
 démoniaque (`sons/voix.py`) : 15 répliques (zone, boule, touché, rebond, « un de moins », « méfiez-vous du corbeau », « Non… NON ! »).
 Démo : `origine/sons/Demo sons combat Raban.mp3` (envoyée à Romain). Tout : `jeu/maquettes/phase3-raban/LISEZ-MOI.md` et Bible § 18.35.
 GitHub : commit `c5e1a6d`. **Attendu de Romain** : les sons et la voix lui plaisent-ils ; l'ordinateur suit-il (v7, pas encore de retour clair).
+**Droits des sons (Romain, 8 déc. 0 h 20)** : on garde les sons Epidemic Sound tant que le jeu reste familial ; **avant toute vente**, ils ne
+sont très probablement pas couverts (abonnement Business d'Epidemic Sound, ou les refaire avec des banques pour jeux comme Sonniss) —
+Bible § 18.35.
 
 **7 décembre, 23 h 17 — ESSAI EN VRAIE 3D : LES CREVASSES NETTOIENT LA PLACE ; LES 70 SONS « À REFAIRE » ENLEVÉS (EN LIGNE, version `1796681815-b97d`)** —
 `nettoyerPlace` (appelé par `fissurer`) ; les sons enlevés : `origine/sons-higgsfield/enleves.json`, `sons.json` (`enleve`), `sons.js` (le silence à

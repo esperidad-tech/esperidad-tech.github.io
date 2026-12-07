@@ -8683,3 +8683,9 @@ aussi plus longtemps des éclairs (à dire s'il rend le combat trop facile). **P
 
 **À vérifier par Romain** : les sons (assez forts, assez beaux, rien de trop) ; la voix de Raban (assez démoniaque, compréhensible, pas trop
 souvent) ; la partie à viser à la fin ; l'ordinateur (version 7). **Pas fait** : la voix des héros ou des villageois ; une musique.
+
+**Les droits des sons (décision de Romain, 8 décembre, 0 h 20)** : les sons de la banque (Epidemic Sound, pris par Higgsfield) sont prévus
+pour des vidéos ; pour un **jeu vendu**, ils ne sont très probablement pas couverts (il faudrait l'abonnement Business d'Epidemic Sound,
+qui couvre les jeux, ou refaire les sons avec des banques prévues pour les jeux, comme Sonniss). La voix de Raban vient de nos propres
+générations Seedance (à vérifier dans les conditions de Higgsfield). **Romain : « on garde » ces sons tant que le jeu reste familial.**
+**À revoir avant toute vente du jeu.**
