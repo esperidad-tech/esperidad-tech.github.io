@@ -200,7 +200,9 @@ for P in plan['pieces']:
 
 prims = []   # ce qui sera écrit : des morceaux (positions, normales, uv, os), groupés par image
 def morceau(image, V, N, UV, F, os_nom, miroir):
-    for cote in ([1, -1] if miroir else [1]):
+    # (miroir : vrai → la pièce et sa copie de l'autre côté ; une liste → seulement ces côtés : [1] la pièce telle que faite, [-1] sa copie seule —
+    #  pour l'armure détruite du 7 décembre : plus de bras droit, plus de jambe gauche)
+    for cote in (miroir if isinstance(miroir, list) else [1, -1] if miroir else [1]):
         v, n, f = V.copy(), N.copy(), F.copy(); o = os_nom
         if cote < 0: v[:, 0] *= -1; n[:, 0] *= -1; f = f[:, [0, 2, 1]]; o = miroir_nom(os_nom)
         if o not in NOMS: raise SystemExit('os inconnu : ' + o)
@@ -214,16 +216,16 @@ def decouper_et_poser(image, P, V, N, UV, F):
             n, o = plan_de(C); part, reste = couper(*reste, n, o)
             if len(part[2]): faire(C, part)
         v, a, f = reste
-        if len(f): morceau(image, v, a[:, :3] / np.maximum(np.linalg.norm(a[:, :3], axis=1), 1e-12)[:, None], a[:, 3:], f, D['os'], P.get('miroir'))
+        if len(f): morceau(image, v, a[:, :3] / np.maximum(np.linalg.norm(a[:, :3], axis=1), 1e-12)[:, None], a[:, 3:], f, D['os'], P.get('cotes') or P.get('miroir'))
     faire(P, (V, np.concatenate([N, UV], axis=1), F))
 
 corps = plan.get('corps'); COUL_CORPS = (np.array(corps.get('couleur', [0.05, 0.05, 0.07])) * 255).astype(np.uint8) if corps else None
 def formes_corps():
     L = []
     for T in corps.get('tubes', []):
-        v, n, f = tube(point(T['de']), point(T['vers']), T['r'][0], T['r'][1]); L.append((v, n, f, T['os'], T.get('miroir')))
+        v, n, f = tube(point(T['de']), point(T['vers']), T['r'][0], T['r'][1]); L.append((v, n, f, T['os'], T.get('cotes') or T.get('miroir')))
     for B in corps.get('boules', []):
-        v, n, f = boule(point(B['en']), B['r']); L.append((v, n, f, B['os'], B.get('miroir')))
+        v, n, f = boule(point(B['en']), B['r']); L.append((v, n, f, B['os'], B.get('cotes') or B.get('miroir')))
     return L
 
 images = {}   # nom → dict(couleur=fichier, lueurs=fichier ou None, metal=fichier ou None)

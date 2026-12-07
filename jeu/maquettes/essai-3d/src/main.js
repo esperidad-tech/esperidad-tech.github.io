@@ -1798,6 +1798,7 @@ if (NUIT) {
       const l = new THREE.PointLight(coul, I, dist, 1.6); l.userData.I = I; monde.add(l); armure.lampes.push(l); armure.os.push([o, loc]);
       const epaule = armure.halos.length < 2, hl = sprite(texLueur(epaule ? 'rgba(255,236,196,.9)' : 'rgba(255,200,110,.85)'), epaule ? 1.5 : 1.0, true); hl.userData.o = epaule ? 0.5 : 0.85; if (epaule) { hl.material.depthTest = false; hl.renderOrder = 5; } monde.add(hl); armure.halos.push(hl);   // (la lueur des épaules passe devant le verre, comme un éblouissement)
     }
+    armure.locPilote = buste.worldToLocal(piv.localToWorld(new THREE.Vector3(0, 2.8, 0.55).multiplyScalar(HAUT / 3.0)));   // (7 déc. : au troisième tiers, la lampe du disque cassé éclaire Grosbec aux commandes, de face)
     // L'ARMURE EN PIÈCES RIGIDES (Romain, 2 déc. : « chaque élément séparé » — avant, « elle s'étire ») : chaque pièce suit un seul os et ne
     // se déforme plus. Les « suiveurs » : l'épaulière (et sa lanterne) ne suit qu'en partie l'épaule, les lamelles de la jupe ne suivent
     // qu'en partie la cuisse — sinon la lanterne viendrait cogner le casque quand il lève les bras. Le fichier dit qui suit qui, et de combien.
@@ -1839,7 +1840,7 @@ if (NUIT) {
     armure.peaux = { 1: armure.peau };
     for (const n of [2, 3]) charger('armure' + n + '.json', g2 => {
       const P0 = armure.peau; let s2 = null; g2.scene.traverse(o => { if (o.isSkinnedMesh && !s2) s2 = o; }); if (!P0 || !s2) return;
-      const mt = s2.material; mt.envMapIntensity = 0.5; mt.color.multiplyScalar(0.8); mt.emissiveIntensity = 1; mt.onBeforeCompile = P0.material.onBeforeCompile;
+      const mt = s2.material; mt.envMapIntensity = 0.5; mt.color.multiplyScalar(0.8); mt.emissiveIntensity = n === 2 ? 2 : 1.4; mt.onBeforeCompile = P0.material.onBeforeCompile;   // (7 déc. : ses fissures rouges brillent plus fort : elles doivent se voir de loin)
       const q = new THREE.SkinnedMesh(s2.geometry, mt); q.name = 'armure' + n; q.position.copy(P0.position); q.quaternion.copy(P0.quaternion); q.scale.copy(P0.scale);
       q.castShadow = true; q.receiveShadow = false; q.layers.mask = P0.layers.mask; q.frustumCulled = false; q.visible = false; P0.parent.add(q); q.bind(P0.skeleton, P0.bindMatrix);
       for (const x of [mt.map, mt.emissiveMap, mt.metalnessMap, mt.roughnessMap]) if (x) try { rendu.initTexture(x); } catch (_) {}   // (ses images envoyées tout de suite : pas d'à-coup au changement de tiers)
@@ -1934,8 +1935,8 @@ function avancerArmure(dt, t) {
     bras.quaternion.copy(_qp.invert().multiply(_qw.multiply(_qb))); bras.updateMatrixWorld(true);
   }
   if (armure.capes) avancerCapes(dt);
-  armure.os.forEach(([o, loc], i) => { o.localToWorld(_va.copy(loc)); monde.worldToLocal(_va); armure.lampes[i].position.copy(_va); armure.halos[i].position.copy(_va);
-    const f = 0.92 + 0.08 * Math.sin(t * (5.1 + i) + i * 2) * Math.sin(t * 2.3 + i); const eL = 1 - 0.75 * FORME.t3 * (i < 2 ? 1 : 0.3); armure.lampes[i].intensity = armure.lampes[i].userData.I * f * eL; armure.halos[i].material.opacity = armure.halos[i].userData.o * f * eL; });   // (troisième tiers : les lanternes de ses épaules s'éteignent presque)
+  armure.os.forEach(([o, loc], i) => { const pil = i === 2 && FORME.reel && FORME.voulu === 3 && armure.locPilote; o.localToWorld(_va.copy(pil ? armure.locPilote : loc)); monde.worldToLocal(_va); armure.lampes[i].position.copy(_va); armure.halos[i].position.copy(_va);
+    const f = 0.92 + 0.08 * Math.sin(t * (5.1 + i) + i * 2) * Math.sin(t * 2.3 + i); const eL = LUMS_TIERS[FORME.reel ? FORME.voulu : 0] ? LUMS_TIERS[FORME.voulu][i] : 1 - 0.75 * FORME.t3 * (i < 2 ? 1 : 0.3);   /* (7 déc. : avec ses vrais modèles abîmés, ses lanternes et son disque sont cassés : ils éclairent moins, ou plus du tout) */ armure.lampes[i].intensity = armure.lampes[i].userData.I * f * (pil ? 0.55 : eL); armure.halos[i].material.opacity = pil ? 0 : armure.halos[i].userData.o * f * eL; });   // (troisième tiers : les lanternes de ses épaules s'éteignent presque)
   armure.lueurSol.material.opacity = 0.85 + 0.15 * Math.sin(t * 2.3);
 }
 
@@ -3215,6 +3216,8 @@ function poserRuban(m, A, B, large, op, t) {   // (A, B : deux points du monde ;
    du coude, une main d'énergie rouge et dorée, à cinq doigts » ; l'armure éteinte et fissurée, une aura rouge. La matière : voir armure.F, au chargement de l'armure.
    Ici : ce qui change avec le tiers, et la main d'énergie (six rubans de lumière et une lueur : l'avant-bras, cinq doigts en éventail, la paume). */
 const FORME = { voulu: 0, vu: 0, t3: 0, pret: false };
+const LUMS_TIERS = { 2: [0.4, 0.4, 0.35], 3: [0.18, 0, 0.12] };   // (lanterne gauche, lanterne droite — partie avec l'épaule au troisième —, disque de la poitrine : brisé, Grosbec aux commandes se voit au-dessus)
+const HAUT_ARMURE = 3.6;   // (sa hauteur dans le monde : voir HAUT, au chargement de l'armure)
 const _fa = new THREE.Vector3(), _fb = new THREE.Vector3(), _fd = new THREE.Vector3(), _fp = new THREE.Vector3(), _fe = new THREE.Vector3(), _fc = new THREE.Vector3();
 function preparerForme() {
   if (FORME.pret || !armure.m || !armure.F) return; FORME.pret = true;
@@ -3225,6 +3228,31 @@ function preparerForme() {
   FORME.doigts = [0, 1, 2, 3, 4].map(() => { const r = rubanFlux(0.55, 5, 0.35); r.material.uniforms.coul.value.setHex(0xffa838); r.renderOrder = 7; return r; });
   FORME.paume = sprite(T_LUEUR.feu, 1, true); FORME.paume.material.depthTest = false; FORME.paume.material.opacity = 0; FORME.paume.renderOrder = 7; scene.add(FORME.paume);
   FORME.aura = sprite(texLueur('rgba(255,56,24,.9)'), 1, true); FORME.aura.material.opacity = 0; FORME.aura.renderOrder = 1; monde.add(FORME.aura);   // (derrière lui : elle dépasse tout autour)
+  /* (7 déc., Romain, 11 h 02 : « au troisième tiers […] l'armure soit carrément détruite : il y a des pièces d'armure qui manquent ; son pied gauche,
+     son bras, il n'y a plus les armures, on voit juste l'armature à l'intérieur, juste un fil fin de métal […] un bras, ça soit plus qu'un flux
+     énergétique, une jambe, ça soit plus qu'un fil qui tient juste très peu ». Avec son troisième modèle (outils/armure/plan4.json : sans casque —
+     Grosbec aux commandes —, sans bras droit, sans jambe gauche) : le haut du bras d'énergie (de l'épaule au coude) ; la jambe gauche en fil de métal,
+     accroché à ses os (deux tiges fines par segment, des rotules qui rougeoient, quelques câbles qui pendent). */
+  FORME.epaule = armure.m.getObjectByName('RightArm');
+  FORME.hautBras = rubanFlux(0.9, 6, 0.4); FORME.hautBras.material.uniforms.coul.value.setHex(0xff5a1e); FORME.hautBras.renderOrder = 6;
+  const osJ = ['LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase'].map(n => armure.m.getObjectByName(n));
+  if (osJ.every(Boolean)) {
+    armure.m.updateMatrixWorld(true);
+    const mFer = new THREE.MeshStandardMaterial({ color: 0x8a7350, metalness: 0.85, roughness: 0.38, emissive: 0x2a0e04 }), mRot = new THREE.MeshStandardMaterial({ color: 0x3a2a20, metalness: 0.6, roughness: 0.4, emissive: 0xff3a10, emissiveIntensity: 0.9 });
+    const mCable = new THREE.MeshStandardMaterial({ color: 0x141018, roughness: 0.7 }), rw = HAUT_ARMURE * 0.016, P = osJ.map(o => o.getWorldPosition(new THREE.Vector3()));
+    FORME.fil = new THREE.Group(); FORME.fil.visible = false; const morceaux = [], _u = new THREE.Vector3(0, 1, 0);
+    const tige = (A, B, r, m, parent) => { const d = new THREE.Vector3().subVectors(B, A), L = d.length(), o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 6), m);
+      o.position.copy(A).addScaledVector(d, 0.5); o.quaternion.setFromUnitVectors(_u, d.normalize()); o.castShadow = true; parent.attach(o); morceaux.push(o); return o; };
+    const cote = new THREE.Vector3(), haut = new THREE.Vector3(0, 1, 0);
+    for (let i = 0; i < 3; i++) {   // (deux tiges par segment, un peu écartées : une armature, pas un os)
+      const A = P[i], B = P[i + 1]; cote.subVectors(B, A).cross(haut).normalize().multiplyScalar(rw * 2.6);
+      tige(A.clone().add(cote), B.clone().add(cote), rw, mFer, osJ[i]); tige(A.clone().sub(cote), B.clone().sub(cote), rw * 0.8, mFer, osJ[i]);
+      if (i < 2) { const r = new THREE.Mesh(new THREE.SphereGeometry(rw * 1.9, 8, 6), mRot); r.position.copy(B); osJ[i + 1].attach(r); morceaux.push(r); }   // (la rotule du genou, de la cheville)
+    }
+    const C1 = P[0].clone().lerp(P[1], 0.35), C2 = P[1].clone().lerp(P[2], 0.6); tige(C1, C1.clone().add(new THREE.Vector3(rw * 4, -HAUT_ARMURE * 0.09, rw * 3)), rw * 0.7, mCable, osJ[0]); tige(C2, C2.clone().add(new THREE.Vector3(-rw * 3, -HAUT_ARMURE * 0.06, rw * 2)), rw * 0.6, mCable, osJ[1]);   // (des câbles arrachés qui pendent)
+    FORME.filMorceaux = morceaux; for (const o of morceaux) o.visible = false;
+    chauffer([mFer, mRot, mCable]);   // (leur programme de dessin préparé dès maintenant : pas d'à-coup au troisième tiers)
+  }
 }
 function avancerForme(dt, t) {
   preparerForme(); if (!FORME.pret) return;
@@ -3247,6 +3275,17 @@ function avancerForme(dt, t) {
   if (vers3) F.cache.value.set(FORME.cache[0], FORME.cache[1], FORME.cache[2], -1); else F.cache.value.set(-1, -1, -1, -1);
   // la main d'énergie, du coude au bout des doigts ; l'aura rouge derrière lui
   const k = armure.m.visible ? FORME.t3 : 0;
+  const detruit = reel && voulu >= 3;   // (son troisième modèle : sans bras droit ni jambe gauche)
+  // (7 déc. : une armure défoncée crache des étincelles par ses fissures, de plus en plus souvent : sur le téléphone, ça se voit de loin)
+  if (reel && armure.m.visible && (FORME.etiT = (FORME.etiT || 0) - dt) <= 0) {
+    FORME.etiT = (detruit ? 0.4 : 0.75) * (0.6 + Math.random() * 0.8);
+    const L = FORME.osEti || (FORME.osEti = ['Spine02', 'Spine', 'LeftShoulder', 'RightShoulder', 'Hips', 'LeftLeg', 'RightLeg', 'LeftForeArm'].map(n => armure.m.getObjectByName(n)).filter(Boolean));
+    if (L.length) { L[(Math.random() * L.length) | 0].getWorldPosition(_fe); const x = _fe.x, y = -_fe.y, z = _fe.z / ZS;
+      for (let i = 0; i < 9; i++) { const a = Math.random() * 6.283, v = 1 + Math.random() * 2.6; etinc(x, y, z, Math.cos(a) * v, Math.sin(a) * v * 0.6, 0.5 + Math.random() * 2.2, 0.35 + Math.random() * 0.4, 0.13, i % 3 ? C_FEU : C_OR, 7); } }
+  }
+  if (FORME.filMorceaux && FORME.filMorceaux[0].visible !== detruit) for (const o of FORME.filMorceaux) o.visible = detruit;
+  if (detruit && k > 0.02 && FORME.epaule && FORME.coude) { FORME.epaule.getWorldPosition(_fa); FORME.coude.getWorldPosition(_fb); poserRuban(FORME.hautBras, _fa, _fb, 0.5 * (0.9 + 0.1 * Math.sin(t * 9 + 1)), 0.95 * k, t); }
+  else if (FORME.hautBras && FORME.hautBras.visible) FORME.hautBras.visible = false;
   if (k > 0.02 && FORME.coude && FORME.poignet) {
     FORME.coude.getWorldPosition(_fa); FORME.poignet.getWorldPosition(_fb); _fd.subVectors(_fb, _fa); const L = _fd.length() || 1; _fd.multiplyScalar(1 / L);
     const bat = 0.9 + 0.1 * Math.sin(t * 9), gros = 1 + 0.5 * Math.max(0, T3.niveau - 0.12);   // (quand il prépare un sort — T3.niveau —, la main enfle)
@@ -3794,7 +3833,7 @@ function poser(nom, t) {   // (essai) un seul mouvement, à un instant donné
   for (const n in actions) { actions[n].play(); actions[n].setEffectiveWeight(n === nom ? 1 : 0); actions[n].timeScale = 0; }
   actions[nom].time = t; melangeur.update(0); MOD.updateMatrixWorld(true); const r = piedsModele(); for (const n of ['LeftUpLeg', 'LeftLeg', 'Hips']) { const o = MOD.getObjectByName(n); r[n + '_q'] = o.quaternion.toArray(); r[n + '_p'] = o.position.toArray(); } r.pistes = actions[nom].getClip().tracks.slice(0, 6).map(k => k.name); r.nbPistes = actions[nom].getClip().tracks.length; r.duree = actions[nom].getClip().duration; return r;
 }
-window.__essai = { THREE, rendu, scene, etape, QUAL, regler, ETI, etinc, LANCE, cercleSort, ARM, FORME, dansRayon, toucheArmure, SONS, son, sonInit, sonRegler, sonMesure, NOMS_SONS, longueurSaut, SAUT_PLUS, armure, ZN, MAINS, OR, ORBE, HM, T2, RECEP, P2, P2R, T3, SYMS, demarrerCombat, p2Eligibles, p2Tirer, p2Intervalle, entrerBulle, pisteurCrie, ouvrirCode, fermerCode, taperCode, reussirCode, tiersSuivant, lancerDoigts, lancerRayon, lancerCoque, lancerDanse, surDoigt, anneauDe, briserCristaux, p2Calme, blesserArmure, retirerOrbe, finCoque, finRayon, pretAChaud: () => !!(REP.chaud && T2.chaud === 2), garderProgrammes, lancerMain, lancerOrbe, exploserOrbe, impulsionOrbe, oterOrbe, peutMain, peutOrbe, dansZone, distZone, blesser, chocArmure, piliersM: piliers, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
+window.__essai = { THREE, rendu, scene, etape, QUAL, regler, ETI, etinc, LANCE, cercleSort, ARM, FORME, dansRayon, toucheArmure, SONS, son, sonInit, sonRegler, sonMesure, NOMS_SONS, sonBoucle, sonArret, longueurSaut, SAUT_PLUS, armure, ZN, MAINS, OR, ORBE, HM, T2, RECEP, P2, P2R, T3, SYMS, demarrerCombat, p2Eligibles, p2Tirer, p2Intervalle, entrerBulle, pisteurCrie, ouvrirCode, fermerCode, taperCode, reussirCode, tiersSuivant, lancerDoigts, lancerRayon, lancerCoque, lancerDanse, surDoigt, anneauDe, briserCristaux, p2Calme, blesserArmure, retirerOrbe, finCoque, finRayon, pretAChaud: () => !!(REP.chaud && T2.chaud === 2), garderProgrammes, lancerMain, lancerOrbe, exploserOrbe, impulsionOrbe, oterOrbe, peutMain, peutOrbe, dansZone, distZone, blesser, chocArmure, piliersM: piliers, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
 /* le combat du Pisteur en 3D (2 décembre) : ce que combat-pisteur-3d/src/rendu3d.js utilise du moteur de l'essai */
 if (COMBAT) {
   window.V3 = { ecran: window.__essai.ecran,

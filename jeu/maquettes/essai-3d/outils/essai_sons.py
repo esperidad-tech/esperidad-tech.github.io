@@ -18,6 +18,10 @@ with sync_playwright() as p:
         for i in range(300):
             if pg.evaluate('!!(window.__essai&&window.__essai.pret&&window.__essai.vague.pret&&window.__essai.armure.coup&&window.__essai.CP.zones&&window.__essai.pretAChaud())'): break
             time.sleep(0.5)
+        pg.evaluate('__essai.sonInit()')   # (7 déc. : les vrais sons, chargés après le premier toucher ; on les attend)
+        for i in range(120):
+            if pg.evaluate('__essai.SONS.charges >= 64'): break
+            time.sleep(0.5)
         return pg
     if quoi in ('tout', 'mesures'):
         print('== chaque son, fabriqué hors ligne et mesuré', flush=True)
@@ -32,12 +36,12 @@ with sync_playwright() as p:
                 m = E("([n, o, d]) => __essai.sonMesure(n, o, d)", [n, o, 13 if n == 'rayon' else 5]); cle = n + (' ' + '/'.join(str(v) for v in o.values()) if o else ''); M[cle] = m
                 if m is None or m['pic'] < 0.03: faibles.append((cle, m))
                 elif m['pic'] > 0.985: forts.append((cle, m))
-                if m and m['duree'] > (12.5 if n == 'rayon' else 4.6): longs.append((cle, m))
+                if m and m['duree'] > (12.5 if n == 'rayon' else 5.2): longs.append((cle, m))
         for k in sorted(M, key=lambda k: -M[k]['pic']): print('      %-26s pic %.2f  moyenne %.3f  %.1f s' % (k, M[k]['pic'], M[k]['rms'], M[k]['duree']), flush=True)
         regle('aucun son muet (le plus faible doit se voir sur la mesure : pic au-dessus de 0,03)', not faibles, faibles)
         regle('aucun son ne sature (pic sous 0,985, avant même le limiteur du moteur)', not forts, forts)
-        regle('aucun son ne traîne plus de 4,6 s (sauf le laser, qui dure tant qu\'il est là)', not longs, longs)
-        pics = [M[k]['pic'] for k in M]; regle('pas de « gros sons » : la moitié des sons sous 0,5', sorted(pics)[len(pics) // 2] < 0.5, round(sorted(pics)[len(pics) // 2], 2))
+        regle('aucun son ne traîne plus de 5,2 s (sauf le laser, qui dure tant qu\'il est là)', not longs, longs)
+        pics = [M[k]['pic'] for k in M]; regle('les petits gestes restent plus doux que les coups de Grosbec (7 déc. : « des sons épiques »)', max(M[k]['rms'] for k in M if k.split(' ')[0] in ('saut', 'atterrir', 'tic', 'orbePrise')) < min(M[k]['rms'] for k in M if k.split(' ')[0] in ('coupImpact', 'vague', 'crevasses', 'fin')), '')
         pg.close()
     if quoi in ('tout', 'moments'):
         print('== à chaque moment du combat, son son', flush=True)
