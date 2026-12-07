@@ -1,4 +1,4 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 0 h 15 ; essai en vraie 3D : 7 décembre, 23 h 17)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 0 h 30 ; essai en vraie 3D : 8 décembre, 0 h 25)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
@@ -15,6 +15,15 @@ GitHub : commit `c5e1a6d`. **Attendu de Romain** : les sons et la voix lui plais
 **Droits des sons (Romain, 8 déc. 0 h 20)** : on garde les sons Epidemic Sound tant que le jeu reste familial ; **avant toute vente**, ils ne
 sont très probablement pas couverts (abonnement Business d'Epidemic Sound, ou les refaire avec des banques pour jeux comme Sonniss) —
 Bible § 18.35.
+
+**8 décembre, 0 h 25 — ESSAI EN VRAIE 3D : LES 70 SONS REFAITS ; 45 CRIS DE GROSBEC (EN LIGNE, version `1796685818-6cb0`)** —
+sons générés pour nous (Mirelo par Higgsfield ; « combat », « victoire » : ElevenLabs Music) : `origine/sons-higgsfield/8dec/`, `<nom>-8.mp3`,
+`choix.json` (8), choix par `outils/choisir_sons_8dec.py`, mise en forme par `outils/preparer_sons.py` (fondus, filtre sous 110 Hz). Les 13
+répliques « à refaire » retirées (`enleves.json`). Les cris : `origine/voix-grosbec/onomatopees/`, `outils/onomatopees.py` (`RETIRES`),
+`voix-rire…`, `rireFort`, `enerve`, `aie`, `effort`, `moque` ; joués par `sonReaction` (`src/sons.js` : `SINON`, `MELANGE`, attentes ; une
+attaque annoncée coupe un cri en fondu) aux moments sans voix (`src/main.js`). Feuille des sons refaite (https://claude.ai/artifact/KK6zUqbzkZUD1L2yhuonRh,
+`outils/table_des_sons.py` : les sons refaits sous le nom `nom@8dec`, étiquette « nouveau »). Essai : `essai_voix_cris.py`. README de l'essai
+et Bible § 18.21. **Attendu de Romain** : ses notes sur la feuille (115 nouveautés) ; s'il rit trop ou pas assez en jouant.
 
 **7 décembre, 23 h 17 — ESSAI EN VRAIE 3D : LES CREVASSES NETTOIENT LA PLACE ; LES 70 SONS « À REFAIRE » ENLEVÉS (EN LIGNE, version `1796681815-b97d`)** —
 `nettoyerPlace` (appelé par `fissurer`) ; les sons enlevés : `origine/sons-higgsfield/enleves.json`, `sons.json` (`enleve`), `sons.js` (le silence à

@@ -9,18 +9,36 @@ out = sys.argv[1]; os.makedirs(os.path.join(out, 'sons'), exist_ok=True)
 I = json.load(open(os.path.join(RAC, 'site/sons/sons.json'))); C = json.load(open(os.path.join(ICI, 'catalogue_sons.json')))
 R = json.load(open(os.path.join(RAC, 'origine/voix-grosbec/repliques.json')))
 def fichier(n): return n + ('.wav' if I[n].get('boucle') else '.mp3')
+# (8 déc.) les sons refaits (ceux que Romain avait mis « à refaire ») prennent un nouveau nom dans la feuille (nom@8dec) : son ancien avis ne
+# s'y colle pas, ils reviennent « à écouter », marqués « nouveau »
+CHOIX = json.load(open(os.path.join(RAC, 'origine/sons-higgsfield/choix.json')))
+NEUFS = {n for n, v in CHOIX.items() if v == 8}
+def ligne(n, t, q):
+    e = {'id': n, 'f': fichier(n), 't': t, 'q': q, 'd': I[n]['d']}
+    if n in NEUFS: e['id'] = n + '@8dec'; e['neuf'] = True
+    return e
 groupes = []
 for g in C['groupes']:
-    groupes.append({'titre': g['titre'], 'sons': [{'id': n, 'f': fichier(n), 't': t, 'q': q, 'd': I[n]['d']} for n, t, q in g['sons'] if n in I]})
+    groupes.append({'titre': g['titre'], 'sons': [ligne(n, t, q) for n, t, q in g['sons'] if n in I and not I[n].get('enleve')]})
 voix = []
 for groupe, L in R.items():
     for k, (nom, texte, jeu) in enumerate(L):
         n = 'voix-' + nom
-        if n not in I: continue
+        if n not in I or I[n].get('enleve'): continue
         e = {'id': n, 'f': n + '.mp3', 't': '« ' + texte + ' »', 'q': jeu[:1].upper() + jeu[1:] + '.', 'd': I[n]['d']}
         if k == 0: e['sous'] = C['voix'].get(groupe, groupe)
         voix.append(e)
 groupes.insert(0, {'titre': 'La voix de Grosbec', 'sons': voix})
+# (8 déc.) les cris sans paroles (outils/onomatopees.py) : une famille par sous-titre ; ce qu'on entend (à peu près) en gras
+M = json.load(open(os.path.join(RAC, 'origine/voix-grosbec/onomatopees/morceaux.json')))
+cris = []
+for fam, (sous, quand) in C['cris'].items():
+    ks = sorted((n for n in I if n.startswith('voix-' + fam) and n[5 + len(fam):].isdigit()), key=lambda n: int(n[5 + len(fam):]))
+    for j, n in enumerate(ks):
+        e = {'id': n, 'f': n + '.mp3', 't': C['crisEntendus'].get(n) or (sous + ' ' + n[5 + len(fam):]), 'q': '', 'd': I[n]['d'], 'neuf': True}
+        if j == 0: e['sous'] = sous + ' — ' + quand[:1].lower() + quand[1:]   # (le moment, une fois par famille : pas répété sur chaque ligne)
+        cris.append(e)
+groupes.insert(1, {'titre': 'Les cris de Grosbec (nouveaux)', 'sons': cris})
 for g in groupes:
     for s in g['sons']: shutil.copy(os.path.join(RAC, 'site/sons', s['f']), os.path.join(out, 'sons', s['f']))
 html = open(os.path.join(ICI, 'table-des-sons.html')).read().replace('/*DONNEES*/null', json.dumps({'groupes': groupes}, ensure_ascii=False).replace('<', '\\u003c'))

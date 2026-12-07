@@ -1239,6 +1239,45 @@ Romain, par écrit, 16 h 14, après avoir rejoué la version de 15 h 49 : « La 
   préparé en cours de jeu) ; photos : `captures/retours-6dec/2-*.jpg`, `7-*.jpg`. **Pas vérifié** : sur un vrai téléphone ; la
   difficulté du deuxième tiers avec deux orbes (personne n'y a joué).
 
+### Les 70 sons refaits ; les cris de Grosbec (8 décembre ; en ligne à 0 h 25, version 1796685818-6cb0)
+
+Romain, 7 déc., 23 h 29 : « Est-ce que tu peux relancer des onomatopées de Grosbec pour caler des endroits où il n'y a plus du tout de voix ?
+Je te laisse les faire. Tu me mets des voix du genre des rires, beaucoup de rires différents, des énervements, et tout un tas d'autres
+onomatopées. » 23 h 30 : « Essaie de me fabriquer aussi les sons qui manquent. […] Va pas aller chercher sur des trucs gratuits, là. T'essayes
+de les faire toi-même. Mais t'essayes de me faire de la qualité et t'essayes de faire toujours des transitions douces. Et que ça dure bien la
+durée du sort. »
+
+- **Les 70 sons « à refaire » sont refaits** (générés, pas pris dans une banque) : Mirelo (bruitages) par Higgsfield, 2 à 5 prises par son,
+  à la durée du moment qu'il accompagne (`origine/sons-higgsfield/textes-8dec.json` : les textes et les durées ; `requetes-8dec.json`,
+  `jobs-8dec.json`) ; « combat » et « victoire » : ElevenLabs Music. Toutes les prises : `origine/sons-higgsfield/8dec/` ; la choisie :
+  `<nom>-8.mp3` (`choix.json` : 8). **Le choix** (`outils/choisir_sons_8dec.py`) : une note par famille (chocs, montées, boucles, le reste)
+  et un contrôle de clarté (beaucoup de prises n'étaient qu'un grondement sourd : 11 refaites) ; planches des spectres :
+  `captures/sons-8dec/spectres-*.png`. `outils/preparer_sons.py` : fondus d'entrée et de sortie partout ; les sons refaits (sauf les graves
+  voulus : `GRAVES`) passent par un filtre qui ôte le grondement sous 110 Hz. `enleves.json` ne garde plus que les 13 répliques de Grosbec.
+- **Les 13 répliques de Grosbec marquées « à refaire »** (Romain, 23 h 29) sont retirées : fichiers ôtés de `site/sons/` et de la page ;
+  `sons.json` les garde avec `enleve`. Le coup de poing n'avait plus aucune phrase (« genoux ») : il prend un grognement à la place.
+- **Les cris de Grosbec** : 7 vidéos Seedance 2.5 (référence : son image et sa voix ; `origine/voix-grosbec/onomatopees/`), coupées en
+  morceaux par `outils/onomatopees.py` (silences, morceaux longs coupés au plus calme, numéros dits jetés, fondus, même volume) ;
+  vérifiés sur les spectres (`captures/cris-8dec/spectres-tous.png`) : un morceau n'était pas une voix (un bourdonnement) → retiré
+  (`RETIRES`). **45 cris** en six familles : `voix-rire1…12` (sans 6), `voix-rireFort1…7`, `voix-enerve1…5`, `voix-aie1…7`,
+  `voix-effort1…7`, `voix-moque1…8` ; ce qu'on y entend : `morceaux.json` et `outils/catalogue_sons.json` (`crisEntendus`).
+- **Où il les dit** (`src/sons.js` : `sonReaction` ; `src/main.js`) : il **rit** quand un héros prend un gros coup (15 points et plus, une
+  fois sur deux à peu près) ou quand une orbe part dans la mauvaise lanterne ; **grand rire** ou « Au tapis ! » quand un héros tombe ; il
+  **s'énerve** quand on casse un réparateur, quand une orbe va dans la bonne lanterne, quand on trouve le code, quand un héros s'abrite de
+  la vague ; **aïe** quand un gros sort le touche (une fois sur deux ; un petit : rarement), quand sa coque casse, et mélangé à « Aïe, mes
+  vieux os » quand on contre sa main ; **grognement** au coup de poing et en lançant une orbe ; **moquerie** quand un sort s'écrase sur sa
+  bulle ou sur un cristal. **Les règles** : une réaction ne passe jamais sur une autre voix ; pas plus d'une toutes les 3 s ; chaque famille
+  attend 5 s (ou plus) avant de revenir ; les grands moments (`fort` : réparateur cassé, coque cassée, bonne orbe, code trouvé) passent
+  quand même, en coupant un rire en fondu ; **une attaque annoncée passe toujours avant** : s'il riait, le rire s'éteint en 0,15 s.
+  `SINON` (une attaque sans phrase prend une famille de cris) et `MELANGE` (une attaque à une seule phrase la mélange avec des cris).
+- **La feuille des sons** (https://claude.ai/artifact/KK6zUqbzkZUD1L2yhuonRh, version `1796685734-e901`) : les 70 sons refaits y ont un
+  nouveau nom (`nom@8dec`) pour que l'ancien « à refaire » ne s'y colle pas, et une étiquette jaune « nouveau » ; un groupe « Les cris de
+  Grosbec (nouveaux) », le moment écrit une fois par famille ; les 13 répliques retirées n'y sont plus. 165 lignes, 115 nouvelles.
+- **Vérifié** : `outils/essai_voix_cris.py` (tous les sons chargés ; le coup de poing → un grognement ; pas de réaction sur une voix ; une
+  attaque coupe un rire ; deux réactions de suite : la deuxième attend ; un grand moment passe ; « contre » et « au tapis » se mélangent ;
+  120 s de combat : 10 rires appelés, aucune erreur) ; les sons gardés sont identiques au bit près. **Pas vérifié** : à l'oreille (je
+  n'entends pas : les choix sont faits sur des mesures) ; sur un vrai téléphone.
+
 ### Les crevasses nettoient la place ; les 70 sons « à refaire » enlevés (7 décembre ; en ligne à 23 h 17, version 1796681815-b97d)
 
 Romain, 23 h 08 : « Fais en sorte que quand il y a les 2 fractures qui arrivent au 3e tiers, ça nettoie la salle de tous les cristaux, de tout

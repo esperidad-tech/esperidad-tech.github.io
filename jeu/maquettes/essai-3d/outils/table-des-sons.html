@@ -29,6 +29,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--jaune);outline-
 <style>
 .tete h1{font-size:clamp(32px,6vw,46px)}
 .tete p{margin:10px 0 0;color:var(--doux);max-width:62ch}
+.neuf-t{padding:1px 8px;border-radius:9px;background:var(--jaune);color:#000;font-size:13px;font-weight:700;font-style:normal}
 .bilan{margin:22px 0 10px;display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:700}
 .bilan span{white-space:nowrap}.bilan .v{color:var(--vert)}.bilan .r{color:var(--rouge)}.bilan .a{color:var(--doux)}
 .barre{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--trait)}
@@ -43,6 +44,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--jaune);outline-
 <header class="tete">
   <h1>Les sons du combat</h1>
   <p>Écoute chaque son, puis tranche : <b>Validé</b> ou <b>À refaire</b>. Si c'est à refaire, écris en deux mots ce qui ne va pas — je lis tes réponses directement.</p>
+  <p><b>8 décembre :</b> les sons que tu avais mis « à refaire » sont refaits, et Grosbec a 45 cris sans paroles (rires, énervements, aïe, grognements, moqueries). Ils sont marqués <em class="neuf-t">nouveau</em> : touche « À écouter » pour ne voir qu'eux.</p>
   <div class="bilan" aria-live="polite"><span class="v" id="nv">0 validé</span><span class="r" id="nr">0 à refaire</span><span class="a" id="na">0 à écouter</span></div>
   <div class="barre" aria-hidden="true"><i class="v" id="bv" style="width:0"></i><i class="r" id="br" style="width:0"></i></div>
   <p class="etat" id="etat">Connexion…</p>
@@ -64,6 +66,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--jaune);outline-
 .jouer svg{width:26px;height:26px}.jouer.en svg.p{display:none}.jouer:not(.en) svg.s{display:none}
 .txt b{display:block;font-size:17px}.txt span{display:block;color:var(--doux);font-size:15px}
 .txt small{color:var(--doux);font-size:13px;white-space:nowrap}
+.txt .neuf{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:9px;background:var(--jaune);color:#000;font-size:12px;font-weight:700;font-style:normal;vertical-align:2px}
 .choix{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .choix button{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--trait);background:none;font-weight:700;font-size:15px}
 .choix .ok[aria-pressed=true]{background:var(--vert);border-color:var(--vert);color:#fff}
@@ -92,7 +95,7 @@ $('#liste').innerHTML = D.groupes.map((g, i) => `<section class="groupe" id="g${
   (s.sous ? `<h3>${esc(s.sous)}</h3>` : '') +
   `<article class="son" data-id="${esc(s.id)}">
     <button type="button" class="jouer" data-f="${esc(s.f)}" aria-label="Écouter : ${esc(s.t)}">${ICONES}</button>
-    <div class="txt"><b>${esc(s.t)}</b><span>${esc(s.q)} <small>· ${s.d.toFixed(1).replace('.', ',')} s</small></span></div>
+    <div class="txt"><b>${esc(s.t)}${s.neuf ? '<em class="neuf">nouveau</em>' : ''}</b><span>${s.q ? esc(s.q) + ' ' : ''}<small>${s.q ? '· ' : ''}${s.d.toFixed(1).replace('.', ',')} s</small></span></div>
     <div class="choix"><button type="button" class="ok" aria-pressed="false">Validé</button><button type="button" class="ko" aria-pressed="false">À refaire</button></div>
     <input class="note" type="text" placeholder="Ce qui ne va pas (facultatif)" aria-label="Ce qui ne va pas" hidden>
   </article>`).join('') + '</section>').join('');

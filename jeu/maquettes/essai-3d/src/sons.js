@@ -163,12 +163,43 @@ export function sonArmureTombe(oui) { armureTombee = !!oui; if (oui) sonNappeFin
 /* LES CRIS DE GROSBEC (Romain, 7 déc. : « j'aimerais bien que Grosbec, il annonce un petit peu ses attaques […] des voix d'un vieillard en
    train de crier à travers une sorte de casque. Mais que ça soit harmonieux ») : une phrase par attaque (outils/voix_grosbec.py). Une seule à la
    fois : s'il parle encore, la nouvelle attaque passe sans phrase. */
-let voixFin = 0;
+let voixFin = 0, voixH = null, voixReaction = false, reactionFin = 0;
+const ATTENTE = {};
+/* (8 déc., 23 h 29, Romain : « relancer des onomatopées de Grosbec pour caler des endroits où il n'y a plus du tout de voix […] des rires,
+   beaucoup de rires différents, des énervements, et tout un tas d'autres onomatopées ») : 47 cris sans paroles, en six familles — rire,
+   rireFort, enerve, aie, effort, moque (outils/onomatopees.py). Une attaque dont toutes les phrases ont été retirées prend un cri à la place
+   (SINON) ; deux attaques qui n'ont plus qu'une phrase la mélangent avec des cris (MELANGE), pour ne pas entendre toujours la même. */
+const SINON = { genoux: 'effort' };
+const MELANGE = { contre: ['contre', 'aie'], tapis: ['tapis', 'rireFort'] };
+const aDesVoix = g => Object.keys(ECH).some(k => k.startsWith('voix-' + g) && /^[0-9]+$/.test(k.slice(5 + g.length)) && !enleve(k));
+function groupeDe(nom) {
+  if (MELANGE[nom]) { const L = MELANGE[nom].filter(aDesVoix); if (L.length) return L[Math.floor(Math.random() * L.length)]; }
+  return aDesVoix(nom) ? nom : SINON[nom] && aDesVoix(SINON[nom]) ? SINON[nom] : nom;
+}
+function direVoix(t, g, reaction) {
+  const k = variante('voix-' + g); if (!ECH[k] || enleve(k)) return false;
+  const H = vrai(t, k, { rev: 0.3, varie: 0 }); if (!H || !H.g) return false;
+  voixH = H; voixFin = H.fin; voixReaction = reaction; SONS.dit = k; SONS.dits = (SONS.dits || 0) + 1; return true;
+}
+/* une attaque qu'il annonce : elle passe avant tout ; s'il était en train de rire ou de grogner, le cri s'éteint vite (en fondu) pour la laisser
+   passer ; s'il annonçait déjà autre chose, la nouvelle attaque passe sans phrase (comme avant) */
 export function sonVoix(nom) {
   SONS.joues['voix-' + nom] = (SONS.joues['voix-' + nom] || 0) + 1; SONS.voix = nom;
-  if (!A || !SONS.actif) return; const t = AC.currentTime + 0.02; if (t < voixFin - 0.3) return;
-  const k = variante('voix-' + nom); if (!ECH[k]) return;   // (7 déc., 15 h 29 : « il faudrait pas que ça soit forcément toujours les mêmes dialogues » : trois répliques par attaque)
-  const H = vrai(t, k, { rev: 0.3, varie: 0 }); if (H) voixFin = H.fin;
+  if (!A || !SONS.actif) return; const t = AC.currentTime + 0.02;
+  if (t < voixFin - 0.3) { if (!voixReaction || !voixH) return; finirSon(voixH, AC.currentTime, 0.15); voixFin = 0; }
+  direVoix(voixReaction && voixFin === 0 ? t + 0.12 : t, groupeDe(nom), false);   // (7 déc., 15 h 29 : « il faudrait pas que ça soit forcément toujours les mêmes dialogues » : trois répliques par attaque)
+}
+/* une réaction (il rit quand un héros prend un gros coup, grogne quand on lui casse quelque chose…) : jamais par-dessus une autre voix ; pas plus
+   d'une toutes les 3 s ; chaque famille attend o.pause s (5 par défaut) avant de revenir ; o.chance : pas à chaque fois */
+export function sonReaction(nom, o) {
+  o = o || {}; SONS.joues['cri-' + nom] = (SONS.joues['cri-' + nom] || 0) + 1;
+  if (!A || !SONS.actif) return false; const t = AC.currentTime + 0.02 + (o.apres || 0);
+  if (o.chance !== undefined && Math.random() > o.chance) return false;
+  if (o.fort) {   // (un grand moment — sa coque cassée, son réparateur détruit : la réaction passe, même juste après une autre ; jamais sur une attaque annoncée)
+    if (t < voixFin - 0.3) { if (!voixReaction || !voixH) return false; finirSon(voixH, AC.currentTime, 0.12); }
+  } else if (t < voixFin + 0.25 || t < reactionFin + 3 || t < (ATTENTE[nom] || 0)) return false;
+  if (!direVoix(o.fort && t < voixFin ? t + 0.1 : t, nom, true)) return false;
+  ATTENTE[nom] = t + (o.pause ?? 5); reactionFin = voixFin; SONS.cris = (SONS.cris || 0) + 1; return true;
 }
 
 /* LES ACCORDS DU BARDE : pendant le lancement, il gratte des accords (pas des notes seules), de plus en plus fort ; quand le sort part, un grand

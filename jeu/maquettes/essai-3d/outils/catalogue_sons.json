@@ -1,127 +1,588 @@
 {
-"groupes": [
- {"titre": "Les cristaux et les rochers qui tombent du plafond", "sons": [
-  ["cristauxAppel", "Grosbec lève les mains au ciel", "Une magie de cristal qui monte, de plus en plus fort, jusqu'à ses mains en haut."],
-  ["chuteSiffle", "Juste avant qu'un cristal ou un rocher tombe", "Un « whoosh » léger, court, qui descend."],
-  ["chuteSiffle2", "Juste avant qu'un cristal ou un rocher tombe (2e version)", "Un « whoosh » léger, court, qui descend."],
-  ["chuteSiffle3", "Juste avant qu'un cristal ou un rocher tombe (3e version)", "Un « whoosh » léger, court, qui descend."],
-  ["cristalChute", "Un cristal s'écrase au sol", "Paf : un gros choc lourd, avec un son de verre qui résonne."],
-  ["cristalChute2", "Un cristal s'écrase au sol (2e version)", "Paf : un choc sourd et un tintement de cristal."],
-  ["cristalChute3", "Un cristal s'écrase au sol (3e version)", "Paf : un choc qui craque, de la glace qui crisse."],
-  ["rocheImpact", "Un rocher s'écrase et part en mille morceaux", "Paf : un gros caillou qui éclate, des graviers qui roulent."],
-  ["rocheImpact2", "Un rocher s'écrase (2e version)", "Un bloc de pierre qui se brise, des cailloux qui rebondissent."],
-  ["rocheImpact3", "Un rocher s'écrase (3e version)", "Un rocher qui explose en poussière et en débris."],
-  ["rocheImpact4", "Un rocher s'écrase (4e version)", "Un caillou lourd qui craque et s'émiette."],
-  ["cristalCraque", "Le cristal se fêle, avant de se briser", "De la glace qui craque, des petites fissures sèches. Pas de souffle (pas de serpent)."],
-  ["cristalCraque2", "Le cristal se fêle (2e version)", "Du verre épais qui se fêle, petits craquements clairs."],
-  ["cristalCraque3", "Le cristal se fêle (3e version)", "Un lac gelé qui craque : un craquement grave et sec."],
-  ["cristalCraque4", "Le cristal se fêle (4e version)", "Des petites fêlures aiguës qui courent dans le cristal."],
-  ["cristalBrise", "Le cristal se brise", "Un bloc de glace qui éclate, puis les morceaux qui tombent et tintent."],
-  ["cristalBrise2", "Le cristal se brise (2e version)", "Une vitre qui explose, puis plein d'éclats de verre qui tombent."],
-  ["cristalBrise3", "Le cristal se brise (3e version)", "Un gros cristal qui éclate, les morceaux qui rebondissent."],
-  ["cristalBrise4", "Le cristal se brise (4e version)", "Une sculpture de glace qui casse, des blocs qui glissent sur la pierre."],
-  ["impactCristal", "Un sort du héros touche un cristal", "Un « cling » de verre, quelques petits éclats."]
- ]},
- {"titre": "La vague de lave", "sons": [
-  ["vagueAnnonce", "Grosbec lève sa grosse jambe", "Le grincement de l'armure, des vérins qui forcent."],
-  ["pasRobot", "Il tape du pied", "Un énorme coup de pied en métal sur la pierre."],
-  ["vague", "La lave jaillit et traverse la place", "Un grand rugissement de feu qui avance."],
-  ["feuBoucle", "Le feu qui reste au sol après la vague", "Des flammes qui brûlent sans s'arrêter (s'éteint en fondu)."],
-  ["tic", "Le héros brûle dans la lave", "Un petit grésillement court, à chaque brûlure."],
-  ["blesse", "Le héros est touché", "Un choc sourd avec un grésillement. Pas de cri."]
- ]},
- {"titre": "Le coup de poing", "sons": [
-  ["coupAnnonce", "Son gant se charge, avant de frapper", "Une énergie qui crépite et monte jusqu'au moment où le poing touche."],
-  ["coupImpact", "Le poing frappe le sol", "Un énorme choc de métal sur la pierre, le sol tremble."],
-  ["coupFissures", "Le sol se fend et s'illumine", "La pierre qui craque, une énergie qui gronde et monte."],
-  ["coupBoum", "L'explosion qui sort du sol", "Un gros boum magique, des débris qui retombent."],
-  ["coupBoum2", "L'explosion qui sort du sol (2e version)", "Un autre gros boum, plus grondant."]
- ]},
- {"titre": "Les mains de glace et de feu", "sons": [
-  ["mainGlace", "Grosbec lève une main de glace", "Un souffle glacé, un scintillement de cristal."],
-  ["mainFeu", "Grosbec lève une main de feu", "Un souffle de feu."],
-  ["givreBoucle", "Le sol gèle autour du héros", "De la glace qui craque et un petit vent froid, jusqu'au bout (fondu)."],
-  ["pierreBoucle", "Le sol devient brûlant", "De la pierre chaude qui grésille, jusqu'au bout (fondu)."],
-  ["eclateGlace", "La zone de glace éclate", "Une explosion de givre, des éclats de glace."],
-  ["eclateFeu", "La zone de feu éclate", "Une explosion de pierre brûlante, des braises."],
-  ["contre", "Un héros contre le sort", "Un sort qui en annule un autre : un « pouf » magique."]
- ]},
- {"titre": "L'armure : la bulle, les orbes, les réparateurs", "sons": [
-  ["bulle", "Grosbec se met dans sa bulle", "Un grand bouclier d'énergie qui se forme et bourdonne."],
-  ["impactBulle", "Un sort touche la bulle", "Un « zap » qui rebondit sur le bouclier."],
-  ["orbe", "Une orbe tombe de l'armure", "Une boule d'énergie qui tombe et rebondit."],
-  ["orbePrise", "Le héros ramasse une orbe", "Un petit bourdonnement scintillant."],
-  ["orbePose", "L'orbe est mise dans la lanterne", "Un « whoosh » magique et le verre qui résonne."],
-  ["orbeBonne", "La bonne orbe : on gagne de la force", "Une énergie qui monte, un scintillement joyeux."],
-  ["orbeMauvaise", "La mauvaise orbe explose", "Une explosion électrique."],
-  ["impulsion", "Une onde d'énergie part", "Un boum grave qui crépite."],
-  ["reparateur", "Les petits robots réparateurs arrivent", "Des petits moteurs, des petits pas en métal."],
-  ["reparateurRayon", "Un robot répare l'armure", "Un rayon électrique qui démarre."],
-  ["reparateurCasse", "Un robot réparateur est détruit", "Du métal écrasé, des étincelles, un court-circuit."],
-  ["soinArmure", "L'armure se répare", "De l'énergie qui entre dans le métal, un petit carillon."],
-  ["servo", "L'armure bouge ses gros bras", "Des vérins qui sifflent, des articulations qui grincent."],
-  ["tiers2", "L'armure est cabossée (deuxième tiers)", "Du métal qui craque et se tord, des plaques qui tombent."],
-  ["tiers3", "L'armure est détruite (troisième tiers)", "L'armure qui saute, des débris, des étincelles."],
-  ["crevasses", "Le sol de la place se fend", "Un tremblement de terre, des rochers qui tombent dans les crevasses."]
- ]},
- {"titre": "Le troisième tiers : doigts, rayon, coque, danse", "sons": [
-  ["doigts", "Les doigts d'énergie se chargent au sol", "Un bourdonnement électrique qui monte."],
-  ["doigtsBoum", "Les doigts frappent", "Une explosion en lignes, de l'énergie qui crépite."],
-  ["rayonBoucle", "Le rayon d'une lanterne", "Un rayon d'énergie qui bourdonne sans s'arrêter."],
-  ["rayonCoupe", "Le héros passe dans le rayon", "Un « zap » électrique."],
-  ["coqueAnnonce", "La coque se prépare", "Un bourdonnement menaçant qui monte."],
-  ["coque", "La coque se forme", "Un « whoomp » profond, une coque d'énergie."],
-  ["coqueBat", "La coque bat comme un cœur", "Un seul battement de cœur grave."],
-  ["coqueCasse", "La coque se casse", "Un bouclier qui se fend comme du verre magique."],
-  ["coqueExplose", "La coque explose", "Une énorme onde de choc, des débris."],
-  ["danse", "Le sol se charge avant la danse des anneaux", "Un grondement qui monte, des flammes."],
-  ["anneaux", "Un anneau de feu sort du sol", "Une explosion de feu."],
-  ["anneaux2", "Un anneau de feu sort du sol (2e version)", "Un « whoomp » de flammes."],
-  ["anneaux3", "Un anneau de feu sort du sol (3e version)", "Une gerbe de feu qui rugit."],
-  ["fin", "L'armure s'effondre", "Un énorme fracas de métal, une explosion, des débris."]
- ]},
- {"titre": "Les héros", "sons": [
-  ["bardePart", "Le Barde lance un sort", "Un « whoosh » musical, doux et scintillant."],
-  ["sageChargeFeu", "Le Sage trace une rune de feu", "Un feu magique qui crépite doucement et monte."],
-  ["sageChargeGlace", "Le Sage trace une rune de glace", "Un scintillement de glace, des petits carillons."],
-  ["sagePartFeu", "Le Sage lance une roue de feu", "Des flammes qui tournent et s'éloignent."],
-  ["sagePartGlace", "Le Sage lance un éclat de glace", "Un sifflement glacé qui s'éloigne."],
-  ["sageSoin", "Le Sage soigne", "Des carillons doux et chauds."],
-  ["alchChargeFeu", "L'Alchimiste prépare une bombe de feu", "Un bouchon qui saute, du liquide versé, une allumette."],
-  ["alchChargeGlace", "L'Alchimiste prépare une fiole de glace", "Une fiole secouée, du liquide qui clapote."],
-  ["alchPart", "L'Alchimiste lance sa fiole", "Un « whoosh » qui s'éloigne."],
-  ["alchImpactFeu", "La bombe de feu éclate sur l'armure", "Du verre qui casse, une gerbe de feu."],
-  ["alchImpactGlace", "La fiole de glace éclate sur l'armure", "Du verre qui casse, de la glace qui crépite."],
-  ["alchSoin", "L'Alchimiste boit une potion", "Un bouchon, deux gorgées, un petit scintillement."],
-  ["partFeu", "Un sort de feu part", "Une boule de feu qui file au loin."],
-  ["partGlace", "Un sort de glace part", "Un sifflement glacé qui s'éloigne."],
-  ["impactFeu", "Le sort de feu touche l'armure", "Une gerbe de feu et un « clang » de métal."],
-  ["impactGlace", "Le sort de glace touche l'armure", "De la glace qui éclate et un « clang » de métal."],
-  ["soin", "Un héros est soigné", "Un scintillement doux et un carillon chaud."],
-  ["saut", "Le héros saute", "Un petit élan, un froissement."],
-  ["atterrir", "Le héros retombe", "Des bottes sur la pierre."],
-  ["mort", "Le héros tombe au sol", "Une chute lourde, un boum sombre."],
-  ["releve", "Le héros se relève", "Un scintillement qui monte, des petits carillons."]
- ]},
- {"titre": "Début et fin du combat", "sons": [
-  ["combat", "Le combat commence", "Un grand coup de tambour de guerre et des cuivres."],
-  ["victoire", "La victoire", "Une petite fanfare."]
- ]}
-],
-"voix": {
- "approchez": "Le combat commence",
- "ciel": "Il fait tomber les cristaux et les rochers",
- "vague": "La vague de lave",
- "coup": "Le coup de poing",
- "glace": "La main de glace",
- "feu": "La main de feu",
- "doigts": "Les doigts d'énergie",
- "lanterne": "Il prend l'énergie d'une lanterne",
- "coque": "La coque",
- "danse": "La danse des anneaux",
- "bulle": "La bulle (et quand on le contre)",
- "tiers": "L'armure cabossée, puis détruite",
- "tapis": "Un héros tombe (et quand on le contre)",
- "reparez": "Il appelle ses robots réparateurs"
-}
+ "groupes": [
+  {
+   "titre": "Les cristaux et les rochers qui tombent du plafond",
+   "sons": [
+    [
+     "cristauxAppel",
+     "Grosbec lève les mains au ciel",
+     "Une magie de cristal qui monte, de plus en plus fort, jusqu'à ses mains en haut."
+    ],
+    [
+     "chuteSiffle",
+     "Juste avant qu'un cristal ou un rocher tombe",
+     "Un « whoosh » léger, court, qui descend."
+    ],
+    [
+     "chuteSiffle2",
+     "Juste avant qu'un cristal ou un rocher tombe (2e version)",
+     "Un « whoosh » léger, court, qui descend."
+    ],
+    [
+     "chuteSiffle3",
+     "Juste avant qu'un cristal ou un rocher tombe (3e version)",
+     "Un « whoosh » léger, court, qui descend."
+    ],
+    [
+     "cristalChute",
+     "Un cristal s'écrase au sol",
+     "Paf : un gros choc lourd, avec un son de verre qui résonne."
+    ],
+    [
+     "cristalChute2",
+     "Un cristal s'écrase au sol (2e version)",
+     "Paf : un choc sourd et un tintement de cristal."
+    ],
+    [
+     "cristalChute3",
+     "Un cristal s'écrase au sol (3e version)",
+     "Paf : un choc qui craque, de la glace qui crisse."
+    ],
+    [
+     "rocheImpact",
+     "Un rocher s'écrase et part en mille morceaux",
+     "Paf : un gros caillou qui éclate, des graviers qui roulent."
+    ],
+    [
+     "rocheImpact2",
+     "Un rocher s'écrase (2e version)",
+     "Un bloc de pierre qui se brise, des cailloux qui rebondissent."
+    ],
+    [
+     "rocheImpact3",
+     "Un rocher s'écrase (3e version)",
+     "Un rocher qui explose en poussière et en débris."
+    ],
+    [
+     "rocheImpact4",
+     "Un rocher s'écrase (4e version)",
+     "Un caillou lourd qui craque et s'émiette."
+    ],
+    [
+     "cristalCraque",
+     "Le cristal se fêle, avant de se briser",
+     "De la glace qui craque, des petites fissures sèches. Pas de souffle (pas de serpent)."
+    ],
+    [
+     "cristalCraque2",
+     "Le cristal se fêle (2e version)",
+     "Du verre épais qui se fêle, petits craquements clairs."
+    ],
+    [
+     "cristalCraque3",
+     "Le cristal se fêle (3e version)",
+     "Un lac gelé qui craque : un craquement grave et sec."
+    ],
+    [
+     "cristalCraque4",
+     "Le cristal se fêle (4e version)",
+     "Des petites fêlures aiguës qui courent dans le cristal."
+    ],
+    [
+     "cristalBrise",
+     "Le cristal se brise",
+     "Un bloc de glace qui éclate, puis les morceaux qui tombent et tintent."
+    ],
+    [
+     "cristalBrise2",
+     "Le cristal se brise (2e version)",
+     "Une vitre qui explose, puis plein d'éclats de verre qui tombent."
+    ],
+    [
+     "cristalBrise3",
+     "Le cristal se brise (3e version)",
+     "Un gros cristal qui éclate, les morceaux qui rebondissent."
+    ],
+    [
+     "cristalBrise4",
+     "Le cristal se brise (4e version)",
+     "Une sculpture de glace qui casse, des blocs qui glissent sur la pierre."
+    ],
+    [
+     "impactCristal",
+     "Un sort du héros touche un cristal",
+     "Un « cling » de verre, quelques petits éclats."
+    ]
+   ]
+  },
+  {
+   "titre": "La vague de lave",
+   "sons": [
+    [
+     "vagueAnnonce",
+     "Grosbec lève sa grosse jambe",
+     "Le grincement de l'armure, des vérins qui forcent."
+    ],
+    [
+     "pasRobot",
+     "Il tape du pied",
+     "Un énorme coup de pied en métal sur la pierre."
+    ],
+    [
+     "vague",
+     "La lave jaillit et traverse la place",
+     "Un grand rugissement de feu qui avance."
+    ],
+    [
+     "feuBoucle",
+     "Le feu qui reste au sol après la vague",
+     "Des flammes qui brûlent sans s'arrêter (s'éteint en fondu)."
+    ],
+    [
+     "tic",
+     "Le héros brûle dans la lave",
+     "Un petit grésillement court, à chaque brûlure."
+    ],
+    [
+     "blesse",
+     "Le héros est touché",
+     "Un choc sourd avec un grésillement. Pas de cri."
+    ]
+   ]
+  },
+  {
+   "titre": "Le coup de poing",
+   "sons": [
+    [
+     "coupAnnonce",
+     "Son gant se charge, avant de frapper",
+     "Une énergie qui crépite et monte jusqu'au moment où le poing touche."
+    ],
+    [
+     "coupImpact",
+     "Le poing frappe le sol",
+     "Un énorme choc de métal sur la pierre, le sol tremble."
+    ],
+    [
+     "coupFissures",
+     "Le sol se fend et s'illumine",
+     "La pierre qui craque, une énergie qui gronde et monte."
+    ],
+    [
+     "coupBoum",
+     "L'explosion qui sort du sol",
+     "Un gros boum magique, des débris qui retombent."
+    ],
+    [
+     "coupBoum2",
+     "L'explosion qui sort du sol (2e version)",
+     "Un autre gros boum, plus grondant."
+    ]
+   ]
+  },
+  {
+   "titre": "Les mains de glace et de feu",
+   "sons": [
+    [
+     "mainGlace",
+     "Grosbec lève une main de glace",
+     "Un souffle glacé, un scintillement de cristal."
+    ],
+    [
+     "mainFeu",
+     "Grosbec lève une main de feu",
+     "Un souffle de feu."
+    ],
+    [
+     "givreBoucle",
+     "Le sol gèle autour du héros",
+     "De la glace qui craque et un petit vent froid, jusqu'au bout (fondu)."
+    ],
+    [
+     "pierreBoucle",
+     "Le sol devient brûlant",
+     "De la pierre chaude qui grésille, jusqu'au bout (fondu)."
+    ],
+    [
+     "eclateGlace",
+     "La zone de glace éclate",
+     "Une explosion de givre, des éclats de glace."
+    ],
+    [
+     "eclateFeu",
+     "La zone de feu éclate",
+     "Une explosion de pierre brûlante, des braises."
+    ],
+    [
+     "contre",
+     "Un héros contre le sort",
+     "Un sort qui en annule un autre : un « pouf » magique."
+    ]
+   ]
+  },
+  {
+   "titre": "L'armure : la bulle, les orbes, les réparateurs",
+   "sons": [
+    [
+     "bulle",
+     "Grosbec se met dans sa bulle",
+     "Un grand bouclier d'énergie qui se forme et bourdonne."
+    ],
+    [
+     "impactBulle",
+     "Un sort touche la bulle",
+     "Un « zap » qui rebondit sur le bouclier."
+    ],
+    [
+     "orbe",
+     "Une orbe tombe de l'armure",
+     "Une boule d'énergie qui tombe et rebondit."
+    ],
+    [
+     "orbePrise",
+     "Le héros ramasse une orbe",
+     "Un petit bourdonnement scintillant."
+    ],
+    [
+     "orbePose",
+     "L'orbe est mise dans la lanterne",
+     "Un « whoosh » magique et le verre qui résonne."
+    ],
+    [
+     "orbeBonne",
+     "La bonne orbe : on gagne de la force",
+     "Une énergie qui monte, un scintillement joyeux."
+    ],
+    [
+     "orbeMauvaise",
+     "La mauvaise orbe explose",
+     "Une explosion électrique."
+    ],
+    [
+     "impulsion",
+     "Une onde d'énergie part",
+     "Un boum grave qui crépite."
+    ],
+    [
+     "reparateur",
+     "Les petits robots réparateurs arrivent",
+     "Des petits moteurs, des petits pas en métal."
+    ],
+    [
+     "reparateurRayon",
+     "Un robot répare l'armure",
+     "Un rayon électrique qui démarre."
+    ],
+    [
+     "reparateurCasse",
+     "Un robot réparateur est détruit",
+     "Du métal écrasé, des étincelles, un court-circuit."
+    ],
+    [
+     "soinArmure",
+     "L'armure se répare",
+     "De l'énergie qui entre dans le métal, un petit carillon."
+    ],
+    [
+     "servo",
+     "L'armure bouge ses gros bras",
+     "Des vérins qui sifflent, des articulations qui grincent."
+    ],
+    [
+     "tiers2",
+     "L'armure est cabossée (deuxième tiers)",
+     "Du métal qui craque et se tord, des plaques qui tombent."
+    ],
+    [
+     "tiers3",
+     "L'armure est détruite (troisième tiers)",
+     "L'armure qui saute, des débris, des étincelles."
+    ],
+    [
+     "crevasses",
+     "Le sol de la place se fend",
+     "Un tremblement de terre, des rochers qui tombent dans les crevasses."
+    ]
+   ]
+  },
+  {
+   "titre": "Le troisième tiers : doigts, rayon, coque, danse",
+   "sons": [
+    [
+     "doigts",
+     "Les doigts d'énergie se chargent au sol",
+     "Un bourdonnement électrique qui monte."
+    ],
+    [
+     "doigtsBoum",
+     "Les doigts frappent",
+     "Une explosion en lignes, de l'énergie qui crépite."
+    ],
+    [
+     "rayonBoucle",
+     "Le rayon d'une lanterne",
+     "Un rayon d'énergie qui bourdonne sans s'arrêter."
+    ],
+    [
+     "rayonCoupe",
+     "Le héros passe dans le rayon",
+     "Un « zap » électrique."
+    ],
+    [
+     "coqueAnnonce",
+     "La coque se prépare",
+     "Un bourdonnement menaçant qui monte."
+    ],
+    [
+     "coque",
+     "La coque se forme",
+     "Un « whoomp » profond, une coque d'énergie."
+    ],
+    [
+     "coqueBat",
+     "La coque bat comme un cœur",
+     "Un seul battement de cœur grave."
+    ],
+    [
+     "coqueCasse",
+     "La coque se casse",
+     "Un bouclier qui se fend comme du verre magique."
+    ],
+    [
+     "coqueExplose",
+     "La coque explose",
+     "Une énorme onde de choc, des débris."
+    ],
+    [
+     "danse",
+     "Le sol se charge avant la danse des anneaux",
+     "Un grondement qui monte, des flammes."
+    ],
+    [
+     "anneaux",
+     "Un anneau de feu sort du sol",
+     "Une explosion de feu."
+    ],
+    [
+     "anneaux2",
+     "Un anneau de feu sort du sol (2e version)",
+     "Un « whoomp » de flammes."
+    ],
+    [
+     "anneaux3",
+     "Un anneau de feu sort du sol (3e version)",
+     "Une gerbe de feu qui rugit."
+    ],
+    [
+     "fin",
+     "L'armure s'effondre",
+     "Un énorme fracas de métal, une explosion, des débris."
+    ]
+   ]
+  },
+  {
+   "titre": "Les héros",
+   "sons": [
+    [
+     "bardePart",
+     "Le Barde lance un sort",
+     "Un « whoosh » musical, doux et scintillant."
+    ],
+    [
+     "sageChargeFeu",
+     "Le Sage trace une rune de feu",
+     "Un feu magique qui crépite doucement et monte."
+    ],
+    [
+     "sageChargeGlace",
+     "Le Sage trace une rune de glace",
+     "Un scintillement de glace, des petits carillons."
+    ],
+    [
+     "sagePartFeu",
+     "Le Sage lance une roue de feu",
+     "Des flammes qui tournent et s'éloignent."
+    ],
+    [
+     "sagePartGlace",
+     "Le Sage lance un éclat de glace",
+     "Un sifflement glacé qui s'éloigne."
+    ],
+    [
+     "sageSoin",
+     "Le Sage soigne",
+     "Des carillons doux et chauds."
+    ],
+    [
+     "alchChargeFeu",
+     "L'Alchimiste prépare une bombe de feu",
+     "Un bouchon qui saute, du liquide versé, une allumette."
+    ],
+    [
+     "alchChargeGlace",
+     "L'Alchimiste prépare une fiole de glace",
+     "Une fiole secouée, du liquide qui clapote."
+    ],
+    [
+     "alchPart",
+     "L'Alchimiste lance sa fiole",
+     "Un « whoosh » qui s'éloigne."
+    ],
+    [
+     "alchImpactFeu",
+     "La bombe de feu éclate sur l'armure",
+     "Du verre qui casse, une gerbe de feu."
+    ],
+    [
+     "alchImpactGlace",
+     "La fiole de glace éclate sur l'armure",
+     "Du verre qui casse, de la glace qui crépite."
+    ],
+    [
+     "alchSoin",
+     "L'Alchimiste boit une potion",
+     "Un bouchon, deux gorgées, un petit scintillement."
+    ],
+    [
+     "partFeu",
+     "Un sort de feu part",
+     "Une boule de feu qui file au loin."
+    ],
+    [
+     "partGlace",
+     "Un sort de glace part",
+     "Un sifflement glacé qui s'éloigne."
+    ],
+    [
+     "impactFeu",
+     "Le sort de feu touche l'armure",
+     "Une gerbe de feu et un « clang » de métal."
+    ],
+    [
+     "impactGlace",
+     "Le sort de glace touche l'armure",
+     "De la glace qui éclate et un « clang » de métal."
+    ],
+    [
+     "soin",
+     "Un héros est soigné",
+     "Un scintillement doux et un carillon chaud."
+    ],
+    [
+     "saut",
+     "Le héros saute",
+     "Un petit élan, un froissement."
+    ],
+    [
+     "atterrir",
+     "Le héros retombe",
+     "Des bottes sur la pierre."
+    ],
+    [
+     "mort",
+     "Le héros tombe au sol",
+     "Une chute lourde, un boum sombre."
+    ],
+    [
+     "releve",
+     "Le héros se relève",
+     "Un scintillement qui monte, des petits carillons."
+    ]
+   ]
+  },
+  {
+   "titre": "Début et fin du combat",
+   "sons": [
+    [
+     "combat",
+     "Le combat commence",
+     "Un grand coup de tambour de guerre et des cuivres."
+    ],
+    [
+     "victoire",
+     "La victoire",
+     "Une petite fanfare."
+    ]
+   ]
+  }
+ ],
+ "voix": {
+  "approchez": "Le combat commence",
+  "ciel": "Il fait tomber les cristaux et les rochers",
+  "vague": "La vague de lave",
+  "coup": "Le coup de poing",
+  "glace": "La main de glace",
+  "feu": "La main de feu",
+  "doigts": "Les doigts d'énergie",
+  "lanterne": "Il prend l'énergie d'une lanterne",
+  "coque": "La coque",
+  "danse": "La danse des anneaux",
+  "bulle": "La bulle (et quand on le contre)",
+  "tiers": "L'armure cabossée, puis détruite",
+  "tapis": "Un héros tombe (et quand on le contre)",
+  "reparez": "Il appelle ses robots réparateurs"
+ },
+ "cris": {
+  "rire": [
+   "Petits rires",
+   "Quand un héros prend un gros coup (pas à chaque fois), ou quand une orbe part dans la mauvaise lanterne."
+  ],
+  "rireFort": [
+   "Grands rires",
+   "Quand un héros tombe à terre (une fois sur deux, à la place de « Au tapis ! »)."
+  ],
+  "enerve": [
+   "Énervé",
+   "Quand on casse un réparateur, quand une orbe va dans la bonne lanterne, quand on trouve le code, quand un héros s’abrite de la vague."
+  ],
+  "aie": [
+   "Aïe",
+   "Quand un gros sort le touche (une fois sur deux), quand sa coque casse ; et mélangé à « Aïe, mes vieux os » quand on contre sa main."
+  ],
+  "effort": [
+   "Grognements d’effort",
+   "Le coup de poing (ses phrases ont été retirées) ; quand il lance une orbe."
+  ],
+  "moque": [
+   "Moqueries",
+   "Quand un sort s’écrase sur sa bulle ou sur un cristal (une fois sur deux)."
+  ]
+ },
+ "crisEntendus": {
+  "voix-rire1": "« Hé hé hé… ha ha ha ! »",
+  "voix-rire2": "« Ha ha ha ! Hé hé hé hé ! »",
+  "voix-rire3": "Il tousse en riant",
+  "voix-rire4": "« Hé hé hé hé hé »",
+  "voix-rire5": "« HA HA HA HA ! »",
+  "voix-rire7": "« Hé, hé, hé, hé… »",
+  "voix-rire8": "« Hé hé hé hé hé » (rapide)",
+  "voix-rire9": "« Ha ! » (tout court)",
+  "voix-rire10": "« Hum hum hum… » (rire fermé)",
+  "voix-rire11": "« Ha, ha, ha, ha, ha ! » (long)",
+  "voix-rire12": "« Hé hé hé hé hé hé »",
+  "voix-rireFort1": "« Mouahahahaha ! »",
+  "voix-rireFort2": "« Ha, ha, ha ! »",
+  "voix-rireFort3": "« Trop facile ! »",
+  "voix-rireFort4": "« Ha ha ha ha ha ! »",
+  "voix-rireFort5": "« Oh, oh, oh, oh ! »",
+  "voix-rireFort6": "« Ouh, ouh, ouh… ah, ah, ah ! »",
+  "voix-rireFort7": "« Ah, ah, heu, heu… »",
+  "voix-enerve1": "« Rrraaah ! Sorcellerie ! » (à peu près)",
+  "voix-enerve2": "« Bah ! »",
+  "voix-enerve3": "« Grum, blum, grum, grum ! » (il ronchonne)",
+  "voix-enerve4": "« Raaaah ! Sacripants ! »",
+  "voix-enerve5": "Un grognement court",
+  "voix-aie1": "Un souffle, puis un gémissement",
+  "voix-aie2": "« Ouille, ouille, ouille ! »",
+  "voix-aie3": "« Aïe ! Aïe ! Aïe ! » (à peu près)",
+  "voix-aie4": "Un gémissement",
+  "voix-aie5": "« Ouch ! »",
+  "voix-aie6": "Une plainte courte",
+  "voix-aie7": "« Saperlipopette ! » (à peu près)",
+  "voix-effort1": "« Hmmmm… argh ! » (il force)",
+  "voix-effort2": "« Hop là ! »",
+  "voix-effort3": "Un ahanement court",
+  "voix-effort4": "« Et paf ! »",
+  "voix-effort5": "« Yaaaaaah ! » (long)",
+  "voix-effort6": "« Aaargh ! »",
+  "voix-effort7": "« Pan ! Ça ! » (à peu près)",
+  "voix-moque1": "« Nananananère ! »",
+  "voix-moque2": "« Pfff »",
+  "voix-moque3": "« Raté ! »",
+  "voix-moque4": "« Raté ! Raté ! »",
+  "voix-moque5": "« Oh là là ! »",
+  "voix-moque6": "« Tut, tut, tut, tut ! »",
+  "voix-moque7": "« Ouch ! » (moqueur)",
+  "voix-moque8": "« Pas par là ! »"
+ }
 }

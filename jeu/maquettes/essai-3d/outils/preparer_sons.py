@@ -28,7 +28,12 @@ def lire(f):
     raw = subprocess.run(['ffmpeg', '-v', 'quiet', '-i', f, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout
     return np.frombuffer(raw, np.float32).astype(np.float64)
 def enveloppe(x, w=0.01): n = max(1, int(SR * w)); return np.convolve(np.abs(x), np.ones(n) / n, 'same')
+GRAVES = {'coupImpact', 'coqueExplose', 'coqueBat', 'fin', 'combat', 'tiers3', 'bulle', 'coque', 'coqueAnnonce', 'rocheImpact', 'impulsion', 'doigtsBoum', 'mort', 'coupBoum'}
+def nettoyer_grave(x):   # (8 déc. : les sons refaits passent dans un filtre qui ôte le bourdon très grave — sous 110 Hz — que Mirelo laisse souvent sous un son clair)
+    from scipy.signal import butter, sosfiltfilt
+    return sosfiltfilt(butter(2, 110, 'highpass', fs=SR, output='sos'), x)
 def preparer(nom, x):
+    if CHOIX.get(nom) == 8 and base(nom) not in GRAVES: x = nettoyer_grave(x)
     e = enveloppe(x); mx = e.max()
     if base(nom) in CHOCS: i0 = max(0, int(np.argmax(e > 0.5 * mx)) - int(0.03 * SR))      # (le choc : 30 ms avant qu'il soit à moitié de sa force)
     else: i0 = max(0, int(np.argmax(np.abs(x) > 0.02 * np.abs(x).max())) - int(0.005 * SR))
@@ -65,6 +70,8 @@ for nom in noms:
         subprocess.run(['ffmpeg', '-v', 'quiet', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '96k', g], input=np.clip(y, -1, 1).astype(np.float32).tobytes(), check=True)
         d = len(y) / SR; infos[nom] = {'d': round(d, 3), 'pic': round(pic, 3)}
     total += os.path.getsize(g); print(f"{nom:18s} {d:5.2f} s  {os.path.getsize(g) // 1024:4d} ko" + (f"  (début coupé de {coupe:.2f} s)" if coupe > 0.05 else '') + (f"  pic à {infos[nom]['pic']:.2f} s" if base(nom) in MONTEES else ''))
+for n in ENLEVES:   # (les sons et les répliques enlevés : le jeu se tait à leur place)
+    if n not in infos: infos[n] = {'enleve': True}
 for v in sorted(glob.glob(os.path.join(out, 'voix-*.mp3'))):   # (les voix : leur durée, pour qu'elles ne se marchent pas dessus)
     n = os.path.basename(v)[:-4]; d = float(subprocess.run(['ffprobe', '-v', 'quiet', '-show_entries', 'format=duration', '-of', 'csv=p=0', v], capture_output=True, text=True).stdout)
     infos[n] = {'d': round(d, 3), 'voix': True}; total += os.path.getsize(v)

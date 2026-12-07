@@ -1,0 +1,279 @@
+{
+ "voix-rire1": {
+  "video": "rire1",
+  "de": 0.28,
+  "a": 3.13,
+  "entendu": "He he he. Ha ha ha!"
+ },
+ "voix-rire2": {
+  "video": "rire1",
+  "de": 3.13,
+  "a": 6.63,
+  "entendu": "Ha ha ha ! He he he he ! He !"
+ },
+ "voix-rire3": {
+  "video": "rire1",
+  "de": 6.63,
+  "a": 7.62,
+  "entendu": "Cough ! Cough !"
+ },
+ "voix-rire4": {
+  "video": "rire1",
+  "de": 8.23,
+  "a": 9.33,
+  "entendu": "He he he he he he"
+ },
+ "voix-rire5": {
+  "video": "rire1",
+  "de": 9.33,
+  "a": 12.24,
+  "entendu": "HA HA HA HA HA HA HA"
+ },
+ "voix-rire6": {
+  "video": "rire1",
+  "de": 12.24,
+  "a": 14.98,
+  "entendu": "Sous-titrage ST' 501",
+  "retire": "un bourdonnement continu, pas une voix (spectre plat) — retiré le 8 déc."
+ },
+ "voix-rire7": {
+  "video": "rire2",
+  "de": 0.58,
+  "a": 2.33,
+  "entendu": "He, he, he, he, he, he."
+ },
+ "voix-rire8": {
+  "video": "rire2",
+  "de": 3.48,
+  "a": 4.65,
+  "entendu": "he he he he he he he he"
+ },
+ "voix-rire9": {
+  "video": "rire2",
+  "de": 5.41,
+  "a": 5.66,
+  "entendu": "Ha !"
+ },
+ "voix-rire10": {
+  "video": "rire2",
+  "de": 8.03,
+  "a": 9.62,
+  "entendu": "Hum hum hum hum..."
+ },
+ "voix-rire11": {
+  "video": "rire2",
+  "de": 10.18,
+  "a": 13.16,
+  "entendu": "Ha, ha, ha, ha, ha, ha, ha, ha !"
+ },
+ "voix-rire12": {
+  "video": "rire2",
+  "de": 13.77,
+  "a": 14.97,
+  "entendu": "He he he he he he he he he"
+ },
+ "voix-rireFort1": {
+  "video": "rireFort",
+  "de": 0.33,
+  "a": 2.48,
+  "entendu": "Mouah, ha, ha, ha, ha, ha, ha !"
+ },
+ "voix-rireFort2": {
+  "video": "rireFort",
+  "de": 2.87,
+  "a": 3.96,
+  "entendu": "Ha, ha, ha !"
+ },
+ "voix-rireFort3": {
+  "video": "rireFort",
+  "de": 4.45,
+  "a": 5.6,
+  "entendu": "Trop facile !"
+ },
+ "voix-rireFort4": {
+  "video": "rireFort",
+  "de": 5.96,
+  "a": 8.23,
+  "entendu": "Ha ha ha ha ha ha !"
+ },
+ "voix-rireFort5": {
+  "video": "rireFort",
+  "de": 9.22,
+  "a": 10.67,
+  "entendu": "Oh, oh, oh, oh !"
+ },
+ "voix-rireFort6": {
+  "video": "rireFort",
+  "de": 10.67,
+  "a": 13.22,
+  "entendu": "Ouh, ouh, ouh, ouh, ah, ah, ah, ah."
+ },
+ "voix-rireFort7": {
+  "video": "rireFort",
+  "de": 13.22,
+  "a": 14.44,
+  "entendu": "Ah, ah, heu, heu..."
+ },
+ "voix-enerve1": {
+  "video": "enerve",
+  "de": 0.5,
+  "a": 3.49,
+  "entendu": "Rrraaarr! VORCELLETEY!"
+ },
+ "voix-enerve2": {
+  "video": "enerve",
+  "de": 6.43,
+  "a": 6.76,
+  "entendu": "BAH !"
+ },
+ "voix-enerve3": {
+  "video": "enerve",
+  "de": 8.7,
+  "a": 10.83,
+  "entendu": "Grun, blem, grun, grun, grun, grun !"
+ },
+ "voix-enerve4": {
+  "video": "enerve",
+  "de": 10.83,
+  "a": 13.47,
+  "entendu": "Raaaaaah ! Sacré-pense !"
+ },
+ "voix-enerve5": {
+  "video": "enerve",
+  "de": 13.91,
+  "a": 14.39,
+  "entendu": "Sous-titres réalisés par la communauté d'Amara.org"
+ },
+ "voix-aie1": {
+  "video": "aie",
+  "de": 0.01,
+  "a": 2.34,
+  "entendu": ""
+ },
+ "voix-aie2": {
+  "video": "aie",
+  "de": 4.11,
+  "a": 5.02,
+  "entendu": "Wee, wee, wee !"
+ },
+ "voix-aie3": {
+  "video": "aie",
+  "de": 5.83,
+  "a": 7.07,
+  "entendu": "PLEUS ! PLEUS ! PLEUS !"
+ },
+ "voix-aie4": {
+  "video": "aie",
+  "de": 7.44,
+  "a": 8.56,
+  "entendu": ""
+ },
+ "voix-aie5": {
+  "video": "aie",
+  "de": 10.17,
+  "a": 10.62,
+  "entendu": "OUCH !"
+ },
+ "voix-aie6": {
+  "video": "aie",
+  "de": 11.98,
+  "a": 12.56,
+  "entendu": "Sous-titres réalisés par la communauté d'Amara.org"
+ },
+ "voix-aie7": {
+  "video": "aie",
+  "de": 12.97,
+  "a": 14.12,
+  "entendu": "ZAPRISE !"
+ },
+ "voix-effort1": {
+  "video": "effort",
+  "de": 0.36,
+  "a": 3.3,
+  "entendu": "Humm... Argh!"
+ },
+ "voix-effort2": {
+  "video": "effort",
+  "de": 3.67,
+  "a": 4.34,
+  "entendu": "OUPLAS !"
+ },
+ "voix-effort3": {
+  "video": "effort",
+  "de": 5.03,
+  "a": 5.78,
+  "entendu": ""
+ },
+ "voix-effort4": {
+  "video": "effort",
+  "de": 6.57,
+  "a": 7.2,
+  "entendu": "Et paf !"
+ },
+ "voix-effort5": {
+  "video": "effort",
+  "de": 8.51,
+  "a": 11.66,
+  "entendu": "Yaaaaaaaaaahhhh !!!"
+ },
+ "voix-effort6": {
+  "video": "effort",
+  "de": 11.66,
+  "a": 13.34,
+  "entendu": "AAGGHHH"
+ },
+ "voix-effort7": {
+  "video": "effort",
+  "de": 13.34,
+  "a": 14.98,
+  "entendu": "PUN SEUX"
+ },
+ "voix-moque1": {
+  "video": "moque",
+  "de": 0.16,
+  "a": 2.05,
+  "entendu": "Nananirais !"
+ },
+ "voix-moque2": {
+  "video": "moque",
+  "de": 3.3,
+  "a": 3.76,
+  "entendu": "Pfff"
+ },
+ "voix-moque3": {
+  "video": "moque",
+  "de": 5.09,
+  "a": 5.76,
+  "entendu": "raté"
+ },
+ "voix-moque4": {
+  "video": "moque",
+  "de": 6.18,
+  "a": 7.9,
+  "entendu": "raté"
+ },
+ "voix-moque5": {
+  "video": "moque",
+  "de": 8.35,
+  "a": 9.51,
+  "entendu": "Oh la la !"
+ },
+ "voix-moque6": {
+  "video": "moque",
+  "de": 10.22,
+  "a": 11.52,
+  "entendu": "Tchut, tchut, tchut, tchut, tchut !"
+ },
+ "voix-moque7": {
+  "video": "moque",
+  "de": 12.28,
+  "a": 13.34,
+  "entendu": "OUSH !"
+ },
+ "voix-moque8": {
+  "video": "moque",
+  "de": 13.73,
+  "a": 14.97,
+  "entendu": "PAS PAS LA !"
+ }
+}
