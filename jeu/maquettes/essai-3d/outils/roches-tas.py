@@ -29,8 +29,8 @@ for k in range(debut + 4, len(A)):
 ks = [0] + list(range(max(1, debut + 1), min(fin + 1, debut + NMAX)))   # (la première : le rocher entier, toujours)
 U = np.zeros_like(A[0])
 for k in ks: U = np.maximum(U, A[k])
-ys, xs = np.where(U > 0.15); x0, x1 = np.percentile(xs, 0.5), np.percentile(xs, 99.5); y0, y1 = np.percentile(ys, 0.5), np.percentile(ys, 99.5)
-m = 0.08 * w0; demi = max(cx - x0, x1 - cx) + m; haut, bas = cy - y0 + m, y1 - cy + m
+ys, xs = np.where(U > 0.03); x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()   # (7 déc., 19 h 36, Romain : « le bas des cailloux est coupé, ça fait une ligne » — avant, on coupait au centile : l'ombre et quelques cailloux dépassaient)
+m = 0.15 * w0; demi = max(cx - x0, x1 - cx) + m; haut, bas = cy - y0 + m, y1 - cy + m
 X0, X1 = int(max(0, cx - demi)), int(min(F[0].shape[1], cx + demi)); Y0, Y1 = int(max(0, cy - haut)), int(min(F[0].shape[0], cy + bas))
 W, H = 256, int(round(256 * (Y1 - Y0) / (X1 - X0) / 4)) * 4
 cols = 6; rows = (len(ks) + cols - 1) // cols
@@ -41,6 +41,8 @@ for i, k in enumerate(ks):
     g2 = np.minimum(g, np.maximum(r, b) * 1.02)
     img = np.dstack([r, g2, b, al])[Y0:Y1, X0:X1]
     img = cv2.resize(img, (W, H), interpolation=cv2.INTER_AREA)
+    yy, xx = np.mgrid[0:H, 0:W]; bord = np.minimum(np.minimum(xx, W - 1 - xx) / (0.06 * W), np.minimum(yy, H - 1 - yy) / (0.06 * H))
+    img[..., 3] *= np.clip(bord, 0, 1) ** 1.5   # (rien ne s'arrête sur un trait droit, et rien ne déborde sur l'image voisine de la planche)
     rr, cc = divmod(i, cols); planche[rr * H:(rr + 1) * H, cc * W:(cc + 1) * W] = img
 Image.fromarray((np.clip(planche, 0, 1) * 255).astype(np.uint8), 'RGBA').save(OUT, optimize=True)
 info = {'n': len(ks), 'cols': cols, 'rows': rows, 'w': W, 'h': H, 'fps': 24, 'u': float((cx - X0) / (X1 - X0)), 'v': float((cy - Y0) / (Y1 - Y0)), 'largeurRoc': float(w0 / (X1 - X0))}

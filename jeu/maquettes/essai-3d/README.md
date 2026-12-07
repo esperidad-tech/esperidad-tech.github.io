@@ -1239,6 +1239,16 @@ Romain, par écrit, 16 h 14, après avoir rejoué la version de 15 h 49 : « La 
   préparé en cours de jeu) ; photos : `captures/retours-6dec/2-*.jpg`, `7-*.jpg`. **Pas vérifié** : sur un vrai téléphone ; la
   difficulté du deuxième tiers avec deux orbes (personne n'y a joué).
 
+### Le bas des tas de pierres n'est plus coupé (7 décembre ; en ligne à 19 h 47, version 1796669261-0eb4)
+
+Romain, 19 h 36 : « le bas des cailloux, il est coupé. Ça fait une ligne. Et ça, c'est pas beau du tout. » Deux causes : (1) le tas est un
+panneau tourné vers la caméra, planté au point de chute ; sa moitié basse (devant le point de chute) passait **sous le sol de la place** dans la
+profondeur et se faisait couper net. Maintenant tout le panneau prend la profondeur d'un point 25 cm au-dessus du point de chute (`matTas`,
+`tasAncre`, comme le pied des cristaux), préparé au chargement (`T2.garde` ; `chauffer` sait maintenant préparer un panneau). (2) La planche
+coupait au centile : l'ombre et quelques cailloux dépassaient. Maintenant toute la zone, 15 % de marge, et un fondu de 6 % sur les bords de
+chaque image (`roches-tas.py`). En plus, **l'ombre reste sous le tas**, plus douce (50 %), et s'efface avec lui. Vérifié : `essai_roches.py`
+(photo `captures/roches-7dec/roches-5.6.jpg`), `mesure_programmes.py` (0).
+
 ### Les rochers posés qui s'effondrent ; quatre corrections de Romain (7 décembre ; en ligne à 19 h 25, version 1796667953-ac1f)
 
 Romain, à la voix vers 18 h 45 : « les rochers, c'est affreux […] je veux pas qu'il parte dans tous les sens […] qu'ils restent posés sur le sol

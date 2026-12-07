@@ -2473,6 +2473,11 @@ function avancerBris(dt) {
    ROC.ecart pas : il reste toujours des passages. */
 const ROC = { n: 34, cibles: 8, r: 1.0, degat: 60, alerte: 2.0, chute: 0.2, debut: 3.0, fin: 4.2, ecart: 2.3, ecartVise: 1.5, taille: 1.35, tas: 1.6, efface: 0.7, etourdi: 1.8, t: 0, liste: [], tex: null, info: null };
 const TEINTE_ROC = 0xa39b93;   // (les rochers, un peu assombris : la place est de nuit)
+/* le tas de pierres : un panneau tourné vers la caméra, dont TOUT prend la profondeur d'un point 25 cm au-dessus du point de chute.
+   (7 déc., 19 h 36, Romain : « le bas des cailloux est coupé, ça fait une ligne ». Le bas du panneau, devant le point de chute, passait sous
+   le sol de la place dans la profondeur : coupé net. Comme pour les cristaux, toute l'image est maintenant à la profondeur de son pied.) */
+const tasAncre = sh => { sh.vertexShader = sh.vertexShader.replace('#include <logdepthbuf_vertex>', '{ vec4 cA = projectionMatrix * (modelViewMatrix * vec4(0.0, 0.0, 0.25, 1.0)); gl_Position.z = cA.z / cA.w * gl_Position.w; }\n#include <logdepthbuf_vertex>'); };
+function matTas(map) { const m = new THREE.SpriteMaterial({ map, color: TEINTE_ROC, transparent: true, depthWrite: false, toneMapped: false }); m.onBeforeCompile = tasAncre; m.customProgramCacheKey = () => 'tas-ancre'; return m; }
 const ombreRoc = toile(64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.92)'); g.addColorStop(0.72, 'rgba(0,0,0,.86)'); g.addColorStop(0.86, 'rgba(0,0,0,.55)'); g.addColorStop(0.95, 'rgba(0,0,0,.12)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });   // (un bord net : du plein noir au vide en un quart du rayon — l'ombre des cristaux, elle, fond sur la moitié)
 if (NUIT) {
   fetch('nuit/roches/roches.json').then(r => r.json()).then(j => {
@@ -2502,7 +2507,7 @@ function lancerRochers(places) {
     const tombe = new THREE.Sprite(new THREE.SpriteMaterial({ map: ROC.tex[v].chute, color: TEINTE_ROC, transparent: true, depthWrite: false, toneMapped: false }));   // (la même teinte que le rocher posé de la vidéo : au choc, on passe de l'un à l'autre)
     tombe.center.set(0.5, 0); tombe.scale.set(ROC.taille, ROC.taille * C.h / C.w, 1); tombe.visible = false; monde.add(tombe);
     const tx = ROC.tex[v].eclat.clone(); tx.repeat.set(1 / I.cols, 1 / I.rows); tx.needsUpdate = true;
-    const eclat = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, color: TEINTE_ROC, transparent: true, depthWrite: false, toneMapped: false }));
+    const eclat = new THREE.Sprite(matTas(tx));
     const ew = clamp(ROC.taille / I.largeurRoc, 1.5, 9); eclat.center.set(I.u, 1 - I.v); eclat.scale.set(ew, ew * I.h / I.w, 1); eclat.visible = false; monde.add(eclat);   // (à l'échelle du rocher qui tombe)
     ROC.liste.push({ x: p.x, y: p.y, tI: p.tI, tO: p.tI - ROC.alerte, vise: p.vise, v, etat: 'attente', ombre, tombe, eclat, wh: false });
   }
@@ -2532,7 +2537,8 @@ function avancerRochers(dt) {
       const u = clamp((T - (R.tI - ROC.chute)) / ROC.chute, 0, 1); R.tombe.position.copy(G(R.x, R.y, R.z0 * (1 - u * u)));
       R.ombre.material.opacity = 0.9;
       if (T >= R.tI) {   // il s'écrase : mille morceaux ; dessous, 60 points et le héros tombe, sonné
-        R.etat = 'eclat'; R.te = T; R.tombe.visible = false; R.ombre.visible = false; R.eclat.visible = true; R.eclat.position.copy(G(R.x, R.y, 0.02));
+        R.etat = 'eclat'; R.te = T; R.tombe.visible = false; R.ombre.scale.set(2.3, 1.6, 1); R.ombre.material.opacity = 0.5; R.eclat.visible = true;   // (l'ombre reste, plus douce, sous le tas : il est posé au sol)
+        R.eclat.position.copy(G(R.x, R.y, 0.02));
         const dR = Math.hypot(h.x - R.x, h.y - R.y); if (dR < 9 || Math.random() < 0.35) son('rocheImpact', { pan: R.pan, g: 0.85 * clamp(1.15 - dR / 10, 0.3, 1) });   // (« paf » : fort tout près, plus doux au loin)
         fen.bouge = Math.max(fen.bouge, ROC.secoue ? 0.45 : 0.75); ROC.secoue = true;   // (Romain, 18 h 47 : « tu fais un peu trembler l'écran, comme ça, ça fera passer la pilule » — un tremblement pour toute la pluie, plus fort au premier rocher)
         if (Math.hypot(h.x - R.x, h.y - R.y) < ROC.r && h.terre <= 0 && !(h.etourdi > 0)) { toucher(); if (blesser(ROC.degat) > 0 && h.vie > 0) etourdir(ROC.etourdi); }
@@ -2544,8 +2550,8 @@ function avancerRochers(dt) {
       if (f >= I.n) { R.etat = 'tas'; R.tt = T; }   // (le tas reste posé : « les débris sur le sol […] et à un moment donné, ils disparaissent »)
     }
     if (R.etat === 'tas') {
-      const u = (T - R.tt - ROC.tas) / ROC.efface; R.eclat.material.opacity = clamp(1 - u, 0, 1);
-      if (u >= 1) { R.etat = 'fini'; R.eclat.visible = false; }
+      const u = (T - R.tt - ROC.tas) / ROC.efface; R.eclat.material.opacity = clamp(1 - u, 0, 1); R.ombre.material.opacity = 0.5 * clamp(1 - u, 0, 1);
+      if (u >= 1) { R.etat = 'fini'; R.eclat.visible = false; R.ombre.visible = false; }
     }
   }
   if (ROC.liste.every(R => R.etat === 'fini')) nettoyerRochers();
@@ -3074,7 +3080,7 @@ function garderProgrammes() { const P = rendu.info.programs; if (P) for (const p
 const _geoChauffe = new THREE.PlaneGeometry(0.01, 0.01);
 function chauffer(matieres, apres) {
   const gr = new THREE.Group(); gr.position.copy(G(-60, 6, 0));
-  for (const m of matieres) { const o = new THREE.Mesh(_geoChauffe, m); o.frustumCulled = false; gr.add(o); }
+  for (const m of matieres) { const o = m.isSpriteMaterial ? new THREE.Sprite(m) : new THREE.Mesh(_geoChauffe, m); if (o.isSprite) o.scale.set(0.01, 0.01, 1); o.frustumCulled = false; gr.add(o); }   // (une matière de panneau tourné vers la caméra se prépare sur un panneau)
   const montrer = () => { monde.add(gr); let n = 0; const tour = () => { if (++n < 3) requestAnimationFrame(tour); else { monde.remove(gr); if (apres) apres(); } }; requestAnimationFrame(tour); };
   let p = null; try { p = rendu.compileAsync(gr, cam, scene); } catch (_) {}   // (préparé sans bloquer l'image quand le navigateur sait le faire)
   if (p && p.then) p.then(montrer, montrer); else montrer();
@@ -3086,7 +3092,7 @@ function chaufferTiers2() {   // la flamme dans sa main, les éclairs, la flamme
   /* (7 déc. après-midi) le cristal debout et celui qui tombe : leurs programmes se préparaient à chaque série (mesuré : deux de plus en pleine
      partie, un à-coup). Ces deux matières-là ne sont JAMAIS jetées : tant qu'elles vivent, three.js garde le même numéro à leurs morceaux de
      programme, et chaque série de cristaux retrouve le programme déjà prêt (jetées, ces numéros changent et tout est refait). */
-  T2.garde = [matCristal(false, { u: 0.5, v: 0.5 }, 0), matTombe(false, 0)];
+  T2.garde = [matCristal(false, { u: 0.5, v: 0.5 }, 0), matTombe(false, 0), matTas(T_LUEUR.or)];   // (et le tas de pierres des rochers)
   chauffer([...T2.garde, HM.flamme.material, HM.ecl.material, HM.touche.material, OR.jeux[0].mat, OR.jet.material, OR.jeux[0].cercle.material, OR.jeux[0].ombre.material, OR.jeux[0].fil.material, OR.jeux[0].onde.material, OR.jeux[0].sol.material, ...(coupDevant ? [coupDevant.material] : []), ...temp], () => { for (const m of temp) m.dispose(); T2.chaud = 2; });
 }
 

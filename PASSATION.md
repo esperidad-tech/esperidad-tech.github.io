@@ -1,6 +1,8 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 19 h 40)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 19 h 50)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**7 décembre, 19 h 47 — ESSAI EN VRAIE 3D : LE BAS DES TAS DE PIERRES N'EST PLUS COUPÉ (EN LIGNE, version `1796669261-0eb4`)** — `matTas` (profondeur du pied), marge et bords fondus dans `outils/roches-tas.py`, ombre douce sous le tas. README de l'essai et Bible § 18.21.
 
 **7 décembre, 19 h 34 — PHASE 3 CONTRE RABAN, VERSION 5 (LES RETOURS DE ROMAIN DE 19 H 08) : EN LIGNE, PAS ENCORE JOUÉE** —
 https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796668435-758c`). Romain : le rouge « repeint » de la v4 était moche (« c'était
