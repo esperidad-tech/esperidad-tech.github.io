@@ -102,19 +102,9 @@ function viseur(c, S) {
   c.fillStyle = 'rgba(255,255,255,.9)'; rond(c, q[0], q[1], 2.5); c.fill();
 }
 function partieQuiBouge(c, S) {
-  var x = P3.partMontree(S); if (!x || !(x.val >= 0)) return; var p = x.val;   // (7 déc.) c'est une info (sa valeur : la partie), pas un numéro
-  var q = Monde.centrePartie(p), t = S.reel, T = V.T;
-  c.save(); c.globalCompositeOperation = 'lighter';
-  var pul = 0.6 + 0.4 * Math.sin(t * 14);
-  Eff.halo(c, q[0], q[1], T * (0.7 + 0.25 * pul), '255,235,170', 0.9 * pul, 0.5);
-  Eff.halo(c, q[0], q[1], T * 0.35, '255,255,255', 0.9, 0.8);
-  for (var i = 0; i < 5; i++) {   // des fêlures de lumière
-    var a = i / 5 * TAU + bruit(Math.floor(t * 8) + i) * 1.2, L = T * (0.3 + 0.35 * bruit(i * 7 + Math.floor(t * 6)));
-    zigzag(c, q[0], q[1], q[0] + Math.cos(a) * L, q[1] + Math.sin(a) * L, 4, T * 0.12, Math.floor(t * 10) + i * 13);
-    c.strokeStyle = 'rgba(255,240,200,' + (0.5 + 0.5 * pul) + ')'; c.lineWidth = 2; c.stroke();
-  }
-  c.restore();
-  if (Math.random() < 0.6) Eff.ajouter({x: q[0], y: q[1], vx: (Math.random() - 0.5) * 160, vy: -60 - Math.random() * 120, g: 260, max: 0.5, r: 2.2, rgb: '255,220,150', sorte: 't'});
+  // (R, 7 déc. 19 h 46 : « plus clair que juste un petit éclair… toute la jambe différente du corps… des petites lueurs dorées ») :
+  // c'est maintenant Raban lui-même qui le montre, en 3D (raban-or.js : le membre entier devient doré, des paillettes dorées autour).
+  // Ici, il ne reste rien à dessiner.
 }
 
 /* ---------- à terre : le compte à rebours (15 s), au-dessus du héros couché ; le combat continue autour ---------- */
@@ -219,7 +209,8 @@ function nouveautes(S) {
       Eff.gerbe(mn[0], mn[1], 12, {rgb: R.rgb, vit: 160, vie: 0.35, r: 2.5, sorte: 't'}); Eff.onde(mn[0], mn[1], 4, T * 0.9, 0.3, R.rgb, 3);
     } else if (e.type === 'zone') {
       // (R, 7 déc. 15 h 10) touché : une longue vibration (1 s) et l'écran qui tremble fort ; évité : une toute petite vibration
-      if (!e.ok) { Eff.secouer(20); vibrer(1000); } else { Eff.secouer(8); vibrer(15); }
+      // (R, 7 déc. 19 h 46 : « arrête de faire trembler l'écran quand ça explose, les gros sorts — sauf peut-être la boule ») : le téléphone vibre, l'écran ne tremble plus
+      if (!e.ok) vibrer(1000); else vibrer(15);
       var l = REG.lieux[e.lieu];
       for (var i = 0; i < 70; i++) { var gx = 6 + Math.random() * 15, gy = 2 + Math.random() * 14; if (!P3.dansSol(gx, gy) || Math.hypot(gx - l.x, gy - l.y) < (l.sur || REG.surR)) continue;
         var gp = P(gx, gy, 0); Eff.ajouter({x: gp[0], y: gp[1], vx: (Math.random() - 0.5) * 40, vy: -120 - Math.random() * 160, g: 220, max: 0.9, r: 3, rgb: Math.random() < 0.5 ? '255,60,50' : '255,170,160'}); }
@@ -237,7 +228,7 @@ function nouveautes(S) {
     else if (e.type === 'victoire') { var cc = Monde.centrePartie(1); Eff.gerbe(cc[0], cc[1], 120, {rgb: '255,220,160', vit: 420, vie: 1.4, r: 4, sorte: 't'}); Eff.onde(cc[0], cc[1], 10, V.W * 0.8, 1.4, '255,230,200', 8); Eff.secouer(16); }
     else if (e.type === 'tambour') Eff.secouer(8);
   });
-  Monde.signaux().forEach(function (q) { if (q.q === 'poing') { Eff.secouer(12); vibrer(20); } });
+  Monde.signaux().forEach(function (q) { if (q.q === 'poing') vibrer(20); });   // (R, 19 h 46 : plus de tremblement d'écran sur les grosses zones)
   S.eclairs.forEach(function (e) {
     if (e._d || e.t > S.reel) return; e._d = 1;
     var cible;

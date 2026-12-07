@@ -1,7 +1,27 @@
-# La phase 3 contre Raban — LE JEU EN 3D, VERSION 5 (7 décembre 2026, en ligne à 19 h 34 ; version 1 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
+# La phase 3 contre Raban — LE JEU EN 3D, VERSION 6 (7 décembre 2026, en ligne à 20 h 02 ; version 1 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796668435-758c`**, 7 déc. 19 h 34).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796670144-3712`**, 7 déc. 20 h 02).
+
+**20 h 02 — VERSION 6** (version `1796670144-3712`) : les retours de Romain (19 h 46, à la voix).
+- **Les zones trop floues** (R : « il faut les mettre en meilleure qualité malgré tout ») : les trois vidéos de la v5 agrandies en 4K
+  (ByteDance, préréglage aigc, 5026 × 2160 : gardées hors de GitHub, trop lourdes — travaux dans `origine/travaux-higgsfield-3d.txt`),
+  réduites à **2880 × 1238**, un peu de netteté (`unsharp` 0,7), CRF 21, une image clé par seconde (`v6/preparer_zones.py`) : 12 à
+  16 Mo chacune. Honnêtement : la vidéo d'origine est douce par nature (Seedance sort du 1080p, et la lave bouge) ; l'agrandissement et la
+  netteté aident, sans miracle. Le jeu ne montre que les vrais changements (seuil 0,035–0,11 : la 4K agrandie scintille un peu).
+- **Fluide sur iPhone, pas sur ordinateur** (R) : un grand écran d'ordinateur en haute définition faisait dessiner jusqu'à 5 millions de
+  points par image (un iPhone : 1,3). Le nombre de points dessinés est maintenant plafonné (2,3 millions en belle qualité, puis 1,6, puis 1) :
+  un iPhone n'est pas touché ; un iPad ou un ordinateur dessine un peu moins fin. La qualité baisse toute seule dès 50 images par seconde
+  (avant : 42). Le menu pause montre maintenant les images par seconde **pendant le combat** (moyenne et plus bas sur 30 s), la taille de
+  l'écran, la finesse et la qualité : pour savoir ce qui se passe sur l'ordinateur de Romain. Pas mesurable ici (navigateur sans carte
+  graphique).
+- **Plus de tremblement d'écran sur les grosses zones** (R) : ni au coup de poing, ni à la frappe ; le téléphone vibre toujours (1 s si
+  touché, un petit coup sinon). **La boule d'énergie fait toujours trembler** (R : « sauf peut-être quand il balance sa boule »).
+- **La partie à viser, toute dorée** (R : « plus clair qu'un petit éclair… toute la jambe différente du corps… des petites lueurs dorées…
+  Elyra qui donne des indices ») : `src/raban-or.js`. Sur la tablette qui a l'info seulement : tout le membre de Raban devient **or**
+  (chaque sommet sait à quelle partie il appartient, par les os qui le font bouger), des ondes de lumière dorée y montent, ses bords
+  brillent, son rouge s'éteint, et des **paillettes dorées** flottent autour. Fondu à l'apparition et quand l'info change. Le petit éclair
+  dessiné par-dessus (2D) est retiré. Essai : `tests/or.py` (une photo par partie).
 
 **19 h 34 — VERSION 5** (version `1796668435-758c`) : les retours de Romain (19 h 08, à la voix).
 - **Trois nouvelles grosses zones, bien rouges** (R : « le rouge que tu as mis, c'est moche… refais 3 nouvelles vidéos bien rouges, encore

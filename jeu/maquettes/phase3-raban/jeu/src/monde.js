@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { Boucliers } from './bouclier3d.js';
 import { AuraRaban } from './raban-aura.js';
+import { marquerParties, dorerCorps, eteindreRouge, coucheOr, Paillettes, majOr } from './raban-or.js';
 
 const IW = 6348, IH = 2688, HAUT = 883, F = 4800,   // HAUT : le ciel ajouté au-dessus de la peinture (Nano Banana, pour que Raban tienne dans l'écran)
       CX = IW / 2, CY = IH / 2, PITCH = 26 * Math.PI / 180, HC = 6.8;
@@ -156,7 +157,7 @@ const fondMat = new THREE.ShaderMaterial({
         uvv = clamp(uvv, 0.0, 1.0);
         vec3 v = lin(texture2D(uVid, uvv).rgb), r0 = texture2D(uRef, uvv).rgb;   // (la vidéo : à décoder nous-mêmes ; la première image l'est déjà)
         float dd = max(abs(v.r - r0.r), max(abs(v.g - r0.g), abs(v.b - r0.b)));
-        float m = smoothstep(0.02, 0.09, dd) * dedans * uVidOn;
+        float m = smoothstep(0.035, 0.11, dd) * dedans * uVidOn;   // (v6 : la 4K agrandie scintille un peu ; on ne montre que les vrais changements)
         float hors = 1.0;
         if (uSur.w > 0.5 && sol > 0.5) {
           float ds = length(G - uSur.xy), seuil = uSur.z * (0.92 + 0.12 * bruit(G * 2.2 + vec2(uT * 1.3, -uT)));
@@ -361,6 +362,7 @@ function enveloppe(mesh, gonfle, coul, force) {
       .replace('#include <project_vertex>', '#include <project_vertex>\n vNrm = normalize(transformedNormal); vVue = normalize(-mvPosition.xyz);');
     sh.fragmentShader = 'uniform float uT; uniform float uFort; uniform float uForce; varying vec3 vNrm; varying vec3 vVue; varying float vOnde;\n' + sh.fragmentShader
       .replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'float fr = pow(1.0 - abs(dot(normalize(vNrm), normalize(vVue))), 2.2); vec4 diffuseColor = vec4(diffuse * (0.02 + 1.7 * pow(fr, 1.6)) * (0.7 + 0.3 * vOnde) * uForce * uFort, 1.0);');
+    eteindreRouge(sh);   // (v6) le rouge s'efface sur le membre doré (la partie à viser)
   };
   const e = new THREE.SkinnedMesh(mesh.geometry, mat); e.bind(mesh.skeleton, mesh.bindMatrix); e.frustumCulled = false; e.renderOrder = 3;
   mesh.parent.add(e); return e;
@@ -368,8 +370,9 @@ function enveloppe(mesh, gonfle, coul, force) {
 async function chargerRaban() {
   const g = await charger('raban'), p = new Perso(g, RABAN.taille);
   await Promise.all(['sort', 'charge', 'touche', 'colere', 'eclair', 'boule', 'sol'].map(async n => { const a = await charger('raban-' + n).catch(() => null); if (a && clipDe(a)) p.ajouter(n, clipDe(a), hanchesY(a.scene)); }));
-  p.m.traverse(o => { if (o.isSkinnedMesh && !o.userData.env) { o.material = o.material.clone(); o.material.emissive = new THREE.Color(0x0c0001); o.material.emissiveIntensity = 1;
-    enveloppes.push(enveloppe(o, 0.025, 0xff2a18, 0.3), enveloppe(o, 0.09, 0xff1208, 0.2)); } });   // (R, 7 déc. 15 h 10) moins de rouge partout : son manteau de plumes noires se voit
+  const corps = []; p.m.traverse(o => { if (o.isSkinnedMesh && !o.userData.env) corps.push(o); });
+  for (const o of corps) { marquerParties(o); o.material = o.material.clone(); o.material.emissive = new THREE.Color(0x0c0001); o.material.emissiveIntensity = 1; dorerCorps(o.material);
+    enveloppes.push(enveloppe(o, 0.025, 0xff2a18, 0.3), enveloppe(o, 0.09, 0xff1208, 0.2)); coucheOr(o); }   // (v6) coucheOr : la partie à viser, dorée   // (R, 7 déc. 15 h 10) moins de rouge partout : son manteau de plumes noires se voit
   enveloppes.forEach(e => e.userData.env = true);
   p.ombre.scale.setScalar(2.2); p.ombre.material.opacity = 0.55;
   // les volutes : des filets d'énergie qui tournent autour de ses membres
@@ -444,6 +447,7 @@ function creerEffets() {
 creerEffets();
 const BOUC = Boucliers(scene, rondTex);
 const AURA = AuraRaban(scene, rondTex);
+const PAIL = Paillettes(scene, rondTex);   // (v6) les paillettes dorées d'Elyra autour de la partie à viser
 
 /* ---------- ce que fait chacun, image par image ---------- */
 const etat = { vuEvt: -1, rabanGeste: null, rabanGesteFin: 0, vidZone: null, prev: {}, mort: false, charge: 0, signaux: [] };
@@ -738,6 +742,10 @@ function rendre(S, dt, sec) {
   for (const r in persos) if (persos[r].visible) persos[r].mix.update(dt);
   for (const n in village) if (village[n].visible) village[n].mix.update(dt);
   if (raban) { defaire(raban); raban.mix.update(dt); ecarter(raban, raban.ecart || 0); poserPieds(raban); }
+  // (R, 7 déc. 19 h 46) la partie à viser, pour la tablette qui a l'info : tout le membre doré, des paillettes dorées autour (Elyra)
+  let partOr = -1;
+  if (S && raban && raban.visible && S.etat === 'combat' && S.h && !(S.h.mort > 0) && window.P3 && window.P3.partMontree) { const x = window.P3.partMontree(S); if (x && x.val >= 0) partOr = x.val; }
+  const eo = majOr(partOr, dt, horloge.t); PAIL.maj(raban, eo.nom, eo.k, RABAN.taille, cam, H, dt, horloge.t);
   if (window.__apresPilote) window.__apresPilote();   // (pour les essais)
   R.setRenderTarget(null); R.clear();
   R.render(fondScene, fondCam);
@@ -777,4 +785,4 @@ function persoPoint(role, nomOs, haut) { const p = role === 'villageois' ? monVi
 
 function signaux() { const l = etat.signaux; etat.signaux = []; return l; }
 window.Monde = { signaux, placer, rendre, peint, ecran, ppm, versSol, centrePartie, partieSous, rabanMain, persoPoint, demarrer, changerRole, pret, VID, progres, PL: () => PL, PARTS, VILLAGEOIS_DE, ECH,
-  _: { BOUC, AURA, VID, CAM, persos, village, get raban() { return raban; }, cam, R, fondU, OCC, FX, etat, RABAN, scene } };
+  _: { BOUC, AURA, PAIL, VID, CAM, persos, village, get raban() { return raban; }, cam, R, fondU, OCC, FX, etat, RABAN, scene } };

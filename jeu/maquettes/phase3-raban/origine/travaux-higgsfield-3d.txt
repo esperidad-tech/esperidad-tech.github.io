@@ -45,3 +45,4 @@ impact sur bouclier invisible : 04b09578-10c7-4f4f-bf49-ab95a57dcd1b ; 4a4ca661-
 zones agrandies en 4K (ByteDance, préréglage aigc) : lanterne f4b9094c-098b-4ab7-93cf-d5bbddc9d05e ; statue 8f0129f8-1c9e-4212-a27b-31234f27172b ; fontaine 530b0ed1-111b-43b9-ba01-b3e3c2c9049e
 # 7 déc. 19 h 10 — retours de Romain (19 h 08) : 3 nouvelles grosses zones, bien rouges, plus folles
 zone-lanterne (corbeau géant, raz-de-marée) 1dc409e6-ce71-419b-9b8c-9b4db2f542cf ; zone-statue (piliers en chaîne) 144bb076-c7f6-4438-9606-b17852d460bf ; zone-fontaine (trois tornades) 9676b677-f6d4-47c6-b134-660edbfb0528
+v5 zones agrandies en 4K (ByteDance aigc, 7 déc. 19 h 50) : lanterne 1dc409e6→1ec17d29-fb54-4951-a2bd-6ed7fb013e8b ; statue 144bb076→99f100a3-a02d-4af1-b5e6-c25205845326 ; fontaine 9676b677→31608530-7ea9-45d3-bc85-a0b906c5b7d8

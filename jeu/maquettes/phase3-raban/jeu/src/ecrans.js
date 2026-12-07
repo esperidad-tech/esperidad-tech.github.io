@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 var P3 = window.P3, REG = P3.REG, Dessin = window.Dessin;
-var VERSION = 'contre Raban, version 5 (7 décembre, 20 h)';
+var VERSION = 'contre Raban, version 6 (7 décembre, 20 h 30)';
 var $ = function (id) { return document.getElementById(id); };
 var cv = $('c'), ctx = cv.getContext('2d');
 var S = null, pause = false, finMontree = false, fige = false, enJeu = false;
@@ -29,7 +29,12 @@ function marges() { var cs = getComputedStyle(sonde); return {h: parseFloat(cs.p
 function place(id, x, y, d) { var el = $(id); el.style.width = el.style.height = d + 'px'; el.style.left = (x - d / 2) + 'px'; el.style.top = (y - d / 2) + 'px'; el.style.fontSize = (d * 0.36) + 'px'; }
 var QUAL = 2, qualT = 0;   // (v4) la qualité baisse toute seule si l'appareil n'arrive pas à suivre (2 : belle ; 1 ; 0 : vieille tablette)
 function taille() {
-  var rc = cv.getBoundingClientRect(); W = Math.round(rc.width) || innerWidth; H = Math.round(rc.height) || innerHeight; DPR = Math.min([1, 1.5, 2][QUAL], window.devicePixelRatio || 1);
+  var rc = cv.getBoundingClientRect(); W = Math.round(rc.width) || innerWidth; H = Math.round(rc.height) || innerHeight;
+  // (v6, R 7 déc. 19 h 46 : « sur l'ordinateur, c'est pas fluide, alors que sur l'iPhone, c'était fluide ») : un grand écran d'ordinateur
+  // en haute définition faisait dessiner 4 fois plus de points qu'un iPhone (5 millions au lieu de 1,3) ; on plafonne le nombre de points
+  // dessinés (un iPhone n'est pas touché : il reste sous le plafond)
+  var BUDGET = [1.0e6, 1.6e6, 2.3e6][QUAL];
+  DPR = Math.min([1, 1.5, 2][QUAL], window.devicePixelRatio || 1, Math.max(QUAL ? 1 : 0.75, Math.sqrt(BUDGET / Math.max(1, W * H))));
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   if (window.Monde) Monde.placer(W, H, DPR, marges().h);
   var L = REG.salle, K = Dessin.K, sa = marges();
@@ -85,6 +90,7 @@ function nouvelle() {
 }
 function pleinEcran() { var d = document.documentElement; try { var f = d.requestFullscreen || d.webkitRequestFullscreen; if (f && !document.fullscreenElement && !document.webkitFullscreenElement) { var r = f.call(d); if (r && r.catch) r.catch(function () {}); } } catch (e) {} }
 function demarrer() {   // le bouton jaune du départ
+  MES.length = 0;   // (v6) les mesures d'images par seconde repartent de zéro
   enJeu = true; $('debut').classList.remove('on'); pleinEcran();
   audio(); nouvelle();
   if (S.seul) { cacherJaune(); return; }
@@ -260,7 +266,8 @@ function majMenu() {
     var r = g.dataset.r; g.querySelectorAll('button').forEach(function (b) { b.classList.toggle('choisi', String(reglages[r]) === b.dataset.v); });
   });
   $('noteQuatre').hidden = !(S && !S.seul && enJeu);
-  $('mesures').textContent = 'Phase 3, ' + VERSION + ' · ' + ips + ' images par seconde' + (S ? ' · partie ' + S.partie : '');
+  var moy = MES.length ? Math.round(MES.reduce(function (a, b) { return a + b; }, 0) / MES.length) : ips, bas = MES.length ? Math.min.apply(null, MES) : ips;
+  $('mesures').textContent = 'Phase 3, ' + VERSION + ' · combat : ' + moy + ' images par seconde (au plus bas ' + bas + ') · écran ' + W + '×' + H + ' ×' + (+DPR.toFixed(2)) + ' · qualité ' + QUAL + (S ? ' · partie ' + S.partie : '');
 }
 
 /* ---------- avant de jouer : son héros, seul ou à quatre ---------- */
@@ -299,13 +306,15 @@ function montrerFin() {
 $('bRejouer').addEventListener('click', function () { $('fin').classList.remove('on'); enJeu = false; S = null; $('debut').classList.add('on'); });
 
 /* ---------- la boucle : le temps suit l'horloge (les quatre tablettes restent calées), pas le nombre d'images ---------- */
-var avant = performance.now(), ips = 60, nImg = 0, t0 = avant;
+var avant = performance.now(), ips = 60, nImg = 0, t0 = avant, MES = [];
 function boucle(maintenant) {
   requestAnimationFrame(boucle);
   var rc = cv.getBoundingClientRect(); if (Math.abs(rc.width - W) > 1 || Math.abs(rc.height - H) > 1) taille();   // (7 déc.) le téléphone a tourné : on se recale
   nImg++; if (maintenant - t0 > 1000) { ips = Math.round(nImg * 1000 / (maintenant - t0)); nImg = 0; t0 = maintenant;
     // (v4) l'appareil n'arrive pas à suivre ? on dessine un peu moins fin (jamais pendant une pause ou un écran)
-    if (S && enJeu && !pause && !document.hidden && S.etat === 'combat') { if (ips < 42 && QUAL > 0) { if (++qualT >= 2) { QUAL--; qualT = 0; taille(); } } else qualT = 0; } }
+    if (S && enJeu && !pause && !document.hidden && S.etat === 'combat') {
+      MES.push(ips); if (MES.length > 30) MES.shift();   // (v6) les 30 dernières secondes de combat : montrées dans le menu pause (pour savoir si ça suit)
+      if (ips < 50 && QUAL > 0) { if (++qualT >= 2) { QUAL--; qualT = 0; taille(); } } else qualT = 0; } }
   if (S && enJeu && !fige && !(pause && S.seul)) {
     var cible = horloge.reel0 + (maintenant - horloge.zero) / 1000, n = 0;
     while (S.reel < cible - 1e-6 && n++ < 600) {
