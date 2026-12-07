@@ -1239,6 +1239,25 @@ Romain, par écrit, 16 h 14, après avoir rejoué la version de 15 h 49 : « La 
   préparé en cours de jeu) ; photos : `captures/retours-6dec/2-*.jpg`, `7-*.jpg`. **Pas vérifié** : sur un vrai téléphone ; la
   difficulté du deuxième tiers avec deux orbes (personne n'y a joué).
 
+### Les crevasses nettoient la place ; les 70 sons « à refaire » enlevés (7 décembre ; en ligne à 23 h 17, version 1796681815-b97d)
+
+Romain, 23 h 08 : « Fais en sorte que quand il y a les 2 fractures qui arrivent au 3e tiers, ça nettoie la salle de tous les cristaux, de tout
+ce qu'il y a sur la salle. » Et : « Repasse-moi le fichier son. Tout ce qui est pourri, tout ce qui est marqué à refaire, tu refais pas, c'est
+moi qui vais refaire, mais par contre tu les enlèves. »
+
+- **Les crevasses** (`fissurer` → `nettoyerPlace`) : quand elles s'ouvrent, les cristaux se brisent tous (ceux qui tombent encore se brisent en
+  touchant le sol — `vg.casseApres` ; pendant une vague, tout de suite), les tas de pierres s'effacent dans la poussière, les rochers qui tombent
+  disparaissent avec leur ombre, les orbes s'en vont, la zone d'une main fond, les réparateurs grillent. Vérifié (`outils/essai_crevasses_menage.py`,
+  photos `captures/crevasses-7dec/`) : 6 cristaux, 42 rochers, une orbe → plus rien 9 s après ; et avec des cristaux encore en chute.
+- **Les sons** : les 70 sons que Romain a marqués « à refaire » dans la feuille des sons (https://claude.ai/artifact/KK6zUqbzkZUD1L2yhuonRh)
+  sont **enlevés de l'essai** : leurs fichiers retirés de `site/sons/` et de la page en ligne ; `sons.json` les garde avec `enleve` ; la liste :
+  `origine/sons-higgsfield/enleves.json` (lue par `outils/preparer_sons.py`). **À leur place, le silence — pas les anciens sons fabriqués**
+  (`vrai` rend un silence, `sonBoucle` du rayon se tait ; `SONS.enleves`, `SONS.fabriques` les comptent). Restent les 21 qu'il a gardés
+  (blesse, contre, coupBoum, coupBoum2, crevasses, cristalBrise, cristalBrise4, cristalCraque, cristalCraque3, eclateFeu, eclateGlace, feuBoucle, impactBulle, mainFeu, pasRobot, rocheImpact2, rocheImpact3, rocheImpact4, tic, vague, vagueAnnonce), les voix de Grosbec (pas encore notées), les accords du Barde. Vérifié (`outils/essai_sons_enleves.py`, les trois héros) : 63 sons
+  chargés ; tous les moments joués ; les sons enlevés se taisent ; aucun son fabriqué. Quand Romain aura refait un son : le mettre dans
+  `origine/sons-higgsfield/`, l'ôter de `enleves.json`, relancer `preparer_sons.py`.
+- Les anciens essais des sons (`essai_sons.py`, `essai_vrais_sons.py`) comptent encore les sons enlevés : ils échoueront sur eux, c'est normal.
+
 ### Grosbec garde la main levée pendant la danse ; les cristaux se brisent dès que la vague est passée ; le saut et le soin de chaque héros ; les fissures sous le héros (7 décembre ; en ligne à 22 h 47, version 1796680025-2ce7)
 
 Romain, par écrit : 22 h 15 « Quand il fait le sort de la danse, ce serait cool qu'il laisse sa main en l'air. Avec un sort dessus. Histoire de

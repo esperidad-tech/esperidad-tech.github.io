@@ -49,8 +49,12 @@ def boucle(x, sr):   # une nappe : le milieu du son, la fin fondue dans le débu
     return x[::SR // sr] if SR % sr == 0 else np.interp(np.arange(0, len(x), SR / sr), np.arange(len(x)), x)
 src, out = sys.argv[1], sys.argv[2]; os.makedirs(out, exist_ok=True)
 CHOIX = json.load(open(sys.argv[3])) if len(sys.argv) > 3 else {}
+# (7 déc., 23 h 08 : les sons que Romain a marqués « à refaire » sont ENLEVÉS du jeu — il les refait lui-même : <bruts>/enleves.json ;
+#  sons.json les garde avec « enleve » : le jeu se tait à leur place, sans rejouer les anciens sons fabriqués)
+ENLEVES = set(json.load(open(os.path.join(src, 'enleves.json')))['enleves']) if os.path.exists(os.path.join(src, 'enleves.json')) else set()
 noms = sorted({os.path.basename(f).rsplit('-', 1)[0] for f in glob.glob(os.path.join(src, '*.mp3'))}); total = 0; infos = {}
 for nom in noms:
+    if nom in ENLEVES: infos[nom] = {'enleve': True}; continue
     f = os.path.join(src, f"{nom}-{CHOIX.get(nom, 1)}.mp3"); x = lire(f)
     if nom in BOUCLES:
         sr = BOUCLES[nom]; y = boucle(x, sr); g = os.path.join(out, nom + '.wav'); s = (np.clip(y, -1, 1) * 32767).astype(np.int16)

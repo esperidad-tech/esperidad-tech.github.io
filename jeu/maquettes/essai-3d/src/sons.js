@@ -17,7 +17,7 @@
    moment du combat appelle bien son son. */
 import '../../../donjon/essai/sons/moteur.js';
 
-export const SONS = { actif: true, pret: false, joues: {}, dernier: null, volume: 0.75, boucles: {}, vrais: {}, charges: 0, aCharger: 0, nappes: {}, voix: null };
+export const SONS = { actif: true, pret: false, joues: {}, dernier: null, volume: 0.75, boucles: {}, vrais: {}, enleves: {}, fabriques: {}, charges: 0, aCharger: 0, nappes: {}, voix: null };
 try { if (localStorage.getItem('brumeval-essai3d-son') === 'non') SONS.actif = false; } catch (_) {}
 let AC = null, A = null, charge = null; const DERNIER = {};
 const N = m => 440 * Math.pow(2, (m - 69) / 12), al = (a, b) => a + Math.random() * (b - a);
@@ -70,7 +70,7 @@ const forceDe = nom => FORCE[nom] ?? FORCE[nom.replace(/[0-9]+$/, '')] ?? (nom.s
 async function chargerVrais() {
   if (SONS.aCharger || !AC) return; SONS.aCharger = -1;
   try { INFOS = await (await fetch('sons/sons.json')).json(); } catch (_) { INFOS = {}; }
-  const noms = Object.keys(INFOS); SONS.aCharger = noms.length;
+  const noms = Object.keys(INFOS).filter(n => !INFOS[n].enleve); SONS.aCharger = noms.length;   // (les sons enlevés : enleve, ci-dessous)
   noms.sort((a, b) => (a === 'ambiance' || a === 'armureRonron' ? -1 : 0) - (b === 'ambiance' || b === 'armureRonron' ? -1 : 0));   // (le fond de la place d'abord)
   for (const n of noms) {   // (un par un, sans bloquer le jeu)
     try { const r = await fetch('sons/' + n + (INFOS[n].boucle ? '.wav' : '.mp3')); const b = await r.arrayBuffer(); ECH[n] = await new Promise((ok, non) => { const p = AC.decodeAudioData(b, ok, non); if (p && p.then) p.then(ok, non); }); SONS.charges++;
@@ -88,7 +88,14 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /* jouer un vrai son : à gauche ou à droite (o.pan), un rien plus aigu ou plus grave à chaque fois (o.varie) pour qu'un même son répété ne sonne
    pas comme une machine ; o.vit : plus vite (plus aigu) ou plus lent ; o.g : plus fort ; o.offset : en le prenant plus loin que son début.
    Rend une poignée : finirSon(poignée, quand, fondu) l'éteint en fondu — jamais net. */
+/* LES SONS ENLEVÉS (7 déc., 23 h 08, Romain : « Tout ce qui est pourri, tout ce qui est marqué à refaire, tu refais pas, c'est moi qui vais
+   refaire, mais par contre tu les enlèves. ») : ses 70 sons marqués « à refaire » dans la feuille des sons sont retirés (sons.json : enleve ;
+   la liste : origine/sons-higgsfield/enleves.json). À leur place, le silence — pas les anciens sons fabriqués. Quand Romain aura refait un
+   son, il suffit de le remettre (outils/preparer_sons.py, et l'ôter de enleves.json). */
+const enleve = nom => !!(INFOS[nom] && INFOS[nom].enleve);
+const SILENCE = t => ({ fini: true, v: 0, fin: t });
 function vrai(t, nom, o) {
+  if (enleve(nom)) { SONS.enleves[nom] = (SONS.enleves[nom] || 0) + 1; return SILENCE(t); }
   const b = ECH[nom]; if (!b) return null; o = o || {};
   const vit = (o.vit || 1) * (1 + (Math.random() - 0.5) * (o.varie ?? 0.04)), v = 1.6 * forceDe(nom) * (o.g ?? 1), off = Math.max(0, o.offset || 0);
   if (off >= b.duration - 0.05) return null;
@@ -179,7 +186,7 @@ const VRAIS = {
       for (let i = 0; i < n; i++) { const x = 0.02 + i * (D - 0.25) / n; gratte(t + x, L[i], 0.055 + 0.06 * (i / n), d, i % 2 === 0); if (D > 2.5) gratte(t + x + (D - 0.25) / n / 2, L[i], 0.036 + 0.036 * (i / n), d, false); }
       return true; }
     const nom = h === 'sage' ? (o.q === 'feu' ? 'sageChargeFeu' : o.q === 'soin' ? 'sageSoin' : 'sageChargeGlace') : (o.q === 'feu' ? 'alchChargeFeu' : o.q === 'soin' ? 'alchSoin' : 'alchChargeGlace');
-    const b = ECH[nom]; if (!b) return false; const r = vrai(t, nom, { vit: Math.min(1.15, Math.max(0.85, b.duration / (D + 0.6))), varie: 0 }); charge = r ? { H: r, fin: t + D } : null; return !!r;
+    if (enleve(nom)) return !!vrai(t, nom); const b = ECH[nom]; if (!b) return false; const r = vrai(t, nom, { vit: Math.min(1.15, Math.max(0.85, b.duration / (D + 0.6))), varie: 0 }); charge = r ? { H: r, fin: t + D } : null; return !!r;
   },
   coupe(t) {   // (le sort coupé : le Barde étouffe ses cordes ; les autres, un petit souffle de magie qui retombe — toujours en fondu)
     if (charge) { try { if (charge.H) finirSon(charge.H, t, 0.35); else { tenir(charge.d.gain, t); charge.d.gain.linearRampToValueAtTime(0, t + 0.3); } } catch (_) {} charge = null; }
@@ -314,13 +321,14 @@ export function son(nom, o) {
   if (!A || !SONS.actif || !(TABLE[nom] || VRAIS[nom])) return;
   const t = AC.currentTime + 0.012; if (DERNIER[nom] !== undefined && t - DERNIER[nom] < (ECART[nom] || 0)) return; DERNIER[nom] = t;
   try { if (VRAIS[nom] && (nom === 'charge' && qui() === 'barde' || VRAIS[nom](t, o || {}))) { if (nom === 'charge' && qui() === 'barde') VRAIS.charge(t, o || {}); return; } } catch (_) {}
-  try { if (TABLE[nom]) TABLE[nom](t, o || {}); } catch (_) {}
+  try { if (TABLE[nom]) { TABLE[nom](t, o || {}); SONS.fabriques[nom] = (SONS.fabriques[nom] || 0) + 1; } } catch (_) {}   // (un son fabriqué, faute de vrai son)
 }
 /* le laser d'une lanterne : un bourdon doux qui dure (3 s de répit, tout bas ; puis plus fort, il bat : il soigne) ; sonArret l'éteint en fondu
    (7 déc. : en 0,6 s — avant, en un quart de seconde) */
 export function sonBoucle(nom, o) {
   SONS.joues[nom] = (SONS.joues[nom] || 0) + 1; sonArret(nom, true);
   if (!A || !SONS.actif) { SONS.boucles[nom] = { muet: true }; return; }
+  if (enleve('rayonBoucle')) { SONS.boucles[nom] = { muet: true }; SONS.enleves.rayonBoucle = (SONS.enleves.rayonBoucle || 0) + 1; return; }
   if (ECH.rayonBoucle) { try {   // (le vrai bourdon, en boucle : doux pendant le répit, puis fort quand il soigne ; un peu plus grave pour la lanterne rouge)
     const t = AC.currentTime + 0.012, D = (o && o.d) || 11, g1 = (o && o.grace) || 3, d = AC.createGain(), s = AC.createBufferSource();
     d.connect(bus(o && o.q === 'rouge' ? 0.5 : -0.5, 0.25));

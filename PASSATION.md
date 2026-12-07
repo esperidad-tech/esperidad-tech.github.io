@@ -1,6 +1,13 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 22 h 50 ; essai en vraie 3D : 22 h 47)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 22 h 50 ; essai en vraie 3D : 23 h 17)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**7 décembre, 23 h 17 — ESSAI EN VRAIE 3D : LES CREVASSES NETTOIENT LA PLACE ; LES 70 SONS « À REFAIRE » ENLEVÉS (EN LIGNE, version `1796681815-b97d`)** —
+`nettoyerPlace` (appelé par `fissurer`) ; les sons enlevés : `origine/sons-higgsfield/enleves.json`, `sons.json` (`enleve`), `sons.js` (le silence à
+leur place, jamais les sons fabriqués). Romain refait lui-même ces sons (feuille des sons : https://claude.ai/artifact/KK6zUqbzkZUD1L2yhuonRh, ses
+marques y restent). Pour remettre un son refait : `origine/sons-higgsfield/`, l'ôter de `enleves.json`, `outils/preparer_sons.py`.
+Essais : `essai_crevasses_menage.py`, `essai_sons_enleves.py`. README de l'essai et Bible § 18.21.
+**Attendu de Romain** : ses sons refaits ; les voix de Grosbec (pas encore notées dans la feuille).
 
 **7 décembre, 22 h 47 — ESSAI EN VRAIE 3D : MAIN LEVÉE PENDANT LA DANSE ; CRISTAUX BRISÉS DÈS LA VAGUE PASSÉE ; SAUT ET SOIN PAR HÉROS ; FISSURES SOUS LE HÉROS (EN LIGNE, version `1796680025-2ce7`)** —
 `lancerDanse` (`DANSE_MAIN`, `gesteMain(…, haut)`) ; `briseDes` (l'heure du bris de chaque vague, à l'heure des dégâts `twv`) ; `FX_HEROS`,

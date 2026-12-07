@@ -1658,9 +1658,22 @@ if (NUIT) {   // les cases des crevasses (pour la poussière quand elles s'ouvre
   groupes.forEach((g, k) => { if (!g.length) return; const m = g[Math.floor(g.length / 2)]; const l = new THREE.PointLight(k % 2 ? 0x46e6d2 : 0xa064ff, 0, 3.5, 1.6); l.position.copy(G(m.x, m.y, -0.4)); monde.add(l); crev.lum.push(l); });
 }
 function fissurer() {   // (pour l'essai : un bouton ; dans le jeu, c'est Grosbec qui frappe le sol, une seule fois)
-  if (!NUIT || crev.t >= 0) return; crev.t = 0; crev.ouvert = true; son('crevasses');
+  if (!NUIT || crev.t >= 0) return; crev.t = 0; crev.ouvert = true; son('crevasses'); nettoyerPlace();
   if (!libre(h.x, h.y)) horsDuTrou();
   const b = $('bFissure'); if (b) b.classList.add('fait');
+}
+/* (7 déc., 23 h 08, Romain : « Fais en sorte que quand il y a les 2 fractures qui arrivent au 3e tiers, ça nettoie la salle de tous les
+   cristaux, de tout ce qu'il y a sur la salle. ») Quand les crevasses s'ouvrent, le sol tremble et tout ce qui est posé sur la place s'en va :
+   les cristaux se brisent tous (ceux qui tombent encore se brisent en touchant le sol ; pendant une vague, tout de suite), les tas de pierres
+   s'effacent dans la poussière et les rochers qui tombent encore disparaissent avec leur ombre, les orbes s'en vont, la zone d'une main fond,
+   les réparateurs grillent. */
+function nettoyerPlace() {
+  if (vg.t >= 0) { if (!(vg.briseT0 <= vg.twv)) vg.briseT0 = Math.max(0, vg.twv || 0); }
+  else if (vg.actifs.length) { if (vg.tc >= 0) vg.casseApres = true; else briserCristaux(); }
+  for (const R of ROC.liste) { R.tombe.visible = false; R.ombre.visible = false; if (R.eclat.visible) { R.fond = 0; ROC.vieux.push(R); poussiere(R.x, R.y, Math.random() * 6.283); } else jeterRocher(R); }
+  ROC.liste = [];
+  retirerOrbe(); for (const r of REP.actifs.slice()) if (r.etat !== 'mort') casserReparateur(r);
+  if (ZN.q && ZN.etat !== 'fond' && ZN.etat !== 'eclate') { if (ZN.geste >= 0) { ZN.gAct.timeScale = ZN.gv; ZN.geste = -1; armure.retour = 0.01; } ZN.etat = 'fond'; ZN.t = 0; h.ral = 1; }
 }
 function horsDuTrou() {   // il était sur la fente : il est poussé vers le bord le plus proche
   let best = null;
@@ -2247,7 +2260,7 @@ function etatBoutons() { const met = (id, ok) => { const b = $(id); if (b && b.c
   met('bCristaux', peutCristaux()); met('bVague', peutVague()); met('bCoup', peutCoup()); met('bEnchaine', !vg.enchaine && peutCristaux()); }
 function lancerCristaux() {
   if (!peutCristaux()) return;
-  vg.tc = 0; vg.touche = 0; for (const V of [...VID.impact, ...VID.brise]) arreter(V);
+  vg.tc = 0; vg.touche = 0; vg.casseApres = false; for (const V of [...VID.impact, ...VID.brise]) arreter(V);
   for (const V of VID.brise) amorcer(V);
   const ordre = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - 0.5);
   const couleurs = [0, 0, 1, 1, 2, 2].sort(() => Math.random() - 0.5);   // (deux bleus, deux violets, deux verts, au hasard)
@@ -2493,7 +2506,7 @@ function avancerCristaux(dt, t) {   // le sort des cristaux, puis les cristaux t
         if (ti >= IMPACT_FIN) { c.etat = 'plante'; m.t.value = texPlante; m.op.value = 1; c.ombre.visible = false; arreter(c.V); }
       }
     }
-    if (T > 1 && vg.actifs.every(c => c.etat === 'plante')) vg.tc = -1;   // (le sort est fini : les cristaux restent jusqu'à la vague)
+    if (T > 1 && vg.actifs.every(c => c.etat === 'plante')) { vg.tc = -1; if (vg.casseApres) { vg.casseApres = false; briserCristaux(); } }   // (le sort est fini : les cristaux restent jusqu'à la vague — sauf si les crevasses se sont ouvertes pendant leur chute : nettoyerPlace)
   }
   const cri = fondMat.uniforms.cri.value;
   vg.actifs.forEach(c => { if (debout(c) && c.etat !== 'brise') cri[c.k].set(c.x, c.y, CR.abri, 1); else cri[c.k].w = 0;
