@@ -174,7 +174,7 @@ with sync_playwright() as p:
         E("__essai.avancer(2); __essai.h.vie = 100; __essai.h.x = 10.6; __essai.h.y = 6.2; __essai.lancerDanse(); __essai.avancer(2.22 * 0.6 + 0.15)")
         e = E("__essai.ETI.vivantes"); regle('la danse : quand les anneaux explosent, plus de 100 étincelles en jaillissent', e >= 100, e)
         regle('jamais plus de 360 étincelles à la fois (un seul dessin)', E("__essai.ETI.N") == 360 and e <= 360)
-        E("__essai.avancer(1.5)"); e2 = E("__essai.ETI.vivantes"); regle('et elles retombent en une seconde', e2 == 0, e2)
+        E("__essai.FORME.etiT = 1e9; __essai.avancer(1.5)"); e2 = E("__essai.ETI.vivantes"); regle('et elles retombent en une seconde (sans compter celles que crache l\'armure défoncée, 7 déc.)', e2 == 0, e2)
         pg.close()
 
     if quoi in ('regles', 'forme'):
