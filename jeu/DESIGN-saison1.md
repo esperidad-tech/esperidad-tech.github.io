@@ -2,6 +2,8 @@
 
 ## La Bible du jeu : elle fait foi
 
+> **Nouveau (7 décembre, 20 h 02) : la phase 3 contre Raban, version 6 (§ 18.33) — en ligne, même adresse : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** : les grosses zones plus nettes ; moins lourd sur ordinateur ; plus de tremblement d'écran sur les grosses zones (la boule, si) ; la partie de Raban à viser devient toute dorée, avec des paillettes dorées (la lumière d'Elyra), sur la tablette qui a l'info. Pas encore jouée par Romain.
+>
 > **Nouveau (7 décembre, 19 h 34) : la phase 3 contre Raban, version 5 (§ 18.32) — en ligne, même adresse : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** : trois nouvelles grosses zones bien rouges (un immense corbeau puis une inondation ; des piliers de lumière puis une mer de lave ; trois tornades puis une mer qui tourbillonne), montrées telles quelles ; vidéos allégées (1920 px au lieu de 2880) pour ne plus ralentir le jeu ; la salle ne devient plus rose pendant la préparation des gros sorts. Pas encore jouée par Romain.
 >
 > **Nouveau (7 décembre, 18 h 53) : la phase 3 contre Raban, version 4 (§ 18.31) — en ligne, même adresse : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** : Raban debout, les pieds calés au sol ; ailes à deux formes (à moitié fermées, grandes ouvertes pour un gros sort), sans tremblement ; effets qui grossissent au lieu d'accélérer ; vagues plus nettes et dans le rouge de Raban ; explosion plus rapide ; l'énergie qui s'écrase et coule sur le bouclier invisible. Pas encore jouée par Romain.
@@ -8585,3 +8587,25 @@ ralenties** (il pense aux vidéos 4K trop gourmandes) → **jamais en dessous de
 
 **À vérifier par Romain** : la fluidité sur sa tablette et son téléphone (si ça rame encore : passer les vidéos en 1280 px) ; les trois zones
 (plus folles ? assez rouges ?). **Pas fait** : les sons (R : plus tard).
+
+### 18.33 La phase 3 contre Raban, version 6 (7 décembre, 19 h 46 → 20 h 02) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796670144-3712`) ; PAS ENCORE JOUÉE PAR ROMAIN
+
+**Ce que Romain a dit (19 h 46, à la voix)** : les vidéos des zones sont **trop floues** → meilleure qualité malgré tout ; **sur l'ordinateur ce
+n'est pas fluide, alors que sur l'iPhone c'était fluide** → il y a un autre souci ; **arrêter de faire trembler l'écran quand les gros sorts
+explosent**, sauf peut-être quand Raban lance sa boule d'énergie ; **la partie du corps à viser** (un des quatre joueurs a l'info) doit être
+**plus claire qu'un petit éclair** : **tout le membre différent du corps** (toute la jambe si c'est la jambe gauche), **avec des petites lueurs
+dorées**, comme si **Elyra donnait des indices**.
+
+**Ce qui est construit** (détail : `jeu/maquettes/phase3-raban/LISEZ-MOI.md`, en tête) :
+1. **Les zones plus nettes** (R) : les trois vidéos agrandies en 4K, puis réduites à 2880 px avec un peu de netteté. Limite honnête : la vidéo
+   d'origine est douce par nature (1080p, et l'énergie bouge vite) ; c'est mieux, pas parfait.
+2. **L'ordinateur** (R) : un grand écran en haute définition faisait dessiner jusqu'à 4 fois plus de points qu'un iPhone ; c'est maintenant
+   plafonné (l'iPhone n'est pas touché). La qualité baisse toute seule plus tôt si l'appareil ne suit pas. Le **menu pause** affiche les images
+   par seconde pendant le combat : si l'ordinateur rame encore, Romain peut donner ces chiffres.
+3. **Plus de tremblement d'écran sur les grosses zones** (R) ; la boule d'énergie fait toujours trembler ; le téléphone vibre toujours.
+4. **La partie à viser, toute dorée** (R) : seulement sur la tablette qui a l'info, tout le membre de Raban (la jambe entière, le bras entier, la
+   tête, le torse) devient **or** — des ondes de lumière dorée y montent, ses bords brillent, le rouge s'y éteint — et des **paillettes dorées**
+   flottent autour : la lumière d'Elyra. Le petit éclair d'avant est retiré.
+
+**À vérifier par Romain** : la netteté des zones ; la fluidité sur l'ordinateur ; la partie dorée assez claire (et pas trop). **Pas fait** : les
+sons (R : plus tard).

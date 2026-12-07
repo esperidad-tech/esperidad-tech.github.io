@@ -1,10 +1,21 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 19 h 50)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 20 h 10)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**7 décembre, 20 h 02 — PHASE 3 CONTRE RABAN, VERSION 6 (LES RETOURS DE ROMAIN DE 19 H 46) : EN LIGNE, PAS ENCORE JOUÉE** —
+https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796670144-3712`). Romain : zones « trop floues » → les trois vidéos de la v5
+agrandies en 4K (ByteDance aigc) puis réduites à 2880 px avec un peu de netteté (`v6/preparer_zones.py`, 12–16 Mo chacune ; la source reste
+douce par nature). « Sur l'ordinateur, pas fluide ; sur l'iPhone, fluide » → nombre de points dessinés plafonné (2,3 M ; iPhone pas touché),
+qualité qui baisse dès 50 images/s ; **le menu pause affiche les images/s du combat (moyenne et plus bas), l'écran, la finesse, la qualité** :
+demander ces chiffres à Romain si l'ordinateur rame encore. Plus de tremblement d'écran sur les grosses zones (la boule : oui ; les vibrations
+du téléphone : gardées). La partie à viser : **tout le membre de Raban devient doré + paillettes dorées (Elyra)**, sur la tablette qui a
+l'info (`src/raban-or.js`, essai `tests/or.py`) ; le petit éclair 2D est retiré. Tout : `jeu/maquettes/phase3-raban/LISEZ-MOI.md` (en tête)
+et Bible § 18.33. GitHub : commit `fcdc894`.
+**Attendu de Romain** : netteté des zones ; fluidité sur l'ordinateur (les chiffres du menu pause) ; la partie dorée assez claire ?
+
 **7 décembre, 19 h 47 — ESSAI EN VRAIE 3D : LE BAS DES TAS DE PIERRES N'EST PLUS COUPÉ (EN LIGNE, version `1796669261-0eb4`)** — `matTas` (profondeur du pied), marge et bords fondus dans `outils/roches-tas.py`, ombre douce sous le tas. README de l'essai et Bible § 18.21.
 
-**7 décembre, 19 h 34 — PHASE 3 CONTRE RABAN, VERSION 5 (LES RETOURS DE ROMAIN DE 19 H 08) : EN LIGNE, PAS ENCORE JOUÉE** —
+**7 décembre, 19 h 34 — PHASE 3 CONTRE RABAN, VERSION 5 (LES RETOURS DE ROMAIN DE 19 H 08) : JOUÉE, REMPLACÉE PAR LA VERSION 6** —
 https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796668435-758c`). Romain : le rouge « repeint » de la v4 était moche (« c'était
 peut-être mieux quand c'était rose ») → **trois nouvelles vidéos de zone bien rouges** (Seedance 2.5, cashback) : 0 la lanterne = un immense
 corbeau rouge puis la salle inondée ; 1 la statue = des piliers de lumière rouge puis une mer de lave ; 2 la fontaine = trois tornades rouges
