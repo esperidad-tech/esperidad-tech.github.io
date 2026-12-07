@@ -1,6 +1,12 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 22 h 50)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 22 h 50 ; essai en vraie 3D : 22 h 47)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**7 décembre, 22 h 47 — ESSAI EN VRAIE 3D : MAIN LEVÉE PENDANT LA DANSE ; CRISTAUX BRISÉS DÈS LA VAGUE PASSÉE ; SAUT ET SOIN PAR HÉROS ; FISSURES SOUS LE HÉROS (EN LIGNE, version `1796680025-2ce7`)** —
+`lancerDanse` (`DANSE_MAIN`, `gesteMain(…, haut)`) ; `briseDes` (l'heure du bris de chaque vague, à l'heure des dégâts `twv`) ; `FX_HEROS`,
+`particuleSoin`, `atterrir` (runes et étincelles du Sage, bulles de l'Alchimiste) ; `coupDevant` (`coupX`, et le « large » : six points autour).
+Essais : `essai_danse_main.py`, `essai_bris_vague.py`, `essai_fx_heros.py`, `essai_coup_fissures.py`. README de l'essai et Bible § 18.21.
+**Attendu de Romain** : tout ça en jouant, sur son téléphone.
 
 **7 décembre, 22 h 41 — PHASE 3 CONTRE RABAN, VERSION 7 (LES RETOURS DE ROMAIN DE 22 H 14 À 22 H 31) : EN LIGNE, PAS ENCORE JOUÉE** —
 https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796679689-5a03`). Romain : l'ordinateur (**Windows + Chrome**) rame dès un gros

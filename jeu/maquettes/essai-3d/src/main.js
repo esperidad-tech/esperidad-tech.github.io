@@ -395,17 +395,27 @@ scene.add(fondQuad);
    presque opaque là où elle jaillit le plus fort. Le quad n'est allumé que pendant le coup. */
 const coupDevant = NUIT && fondMat.uniforms.coup ? (() => {
   const U = fondMat.uniforms, M = new THREE.ShaderMaterial({
-    uniforms: { fen: U.fen, img: U.img, vidC: U.vidC, coup: U.coup, coupSec: U.coupSec, coupImg: U.coupImg, refC: U.refC, coupO: U.coupO, coupR: U.coupR },
+    uniforms: { fen: U.fen, img: U.img, vidC: U.vidC, coup: U.coup, coupSec: U.coupSec, coupImg: U.coupImg, refC: U.refC, coupO: U.coupO, coupR: U.coupR, coupX: { value: 0 } },
     vertexShader: 'varying vec2 vU; void main(){ vU = position.xy*0.5+0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-    fragmentShader: `uniform vec4 fen; uniform vec2 img; uniform sampler2D vidC; uniform float coup; uniform float coupSec; uniform sampler2D coupImg; uniform sampler2D refC; uniform vec2 coupO; uniform float coupR; varying vec2 vU;
+    fragmentShader: `uniform vec4 fen; uniform vec2 img; uniform sampler2D vidC; uniform float coup; uniform float coupSec; uniform sampler2D coupImg; uniform sampler2D refC; uniform vec2 coupO; uniform float coupR; uniform float coupX; varying vec2 vU;
       float change(vec3 a, vec3 b) { vec3 d = abs(a - b); return smoothstep(0.035, 0.11, max(d.r, max(d.g, d.b))); }
       vec3 lin(vec3 c){ return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
+      float gainEn(vec2 q){ vec3 b = coupSec > 0.5 ? texture2D(coupImg, q).rgb : texture2D(vidC, q).rgb; return dot(lin(b) - lin(texture2D(refC, q).rgb), vec3(0.2126, 0.7152, 0.0722)); }
       void main(){
         vec2 p = vec2(mix(fen.x, fen.z, vU.x), mix(fen.w, fen.y, vU.y)); vec2 uv = clamp(p / img, vec2(0.0005), vec2(0.9995)); vec2 uvC = vec2(uv.x, 1.0 - uv.y);
         vec3 brute = coupSec > 0.5 ? texture2D(coupImg, uvC).rgb : texture2D(vidC, uvC).rgb, l = lin(brute);
         float gagne = 1.0 - smoothstep(coupR - 320.0, coupR, length(p - coupO));
         vec3 lr = lin(texture2D(refC, uvC).rgb); float gain = dot(l - lr, vec3(0.2126, 0.7152, 0.0722));
-        float a = coup * gagne * 0.72 * smoothstep(0.06, 0.35, gain);   // (seulement ce qui ÉCLAIRE : le feu, la lumière. 7 déc., 18 h 52, Romain : « quand il fait ses coups au sol, le personnage devient transparent » — avant, tout ce qui changeait passait devant lui, y compris les fissures et le sol de la vidéo : on voyait la place à travers lui)
+        /* (7 déc., 22 h 25, Romain : « les fissures au sol, il faut que le personnage marche dessus et qu'on ne les voie pas par-dessus le
+           personnage. Par contre, les explosions, on peut les voir par-dessus le personnage. Donc il faut faire un découpage. »)
+           Le découpage : (1) avant l'explosion (coupX = 0), il n'y a que des fissures : rien ne passe devant lui ; (2) pendant l'explosion,
+           ne passe devant lui que ce qui est LARGE : la colonne de lumière. Une fissure est un trait fin : autour d'elle, à 34 pixels de la
+           vidéo, le sol n'est pas éclairé ; on garde le plus petit du point et de la moyenne de six points autour. (Ce calcul ne se fait que
+           sur les pixels du héros : le pochoir.) */
+        vec2 rr = vec2(34.0 / 2192.0, 34.0 / 936.0); float m = 0.0;
+        for (int k = 0; k < 6; k++) { float an = float(k) * 1.0472 + 0.3; m += gainEn(uvC + rr * vec2(cos(an), sin(an))); }
+        float large = min(gain, m / 6.0);
+        float a = coup * gagne * 0.72 * coupX * smoothstep(0.06, 0.35, large);   // (seulement ce qui ÉCLAIRE : le feu, la lumière. 7 déc., 18 h 52, Romain : « quand il fait ses coups au sol, le personnage devient transparent » — avant, tout ce qui changeait passait devant lui, y compris les fissures et le sol de la vidéo : on voyait la place à travers lui)
         gl_FragColor = vec4(l, a);
         #include <colorspace_fragment>
       }`,
@@ -702,6 +712,17 @@ const MAGES = MAGE ? {
   sage: { glace: { tex: texEclat, taille: 1.1, file: true, large: 0.22, ondule: 0 }, feu: { tex: texRune('rgba(255,120,30,1)', '#fff0c8'), taille: 1.5, tourne: 9, large: 0.55, ondule: 0.3 } },
   alchimiste: { glace: { tex: texFiole('rgba(90,190,255,.95)', 'rgba(120,210,255,1)'), taille: 0.75, tourne: -7, large: 0.25, ondule: 0.4 }, feu: { tex: texFiole('rgba(255,110,30,.95)', 'rgba(255,140,40,1)'), taille: 0.95, tourne: -5, flamme: true, large: 0.4, ondule: 0.6 } },
 }[MAGE] : null;
+/* LE SAUT ET LE SOIN DE CHAQUE HÉROS (7 déc., 22 h 20, Romain : « J'aimerais bien aussi que les animations correspondent aux héros. Par
+   exemple, quand on saute, on a les notes du barde sur tous les deux autres joueurs. Du coup, il faut que les notes, ça soit que pour le
+   barde, et pour les autres, tu fais une autre animation. Quand on saute et quand on fait des soins. »)
+   Le Barde garde ses notes. Le Sage (son sort de feu dessine une rune) : une rune de lumière au sol et des étincelles qui montent en
+   tournant. L'Alchimiste (ses sorts sont des fioles) : des bulles de potion qui montent en ondulant et éclatent. */
+const texBulle = (coul, lueur) => toile(64, 64, x => { x.translate(32, 32); x.shadowColor = lueur; x.shadowBlur = 10; x.fillStyle = coul; x.beginPath(); x.arc(0, 0, 21, 0, 7); x.fill(); x.shadowBlur = 0;
+  x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 2.5; x.beginPath(); x.arc(0, 0, 21, 0, 7); x.stroke(); x.fillStyle = 'rgba(255,255,255,.95)'; x.beginPath(); x.ellipse(-8, -9, 4.5, 7, 0.6, 0, 7); x.fill(); });
+const texScintille = coul => toile(64, 64, x => { x.translate(32, 32); x.shadowColor = coul; x.shadowBlur = 12; x.fillStyle = '#ffffff';
+  x.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 - Math.PI / 2, r = k % 2 ? 6 : 27; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); x.fill(); x.fill(); });
+const FX_HEROS = MAGE === 'sage' ? { runeSoin: texRune('rgba(110,235,160,1)', '#eaffef'), runeSaut: texRune('rgba(150,205,255,1)', '#f2f9ff'), etSoin: texScintille('rgba(120,255,170,1)'), etSaut: texScintille('rgba(150,210,255,1)') }
+  : MAGE === 'alchimiste' ? { bulleSoin: texBulle('rgba(90,220,140,.55)', 'rgba(120,255,170,1)'), bulleSaut: [texBulle('rgba(90,190,255,.5)', 'rgba(120,210,255,1)'), texBulle('rgba(255,140,60,.5)', 'rgba(255,150,60,1)')] } : null;
 const TRAINEE_M = MAGE ? { glace: texTrainee('rgba(130,215,255,1)'), feu: texTrainee('rgba(255,140,50,1)') } : null;
 /* le geste : où on prend le film, quand la main lâche le sort (la main la plus en avant, ou au plus vite pour un lancer), jusqu'où on le joue (en secondes dans le film) */
 const GESTES_MAGE = { sage: { glace: [0.3, 1.37, 2.1], feu: [0, 2.45, 2.7], soin: [0.3, 1.6, 2.3] }, alchimiste: { glace: [1.5, 3.5, 4.1], feu: [2.0, 5.3, 6.2], soin: [1.4, 3.4, 4.6] } };   // [début, la main lâche le sort, fin] (6 déc. : outils/gestes_mages.py ; boire, pour le soin de l'Alchimiste)
@@ -1176,7 +1197,11 @@ function petiteNote(q) {
   const sp = sprite(texNote(SORTS[q].petite, Math.random() < 0.5), 0.2, false); sp.position.copy(G(d.x, d.y, d.z)); monde.add(sp);
   notes.push({ sp, x: d.x, y: d.y, z: d.z, vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.3, t: 0 });
 }
+const marquesSol = [];   // (la rune du Sage quand il retombe)
 function avancerNotes(dt) {
+  for (let i = marquesSol.length - 1; i >= 0; i--) { const M = marquesSol[i]; M.t += dt; const u = M.t / M.vie;
+    if (u >= 1) { monde.remove(M.m); M.m.geometry.dispose(); M.m.material.dispose(); marquesSol.splice(i, 1); continue; }
+    const k = 0.5 + 1.1 * doux(Math.min(1, u * 2.2)); M.m.scale.set(k, k * 0.85, 1); M.m.rotation.z = u * 1.2; M.m.material.opacity = 0.9 * Math.min(1, u * 8) * (1 - doux((u - 0.4) / 0.6)); }
   for (let i = notes.length - 1; i >= 0; i--) {
     const n = notes[i], vie = n.vie || 0.9; n.t += dt;
     if (n.t > vie) { monde.remove(n.sp); n.sp.material.dispose(); if (n.halo) { monde.remove(n.halo); n.halo.material.dispose(); } notes.splice(i, 1); continue; }
@@ -1184,6 +1209,11 @@ function avancerNotes(dt) {
     if (n.suit) { n.ox += n.vx * dt; n.oy += n.vy * dt; n.z += n.vz * dt; n.x = h.x + n.ox; n.y = h.y + n.oy; }
     else { n.x += n.vx * dt; n.y += n.vy * dt; n.z += (n.vz !== undefined ? n.vz : 0.9) * dt; }
     n.sp.position.copy(G(n.x, n.y, n.z));
+    if (n.bulle) {   // la bulle : elle ondule en montant, grossit un peu, puis éclate (elle gonfle d'un coup et disparaît)
+      const u = n.t / vie, pop = doux((u - 0.82) / 0.18), k = n.s0 * (1 + 0.25 * u + 0.6 * pop);
+      if (n.suit) { n.x += Math.sin(n.t * 7 + n.ph) * 0.18; n.sp.position.copy(G(n.x, n.y, n.z)); }
+      n.sp.scale.set(k * (1 + 0.06 * Math.sin(n.t * 11 + n.ph)), k * (1 - 0.06 * Math.sin(n.t * 11 + n.ph)), 1); n.sp.material.opacity = Math.min(1, u * 6) * (1 - pop); continue;
+    }
     if (n.halo) {   // elles s'allument, scintillent, puis s'éteignent
       const u = n.t / vie, a = Math.sin(Math.PI * u), k = n.s0 * (0.85 + 0.2 * Math.sin(n.t * 13 + n.ph));
       n.sp.material.opacity = Math.min(1, a * 1.6); n.sp.scale.set(k, k, 1); n.halo.position.copy(n.sp.position); n.halo.material.opacity = 0.9 * a * (0.7 + 0.3 * Math.sin(n.t * 17 + n.ph)); n.halo.scale.set(k * 2.1, k * 2.1, 1);
@@ -1200,7 +1230,23 @@ function soigner() {
   const l = prendre(0x8dffb0, 0, 4.5);
   const anneau = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: T_LUEUR.soin, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); monde.add(anneau);
   const aura = sprite(T_LUEUR.soin, 2.4, true); aura.material.opacity = 0; monde.add(aura);   // (une lueur verte tout autour de lui)
-  soins.push({ l, anneau, aura, t: 0, nb: 0 });
+  const marque = MAGE === 'sage' ? runeSol(FX_HEROS.runeSoin, 0.7) : null;   // (le Sage : sa rune de soin s'allume sous ses pieds et tourne)
+  soins.push({ l, anneau, aura, marque, t: 0, nb: 0 });
+}
+function runeSol(tex, op) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); m.position.copy(G(h.x, h.y, 0.03)); monde.add(m); return m; }
+function particuleSoin() {   // (une par héros : la note du Barde, l'étincelle du Sage, la bulle de l'Alchimiste)
+  if (MAGE === 'sage') {   // des étincelles vertes qui montent en tournant autour de lui
+    const a = Math.random() * 6.28, r = 0.45 + Math.random() * 0.4, s0 = 0.16 + Math.random() * 0.1, sp = sprite(FX_HEROS.etSoin, s0, true), halo = sprite(T_LUEUR.soin, s0 * 1.6, true);
+    sp.renderOrder = 4; halo.renderOrder = 3; monde.add(halo, sp);
+    notes.push({ sp, halo, s0, suit: true, ox: Math.cos(a) * r, oy: Math.sin(a) * r * 0.8, z: 0.05 + Math.random() * 0.5, vx: -Math.sin(a) * 0.9, vy: Math.cos(a) * 0.7, vz: 0.9 + Math.random() * 0.5, t: 0, vie: 1.1 + Math.random() * 0.4, ph: Math.random() * 6 });
+    return;
+  }
+  if (MAGE === 'alchimiste') {   // des bulles de potion verte qui montent en ondulant, puis éclatent
+    const a = Math.random() * 6.28, r = 0.3 + Math.random() * 0.55, s0 = 0.14 + Math.random() * 0.14, sp = sprite(FX_HEROS.bulleSoin, s0, false); sp.renderOrder = 4; monde.add(sp);
+    notes.push({ sp, s0, bulle: true, suit: true, ox: Math.cos(a) * r, oy: Math.sin(a) * r * 0.8, z: 0.1 + Math.random() * 0.9, vx: 0, vy: 0, vz: 0.5 + Math.random() * 0.4, t: 0, vie: 0.9 + Math.random() * 0.6, ph: Math.random() * 6 });
+    return;
+  }
+  noteSoin();
 }
 function noteSoin() {
   const a = Math.random() * 6.28, r = 0.4 + Math.random() * 0.6, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8, z = 0.1 + Math.random() * 1.7;
@@ -1211,12 +1257,13 @@ function noteSoin() {
 function avancerSoins(dt) {
   for (let i = soins.length - 1; i >= 0; i--) {
     const s = soins[i]; s.t += dt;
-    while (s.nb < 24 && s.t > s.nb * 0.04) { s.nb++; noteSoin(); }
+    while (s.nb < 24 && s.t > s.nb * 0.04) { s.nb++; particuleSoin(); }
     const u = Math.min(1, s.t / 0.9);
     s.anneau.position.copy(G(h.x, h.y, 0.02)); const k = 0.8 + 2.2 * Math.sqrt(u); s.anneau.scale.set(k, k * 0.85, 1); s.anneau.material.opacity = 0.7 * (1 - u);
     if (s.l) { s.l.position.copy(G(h.x, h.y, 1.1)); s.l.intensity = 20 * Math.sin(Math.PI * Math.min(1, s.t / 1.5)); }
     s.aura.position.copy(G(h.x, h.y, 0.9)); s.aura.material.opacity = 0.55 * Math.sin(Math.PI * Math.min(1, s.t / 1.5));
-    if (s.t > 1.5) { rendreL(s.l); monde.remove(s.anneau, s.aura); s.anneau.material.dispose(); s.aura.material.dispose(); soins.splice(i, 1); }
+    if (s.marque) { s.marque.position.copy(G(h.x, h.y, 0.03)); const km = 1.2 + 0.9 * doux(Math.min(1, s.t / 0.5)); s.marque.scale.set(km, km * 0.85, 1); s.marque.rotation.z = -s.t * 1.4; s.marque.material.opacity = 0.85 * Math.min(1, s.t / 0.2) * (1 - doux((s.t - 1.0) / 0.5)); }
+    if (s.t > 1.5) { rendreL(s.l); monde.remove(s.anneau, s.aura); s.anneau.material.dispose(); s.aura.material.dispose(); if (s.marque) { monde.remove(s.marque); s.marque.geometry.dispose(); s.marque.material.dispose(); } soins.splice(i, 1); }
   }
 }
 /* ================= LE PISTEUR =================
@@ -1505,6 +1552,19 @@ function poidsSaut() {
 function atterrir() {
   poussiere(h.x, h.y, h.a + Math.PI); if (NUIT) son('atterrir');
   if (PIST) return;   // (le Pisteur retombe sans bruit : juste un peu de poussière)
+  if (MAGE === 'sage') {   // le Sage : une rune bleue s'allume sous ses pieds, et des étincelles rebondissent
+    marquesSol.push({ m: runeSol(FX_HEROS.runeSaut, 0), t: 0, vie: 0.55, x: h.x, y: h.y });
+    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28 + Math.random() * 0.4, sp = sprite(FX_HEROS.etSaut, 0.16 + Math.random() * 0.06, true), x = h.x + Math.cos(a) * 0.2, y = h.y + Math.sin(a) * 0.15;
+      sp.position.copy(G(x, y, 0.15)); monde.add(sp); notes.push({ sp, x, y, z: 0.15, vx: Math.cos(a) * 1.3, vy: Math.sin(a) * 1.0, vz: 1.1 + Math.random() * 0.5, g: 4, t: 0, vie: 0.55, tourne: (Math.random() - 0.5) * 8 }); }
+    const l = prendre(0xa8d4ff, 14, 3.5); if (l) { l.position.copy(G(h.x, h.y, 0.4)); eclats.push({ lum: l, t: 0, vie: 0.35, I: 14 }); }
+    return;
+  }
+  if (MAGE === 'alchimiste') {   // l'Alchimiste : ses fioles tintent, des bulles de potion (bleues et orange) sautent de ses pieds et éclatent
+    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28 + Math.random() * 0.4, s0 = 0.12 + Math.random() * 0.09, sp = sprite(FX_HEROS.bulleSaut[i % 2], s0, false), x = h.x + Math.cos(a) * 0.2, y = h.y + Math.sin(a) * 0.15;
+      sp.position.copy(G(x, y, 0.15)); monde.add(sp); notes.push({ sp, s0, bulle: true, x, y, z: 0.15, vx: Math.cos(a) * 1.1, vy: Math.sin(a) * 0.85, vz: 1.0 + Math.random() * 0.6, g: 3.5, t: 0, vie: 0.5 + Math.random() * 0.2, ph: Math.random() * 6 }); }
+    const l = prendre(0x9fe3ff, 12, 3.5); if (l) { l.position.copy(G(h.x, h.y, 0.4)); eclats.push({ lum: l, t: 0, vie: 0.35, I: 12 }); }
+    return;
+  }
   for (let i = 0; i < 9; i++) {
     const a = i / 9 * 6.28 + Math.random() * 0.4, sp = sprite(PETITES.or[i % 2], 0.2 + Math.random() * 0.06, true); const x = h.x + Math.cos(a) * 0.2, y = h.y + Math.sin(a) * 0.15;
     sp.position.copy(G(x, y, 0.15)); monde.add(sp); notes.push({ sp, x, y, z: 0.15, vx: Math.cos(a) * 1.3, vy: Math.sin(a) * 1.0, vz: 1.1 + Math.random() * 0.5, g: 4, t: 0, vie: 0.55 });
@@ -1992,7 +2052,7 @@ const CR_PX = 340 / CR.haut, CR_W = 432 / CR_PX, CR_H = 768 / CR_PX, CR_AU = 209
 const IMPACT_FIN = 22 / 24, BRISE_FIN = 69 / 24, BRISE_CASSE = 40 / 24, CHUTE = 0.17, TRAINEE = 14;   // (CHUTE : quatre images ; la traînée du flou : jusqu'à 14 pas)
 const SORT = { debut: 0.6, haut: 2.2, bas: 2.95 };   // (son mouvement : il ramasse l'énergie devant sa poitrine de 0,8 à 1,9 s, puis lance les deux mains au-dessus de sa tête à 2,1 s)
 const PIED = { frappe: 0.78 };   // (le moment où son pied touche le palier, depuis le lancer de la vague — mesuré sur son mouvement)
-const FIN = 6.4, ETEINT = 1.0, BRISE_T0 = FIN, VAGUE_BRULE = 1.0;   // (7 déc., 18 h 52, Romain : « dès que le feu ne fait plus de dégâts après la vague de lave, direct tu lances l'animation des cristaux qui se brisent » ; avant : 1,25 s après)   // (tw : depuis le départ de la vidéo de la vague ; la place brûle jusqu'à FIN, puis s'éteint)
+const FIN = 6.4, ETEINT = 1.0, BRISE_T0 = FIN, VAGUE_BRULE = 1.0;   // (BRISE_T0 : depuis le 7 déc. à 22 h 17, le plus tard possible ; l'heure de chaque vague : briseDes)   // (7 déc., 18 h 52, Romain : « dès que le feu ne fait plus de dégâts après la vague de lave, direct tu lances l'animation des cristaux qui se brisent » ; avant : 1,25 s après)   // (tw : depuis le départ de la vidéo de la vague ; la place brûle jusqu'à FIN, puis s'éteint)
 const vg = { t: -1, tc: -1, actifs: [], touche: 0, pret: false, tw: -1, braises: [], enchaine: null };
 let aCharger = 1;
 const charge = () => { if (--aCharger === 0) vg.pret = true; };
@@ -2207,11 +2267,25 @@ function lancerCristaux() {
   vg.mains = prendre(0xb487ff, 0, 9); sonVoix('ciel'); son('cristauxAppel', { jusqua: SORT.haut });   // (il lève les mains au ciel : l'appel monte jusqu'à ce qu'elles soient en haut)
   try { CP.ecl.el.currentTime = 0; if (!window.__pilote) CP.ecl.el.play().catch(() => {}); } catch (_) {}
 }
+/* Quand les cristaux se brisent (7 déc., 22 h 17, Romain : « J'aimerais bien aussi que dès que la vague de lave est passée, tu lances les
+   cristaux qui se cassent. ») Avant : à la fin du feu, 6,4 s après le départ de la vague (BRISE_T0). Depuis 20 h 28, un endroit ne brûle plus
+   que pendant le passage de l'anneau (VAGUE_BRULE) : les cristaux n'ont plus à attendre. Ils craquent dès que l'anneau les a dépassés, et
+   éclatent — ils ne protègent plus : BRISE_CASSE après — juste quand le feu a fini de passer sur leurs abris. Compté pour chaque vague,
+   d'après la carte d'arrivée du feu et la forme de chaque abri. */
+function briseDes() {
+  let fA = 0, fC = 0;
+  for (const c of vg.actifs) {
+    const ac = arriveFeu(c.x, c.y); if (ac < 99) fC = Math.max(fC, ac);
+    for (let y = c.y - 5.5; y <= c.y + 5.5; y += 0.3) for (let x = c.x - 5.5; x <= c.x + 5.5; x += 0.3) if (formeAbri(c, x, y) < 0.12) { const a = arriveFeu(x, y); if (a < 99) fA = Math.max(fA, a); }
+  }
+  return clamp(Math.max(fA + VAGUE_BRULE + 0.05 - BRISE_CASSE, fC + 0.4), 0.5, BRISE_T0);
+}
 function lancerVague() {
   if (!peutVague()) return;
   vg.t = 0; vg.tw = -1; vg.pris = 0; vg.coup30 = false; vg.passe = false; vg.secours = false; vg.tv = -1; vg.tvT = 0; vg.frappe = false; vg.lance = false; vg.sb = [0, 0]; vg.eteint = false;
   sonVoix('brulez'); son('vagueAnnonce');   // (7 déc., Romain : « il prévienne le sort […] Il crie brûlez. Et après, il tape du pied, et là, il y a la flamme qui arrive »)
   for (const c of vg.actifs) { c.ta = Infinity; c.mesh.material.uniforms.tPied.value = Math.min(254, arriveFeu(c.x, c.y - 0.6) * 24); }
+  vg.briseT0 = briseDes();
   // il tape du pied : la fournaise part de là
   if (armure.pied) { armure.retourDe = armure.pied; armure.pied.reset().setEffectiveWeight(1).fadeIn(0.25).play(); armure.attente.fadeOut(0.25); if (armure.parle && armure.parle.isRunning()) armure.parle.fadeOut(0.3);
     armure.retour = armure.pied.getClip().duration / armure.pied.timeScale - 0.4; }
@@ -2319,6 +2393,7 @@ function avancerPoing(dt) {
   const ok = (I.el.readyState >= 2 || I.el.seeking) && I.el.currentTime > 0.03, env = vt < 0 ? 0 : Math.min(1, vt / 0.25) * (1 - doux((vt - (I.fin - 0.5)) / 0.5));
   fondMat.uniforms.coupSec.value = ok ? 0 : 1;   // (sans vidéo : la place au moment de l'explosion, en fondu autour de l'explosion)
   fondMat.uniforms.coup.value = ok ? env : env * clamp(1 - Math.abs(vt - I.pic) / 0.9, 0, 1);
+  if (coupDevant) { const tv = ok ? I.el.currentTime : vt; coupDevant.material.uniforms.coupX.value = ok ? doux((tv - (I.explosion - 0.1)) / 0.25) : 1; }   // (avant l'explosion, des fissures seulement : rien devant le héros ; sans vidéo, l'image est celle de l'explosion)
   const ex = vt - I.explosion;   // (la lumière qui jaillit éclaire les héros et l'armure)
   CP.lum.color.copy(I.teinteC); CP.lum.position.copy(G(I.centre[0], I.centre[1], 1.6)); CP.lum.intensity = ex > 0 ? 90 * Math.exp(-ex * 1.5) * Math.min(1, ex / 0.25) : vt > 0 ? 10 * Math.min(1, vt / 0.6) : 0;
   if (ex >= 0 && !CP.boum) { CP.boum = true; son('coupBoum', { pan: CP.pan }); }
@@ -2666,8 +2741,10 @@ function avancerVague(dt, t) {
     I = 42 * clamp((lv - lr) / 0.25, 0, 1) * V * (abri ? 0.35 : 1);
   } else if (V > 0.01) I = (brule && !abri ? 30 : tw > 0 && tw < FIN && Math.min(arriveFeu(h.x + 1.2, h.y), arriveFeu(h.x - 1.2, h.y), arriveFeu(h.x, h.y - 1.2)) <= tw ? 12 : 0);
   vg.feuL.position.copy(G(h.x, h.y + 0.3, 0.3)); vg.feuL.intensity += (I - vg.feuL.intensity) * Math.min(1, dt * 6);
-  /* 4. les cristaux : les braises au bord de l'abri ; le feu éteint, ils se brisent */
-  const tbG = [0, 1].map(g => tw - (BRISE_T0 + g * 0.35)); sonsBris(tbG); const okB = tbG.map((tb, g) => tb >= 0 && tb < BRISE_FIN + 0.1 ? jouerV(VID.brise[g], tb, true) : false);
+  /* 4. les cristaux : les braises au bord de l'abri ; la vague passée, ils se brisent (vg.briseT0 : briseDes) — à l'heure du film de la vague,
+     comme les dégâts : si le film prend du retard sur le téléphone, l'abri attend le feu */
+  // (twv : l'heure des dégâts ; un abri ne tombe qu'après le feu sur lui)
+  const tB = twv, tbG = [0, 1].map(g => tB - (vg.briseT0 + g * 0.35)); sonsBris(tbG); const okB = tbG.map((tb, g) => tb >= 0 && tb < BRISE_FIN + 0.1 ? jouerV(VID.brise[g], tb, true) : false);
   vg.actifs.forEach(c => {
     const m = c.mesh.material.uniforms, cra = fondMat.uniforms.cra.value[c.k]; c.tb = tbG[c.grp];
     if (c.etat === 'plante' || c.etat === 'brise') {
@@ -2682,7 +2759,7 @@ function avancerVague(dt, t) {
       if (c.tb >= BRISE_FIN) { c.etat = 'fini'; nettoyer(c); }
     }
   });
-  if (tw > BRISE_T0 + 0.35 + BRISE_FIN + 0.05 && vg.actifs.every(c => c.etat === 'fini')) {   // fini : plus de cristaux
+  if (tB > vg.briseT0 + 0.35 + BRISE_FIN + 0.05 && tw > FIN + ETEINT && vg.actifs.every(c => c.etat === 'fini')) {   // fini : plus de cristaux, le feu éteint
     vg.t = -1; vg.lance = false; fondMat.uniforms.vague.value = 0; vg.actifs = []; fondMat.uniforms.cri.value.forEach(v => v.set(0, 0, 0, 0)); fondMat.uniforms.cratN.value = 0; vg.feuL.intensity = 0;
     for (const V2 of [...VID.impact, ...VID.brise, VID.four]) arreter(V2);
     if (videoEl) videoEl.pause();
@@ -2813,10 +2890,10 @@ function avancerTouche(dt) {
   if (HM.tt >= 4.3) { HM.tt = -1; arreter(VID.fourT); HM.touche.visible = false; }
 }
 const peutMain = () => !!(NUIT && !ZN.q && CP.t < 0 && vg.tc < 0 && !(vg.t >= 0 && vg.t < 2.4) && armure.mainG && armure.mainD && glaceTex.image && !(armure.parle && armure.parle.isRunning()));
-function gesteMain(q, v, tenue) {
+function gesteMain(q, v, tenue, haut) {   // (haut : l'instant du film où il tient sa main ; par défaut, tout en haut)
   const a = armure[MAINS[q].clip]; if (!a) return;
   a.timeScale = v; armure.retourDe = a; a.reset().setEffectiveWeight(1).fadeIn(0.3).play(); armure.attente.fadeOut(0.3);
-  Object.assign(ZN, { geste: 0, gv: v, gTenue: tenue, gAct: a }); armure.retour = a.getClip().duration / v + tenue - 0.5;
+  Object.assign(ZN, { geste: 0, gv: v, gTenue: tenue, gAct: a, gHaut: haut || GESTE_M.haut }); armure.retour = a.getClip().duration / v + tenue - 0.5;
 }
 function lancerMain(q) {
   if (!peutMain() || !MAINS[q]) return; preparerMain(); son('main', { q }); sonVoix(q === 'glace' ? 'gelez' : 'chaleur');
@@ -2855,7 +2932,7 @@ function finMain() { sonNappeFin('zone', 0.8); ZN.q = null; ZN.etat = null; ZN.f
 function avancerMains(dt, t) {
   const b1 = $('bMainG'), b2 = $('bMainF'), ok = peutMain(); if (b1) b1.classList.toggle('fait', !ok); if (b2) b2.classList.toggle('fait', !ok);
   if (ZN.geste >= 0) {   // son geste : la main monte, il la tient en haut, elle redescend
-    ZN.geste += dt; const tH = GESTE_M.haut / ZN.gv;
+    ZN.geste += dt; const tH = (ZN.gHaut || GESTE_M.haut) / ZN.gv;
     ZN.gAct.timeScale = ZN.geste >= tH && ZN.geste < tH + ZN.gTenue ? 0 : ZN.gv;
     if (ZN.geste > ZN.gAct.getClip().duration / ZN.gv + ZN.gTenue) ZN.geste = -1;
   }
@@ -3655,7 +3732,7 @@ function reussirCode() {
   // tout ce qui menaçait s'arrête : la zone d'une main fond, l'orbe s'éteint, les réparateurs grillent, l'énergie retombe
   if (ZN.q && (ZN.etat === 'leve' || ZN.etat === 'grandit')) { if (ZN.geste >= 0) { ZN.gAct.timeScale = ZN.gv; ZN.geste = -1; armure.retour = 0.01; } ZN.etat = 'fond'; ZN.t = 0; h.ral = 1; }
   retirerOrbe(); for (const r of REP.actifs.slice()) casserReparateur(r);
-  T3.doigts = null; T3.danse = null; finRayon(); finCoque(false);
+  T3.doigts = null; lacherMainDanse(); T3.danse = null; finRayon(); finCoque(false);
   P2.symbole = null; P2.cri = null; P2.transfoT = 0; P2.transfoPas = 0;
   P2.phase = P2.tiers >= 3 ? 'explose' : 'transfo'; son('codeBon'); sonArret('rayon');
   p2Eclair(0.7); chocArmure(2.2); fen.bouge = Math.max(fen.bouge, 0.85);
@@ -3772,9 +3849,23 @@ function lancerDanse() {
   T3.danse = { t: 0, k: 0, st: 0, explose: false, flash: 0 }; T3.doigts = null; if (T3.mainFil) T3.mainFil.visible = false; finRayon(); finCoque(false);   // (R) la danse arrive toute seule
   if (armure.pied && armure.pied.isRunning()) armure.pied.fadeOut(0.3);
   fondMat.uniforms.an.value.set(P2R.danse.r0, P2R.danse.w, 0, 0); son('danse'); sonVoix('dansez');
-  if (armure.sort && ZN.geste < 0) { armure.retourDe = armure.sort; armure.sort.reset().setEffectiveWeight(1).fadeIn(0.35).play(); armure.attente.fadeOut(0.35); armure.retour = armure.sort.getClip().duration / armure.sort.timeScale - 0.45; }   // (il lève les deux mains)
+  /* (7 déc., 22 h 15, Romain : « Quand il fait le sort de la danse, ce serait cool qu'il laisse sa main en l'air. Avec un sort dessus.
+     Histoire de dire qu'il fait quelque chose, parce que là, pendant la danse, il regarde le spectacle, il fait rien. »)
+     → il lève sa main d'énergie (la droite, le geste de sa main de feu) et la TIENT en l'air toute la danse ; le sort y brûle, enfle avant
+     chaque explosion et éclate avec elle (avancerTiers3) ; il ne la baisse qu'après la dernière. (Avant : il levait les deux mains une
+     seconde, puis regardait.) */
+  if (armure.mainD && !ZN.q && (ZN.geste < 0 || ZN.gAct === armure.mainD)) {
+    const tenue = P2R.danse.dure - DANSE_MAIN.avant;
+    if (ZN.geste >= 0) { ZN.gTenue = Math.max(ZN.gTenue, ZN.geste - (ZN.gHaut || GESTE_M.haut) / ZN.gv + tenue); armure.retour = ZN.gAct.getClip().duration / ZN.gv + ZN.gTenue - 0.5 - ZN.geste; }   // (sa main est déjà levée — la main au sol — : il la garde en l'air)
+    else { if (armure.parle && armure.parle.isRunning()) armure.parle.fadeOut(0.3); gesteMain('feu', DANSE_MAIN.v, Math.max(1, tenue - DANSE_MAIN.haut / DANSE_MAIN.v), DANSE_MAIN.haut); }
+    T3.danseMain = true;
+  } else if (armure.sort && ZN.geste < 0) { armure.retourDe = armure.sort; armure.sort.reset().setEffectiveWeight(1).fadeIn(0.35).play(); armure.attente.fadeOut(0.35); armure.retour = armure.sort.getClip().duration / armure.sort.timeScale - 0.45; }   // (il lève les deux mains)
   p2Note('attaque', { q: 'danse' });
 }
+const DANSE_MAIN = { v: 0.9, haut: 0.64, avant: 0.35, braise: 0.1 };   // (il lève la main en 0,7 s et la tient à 0,64 s du film : 50 cm au-dessus de sa tête — tout en haut, 0,83 s, elle sortait de l'écran sur le téléphone, 6 pixels du bord ; il commence à la baisser 0,35 s avant la fin de la danse ; une braise toutes les 0,1 s)
+const _dm = new THREE.Vector3();
+function lacherMainDanse() { if (T3.danseMain && ZN.geste >= 0) { ZN.gAct.timeScale = ZN.gv; ZN.geste = -1; armure.retour = 0.01; } T3.danseMain = false; }
+function mainDanse() { const os = T3.danseMain && armure.m && armure.m.getObjectByName(T3.mainM.os); if (!os) return false; os.getWorldPosition(_dm); _dm.set(_dm.x, -_dm.y, _dm.z / ZS); return true; }   // (sa main, dans les mesures de la place)
 function avancerTiers3(dt, t) {
   const U = fondMat.uniforms; let niveau = 0;
   // les doigts
@@ -3868,9 +3959,12 @@ function avancerTiers3(dt, t) {
   // la danse des anneaux
   const Z = T3.danse, DZ = P2R.danse;
   if (Z) {
-    const T = DZ.dure / DZ.motif.length; Z.t += dt; Z.st += dt; niveau = Math.max(niveau, 0.9);
+    const T = DZ.dure / DZ.motif.length; Z.t += dt; Z.st += dt;
+    niveau = Math.max(niveau, 0.85 + 0.3 * (Z.explose ? 0 : doux(Z.st / (T * DZ.alerte))) + 0.3 * Z.flash);   // (le sort dans sa main levée : il enfle avant chaque explosion, éclate avec elle)
+    if (mainDanse() && (Z.braise = (Z.braise || 0) - dt) <= 0) { Z.braise = DANSE_MAIN.braise; for (let i = 0; i < 2; i++) { const a = Math.random() * 6.283, v = 0.3 + Math.random() * 0.7; etinc(_dm.x, _dm.y, _dm.z, Math.cos(a) * v, Math.sin(a) * v * 0.6, 1.2 + Math.random() * 1.6, 0.5 + Math.random() * 0.4, 0.12 + Math.random() * 0.06, i ? C_OR : C_FEU, 1.5); } }   // (des braises montent de sa main)
     if (!Z.explose && Z.st >= T * DZ.alerte) {
       Z.explose = true; Z.flash = 1; fen.bouge = Math.max(fen.bouge, 0.5); son('anneaux'); p2Note('anneauxBoum', { sur: DZ.motif[Z.k] });
+      if (mainDanse()) for (let i = 0; i < 22; i++) { const a = Math.random() * 6.283, v = 1.6 + Math.random() * 3; etinc(_dm.x, _dm.y, _dm.z, Math.cos(a) * v, Math.sin(a) * v * 0.6, 0.5 + Math.random() * 3.5, 0.35 + Math.random() * 0.35, 0.16 + Math.random() * 0.08, i % 3 ? C_FEU : C_OR, 6); }   // (sa main éclate avec les anneaux)
       // (Romain, 6 déc., 14 h 09 : « j'aimerais bien que tu rajoutes des effets de particules un petit peu quand ça explose, par-dessus les effets que tu as déjà faits.
       //  Mais que ça soit pas trop lourd pour le téléphone. ») : 120 étincelles jaillissent des anneaux qui explosent (pas de l'anneau sûr), dans l'objet commun : un seul dessin
       for (let i = 0, n = 0; i < 500 && n < 120; i++) { const x = 0.6 + Math.random() * 20.3, y = 1.1 + Math.random() * 17.8; if (anneauDe(x, y) === DZ.motif[Z.k] || caseDe(GR.libre, x, y) !== 1 || dansCrevasse(x, y, 0)) continue; n++;
@@ -3879,7 +3973,7 @@ function avancerTiers3(dt, t) {
     }
     Z.flash = Math.max(0, Z.flash - dt * 3.2);
     U.an.value.z = DZ.motif[Z.k]; U.an.value.w = Z.explose ? Math.max(0.15, 1 - (Z.st - T * DZ.alerte) / (T * (1 - DZ.alerte)) * 0.85) * 0.5 : 0.25 + 0.75 * doux(Z.st / (T * DZ.alerte)); U.anF.value = Z.flash;
-    if (Z.st >= T) { Z.k++; Z.st = 0; Z.explose = false; if (Z.k >= DZ.motif.length) { T3.danse = null; P2.prochaine = 1.5; p2Note('danseFin'); } }
+    if (Z.st >= T) { Z.k++; Z.st = 0; Z.explose = false; if (Z.k >= DZ.motif.length) { T3.danse = null; T3.danseMain = false; P2.prochaine = 1.5; p2Note('danseFin'); } }   // (sa main redescend d'elle-même : le geste est réglé sur la danse)
   } else if (U.an.value.w + U.anF.value > 0) { U.an.value.w = Math.max(0, U.an.value.w - dt * 3); U.anF.value = Math.max(0, U.anF.value - dt * 4); }
   T3.niveau += ((P2.actif && P2.tiers === 3 && (P2.phase === 'combat' || P2.phase === 'bulle') ? Math.max(niveau, 0.12) : 0) - T3.niveau) * Math.min(1, dt * 6);   // (sa main d'énergie)
 }
@@ -4055,7 +4149,7 @@ function poser(nom, t) {   // (essai) un seul mouvement, à un instant donné
   for (const n in actions) { actions[n].play(); actions[n].setEffectiveWeight(n === nom ? 1 : 0); actions[n].timeScale = 0; }
   actions[nom].time = t; melangeur.update(0); MOD.updateMatrixWorld(true); const r = piedsModele(); for (const n of ['LeftUpLeg', 'LeftLeg', 'Hips']) { const o = MOD.getObjectByName(n); r[n + '_q'] = o.quaternion.toArray(); r[n + '_p'] = o.position.toArray(); } r.pistes = actions[nom].getClip().tracks.slice(0, 6).map(k => k.name); r.nbPistes = actions[nom].getClip().tracks.length; r.duree = actions[nom].getClip().duration; return r;
 }
-window.__essai = { THREE, rendu, scene, coupDevant, ROC, lancerRochers, etourdir, sonVoix, sonNappe, sonNappeFin, NOMS_VRAIS, etape, QUAL, regler, ETI, etinc, LANCE, cercleSort, ARM, FORME, dansRayon, toucheArmure, SONS, son, sonInit, sonRegler, sonMesure, NOMS_SONS, sonBoucle, sonArret, longueurSaut, SAUT_PLUS, armure, ZN, MAINS, OR, ORBE, HM, T2, RECEP, P2, P2R, T3, SYMS, demarrerCombat, p2Eligibles, p2Tirer, p2Intervalle, entrerBulle, pisteurCrie, ouvrirCode, fermerCode, taperCode, reussirCode, tiersSuivant, lancerDoigts, lancerRayon, lancerCoque, lancerDanse, surDoigt, anneauDe, briserCristaux, p2Calme, blesserArmure, retirerOrbe, finCoque, finRayon, pretAChaud: () => !!(REP.chaud && T2.chaud === 2), garderProgrammes, lancerMain, lancerOrbe, exploserOrbe, impulsionOrbe, oterOrbe, peutMain, peutOrbe, dansZone, distZone, blesser, chocArmure, piliersM: piliers, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
+window.__essai = { THREE, rendu, scene, coupDevant, ROC, lancerRochers, etourdir, sonVoix, sonNappe, sonNappeFin, NOMS_VRAIS, etape, QUAL, regler, ETI, etinc, LANCE, cercleSort, ARM, FORME, dansRayon, toucheArmure, SONS, son, sonInit, sonRegler, sonMesure, NOMS_SONS, sonBoucle, sonArret, longueurSaut, SAUT_PLUS, armure, ZN, MAINS, OR, ORBE, HM, T2, RECEP, P2, P2R, T3, SYMS, demarrerCombat, p2Eligibles, p2Tirer, p2Intervalle, entrerBulle, pisteurCrie, ouvrirCode, fermerCode, taperCode, reussirCode, tiersSuivant, lancerDoigts, lancerRayon, lancerCoque, lancerDanse, surDoigt, anneauDe, briserCristaux, p2Calme, blesserArmure, retirerOrbe, finCoque, finRayon, pretAChaud: () => !!(REP.chaud && T2.chaud === 2), garderProgrammes, lancerMain, lancerOrbe, exploserOrbe, impulsionOrbe, oterOrbe, peutMain, peutOrbe, dansZone, distZone, blesser, chocArmure, piliersM: piliers, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, formeAbri, abriEn: (x, y) => abrite(x, y), abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
 /* le combat du Pisteur en 3D (2 décembre) : ce que combat-pisteur-3d/src/rendu3d.js utilise du moteur de l'essai */
 if (COMBAT) {
   window.V3 = { ecran: window.__essai.ecran,

@@ -1239,6 +1239,35 @@ Romain, par écrit, 16 h 14, après avoir rejoué la version de 15 h 49 : « La 
   préparé en cours de jeu) ; photos : `captures/retours-6dec/2-*.jpg`, `7-*.jpg`. **Pas vérifié** : sur un vrai téléphone ; la
   difficulté du deuxième tiers avec deux orbes (personne n'y a joué).
 
+### Grosbec garde la main levée pendant la danse ; les cristaux se brisent dès que la vague est passée ; le saut et le soin de chaque héros ; les fissures sous le héros (7 décembre ; en ligne à 22 h 47, version 1796680025-2ce7)
+
+Romain, par écrit : 22 h 15 « Quand il fait le sort de la danse, ce serait cool qu'il laisse sa main en l'air. Avec un sort dessus. Histoire de
+dire qu'il fait quelque chose, parce que là, pendant la danse, il regarde le spectacle, il fait rien » ; 22 h 17 « dès que la vague de lave est
+passée, tu lances les cristaux qui se cassent » ; 22 h 20 « les notes, ça soit que pour le barde, et pour les autres, tu fais une autre
+animation. Quand on saute et quand on fait des soins » ; 22 h 25 « les fissures au sol, il faut que le personnage il marche dessus et qu'on le
+voit pas par-dessus le personnage. Par contre, les explosions […] on peut les voir par-dessus le personnage. Donc il faut faire un découpage ».
+
+- **La danse** : au lieu de lever les deux mains une seconde, **il lève sa main d'énergie (la droite, le geste de sa main de feu) et la tient en
+  l'air toute la danse** (`lancerDanse`, `DANSE_MAIN`, `gesteMain` a maintenant l'instant où il tient sa main). Tenue à 0,64 s du film, 50 cm
+  au-dessus de sa tête : tout en haut (0,83 s), elle sortait de l'écran du téléphone (6 pixels du bord). **Le sort dans sa main enfle avant
+  chaque explosion et éclate avec elle** (22 étincelles) ; des braises en montent sans cesse ; il la baisse après la dernière explosion.
+  Si sa main était déjà levée (la main au sol), il la garde. Vérifié : `outils/essai_danse_main.py` (sa main à 63 cm au-dessus de sa tête de
+  1 s à 19,5 s ; photos `captures/danse-7dec/`).
+- **Les cristaux** : ils se brisaient à la fin du feu (6,4 s). Maintenant, pour chaque vague (`briseDes`), **ils craquent dès que l'anneau de
+  flammes les a dépassés et éclatent juste quand le feu a fini de passer sur leurs abris** (la carte d'arrivée du feu et la forme de chaque
+  abri) ; à l'heure du film de la vague, comme les dégâts. Mesuré (`outils/essai_bris_vague.py`, trois tirages) : **ils craquent entre 3,3 et
+  3,7 s** (3 s plus tôt), éclatent vers 5 s ; un héros caché au pire endroit d'un abri ne prend rien. La vague finit toujours après le feu
+  éteint (7,4 s).
+- **Le saut et le soin de chaque héros** : le Barde garde ses notes. **Le Sage** : au soin, une rune verte s'allume sous ses pieds et tourne,
+  des étincelles vertes montent autour de lui en spirale ; au saut, une rune bleue s'allume quand il retombe, des étincelles rebondissent.
+  **L'Alchimiste** : au soin, des bulles de potion verte montent en ondulant et éclatent ; au saut, des bulles bleues et orange sautent de ses
+  pieds et éclatent. (`particuleSoin`, `atterrir`, `FX_HEROS` ; photos `captures/fx-heros-7dec/`.)
+- **Les fissures des trois coups au sol** : le calque qui passe devant le héros (`coupDevant`) ne montre plus rien avant l'explosion (que des
+  fissures) ; pendant l'explosion, il ne garde que ce qui est large (la colonne de lumière) : une fissure est un trait fin, le sol autour
+  d'elle n'est pas éclairé (six points à 34 pixels de la vidéo ; ce calcul ne touche que les pixels du héros). Photos `captures/coup-7dec/`
+  (centre et gauche ; le coup de droite utilise le même calcul).
+- Vérifié aussi : `mesure_programmes.py` (0), `essai_vague_degats.py`. **Pas vérifié** : sur un vrai téléphone.
+
 ### La vague ne brûle plus après son passage ; les tas : bas non coupé, ombre, effacés par la vague (7 décembre ; en ligne à 20 h 28, version 1796671676-7c3c)
 
 Romain, 20 h 01 : « quand on a passé la vague de lave et qu'on sort un peu trop vite de la zone, on se prend les dégâts de la vague, alors
