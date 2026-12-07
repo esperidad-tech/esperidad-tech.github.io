@@ -8352,7 +8352,7 @@ Sources : `jeu/maquettes/phase2-pisteur/` (`LISEZ-MOI.md` : tous les fichiers, t
 - **Vérifié** : les 32 règles ; des photos de la nappe à plusieurs instants, des abris, de la console (proche, loin, dessus), de la danse ; deux chiens à l'abri : 0 point perdu. **Pas vérifié** : le mouvement en vrai (seulement des photos), un vrai téléphone (la nappe demande plus de calcul pendant 8 s). Détail : `jeu/maquettes/phase2-pisteur/LISEZ-MOI.md` (« Les retours de Romain »).
 - **Ouvert** : l'avis de Romain en jouant. **Ne rien construire de plus sans son go.**
 
-### 18.27 La phase 3 contre Raban : la salle, Raban et Elyra (6 décembre, 17 h 05 → 20 h 20) — PROPOSITIONS HIGGSFIELD, RIEN DE CHOISI, RIEN DE CONSTRUIT
+### 18.27 La phase 3 contre Raban : la salle, Raban et Elyra (6 décembre, 17 h 05 → 7 décembre, 10 h 20) — PROPOSITIONS HIGGSFIELD, RIEN DE CONSTRUIT
 
 **D'où ça vient** : Romain, par écrit, 16 h 54 : « On va commencer à pouvoir attaquer la phase 3. Travaille avec Higgsfield pour générer la salle et tout ce dont tu as besoin. » Le détail (jobs, tailles, fichiers) : `jeu/maquettes/phase3-raban/LISEZ-MOI.md`.
 
@@ -8388,3 +8388,9 @@ Sources : `jeu/maquettes/phase2-pisteur/` (`LISEZ-MOI.md` : tous les fichiers, t
 - **Raban** : **les pics de sa tête sont une extension de son crâne en cristal, de la même couleur que sa tête**, pas une couronne.
 - **La salle** : **Raban est posé là où était le cristal**, qui **rougit** ; **Raban en haut de l'image : la caméra recule** ; **les deux côtés du temple sont différents** (d'un côté **un arbre et un potager luxueux plein de fruits**, de l'autre **une fontaine**) ; **plus aucun mur de séparation**, on entre et on sort ; **les colonnes sont cassées** ; **les deux murets à côté du cristal et le muret en U sont détruits** (on passe dessus) ; **on sent l'explosion partie du cristal : les débris sont tous orientés depuis lui** ; **on reconnaît la pièce du Pisteur**.
 - **Proposé** [Claude, pas validé] : une salle rasée presque au sol, débris en étoile, verger et fontaine (la plus fidèle à l'explosion ; le mur du fond a disparu) ; une plus reconnaissable mais moins détruite ; Raban aux pics qui sortent du crâne ; Elyra en cristal coloré (cheveux miel, robe bleu et lavande, fioles de couleur, yeux arc-en-ciel). La forme d'énergie de Raban est à refaire d'après la nouvelle tête.
+
+**5ᵉ tour (7 décembre, 10 h 20)** — les retours de Romain [Romain, 10 h 10] :
+- **La salle** : la disposition et le genre de destruction de la salle rasée (4ᵉ tour) sont **les bons** (Raban sera sur le cristal rouge) ; mais **pas de texture « ChatGPT »** ; **la fontaine au premier plan à droite**, **le potager plus au premier plan** ; **une image en 4K pour zoomer** ; **le sol doit faire reconnaître la salle du Pisteur**.
+- **Raban et Elyra : « c'est bon »** [Romain] (Claude a compris : Raban aux pics du crâne, Elyra en cristal bleu et lavande ; à confirmer).
+- **Elyra est dans le décor de la phase 3, en statue** : **son cristal est devenu opaque**, et **l'explosion l'a un peu cassée** [Romain].
+- **Proposé** [Claude, pas validé] : la salle repeinte proprement (6348 × 2688), arbre à fruits et potager devant à gauche, fontaine devant à droite, sol du Pisteur (dalles de marbre blanc en losange, bande d'or, cercle d'or à rayons), statue d'Elyra fissurée, à genoux, la main tendue vers le cristal. Limites : la statue fait plus pierre que cristal ; le cercle d'or est devant le temple au lieu d'entourer le socle.
