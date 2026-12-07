@@ -2,6 +2,8 @@
 
 ## La Bible du jeu : elle fait foi
 
+> **Nouveau (7 décembre, 18 h 53) : la phase 3 contre Raban, version 4 (§ 18.31) — en ligne, même adresse : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** : Raban debout, les pieds calés au sol ; ailes à deux formes (à moitié fermées, grandes ouvertes pour un gros sort), sans tremblement ; effets qui grossissent au lieu d'accélérer ; vagues plus nettes et dans le rouge de Raban ; explosion plus rapide ; l'énergie qui s'écrase et coule sur le bouclier invisible. Pas encore jouée par Romain.
+>
 > **Nouveau (7 décembre, 15 h 44) : la phase 3 contre Raban, version 3 (§ 18.30) — en ligne, même adresse : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** : la caméra suit le héros et zoome un peu ; Raban en corbeau d'énergie (ailes de plumes noires bordées de rouge, filets d'énergie, plumes qui tombent, cercle de runes) ; un gros sort à la fois avec une longue préparation, des éclairs entre ; trois vidéos de grosse attaque (une par endroit sûr), sans voile ni rond jaune ; la boule d'énergie en étapes ; le bouclier de runes du Sage en 3D ; les vibrations. Pas encore jouée par Romain.
 >
 > **Nouveau (7 décembre, 14 h 47) : la phase 3 contre Raban, version 2 (§ 18.29) — en ligne, même adresse : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** : les corrections de Romain de 14 h 14 : héros presque deux fois plus petits ; Raban en entier, plus grand, plus près, ses parties faciles à toucher ; un geste pour chaque attaque ; pas d'éclairs pendant qu'il prépare ; la grosse zone = une vidéo de toute la salle (vagues d'énergie, sauf l'endroit sûr) ; la boule d'énergie « Dragon Ball » qui part sur un seul héros ; à terre 15 s sans noir et blanc ; tout chargé avant le combat. Pas encore jouée par Romain.
@@ -8528,3 +8530,27 @@ filmé (une bulle qui remplit le cadre), un tourbillon de fumée à ses pieds (i
 
 **À vérifier par Romain** : la beauté des trois vagues, de la boule, du bouclier ; Raban en corbeau ; le zoom ; la vibration sur son iPhone.
 **Pas fait** : les sons (R : plus tard).
+
+### 18.31 La phase 3 contre Raban, version 4 (7 décembre, 18 h 26 → 18 h 53) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796666023-aeb1`) ; PAS ENCORE JOUÉE PAR ROMAIN
+
+**Ce que Romain a dit (18 h 26, à la voix)** : **Raban flotte** → caler ses pieds au sol (« traque ses pieds pour le fixer au sol ») ; **les ailes
+sont jolies mais buguent et tremblent dans tous les sens**, surtout quand il prépare un gros sort (les effets qui tourbillonnent accélèrent
+d'un coup) → **deux formes : à moitié fermées, puis grandes ouvertes d'un coup quand il lance un gros sort** ; **les effets autour de lui :
+ne pas accélérer, juste grossir** ; **les vagues des grosses zones** : pas mal, mais **un peu floues, de mauvaise qualité, et roses au lieu du
+rouge de Raban** ; **l'impact sur le bouclier ne lui plaît pas** ; l'explosion convient quand on a échoué, mais **trop lente** ; avec le bouclier :
+**une nouvelle vidéo avec un bouclier invisible sur lequel l'énergie vient s'écraser**, sans qu'elle sorte du cadre.
+
+**Ce qui est construit** (détail : `jeu/maquettes/phase3-raban/LISEZ-MOI.md`, en tête) :
+1. **Raban au sol** (R) : à chaque image, son pied le plus bas touche le sol et le milieu de ses pieds reste à sa place (plus de flottement,
+   plus de glissade).
+2. **Les ailes** (R) : à moitié fermées au calme (elles tombent derrière lui comme une cape de plumes), grandes ouvertes quand il prépare et
+   lance un gros sort, en douceur ; battement lent, toujours à la même vitesse. Cause du tremblement : la vitesse du battement changeait avec la
+   préparation ; cause du « bug » : des plumes qui se croisaient ; corrigées.
+3. **Les effets autour de lui** (R) : même vitesse tout le temps, ils grossissent quand il prépare.
+4. **Les vagues** (R) : les trois vidéos agrandies en 4K puis réduites à 2880 px ; leur énergie repeinte dans le rouge de Raban, un peu plus nette.
+5. **L'explosion** (R) : 1,6 fois plus rapide.
+6. **L'impact sur le bouclier** (R) : nouvelle vidéo Seedance (trois essais, un seul bien dans le cadre) ; on n'en garde que l'énergie, posée sur
+   notre dôme bleu : elle s'écrase, coule et s'égoutte, le bouclier tient 1,4 s, se fendille, puis éclate.
+
+**À vérifier par Romain** : Raban bien posé dans toutes ses attaques ; les deux formes des ailes ; le rouge et la netteté des vagues (le jeu
+télécharge maintenant 17 Mo de vagues au lieu de 6) ; l'impact sur le bouclier. **Pas fait** : les sons (R : plus tard).

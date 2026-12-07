@@ -1,6 +1,13 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 18 h 50)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 19 h)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**7 décembre, 18 h 53 — PHASE 3 CONTRE RABAN, VERSION 4 (LES RETOURS DE ROMAIN DE 18 H 26) : EN LIGNE, PAS ENCORE JOUÉE** —
+https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796666023-aeb1`). Raban debout, pieds calés au sol (`poserPieds()`) ; ailes à deux
+formes (à moitié fermées / grandes ouvertes), sans tremblement ; effets à vitesse fixe qui grossissent ; vagues agrandies en 4K et repeintes
+dans le rouge de Raban ; explosion 1,6 fois plus rapide ; l'énergie qui s'écrase sur le bouclier invisible (`v4/energie_bouclier.py`). Tout :
+`jeu/maquettes/phase3-raban/LISEZ-MOI.md` (en tête) et Bible § 18.31. GitHub : commit `d570f69`.
+**Attendu de Romain** : son avis en jouant. Sons : plus tard.
 
 **7 décembre, 18 h 40 — ESSAI EN VRAIE 3D : LES ROCHERS REFAITS (OMBRES NETTES QUI FONCENT, PLUIE EN 1,2 S, ÉCRASEMENT SANS FUMÉE) (EN LIGNE, version `1796665247-396a`, https://claude.ai/artifact/4HpT1KZxu5ZvcuDkELP7rP) — PAS ENCORE JOUÉ PAR ROMAIN** — README de l'essai (« Les rochers refaits… ») et Bible § 18.21.
 - `ROC` : alerte 2 s, chutes de 3,0 à 4,2 s, `ecart` 2,3, `ecartVise` 1,5 ; `ombreRoc` ; nouvelles vidéos `origine/roches/eclat-*.mp4` (Seedance 2.5) → `outils/roches-atlas.py … 28 9`.
