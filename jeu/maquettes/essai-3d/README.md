@@ -1239,6 +1239,52 @@ Romain, par écrit, 16 h 14, après avoir rejoué la version de 15 h 49 : « La 
   préparé en cours de jeu) ; photos : `captures/retours-6dec/2-*.jpg`, `7-*.jpg`. **Pas vérifié** : sur un vrai téléphone ; la
   difficulté du deuxième tiers avec deux orbes (personne n'y a joué).
 
+### Grosbec refait (défoncé, puis détruit) ; les vrais sons (7 décembre ; en ligne à 12 h 06, version 1796641576-52cb)
+
+Romain, à la voix, 11 h 02, après avoir joué : « clairement, on voit pas la différence entre le premier tiers, deuxième tiers, troisième tiers. […]
+Au deuxième tiers, il faut qu'elle soit défoncée. Toute l'armure est complètement défoncée. Et au troisième tiers […] carrément détruite. Donc, il y a
+des pièces d'armure qui manquent. […] son pied gauche, son bras, il n'y a plus les armures. On voit juste l'armature à l'intérieur, juste un fil fin de
+métal. […] il n'ait plus la tête. Et qu'on voit Grosbec en train de piloter. […] un bras, ça soit plus qu'un flux énergétique, une jambe, ça soit plus
+qu'un fil qui tient juste très peu, que le ventre il soit tout ouvert, donc on voit que les fils. […] je voudrais vraiment que tu refasses le modèle
+complètement. » Et sur les sons : « c'est pas des sons assez réalistes […] des petits sons un peu ridicules […] je veux des sons un peu épiques […] des
+sons pour tout […] Le son, c'est très très important. » Plus : les accords du Barde (« pas juste des notes […] un accord final »), les fioles de
+l'Alchimiste, des sons « magiques » pour les runes du Sage.
+
+**Grosbec** :
+- **Deuxième tiers** (`site/armure2.json`) : le modèle « très abîmé » d'hier soir (toutes les pièces cabossées et fendues, crête arrachée, jupe en
+  lambeaux, lanternes cassées : `origine/glb/armure-tiers3.glb`), ses fissures plus brillantes (lueur × 2), ses lanternes à 40 %, son disque à 35 %.
+  Le modèle « un peu détruit » d'hier (`armure-tiers2.glb`) ne sert plus.
+- **Troisième tiers, refait** (`outils/armure/plan4.json` → `origine/glb/armure-detruite.glb` → `site/armure3.json`) : **plus de casque : Grosbec, le
+  maire, aux commandes**, le buste qui sort du col, deux leviers en main (Nano Banana 2.1 d'après son portrait du film de l'enquête 2, puis Meshy :
+  `origine/armure/pieces-detruites/`) ; **une cuirasse détruite** (GPT Image 2.6 d'après l'ancienne : le col éclaté, l'épaule droite arrachée, le ventre
+  grand ouvert sur les câbles) ; **plus de bras droit** ni de **jambe gauche** (`assembler.py` : une pièce peut ne garder qu'un côté, `cotes`). Dans
+  le jeu : **le bras d'énergie de l'épaule aux doigts** (un ruban de plus, de l'épaule au coude) ; **la jambe gauche en fil de métal** (deux tiges fines
+  par segment, des rotules qui rougeoient, deux câbles arrachés qui pendent, accrochés à ses os ; leur programme de dessin préparé au chargement) ;
+  la lampe du disque cassé éclaire Grosbec de face ; lanternes à 18 % et 0 %.
+- **Les deux** : le ventre peint (les tuyaux qui brillent) reste, et l'armure **crache des étincelles** par ses fissures (plus souvent au troisième).
+- ⚠ Une erreur corrigée en route : la matière des deux modèles abîmés perdait les effets de l'armure (une ligne avalée par un commentaire) ;
+  `mesure_programmes.py` l'a vue (un programme préparé en plein jeu).
+- Photos : `outils/photos_grosbec.py`. Higgsfield : 2 images du maire, 2 de la cuirasse, 2 objets 3D (environ 70 crédits).
+
+**Les vrais sons** (`src/sons.js`, partie « les vrais sons ») :
+- 64 sons faits sur Higgsfield (**Mirelo**, un son d'après une phrase, 0,25 crédit la seconde ; environ 35 crédits en tout) : les phrases dans
+  `origine/sons-higgsfield/textes-des-sons.json`, les sons bruts à côté (deux versions des plus importants). `outils/preparer_sons.py` : la version
+  choisie, mono, les chocs qui commencent au choc, tous à la même force, MP3 96 kbit/s (1,4 Mo en tout) ; le bourdon du laser rebouclé sans à-coup
+  (WAV). Chargés un par un après le premier toucher ; tant qu'ils ne sont pas là, les sons fabriqués d'avant.
+- Chaque moment a le sien : les sorts qui touchent l'armure (glace, feu), la bulle, la coque, les cristaux (chute, éclat de verre), le coup de
+  poing, la vague de lave, les crevasses (tremblement de terre), les orbes (chute, prise, lanterne, impulsion, explosion), le laser (le bourdon,
+  **le héros qui se met devant**, l'armure qui se soigne), la coque (son cœur qui bat de plus en plus vite, son explosion), les doigts, la danse,
+  les réparateurs, le saut, la blessure, la mort, la fin, la victoire.
+- **Le Sage** : la rune qui se dessine (feu), le givre de la rune (glace), son soin ; l'éclat de glace et la roue de feu qui partent.
+  **L'Alchimiste** : la fiole qu'on secoue (glace), le Molotov qu'on prépare (débouché, versé, l'allumette, le feu), la potion qu'elle boit (soin),
+  la fiole lancée, le verre qui éclate en givre ou en feu.
+- **Le Barde** (fabriqué, pour rester juste) : des **accords** grattés pendant le lancement (glace : la mineur ; feu : ré mineur → si bémol → do → la ;
+  soin : do → fa → sol), de plus en plus forts, puis **un grand accord final** quand le sort part (une basse, toutes les cordes, une note claire au-dessus).
+- Restent fabriqués : les touches du code, le signal du Pisteur.
+- Vérifié : `essai_vrais_sons.py chrome` et `webkit` (les 64 chargés et décodés, chaque moment joue le bon, le laser en boucle, les sons propres
+  au Sage et à l'Alchimiste), `essai_sons.py tout` (mesurés : aucun muet, aucun qui sature, les petits gestes plus doux que les coups de Grosbec),
+  et toutes les règles. **Pas vérifié : l'écoute** (Claude ne peut pas entendre) ; un vrai téléphone.
+
 ### Grosbec abîmé en vrais modèles ; le Sage et l'Alchimiste (6 décembre ; en ligne à 20 h 17, version 1796584667-af11)
 
 Romain, par écrit, 18 h 36 : « les 3 modèles différents de Grosbec : le premier, c'est bon ; le deuxième un peu détruit ; le troisième très très

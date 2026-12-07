@@ -1,6 +1,11 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 11 h 50)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 12 h 15)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**7 décembre, 12 h 06 — ESSAI EN VRAIE 3D : GROSBEC REFAIT (DÉFONCÉ, PUIS DÉTRUIT, GROSBEC AUX COMMANDES) ET LES VRAIS SONS (EN LIGNE, version `1796641576-52cb`, même adresse : https://claude.ai/artifact/4HpT1KZxu5ZvcuDkELP7rP) — PAS ENCORE VU NI ENTENDU PAR ROMAIN** — Romain, à la voix, 11 h 02 (« on voit pas la différence entre les tiers » ; « je veux des sons pour tout, épiques »). README de l'essai (« Grosbec refait… ; les vrais sons ») ; Bible § 18.21.
+- **Grosbec** : 2ᵉ tiers = le modèle « très abîmé » d'hier ; 3ᵉ tiers refait (`outils/armure/plan4.json`, `origine/glb/armure-detruite.glb`) : sans casque (Grosbec le maire aux commandes), cuirasse détruite, sans bras droit (bras d'énergie) ni jambe gauche (fil de métal fait dans le jeu) ; étincelles.
+- **Les sons** : 64 vrais sons (Higgsfield, Mirelo ; `origine/sons-higgsfield/`, `outils/preparer_sons.py`, `site/sons/`), les accords du Barde, les fioles de l'Alchimiste, les runes du Sage. Tests : `outils/essai_vrais_sons.py`.
+- **Attendu de Romain** : son avis à l'oreille, son par son (Claude ne peut pas écouter) ; si un son ne va pas, on en refait une version (quelques centimes de crédit).
 
 **7 décembre, 11 h 50 — PHASE 3 CONTRE RABAN, VERSION 1 EN VRAIE 3D : EN LIGNE, PAS ENCORE JOUÉE** — https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q
 (identifiant `f16114fe-4d35-457b-b881-c1a54c2a5042`, version `1796640387-4920`). Romain, à la voix, 10 h 48 – 10 h 50 : « fais-moi toute la phase 3 »
