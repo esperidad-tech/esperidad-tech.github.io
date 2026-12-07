@@ -102,7 +102,8 @@ export function Boucliers(scene, rondTex) {
   function maj(cle, pos, r, ht, leve, dt, t) {
     const b = liste[cle] || (liste[cle] = creer());
     b.U.uT.value = t;
-    if (leve && b.etat !== 'leve' && b.etat !== 'casse') { b.etat = 'leve'; b.t = 0; b.volT = 0; }
+    if (!leve) b.bloque = false;   // (un bouclier cassé ne revient pas tant que celui-là n'est pas fini)
+    if (leve && !b.bloque && b.etat !== 'leve' && b.etat !== 'casse') { b.etat = 'leve'; b.t = 0; b.volT = 0; }
     if (!leve && b.etat === 'leve') { b.etat = 'part'; b.t = 0; }
     b.t += dt;
     // il apparaît (il gonfle un peu trop, puis se pose), il vit, il s'efface ; il casse
@@ -111,9 +112,11 @@ export function Boucliers(scene, rondTex) {
     else if (b.etat === 'part') { vis = Math.max(0, 1 - b.t / 0.35); sc = 1 + 0.1 * b.t; if (vis <= 0) b.etat = 'non'; }
     else if (b.etat === 'casse') {
       const k = b.t;
-      vis = k < 0.55 ? 1 : Math.max(0, 1 - (k - 0.55) / 0.15); b.U.uCasse.value = Math.min(1, k / 0.5); b.U.uOnde.value = Math.min(1, k / 0.45);
-      if (k >= 0.55 && !b.eclate) { b.eclate = true; lancerEclats(b, pos, r, ht); }
-      if (k > 1.6) { b.etat = 'non'; b.eclate = false; b.U.uCasse.value = 0; b.U.uOnde.value = 0; }
+      // (R, 7 déc. 18 h 26) il tient bon pendant que l'énergie s'écrase et coule dessus (il s'illumine, se fendille peu à peu), puis il éclate
+      vis = k < 1.45 ? 1 : Math.max(0, 1 - (k - 1.45) / 0.15); b.U.uCasse.value = Math.min(1, k / 1.4); b.U.uOnde.value = Math.min(1, k / 0.6);
+      if (k < 1.4) b.U.uFlash.value = Math.max(b.U.uFlash.value, 0.08 + 0.08 * Math.sin(k * 30));
+      if (k >= 1.45 && !b.eclate) { b.eclate = true; lancerEclats(b, pos, r, ht); }
+      if (k > 2.4) { b.etat = 'non'; b.eclate = false; b.bloque = true; b.U.uCasse.value = 0; b.U.uOnde.value = 0; }
     }
     b.U.uFlash.value = Math.max(0, b.U.uFlash.value - dt * 2.5);
     b.vis = vis; b.U.uVis.value = vis;
@@ -147,7 +150,7 @@ export function Boucliers(scene, rondTex) {
   const cameraQ = new THREE.Quaternion();
   return {
     maj, cameraQ,
-    encaisse(cle) { const b = liste[cle]; if (!b) return; b.U.uFlash.value = 1; b.etat = 'casse'; b.t = 0; b.eclate = false; },   // la boule le frappe : il tient, se fendille, éclate
+    encaisse(cle) { const b = liste[cle]; if (!b) return; b.U.uFlash.value = 0.5; b.etat = 'casse'; b.t = 0; b.eclate = false; },   // la boule le frappe : il tient, se fendille, éclate
     flash(cle) { const b = liste[cle]; if (b) b.U.uFlash.value = 0.8; },
     cacher() { for (const k in liste) { liste[k].g.visible = false; liste[k].eclats.visible = false; liste[k].volent.forEach(m => { m.visible = false; }); } }
   };

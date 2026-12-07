@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 var P3 = window.P3, REG = P3.REG, Dessin = window.Dessin;
-var VERSION = 'contre Raban, version 3 (7 décembre, 16 h)';
+var VERSION = 'contre Raban, version 4 (7 décembre, 19 h)';
 var $ = function (id) { return document.getElementById(id); };
 var cv = $('c'), ctx = cv.getContext('2d');
 var S = null, pause = false, finMontree = false, fige = false, enJeu = false;

@@ -24,11 +24,11 @@ try:
               while (S.T < {T} - 1e-4 && n++ < 40000) {{ g(); window.__p3.etape(Math.min(1 / 12, {T} - S.T)); }} }}""")
             pg.wait_for_timeout(250)
         def video(expr, t):   # la vidéo au bon instant (le navigateur d'essai est trop lent pour la laisser filer)
-            r = pg.evaluate(f"() => new Promise(ok => {{ const v = {expr}; v.currentTime = {t}; v.play().then(() => setTimeout(() => ok([+v.currentTime.toFixed(2), v.paused]), 150)).catch(e => ok('refus ' + e)); }})")
+            r = pg.evaluate(f"() => new Promise(ok => {{ const v = {expr}; v.currentTime = {t}; v.play().then(() => {{ const fin = () => setTimeout(() => ok([+v.currentTime.toFixed(2), v.paused]), 80); if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(fin); else setTimeout(fin, 400); setTimeout(fin, 1500); }}).catch(e => ok('refus ' + e)); }})")
             pg.evaluate('() => window.__p3.etape(0.001)'); return r
         def photo(nom):
             pg.screenshot(path=f'/tmp/e-{nom}.png')
-            print(nom, pg.evaluate("() => { const S = window.__p3.S, M = Monde._; return {T: +S.T.toFixed(2), anim: M.raban.nom, charge: +M.etat.charge.toFixed(2), vid: +M.fondU.uVidOn.value.toFixed(2), sur: M.fondU.uSur.value.w, pv: Math.round(S.h.pv), mort: +S.h.mort.toFixed(1), boule: M.FX.boule.visible, explo: M.FX.explo.visible, zoom: +(M.CAM.base * innerHeight / M.CAM.Hw).toFixed(2)}; }"))
+            print(nom, pg.evaluate("() => { const S = window.__p3.S, M = Monde._; return {T: +S.T.toFixed(2), anim: M.raban.nom, charge: +M.etat.charge.toFixed(2), vid: +M.fondU.uVidOn.value.toFixed(2), avec: M.etat.impactAvec, bouc: M.FX.bouc.visible, cible: (S.su.megas.find(m => Math.abs(m.tI - S.T) < 2) || {}).cible, bf: Object.fromEntries(Object.entries(S.amis).map(([k, a]) => [k, +a.bouclierFin.toFixed(1)])), sur: M.fondU.uSur.value.w, pv: Math.round(S.h.pv), mort: +S.h.mort.toFixed(1), boule: M.FX.boule.visible, explo: M.FX.explo.visible, zoom: +(M.CAM.base * innerHeight / M.CAM.Hw).toFixed(2)}; }"))
         S0 = pg.evaluate("() => { const S = window.__p3.S; return {T: S.T, zones: S.su.zones.filter(z => z.tA > S.T + 1).slice(0, 3), megas: S.su.megas.filter(m => m.tP > S.T + 1).slice(0, 6)}; }")
         z = S0['zones'][0]; print('zone', z)
         aller(z['tA'] - 0.2)
@@ -42,15 +42,17 @@ try:
         if mA:
             print('boule sur un ami (bouclier)', mA)
             ami = mA['cible']
-            for nom, d in [('b1-filets', -4.0), ('b2-boule', -1.2), ('b3-file', -0.12), ('b4-impact', 0.25), ('b5-eclats', 0.8)]:
-                aller(mA['tI'] + d, f"const a = S.amis['{ami}']; if (S.T > {mA['tI']} - 1.0) {{ a.bouclierFin = {mA['tI']} + 1.5; a.bouclierPret = 999; }}")
+            for nom, d in [('b1-filets', -4.0), ('b2-boule', -1.2), ('b3-file', -0.12), ('b4-impact', 0.3), ('b5-coule', 0.9), ('b5b-eclats', 1.4)]:
+                aller(mA['tI'] + d, f"const a = S.amis['{ami}']; a.x = 13.6; a.y = 11.6; S.h.x = 11.2; S.h.y = 12.3; S.h.mort = 0; if (S.T > {mA['tI']} - 1.0) {{ a.bouclierFin = {mA['tI']} + 1.5; a.bouclierPret = 999; }}")
+                pg.evaluate('() => Monde.VID.zone.forEach(v => v.pause())')
                 if d < 0: print('  vidéo', video('Monde.VID.boule', min(4.95, d + 5)))
-                else: print('  vidéo', video('Monde.VID.explosion', d))
+                else: print('  vidéo', video('Monde.VID.bouclier', d))
                 photo(nom)
         mB = next((m for m in S0['megas'] if m['cible'] == role and m['tP'] > z['tI'] + 2), None) or next((m for m in S0['megas'] if mA and m['tP'] > mA['tI'] + 2), None)
         if mB:
             print('boule sans bouclier', mB)
-            aller(mB['tI'] + 0.3, f"const a = S.amis['{mB['cible']}'] || S.h; if (S.T > {mB['tI']} - 1.0) {{ a.bouclierFin = -1; a.bouclierPret = 999; }}")
+            aller(mB['tI'] + 0.3, f"const a = S.amis['{mB['cible']}'] || S.h; a.x = 13.6; a.y = 11.6; if (a !== S.h) {{ S.h.x = 11.2; S.h.y = 12.3; }} S.h.mort = 0; if (S.T > {mB['tI']} - 1.0) {{ a.bouclierFin = -1; a.bouclierPret = 999; }}")
+            pg.evaluate('() => Monde.VID.zone.forEach(v => v.pause())')
             print('  vidéo', video('Monde.VID.explosion', 0.3)); photo('b6-explosion')
         # le bouclier levé (le mien)
         pg.evaluate("() => { const S = window.__p3.S; S.h.bouclierPret = 0; window.__p3.P3.bouclier(S); for (let k = 0; k < 10; k++) window.__p3.etape(1 / 12); }")

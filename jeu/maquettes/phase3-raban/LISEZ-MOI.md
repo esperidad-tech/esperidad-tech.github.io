@@ -1,7 +1,29 @@
-# La phase 3 contre Raban — LE JEU EN 3D, VERSION 3 (7 décembre 2026, en ligne à 15 h 44 ; version 1 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
+# La phase 3 contre Raban — LE JEU EN 3D, VERSION 4 (7 décembre 2026, en ligne à 18 h 53 ; version 1 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796654633-94c8`**, 7 déc. 15 h 44).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796666023-aeb1`**, 7 déc. 18 h 53).
+
+**18 h 53 — VERSION 4** (version `1796666023-aeb1`) : les retours de Romain (18 h 26, à la voix).
+- **Raban ne flotte plus** (R, « traque ses pieds pour le fixer au sol ») : `mesurerPieds()` / `poserPieds()` dans `src/monde.js` — au repos,
+  on mesure la hauteur de ses orteils au-dessus de la semelle et le milieu de ses pieds ; à chaque image, après l'animation, tout Raban est
+  remonté ou descendu pour que son pied le plus bas touche le sol, et décalé pour que le milieu de ses pieds reste en place.
+- **Les ailes** (R : « elles bug… elles tremblent dans tous les sens ») : deux formes — au calme, **à moitié fermées** (elles tombent
+  derrière lui comme une cape de plumes) ; quand il prépare et lance un gros sort, **grandes ouvertes** (passage en un peu moins d'une
+  demi-seconde) ; un battement lent à vitesse fixe. Le tremblement venait d'une vitesse de battement qui changeait avec la préparation
+  (le mouvement sautait) ; le scintillement, de plumes qui se croisaient en écrivant la profondeur : elles sont maintenant dessinées dans un
+  ordre fixe.
+- **Les effets autour de lui** (R : « au lieu de les faire accélérer… tu les fais juste grossir ») : rubans, volutes, étincelles, cercle de
+  runes : même vitesse tout le temps ; ils grossissent quand il prépare.
+- **Les vagues plus nettes, et du rouge de Raban** (R : « un peu flous… un peu roses ») : les trois vidéos agrandies en 4K (ByteDance,
+  préréglage « aigc ») puis réduites à 2880 px (avant : 2206 px, plus compressées) ; dans le jeu, l'énergie est **repeinte dans le rouge
+  de Raban** selon sa clarté (creux cramoisis, crêtes rouge orangé), avec un peu plus de netteté. Calage inchangé (écart < 0,03 px).
+- **L'explosion sans bouclier plus rapide** (R) : 1,6 fois plus vite (1,9 s).
+- **L'impact sur le bouclier** (R : « régénère une vidéo… un bouclier invisible… que la particule vienne s'écraser sur le bouclier ») :
+  trois essais Seedance (`origine/videos/v4/bouclier-a|b|c.mp4`) ; gardé le **b** (le seul bien dans le cadre : un dôme sur lequel le
+  liquide rouge s'écrase, coule et s'égoutte) ; **on n'en garde que l'énergie** (`v4/energie_bouclier.py` : le verre gris disparaît, le
+  liquide devient de l'énergie rouge lumineuse) ; posé exactement sur notre dôme bleu ; le bouclier tient pendant que l'énergie coule
+  (1,4 s), se fendille, puis éclate. Écartés : le **a** (une bulle qui remplit le cadre), le **c** (un éclair qui remplit tout le cadre).
+- Corrigé : après un bouclier, l'explosion s'affichait aussi ; un bouclier cassé pouvait revenir tout seul.
 
 **15 h 44 — VERSION 3** (version `1796654633-94c8`) : les retours de Romain (15 h 10, à la voix : « c'est toujours aussi moche » ;
 les personnages : la bonne échelle).
