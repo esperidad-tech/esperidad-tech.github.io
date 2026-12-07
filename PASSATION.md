@@ -1,13 +1,25 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 19 h)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 7 décembre, 19 h 40)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**7 décembre, 19 h 34 — PHASE 3 CONTRE RABAN, VERSION 5 (LES RETOURS DE ROMAIN DE 19 H 08) : EN LIGNE, PAS ENCORE JOUÉE** —
+https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796668435-758c`). Romain : le rouge « repeint » de la v4 était moche (« c'était
+peut-être mieux quand c'était rose ») → **trois nouvelles vidéos de zone bien rouges** (Seedance 2.5, cashback) : 0 la lanterne = un immense
+corbeau rouge puis la salle inondée ; 1 la statue = des piliers de lumière rouge puis une mer de lave ; 2 la fontaine = trois tornades rouges
+et une mer qui tourbillonne ; montrées telles quelles, temps propres à chacune (`ZONES_T`, `v5/zones.json`), haut de la vidéo fondu dans le
+ciel. Romain : « un énorme bug au lancement… tout est ralenti… pas en dessous de 30 images » → vidéos en **1920 × 824** (au lieu de 2880),
+image clé chaque seconde (`-g 24`), plus de recalage à chaque image, préparation des vidéos l'une après l'autre ; **pas mesuré sur un vrai
+iPhone**. Trouvé : l'effet « fissures qui s'allument » rosissait toute la salle (il prenait tout l'orangé de la peinture) → seulement le vrai
+rouge autour du cristal ; la statue, la fontaine, la lanterne ne rougissent que quand l'énergie couvre le sol. Tout :
+`jeu/maquettes/phase3-raban/LISEZ-MOI.md` (en tête) et Bible § 18.32. GitHub : commit `8c9c974`.
+**Attendu de Romain** : est-ce fluide sur sa tablette / son téléphone (sinon : passer les vidéos en 1280 px) ; les trois zones lui plaisent-elles.
+
 **7 décembre, 19 h 25 — ESSAI EN VRAIE 3D : ROCHERS POSÉS QUI S'EFFONDRENT, TREMBLEMENT ; HÉROS PLUS TRANSPARENT ; MORT SANS SE RELEVER ; BRIS TOUT DE SUITE ; PAS DE FEU AVANT LA VIDÉO (EN LIGNE, version `1796667953-ac1f`, https://claude.ai/artifact/4HpT1KZxu5ZvcuDkELP7rP) — PAS ENCORE JOUÉ PAR ROMAIN** — README de l'essai (« Les rochers posés qui s'effondrent… ») et Bible § 18.21. Outils : `outils/roches-tas.py` ; `ROC.tas`, `ROC.efface`, `ROC.secoue`, `TEINTE_ROC` ; `coupDevant` (gain de lumière) ; `BRISE_T0 = FIN` ; `twv` (vidéo pas prête = pas de feu). Test : `essai_sons.py` casse les réparateurs avant la bulle.
 
-**7 décembre, 18 h 53 — PHASE 3 CONTRE RABAN, VERSION 4 (LES RETOURS DE ROMAIN DE 18 H 26) : EN LIGNE, PAS ENCORE JOUÉE** —
+**7 décembre, 18 h 53 — PHASE 3 CONTRE RABAN, VERSION 4 (LES RETOURS DE ROMAIN DE 18 H 26) : JOUÉE, REMPLACÉE PAR LA VERSION 5** —
 https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796666023-aeb1`). Raban debout, pieds calés au sol (`poserPieds()`) ; ailes à deux
 formes (à moitié fermées / grandes ouvertes), sans tremblement ; effets à vitesse fixe qui grossissent ; vagues agrandies en 4K et repeintes
-dans le rouge de Raban ; explosion 1,6 fois plus rapide ; l'énergie qui s'écrase sur le bouclier invisible (`v4/energie_bouclier.py`). Tout :
+dans le rouge de Raban (Romain : moche, retiré en v5) ; explosion 1,6 fois plus rapide ; l'énergie qui s'écrase sur le bouclier invisible (`v4/energie_bouclier.py`). Tout :
 `jeu/maquettes/phase3-raban/LISEZ-MOI.md` (en tête) et Bible § 18.31. GitHub : commit `d570f69`.
 **Attendu de Romain** : son avis en jouant. Sons : plus tard.
 

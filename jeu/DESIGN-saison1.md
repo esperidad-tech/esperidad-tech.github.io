@@ -2,6 +2,8 @@
 
 ## La Bible du jeu : elle fait foi
 
+> **Nouveau (7 décembre, 19 h 34) : la phase 3 contre Raban, version 5 (§ 18.32) — en ligne, même adresse : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** : trois nouvelles grosses zones bien rouges (un immense corbeau puis une inondation ; des piliers de lumière puis une mer de lave ; trois tornades puis une mer qui tourbillonne), montrées telles quelles ; vidéos allégées (1920 px au lieu de 2880) pour ne plus ralentir le jeu ; la salle ne devient plus rose pendant la préparation des gros sorts. Pas encore jouée par Romain.
+>
 > **Nouveau (7 décembre, 18 h 53) : la phase 3 contre Raban, version 4 (§ 18.31) — en ligne, même adresse : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** : Raban debout, les pieds calés au sol ; ailes à deux formes (à moitié fermées, grandes ouvertes pour un gros sort), sans tremblement ; effets qui grossissent au lieu d'accélérer ; vagues plus nettes et dans le rouge de Raban ; explosion plus rapide ; l'énergie qui s'écrase et coule sur le bouclier invisible. Pas encore jouée par Romain.
 >
 > **Nouveau (7 décembre, 15 h 44) : la phase 3 contre Raban, version 3 (§ 18.30) — en ligne, même adresse : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** : la caméra suit le héros et zoome un peu ; Raban en corbeau d'énergie (ailes de plumes noires bordées de rouge, filets d'énergie, plumes qui tombent, cercle de runes) ; un gros sort à la fois avec une longue préparation, des éclairs entre ; trois vidéos de grosse attaque (une par endroit sûr), sans voile ni rond jaune ; la boule d'énergie en étapes ; le bouclier de runes du Sage en 3D ; les vibrations. Pas encore jouée par Romain.
@@ -8556,3 +8558,29 @@ rouge de Raban** ; **l'impact sur le bouclier ne lui plaît pas** ; l'explosion 
 
 **À vérifier par Romain** : Raban bien posé dans toutes ses attaques ; les deux formes des ailes ; le rouge et la netteté des vagues (le jeu
 télécharge maintenant 17 Mo de vagues au lieu de 6) ; l'impact sur le bouclier. **Pas fait** : les sons (R : plus tard).
+
+### 18.32 La phase 3 contre Raban, version 5 (7 décembre, 19 h 08 → 19 h 34) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796668435-758c`) ; PAS ENCORE JOUÉE PAR ROMAIN
+
+**Ce que Romain a dit (19 h 08, à la voix)** : **le rouge mis sur les vagues est moche** (« tu as détouré… gardé que le rouge et le rose et
+tu l'as transformé en rouge, mais c'est pas bon… c'était peut-être mieux quand c'était rose ») → **refaire 3 nouvelles vidéos bien rouges,
+avec des effets encore plus fous** ; les pieds de Raban : **un peu mieux** ; **au lancement, un énorme bug : tout est ralenti, les vidéos sont
+ralenties** (il pense aux vidéos 4K trop gourmandes) → **jamais en dessous de 30 images par seconde**.
+
+**Ce qui est construit** (détail : `jeu/maquettes/phase3-raban/LISEZ-MOI.md`, en tête) :
+1. **Trois nouvelles grosses zones** (R), faites sur la peinture de la salle, calées au pixel, une par endroit sûr :
+   - **la lanterne** : un immense corbeau rouge déploie ses ailes au-dessus de Raban, puis la salle est inondée d'énergie rouge ;
+   - **la statue** : des piliers de lumière rouge jaillissent du sol, puis une mer de lave aux veines brillantes ;
+   - **la fontaine** : trois tornades rouges, puis une mer rouge qui tourbillonne.
+   Montrées telles quelles (la « repeinture » de la v4 est retirée) ; chacune a ses temps (le poing de Raban tombe quand l'énergie jaillit ;
+   la frappe quand le sol est couvert, vers 4 s) ; le haut de la vidéo s'efface dans le ciel au lieu d'être coupé net. L'endroit sûr reste
+   gardé par le jeu (le marbre intact, bordé d'énergie), même quand la vidéo l'a recouvert.
+2. **Le ralentissement** (R) : les vidéos de la v4 étaient trop lourdes (2880 px) ; maintenant 1920 px, faciles à décoder, et le jeu ne force
+   plus la vidéo à se recaler à chaque image ; au chargement, les vidéos sont préparées l'une après l'autre au lieu de toutes à la fois.
+   Claude ne peut pas mesurer sur un vrai iPhone : **à vérifier par Romain**.
+3. **Trouvé en cherchant** : pendant la préparation des gros sorts, toute la salle devenait **rose** (l'effet « les fissures rouges s'allument »
+   prenait aussi tout ce qui est orangé dans la peinture : l'arbre, la fontaine, les allées dorées). Il ne prend plus que le vrai rouge, autour
+   du cristal. La statue, la fontaine et la lanterne ne rougissent plus que quand l'énergie couvre le sol. C'est sans doute une partie du
+   « rose » que Romain voyait depuis la version 3.
+
+**À vérifier par Romain** : la fluidité sur sa tablette et son téléphone (si ça rame encore : passer les vidéos en 1280 px) ; les trois zones
+(plus folles ? assez rouges ?). **Pas fait** : les sons (R : plus tard).
