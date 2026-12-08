@@ -8929,3 +8929,52 @@ Puis (R, 11 h 19 : « un timer de 20 secondes. Et quand on meurt, il faut aussi 
 point de reprise (toutes les 30 s ; le même que ↺ en haut à droite ; à quatre tablettes, tout le monde ensemble au gros bouton jaune).
 **Choix de Claude (C)** : « Recommencer » reprend au dernier point de reprise, pas au début du combat (le « Recommencer » du menu pause, lui,
 refait tout le combat) ; à changer si Romain voulait tout reprendre du début.
+
+### 18.41 La phase 3 contre Raban, version 15 : trois cœurs, « Revivre », Raban à 30 coups, un cristal toutes les 2 minutes, le corbeau en entier (8 décembre, 11 h 46 → 12 h 20) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796728211-fd85`) ; PAS ENCORE JOUÉE PAR ROMAIN
+
+**Romain (à la voix, 11 h 30 → 11 h 53)** : « **le héros, il meurt ; le combat, il continue, mais il a plus aucune info** […] **on voit les 3 cœurs et
+hop, il y en a un qui disparaît** […] **après une seconde, le temps qu'on voit le cœur qui disparaît** […] **un bouton revivre** » ; « **quand les 3
+cœurs sont perdus** […] **un bouton recommencer** » ; « **quand on appuie sur le bouton recommencer, on se retrouve sur l'écran « Attends tes amis », 3,
+2, 1, go** » ; « **du début du combat** ». Puis le calcul (un sort : 3 s pour le lancer, 0,5 s de vol, 1 coup juste = 1 point ; Raban 50 ; au mieux
+2 min 30, aux robots 6 min 15 : un coup juste toutes les 6,4 s) : « **on va mettre Raban à 30 coups** » ; « **un cristal toutes les 2 minutes** » ;
+« **le cristal, tu fais bien les 4 piqués** » ; « **c'est pas grave s'il y a pas tout le monde dans les cristaux** » ; « **la vidéo des piqués de
+corbeaux, elle soit pas coupée** […] **qu'on voie la vidéo en entier** » ; « **tout ce qu'on a dit, tu le fais** » (le go).
+
+**RÈGLES (R, elles font foi)** :
+1. **Trois cœurs, au deuxième combat** (chaque tablette les siens). **À la mort** : le héros tombe, le combat continue autour, plus aucune info
+   (ni bulle, ni partie dorée sur Raban) ; **les trois cœurs au milieu de l'écran**, celui qu'on perd **fait « pop »** (il gonfle, éclate en
+   petits éclats rouges, avec un petit son) et laisse sa place en pointillés ; **1 s après la mort, le gros bouton jaune « Revivre »** : on se
+   relève **là où on est, au moment présent** (rien ne revient en arrière), toute la vie, 3 s intouchable.
+2. **Plus de cœur** : à la place de « Revivre », **« Recommencer »** → la boîte **« Attends tes amis ! »** (🔊, ✕, gros GO jaune) → au GO,
+   **le deuxième combat repart de son début** : Raban à pleine vie, trois cœurs, les codes à refaire.
+3. **Raban : 30 coups justes** en normal (avant 50) ; **15** en court, **43** en long (les mêmes proportions).
+4. **Un cristal toutes les 2 minutes** (à 2, 4, 6 et 8 min, ± 5 s), **toujours 4 piqués**. Avec 30 coups, le combat s'arrête avant que tout le
+   monde y passe : **c'est voulu (R)**.
+5. **Les vidéos du corbeau en entier** : de la première image (le corbeau arrive du ciel, 2 à 2,7 s avant l'impact) à la dernière (8 s), avec un
+   fondu d'une seconde à la fin ; l'impact de la vidéo tombe pile sur celui des règles.
+6. Le premier combat garde son attente de 20 s (pas de cœurs : tout le monde y tombe de toute façon).
+
+**Choix de Claude (C), à valider par Romain** :
+- **Le cristal dure plus longtemps : environ 40 s au lieu de 29.** Une vidéo de corbeau dure 8 s ; pour la voir en entier sans qu'elle se
+  chevauche avec la suivante, il faut **8,8 s entre deux piqués** (avant 5,2 s). D'où `tenu` 36 s (avant 25) et `entre` 4,8 s (avant 1,2).
+  Le prisonnier voit toujours son rond 4 s avant chaque piqué.
+- **Le corbeau se voit arriver un peu plus tôt** (2 s environ avant l'impact, avant 1 s) : un enfant attentif peut parfois fuir sans le cri du
+  prisonnier. À surveiller.
+- **↺ (en haut à droite) fait maintenant comme « Recommencer »** (la boîte « Attends tes amis ! », puis le combat depuis le début ; avant : le
+  dernier point de reprise toutes les 30 s). Les tablettes ne se parlent pas : quand un enfant n'a plus de cœur, les autres viennent le
+  rejoindre avec ↺ et tout le monde touche GO au « 3, 2, 1… GO ! ». La boîte le dit : « Tes amis reviennent avec ↺, en haut à droite. Quand
+  tout le monde est prêt : « 3, 2, 1… GO ! » » (caché en mode seul). Pendant la boîte, la tablette est figée.
+- Les robots (mode seul) se relèvent seuls au bout de 2,5 s (le temps d'un enfant qui touche « Revivre »), sans limite de cœurs.
+
+**Mesures** : `node tests/regles.js verif` : 8 880 vérifications, aucun souci (dont : un cœur de moins à chaque mort ; pas de « Revivre » avant
+1 s ; on ne revient plus tout seul ; « Revivre » au même endroit, au même moment ; plus de cœur, plus de « Revivre » ; « Recommencer » = le
+début du combat, pleine vie, trois cœurs). `parties=40` (le pilote touche « Revivre » à 1,5 s, « Recommencer » quand il n'a plus de cœur) :
+**40 gagnées sur 40**, le combat dure **3 min 37 en médiane (3 min à 4 min 27)** ; 9 parties sur 40 voient le début du deuxième cristal ;
+pilote « moyen » : 40 sur 40, 3 min 50 en moyenne. Photos : `tests/coeurs.py` (les cœurs, « Revivre », « Recommencer », « Attends tes amis ! »).
+**Pas vérifié** : un vrai téléphone ; le corbeau en entier n'a pas pu être regardé image par image dans le navigateur sans écran (les vidéos y
+traînent), seulement le calcul des temps.
+
+**Fichiers** : `regles.js` (`REG.mort.coeurs/revivre/robot`, `REG.coups`, `REG.cristal.debuts/tenu/entre`, `mourir`, `revivre`, `peutRevivre`,
+`recommencer`, `S.coeurs`, `S.debutC2`) ; `ecrans.js` (`#coeurs`, `majCoeurs`, `popSon`, `#amis`, ↺) ; `page.html` ; `dessin3d-corps.js` (plus de
+compte à rebours au deuxième combat) ; `monde.js` (`videosPique` : toute la vidéo) ; `v9/preparer_v12.py` (plus de coupe) → les quatre
+`corbeau-*.mp4` refaits (8 s) ; `tests/regles.js`, `tests/coeurs.py`.

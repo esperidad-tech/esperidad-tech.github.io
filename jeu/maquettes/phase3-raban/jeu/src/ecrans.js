@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 var P3 = window.P3, REG = P3.REG, Dessin = window.Dessin;
-var VERSION = 'contre Raban, version 14 : le corbeau tue d\'un coup, 20 s à terre, « Recommencer » (8 décembre)';
+var VERSION = 'contre Raban, version 15 : trois cœurs, « Revivre », Raban à 30 coups, un cristal toutes les 2 min, le corbeau en entier (8 décembre)';
 var $ = function (id) { return document.getElementById(id); };
 var cv = $('c'), ctx = cv.getContext('2d');
 var S = null, pause = false, finMontree = false, fige = false, enJeu = false;
@@ -212,7 +212,7 @@ function surEvt(e) {
   else if (t === 'mort') { if (sortEnCours) sortEnCours.arreter(0.1); jouer('mort', {gain: 0.9}); if (AC.currentTime - derniereVoix > 3) setTimeout(function () { parler(Math.random() < 0.7 ? 'rire' : 'corbeau'); }, 900); }
   else if (t === 'robotMort' && Math.random() < 0.25 && AC.currentTime - derniereVoix > 12) parler('rire');
   else if (t === 'releve') jouer('releve', {gain: 0.8});
-  else if (t === 'reprise') couperSons(0.6);
+  else if (t === 'reprise' || t === 'recommence') couperSons(0.6);
   else if (t === 'victoire') { couperSons(1.2); niveau('ambiance', 0.0001, 3); parler('defaite', true); setTimeout(function () { jouer('victoire', {gain: 0.9}); }, 1900); }
 }
 
@@ -341,21 +341,66 @@ function montrerJaune(txt, ferme, fn) { $('bJaune').textContent = txt; $('bJaune
 function cacherJaune() { $('jaune').classList.remove('on'); apresJaune = null; }
 $('bJaune').addEventListener('pointerdown', function (e) { e.preventDefault(); audio(); var fn = apresJaune; cacherJaune(); fige = false; if (fn) fn(); });
 $('bJauneFerme').addEventListener('pointerdown', function (e) { e.preventDefault(); var depart = fige; cacherJaune(); if (depart && S && S.T === 0 && !S.seul) { enJeu = false; fige = false; $('debut').classList.add('on'); } });
-// (v14, R) à terre : « Recommencer » = reprendre au dernier point de reprise (toutes les 30 s), comme ↺ ; à quatre tablettes, tout le monde ensemble au bouton jaune
+/* ---------- (v15, R 8 déc. 11 h 53) à terre : les trois cœurs, « Revivre », « Recommencer » ----------
+   À chaque mort, un cœur fait « pop » et s'en va ; 1 s après, « Revivre » : on se relève là où on est, le combat n'a pas attendu.
+   Plus de cœur : « Recommencer » → « Attends tes amis ! » (le combat repart de son début) ; les amis y viennent avec ↺ ; GO tous ensemble. */
+var COEUR_D = 'M50 90 C 18 67 3 47 3 30 C 3 14 15 4 29 4 C 39 4 46 10 50 18 C 54 10 61 4 71 4 C 85 4 97 14 97 30 C 97 47 82 67 50 90 Z';
+var COEURS = [], coeursVu = null, popFait = true;
+(function construireCoeurs() {
+  var rang = $('rangCoeurs');
+  for (var i = 0; i < P3.REG.mort.coeurs; i++) {
+    var d = document.createElement('div'); d.className = 'coeur';
+    d.innerHTML = '<svg viewBox="0 0 100 94"><defs><radialGradient id="gc' + i + '" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#ff8a96"/><stop offset=".45" stop-color="#f22a44"/><stop offset="1" stop-color="#9c0c22"/></radialGradient></defs>' +
+      '<path d="' + COEUR_D + '" fill="rgba(0,0,0,.28)" stroke="rgba(255,255,255,.3)" stroke-width="3.5" stroke-dasharray="7 6"/>' +
+      '<g class="plein"><path d="' + COEUR_D + '" fill="url(#gc' + i + ')" stroke="#4d0410" stroke-width="3"/><ellipse cx="31" cy="27" rx="11" ry="7" fill="rgba(255,255,255,.55)" transform="rotate(-28 31 27)"/></g></svg>';
+    for (var k = 0; k < 9; k++) { var a = k / 9 * 6.283 + 0.3, e = document.createElement('i'); e.className = 'eclat'; e.style.setProperty('--dx', (Math.cos(a) * 9).toFixed(2) + 'vmin'); e.style.setProperty('--dy', (Math.sin(a) * 9).toFixed(2) + 'vmin'); d.appendChild(e); }
+    rang.appendChild(d); COEURS.push(d);
+  }
+})();
+function popSon() {   // un petit « pop » (fait ici, pas de fichier)
+  if (!AC || !BUS.maitre) return;
+  try {
+    var t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(170, t + 0.22);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    o.connect(g); g.connect(BUS.maitre); o.start(t); o.stop(t + 0.33);
+  } catch (e) {}
+}
+function majCoeurs() {
+  var reste = S.coeurs, dt = S.reel - S.mortReel;
+  if (coeursVu !== S.mortReel) {   // une nouvelle mort : les cœurs qui restent, et celui qu'on perd (encore plein, il va faire « pop »)
+    coeursVu = S.mortReel; popFait = false;
+    COEURS.forEach(function (el, i) { el.classList.remove('pop'); cls(el, 'vide', i > reste); });
+  }
+  if (!popFait && dt >= 0.2) { popFait = true; var el = COEURS[reste]; if (el) { void el.offsetWidth; el.classList.add('pop'); popSon(); } }
+  var pret = dt >= P3.REG.mort.revivre;
+  cls($('bRevivre'), 'on', pret && reste > 0); cls($('bRecomMort'), 'on', pret && reste <= 0);
+}
+$('bRevivre').addEventListener('pointerdown', function (e) { e.preventDefault(); audio(); if (S) P3.revivre(S); });
 $('bRecomMort').addEventListener('pointerdown', function (e) {
   e.preventDefault(); audio(); if (!S || S.combat !== 2 || S.etat !== 'combat') return;
-  montrerJaune('GO', true, function () { P3.reprendre(S); caler(); });
+  montrerAmis();
 });
 $('bReprise').addEventListener('pointerdown', function (e) {
   e.preventDefault(); if (!S || S.combat !== 2 || S.etat !== 'combat') { refus($('bReprise')); return; }
-  // (R) quand les quatre sont à terre : chacun touche ↺, puis tous ensemble le gros bouton jaune ; la tablette revient toute seule au dernier point de reprise
-  montrerJaune('↺', true, function () { P3.reprendre(S); caler(); });
+  montrerAmis();   // (v15) ↺ : pour rejoindre un ami qui recommence (tout le monde repart du début, ensemble)
+});
+function montrerAmis() { $('amis').querySelector('p').hidden = S.seul; $('amis').classList.add('on'); fige = true; }
+function cacherAmis() { $('amis').classList.remove('on'); try { speechSynthesis.cancel(); } catch (e) {} }
+$('aGo').addEventListener('pointerdown', function (e) { e.preventDefault(); audio(); cacherAmis(); fige = false; P3.recommencer(S); caler(); coeursVu = null; });
+$('aFerme').addEventListener('pointerdown', function (e) { e.preventDefault(); cacherAmis(); fige = false; if (S && S.seul) caler(); });
+$('aLire').addEventListener('pointerdown', function (e) {   // 🔊 (jamais tout seul : seulement au toucher)
+  e.preventDefault();
+  try { var t = ['#amis .titre', '#amis p'].map(function (q) { var el = document.querySelector(q); return el && !el.hidden ? el.textContent : ''; }).join(' ');
+    speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t.replace(/[«»↺]/g, '').replace(/en haut à droite/, 'la flèche en haut à droite')); u.lang = 'fr-FR'; u.rate = 0.95; speechSynthesis.speak(u); } catch (er) {}
 });
 
 /* ---------- chaque image : les boutons, le groupe ---------- */
 function cls(el, c, v) { if (el.classList.contains(c) !== !!v) el.classList.toggle(c, !!v); }
 function majInterface() {
   var en = S && enJeu && S.etat === 'combat', h = S && S.h, viv = S && P3.vivant(S), pris = S && P3.enPrison(S);
+  var aTerre = !!(en && S.combat === 2 && !viv && !finMontree && !$('amis').classList.contains('on') && !$('jaune').classList.contains('on'));   // (v15) les cœurs
+  cls($('coeurs'), 'on', aTerre); if (aTerre) majCoeurs();
   BOUTONS.forEach(function (id) { cls($(id), 'on', en && viv && !pris); });   // (v9) enfermé dans le cristal : plus de boutons (on regarde, on crie)
   cls($('groupe'), 'on', en);   // (7 déc. 14 h 14) mort : on continue de tout voir (le groupe aussi) ; seules les bulles d'info disparaissent
   cls($('bPause'), 'on', enJeu && !finMontree); cls($('bReprise'), 'on', en && S.combat === 2);
@@ -384,7 +429,6 @@ function majInterface() {
     cls(cd, 'crie', S.seul && P3.aRelayer(S, ro));   // mode seul : il y a quelque chose à lui crier
   }
   cls($('bReprise'), 'appel', !viv && S.seul && Object.keys(S.amis).every(function (r) { return S.amis[r].mort > 0; }));
-  cls($('bRecomMort'), 'on', !viv && enJeu && !finMontree && S.combat === 2 && S.etat === 'combat' && !$('jaune').classList.contains('on'));   // (v14) à terre : « Recommencer »
 }
 
 /* ---------- la pause, les réglages ---------- */

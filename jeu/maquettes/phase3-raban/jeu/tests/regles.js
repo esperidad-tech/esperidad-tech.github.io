@@ -85,8 +85,16 @@ function verif() {
   // la mort dure 15 s (R, 7 déc.) ; on ne tape pas le code mort
   S = S0(); S.h.x = L.x; S.h.y = L.y + 1; while (S.T < z.tI + 0.1) P3.pas(S, 0.05, null);
   non(!P3.taper(S, 'barde', S.symboles.barde), 'on ne tape pas le code quand on est mort');
-  for (k = 0; k < 301; k++) P3.pas(S, 0.05, null); non(!P3.vivant(S), '(v14) toujours à terre au bout de 15 s');
-  for (k = 0; k < 100; k++) P3.pas(S, 0.05, null); non(P3.vivant(S), '(v14, R) on revient au bout de 20 s');
+  // (v15, R) trois cœurs : on ne revient plus tout seul ; « Revivre » 1 s après la mort, là où on est ; plus de cœur : « Recommencer »
+  non(S.coeurs === 2, '(v15) un cœur de moins à la mort (' + S.coeurs + ')');
+  non(!P3.revivre(S), '(v15) pas de « Revivre » avant 1 s');
+  for (k = 0; k < 600; k++) P3.pas(S, 0.05, null); non(!P3.vivant(S), '(v15) toujours à terre au bout de 30 s : on ne revient plus tout seul');
+  var xM = S.h.x, yM = S.h.y, tM = S.T;
+  non(P3.revivre(S) && P3.vivant(S) && S.h.pv === 100 && S.h.x === xM && S.h.y === yM && S.T === tM && S.h.intouchable > 0, '(v15) « Revivre » : là où on est, au moment présent, toute la vie, 3 s intouchable');
+  for (k = 0; k < 2; k++) { if (k) P3.revivre(S); S.h.intouchable = 0; P3.mourir(S, 'essai'); for (var j2 = 0; j2 < 30; j2++) P3.pas(S, 0.05, null); }
+  non(S.coeurs === 0 && !P3.vivant(S) && !P3.revivre(S), '(v15) trois morts : plus de cœur, plus de « Revivre » (' + S.coeurs + ')');
+  S.boss = 3;
+  non(P3.recommencer(S) && S.T === S.debutC2 && S.coeurs === 3 && S.boss === S.bossMax && P3.vivant(S) && S.attente > 0, '(v15) « Recommencer » : le combat depuis le début, Raban à pleine vie, trois cœurs');
   // une méga attaque sur moi : sans bouclier je tombe ; avec, non
   var m = P3.suite(47).megas.filter(function (x) { return x.cible === 'sage'; })[0];
   S = S0(); S.T = m.tA - 0.5; S.vus = {}; P3.pas(S, 0.01, null);
@@ -127,7 +135,7 @@ function verif() {
   [5, 6, 8].forEach(function (g) {
     var S3 = P3.nouvelle({mode: 'seul', role: P3.ROLES[g % 4], debut: 2, robots: 1}, g); S3.attente = 0;
     while (S3.T < 200) {
-      P3.pas(S3, 0.05, null); var pm = P3.partMontree(S3);
+      P3.pas(S3, 0.05, null); if (P3.peutRevivre(S3)) { S3.coeurs = 3; P3.revivre(S3); } var pm = P3.partMontree(S3);   // (v15) il « revit » (sinon, immobile, il reste à terre)
       if (S3.bulle && S3.bulle.type === 'villageois' && S3.bulle.x.quoi === 'part') bullePart++;
       if (pm && !S3.relais[pm.ref + 'part'] && P3.vivant(S3)) {
         vuPart++;
@@ -171,7 +179,7 @@ function verif() {
     non(!su.megas.some(function (m) { return dans(m.tP, m.tI + 0.8); }), 'pas de boule pendant un cristal');
     non(!su.faibles.some(function (f) { return dans(f.t, f.t + 0.01); }), 'pas de nouvelle faiblesse pendant un cristal');
     cr.forEach(function (c, i) {
-      non(Math.abs(c.casse - c.t0 - K.prise - K.tenu) < 0.02, 'le cristal tient 25 s');
+      non(Math.abs(c.casse - c.t0 - K.prise - K.tenu) < 0.02, 'le cristal tient ' + K.tenu + ' s');
       non(c.piques.length === K.piques, 'quatre piqués');
       non(c.piques.filter(function (p) { return p.quarts.length === 2; }).length === K.doubles[i], 'les dédoublements : ' + K.doubles[i]);
       c.piques.forEach(function (p) { non(p.tA >= c.tenu && p.tI <= c.casse - 1, 'les piqués pendant que le cristal tient'); non(Math.abs(p.tI - p.tA - K.annonce) < 0.02, '4 s pour crier et courir');
@@ -230,12 +238,13 @@ function parties() {
     var S = P3.nouvelle({mode: 'seul', role: P3.ROLES[g % 4], debut: +(A.debut || 2), robots: +(A.robots || 0.9), vie: A.vie || 'normal', eclairs2: +(A.eclairs2 || 10), recharge: +(A.recharge || 10)}, 100 + g);
     S.attente = 0;
     var p = new Pilote(pil), tue = 0, tousMorts = 0;
-    while (S.T < 900 && S.etat === 'combat') {
+    while (S.T < 900 && S.reel < 2400 && S.etat === 'combat') {   // (v15) S.reel : « Recommencer » remet S.T au début
       var e = p.manette(S); P3.pas(S, 0.05, e);
       // les symboles : le pilote tape ceux qu'on lui crie
       S.cris.forEach(function (c) { if (c.sym && S.T > c.t + 1 && P3.vivant(S)) P3.taper(S, c.de, c.sym); });
       var morts = (P3.vivant(S) ? 0 : 1) + Object.keys(S.amis).filter(function (r) { return S.amis[r].mort > 0; }).length;
-      if (morts === 4) { tousMorts++; P3.reprendre(S); }
+      // (v15) le pilote touche « Revivre » au bout d'une seconde et demie ; plus de cœur : « Recommencer » (en mode seul, les robots repartent avec lui)
+      if (!P3.vivant(S) && S.combat === 2) { if (S.coeurs > 0) { if (S.reel - S.mortReel > 1.5) P3.revivre(S); } else if (S.reel - S.mortReel > 2) { tousMorts++; P3.recommencer(S); S.attente = 0; p = new Pilote(pil); } }
     }
     var bosses = Object.keys(S.amis).map(function (r) { return S.amis[r].boss; });
     res.push({fini: S.etat === 'fini', T: S.T, st: S.stats, bosses: bosses, tousMorts: tousMorts});
@@ -243,7 +252,7 @@ function parties() {
   res.forEach(function (r, i) {
     var s = r.st;
     console.log('partie ' + (i + 1) + ' : ' + (r.fini ? 'gagnée en ' + Math.round(r.T) + ' s' : 'pas finie (' + Math.round(r.T) + ' s)') + ' ; mon symbole à ' + (s.symboleT ? Math.round(s.symboleT) : '—') +
-      ' s ; morts ' + s.morts + ' (zones ' + s.zonesRatees + '/' + s.zones + ', méga ' + s.megasRatees + '/' + s.megas + ') ; attaques ' + s.justes + ' justes / ' + s.rebonds + ' rebonds (' + (s.retours || 0) + ' revenus) ; soins ' + s.soins + ' ; reprises ' + r.tousMorts + ' ; robots ' + r.bosses.join(','));
+      ' s ; morts ' + s.morts + ' (zones ' + s.zonesRatees + '/' + s.zones + ', méga ' + s.megasRatees + '/' + s.megas + ') ; attaques ' + s.justes + ' justes / ' + s.rebonds + ' rebonds (' + (s.retours || 0) + ' revenus) ; soins ' + s.soins + ' ; recommencé ' + r.tousMorts + ' ; robots ' + r.bosses.join(','));
   });
   var gg = res.filter(function (r) { return r.fini; });
   console.log('gagnées ' + gg.length + ' sur ' + N + (gg.length ? ', en moyenne ' + Math.round(gg.reduce(function (a, r) { return a + r.T; }, 0) / gg.length) + ' s' : ''));

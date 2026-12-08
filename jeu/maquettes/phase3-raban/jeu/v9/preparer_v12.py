@@ -3,7 +3,7 @@
 # (Seedance 2.5, 21:9, 1080p, 8 s, faits sur la peinture : origine/videos/v12/corbeau-<n>.mp4).
 # La caméra de Seedance bouge parfois un peu au moment de l'impact (un petit zoom, une secousse) : chaque image est recalée sur la peinture
 # (ECC sur les contours, en ne regardant que ce qui n'a pas changé), sinon le jeu montrerait toute la salle « qui a changé ».
-# Puis : 1920 × 824, la toute première image comme référence (on ne montre que ce qui change), coupées 1,2 s avant la frappe, leurs temps.
+# Puis : 1920 × 824, la toute première image comme référence (on ne montre que ce qui change), leurs temps ; (v15) en entier (avant : coupées 1,2 s avant la frappe).
 import cv2, numpy as np, subprocess, json, os, sys
 ICI = os.path.dirname(os.path.abspath(__file__)); O = os.path.join(ICI, '..', '..', 'origine', 'videos', 'v12'); SITE = os.path.join(ICI, '..', 'site')
 NOMS = ['lanterne', 'statue', 'fontaine', 'arbre']
@@ -42,12 +42,14 @@ for n in quels:
     saut = np.array([cov[i] - cov[max(0, i - 3)] for i in range(len(cov))]); fr = int(np.argmax(saut))
     while fr > 0 and cov[fr - 1] < cov[fr] and saut[fr - 1] > 0.3 * saut[fr]: fr -= 1
     mx = cov.max(); fin = fr + int(np.argmax(cov[fr:] < 0.06 * mx)); duree = min(len(cales) / 24, fin / 24 + 0.35)
-    d0 = max(0.0, round((fr / 24 - 1.2) * 24) / 24)
+    # (v15, R 8 déc. 11 h 53 : « j'aimerais bien que la vidéo des piqués de corbeaux, elle soit pas coupée […] qu'on voie la vidéo en entier »)
+    # plus de coupe : toute la vidéo, de la première image (le corbeau arrive du ciel) à la dernière (8 s)
+    d0 = 0.0; duree = len(cales) / 24
     CT['piques'][nom] = {'frappe': round(fr / 24 - d0, 3), 'duree': round(duree - d0, 3), 'coupe': round(d0, 3)}
     print(nom, CT['piques'][nom], 'couverture', [round(c, 2) for c in cov[::12]])
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '24', '-i', '-', '-vf', 'scale=1920:824:flags=lanczos',
                           '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-g', '24', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', os.path.join(SITE, f'corbeau-{nom}.mp4')], stdin=subprocess.PIPE)
-    for g in cales[int(round(d0 * 24)):int(round((duree + 0.1) * 24))]: p.stdin.write(g.tobytes())
+    for g in cales: p.stdin.write(g.tobytes())
     p.stdin.close(); p.wait()
     cv2.imwrite(os.path.join(SITE, f'corbeau-{nom}-ref.jpg'), cv2.resize(cales[0], (1920, 824), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 92])
 json.dump(CT, open(os.path.join(ICI, 'videos.json'), 'w'), indent=1)

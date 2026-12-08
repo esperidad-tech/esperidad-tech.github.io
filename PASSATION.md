@@ -1,6 +1,14 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 12 h 15 ; essai en vraie 3D : 8 décembre, 10 h 50)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 12 h 25 ; essai en vraie 3D : 8 décembre, 10 h 50)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**8 décembre, 12 h 20 — PHASE 3 CONTRE RABAN, VERSION 15 : EN LIGNE, PAS ENCORE JOUÉE** (version `1796728211-fd85`, https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q) —
+Romain (11 h 30 → 11 h 53, le go : « tout ce qu'on a dit, tu le fais ») : **trois cœurs** (à la mort, un cœur fait « pop » ; 1 s après, « Revivre » : là où
+on est, au moment présent) ; **plus de cœur : « Recommencer » → « Attends tes amis ! » → GO → le combat depuis son début** ; **Raban à 30 coups**
+(15/30/43) ; **un cristal toutes les 2 min**, toujours 4 piqués (pas tout le monde dans un cristal : voulu) ; **les vidéos du corbeau en entier** (8 s).
+Choix (C) à valider : le cristal dure ~40 s (8,8 s entre deux piqués pour voir chaque vidéo en entier) ; ↺ = « Recommencer » aussi (pour rejoindre un ami
+sans cœur) ; robots relevés à 2,5 s. Aux robots : 40/40, **3 min 37 en médiane**. `regles.js` : `revivre`, `recommencer`, `S.coeurs` ; `ecrans.js` :
+`#coeurs`, `#amis`. Bible **§ 18.41**.
 
 **8 décembre, 12 h 10 — PHASE 2 DU PISTEUR, VERSION 6 (`1796727863-2172`, même adresse) : LA BATAILLE DEHORS, LES ABRIS BORDÉS — PAS ENCORE JOUÉE** — Romain, 11 h 49 : les voix de Grosbec sur la timeline, étouffées, « Brûlez ! » un peu plus clair ; les abris un peu plus petits, avec un rebord animé ; des bruitages de sorts dehors. Fait : module `DEHORS` + `p2Dehors` dans `src/phase2.js` (WebAudio, filtres passe-bas : voix 1 100 Hz, « Brûlez ! » 2 000 Hz, sorts 800 Hz ; sons préchargés au chargement, décodés au premier toucher) ; les grands moments (cristaux, vague, danse, débuts de tiers, fin) à l'heure de la partition, le reste au hasard ; 59 sons recopiés de `essai-3d/site/sons/` par `construire.py` (`window.P2AC` exposé par son.js) ; abris `S = clamp(t*1,9 ; 1,4 ; 3,9)`, seuil 0,74, liseré bleu animé (`src/fond-p2.py`). 40/40 (`tests/p2regles.py`), sons 59/59 (`tests/p2sons.py`). Pas écouté. Bible § 18.26 (fin).
 

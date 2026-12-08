@@ -1,7 +1,21 @@
-# La phase 3 contre Raban — LE JEU EN 3D, VERSION 14 : LE CORBEAU TUE D'UN COUP (8 décembre 2026, en ligne à 11 h 25 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
+# La phase 3 contre Raban — LE JEU EN 3D, VERSION 15 : TROIS CŒURS, RABAN À 30 COUPS, LE CORBEAU EN ENTIER (8 décembre 2026, en ligne à 12 h 20 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796725247-ab65`**, 8 déc. 11 h 30).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796728211-fd85`**, 8 déc. 12 h 20).
+
+**8 déc. 12 h 20 — VERSION 15** (R, 11 h 30 → 11 h 53, le go) — Bible § 18.41.
+- `src/regles.js` : `REG.mort` {coeurs 3, revivre 1 s, robot 2,5 s} ; au deuxième combat `mourir()` enlève un cœur (`S.coeurs`, `S.mortReel`) et
+  laisse le héros à terre (`h.mort` = 1e6, plus de retour tout seul) ; `peutRevivre`, `revivre` (là où on est, au moment présent) ;
+  `recommencer` (`allerC2(S, S.debutC2)` + codes, cris, relais remis à zéro) ; `REG.coups` 15/30/43 ; `REG.cristal.debuts` [120, 240, 360, 480],
+  `tenu` 36, `entre` 4,8 (8,8 s entre deux piqués : chaque vidéo de 8 s se voit en entier) ; `mourir` exporté (pour les essais).
+- `src/ecrans.js` : `#coeurs` (3 cœurs en SVG, `majCoeurs` : le « pop » 0,2 s après la mort + `popSon()` fait en Web Audio ; « Revivre » ou
+  « Recommencer » 1 s après) ; `#amis` (« Attends tes amis ! », 🔊 qui lit au toucher, ✕, GO → `P3.recommencer` + `caler`) ; ↺ ouvre `#amis` aussi
+  (avant : `P3.reprendre`, le dernier point de reprise ; la fonction reste, plus branchée) ; l'événement « recommence » coupe les sons.
+- `src/page.html` : `#coeurs`, `#amis` (remplacent l'ancien `#bRecomMort` sous le compte à rebours) ; `src/dessin3d-corps.js` : plus de compte
+  à rebours au deuxième combat.
+- `src/monde.js` : `videosPique` montre toute la vidéo (de 0 à 8 s, fondu d'1 s à la fin ; `AVANT_Q` enlevé) ; `v9/preparer_v12.py` : plus de
+  coupe → `site/corbeau-*.mp4` refaits (8 s), `v9/videos.json` (`frappe` 2,04 à 2,67 s, `duree` 8,04 s, `coupe` 0).
+- `tests/regles.js` : les cœurs, « Revivre », « Recommencer » ; `parties` : le pilote revit à 1,5 s et recommence sans cœur ; `tests/coeurs.py` : les photos.
 
 **8 déc. 11 h 25 — VERSION 14** (R, 11 h 18 : « je préfère qu'on one-shot plutôt que 60 dégâts ») : `regles.js`, le piqué → `mourir(S, 'corbeau')` ;
 `robotCorbeau` : mort, sauf un tiers de chance ; `tests/regles.js` mis à jour. Puis (R, 11 h 19) : `REG.mort.attente` = 20 s ; `#bRecomMort` (page.html, ecrans.js) :

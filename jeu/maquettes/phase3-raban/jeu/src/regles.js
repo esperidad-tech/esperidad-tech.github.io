@@ -25,7 +25,12 @@ var REG = {
   saut: {L: 3, dur: 0.32, recharge: 1.5},     // (R) le saut de la phase 2
   bouclier: {dure: 5},                        // (R) 3 s ; la recharge est dans les réglages (10 s de base) — (v7) 5 s : la boule est criée 2 s plus tôt, le bouclier levé au cri doit encore tenir à l'impact
   bouge: 0.25,                                // (C) au-delà de ce petit coup de pouce, on bouge (et le sort est coupé)
-  mort: {attente: 20, intouchable: 3},        // (R, 8 déc. 11 h 19 : « un timer de 20 secondes ») on revient tout seul après 20 s (avant : 15, et 10 encore avant) ; (C) 3 s intouchable — (R, 7 déc. 14 h 14) 15 s        // (R) on revient tout seul après 10 s ; (C) 3 s intouchable
+  // (v15, R 8 déc. 11 h 53 : « le héros meurt, le combat continue, mais il a plus aucune info […] on voit les 3 cœurs et hop, il y en a un qui
+  // disparaît […] après une seconde […] un bouton revivre […] quand les 3 cœurs sont perdus […] un bouton recommencer ») : au deuxième combat,
+  // trois cœurs ; à chaque mort, un cœur fait « pop » et s'en va, et 1 s après, « Revivre » (on repart là où on en est, sans revenir en arrière) ;
+  // plus de cœur : « Recommencer » (le combat depuis le début, tout le monde ensemble au bouton jaune). Le premier combat garde l'attente de 20 s.
+  // Les robots (mode seul) se relèvent seuls au bout de 2,5 s (le temps d'un enfant qui touche « Revivre »).
+  mort: {attente: 20, intouchable: 3, coeurs: 3, revivre: 1.0, robot: 2.5},        // (R, 8 déc. 11 h 19 : « un timer de 20 secondes ») on revient tout seul après 20 s (avant : 15, et 10 encore avant) ; (C) 3 s intouchable — (R, 7 déc. 14 h 14) 15 s        // (R) on revient tout seul après 10 s ; (C) 3 s intouchable
   eclair: {tous: 2, montre: 0.55, tambour: 0.45},   // (R) des éclairs en permanence ; (C) un toutes les 2 s, 0,45 s pendant le tambour
   combat1: {tenir: 60, tambour: 10},          // (R) une minute, puis 10 s de tambour, et tout le monde tombe
   film: 8,                                    // (C) le film d'Odette, avant le bouton jaune
@@ -46,14 +51,16 @@ var REG = {
     sorts: {de: [9, 12], a: [3.5, 5.5], mini: 2.5},   // (R, 7 déc. 15 h 10 : un gros sort préparé à la fois, des éclairs entre) (C) le temps d'éclairs entre deux gros sorts
     apres: 0.065, plancher: 0.6},             // (C) ensuite, 6,5 % plus serré chaque minute, jusqu'à 60 %
   reprise: 30,                                // (R) un point de reprise toutes les 30 s environ
-  coups: {court: 25, normal: 50, long: 72},   // (C, v4) la vie de Grosbec, en attaques justes (environ 6 min pour « normal », d'après les robots) — (v9) 22/45/65 → 25/50/72 : les coups sur le cristal comptent ; sans ça, on gagnait en 5 min 30 avant le quatrième cristal
+  coups: {court: 15, normal: 30, long: 43},   // (v15, R 8 déc. 11 h 50 : « on va mettre Raban à 30 coups ») 25/50/72 → 15/30/43 (le court et le long dans les mêmes proportions)   // (C, v4) la vie de Grosbec, en attaques justes (environ 6 min pour « normal », d'après les robots) — (v9) 22/45/65 → 25/50/72 : les coups sur le cristal comptent ; sans ça, on gagnait en 5 min 30 avant le quatrième cristal
   // (v9, R 8 déc. 0 h 24 : « le cristal ») Raban enferme un héros dans un cristal, au centre (là où il était) ; une fois par héros, quatre fois
   // en tout, sans qu'on puisse l'éviter. Pendant ce temps tout le reste s'arrête : Raban vole en corbeau et pique sur un quart de la salle
   // (parfois deux d'un coup : il se dédouble) ; seul le prisonnier voit où, et le crie. Les tablettes ne se parlent pas : le cristal dure
   // un temps fixe (il se fissure, puis éclate) ; un sort qui le touche compte comme un coup juste sur Raban, sur la tablette de celui qui tire.
-  cristal: {debuts: [80, 155, 230, 305], jeu: 5,    // (C) le début des quatre cristaux (± 5 s, le même hasard partout), toutes les 75 s : le premier une fois toutes les attaques connues ; le quatrième avant 6 min (d'après les robots)
-    prise: 1.6, tenu: 25, retour: 2.0,              // (R) environ 25 s dans le cristal ; (C) 1,6 s pour l'enfermer, 2 s pour que Raban revienne
-    premier: 3.0, annonce: 4.0, entre: 1.2,         // (C) le premier piqué annoncé 3 s après le début ; 4 s entre ce que voit le prisonnier et le piqué ; 1,2 s de calme entre deux
+  // (v15, R 8 déc. 11 h 51 : « on va mettre un cristal toutes les 2 minutes » ; « c'est pas grave s'il y a pas tout le monde dans les cristaux »)
+  //   à 2, 4, 6 et 8 min : avec 30 coups, le combat dure 3 min 30 à 4 min 30, donc un ou deux cristaux
+  cristal: {debuts: [120, 240, 360, 480], jeu: 5,    // (C) le début des quatre cristaux (± 5 s, le même hasard partout), toutes les 75 s : le premier une fois toutes les attaques connues ; le quatrième avant 6 min (d'après les robots)
+    prise: 1.6, tenu: 36, retour: 2.0,              // (v15) 36 s (avant : 25) : les vidéos du corbeau se voient en entier (8 s chacune), il faut 8,8 s entre deux piqués              // (R) environ 25 s dans le cristal ; (C) 1,6 s pour l'enfermer, 2 s pour que Raban revienne
+    premier: 3.0, annonce: 4.0, entre: 4.8,         // (v15) 4,8 s de calme entre deux (avant : 1,2) : une vidéo de corbeau finit avant que la suivante commence         // (C) le premier piqué annoncé 3 s après le début ; 4 s entre ce que voit le prisonnier et le piqué ; 1,2 s de calme entre deux
     piques: 4, doubles: [0, 1, 1, 2],               // (R) quatre piqués par cristal ; « de temps en temps il se dédouble » : (C) aucun au premier cristal, puis 1, 1, 2
     degats: 60, marge: 0.8,                         // (v13, R 8 déc. 11 h 18 : « je préfère qu'on one-shot plutôt que 60 dégâts ») : le piqué TUE d'un coup (degats ne sert plus) ; (R) le rond dépasse un peu du quart
     // (v12, R 8 déc. 9 h 43 : « je veux qu'elles soient rondes […] tout le quart soit rempli […] c'est pas grave si ça déborde ») un ROND par quart :
@@ -262,6 +269,7 @@ function allerC2(S, T0) {
   S.combat = 2; S.etat = 'combat'; S.T = T0 || 0; S.attente = REG.lancement;
   var cf = fenetreCristal(S.su, S.T, 0, 0); if (cf) S.T = cf.fin + 1;   // (v9) jamais au milieu d'un cristal
   S.cristal = null; h.prison = false;
+  S.debutC2 = S.T; S.coeurs = REG.mort.coeurs; S.mortReel = -99;   // (v15) le début du combat (pour « Recommencer ») ; les trois cœurs
   S.bossMax = REG.coups[S.reg.vie] || REG.coups.normal; S.boss = S.bossMax;
   h.pv = H.pv; h.mort = 0; h.intouchable = 0; h.lance = null; h.saut = null; h.x = H.x; h.y = H.y; h.bouclierFin = -1; h.bouclierPret = 0;
   S.vus = {}; marquerPasse(S); S.prochainEclair = S.T + 1.5;
@@ -296,6 +304,7 @@ function mourir(S, source) {
   if (h.mort > 0) return;
   if (h.pv > 0) evt(S, 'aie', {n: h.pv, source: source, tue: true});   // (v13) ce qu'on perd d'un coup (zone, boule) se voit aussi
   h.pv = 0; h.mort = REG.mort.attente; h.lance = null; h.saut = null; S.bulle = null;
+  if (S.combat === 2) { h.mort = 1e6; S.coeurs = Math.max(0, S.coeurs - 1); S.mortReel = S.reel; }   // (v15) au deuxième combat : un cœur de moins, on attend « Revivre »
   S.stats.morts++;
   evt(S, 'mort', {source: source, x: h.x, y: h.y});
 }
@@ -404,6 +413,28 @@ function taper(S, ami, sym) {
 }
 function victoire(S) {
   return S.combat === 2 && S.boss <= 0 && ROLES.every(function (ro) { return ro === S.moi || S.code[ro] === S.symboles[ro]; });
+}
+
+/* ---------- (v15) « Revivre » : un cœur de moins (déjà compté à la mort), on se relève là où on est, au moment présent ---------- */
+function peutRevivre(S) { return S.combat === 2 && S.etat === 'combat' && S.h.mort > 0 && S.coeurs > 0 && S.reel - S.mortReel >= REG.mort.revivre; }
+function revivre(S) {
+  if (!peutRevivre(S)) return false;
+  var h = S.h; h.mort = 0; h.pv = REG.heros.pv; h.intouchable = REG.mort.intouchable;
+  S.stats.revies = (S.stats.revies || 0) + 1;
+  evt(S, 'releve', {revivre: true});
+  return true;
+}
+/* (v15) « Recommencer » : le deuxième combat depuis son début (Raban à pleine vie, trois cœurs, les codes à refaire) ; à quatre tablettes,
+   tout le monde y va (les cœurs perdus, ou ↺) et repart ensemble au bouton jaune */
+function recommencer(S) {
+  if (S.combat !== 2) return false;
+  var T0 = S.debutC2 || 0;
+  S.T = T0; allerC2(S, T0);
+  S.tirs = []; S.cris = []; S.bulle = null; S.dit = {}; S.relais = {}; S.code = {}; S.symboleT = -1; S.stats.symboleT = null;
+  for (var ro in S.amis) S.amis[ro].symboleCrie = -99;
+  S.stats.recommence = (S.stats.recommence || 0) + 1;
+  evt(S, 'recommence');
+  return true;
 }
 
 /* ---------- « On reprend » : le dernier point de reprise (toutes les 30 s), sans rien afficher ---------- */
@@ -569,7 +600,7 @@ function robotMega(S, a, m) {
   if (su !== undefined && su <= m.tI - 0.25) { a.bouclierFin = su + REG.bouclier.dure; return; }   // (v13) plus de recharge
   robotMeurt(S, a, 'mega');
 }
-function robotMeurt(S, a, source) { a.mort = REG.mort.attente; evt(S, 'robotMort', {ami: a.role, source: source}); }
+function robotMeurt(S, a, source) { a.mort = S.combat === 2 ? REG.mort.robot : REG.mort.attente; evt(S, 'robotMort', {ami: a.role, source: source}); }   // (v15) au deuxième combat, il « revit » vite
 
 /* ---------- (v9) le cristal : l'enlèvement, les piqués du corbeau, le cristal qui éclate, Raban qui revient ----------
    Tout suit la suite partagée (les mêmes temps sur les quatre tablettes). Le prisonnier ne craint rien ; il voit où le corbeau va
@@ -645,7 +676,7 @@ function pas(S, dt, entree) {
   S.T += dt;
   var T = S.T;
   // le héros : la mort, le retour
-  if (h.mort > 0) { h.mort -= dt; if (h.mort <= 0) { h.mort = 0; h.pv = REG.heros.pv; h.intouchable = REG.mort.intouchable; evt(S, 'releve'); } }
+  if (h.mort > 0 && S.combat !== 2) { h.mort -= dt; if (h.mort <= 0) { h.mort = 0; h.pv = REG.heros.pv; h.intouchable = REG.mort.intouchable; evt(S, 'releve'); } }   // (v15) au deuxième combat : « Revivre »
   if (h.intouchable > 0) h.intouchable = Math.max(0, h.intouchable - dt);
   if (h.sautT > 0) h.sautT = Math.max(0, h.sautT - dt);
   // se déplacer
@@ -808,7 +839,7 @@ function demarrerC2(S) { if (S.etat === 'go') { allerC2(S, 0); return true; } re
 G.P3 = {REG: REG, DEFAUT: DEFAUT, ROLES: ROLES, PARTIES: PARTIES, MOTS: MOTS, SYMS: SYMS,
   hash: hash, rngDe: rngDe, suite: suite, faibleA: faibleA, symboles: symboles, ecart: ecart,
   nouvelle: nouvelle, pas: pas, lancer: lancer, sauter: sauter, bouclier: bouclier, viser: viser, taper: taper, victoire: victoire,
-  reprendre: reprendre, pointDeReprise: pointDeReprise, mesInfos: mesInfos, choisirBulle: choisirBulle, candidatsBulle: candidatsBulle, relayer: relayer, relayerZone: relayerZone, aRelayer: aRelayer, relayerPart: relayerPart, partMontree: partMontree,
+  reprendre: reprendre, mourir: mourir, revivre: revivre, peutRevivre: peutRevivre, recommencer: recommencer, pointDeReprise: pointDeReprise, mesInfos: mesInfos, choisirBulle: choisirBulle, candidatsBulle: candidatsBulle, relayer: relayer, relayerZone: relayerZone, aRelayer: aRelayer, relayerPart: relayerPart, partMontree: partMontree,
   QUARTS: QUARTS, troisFois: troisFois, bouleSurMoi: bouleSurMoi, quartDe: quartDe, horsQuart: horsQuart, dansRond: dansRond, dansPique: dansPique, cristalA: cristalA, fenetreCristal: fenetreCristal, piqueVu: piqueVu, enPrison: enPrison, crierCorbeau: crierCorbeau,
   allerC2: allerC2, SOL: SOL, dansSol: dansSol, enPreparation: enPreparation, PREPA: PREPA, demarrerC2: demarrerC2, dernier: dernier, vivant: vivant, protege: protege, aLAbri: aLAbri, libreEn: libreEn};
 if (typeof module !== 'undefined') module.exports = G.P3;

@@ -1,24 +1,24 @@
 {
  "piques": {
   "lanterne": {
-   "frappe": 1.208,
-   "duree": 4.475,
-   "coupe": 0.833
+   "frappe": 2.042,
+   "duree": 8.042,
+   "coupe": 0.0
   },
   "statue": {
-   "frappe": 1.208,
-   "duree": 5.6,
-   "coupe": 1.125
+   "frappe": 2.333,
+   "duree": 8.042,
+   "coupe": 0.0
   },
   "fontaine": {
-   "frappe": 1.208,
-   "duree": 5.892,
-   "coupe": 1.458
+   "frappe": 2.667,
+   "duree": 8.042,
+   "coupe": 0.0
   },
   "arbre": {
-   "frappe": 1.208,
-   "duree": 4.558,
-   "coupe": 1.167
+   "frappe": 2.375,
+   "duree": 8.042,
+   "coupe": 0.0
   }
  },
  "cristal": {

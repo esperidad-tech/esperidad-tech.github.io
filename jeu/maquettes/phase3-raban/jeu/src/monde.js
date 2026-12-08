@@ -1008,12 +1008,14 @@ function majCristal(S, dt) {
     break;
   }
 }
-// (v10) les vidéos du piqué : chacune prise un peu avant son impact (AVANT : on ne voit pas le corbeau arriver de loin), calée sur l'horloge du jeu
-const AVANT_Q = 1.05;   // (v12) on voit le corbeau géant se poser (un peu plus d'une seconde avant l'impact : trop tard pour fuir)
+// (v10) les vidéos du piqué, calées sur l'horloge du jeu (l'impact de la vidéo tombe pile sur celui des règles)
+// (v15, R 8 déc. 11 h 53 : « qu'on voie la vidéo en entier ») : toute la vidéo, de sa première image (le corbeau arrive du ciel, 2 à 2,7 s
+// avant l'impact) à sa dernière (8 s) ; sa première image est la référence : elle entre sans coupure ; à la fin, un long fondu (1 s)
+const FONDU_Q = 1.0;
 function videosPique(S, cr) {
   const T = S.T, slots = [];
   if (cr) for (const p of cr.piques) {
-    for (const q of p.quarts) { const t = CT.piques[NOMS_Q[q]]; const tv = T - p.tI + t.frappe; if (tv >= t.frappe - AVANT_Q && tv < t.duree - 0.08) slots.push({ q, tv, t }); }
+    for (const q of p.quarts) { const t = CT.piques[NOMS_Q[q]]; const tv = T - p.tI + t.frappe; if (tv >= 0 && tv < t.duree - 0.04) slots.push({ q, tv, t }); }
     if (slots.length) break;
   }
   const actifs = new Set(slots.map(o => o.q));
@@ -1022,7 +1024,7 @@ function videosPique(S, cr) {
   slots.slice(0, 2).forEach((o, i) => {
     const qv = QV[o.q]; if (!qv.ref) return;
     videoA(qv.v, o.tv);
-    const force = Math.max(0, Math.min(1, (o.tv - (o.t.frappe - AVANT_Q)) / 0.18, (o.t.duree - 0.08 - o.tv) / 0.7));
+    const force = Math.max(0, Math.min(1, o.tv / 0.12, (o.t.duree - 0.04 - o.tv) / FONDU_Q));
     if (i === 0) { fondU.uQa.value = qv.tex; fondU.uQaR.value = qv.ref; fondU.uQv.value.x = force; fondU.uQv.value.z = o.q; }
     else { fondU.uQb.value = qv.tex; fondU.uQbR.value = qv.ref; fondU.uQv.value.y = force; fondU.uQv.value.w = o.q; }
   });

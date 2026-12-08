@@ -430,7 +430,7 @@ function tout(c, S, vue, W, H, joy, ctx) {
   attaquesAmis(c, S);
   mesAttaques(c, S);
   Eff.dessiner(c);   // (v10) plus de corbeau dessiné (R) : le piqué est une vidéo (monde.js)
-  if (!mort) bulle(c, S, ctx); else aTerre(c, S);
+  if (!mort) bulle(c, S, ctx); else if (S.combat !== 2) aTerre(c, S);   // (v15) au deuxième combat : plus de compte à rebours, les trois cœurs (ecrans.js)
   // (v12) la vue à travers le cristal est dessinée en 3D (monde.js : passerCristal) ; facettes() ne sert plus
   degats(c, S, W, H);   // (v13) les dégâts reçus : le chiffre, le flash rouge
   haut(c, S, W, H);

@@ -65,10 +65,34 @@ button{font-family:inherit;cursor:pointer;touch-action:none;color:inherit}
 #bPause{right:calc(1.2vh + env(safe-area-inset-right))}
 #bReprise{right:calc(1.2vh + 3.1rem + env(safe-area-inset-right))}
 #bReprise.appel{background:#ffd23a;color:#111}
-/* (v14, R 8 déc. 11 h 19 : « quand on meurt, il faut aussi un bouton un peu plus en bas, un bouton recommencer ») : sous le compte à rebours */
-#bRecomMort{position:fixed;left:50%;bottom:calc(14vh + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;display:none}
-#bRecomMort.on{display:block}
-#bRecomMort:active{transform:translateX(-50%) translateY(.15em)}
+/* (v15, R 8 déc. 11 h 53) à terre, au deuxième combat : les trois cœurs au milieu ; celui qu'on perd fait « pop » et s'en va ;
+   1 s après, « Revivre » (ou « Recommencer » quand il n'y a plus de cœur). Le combat continue autour, sans aucune info */
+#coeurs{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:5vh;z-index:4;pointer-events:none;
+  background:radial-gradient(ellipse 55% 42% at 50% 50%,rgba(16,4,10,.66),rgba(16,4,10,0) 78%)}
+#coeurs.on{display:flex}
+#coeurs .rang{display:flex;gap:min(5vmin,2rem)}
+#coeurs .coeur{position:relative;width:min(17vmin,8rem);height:min(17vmin,8rem)}
+#coeurs .coeur svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#coeurs .coeur .plein{transform-origin:50% 55%;filter:drop-shadow(0 .3rem .5rem rgba(0,0,0,.6))}
+#coeurs .coeur.vide .plein{display:none}
+#coeurs .coeur.pop .plein{animation:coeurPop .75s cubic-bezier(.3,1.5,.6,1) forwards}
+@keyframes coeurPop{0%{transform:scale(1)}26%{transform:scale(1.45);filter:brightness(1.8) drop-shadow(0 0 1.2rem #ff5a6a)}48%{transform:scale(1.3);opacity:1}100%{transform:scale(.1) rotate(22deg);opacity:0}}
+#coeurs .eclat{position:absolute;left:50%;top:52%;width:min(2.4vmin,.9rem);height:min(2.4vmin,.9rem);margin:max(-1.2vmin,-.45rem);border-radius:50%;background:#ff4d5e;box-shadow:0 0 .5rem #ff8090;opacity:0;pointer-events:none}
+#coeurs .coeur.pop .eclat{animation:coeurEclat .65s .2s ease-out forwards}
+@keyframes coeurEclat{0%{opacity:1;transform:translate(0,0) scale(1.2)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+#coeurs .bas{min-height:4.4rem;display:flex;align-items:center;justify-content:center}
+#coeurs .bas button{pointer-events:auto;display:none;font-size:1.7rem;padding:.45em 1.9em}
+#coeurs .bas button.on{display:block;animation:coeurBouton .35s ease-out}
+@keyframes coeurBouton{from{opacity:0;transform:translateY(.6em)}to{opacity:1;transform:none}}
+/* (v15) « Recommencer » ou ↺ : on attend ses amis, puis « 3, 2, 1… GO ! » tous ensemble ; le combat repart de son début */
+#amis{position:fixed;inset:0;z-index:7;display:none;align-items:center;justify-content:center;background:rgba(4,6,12,.62)}
+#amis.on{display:flex}
+#amis .boite{position:relative;max-width:min(560px,86vw);background:#101828;border:2px solid #ffd23a;border-radius:20px;padding:20px 26px 22px;display:flex;flex-direction:column;align-items:center;gap:16px;color:#f3e6c4;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#amis .titre{font-size:1.8rem;font-weight:900;color:#ffd23a;margin:0 34px}
+#amis p{margin:0;font-size:1.2rem;line-height:1.4}
+#amis #aGo{font-size:2rem;padding:.35em 1.8em}
+#amis #aLire{position:absolute;top:10px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(243,212,138,.6);background:rgba(20,28,48,.92);font-size:1.3rem;padding:0}
+#amis #aFerme{position:absolute;top:10px;left:12px;width:44px;height:44px;border-radius:50%;padding:0;font-size:1.1rem}
 /* les écrans */
 .voile{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,6,14,.94);padding:max(.8em,env(safe-area-inset-top)) 1em max(.8em,env(safe-area-inset-bottom));overflow-y:auto;z-index:8}
 .voile.on{display:flex}
@@ -120,7 +144,8 @@ button{font-family:inherit;cursor:pointer;touch-action:none;color:inherit}
 <div id="groupe"></div>
 <div id="symboles"></div>
 <button class="coin" id="bReprise" aria-label="On reprend">↺</button>
-<button class="jaune" id="bRecomMort">Recommencer</button>
+<div id="coeurs"><div class="rang" id="rangCoeurs"></div><div class="bas"><button class="jaune" id="bRevivre">Revivre</button><button class="jaune" id="bRecomMort">Recommencer</button></div></div>
+<div id="amis"><div class="boite"><button class="gris" id="aFerme" aria-label="Fermer">✕</button><button id="aLire" aria-label="Lire le texte">🔊</button><div class="titre">Attends tes amis !</div><p>Tes amis reviennent avec ↺, en haut à droite. Quand tout le monde est prêt : « 3, 2, 1… GO ! »</p><button class="jaune" id="aGo">GO !</button></div></div>
 <button class="coin" id="bPause" aria-label="Pause"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="3" y="2" width="4" height="14" rx="1.5" fill="#fff"/><rect x="11" y="2" width="4" height="14" rx="1.5" fill="#fff"/></svg></button>
 <!-- le gros bouton jaune pour repartir tous ensemble (« 3, 2, 1 ») : au départ, après le film d'Odette, et pour « On reprend » -->
 <div id="jaune"><button class="jaune go" id="bJaune">GO</button><button class="gris ferme" id="bJauneFerme" aria-label="Fermer">✕</button></div>
