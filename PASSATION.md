@@ -1,4 +1,4 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 17 h 40)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 17 h 40 pour le combat du Sage ; le reste : 8 décembre, vers 14 h 30 ; essai en vraie 3D : 8 décembre, 15 h 47)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
