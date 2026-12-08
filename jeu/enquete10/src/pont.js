@@ -14,7 +14,7 @@
   'use strict';
   var q = new URLSearchParams(location.search);
   var P = window.E10P = { heros: q.get('heros') || 'barde', mode: q.get('mode') === 'seul' ? 'seul' : 'quatre', essai: q.get('essai') === '1',
-    adaptateur: null, fini: false, parti: false, goVu: false, gains: [], medias: [], journal: [] };
+    adaptateur: null, fini: false, parti: false, goVu: false, gains: [], medias: [], gl: [], journal: [] };
   P.note = function (m) { P.journal.push(Math.round(performance.now()) + ' ' + m); if (P.journal.length > 60) P.journal.shift(); };
 
   /* ---- jamais de plein écran depuis la page ---- */
@@ -41,6 +41,8 @@
       var el = this; if (P.medias.indexOf(el) < 0) P.medias.push(el);
       var r = jouer.apply(el, arguments); if (r && r.then) r.then(function () { el.__e10ok = true; }, function () {}); return r;
     };
+    var dessin = HTMLCanvasElement.prototype.getContext;   // (les dessins 3D de la page : on les rend tout de suite à la fin, voir liberer)
+    HTMLCanvasElement.prototype.getContext = function (t) { var c = dessin.apply(this, arguments); if (c && /webgl/i.test(t) && P.gl.indexOf(c) < 0) P.gl.push(c); return c; };
     var creer = Document.prototype.createElement;   // (les films que la page fabrique sans les mettre dans la page : ses textures 3D)
     Document.prototype.createElement = function (n) { var el = creer.apply(this, arguments); if (/^(video|audio)$/i.test(n) && P.medias.indexOf(el) < 0) P.medias.push(el); return el; };
   } catch (e) {}
@@ -65,6 +67,17 @@
       if (k < 1) requestAnimationFrame(pas); })();
   };
 
+  /* ---- la page s'en va : tout rendre au téléphone TOUT DE SUITE (Romain, 8 déc., 18 h 47 : « ça fait bugger tout le téléphone ») ----
+     Ses dessins 3D (la carte graphique), ses films, ses sons ; plus aucune image redessinée. La coquille enlève la page juste après. */
+  P.liberer = function () {
+    window.requestAnimationFrame = function () { return 0; };
+    P.medias.concat([].slice.call(document.querySelectorAll('video,audio'))).forEach(function (m) {
+      try { m.pause(); m.removeAttribute('src'); while (m.firstChild) m.removeChild(m.firstChild); m.load(); } catch (e) {} });
+    P.gains.forEach(function (g) { try { if (g.context.state !== 'closed') g.context.close(); } catch (e) {} });
+    P.gl.forEach(function (c) { try { var x = c.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) {} });
+    P.medias = []; P.gains = []; P.gl = []; P.adaptateur = null;
+  };
+
   /* ---- des petites aides pour les adaptateurs ---- */
   P.$ = function (id) { return document.getElementById(id); };
   P.css = function (t) { var s = document.createElement('style'); s.textContent = t; (document.head || document.documentElement).appendChild(s); };
@@ -85,7 +98,10 @@
     '#e10go .jaune{background:#ffd23a;color:#111;border:4px solid #1a1404;border-radius:22px;box-shadow:0 6px 0 #8a6b00,0 12px 28px rgba(0,0,0,.55);' +
     'font:900 clamp(30px,7vw,48px)/1 Nunito,system-ui,sans-serif;padding:14px 46px;min-width:200px;cursor:pointer}' +
     '#e10go .jaune:active{transform:translateY(4px);box-shadow:0 2px 0 #8a6b00}' +
-    '#e10go .attente{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,224,138,.25);border-top-color:#ffd23a;animation:e10tourne 0.9s linear infinite}' +
+    '#e10go .compte{font:900 clamp(34px,9vw,72px)/1 Nunito,system-ui,sans-serif;color:#fff;text-shadow:0 4px 26px rgba(255,200,80,.45);letter-spacing:.02em}' +
+    '#e10go .jaune.petit{font-size:clamp(22px,5vw,32px)}#e10go .jaune:disabled{opacity:.7}' +
+    '#e10go .attente{display:inline-block;width:30px;height:30px;border-radius:50%;border:5px solid rgba(0,0,0,.2);border-top-color:#111;animation:e10tourne 0.9s linear infinite;vertical-align:middle}' +
+    '@media (max-height:480px){#e10go{gap:8px}#e10go h1{font-size:26px}#e10go .compte{font-size:40px}#e10go .jaune{padding:10px 40px}}' +
     '@keyframes e10tourne{to{transform:rotate(360deg)}}' +
     '#e10suite{position:fixed;z-index:2147483601;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none;' +
     'background:#ffd23a;color:#111;border:4px solid #1a1404;border-radius:22px;box-shadow:0 6px 0 #8a6b00,0 12px 28px rgba(0,0,0,.55);' +
@@ -101,30 +117,32 @@
     ['pointerdown', 'touchstart', 'mousedown', 'click', 'keydown'].forEach(function (ev) { ecran.addEventListener(ev, function (e) { e.stopPropagation(); }, false); });
     return ecran;
   }
+  /* (Romain, 8 déc., 18 h 47 : « quand j'arrive en phase 2, il n'y a pas le 3, 2, 1, go ») Un seul écran, le même partout et à toutes
+     les phases, à quatre comme tout seul : « Attends tes amis ! », en gros « 3, 2, 1… GO ! », le 🔊, et le bouton jaune. Si la tablette
+     doit d'abord préparer ses films (iPad), le bouton dit « Je suis prêt ! » ; touché, il attend une seconde, puis devient GO. */
+  var TITRE = 'Attends tes amis !', TEXTE = 'Quand le Pisteur crie « 3, 2, 1… GO ! », touchez GO tous en même temps.';
   function vue(quoi) {
     var e = construire(); e.classList.add('on'); P.vue = quoi;
-    if (quoi === 'toucher') {
-      e.innerHTML = '<h1>Prêt ?</h1><button class="jaune" id="e10pret">Je suis prêt !</button>';
-      e.querySelector('#e10pret').addEventListener('click', function () {
-        P.note('toucher'); try { P.debloquer(); } catch (x) {} try { if (P.adaptateur.preparer) P.adaptateur.preparer(); } catch (x) { P.note('preparer : ' + x); }
-        vue('attente');
-      });
-    } else if (quoi === 'attente') {
-      e.innerHTML = '<div class="attente"></div>';
-    } else {
-      var seul = P.mode === 'seul';
-      var titre = seul ? 'Prêt !' : 'Attends tes amis !', texte = seul ? '' : 'Quand le Pisteur crie « 3, 2, 1… GO ! », touchez GO tous en même temps.';
-      e.innerHTML = '<h1>' + titre + '</h1>' + (texte ? '<div class="lig"><button class="lire" aria-label="Écouter">🔊</button><p>' + texte + '</p></div>' : '') +
-        '<button class="jaune" id="e10gobt">GO !</button>';
-      var l = e.querySelector('.lire'); if (l) l.addEventListener('click', function () { lire(titre + ' ' + texte); });
+    if (!e.querySelector('#e10gobt')) {
+      e.innerHTML = '<h1>' + TITRE + '</h1><div class="compte">3, 2, 1… GO !</div>' +
+        '<div class="lig"><button class="lire" aria-label="Écouter">🔊</button><p>' + TEXTE + '</p></div><button class="jaune" id="e10gobt"></button>';
+      e.querySelector('.lire').addEventListener('click', function () { lire(TITRE + ' ' + TEXTE); });
       e.querySelector('#e10gobt').addEventListener('click', function () {
-        if (P.parti) return; P.parti = true; P.goT = performance.now(); P.note('GO');
+        if (P.vue === 'toucher') {
+          P.note('toucher'); try { P.debloquer(); } catch (x) {} try { if (P.adaptateur.preparer) P.adaptateur.preparer(); } catch (x) { P.note('preparer : ' + x); }
+          vue('attente'); return;
+        }
+        if (P.vue !== 'go' || P.parti) return;
+        P.parti = true; P.goT = performance.now(); P.note('GO');
         try { window.speechSynthesis && speechSynthesis.cancel(); } catch (x) {}
         e.classList.remove('on');
         try { P.debloquer(); } catch (x) {}
         try { P.adaptateur.partir(); } catch (x) { P.note('partir : ' + x); }
       });
     }
+    var b = e.querySelector('#e10gobt');
+    b.disabled = quoi === 'attente'; b.classList.toggle('petit', quoi !== 'go');
+    b.innerHTML = quoi === 'toucher' ? 'Je suis prêt !' : quoi === 'attente' ? '<span class="attente"></span>' : 'GO !';
   }
   P.montrerGo = function () {
     if (P.goVu) return; P.goVu = true;

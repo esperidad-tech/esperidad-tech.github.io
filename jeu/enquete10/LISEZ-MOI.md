@@ -1,6 +1,6 @@
 # L'enquête 10 en vrai — l'interface finale (8 décembre 2026)
 
-**En ligne : https://esperidad-tech.github.io/brumeval/enquete10/** (branche `main`, dossier `brumeval/enquete10/`, commit c19223a).
+**En ligne : https://esperidad-tech.github.io/brumeval/enquete10/** (branche `main`, dossier `brumeval/enquete10/` ; mis en ligne en c19223a, refait en 4992804 à 19 h 20).
 Pour essayer seul : **https://esperidad-tech.github.io/brumeval/enquete10/?essai=1** (choix de la phase de départ 1 / 2 / 3 sur l'accueil,
 et un petit bouton « ⏭ passer » en haut à gauche pendant chaque combat).
 
@@ -20,25 +20,34 @@ fait écran noir. Et après, tu t'arrêtes là. […] Et moi, je vais aller test
 2. **Le chargement** : « Chargement… 47 % » en gros. La première fois, **tout le combat du héros choisi entre dans la tablette**
    (phase 1 de son héros, sa phase 2, la phase 3, les images des cinématiques : ~310 Mo pour le Barde, le Sage, l'Alchimiste ; ~280 Mo
    pour le Pisteur) — ensuite, quelques secondes. Puis la page du combat se prépare (ses modèles, ses films, ses sons) : les derniers %.
-3. **Chaque phase** : la page du combat dans un cadre ; quand elle est prête, son écran **« Attends tes amis ! » + 🔊 + GO jaune**
-   (tout seul : « Prêt ! » + GO). Si la tablette refuse de préparer les films sans toucher (iPad, Safari, mode économie d'énergie),
-   d'abord un bouton jaune **« Je suis prêt ! »** : ce toucher les débloque, ils prennent leur première image (une seconde), puis GO.
+3. **Chaque phase** : la page du combat dans un cadre ; quand elle est prête, **le même écran à chaque phase, à quatre comme tout seul**
+   (Romain, 18 h 47 : « quand j'arrive en phase 2, il n'y a pas le 3, 2, 1, go ») : « Attends tes amis ! », en gros **« 3, 2, 1… GO ! »**,
+   🔊 + « Quand le Pisteur crie « 3, 2, 1… GO ! », touchez GO tous en même temps. », le bouton jaune GO. Si la tablette refuse de
+   préparer les films sans toucher (iPad, Safari, mode économie d'énergie), ce bouton dit d'abord **« Je suis prêt ! »** : ce toucher
+   les débloque, ils prennent leur première image (une seconde), puis il devient GO.
    Au GO, le combat part tout de suite, à l'heure du GO : rien ne se charge après.
 4. **La fin d'une phase** : en phase 1, la page montre sa victoire (et le code à crier au Sage), puis un bouton jaune ▶ ; en phases 2 et 3,
-   la suite vient seule (4 s et 3 s après la chute de Grosbec / de Raban). Les sons de la page baissent en fondu, l'écran s'assombrit,
-   **la cinématique** (8 à 11 s) ; derrière elle, la phase suivante se charge ; puis son écran GO (ou le chargement, s'il reste des %).
-5. **Les cinématiques 2D** (« vite fait », dessinées par la coquille, avec des sons fabriqués sur place) :
-   - après la phase 1 : l'armure de Grosbec s'assemble pièce à pièce sur la place de nuit, son cœur et ses yeux s'allument, un éclair ;
+   la suite vient seule (4 s et 3 s après la chute de Grosbec / de Raban). **Une chose à la fois** (Romain, 18 h 47 : « chaque
+   cinématique, ça me fait bugger le téléphone […] fais une cinématique qui est légère ») : les sons de la page baissent en fondu,
+   l'écran passe au noir ; la page est VIDÉE (`E10P.liberer` : ses dessins 3D rendus à la carte graphique, ses films et ses sons arrêtés,
+   plus rien de redessiné) puis enlevée ; **la cinématique** (8 à 10 s) ; seulement ensuite, la phase suivante se charge (le pourcentage),
+   puis son écran « 3, 2, 1… GO ! ». (Avant, 17 h 50 → 19 h 20 : la cinématique — une grande toile redessinée 60 fois par seconde —
+   jouait PENDANT que la phase suivante se chargeait derrière, l'ancienne page encore en mémoire : le téléphone étouffait.)
+5. **Les cinématiques 2D, légères** (« vite fait » ; quelques images posées dans la page — les fonds en 1280 de large, l'armure, Raban,
+   des halos — que le téléphone fait bouger lui-même : des animations CSS qui déplacent, grandissent, font apparaître ; aucun dessin
+   refait en JavaScript, pas de flou ; moins de 40 éléments, ~0,3 Mo d'images ; des petits sons fabriqués sur place) :
+   - après la phase 1 : l'armure de Grosbec arrive en quatre morceaux sur la place de nuit, son cœur et ses yeux s'allument, un éclair ;
    - après la phase 2 : l'armure se fend et éclate, Grosbec (rajeuni, tout petit) s'enfuit en courant ; au fond, le cristal rouge
      pulse et explose : Raban se lève, dans une aura rouge ;
    - après la phase 3 : Raban vaincu tremble, se défait en étincelles qui forment une boule d'énergie ; elle monte, se divise en quatre
      éclats qui filent chacun dans une des quatre têtes (les quatre héros en bas) ; les têtes rougeoient ; tout finit sur du noir.
-6. **La toute fin (pour l'instant)** : sur le noir, « Attends tes amis ! » + 🔊 + GO ; GO → **écran noir, plus rien**. La suite (les
+6. **La toute fin (pour l'instant)** : sur le noir, « Attends tes amis ! 3, 2, 1… GO ! » + 🔊 + GO ; GO → **écran noir, plus rien**. La suite (les
    questions de Raban dans nos têtes, Bible § 18.42) se fera dans une autre conversation : elle remplacera ce noir.
 
 ## Comment c'est fait
-- **La coquille** (`src/index.html`) : l'accueil, le téléchargement, les cadres, les cinématiques (`Cine` : un `<canvas>`), la fin.
-  `window.E10` pour les essais (`E10.Cine.voir(n, t)` : l'image de la cinématique n au temps t).
+- **La coquille** (`src/index.html`) : l'accueil, le téléchargement, les cadres, les cinématiques (`Cine` : `<div id="cine">`, des animations CSS ;
+  `Cine.voir(n, t)` pour les essais), la fin.
+  `window.E10` pour les essais.
 - **La boîte** (`src/sw.js`, un « service worker » pour ce dossier seulement) : chaque fichier des pages est servi depuis la tablette
   (boîte « e10-fichiers », avec son empreinte `x-e10-h`) ; les films lus par morceaux (Safari) reçoivent le morceau voulu. La coquille,
   le manifeste et le pont sont toujours redemandés au serveur (une mise en ligne arrive tout de suite). La boîte du jeu (`/brumeval/sw.js`)

@@ -24,7 +24,7 @@
       if (d.tout) return 'pret';
       var presque = d.baseOk && d.sonsOk && d.chaud, depuis = (performance.now() - ouvert) / 1000;
       if (presque && !d.geste) return 'toucher';   // (les films attendent un toucher)
-      if (presque && touche && performance.now() - touche > 8000) return 'pret';   // (touché, mais un film ne vient pas : on part quand même)
+      if (presque && touche && performance.now() - touche > 4000) return 'pret';   // (touché, mais un film ne vient pas : on part quand même)
       if (d.baseOk && depuis > 40) return 'pret';
       return 'charge';
     },

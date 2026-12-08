@@ -73,7 +73,7 @@ with sync_playwright() as p:
         if not f: break
         pg.screenshot(path='%s/phase%d-go.jpg' % (CAP, n), quality=70)
         if v[0] == 'toucher':
-            f.click('#e10pret'); t = time.time()
+            f.click('#e10gobt'); t = time.time()
             while time.time() - t < 60 and f.evaluate('E10P.vue') != 'go': time.sleep(0.2)
             note(f.evaluate('E10P.vue') == 'go', 'phase %d : « Je suis prêt ! » puis GO' % n, '%.1f s' % (time.time() - t))
         time.sleep(1)

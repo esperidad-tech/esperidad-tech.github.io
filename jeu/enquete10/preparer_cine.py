@@ -13,15 +13,18 @@ os.makedirs(OUT, exist_ok=True)
 def fond(src, dst, larg):
     im = Image.open(os.path.join(MAQ, src)).convert('RGB')
     im = im.resize((larg, round(im.height * larg / im.width)), Image.LANCZOS)
-    im.save(os.path.join(OUT, dst), quality=78)
+    im.save(os.path.join(OUT, dst), quality=72)
 
 
-# les fonds : la place de nuit (phase 2 des trois de devant), la salle soufflée de Raban (phase 3)
-fond('essai-3d/site/nuit/fond.jpg', 'fond-nuit.jpg', 1600)
-fond('phase3-raban/jeu/site/fond.jpg', 'fond-raban.jpg', 1600)
+# les fonds (1280 de large depuis le 8 déc., 18 h 47 : des cinématiques légères) : la place de nuit (phase 2 des trois de devant), la salle soufflée de Raban (phase 3)
+fond('essai-3d/site/nuit/fond.jpg', 'fond-nuit.jpg', 1280)
+fond('phase3-raban/jeu/site/fond.jpg', 'fond-raban.jpg', 1280)
 
 # Grosbec dans son armure : la première case de sa planche (5 × 4 cases) du combat du Sage
-pl = Image.open(os.path.join(MAQ, 'combat-sage/temple/images/a-grosbec.webp')).convert('RGBA')
+# (la planche d'AVANT la version 34 du Sage — 8 déc., 17 h 38, il a pris celle de l'Alchimiste, rangée autrement : lue dans git)
+import io, subprocess
+pl = Image.open(io.BytesIO(subprocess.run(['git', 'show', '538dfd2~1:jeu/maquettes/combat-sage/temple/images/a-grosbec.webp'],
+                                          cwd=ICI, capture_output=True, check=True).stdout)).convert('RGBA')
 cw, ch = pl.width / 5, pl.height / 4
 case = pl.crop((0, 0, round(cw), round(ch)))
 case = case.crop(case.getbbox())

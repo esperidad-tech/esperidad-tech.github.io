@@ -47,9 +47,63 @@ p{margin:0;max-width:600px;font-size:clamp(16px,3.4vw,21px);line-height:1.35;opa
 #nombre{font:900 clamp(56px,14vw,110px)/1 Nunito,system-ui,sans-serif;color:#fff;text-shadow:0 4px 30px rgba(255,210,80,.35);font-variant-numeric:tabular-nums}
 .barre{width:min(520px,80vw);height:14px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
 .barre i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb52e,#ffe08a);border-radius:9px;transition:width .25s}
-#cine{position:fixed;inset:0;z-index:15;width:100%;height:100%;display:none;background:#000}
+#cine{position:fixed;inset:0;z-index:15;display:none;background:#000;overflow:hidden;contain:strict}
 #cine.on{display:block}
+#cine *{position:absolute;pointer-events:none;box-sizing:border-box}
+#cine .fond{inset:0;width:100%;height:100%;object-fit:cover;animation:cFond 1s ease-out both,cZoom 12s linear both}
+#cine .voile{inset:0;background:#000}
+#cine .flash{inset:0;opacity:0;animation:cEcran .7s ease-out both;animation-delay:var(--t)}
+#cine .noirfin{inset:0;background:#000;opacity:0;animation:cNoir 1s ease-in both;animation-delay:var(--t)}
+#cine .lueur{border-radius:50%;background:radial-gradient(circle,var(--c) 0%,rgba(0,0,0,0) 68%);opacity:0}
+#cine .armure{left:50%;bottom:6vh;height:62vh;width:calc(62vh * .676);transform:translateX(-50%)}
+#cine .bande{left:0;width:100%;height:25.2%;background:url(cine/armure.webp) no-repeat;background-size:100% 400%}
+#cine .raban{left:50%;bottom:6vh;height:62vh;width:auto;transform:translateX(-50%)}
+#cine .cristal{left:50%;top:30%;width:9vh;height:16vh;margin:-8vh 0 0 -4.5vh;clip-path:polygon(50% 0,100% 55%,50% 100%,0 55%);
+  background:linear-gradient(160deg,#ffb0bc,#d0102c 45%,#5a0010);opacity:0}
+#cine .fuyard{left:50%;bottom:9vh;width:4vmin;height:9vmin;opacity:0}
+#cine .f-tete{left:.6vmin;top:0;width:2.8vmin;height:2.8vmin;border-radius:50%;background:#fff0d8}
+#cine .f-corps{left:.9vmin;top:3vmin;width:2.2vmin;height:5vmin;border-radius:1vmin;background:#fff0d8}
+#cine .boule{left:50%;top:50vh;width:0;height:0}
+#cine .boule .lueur{left:0!important;top:0!important}
+#cine .coeur{left:-7vmin;top:-7vmin;width:14vmin;height:14vmin;border-radius:50%;background:radial-gradient(circle,#fff 0%,#ffd0d8 30%,#ff3048 66%,rgba(255,0,40,0) 71%)}
+#cine .anneau{left:-18vmin;top:-6.5vmin;width:36vmin;height:13vmin;border:2px solid rgba(255,140,150,.85);border-radius:50%}
+#cine .eclat{left:50%;top:32vh;width:5vmin;height:5vmin;margin:-2.5vmin 0 0 -2.5vmin;border-radius:50%;opacity:0;
+  background:radial-gradient(circle,#fff 0%,#ff5060 45%,rgba(255,0,40,0) 70%)}
+#cine .tete{top:84vh;width:15vmin;height:15vmin;margin:-7.5vmin 0 0 -7.5vmin;opacity:0}
+#cine .rond{inset:0;border-radius:50%;background:#14101e;border:.8vmin solid var(--c);text-align:center;line-height:13.4vmin;font-size:7.5vmin}
+@keyframes cFond{from{opacity:0}to{opacity:1}}
+@keyframes cZoom{from{transform:scale(1.04)}to{transform:scale(1.14)}}
+@keyframes cEcran{0%{opacity:0}15%{opacity:.8}100%{opacity:0}}
+@keyframes cNoir{to{opacity:1}}
+@keyframes cVient{0%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes cSort{0%{transform:none;opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+@keyframes cFlash{0%{opacity:0;transform:scale(.5)}30%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
+@keyframes cAllume{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:scale(1)}}
+@keyframes cMonte{0%{opacity:0;transform:scale(.4)}75%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(1.7)}}
+@keyframes cGrandit{0%{transform:translateX(-50%) scale(1)}25%{transform:translateX(calc(-50% + 7px)) scale(1.05)}50%{transform:translateX(calc(-50% - 6px)) scale(1.07)}
+  75%{transform:translateX(calc(-50% + 3px)) scale(1.08)}100%{transform:translateX(-50%) scale(1.08)}}
+@keyframes cTremble{0%,100%{transform:translateX(-50%)}10%{transform:translateX(calc(-50% - 2px))}20%{transform:translateX(calc(-50% + 2px))}30%{transform:translateX(calc(-50% - 3px))}
+  40%{transform:translateX(calc(-50% + 3px))}50%{transform:translateX(calc(-50% - 4px))}60%{transform:translateX(calc(-50% + 5px))}70%{transform:translateX(calc(-50% - 6px))}
+  80%{transform:translateX(calc(-50% + 7px))}90%{transform:translateX(calc(-50% - 8px))}}
+@keyframes cFuit{0%{transform:translate(0,0);opacity:0}8%{opacity:1}25%{transform:translate(10vw,-1.5vh)}50%{transform:translate(22vw,0)}75%{transform:translate(36vw,-1.5vh)}
+  92%{opacity:1}100%{transform:translate(52vw,0);opacity:0}}
+@keyframes cCristal{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1)}35%{transform:scale(1.06)}50%{transform:scale(1)}65%{transform:scale(1.1)}
+  78%{transform:scale(1)}90%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(2.6)}}
+@keyframes cCristalL{0%{opacity:0;transform:scale(.6)}20%{opacity:.7}90%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(2.5)}}
+@keyframes cAura{0%{opacity:0;transform:scale(.5)}40%{opacity:1}100%{opacity:.65;transform:scale(1)}}
+@keyframes cLeve{0%{opacity:0;transform:translate(-50%,14vh) scale(.72)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes cEteint{0%{opacity:.85}100%{opacity:0}}
+@keyframes cDefait{0%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) scale(.9)}}
+@keyframes cSombre{to{opacity:.5}}
+@keyframes cBoule{0%{transform:translateY(0) scale(0);opacity:1}48%{transform:translateY(0) scale(1);opacity:1}70%{transform:translateY(-18vh) scale(1.05);opacity:1}
+  78%{transform:translateY(-18vh) scale(.88);opacity:1}84%{transform:translateY(-18vh) scale(1.8);opacity:0}100%{transform:translateY(-18vh) scale(1.8);opacity:0}}
+@keyframes cTourne{to{transform:rotate(360deg)}}
+@keyframes cFile{0%{transform:translate(0,0);opacity:0}8%{opacity:1}50%{transform:translate(var(--mx),var(--my))}92%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+@keyframes cTete{0%{opacity:0;transform:translateY(6vh)}100%{opacity:1;transform:none}}
+@keyframes cRouge{0%{opacity:0}15%{opacity:1}100%{opacity:.5}}
+@keyframes cTouche{0%{transform:none}20%{transform:translateX(-5px);border-color:#ff3048}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}100%{transform:none;border-color:#ff3048}}
 #dernierGo{background:#000}
+.compte{font:900 clamp(34px,9vw,72px)/1 Nunito,system-ui,sans-serif;color:#fff;text-shadow:0 4px 26px rgba(255,200,80,.45)}
 #noir{position:fixed;inset:0;z-index:40;background:#000;display:none}
 #noir.on{display:block}
 #passer{position:fixed;z-index:30;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));display:none;border:0;border-radius:12px;
@@ -60,7 +114,7 @@ p{margin:0;max-width:600px;font-size:clamp(16px,3.4vw,21px);line-height:1.35;opa
 </head>
 <body>
 <div id="scene"></div>
-<canvas id="cine"></canvas>
+<div id="cine"></div>
 
 <section class="ecran on" id="accueil">
   <h1>Enquête 10</h1>
@@ -82,6 +136,7 @@ p{margin:0;max-width:600px;font-size:clamp(16px,3.4vw,21px);line-height:1.35;opa
 
 <section class="ecran" id="dernierGo">
   <h1>Attends tes amis !</h1>
+  <div class="compte">3, 2, 1… GO !</div>
   <div class="lig"><button class="lire" id="gLire" aria-label="Écouter">🔊</button><p id="gTexte">Quand le Pisteur crie « 3, 2, 1… GO ! », touchez GO tous en même temps.</p></div>
   <button class="jaune" id="bDernierGo">GO !</button>
 </section>
@@ -266,7 +321,7 @@ function ouvrirPhase(n, depuisLeDebut) {
 }
 /* toutes les 200 ms : où en est la page de la phase */
 setInterval(function () {
-  var c = E.cadre; if (!c) return;
+  var c = E.cadre; if (!c || c.fini) return;
   var P = pontDe(c);
   if (P !== c.P) { c.P = P; c.go = false; }   // (la page s'est rechargée : on recommence avec elle)
   if (!P) return;
@@ -282,221 +337,159 @@ setInterval(function () {
 }, 200);
 $('passer').onclick = function () { var P = pontDe(E.cadre); if (P && !E.cadre.fini) P.passer(); };
 
+/* La fin d'une phase (Romain, 8 déc., 18 h 47 : « chaque cinématique, ça me fait bugger le téléphone […] fais une cinématique qui est
+   légère »). Avant : la cinématique (une grande toile redessinée 60 fois par seconde) jouait PENDANT que la phase suivante se chargeait
+   derrière elle (une page 3D, ses films, ses sons), et l'ancienne page restait en mémoire — trois choses lourdes à la fois : le téléphone
+   étouffait. Maintenant, une chose à la fois : (1) les sons baissent, l'écran passe au noir ; (2) l'ancienne page est vidée pour de bon
+   (ses dessins 3D, ses films, ses sons — E10P.liberer) puis enlevée ; (3) la cinématique, faite de quelques images que le téléphone
+   déplace lui-même (aucun dessin à refaire à chaque image) ; (4) seulement ensuite, la phase suivante se charge (le pourcentage), puis
+   son écran « 3, 2, 1… GO ! ». */
 function finPhase(c) {
   $('passer').classList.remove('on');
-  var P = pontDe(c); try { P.fondu(1.2); } catch (x) {}
-  Cine.jouer(c.n, function quandNoir() {   // (l'écran est noir : on enlève l'ancienne page, la suivante se charge derrière la cinématique)
-    c.el.remove(); if (E.cadre === c) E.cadre = null;
-    if (c.n < 3) ouvrirPhase(c.n + 1);
-  }, function quandFini() {
-    if (c.n < 3) {
-      var s = E.cadre, P2 = pontDe(s);
-      if (s && P2 && P2.etat() !== 'charge') { s.go = true; P2.montrerGo(); Cine.cacher(); $('passer').classList.add('on'); }
-      else { montrer('chargement'); $('cTitre').textContent = 'Chargement…'; chiffre(s && P2 ? P2.progres() : 0, TEXTES[c.n + 1]); Cine.cacher(); }
-    } else { montrer('dernierGo'); Cine.cacher(); }
-  });
+  if (E.cadre === c) E.cadre = null;   // (plus rien ne regarde cette page)
+  var P = pontDe(c); try { P.fondu(0.8); } catch (x) {}
+  Cine.rideau();
+  setTimeout(function () {
+    try { P.liberer(); } catch (x) {}
+    P = null; c.P = null;
+    try { c.el.src = 'about:blank'; } catch (x) {}
+    setTimeout(function () {
+      try { c.el.remove(); } catch (x) {}
+      c.el = null; if (E.cadre === c) E.cadre = null;
+      Cine.jouer(c.n, function () {
+        if (c.n < 3) { ouvrirPhase(c.n + 1); Cine.cacher(); }
+        else { montrer('dernierGo'); Cine.cacher(); }
+      });
+    }, 400);
+  }, 800);
 }
 /* la toute fin (pour l'instant) : la cinématique finie sur du noir, « 3, 2, 1… GO ! », GO touché ensemble → écran noir.
    La suite (les questions de Raban dans nos têtes) viendra d'une autre conversation. */
 $('bDernierGo').onclick = function () { try { speechSynthesis.cancel(); } catch (x) {} $('noir').classList.add('on'); $('dernierGo').classList.remove('on'); window.E10_FIN = true; };
 
-/* ---------- les sons des cinématiques (fabriqués ici : un grondement, des chocs, un souffle) ---------- */
+/* ---------- les sons des cinématiques (fabriqués ici, petits : un grondement, des chocs, un souffle) ---------- */
 var Son = (function () {
-  var ac = null, maitre = null;
+  var ac = null, maitre = null, B = null;
   function ouvrir() {
-    try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); maitre = ac.createGain(); maitre.gain.value = 0.7; maitre.connect(ac.destination); }
+    try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); maitre = ac.createGain(); maitre.gain.value = 0.6; maitre.connect(ac.destination); }
       if (ac.state !== 'running') ac.resume(); } catch (x) {}
   }
-  function bruit(d) { var n = Math.floor(ac.sampleRate * d), b = ac.createBuffer(1, n, ac.sampleRate), x = b.getChannelData(0); for (var i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; return b; }
+  function bruit() { if (!B) { var n = ac.sampleRate, x; B = ac.createBuffer(1, n, n); x = B.getChannelData(0); for (var i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; } return B; }   // (une seconde de bruit, faite une fois)
   function env(g, t, a, v, r) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + r); }
-  function boum(v, grave) { if (!ac) return; var t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = bruit(2.5);
-    f.type = 'lowpass'; f.frequency.setValueAtTime(grave ? 900 : 1800, t); f.frequency.exponentialRampToValueAtTime(60, t + 1.8); s.connect(f); f.connect(g); g.connect(maitre); env(g, t, 0.01, v || 0.9, 2.2); s.start(t); s.stop(t + 2.5);
-    var o = ac.createOscillator(), g2 = ac.createGain(); o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(32, t + 1.2); o.connect(g2); g2.connect(maitre); env(g2, t, 0.01, (v || 0.9) * 0.8, 1.3); o.start(t); o.stop(t + 1.5); }
-  function choc(v) { if (!ac) return; var t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = bruit(0.4);
-    f.type = 'bandpass'; f.frequency.value = 1400 + Math.random() * 1600; f.Q.value = 3; s.connect(f); f.connect(g); g.connect(maitre); env(g, t, 0.003, v || 0.5, 0.25); s.start(t); s.stop(t + 0.4);
-    var o = ac.createOscillator(), g2 = ac.createGain(); o.type = 'square'; o.frequency.value = 180 + Math.random() * 120; o.connect(g2); g2.connect(maitre); env(g2, t, 0.003, (v || 0.5) * 0.15, 0.12); o.start(t); o.stop(t + 0.2); }
-  function souffle(d, de, a, v) { if (!ac) return; var t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = bruit(d + 0.2);
+  function src(t, d) { var s = ac.createBufferSource(); s.buffer = bruit(); s.loop = true; s.start(t); s.stop(t + d); return s; }
+  function boum(v) { if (!ac) return; var t = ac.currentTime, s = src(t, 1.8), f = ac.createBiquadFilter(), g = ac.createGain();
+    f.type = 'lowpass'; f.frequency.setValueAtTime(1200, t); f.frequency.exponentialRampToValueAtTime(60, t + 1.5); s.connect(f); f.connect(g); g.connect(maitre); env(g, t, 0.01, v || 0.8, 1.6);
+    var o = ac.createOscillator(), g2 = ac.createGain(); o.frequency.setValueAtTime(85, t); o.frequency.exponentialRampToValueAtTime(32, t + 1); o.connect(g2); g2.connect(maitre); env(g2, t, 0.01, (v || 0.8) * 0.7, 1.1); o.start(t); o.stop(t + 1.3); }
+  function choc(v) { if (!ac) return; var t = ac.currentTime, s = src(t, 0.3), f = ac.createBiquadFilter(), g = ac.createGain();
+    f.type = 'bandpass'; f.frequency.value = 1400 + Math.random() * 1400; f.Q.value = 3; s.connect(f); f.connect(g); g.connect(maitre); env(g, t, 0.003, v || 0.45, 0.22); }
+  function souffle(d, de, a, v) { if (!ac) return; var t = ac.currentTime, s = src(t, d), f = ac.createBiquadFilter(), g = ac.createGain();
     f.type = 'bandpass'; f.Q.value = 2; f.frequency.setValueAtTime(de, t); f.frequency.exponentialRampToValueAtTime(a, t + d); s.connect(f); f.connect(g); g.connect(maitre);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.4, t + d * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.start(t); s.stop(t + d + 0.2); }
-  function grondement(d, v) { if (!ac) return; var t = ac.currentTime, o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
-    o.type = 'sawtooth'; o.frequency.value = 42; o2.type = 'sawtooth'; o2.frequency.value = 44.5; f.type = 'lowpass'; f.frequency.value = 160;
-    o.connect(f); o2.connect(f); f.connect(g); g.connect(maitre); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.35, t + d * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    o.start(t); o2.start(t); o.stop(t + d + 0.1); o2.stop(t + d + 0.1); }
-  function eclat(v) { if (!ac) return; var t = ac.currentTime; [523, 659, 784, 1046].forEach(function (fr, i) { var o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = fr * (i % 2 ? 1.003 : 1); o.connect(g); g.connect(maitre); env(g, t + i * 0.03, 0.02, (v || 0.3) / 4, 1.6); o.start(t + i * 0.03); o.stop(t + 2); }); }
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.3, t + d * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + d); }
+  function grondement(d, v) { if (!ac) return; var t = ac.currentTime, o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.value = 42; f.type = 'lowpass'; f.frequency.value = 150; o.connect(f); f.connect(g); g.connect(maitre);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.3, t + d * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.start(t); o.stop(t + d + 0.1); }
+  function eclat(v) { if (!ac) return; var t = ac.currentTime; [523, 784, 1046].forEach(function (fr, i) { var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = fr; o.connect(g); g.connect(maitre); env(g, t + i * 0.04, 0.02, (v || 0.25) / 3, 1.4); o.start(t + i * 0.04); o.stop(t + 1.7); }); }
   return { ouvrir: ouvrir, boum: boum, choc: choc, souffle: souffle, grondement: grondement, eclat: eclat };
 })();
 
-/* ---------- les cinématiques 2D (« vite fait en 2D, un truc un peu pourri » — Romain) ----------
-   1 (après la phase 1) : l'armure de Grosbec s'assemble pièce à pièce et s'allume.
-   2 (après la phase 2) : l'armure éclate, Grosbec (rajeuni) s'enfuit ; le cristal rouge explose : Raban se lève.
-   3 (après la phase 3) : Raban vaincu devient une boule d'énergie, qui se divise et entre dans nos quatre têtes ; tout finit sur du noir. */
+/* ---------- les cinématiques 2D, LÉGÈRES (« vite fait en 2D, un truc un peu pourri » ; 18 h 47 : « légère, qui prend pas de place ») ----------
+   Quelques images posées dans la page (les fonds, l'armure, Raban, des halos) que le téléphone fait bouger tout seul (des animations
+   CSS : déplacer, grandir, apparaître — rien n'est redessiné en JavaScript, pas de flou). Moins de 40 éléments, ~0,5 Mo d'images.
+   1 (après la phase 1) : l'armure de Grosbec arrive en quatre morceaux et s'allume.
+   2 (après la phase 2) : l'armure tremble et éclate, Grosbec (rajeuni, tout petit) s'enfuit ; le cristal rouge explose : Raban se lève.
+   3 (après la phase 3) : Raban vaincu se défait, une boule d'énergie se forme, se divise en quatre éclats qui entrent dans nos quatre
+   têtes ; tout finit sur du noir. */
 var Cine = (function () {
-  var cv = $('cine'), g = cv.getContext('2d'), W = 0, H = 0, K = 1, IM = {}, enCours = false, t0 = 0, n = 0, quandNoir = null, quandFini = null, noirFait = false, parts = [], dernier = 0, sons = {};
-  function charger() { ['fond-nuit.jpg', 'fond-raban.jpg', 'armure.webp', 'raban.webp'].forEach(function (f) { if (IM[f]) return; var i = new Image(); i.src = 'cine/' + f; if (i.decode) i.decode().catch(function () {}); IM[f] = i; }); }
-  function taille() { var d = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d); K = d; }
-  addEventListener('resize', function () { if (enCours) taille(); });
-  var DUREE = { 1: 8.6, 2: 10.4, 3: 11.2 };
-  function jouer(phase, noir, fini) {
-    charger(); taille(); Son.ouvrir(); n = phase; quandNoir = noir; quandFini = fini; noirFait = false; parts = []; sons = {};
-    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height);
-    cv.style.transition = 'none'; cv.style.opacity = '0'; cv.classList.add('on'); void cv.offsetWidth;   // (le combat s'assombrit d'abord, en 0,6 s)
-    cv.style.transition = 'opacity .6s'; cv.style.opacity = '1';
-    enCours = true; t0 = performance.now() + 650; dernier = t0;
-    setTimeout(function () { requestAnimationFrame(image); }, 650);
-  }
-  function cacher() { enCours = false; cv.style.transition = 'opacity .5s'; cv.style.opacity = '0'; setTimeout(function () { cv.classList.remove('on'); cv.style.opacity = ''; cv.style.transition = ''; }, 520); }
-  var cl = function (x, a, b) { return Math.max(a, Math.min(b, x)); }, lis = function (x) { x = cl(x, 0, 1); return x * x * (3 - 2 * x); };
-  var dos = function (x) { x = cl(x, 0, 1); var c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
-  function une(cle, t, f) { if (t >= 0 && !sons[cle]) { sons[cle] = 1; f(); } }
-  function fond(img, t, zoom, sombre, cx, cy) {
-    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-    if (img && img.complete && img.naturalWidth) {
-      var s = Math.max(W / img.naturalWidth, H / img.naturalHeight) * (zoom || 1), w = img.naturalWidth * s, h = img.naturalHeight * s;
-      g.drawImage(img, W / 2 - w * (cx || 0.5), H / 2 - h * (cy || 0.5), w, h);
+  var box = $('cine'), enCours = false, minuteurs = [], fin = null;
+  var DUREE = { 1: 8.2, 2: 9.6, 3: 10.4 };
+  function charger() { ['fond-nuit.jpg', 'fond-raban.jpg', 'armure.webp', 'raban.webp'].forEach(function (f) { var i = new Image(); i.src = 'cine/' + f; }); }
+  function plus(t, f) { minuteurs.push(setTimeout(f, t * 1000)); }
+  function d(cls, style, html) { return '<div class="' + cls + '" style="' + (style || '') + '">' + (html || '') + '</div>'; }
+  var a = function (nom, dur, t, autre) { return 'animation:' + nom + ' ' + dur + 's ' + (autre || 'ease-out') + ' ' + t + 's both;'; };
+  function bandes(sortie) {   // (l'armure en quatre bandes ; sortie : elles s'envolent au lieu d'arriver)
+    var D = [['-70vw', '-30vh', '-40deg'], ['75vw', '-10vh', '35deg'], ['-80vw', '25vh', '30deg'], ['70vw', '45vh', '-35deg']], h = '';
+    for (var i = 0; i < 4; i++) {
+      var st = 'top:' + (i * 25) + '%;--dx:' + D[i][0] + ';--dy:' + D[i][1] + ';--r:' + D[i][2] + ';background-position:0 ' + (i * 100 / 3) + '%;';
+      st += sortie ? a('cSort', 1.3, 2.2, 'cubic-bezier(.3,0,.8,.6)') : a('cVient', 0.7, 0.5 + i * 0.7, 'cubic-bezier(.2,1.3,.4,1)');
+      h += d('bande', st);
+      if (!sortie) h += d('lueur', 'left:50%;top:' + (i * 25 + 12) + '%;width:30vh;height:30vh;margin:-15vh 0 0 -15vh;--c:rgba(255,200,120,.9);' + a('cFlash', 0.6, 1.15 + i * 0.7));
     }
-    if (sombre) { g.fillStyle = 'rgba(0,0,0,' + sombre + ')'; g.fillRect(0, 0, W, H); }
+    return h;
   }
-  function lueur(x, y, r, c, a) { if (r <= 0 || a <= 0) return; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = cl(a, 0, 1);
-    var gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.restore(); }
-  function etincelles(x, y, nb, v, c, vie) { for (var i = 0; i < nb; i++) { var a = Math.random() * 6.283, s = v * (0.3 + Math.random()); parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - v * 0.2, t: 0, vie: (vie || 0.8) * (0.6 + Math.random() * 0.8), r: 1.5 + Math.random() * 2.5, c: c || '255,190,90', gr: 1 }); } }
-  function particules(dt) {
-    g.save(); g.globalCompositeOperation = 'lighter';
-    for (var i = parts.length - 1; i >= 0; i--) { var p = parts[i]; p.t += dt; if (p.t >= p.vie) { parts.splice(i, 1); continue; }
-      if (p.vers) { p.vx += (p.vers.x - p.x) * dt * 3; p.vy += (p.vers.y - p.y) * dt * 3; p.vx *= 0.94; p.vy *= 0.94; }
-      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.gr ? 260 : 0) * dt * (p.gr || 0);
-      var a = 1 - p.t / p.vie; g.fillStyle = 'rgba(' + p.c + ',' + a.toFixed(3) + ')'; g.beginPath(); g.arc(p.x, p.y, p.r * (0.5 + a * 0.5), 0, 7); g.fill(); }
-    g.restore();
-  }
-  /* les morceaux de l'armure (une grille sur son image) */
-  var TU = [];
-  function morceaux(img) { if (TU.img === img && TU.length) return TU; TU = []; TU.img = img; var C = 4, L = 6;
-    for (var j = 0; j < L; j++) for (var i = 0; i < C; i++) { var a = Math.random() * 6.283; TU.push({ i: i, j: j, C: C, L: L, a: a, rot: (Math.random() - 0.5) * 5, ordre: Math.random(), v: 0.6 + Math.random() * 0.8 }); }
-    return TU; }
-  function armure(t, cx, bas, haut, mode, k) {   // mode 'arrive' : les morceaux viennent se poser (k : temps de chacun) ; 'part' : ils s'envolent
-    var img = IM['armure.webp']; if (!img || !img.complete || !img.naturalWidth) return null;
-    var h = haut, w = h * img.naturalWidth / img.naturalHeight, x0 = cx - w / 2, y0 = bas - h, T = morceaux(img), sw = img.naturalWidth / 4, sh = img.naturalHeight / 6, D = Math.hypot(W, H);
-    for (var q = 0; q < T.length; q++) { var m = T[q], px = x0 + m.i * w / 4, py = y0 + m.j * h / 6, ox = 0, oy = 0, r = 0, al = 1;
-      if (mode === 'arrive') { var ta = 0.5 + m.ordre * 2.6, u = (t - ta) / 0.65; if (u < 0) continue; var e = dos(u); ox = Math.cos(m.a) * D * (1 - e); oy = Math.sin(m.a) * D * (1 - e); r = m.rot * (1 - e);
-        if (u >= 1) une('pose' + q, 0, function () { Son.choc(0.35); }); if (u >= 1 && u < 1.25) etincelles(px + w / 8, py + h / 12, 2, 160, '255,200,120', 0.5); }
-      else if (mode === 'part') { var dd = Math.max(0, t - k); ox = Math.cos(m.a) * dd * 700 * m.v; oy = Math.sin(m.a) * dd * 700 * m.v + dd * dd * 300; r = m.rot * dd * 1.5; al = cl(1 - dd / 1.6, 0, 1); }
-      g.save(); g.globalAlpha = al; g.translate(px + w / 8 + ox, py + h / 12 + oy); g.rotate(r); g.drawImage(img, m.i * sw, m.j * sh, sw + 1, sh + 1, -w / 8, -h / 12, w / 4 + 1, h / 6 + 1); g.restore(); }
-    return { x: x0, y: y0, w: w, h: h };
-  }
-  function secousse(a) { if (a > 0) g.translate((Math.random() - 0.5) * a, (Math.random() - 0.5) * a); }
-  function voile(a, c) { if (a <= 0) return; g.fillStyle = c ? c.replace('A', a.toFixed(3)) : 'rgba(0,0,0,' + cl(a, 0, 1).toFixed(3) + ')'; g.fillRect(0, 0, W, H); }
-
-  /* 1 — l'armure se réveille */
-  function cine1(t) {
-    g.save(); secousse(t > 6 && t < 6.6 ? 14 * (6.6 - t) : 0);
-    fond(IM['fond-nuit.jpg'], t, 1.25 + t * 0.012, 0.45, 0.5, 0.42);
-    var M = Math.min(W, H), haut = Math.min(H * 0.68, M * 0.95) * (1 + 0.1 * lis((t - 6) / 0.6)), b = armure(t, W / 2, H * 0.92, haut, 'arrive');
-    une('vol', 0.4 - t, function () { Son.souffle(3.2, 300, 1600, 0.25); Son.grondement(6, 0.25); });
-    if (b) { var k = lis((t - 4.6) / 1.2), pul = 0.75 + 0.25 * Math.sin(t * 9);
-      lueur(W / 2, b.y + b.h * 0.27, b.w * 0.55 * k, 'rgba(255,170,40,0.9)', k * pul);   // (le cœur de la poitrine)
-      lueur(W / 2 - b.w * 0.045, b.y + b.h * 0.145, b.w * 0.09 * k, 'rgba(255,40,20,1)', k); lueur(W / 2 + b.w * 0.045, b.y + b.h * 0.145, b.w * 0.09 * k, 'rgba(255,40,20,1)', k);
-      if (t > 6) { une('boum', 0, function () { Son.boum(1); etincelles(W / 2, b.y + b.h * 0.3, 70, 520, '255,170,60', 1.4); }); }
-      if (t > 6.2 && Math.random() < 0.5) parts.push({ x: b.x + Math.random() * b.w, y: b.y + b.h * (0.3 + Math.random() * 0.7), vx: (Math.random() - 0.5) * 20, vy: -40 - Math.random() * 60, t: 0, vie: 2, r: 1.5 + Math.random() * 2, c: '255,150,60', gr: -0.1 }); }
-    particules(1 / 60);
-    g.restore();
-    voile(t > 6 && t < 6.7 ? (6.7 - t) / 0.7 * 0.8 : 0, 'rgba(255,220,170,A)');
-    voile(1 - lis(t / 1));
-    return t > 7.5 ? lis((t - 7.5) / 1.0) : 0;   // (le noir de la fin)
-  }
-  /* 2 — l'armure éclate ; Raban sort du cristal */
-  function cine2(t) {
-    g.save(); var sec = t < 2.3 ? t / 2.3 * 6 : t < 2.9 ? 18 : t > 6.4 && t < 7.1 ? 14 : 0; secousse(sec);
-    fond(IM['fond-raban.jpg'], t, 1.15 + t * 0.01, 0.4, 0.5, 0.45);
-    var M = Math.min(W, H), haut = Math.min(H * 0.6, M * 0.9), cx = W / 2, cy = H * 0.34;
-    une('gr', -t, function () { Son.grondement(2.6, 0.35); });
-    if (t < 2.3) { var b = armure(t, W * 0.5, H * 0.95, haut, 'tenir'); if (b) { var fk = t / 2.3; lueur(W / 2, b.y + b.h * 0.3, b.w * (0.3 + fk), 'rgba(255,110,20,1)', fk * (0.6 + 0.4 * Math.sin(t * 30)));
-        g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(255,190,90,' + fk.toFixed(2) + ')'; g.lineWidth = 2; for (var c = 0; c < Math.floor(fk * 14); c++) { var sx = b.x + b.w * ((c * 37) % 100) / 100, sy = b.y + b.h * ((c * 61) % 100) / 100; g.beginPath(); g.moveTo(sx, sy); for (var s = 0; s < 4; s++) { sx += (((c * 13 + s * 7) % 11) - 5) * 6; sy += (((c * 17 + s * 5) % 11) - 5) * 6; g.lineTo(sx, sy); } g.stroke(); } g.restore(); } }
-    else if (t < 4.2) { var b2 = armure(t, W * 0.5, H * 0.95, haut, 'part', 2.3); une('eclate', 0, function () { Son.boum(1.1); if (b2) etincelles(W / 2, b2.y + b2.h * 0.35, 90, 700, '255,170,60', 1.5); }); }
-    if (t > 2.6 && t < 5.2) {   // (Grosbec, rajeuni, s'enfuit en courant)
-      var u = (t - 2.6) / 2.6, gx = W * (0.5 + 0.55 * u), gy = H * 0.9 - M * 0.02 * Math.abs(Math.sin(t * 16)), s = M * 0.05 * (1 - 0.4 * u);
-      g.save(); g.fillStyle = 'rgba(255,240,210,0.9)'; g.beginPath(); g.arc(gx, gy - s * 2.2, s * 0.5, 0, 7); g.fill(); g.fillRect(gx - s * 0.35, gy - s * 1.7, s * 0.7, s * 1.2);
-      g.lineWidth = s * 0.25; g.strokeStyle = 'rgba(255,240,210,0.9)'; var j = Math.sin(t * 16) * s * 0.6; g.beginPath(); g.moveTo(gx, gy - s * 0.5); g.lineTo(gx + j, gy); g.moveTo(gx, gy - s * 0.5); g.lineTo(gx - j, gy); g.stroke(); g.restore();
-      lueur(gx, gy - s, s * 3, 'rgba(255,230,180,0.6)', 0.5);
-      if (Math.random() < 0.3) parts.push({ x: gx, y: gy, vx: -30, vy: -10, t: 0, vie: 0.6, r: 3, c: '200,180,160', gr: 0 });
+  function construire(n) {
+    var h = '';
+    if (n === 1) {
+      h += '<img class="fond" src="cine/fond-nuit.jpg" alt="">' + d('voile', 'opacity:.45');
+      h += d('armure', a('cGrandit', 0.8, 5.0),
+        bandes(false) + d('lueur', 'left:50%;top:27%;width:26vh;height:26vh;margin:-13vh 0 0 -13vh;--c:rgba(255,170,40,.8);' + a('cAllume', 1.2, 3.6))
+        + d('lueur', 'left:45%;top:14.5%;width:6vh;height:6vh;margin:-3vh 0 0 -3vh;--c:rgba(255,40,20,1);' + a('cAllume', 0.6, 4.0))
+        + d('lueur', 'left:55%;top:14.5%;width:6vh;height:6vh;margin:-3vh 0 0 -3vh;--c:rgba(255,40,20,1);' + a('cAllume', 0.6, 4.0)));
+      h += d('flash', 'background:#ffe0b0;--t:5s') + d('noirfin', '--t:7s');
+      plus(0.4, function () { Son.souffle(2.6, 300, 1500, 0.22); Son.grondement(5, 0.22); });
+      [1.15, 1.85, 2.55, 3.25].forEach(function (t) { plus(t, function () { Son.choc(0.4); }); });
+      plus(5, function () { Son.boum(0.9); });
+    } else if (n === 2) {
+      h += '<img class="fond" src="cine/fond-raban.jpg" alt="">' + d('voile', 'opacity:.4');
+      h += d('armure', a('cTremble', 1.9, 0.3, 'linear'),
+        d('lueur', 'left:50%;top:30%;width:50vh;height:50vh;margin:-25vh 0 0 -25vh;--c:rgba(255,110,20,.95);' + a('cMonte', 2.5, 0.3, 'ease-in')) + bandes(true));
+      h += d('flash', 'background:#ffd8a0;--t:2.2s');
+      h += d('fuyard', a('cFuit', 2.6, 2.5, 'linear'), d('f-tete') + d('f-corps'));
+      h += d('lueur', 'left:50%;top:30%;width:34vh;height:34vh;margin:-17vh 0 0 -17vh;--c:rgba(255,30,50,.9);' + a('cCristalL', 1.9, 4.0, 'ease-in'));
+      h += d('cristal', a('cCristal', 1.9, 4.0, 'ease-in'));
+      h += d('flash', 'background:#ff8090;--t:5.9s');
+      h += d('lueur', 'left:50%;top:48%;width:80vh;height:80vh;margin:-40vh 0 0 -40vh;--c:rgba(255,20,40,.6);' + a('cAura', 1.6, 6.0));
+      h += '<img class="raban" src="cine/raban.webp" alt="" style="' + a('cLeve', 1.8, 6.0) + '">';
+      h += d('noirfin', '--t:8.6s');
+      plus(0.2, function () { Son.grondement(2.2, 0.32); });
+      plus(2.2, function () { Son.boum(1); });
+      plus(2.6, function () { Son.souffle(1.6, 900, 300, 0.15); });
+      plus(4.0, function () { Son.grondement(2, 0.4); });
+      plus(5.9, function () { Son.boum(1); Son.eclat(0.22); });
+    } else {
+      h += '<img class="fond" src="cine/fond-raban.jpg" alt="">' + d('voile', 'opacity:.55') + d('voile', 'opacity:0;' + a('cSombre', 1.5, 7));
+      h += d('lueur', 'left:50%;top:50%;width:80vh;height:80vh;margin:-40vh 0 0 -40vh;--c:rgba(255,20,40,.55);' + a('cEteint', 2, 1.5));
+      h += '<img class="raban" src="cine/raban.webp" alt="" style="' + a('cDefait', 2.2, 1.3, 'ease-in') + '">';
+      h += d('boule', a('cBoule', 4.6, 1.2, 'linear'), d('lueur', 'left:50%;top:50%;width:44vmin;height:44vmin;margin:-22vmin 0 0 -22vmin;--c:rgba(255,30,50,.95);opacity:1')
+        + d('coeur') + d('anneau', 'animation:cTourne 1.4s linear infinite') + d('anneau', 'animation:cTourne 2.1s linear infinite reverse;transform:rotate(60deg)'));
+      h += d('flash', 'background:#ff9aa8;--t:4.85s');
+      var H = [['🗡️', '#5fcf86'], ['🎵', '#ff8fb3'], ['📜', '#6cb6ff'], ['⚗️', '#b48cff']];
+      H.forEach(function (x, k) {
+        var dx = (20 + 20 * k - 50) + 'vw', mx = ((20 + 20 * k - 50) / 2 + (k - 1.5) * 8) + 'vw', t = 4.95 + k * 0.15;
+        h += d('eclat', '--dx:' + dx + ';--dy:52vh;--mx:' + mx + ';--my:-12vh;' + a('cFile', 1, t, 'ease-in'));
+        h += d('tete', 'left:' + (20 + 20 * k) + 'vw;--c:' + x[1] + ';' + a('cTete', 0.8, 3.6),
+          d('lueur', 'left:50%;top:50%;width:34vmin;height:34vmin;margin:-17vmin 0 0 -17vmin;--c:rgba(255,40,60,.9);' + a('cRouge', 2.6, t + 0.95, 'ease-out'))
+          + d('rond', a('cTouche', 0.5, t + 0.95), x[0]));
+        plus(t, function () { Son.souffle(1, 500, 2400, 0.2); });
+        plus(t + 0.95, function () { Son.choc(0.55); Son.boum(0.3); });
+      });
+      h += d('noirfin', '--t:8.4s;animation-duration:1.8s');
+      plus(0.2, function () { Son.grondement(3.2, 0.28); });
+      plus(1.4, function () { Son.souffle(2.4, 2000, 300, 0.2); });
+      plus(4.85, function () { Son.eclat(0.25); });
     }
-    var kc = lis((t - 4.2) / 1.6);   // (le cristal rouge, au fond)
-    if (t > 4.2 && t < 6.5) { var rr = M * 0.09 * (1 + 0.15 * Math.sin(t * (8 + 14 * kc))); une('cr', 0, function () { Son.grondement(2.4, 0.45); });
-      g.save(); g.translate(cx, cy); g.globalAlpha = kc; g.fillStyle = 'rgba(190,20,40,0.85)'; g.beginPath(); g.moveTo(0, -rr * 1.8); g.lineTo(rr * 0.7, 0); g.lineTo(0, rr * 1.3); g.lineTo(-rr * 0.7, 0); g.closePath(); g.fill();
-      g.strokeStyle = 'rgba(255,140,150,0.9)'; g.lineWidth = 2; g.stroke(); g.restore(); lueur(cx, cy, rr * 4 * kc, 'rgba(255,30,50,1)', kc * 0.8); }
-    if (t > 6.5) { une('crb', 0, function () { Son.boum(1.2, true); Son.eclat(0.25); etincelles(cx, cy, 110, 800, '255,60,80', 1.6); }); }
-    if (t > 6.7) {   // (Raban se lève)
-      var kr = lis((t - 6.7) / 1.8), img = IM['raban.webp'];
-      lueur(cx, cy + M * 0.1, M * 0.55 * kr, 'rgba(255,20,40,1)', 0.55 * kr * (0.8 + 0.2 * Math.sin(t * 6)));
-      if (img && img.complete && img.naturalWidth) { var hr = Math.min(H * 0.62, M * 0.95) * (0.7 + 0.3 * kr), wr = hr * img.naturalWidth / img.naturalHeight;
-        g.save(); g.globalAlpha = kr; g.drawImage(img, cx - wr / 2, cy + M * 0.32 - hr * (0.5 + 0.25 * kr), wr, hr); g.restore();
-        var yt = cy + M * 0.32 - hr * (0.5 + 0.25 * kr); lueur(cx - wr * 0.035, yt + hr * 0.11, wr * 0.05, 'rgba(255,40,30,1)', kr); lueur(cx + wr * 0.035, yt + hr * 0.11, wr * 0.05, 'rgba(255,40,30,1)', kr); }
-      for (var q = 0; q < 3; q++) { var a = t * 2 + q * 2.1; parts.push({ x: cx + Math.cos(a) * M * 0.25, y: cy + M * 0.12 + Math.sin(a) * M * 0.12, vx: -Math.sin(a) * 60, vy: -30, t: 0, vie: 1.2, r: 2, c: '255,60,70', gr: -0.05 }); }
-    }
-    particules(1 / 60);
-    g.restore();
-    voile(t > 2.3 && t < 2.9 ? (2.9 - t) / 0.6 * 0.85 : t > 6.5 && t < 7.1 ? (7.1 - t) / 0.6 * 0.7 : 0, t < 4 ? 'rgba(255,210,150,A)' : 'rgba(255,120,130,A)');
-    voile(1 - lis(t / 0.8));
-    return t > 9.4 ? lis((t - 9.4) / 1.0) : 0;
+    return h;
   }
-  /* 3 — Raban vaincu : une boule d'énergie, qui entre dans nos têtes */
-  var TETES = null;
-  function cine3(t) {
-    g.save(); secousse(t > 4.9 && t < 5.4 ? 10 : t < 1 ? 4 : 0);
-    fond(IM['fond-raban.jpg'], t, 1.2, 0.55 + 0.35 * lis((t - 7) / 2), 0.5, 0.45);
-    var M = Math.min(W, H), cx = W / 2, img = IM['raban.webp'], hr = Math.min(H * 0.66, M), kd = lis((t - 0.8) / 2.6);
-    var bx = cx, by = H * 0.38 - M * 0.08 * lis((t - 3.4) / 1.4), rb = M * (0.02 + 0.07 * kd) * (1 + 0.12 * Math.sin(t * 11));
-    une('d', -t, function () { Son.grondement(3.5, 0.3); Son.souffle(3, 2000, 300, 0.25); });
-    if (img && img.complete && img.naturalWidth && kd < 1) { var wr = hr * img.naturalWidth / img.naturalHeight, x = cx - wr / 2 + (Math.random() - 0.5) * 6 * (1 - kd), y = H * 0.38 - hr * 0.3;
-      lueur(cx, H * 0.45, M * 0.5, 'rgba(255,20,40,1)', 0.35 * (1 - kd) * (0.7 + 0.3 * Math.random()));
-      g.save(); g.globalAlpha = 1 - kd; g.drawImage(img, x, y, wr, hr); g.restore();
-      if (t > 0.8) for (var q = 0; q < 6; q++) parts.push({ x: x + Math.random() * wr, y: y + Math.random() * hr, vx: 0, vy: 0, vers: { x: bx, y: by }, t: 0, vie: 1.1, r: 2 + Math.random() * 2, c: '255,70,80' }); }
-    if (t > 0.8 && t < 5.1) {   // (la boule)
-      lueur(bx, by, rb * 5, 'rgba(255,30,50,1)', 0.7); lueur(bx, by, rb * 1.6, 'rgba(255,210,210,1)', 0.9);
-      g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(255,120,130,0.8)'; g.lineWidth = 1.6;
-      for (var e = 0; e < 3; e++) { var a0 = t * (4 + e) + e * 2; g.beginPath(); g.ellipse(bx, by, rb * 2.2, rb * 0.9, a0, 0, 6.283); g.stroke(); } g.restore();
-      une('boule', 3.4 - t, function () { Son.eclat(0.3); Son.grondement(2.2, 0.35); });
-    }
-    if (!TETES || TETES.W !== W || TETES.H !== H) { TETES = HEROS.map(function (h, i) { return { h: h, x: W * (0.2 + 0.2 * i), y: H * 0.84, f: 0 }; }); TETES.W = W; TETES.H = H; }
-    var kt = lis((t - 3.6) / 0.9), R = M * 0.07;
-    TETES.forEach(function (T, i) {   // (nos quatre têtes)
-      var d0 = 5.3 + i * 0.16, u = (t - d0) / 1.05;
-      if (u > 0 && u < 1) {   // (l'éclat qui file vers sa tête)
-        var e = lis(u), mx = (bx + T.x) / 2 + (i - 1.5) * W * 0.12, my = Math.min(by, T.y) - M * 0.25, px = (1 - e) * (1 - e) * bx + 2 * (1 - e) * e * mx + e * e * T.x, py = (1 - e) * (1 - e) * by + 2 * (1 - e) * e * my + e * e * T.y;
-        lueur(px, py, M * 0.06, 'rgba(255,40,60,1)', 0.9); lueur(px, py, M * 0.018, 'rgba(255,230,230,1)', 1);
-        parts.push({ x: px, y: py, vx: 0, vy: 0, t: 0, vie: 0.5, r: 3, c: '255,80,90', gr: 0 });
-        une('part' + i, 0, function () { Son.souffle(1.1, 500, 2600, 0.3); });
-      }
-      if (u >= 1) une('t' + i, 0, function () { T.f = 1; Son.choc(0.6); Son.boum(0.35, true); etincelles(T.x, T.y, 30, 300, '255,70,80', 0.9); });
-      T.f = Math.max(0, T.f - 1 / 60 * 0.8);
-      var rouge = u >= 1 ? 0.55 + 0.45 * Math.sin((t - d0) * 5) * Math.exp(-(t - d0 - 1) * 0.3) : 0;
-      g.save(); g.globalAlpha = kt; g.translate(T.x + (T.f > 0.5 ? (Math.random() - 0.5) * 8 : 0), T.y + (1 - kt) * M * 0.2);
-      lueur(0, 0, R * 2.2, u >= 1 ? 'rgba(255,40,60,1)' : 'rgba(255,255,255,0.6)', u >= 1 ? 0.5 + 0.5 * T.f : 0.25);
-      g.fillStyle = '#14101e'; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill();
-      g.lineWidth = Math.max(3, R * 0.12); g.strokeStyle = u >= 1 ? 'rgb(255,' + Math.round(60 + 120 * (1 - rouge)) + ',' + Math.round(70 + 100 * (1 - rouge)) + ')' : T.h.c; g.stroke();
-      g.font = Math.round(R * 1.05) + 'px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(T.h.ic, 0, R * 0.04);
-      g.restore();
-    });
-    une('fond', 8.6 - t, function () { Son.boum(0.5, true); });
-    particules(1 / 60);
-    g.restore();
-    voile(t > 4.9 && t < 5.5 ? (5.5 - t) / 0.6 * 0.6 : 0, 'rgba(255,150,160,A)');
-    voile(1 - lis(t / 0.8));
-    return t > 8.6 ? lis((t - 8.6) / 2.2) : 0;   // (tout finit sur du noir)
+  function rideau() {   // (l'écran passe au noir, en 0,6 s)
+    box.innerHTML = ''; box.style.transition = 'none'; box.style.opacity = '0'; box.classList.add('on'); void box.offsetWidth;
+    box.style.transition = 'opacity .6s'; box.style.opacity = '1';
   }
-  function image(maint) {
-    if (!enCours) return;
-    var t = (maint - t0) / 1000, dt = Math.min(0.05, (maint - dernier) / 1000); dernier = maint;
-    g.setTransform(K, 0, 0, K, 0, 0);
-    var noir = n === 1 ? cine1(t) : n === 2 ? cine2(t) : cine3(t);
-    if (noir > 0) { g.setTransform(K, 0, 0, K, 0, 0); voile(noir); }
-    if (!noirFait && t > 1.25) { noirFait = true; if (quandNoir) quandNoir(); }   // (la cinématique couvre tout : l'ancienne page s'en va)
-    if (t >= DUREE[n]) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height); var f = quandFini; quandFini = null; if (f) f(); if (n === 3) enCours = false; return; }
-    requestAnimationFrame(image);
+  function jouer(n, quandFini) {
+    Son.ouvrir(); minuteurs.forEach(clearTimeout); minuteurs = []; enCours = true; fin = quandFini;
+    if (!box.classList.contains('on')) rideau();
+    box.innerHTML = construire(n);
+    plus(DUREE[n], function () { enCours = false; var f = fin; fin = null; if (f) f(); });
   }
-  function voir(phase, t) {   // (pour les essais : l'image de la cinématique au temps t, sans son)
-    taille(); cv.classList.add('on'); cv.style.opacity = '1'; n = phase; parts = []; sons = {}; TU = [];
-    for (var tt = 0; tt <= t + 1e-6; tt += 1 / 30) { g.setTransform(K, 0, 0, K, 0, 0); var noir = n === 1 ? cine1(tt) : n === 2 ? cine2(tt) : cine3(tt); if (noir > 0) { g.setTransform(K, 0, 0, K, 0, 0); voile(noir); } }
+  function cacher() {
+    minuteurs.forEach(clearTimeout); minuteurs = []; enCours = false;
+    box.style.transition = 'opacity .5s'; box.style.opacity = '0';
+    setTimeout(function () { if (enCours) return; box.classList.remove('on'); box.innerHTML = ''; box.style.opacity = ''; box.style.transition = ''; }, 520);
   }
-  return { jouer: jouer, cacher: cacher, charger: charger, voir: voir, get enCours() { return enCours; } };
+  function voir(n, t) {   // (pour les essais : l'image de la cinématique n au temps t, sans son)
+    minuteurs.forEach(clearTimeout); minuteurs = []; box.style.transition = 'none'; box.style.opacity = '1'; box.classList.add('on');
+    box.innerHTML = construire(n); minuteurs.forEach(clearTimeout); minuteurs = [];
+    (box.getAnimations ? box.getAnimations({ subtree: true }) : []).forEach(function (x) { x.pause(); x.currentTime = t * 1000; });
+  }
+  return { jouer: jouer, cacher: cacher, rideau: rideau, charger: charger, voir: voir, get enCours() { return enCours; } };
 })();
 window.E10 = { E: E, Cine: Cine, pontDe: pontDe };
 })();
