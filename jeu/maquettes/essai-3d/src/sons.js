@@ -61,7 +61,7 @@ const coup = (t, f, dur, g, d, o) => A.choc(t, Object.assign({ f: f * 1.7, f2: f
    montées sont au plus fort : sons/sons.json) */
 const ECH = {}; let INFOS = {};
 /* leurs forces, les unes par rapport aux autres (ils arrivent tous à la même force : ce que fait Grosbec est le plus fort, les petits gestes les plus doux) */
-const FORCE = { tic: 0.35, saut: 0.4, atterrir: 0.45, orbePrise: 0.6, touche: 0.5, reparateur: 0.9, reparateurRayon: 1.0, soinArmure: 0.55, coqueBat: 0.85, mainGlace: 0.8, mainFeu: 0.8,
+const FORCE = { tic: 0.35, saut: 0.4, atterrir: 0.45, orbePrise: 0.6, touche: 0.5, reparateur: 0.9, reparateurRayon: 1.0, soinArmure: 0.275, repare: 0.275,   /* (Romain, 10 h 13 : « mets 2 ou 3 sons différents » : quand il répare sous la bulle, trois sons tirés au hasard — clé, soudure, petit marteau ; à la même force réduite) */   /* (8 déc., 10 h 13, Romain : « le son de réparation, baisse-le de 50 % » : 0,55 → 0,275) */ coqueBat: 0.85, mainGlace: 0.8, mainFeu: 0.8,
   rayonCoupe: 0.7, blesse: 0.75, soin: 0.7, alchPart: 0.75, partGlace: 0.75, sagePartGlace: 0.8, impactGlace: 0.8, alchImpactGlace: 0.85, impactCristal: 0.8, impactBulle: 1.0,
   bardePart: 0.35, cristalChute: 1.0, cristalBrise: 0.85, cristalCraque: 0.7, cristalSiffle: 0.55, chuteSiffle: 0.45, rocheImpact: 0.85, cristauxAppel: 0.85, coupAnnonce: 0.9, coupImpact: 1.05, coupFissures: 1.0, coupBoum: 1.2,
   pasRobot: 1.05, vagueAnnonce: 0.6, vague: 1.1, servo: 0.55, crevasses: 1.15, fin: 1.15, coqueExplose: 1.1, tiers2: 1.05, tiers3: 1.1, combat: 0.9,
@@ -271,6 +271,7 @@ const VRAIS = {
     if (H) { try { tenir(H.g.gain, t); H.g.gain.setValueAtTime(H.v * 0.35, t); H.g.gain.exponentialRampToValueAtTime(H.v * 1.1, t + D); } catch (_) {} }
     EN_COURS.doigts = H; return !!H; },
   doigtsBoum(t, o) { finirSon(EN_COURS.doigts, t, 0.2); EN_COURS.doigts = null; return !!vrai(t, 'doigtsBoum', { rev: 0.3 }); },
+  repare(t, o) { return !!vrai(t, variante('repare'), { pan: o.pan || 0, varie: 0.06 }); },
   cristalCraque(t, o) { return !!vrai(t, variante('cristalCraque'), { pan: o.pan || 0, varie: 0.12, g: o.g ?? 1 }); },
   cristalBrise(t, o) { return !!vrai(t, variante('cristalBrise'), { pan: o.pan || 0, rev: 0.3, varie: 0.1, g: o.g ?? 1 }); },
 };
@@ -347,6 +348,7 @@ const TABLE = {
   doigtsBoum(t) { const d = prise(t, { rev: 0.5 }, 1.4); coup(t, 90, 0.3, 0.6, d); br(t, { lp: 3200, env: A.perc(0.004, 0.5), g: 0.3, rugueux: 0.9, rugVit: 8 }, d); },
   rayonCoupe(t) { const d = prise(t, { g: 6, rev: 0.3 }, 0.6); br(t, { bp: 1500, bq: 1.5, env: A.perc(0.004, 0.25), g: 0.12, rugueux: 0.9 }, d); },
   soinArmure(t) { const d = prise(t, { g: 2.6, rev: 0.4 }, 0.9); cloche(t, 392, 0.7, 0.04, d); cloche(t + 0.08, 523, 0.7, 0.03, d); },
+  repare(t) { const d = prise(t, { g: 1.3, rev: 0.4 }, 0.9); cloche(t, 523, 0.5, 0.03, d); cloche(t + 0.07, 659, 0.5, 0.025, d); },
   coqueAnnonce(t) { const d = prise(t, { g: 2.4, rev: 0.4 }, 1.2); tn(t, { type: 'sawtooth', f: 55, f2: 82, gl: 0.7, env: [[0, 0], [0.2, 1], [0.75, 0]], g: 0.1, trem: [20, 0.8], lp: 380 }, d); },
   coque(t) { const d = prise(t, { rev: 0.5 }, 1.6); coup(t, 70, 0.3, 0.6, d, { blp: 800 }); tn(t, { f: 110, f2: 220, gl: 0.35, env: [[0, 0], [0.3, 1], [1.2, 0]], g: 0.16 }, d); metal(t + 0.1, 220, 1.4, 0.1, d); },
   coqueBat(t, o) { const u = o.u || 0, d = prise(t, { g: 1.6, rev: 0.3 }, 0.6); A.tambour(t, { f: 74 + 26 * u, d: 0.28, g: 0.14 + 0.3 * u }, d); },
@@ -360,7 +362,7 @@ const TABLE = {
   victoire(t) { const d = prise(t, { rev: 0.5 }, 3); [[62, 0], [66, 0.16], [69, 0.32], [74, 0.48], [78, 0.72], [81, 0.72], [74, 0.72]].forEach(([m, x]) => luth(t + x, m, 0.28, d)); cloche(t + 0.72, N(86), 2, 0.04, d); }
 };
 /* le plus petit écart entre deux fois le même son (plusieurs cristaux, plusieurs coups le même instant : pas de brouillard de bruit) */
-const ECART = { cristalChute: 0.07, cristalSiffle: 0.05, chuteSiffle: 0.08, rocheImpact: 0.1, tic: 0.3, blesse: 0.12, impact: 0.05, touche: 0.03, soinArmure: 0.8, reparateur: 0.3, coqueBat: 0.12, atterrir: 0.1, anneaux: 0.3, servo: 0.6, cristalCraque: 0.1, cristalBrise: 0.1 };
+const ECART = { cristalChute: 0.07, cristalSiffle: 0.05, chuteSiffle: 0.08, rocheImpact: 0.1, tic: 0.3, blesse: 0.12, impact: 0.05, touche: 0.03, soinArmure: 0.8, repare: 0.8, reparateur: 0.3, coqueBat: 0.12, atterrir: 0.1, anneaux: 0.3, servo: 0.6, cristalCraque: 0.1, cristalBrise: 0.1 };
 
 export function son(nom, o) {
   SONS.joues[nom] = (SONS.joues[nom] || 0) + 1; SONS.dernier = nom;

@@ -1,4 +1,4 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 10 h 05 ; essai en vraie 3D : 8 décembre, 9 h 51)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 10 h 22 ; essai en vraie 3D : 8 décembre, 10 h 19)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
@@ -53,6 +53,9 @@ GitHub : commit `c5e1a6d`. **Attendu de Romain** : les sons et la voix lui plais
 **Droits des sons (Romain, 8 déc. 0 h 20)** : on garde les sons Epidemic Sound tant que le jeu reste familial ; **avant toute vente**, ils ne
 sont très probablement pas couverts (abonnement Business d'Epidemic Sound, ou les refaire avec des banques pour jeux comme Sonniss) —
 Bible § 18.35.
+
+**8 décembre, 10 h 19 — ESSAI EN VRAIE 3D : LE SON DE RÉPARATION (EN LIGNE, version `1796721586-0823`)** — `soinArmure` à 0,275 au lieu de
+0,55 ; sous la bulle, `son('repare')` tire au hasard `repare`, `repare2`, `repare3` (Mirelo, `choix.json` : 8). README de l'essai et Bible § 18.21.
 
 **8 décembre, 9 h 51 — ESSAI EN VRAIE 3D : SOUS LA BULLE, GROSBEC RÉPARE ; « ATTENDS TES AMIS » ET « GO ! » (EN LIGNE, version `1796719860-8683`)** —
 décidé à la voix ce matin (les tablettes ne sont pas reliées) : sous la bulle plus d'attaque, il répare 15 % en 1 min (« +5 » toutes les 2 s),

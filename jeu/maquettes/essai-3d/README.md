@@ -1239,6 +1239,17 @@ Romain, par écrit, 16 h 14, après avoir rejoué la version de 15 h 49 : « La 
   préparé en cours de jeu) ; photos : `captures/retours-6dec/2-*.jpg`, `7-*.jpg`. **Pas vérifié** : sur un vrai téléphone ; la
   difficulté du deuxième tiers avec deux orbes (personne n'y a joué).
 
+### Le son de la réparation : moitié moins fort, trois sons différents (8 décembre ; en ligne à 10 h 19, version 1796721586-0823)
+
+Romain, 10 h 13 : « Le son de réparation, baisse-le de 50 %. » « Mets 2 ou 3 sons différents. »
+- `soinArmure` (le « + » quand un robot ou une lanterne le soigne) : force 0,55 → 0,275 (`FORCE`, `src/sons.js`).
+- Sous la bulle, il répare avec **trois sons tirés au hasard** (`repare`, `repare2`, `repare3` : une clé qui serre un boulon, une soudure qui
+  crépite, un petit marteau ; jamais deux fois le même de suite), à la même force réduite (0,275), un peu à gauche ou à droite selon le côté
+  du « +5 ». Faits avec Mirelo (6 essais à 1,5 s, environ 3 crédits ; 3 presque muets jetés ; `origine/sons-higgsfield/8dec/soinCle…`,
+  `soinSoudure…`, `soinMarteau…`, `requetes-8dec.json` index 400 à 405 ; spectres : `captures/sons-8dec/soin-variantes.png`). Dans la feuille
+  des sons (« nouveau »). ⚠ L'ancien `soinArmure` est surtout un souffle (bruit large) : à noter dans la feuille.
+- Vérifié : 170 sons chargés, 5 sons de réparation en 10 s, tous des vrais sons, aucune erreur.
+
 ### Sous la bulle, Grosbec répare ; « Attends tes amis » et le bouton GO (8 décembre ; en ligne à 9 h 51, version 1796719860-8683)
 
 Romain, à la voix (8 déc. matin) : les tablettes ne sont pas reliées, chacune bat son tiers à son heure ; il faut que les quatre combats

@@ -1,1736 +1,1802 @@
 [
-{
-"index": 0,
-"nom": "saut",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a quick light jump of a small person: a soft cloth flutter and a short airy whoosh pushing off a stone floor, starts immediately, very short, no voice",
-"duration": 0.8
-}
-},
-{
-"index": 1,
-"nom": "saut",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a quick light jump of a small person: a soft cloth flutter and a short airy whoosh pushing off a stone floor, starts immediately, very short, no voice",
-"duration": 0.8
-}
-},
-{
-"index": 2,
-"nom": "atterrir",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a small person landing lightly on stone pavement: one soft dull thud of leather boots with a gentle gritty scuff, starts immediately, short, no voice",
-"duration": 0.8
-}
-},
-{
-"index": 3,
-"nom": "atterrir",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a small person landing lightly on stone pavement: one soft dull thud of leather boots with a gentle gritty scuff, starts immediately, short, no voice",
-"duration": 0.8
-}
-},
-{
-"index": 4,
-"nom": "soin",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a warm healing spell: soft shimmering bells and a gentle rising airy sparkle like magic dust, calm and bright, fades out smoothly to silence, no melody",
-"duration": 2.2
-}
-},
-{
-"index": 5,
-"nom": "soin",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a warm healing spell: soft shimmering bells and a gentle rising airy sparkle like magic dust, calm and bright, fades out smoothly to silence, no melody",
-"duration": 2.2
-}
-},
-{
-"index": 6,
-"nom": "mort",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a small hero knocked out: a soft body fall on stone with cloth rustle, then a low gentle magical whoom fading away slowly, not scary, no voice",
-"duration": 3.0
-}
-},
-{
-"index": 7,
-"nom": "mort",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a small hero knocked out: a soft body fall on stone with cloth rustle, then a low gentle magical whoom fading away slowly, not scary, no voice",
-"duration": 3.0
-}
-},
-{
-"index": 8,
-"nom": "releve",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a magical revival: a soft rising shimmer of light and gentle chimes swelling upward, ending with a warm airy swoosh, fades out smoothly to silence",
-"duration": 2.8
-}
-},
-{
-"index": 9,
-"nom": "releve",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a magical revival: a soft rising shimmer of light and gentle chimes swelling upward, ending with a warm airy swoosh, fades out smoothly to silence",
-"duration": 2.8
-}
-},
-{
-"index": 10,
-"nom": "bardePart",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a soft magical whoosh of a spell flying away, airy and shimmering, light sparkle trail, fades out smoothly to silence",
-"duration": 1.6
-}
-},
-{
-"index": 11,
-"nom": "bardePart",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a soft magical whoosh of a spell flying away, airy and shimmering, light sparkle trail, fades out smoothly to silence",
-"duration": 1.6
-}
-},
-{
-"index": 12,
-"nom": "partGlace",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "an ice javelin launched: a sharp cold whoosh with crystalline tinkling sparkles trailing away, fades out smoothly to silence",
-"duration": 1.6
-}
-},
-{
-"index": 13,
-"nom": "partGlace",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "an ice javelin launched: a sharp cold whoosh with crystalline tinkling sparkles trailing away, fades out smoothly to silence",
-"duration": 1.6
-}
-},
-{
-"index": 14,
-"nom": "partFeu",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a fireball launched: a deep roaring fire whoosh rushing away into the distance, crackling embers trailing, fades out smoothly to silence",
-"duration": 2.0
-}
-},
-{
-"index": 15,
-"nom": "partFeu",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a fireball launched: a deep roaring fire whoosh rushing away into the distance, crackling embers trailing, fades out smoothly to silence",
-"duration": 2.0
-}
-},
-{
-"index": 16,
-"nom": "impactGlace",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "an ice javelin smashing into heavy iron armor: a sudden sharp metallic clang right at the very start with ice shattering into tinkling shards, the ring decays smoothly",
-"duration": 2.2
-}
-},
-{
-"index": 17,
-"nom": "impactGlace",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "an ice javelin smashing into heavy iron armor: a sudden sharp metallic clang right at the very start with ice shattering into tinkling shards, the ring decays smoothly",
-"duration": 2.2
-}
-},
-{
-"index": 18,
-"nom": "impactFeu",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a fireball exploding against heavy iron armor: a sudden punchy fiery whoomp right at the very start with a dull metal clang, then crackling flames dying out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 19,
-"nom": "impactFeu",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a fireball exploding against heavy iron armor: a sudden punchy fiery whoomp right at the very start with a dull metal clang, then crackling flames dying out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 20,
-"nom": "impactCristal",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a magic spell bouncing off a big crystal: a sudden bright glassy ping right at the very start, a resonant crystal ring, a few tiny chips tinkling, decays smoothly",
-"duration": 2.0
-}
-},
-{
-"index": 21,
-"nom": "impactCristal",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a magic spell bouncing off a big crystal: a sudden bright glassy ping right at the very start, a resonant crystal ring, a few tiny chips tinkling, decays smoothly",
-"duration": 2.0
-}
-},
-{
-"index": 22,
-"nom": "sageChargeGlace",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a wizard charging an ice spell at the tip of his staff: a soft frosty shimmer slowly growing, crystalline tinkles getting brighter and louder until the end, smooth",
-"duration": 2.1
-}
-},
-{
-"index": 23,
-"nom": "sageChargeGlace",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a wizard charging an ice spell at the tip of his staff: a soft frosty shimmer slowly growing, crystalline tinkles getting brighter and louder until the end, smooth",
-"duration": 2.1
-}
-},
-{
-"index": 24,
-"nom": "sageChargeFeu",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a wizard drawing a glowing fire rune in the air: a warm magical fire hum slowly building, soft crackles and a rising whoosh of flame, louder and louder until the end, smooth",
-"duration": 3.6
-}
-},
-{
-"index": 25,
-"nom": "sageChargeFeu",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a wizard drawing a glowing fire rune in the air: a warm magical fire hum slowly building, soft crackles and a rising whoosh of flame, louder and louder until the end, smooth",
-"duration": 3.6
-}
-},
-{
-"index": 26,
-"nom": "sageSoin",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a wizard casting a healing spell: a soft warm airy shimmer rising, gentle glassy chimes swelling, calm and bright, smooth, ends softly",
-"duration": 2.6
-}
-},
-{
-"index": 27,
-"nom": "sageSoin",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a wizard casting a healing spell: a soft warm airy shimmer rising, gentle glassy chimes swelling, calm and bright, smooth, ends softly",
-"duration": 2.6
-}
-},
-{
-"index": 28,
-"nom": "sagePartGlace",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "an ice shard flung from a magic staff: a fast sharp icy swish with a crystalline ring trailing away, fades out smoothly to silence",
-"duration": 1.6
-}
-},
-{
-"index": 29,
-"nom": "sagePartGlace",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "an ice shard flung from a magic staff: a fast sharp icy swish with a crystalline ring trailing away, fades out smoothly to silence",
-"duration": 1.6
-}
-},
-{
-"index": 30,
-"nom": "sagePartFeu",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a spinning wheel of magic fire thrown forward: a whirling rotating flame whoosh flying away, fades out smoothly to silence",
-"duration": 2.0
-}
-},
-{
-"index": 31,
-"nom": "sagePartFeu",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a spinning wheel of magic fire thrown forward: a whirling rotating flame whoosh flying away, fades out smoothly to silence",
-"duration": 2.0
-}
-},
-{
-"index": 32,
-"nom": "alchChargeGlace",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "an alchemist shaking a small glass potion vial: cold liquid sloshing and fizzing, small glass clinks, bubbling getting faster until the end, smooth",
-"duration": 2.1
-}
-},
-{
-"index": 33,
-"nom": "alchChargeGlace",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "an alchemist shaking a small glass potion vial: cold liquid sloshing and fizzing, small glass clinks, bubbling getting faster until the end, smooth",
-"duration": 2.1
-}
-},
-{
-"index": 34,
-"nom": "alchChargeFeu",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "an alchemist preparing a fire potion: a cork pops, liquid poured into a glass flask, then a fuse fizzing and a small flame crackling louder and louder until the end",
-"duration": 3.6
-}
-},
-{
-"index": 35,
-"nom": "alchChargeFeu",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "an alchemist preparing a fire potion: a cork pops, liquid poured into a glass flask, then a fuse fizzing and a small flame crackling louder and louder until the end",
-"duration": 3.6
-}
-},
-{
-"index": 36,
-"nom": "alchSoin",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "an alchemist drinking a healing potion: a cork pop, two gulps from a glass vial, then a soft bubbly magical sparkle, fades out smoothly to silence",
-"duration": 2.6
-}
-},
-{
-"index": 37,
-"nom": "alchSoin",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "an alchemist drinking a healing potion: a cork pop, two gulps from a glass vial, then a soft bubbly magical sparkle, fades out smoothly to silence",
-"duration": 2.6
-}
-},
-{
-"index": 38,
-"nom": "alchPart",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a glass potion bottle thrown hard: a fast spinning whoosh flying away, fades out smoothly to silence",
-"duration": 1.4
-}
-},
-{
-"index": 39,
-"nom": "alchPart",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a glass potion bottle thrown hard: a fast spinning whoosh flying away, fades out smoothly to silence",
-"duration": 1.4
-}
-},
-{
-"index": 40,
-"nom": "alchImpactGlace",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a glass potion bottle shattering on iron armor: a sudden crisp glass smash right at the very start, then an icy freezing crackle and frost hiss, fades out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 41,
-"nom": "alchImpactGlace",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a glass potion bottle shattering on iron armor: a sudden crisp glass smash right at the very start, then an icy freezing crackle and frost hiss, fades out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 42,
-"nom": "alchImpactFeu",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a fire potion bottle shattering on iron armor: a sudden glass smash right at the very start and a fiery whoomp burst, flames crackling then dying out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 43,
-"nom": "alchImpactFeu",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a fire potion bottle shattering on iron armor: a sudden glass smash right at the very start and a fiery whoomp burst, flames crackling then dying out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 44,
-"nom": "cristauxAppel",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a giant iron golem summoning crystals from the night sky: a deep magical hum swelling upward with bright crystalline shimmer gathering, louder and louder, ending in a sparkling flash",
-"duration": 3.0
-}
-},
-{
-"index": 45,
-"nom": "cristauxAppel",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a giant iron golem summoning crystals from the night sky: a deep magical hum swelling upward with bright crystalline shimmer gathering, louder and louder, ending in a sparkling flash",
-"duration": 3.0
-}
-},
-{
-"index": 46,
-"nom": "cristalChute",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a huge crystal spike crashing into stone pavement: a sudden heavy thud right at the very start with a bright glassy ring and stone cracking, then a short rumble fading out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 47,
-"nom": "cristalChute",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a huge crystal spike crashing into stone pavement: a sudden heavy thud right at the very start with a bright glassy ring and stone cracking, then a short rumble fading out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 48,
-"nom": "cristalChute2",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a giant crystal falling from the sky and planting into a stone floor: a sudden deep crunchy impact right at the very start, crystalline chiming, small stones scattering, fades out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 49,
-"nom": "cristalChute2",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a giant crystal falling from the sky and planting into a stone floor: a sudden deep crunchy impact right at the very start, crystalline chiming, small stones scattering, fades out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 50,
-"nom": "cristalChute3",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a big crystal shard slamming into the ground: a sudden punchy low boom right at the very start with a glassy shimmer ringing after it, a little gravel, fades out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 51,
-"nom": "cristalChute3",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a big crystal shard slamming into the ground: a sudden punchy low boom right at the very start with a glassy shimmer ringing after it, a little gravel, fades out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 52,
-"nom": "cristalCraque2",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "thick crystal slowly cracking under pressure: sharp tinkling fissure sounds, crisp glassy creaks and snaps spreading, no hiss, no wind",
-"duration": 2.0
-}
-},
-{
-"index": 53,
-"nom": "cristalCraque2",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "thick crystal slowly cracking under pressure: sharp tinkling fissure sounds, crisp glassy creaks and snaps spreading, no hiss, no wind",
-"duration": 2.0
-}
-},
-{
-"index": 54,
-"nom": "cristalCraque4",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a big crystal fracturing: high crisp crack lines spreading fast, tiny glassy snaps and creaks, no hiss, no wind",
-"duration": 2.0
-}
-},
-{
-"index": 55,
-"nom": "cristalCraque4",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a big crystal fracturing: high crisp crack lines spreading fast, tiny glassy snaps and creaks, no hiss, no wind",
-"duration": 2.0
-}
-},
-{
-"index": 56,
-"nom": "cristalBrise2",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a large crystal bursting apart: a sudden bright glassy crash right at the very start, then many crystal pieces raining and tinkling on a stone floor, fades out smoothly",
-"duration": 3.0
-}
-},
-{
-"index": 57,
-"nom": "cristalBrise2",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a large crystal bursting apart: a sudden bright glassy crash right at the very start, then many crystal pieces raining and tinkling on a stone floor, fades out smoothly",
-"duration": 3.0
-}
-},
-{
-"index": 58,
-"nom": "cristalBrise3",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a huge crystal shattering into pieces: a sudden sharp glassy break right at the very start, then crystal fragments bouncing and tinkling on stone, fades out smoothly",
-"duration": 3.0
-}
-},
-{
-"index": 59,
-"nom": "cristalBrise3",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a huge crystal shattering into pieces: a sudden sharp glassy break right at the very start, then crystal fragments bouncing and tinkling on stone, fades out smoothly",
-"duration": 3.0
-}
-},
-{
-"index": 60,
-"nom": "chuteSiffle",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a short whoosh of a heavy rock falling fast from above, the air whistle rising quickly and stopping abruptly at the end",
-"duration": 0.8
-}
-},
-{
-"index": 61,
-"nom": "chuteSiffle",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a short whoosh of a heavy rock falling fast from above, the air whistle rising quickly and stopping abruptly at the end",
-"duration": 0.8
-}
-},
-{
-"index": 62,
-"nom": "chuteSiffle2",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a quick descending air swoosh of a falling stone, short and light, cut off abruptly at the end",
-"duration": 0.8
-}
-},
-{
-"index": 63,
-"nom": "chuteSiffle2",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a quick descending air swoosh of a falling stone, short and light, cut off abruptly at the end",
-"duration": 0.8
-}
-},
-{
-"index": 64,
-"nom": "chuteSiffle3",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a fast heavy swoosh coming down from the sky, getting louder quickly, short and airy, stops abruptly",
-"duration": 0.9
-}
-},
-{
-"index": 65,
-"nom": "chuteSiffle3",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a fast heavy swoosh coming down from the sky, getting louder quickly, short and airy, stops abruptly",
-"duration": 0.9
-}
-},
-{
-"index": 66,
-"nom": "rocheImpact",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a heavy boulder slamming onto stone pavement and breaking apart: a sudden deep crunchy thud right at the very start, rocks crumbling and gravel trickling, fades out smoothly",
-"duration": 2.0
-}
-},
-{
-"index": 67,
-"nom": "rocheImpact",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a heavy boulder slamming onto stone pavement and breaking apart: a sudden deep crunchy thud right at the very start, rocks crumbling and gravel trickling, fades out smoothly",
-"duration": 2.0
-}
-},
-{
-"index": 68,
-"nom": "coupAnnonce",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a giant iron golem raising its huge fist: a heavy mechanical servo groan and electric energy crackling and buzzing on the metal gauntlet, building up louder and louder until the very end",
-"duration": 3.0
-}
-},
-{
-"index": 69,
-"nom": "coupAnnonce",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a giant iron golem raising its huge fist: a heavy mechanical servo groan and electric energy crackling and buzzing on the metal gauntlet, building up louder and louder until the very end",
-"duration": 3.0
-}
-},
-{
-"index": 70,
-"nom": "coupImpact",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a giant iron fist slamming the stone ground: a massive deep boom right at the very start, the ground shaking, stones cracking, a long low rumble fading out smoothly",
-"duration": 3.0
-}
-},
-{
-"index": 71,
-"nom": "coupImpact",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a giant iron fist slamming the stone ground: a massive deep boom right at the very start, the ground shaking, stones cracking, a long low rumble fading out smoothly",
-"duration": 3.0
-}
-},
-{
-"index": 72,
-"nom": "coupFissures",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "the stone ground splitting open: crackling stone fissures spreading fast and glowing energy rising from below with a tense rumbling build-up, louder and louder until the end",
-"duration": 2.0
-}
-},
-{
-"index": 73,
-"nom": "coupFissures",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "the stone ground splitting open: crackling stone fissures spreading fast and glowing energy rising from below with a tense rumbling build-up, louder and louder until the end",
-"duration": 2.0
-}
-},
-{
-"index": 74,
-"nom": "mainGlace",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a giant raising a freezing hand: an icy magical gust of cold wind with crystalline shimmer and frost forming, fades out smoothly to silence",
-"duration": 3.0
-}
-},
-{
-"index": 75,
-"nom": "mainGlace",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a giant raising a freezing hand: an icy magical gust of cold wind with crystalline shimmer and frost forming, fades out smoothly to silence",
-"duration": 3.0
-}
-},
-{
-"index": 76,
-"nom": "givreBoucle",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "frost slowly spreading across a stone floor: continuous fine ice crackling and creaking with a soft cold hiss, steady and constant from start to end, no wind gusts, no hits",
-"duration": 10.0
-}
-},
-{
-"index": 77,
-"nom": "givreBoucle",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "frost slowly spreading across a stone floor: continuous fine ice crackling and creaking with a soft cold hiss, steady and constant from start to end, no wind gusts, no hits",
-"duration": 10.0
-}
-},
-{
-"index": 78,
-"nom": "pierreBoucle",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a stone floor glowing red hot: continuous soft sizzling and hissing heat, low steady crackling like embers, constant intensity from start to end, no hits",
-"duration": 8.0
-}
-},
-{
-"index": 79,
-"nom": "pierreBoucle",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a stone floor glowing red hot: continuous soft sizzling and hissing heat, low steady crackling like embers, constant intensity from start to end, no hits",
-"duration": 8.0
-}
-},
-{
-"index": 80,
-"nom": "bulle",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a big magical energy shield bubble forming around a giant: a deep resonant whoomp and a warm humming swell that settles and fades out smoothly",
-"duration": 3.5
-}
-},
-{
-"index": 81,
-"nom": "bulle",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a big magical energy shield bubble forming around a giant: a deep resonant whoomp and a warm humming swell that settles and fades out smoothly",
-"duration": 3.5
-}
-},
-{
-"index": 82,
-"nom": "coqueAnnonce",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a heavy iron foot stomping once on stone, then a magical energy shell charging up with an ominous rising hum",
-"duration": 2.0
-}
-},
-{
-"index": 83,
-"nom": "coqueAnnonce",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a heavy iron foot stomping once on stone, then a magical energy shell charging up with an ominous rising hum",
-"duration": 2.0
-}
-},
-{
-"index": 84,
-"nom": "coque",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a huge glowing energy shell closing around a giant: a deep whoomp and a resonant low hum, fades out smoothly to silence",
-"duration": 3.0
-}
-},
-{
-"index": 85,
-"nom": "coque",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a huge glowing energy shell closing around a giant: a deep whoomp and a resonant low hum, fades out smoothly to silence",
-"duration": 3.0
-}
-},
-{
-"index": 86,
-"nom": "coqueBat",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "one single deep heartbeat thump, heavy and ominous, with a short low decay, nothing else",
-"duration": 1.0
-}
-},
-{
-"index": 87,
-"nom": "coqueBat",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "one single deep heartbeat thump, heavy and ominous, with a short low decay, nothing else",
-"duration": 1.0
-}
-},
-{
-"index": 88,
-"nom": "coqueCasse",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a magical energy shield cracking then shattering like enchanted glass: a crisp crack, a bright glassy burst, fragments tinkling away, fades out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 89,
-"nom": "coqueCasse",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a magical energy shield cracking then shattering like enchanted glass: a crisp crack, a bright glassy burst, fragments tinkling away, fades out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 90,
-"nom": "coqueExplose",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a massive magical energy explosion: an epic deep boom right at the very start, a rushing blast wave, debris falling, a long rumble fading out smoothly",
-"duration": 4.0
-}
-},
-{
-"index": 91,
-"nom": "coqueExplose",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a massive magical energy explosion: an epic deep boom right at the very start, a rushing blast wave, debris falling, a long rumble fading out smoothly",
-"duration": 4.0
-}
-},
-{
-"index": 92,
-"nom": "doigts",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "giant glowing energy fingers charging along the ground: a rising electric hum and crackling energy building up, louder and louder until the very end",
-"duration": 2.0
-}
-},
-{
-"index": 93,
-"nom": "doigts",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "giant glowing energy fingers charging along the ground: a rising electric hum and crackling energy building up, louder and louder until the very end",
-"duration": 2.0
-}
-},
-{
-"index": 94,
-"nom": "doigtsBoum",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "energy blasts slamming into the ground in lines: a sudden sharp electric explosion right at the very start with crackling and a rumbling tail fading out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 95,
-"nom": "doigtsBoum",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "energy blasts slamming into the ground in lines: a sudden sharp electric explosion right at the very start with crackling and a rumbling tail fading out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 96,
-"nom": "danse",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "the ground charging with magical fire energy: a deep rising rumble with roaring flames building up, then fading out smoothly",
-"duration": 3.0
-}
-},
-{
-"index": 97,
-"nom": "danse",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "the ground charging with magical fire energy: a deep rising rumble with roaring flames building up, then fading out smoothly",
-"duration": 3.0
-}
-},
-{
-"index": 98,
-"nom": "anneaux",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a ring of fire bursting out of the ground: a sudden fiery whoomp explosion right at the very start, roaring flames, fading out smoothly",
-"duration": 2.2
-}
-},
-{
-"index": 99,
-"nom": "anneaux",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a ring of fire bursting out of the ground: a sudden fiery whoomp explosion right at the very start, roaring flames, fading out smoothly",
-"duration": 2.2
-}
-},
-{
-"index": 100,
-"nom": "anneaux2",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "flames erupting from the ground in a circle: a sudden deep fire blast right at the very start, crackling fire roaring, fading out smoothly",
-"duration": 2.2
-}
-},
-{
-"index": 101,
-"nom": "anneaux2",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "flames erupting from the ground in a circle: a sudden deep fire blast right at the very start, crackling fire roaring, fading out smoothly",
-"duration": 2.2
-}
-},
-{
-"index": 102,
-"nom": "anneaux3",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a burst of magical fire exploding upward: a sudden bright fiery whoosh-bang right at the very start, a short roar of flames, fading out smoothly",
-"duration": 2.2
-}
-},
-{
-"index": 103,
-"nom": "anneaux3",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a burst of magical fire exploding upward: a sudden bright fiery whoosh-bang right at the very start, a short roar of flames, fading out smoothly",
-"duration": 2.2
-}
-},
-{
-"index": 104,
-"nom": "rayonBoucle",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a continuous magical energy beam: a steady warm electric hum with soft crackling, constant intensity from start to end, loopable",
-"duration": 6.0
-}
-},
-{
-"index": 105,
-"nom": "rayonBoucle",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a continuous magical energy beam: a steady warm electric hum with soft crackling, constant intensity from start to end, loopable",
-"duration": 6.0
-}
-},
-{
-"index": 106,
-"nom": "rayonCoupe",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a magical energy beam being cut: a short sharp electric zap and a hum dropping away quickly",
-"duration": 1.2
-}
-},
-{
-"index": 107,
-"nom": "rayonCoupe",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a magical energy beam being cut: a short sharp electric zap and a hum dropping away quickly",
-"duration": 1.2
-}
-},
-{
-"index": 108,
-"nom": "soinArmure",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "magical energy flowing into metal armor: a soft recharging hum rising with a gentle metallic chime, fades out smoothly",
-"duration": 2.0
-}
-},
-{
-"index": 109,
-"nom": "soinArmure",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "magical energy flowing into metal armor: a soft recharging hum rising with a gentle metallic chime, fades out smoothly",
-"duration": 2.0
-}
-},
-{
-"index": 110,
-"nom": "impulsion",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a magical energy pulse shockwave: a deep soft boom with an electric crackling ripple spreading out, fades out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 111,
-"nom": "impulsion",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a magical energy pulse shockwave: a deep soft boom with an electric crackling ripple spreading out, fades out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 112,
-"nom": "orbe",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a glowing energy orb dropping onto stone and bouncing twice: soft resonant thuds with a magical humming, fading",
-"duration": 2.0
-}
-},
-{
-"index": 113,
-"nom": "orbe",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a glowing energy orb dropping onto stone and bouncing twice: soft resonant thuds with a magical humming, fading",
-"duration": 2.0
-}
-},
-{
-"index": 114,
-"nom": "orbePrise",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "picking up a glowing magical orb: a bright sparkling pickup chime with a soft energy hum, short",
-"duration": 1.2
-}
-},
-{
-"index": 115,
-"nom": "orbePrise",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "picking up a glowing magical orb: a bright sparkling pickup chime with a soft energy hum, short",
-"duration": 1.2
-}
-},
-{
-"index": 116,
-"nom": "orbePose",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a magic orb absorbed into a glass lantern: a magical whoosh sucked inward and a resonant glass hum, fades out smoothly",
-"duration": 2.0
-}
-},
-{
-"index": 117,
-"nom": "orbePose",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a magic orb absorbed into a glass lantern: a magical whoosh sucked inward and a resonant glass hum, fades out smoothly",
-"duration": 2.0
-}
-},
-{
-"index": 118,
-"nom": "orbeBonne",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a magical power-up: a rising energy surge with a bright triumphant shimmer, fades out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 119,
-"nom": "orbeBonne",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a magical power-up: a rising energy surge with a bright triumphant shimmer, fades out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 120,
-"nom": "orbeMauvaise",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a magical orb exploding: a sudden sharp electric blast right at the very start with crackle and sparks, fades out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 121,
-"nom": "orbeMauvaise",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a magical orb exploding: a sudden sharp electric blast right at the very start with crackle and sparks, fades out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 122,
-"nom": "reparateur",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a small mechanical repair robot arriving: light servo motors whirring and small metal footsteps clinking on stone",
-"duration": 2.0
-}
-},
-{
-"index": 123,
-"nom": "reparateur",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a small mechanical repair robot arriving: light servo motors whirring and small metal footsteps clinking on stone",
-"duration": 2.0
-}
-},
-{
-"index": 124,
-"nom": "reparateurRayon",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a small robot starting an electric repair beam: a rising electric hum with soft zapping crackles",
-"duration": 2.0
-}
-},
-{
-"index": 125,
-"nom": "reparateurRayon",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a small robot starting an electric repair beam: a rising electric hum with soft zapping crackles",
-"duration": 2.0
-}
-},
-{
-"index": 126,
-"nom": "reparateurCasse",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a small metal robot breaking: a metal crunch, electrical sparks, a short-circuit pop, sparks fizzling out",
-"duration": 2.0
-}
-},
-{
-"index": 127,
-"nom": "reparateurCasse",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a small metal robot breaking: a metal crunch, electrical sparks, a short-circuit pop, sparks fizzling out",
-"duration": 2.0
-}
-},
-{
-"index": 128,
-"nom": "servo",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a giant iron arm moving: a heavy hydraulic servo whir and hiss, metal joints creaking",
-"duration": 1.5
-}
-},
-{
-"index": 129,
-"nom": "servo",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a giant iron arm moving: a heavy hydraulic servo whir and hiss, metal joints creaking",
-"duration": 1.5
-}
-},
-{
-"index": 130,
-"nom": "tiers2",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a giant iron armor cracking and partly breaking: metal plates bending and clanging down, sparks, a heavy metal groan, fades out smoothly",
-"duration": 3.5
-}
-},
-{
-"index": 131,
-"nom": "tiers2",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a giant iron armor cracking and partly breaking: metal plates bending and clanging down, sparks, a heavy metal groan, fades out smoothly",
-"duration": 3.5
-}
-},
-{
-"index": 132,
-"nom": "tiers3",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a giant iron armor blowing apart: heavy metal debris crashing down, electric sparks, roaring energy, fades out smoothly",
-"duration": 4.0
-}
-},
-{
-"index": 133,
-"nom": "tiers3",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a giant iron armor blowing apart: heavy metal debris crashing down, electric sparks, roaring energy, fades out smoothly",
-"duration": 4.0
-}
-},
-{
-"index": 134,
-"nom": "fin",
-"v": 1,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a giant iron armor collapsing to the ground: a huge metal crash, an explosion, debris raining down, a long rumble fading out smoothly",
-"duration": 6.0
-}
-},
-{
-"index": 135,
-"nom": "fin",
-"v": 2,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a giant iron armor collapsing to the ground: a huge metal crash, an explosion, debris raining down, a long rumble fading out smoothly",
-"duration": 6.0
-}
-},
-{
-"index": 140,
-"nom": "combat",
-"v": 1,
-"params": {
-"model": "elevenlabs_music_v2_5",
-"prompt": "the start of an epic fantasy boss fight: one single huge orchestral hit with a deep war drum, low brass and a cymbal swell, then a long reverb tail fading out, no melody, instrumental",
-"duration": 4,
-"force_instrumental": true
-}
-},
-{
-"index": 141,
-"nom": "combat",
-"v": 2,
-"params": {
-"model": "elevenlabs_music_v2_5",
-"prompt": "the start of an epic fantasy boss fight: one single huge orchestral hit with a deep war drum, low brass and a cymbal swell, then a long reverb tail fading out, no melody, instrumental",
-"duration": 4,
-"force_instrumental": true
-}
-},
-{
-"index": 142,
-"nom": "victoire",
-"v": 1,
-"params": {
-"model": "elevenlabs_music_v2_5",
-"prompt": "a short triumphant fantasy victory fanfare for kids, brass and timpani, bright and joyful, ending on a long held major chord that fades out, instrumental",
-"duration": 6,
-"force_instrumental": true
-}
-},
-{
-"index": 143,
-"nom": "victoire",
-"v": 2,
-"params": {
-"model": "elevenlabs_music_v2_5",
-"prompt": "a short triumphant fantasy victory fanfare for kids, brass and timpani, bright and joyful, ending on a long held major chord that fades out, instrumental",
-"duration": 6,
-"force_instrumental": true
-}
-},
-{
-"index": 200,
-"nom": "releve",
-"v": 3,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a hero magically revived: bright sparkling glitter rising upward, high glassy chimes and twinkles getting brighter, ending with a soft airy whoosh, no low rumble",
-"duration": 2.8
-}
-},
-{
-"index": 201,
-"nom": "releve",
-"v": 4,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a hero magically revived: bright sparkling glitter rising upward, high glassy chimes and twinkles getting brighter, ending with a soft airy whoosh, no low rumble",
-"duration": 2.8
-}
-},
-{
-"index": 202,
-"nom": "releve",
-"v": 5,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a hero magically revived: bright sparkling glitter rising upward, high glassy chimes and twinkles getting brighter, ending with a soft airy whoosh, no low rumble",
-"duration": 2.8
-}
-},
-{
-"index": 203,
-"nom": "sageChargeFeu",
-"v": 3,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a wizard drawing a fire rune in the air: crackling flames and fire sparks building up, a fiery whoosh growing louder and brighter until the end, no low rumble",
-"duration": 3.6
-}
-},
-{
-"index": 204,
-"nom": "sageChargeFeu",
-"v": 4,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a wizard drawing a fire rune in the air: crackling flames and fire sparks building up, a fiery whoosh growing louder and brighter until the end, no low rumble",
-"duration": 3.6
-}
-},
-{
-"index": 205,
-"nom": "sageChargeFeu",
-"v": 5,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a wizard drawing a fire rune in the air: crackling flames and fire sparks building up, a fiery whoosh growing louder and brighter until the end, no low rumble",
-"duration": 3.6
-}
-},
-{
-"index": 206,
-"nom": "sageSoin",
-"v": 3,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a gentle healing spell: soft bright twinkling chimes and sparkling glitter rising, airy and luminous, no low rumble",
-"duration": 2.6
-}
-},
-{
-"index": 207,
-"nom": "sageSoin",
-"v": 4,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a gentle healing spell: soft bright twinkling chimes and sparkling glitter rising, airy and luminous, no low rumble",
-"duration": 2.6
-}
-},
-{
-"index": 208,
-"nom": "sageSoin",
-"v": 5,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a gentle healing spell: soft bright twinkling chimes and sparkling glitter rising, airy and luminous, no low rumble",
-"duration": 2.6
-}
-},
-{
-"index": 209,
-"nom": "cristauxAppel",
-"v": 3,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "magical crystals forming in the sky: bright glassy shimmering and crystalline tinkling getting louder and louder, ending with a sparkling glass flash, no low rumble",
-"duration": 3.0
-}
-},
-{
-"index": 210,
-"nom": "cristauxAppel",
-"v": 4,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "magical crystals forming in the sky: bright glassy shimmering and crystalline tinkling getting louder and louder, ending with a sparkling glass flash, no low rumble",
-"duration": 3.0
-}
-},
-{
-"index": 211,
-"nom": "cristauxAppel",
-"v": 5,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "magical crystals forming in the sky: bright glassy shimmering and crystalline tinkling getting louder and louder, ending with a sparkling glass flash, no low rumble",
-"duration": 3.0
-}
-},
-{
-"index": 212,
-"nom": "chuteSiffle",
-"v": 3,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a falling rock whistling through the air: a fast airy whoosh getting louder, like wind rushing past, stops abruptly",
-"duration": 0.8
-}
-},
-{
-"index": 213,
-"nom": "chuteSiffle",
-"v": 4,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a falling rock whistling through the air: a fast airy whoosh getting louder, like wind rushing past, stops abruptly",
-"duration": 0.8
-}
-},
-{
-"index": 214,
-"nom": "chuteSiffle",
-"v": 5,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a falling rock whistling through the air: a fast airy whoosh getting louder, like wind rushing past, stops abruptly",
-"duration": 0.8
-}
-},
-{
-"index": 215,
-"nom": "chuteSiffle3",
-"v": 3,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a quick swish of wind as a stone drops from above, airy and crisp, gets louder, stops abruptly",
-"duration": 0.9
-}
-},
-{
-"index": 216,
-"nom": "chuteSiffle3",
-"v": 4,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a quick swish of wind as a stone drops from above, airy and crisp, gets louder, stops abruptly",
-"duration": 0.9
-}
-},
-{
-"index": 217,
-"nom": "chuteSiffle3",
-"v": 5,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a quick swish of wind as a stone drops from above, airy and crisp, gets louder, stops abruptly",
-"duration": 0.9
-}
-},
-{
-"index": 218,
-"nom": "coupAnnonce",
-"v": 3,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "electric energy charging on a metal gauntlet: crackling sparks and buzzing electric arcs getting louder and faster until the end, with a metallic creak",
-"duration": 3.0
-}
-},
-{
-"index": 219,
-"nom": "coupAnnonce",
-"v": 4,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "electric energy charging on a metal gauntlet: crackling sparks and buzzing electric arcs getting louder and faster until the end, with a metallic creak",
-"duration": 3.0
-}
-},
-{
-"index": 220,
-"nom": "coupAnnonce",
-"v": 5,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "electric energy charging on a metal gauntlet: crackling sparks and buzzing electric arcs getting louder and faster until the end, with a metallic creak",
-"duration": 3.0
-}
-},
-{
-"index": 221,
-"nom": "coupFissures",
-"v": 3,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "stone ground cracking: sharp rock crackles and splitting stone, gravel crunching, getting louder and faster until the end",
-"duration": 2.0
-}
-},
-{
-"index": 222,
-"nom": "coupFissures",
-"v": 4,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "stone ground cracking: sharp rock crackles and splitting stone, gravel crunching, getting louder and faster until the end",
-"duration": 2.0
-}
-},
-{
-"index": 223,
-"nom": "coupFissures",
-"v": 5,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "stone ground cracking: sharp rock crackles and splitting stone, gravel crunching, getting louder and faster until the end",
-"duration": 2.0
-}
-},
-{
-"index": 224,
-"nom": "mainGlace",
-"v": 3,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "an icy blast of freezing wind: a sharp cold whoosh with crisp ice crystals crackling and tinkling as frost forms, fades out smoothly",
-"duration": 3.0
-}
-},
-{
-"index": 225,
-"nom": "mainGlace",
-"v": 4,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "an icy blast of freezing wind: a sharp cold whoosh with crisp ice crystals crackling and tinkling as frost forms, fades out smoothly",
-"duration": 3.0
-}
-},
-{
-"index": 226,
-"nom": "mainGlace",
-"v": 5,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "an icy blast of freezing wind: a sharp cold whoosh with crisp ice crystals crackling and tinkling as frost forms, fades out smoothly",
-"duration": 3.0
-}
-},
-{
-"index": 227,
-"nom": "doigts",
-"v": 3,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "crackling electric energy running along the ground: buzzing sparks and zapping arcs building up louder and louder until the end",
-"duration": 2.0
-}
-},
-{
-"index": 228,
-"nom": "doigts",
-"v": 4,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "crackling electric energy running along the ground: buzzing sparks and zapping arcs building up louder and louder until the end",
-"duration": 2.0
-}
-},
-{
-"index": 229,
-"nom": "doigts",
-"v": 5,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "crackling electric energy running along the ground: buzzing sparks and zapping arcs building up louder and louder until the end",
-"duration": 2.0
-}
-},
-{
-"index": 230,
-"nom": "orbeMauvaise",
-"v": 3,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a magic orb bursting: a sudden sharp electric zap explosion right at the very start, crackling sparks scattering, fades out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 231,
-"nom": "orbeMauvaise",
-"v": 4,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a magic orb bursting: a sudden sharp electric zap explosion right at the very start, crackling sparks scattering, fades out smoothly",
-"duration": 2.5
-}
-},
-{
-"index": 232,
-"nom": "orbeMauvaise",
-"v": 5,
-"params": {
-"model": "mirelo_text_to_audio",
-"prompt": "a magic orb bursting: a sudden sharp electric zap explosion right at the very start, crackling sparks scattering, fades out smoothly",
-"duration": 2.5
-}
-}
+ {
+  "index": 0,
+  "nom": "saut",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a quick light jump of a small person: a soft cloth flutter and a short airy whoosh pushing off a stone floor, starts immediately, very short, no voice",
+   "duration": 0.8
+  }
+ },
+ {
+  "index": 1,
+  "nom": "saut",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a quick light jump of a small person: a soft cloth flutter and a short airy whoosh pushing off a stone floor, starts immediately, very short, no voice",
+   "duration": 0.8
+  }
+ },
+ {
+  "index": 2,
+  "nom": "atterrir",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a small person landing lightly on stone pavement: one soft dull thud of leather boots with a gentle gritty scuff, starts immediately, short, no voice",
+   "duration": 0.8
+  }
+ },
+ {
+  "index": 3,
+  "nom": "atterrir",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a small person landing lightly on stone pavement: one soft dull thud of leather boots with a gentle gritty scuff, starts immediately, short, no voice",
+   "duration": 0.8
+  }
+ },
+ {
+  "index": 4,
+  "nom": "soin",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a warm healing spell: soft shimmering bells and a gentle rising airy sparkle like magic dust, calm and bright, fades out smoothly to silence, no melody",
+   "duration": 2.2
+  }
+ },
+ {
+  "index": 5,
+  "nom": "soin",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a warm healing spell: soft shimmering bells and a gentle rising airy sparkle like magic dust, calm and bright, fades out smoothly to silence, no melody",
+   "duration": 2.2
+  }
+ },
+ {
+  "index": 6,
+  "nom": "mort",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a small hero knocked out: a soft body fall on stone with cloth rustle, then a low gentle magical whoom fading away slowly, not scary, no voice",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 7,
+  "nom": "mort",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a small hero knocked out: a soft body fall on stone with cloth rustle, then a low gentle magical whoom fading away slowly, not scary, no voice",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 8,
+  "nom": "releve",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a magical revival: a soft rising shimmer of light and gentle chimes swelling upward, ending with a warm airy swoosh, fades out smoothly to silence",
+   "duration": 2.8
+  }
+ },
+ {
+  "index": 9,
+  "nom": "releve",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a magical revival: a soft rising shimmer of light and gentle chimes swelling upward, ending with a warm airy swoosh, fades out smoothly to silence",
+   "duration": 2.8
+  }
+ },
+ {
+  "index": 10,
+  "nom": "bardePart",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a soft magical whoosh of a spell flying away, airy and shimmering, light sparkle trail, fades out smoothly to silence",
+   "duration": 1.6
+  }
+ },
+ {
+  "index": 11,
+  "nom": "bardePart",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a soft magical whoosh of a spell flying away, airy and shimmering, light sparkle trail, fades out smoothly to silence",
+   "duration": 1.6
+  }
+ },
+ {
+  "index": 12,
+  "nom": "partGlace",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "an ice javelin launched: a sharp cold whoosh with crystalline tinkling sparkles trailing away, fades out smoothly to silence",
+   "duration": 1.6
+  }
+ },
+ {
+  "index": 13,
+  "nom": "partGlace",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "an ice javelin launched: a sharp cold whoosh with crystalline tinkling sparkles trailing away, fades out smoothly to silence",
+   "duration": 1.6
+  }
+ },
+ {
+  "index": 14,
+  "nom": "partFeu",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a fireball launched: a deep roaring fire whoosh rushing away into the distance, crackling embers trailing, fades out smoothly to silence",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 15,
+  "nom": "partFeu",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a fireball launched: a deep roaring fire whoosh rushing away into the distance, crackling embers trailing, fades out smoothly to silence",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 16,
+  "nom": "impactGlace",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "an ice javelin smashing into heavy iron armor: a sudden sharp metallic clang right at the very start with ice shattering into tinkling shards, the ring decays smoothly",
+   "duration": 2.2
+  }
+ },
+ {
+  "index": 17,
+  "nom": "impactGlace",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "an ice javelin smashing into heavy iron armor: a sudden sharp metallic clang right at the very start with ice shattering into tinkling shards, the ring decays smoothly",
+   "duration": 2.2
+  }
+ },
+ {
+  "index": 18,
+  "nom": "impactFeu",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a fireball exploding against heavy iron armor: a sudden punchy fiery whoomp right at the very start with a dull metal clang, then crackling flames dying out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 19,
+  "nom": "impactFeu",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a fireball exploding against heavy iron armor: a sudden punchy fiery whoomp right at the very start with a dull metal clang, then crackling flames dying out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 20,
+  "nom": "impactCristal",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a magic spell bouncing off a big crystal: a sudden bright glassy ping right at the very start, a resonant crystal ring, a few tiny chips tinkling, decays smoothly",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 21,
+  "nom": "impactCristal",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a magic spell bouncing off a big crystal: a sudden bright glassy ping right at the very start, a resonant crystal ring, a few tiny chips tinkling, decays smoothly",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 22,
+  "nom": "sageChargeGlace",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a wizard charging an ice spell at the tip of his staff: a soft frosty shimmer slowly growing, crystalline tinkles getting brighter and louder until the end, smooth",
+   "duration": 2.1
+  }
+ },
+ {
+  "index": 23,
+  "nom": "sageChargeGlace",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a wizard charging an ice spell at the tip of his staff: a soft frosty shimmer slowly growing, crystalline tinkles getting brighter and louder until the end, smooth",
+   "duration": 2.1
+  }
+ },
+ {
+  "index": 24,
+  "nom": "sageChargeFeu",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a wizard drawing a glowing fire rune in the air: a warm magical fire hum slowly building, soft crackles and a rising whoosh of flame, louder and louder until the end, smooth",
+   "duration": 3.6
+  }
+ },
+ {
+  "index": 25,
+  "nom": "sageChargeFeu",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a wizard drawing a glowing fire rune in the air: a warm magical fire hum slowly building, soft crackles and a rising whoosh of flame, louder and louder until the end, smooth",
+   "duration": 3.6
+  }
+ },
+ {
+  "index": 26,
+  "nom": "sageSoin",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a wizard casting a healing spell: a soft warm airy shimmer rising, gentle glassy chimes swelling, calm and bright, smooth, ends softly",
+   "duration": 2.6
+  }
+ },
+ {
+  "index": 27,
+  "nom": "sageSoin",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a wizard casting a healing spell: a soft warm airy shimmer rising, gentle glassy chimes swelling, calm and bright, smooth, ends softly",
+   "duration": 2.6
+  }
+ },
+ {
+  "index": 28,
+  "nom": "sagePartGlace",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "an ice shard flung from a magic staff: a fast sharp icy swish with a crystalline ring trailing away, fades out smoothly to silence",
+   "duration": 1.6
+  }
+ },
+ {
+  "index": 29,
+  "nom": "sagePartGlace",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "an ice shard flung from a magic staff: a fast sharp icy swish with a crystalline ring trailing away, fades out smoothly to silence",
+   "duration": 1.6
+  }
+ },
+ {
+  "index": 30,
+  "nom": "sagePartFeu",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a spinning wheel of magic fire thrown forward: a whirling rotating flame whoosh flying away, fades out smoothly to silence",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 31,
+  "nom": "sagePartFeu",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a spinning wheel of magic fire thrown forward: a whirling rotating flame whoosh flying away, fades out smoothly to silence",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 32,
+  "nom": "alchChargeGlace",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "an alchemist shaking a small glass potion vial: cold liquid sloshing and fizzing, small glass clinks, bubbling getting faster until the end, smooth",
+   "duration": 2.1
+  }
+ },
+ {
+  "index": 33,
+  "nom": "alchChargeGlace",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "an alchemist shaking a small glass potion vial: cold liquid sloshing and fizzing, small glass clinks, bubbling getting faster until the end, smooth",
+   "duration": 2.1
+  }
+ },
+ {
+  "index": 34,
+  "nom": "alchChargeFeu",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "an alchemist preparing a fire potion: a cork pops, liquid poured into a glass flask, then a fuse fizzing and a small flame crackling louder and louder until the end",
+   "duration": 3.6
+  }
+ },
+ {
+  "index": 35,
+  "nom": "alchChargeFeu",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "an alchemist preparing a fire potion: a cork pops, liquid poured into a glass flask, then a fuse fizzing and a small flame crackling louder and louder until the end",
+   "duration": 3.6
+  }
+ },
+ {
+  "index": 36,
+  "nom": "alchSoin",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "an alchemist drinking a healing potion: a cork pop, two gulps from a glass vial, then a soft bubbly magical sparkle, fades out smoothly to silence",
+   "duration": 2.6
+  }
+ },
+ {
+  "index": 37,
+  "nom": "alchSoin",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "an alchemist drinking a healing potion: a cork pop, two gulps from a glass vial, then a soft bubbly magical sparkle, fades out smoothly to silence",
+   "duration": 2.6
+  }
+ },
+ {
+  "index": 38,
+  "nom": "alchPart",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a glass potion bottle thrown hard: a fast spinning whoosh flying away, fades out smoothly to silence",
+   "duration": 1.4
+  }
+ },
+ {
+  "index": 39,
+  "nom": "alchPart",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a glass potion bottle thrown hard: a fast spinning whoosh flying away, fades out smoothly to silence",
+   "duration": 1.4
+  }
+ },
+ {
+  "index": 40,
+  "nom": "alchImpactGlace",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a glass potion bottle shattering on iron armor: a sudden crisp glass smash right at the very start, then an icy freezing crackle and frost hiss, fades out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 41,
+  "nom": "alchImpactGlace",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a glass potion bottle shattering on iron armor: a sudden crisp glass smash right at the very start, then an icy freezing crackle and frost hiss, fades out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 42,
+  "nom": "alchImpactFeu",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a fire potion bottle shattering on iron armor: a sudden glass smash right at the very start and a fiery whoomp burst, flames crackling then dying out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 43,
+  "nom": "alchImpactFeu",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a fire potion bottle shattering on iron armor: a sudden glass smash right at the very start and a fiery whoomp burst, flames crackling then dying out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 44,
+  "nom": "cristauxAppel",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a giant iron golem summoning crystals from the night sky: a deep magical hum swelling upward with bright crystalline shimmer gathering, louder and louder, ending in a sparkling flash",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 45,
+  "nom": "cristauxAppel",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a giant iron golem summoning crystals from the night sky: a deep magical hum swelling upward with bright crystalline shimmer gathering, louder and louder, ending in a sparkling flash",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 46,
+  "nom": "cristalChute",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a huge crystal spike crashing into stone pavement: a sudden heavy thud right at the very start with a bright glassy ring and stone cracking, then a short rumble fading out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 47,
+  "nom": "cristalChute",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a huge crystal spike crashing into stone pavement: a sudden heavy thud right at the very start with a bright glassy ring and stone cracking, then a short rumble fading out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 48,
+  "nom": "cristalChute2",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a giant crystal falling from the sky and planting into a stone floor: a sudden deep crunchy impact right at the very start, crystalline chiming, small stones scattering, fades out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 49,
+  "nom": "cristalChute2",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a giant crystal falling from the sky and planting into a stone floor: a sudden deep crunchy impact right at the very start, crystalline chiming, small stones scattering, fades out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 50,
+  "nom": "cristalChute3",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a big crystal shard slamming into the ground: a sudden punchy low boom right at the very start with a glassy shimmer ringing after it, a little gravel, fades out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 51,
+  "nom": "cristalChute3",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a big crystal shard slamming into the ground: a sudden punchy low boom right at the very start with a glassy shimmer ringing after it, a little gravel, fades out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 52,
+  "nom": "cristalCraque2",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "thick crystal slowly cracking under pressure: sharp tinkling fissure sounds, crisp glassy creaks and snaps spreading, no hiss, no wind",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 53,
+  "nom": "cristalCraque2",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "thick crystal slowly cracking under pressure: sharp tinkling fissure sounds, crisp glassy creaks and snaps spreading, no hiss, no wind",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 54,
+  "nom": "cristalCraque4",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a big crystal fracturing: high crisp crack lines spreading fast, tiny glassy snaps and creaks, no hiss, no wind",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 55,
+  "nom": "cristalCraque4",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a big crystal fracturing: high crisp crack lines spreading fast, tiny glassy snaps and creaks, no hiss, no wind",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 56,
+  "nom": "cristalBrise2",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a large crystal bursting apart: a sudden bright glassy crash right at the very start, then many crystal pieces raining and tinkling on a stone floor, fades out smoothly",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 57,
+  "nom": "cristalBrise2",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a large crystal bursting apart: a sudden bright glassy crash right at the very start, then many crystal pieces raining and tinkling on a stone floor, fades out smoothly",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 58,
+  "nom": "cristalBrise3",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a huge crystal shattering into pieces: a sudden sharp glassy break right at the very start, then crystal fragments bouncing and tinkling on stone, fades out smoothly",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 59,
+  "nom": "cristalBrise3",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a huge crystal shattering into pieces: a sudden sharp glassy break right at the very start, then crystal fragments bouncing and tinkling on stone, fades out smoothly",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 60,
+  "nom": "chuteSiffle",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a short whoosh of a heavy rock falling fast from above, the air whistle rising quickly and stopping abruptly at the end",
+   "duration": 0.8
+  }
+ },
+ {
+  "index": 61,
+  "nom": "chuteSiffle",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a short whoosh of a heavy rock falling fast from above, the air whistle rising quickly and stopping abruptly at the end",
+   "duration": 0.8
+  }
+ },
+ {
+  "index": 62,
+  "nom": "chuteSiffle2",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a quick descending air swoosh of a falling stone, short and light, cut off abruptly at the end",
+   "duration": 0.8
+  }
+ },
+ {
+  "index": 63,
+  "nom": "chuteSiffle2",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a quick descending air swoosh of a falling stone, short and light, cut off abruptly at the end",
+   "duration": 0.8
+  }
+ },
+ {
+  "index": 64,
+  "nom": "chuteSiffle3",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a fast heavy swoosh coming down from the sky, getting louder quickly, short and airy, stops abruptly",
+   "duration": 0.9
+  }
+ },
+ {
+  "index": 65,
+  "nom": "chuteSiffle3",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a fast heavy swoosh coming down from the sky, getting louder quickly, short and airy, stops abruptly",
+   "duration": 0.9
+  }
+ },
+ {
+  "index": 66,
+  "nom": "rocheImpact",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a heavy boulder slamming onto stone pavement and breaking apart: a sudden deep crunchy thud right at the very start, rocks crumbling and gravel trickling, fades out smoothly",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 67,
+  "nom": "rocheImpact",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a heavy boulder slamming onto stone pavement and breaking apart: a sudden deep crunchy thud right at the very start, rocks crumbling and gravel trickling, fades out smoothly",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 68,
+  "nom": "coupAnnonce",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a giant iron golem raising its huge fist: a heavy mechanical servo groan and electric energy crackling and buzzing on the metal gauntlet, building up louder and louder until the very end",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 69,
+  "nom": "coupAnnonce",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a giant iron golem raising its huge fist: a heavy mechanical servo groan and electric energy crackling and buzzing on the metal gauntlet, building up louder and louder until the very end",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 70,
+  "nom": "coupImpact",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a giant iron fist slamming the stone ground: a massive deep boom right at the very start, the ground shaking, stones cracking, a long low rumble fading out smoothly",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 71,
+  "nom": "coupImpact",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a giant iron fist slamming the stone ground: a massive deep boom right at the very start, the ground shaking, stones cracking, a long low rumble fading out smoothly",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 72,
+  "nom": "coupFissures",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "the stone ground splitting open: crackling stone fissures spreading fast and glowing energy rising from below with a tense rumbling build-up, louder and louder until the end",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 73,
+  "nom": "coupFissures",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "the stone ground splitting open: crackling stone fissures spreading fast and glowing energy rising from below with a tense rumbling build-up, louder and louder until the end",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 74,
+  "nom": "mainGlace",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a giant raising a freezing hand: an icy magical gust of cold wind with crystalline shimmer and frost forming, fades out smoothly to silence",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 75,
+  "nom": "mainGlace",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a giant raising a freezing hand: an icy magical gust of cold wind with crystalline shimmer and frost forming, fades out smoothly to silence",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 76,
+  "nom": "givreBoucle",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "frost slowly spreading across a stone floor: continuous fine ice crackling and creaking with a soft cold hiss, steady and constant from start to end, no wind gusts, no hits",
+   "duration": 10.0
+  }
+ },
+ {
+  "index": 77,
+  "nom": "givreBoucle",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "frost slowly spreading across a stone floor: continuous fine ice crackling and creaking with a soft cold hiss, steady and constant from start to end, no wind gusts, no hits",
+   "duration": 10.0
+  }
+ },
+ {
+  "index": 78,
+  "nom": "pierreBoucle",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a stone floor glowing red hot: continuous soft sizzling and hissing heat, low steady crackling like embers, constant intensity from start to end, no hits",
+   "duration": 8.0
+  }
+ },
+ {
+  "index": 79,
+  "nom": "pierreBoucle",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a stone floor glowing red hot: continuous soft sizzling and hissing heat, low steady crackling like embers, constant intensity from start to end, no hits",
+   "duration": 8.0
+  }
+ },
+ {
+  "index": 80,
+  "nom": "bulle",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a big magical energy shield bubble forming around a giant: a deep resonant whoomp and a warm humming swell that settles and fades out smoothly",
+   "duration": 3.5
+  }
+ },
+ {
+  "index": 81,
+  "nom": "bulle",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a big magical energy shield bubble forming around a giant: a deep resonant whoomp and a warm humming swell that settles and fades out smoothly",
+   "duration": 3.5
+  }
+ },
+ {
+  "index": 82,
+  "nom": "coqueAnnonce",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a heavy iron foot stomping once on stone, then a magical energy shell charging up with an ominous rising hum",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 83,
+  "nom": "coqueAnnonce",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a heavy iron foot stomping once on stone, then a magical energy shell charging up with an ominous rising hum",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 84,
+  "nom": "coque",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a huge glowing energy shell closing around a giant: a deep whoomp and a resonant low hum, fades out smoothly to silence",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 85,
+  "nom": "coque",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a huge glowing energy shell closing around a giant: a deep whoomp and a resonant low hum, fades out smoothly to silence",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 86,
+  "nom": "coqueBat",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "one single deep heartbeat thump, heavy and ominous, with a short low decay, nothing else",
+   "duration": 1.0
+  }
+ },
+ {
+  "index": 87,
+  "nom": "coqueBat",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "one single deep heartbeat thump, heavy and ominous, with a short low decay, nothing else",
+   "duration": 1.0
+  }
+ },
+ {
+  "index": 88,
+  "nom": "coqueCasse",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a magical energy shield cracking then shattering like enchanted glass: a crisp crack, a bright glassy burst, fragments tinkling away, fades out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 89,
+  "nom": "coqueCasse",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a magical energy shield cracking then shattering like enchanted glass: a crisp crack, a bright glassy burst, fragments tinkling away, fades out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 90,
+  "nom": "coqueExplose",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a massive magical energy explosion: an epic deep boom right at the very start, a rushing blast wave, debris falling, a long rumble fading out smoothly",
+   "duration": 4.0
+  }
+ },
+ {
+  "index": 91,
+  "nom": "coqueExplose",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a massive magical energy explosion: an epic deep boom right at the very start, a rushing blast wave, debris falling, a long rumble fading out smoothly",
+   "duration": 4.0
+  }
+ },
+ {
+  "index": 92,
+  "nom": "doigts",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "giant glowing energy fingers charging along the ground: a rising electric hum and crackling energy building up, louder and louder until the very end",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 93,
+  "nom": "doigts",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "giant glowing energy fingers charging along the ground: a rising electric hum and crackling energy building up, louder and louder until the very end",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 94,
+  "nom": "doigtsBoum",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "energy blasts slamming into the ground in lines: a sudden sharp electric explosion right at the very start with crackling and a rumbling tail fading out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 95,
+  "nom": "doigtsBoum",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "energy blasts slamming into the ground in lines: a sudden sharp electric explosion right at the very start with crackling and a rumbling tail fading out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 96,
+  "nom": "danse",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "the ground charging with magical fire energy: a deep rising rumble with roaring flames building up, then fading out smoothly",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 97,
+  "nom": "danse",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "the ground charging with magical fire energy: a deep rising rumble with roaring flames building up, then fading out smoothly",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 98,
+  "nom": "anneaux",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a ring of fire bursting out of the ground: a sudden fiery whoomp explosion right at the very start, roaring flames, fading out smoothly",
+   "duration": 2.2
+  }
+ },
+ {
+  "index": 99,
+  "nom": "anneaux",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a ring of fire bursting out of the ground: a sudden fiery whoomp explosion right at the very start, roaring flames, fading out smoothly",
+   "duration": 2.2
+  }
+ },
+ {
+  "index": 100,
+  "nom": "anneaux2",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "flames erupting from the ground in a circle: a sudden deep fire blast right at the very start, crackling fire roaring, fading out smoothly",
+   "duration": 2.2
+  }
+ },
+ {
+  "index": 101,
+  "nom": "anneaux2",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "flames erupting from the ground in a circle: a sudden deep fire blast right at the very start, crackling fire roaring, fading out smoothly",
+   "duration": 2.2
+  }
+ },
+ {
+  "index": 102,
+  "nom": "anneaux3",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a burst of magical fire exploding upward: a sudden bright fiery whoosh-bang right at the very start, a short roar of flames, fading out smoothly",
+   "duration": 2.2
+  }
+ },
+ {
+  "index": 103,
+  "nom": "anneaux3",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a burst of magical fire exploding upward: a sudden bright fiery whoosh-bang right at the very start, a short roar of flames, fading out smoothly",
+   "duration": 2.2
+  }
+ },
+ {
+  "index": 104,
+  "nom": "rayonBoucle",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a continuous magical energy beam: a steady warm electric hum with soft crackling, constant intensity from start to end, loopable",
+   "duration": 6.0
+  }
+ },
+ {
+  "index": 105,
+  "nom": "rayonBoucle",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a continuous magical energy beam: a steady warm electric hum with soft crackling, constant intensity from start to end, loopable",
+   "duration": 6.0
+  }
+ },
+ {
+  "index": 106,
+  "nom": "rayonCoupe",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a magical energy beam being cut: a short sharp electric zap and a hum dropping away quickly",
+   "duration": 1.2
+  }
+ },
+ {
+  "index": 107,
+  "nom": "rayonCoupe",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a magical energy beam being cut: a short sharp electric zap and a hum dropping away quickly",
+   "duration": 1.2
+  }
+ },
+ {
+  "index": 108,
+  "nom": "soinArmure",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "magical energy flowing into metal armor: a soft recharging hum rising with a gentle metallic chime, fades out smoothly",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 109,
+  "nom": "soinArmure",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "magical energy flowing into metal armor: a soft recharging hum rising with a gentle metallic chime, fades out smoothly",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 110,
+  "nom": "impulsion",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a magical energy pulse shockwave: a deep soft boom with an electric crackling ripple spreading out, fades out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 111,
+  "nom": "impulsion",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a magical energy pulse shockwave: a deep soft boom with an electric crackling ripple spreading out, fades out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 112,
+  "nom": "orbe",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a glowing energy orb dropping onto stone and bouncing twice: soft resonant thuds with a magical humming, fading",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 113,
+  "nom": "orbe",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a glowing energy orb dropping onto stone and bouncing twice: soft resonant thuds with a magical humming, fading",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 114,
+  "nom": "orbePrise",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "picking up a glowing magical orb: a bright sparkling pickup chime with a soft energy hum, short",
+   "duration": 1.2
+  }
+ },
+ {
+  "index": 115,
+  "nom": "orbePrise",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "picking up a glowing magical orb: a bright sparkling pickup chime with a soft energy hum, short",
+   "duration": 1.2
+  }
+ },
+ {
+  "index": 116,
+  "nom": "orbePose",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a magic orb absorbed into a glass lantern: a magical whoosh sucked inward and a resonant glass hum, fades out smoothly",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 117,
+  "nom": "orbePose",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a magic orb absorbed into a glass lantern: a magical whoosh sucked inward and a resonant glass hum, fades out smoothly",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 118,
+  "nom": "orbeBonne",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a magical power-up: a rising energy surge with a bright triumphant shimmer, fades out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 119,
+  "nom": "orbeBonne",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a magical power-up: a rising energy surge with a bright triumphant shimmer, fades out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 120,
+  "nom": "orbeMauvaise",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a magical orb exploding: a sudden sharp electric blast right at the very start with crackle and sparks, fades out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 121,
+  "nom": "orbeMauvaise",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a magical orb exploding: a sudden sharp electric blast right at the very start with crackle and sparks, fades out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 122,
+  "nom": "reparateur",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a small mechanical repair robot arriving: light servo motors whirring and small metal footsteps clinking on stone",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 123,
+  "nom": "reparateur",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a small mechanical repair robot arriving: light servo motors whirring and small metal footsteps clinking on stone",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 124,
+  "nom": "reparateurRayon",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a small robot starting an electric repair beam: a rising electric hum with soft zapping crackles",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 125,
+  "nom": "reparateurRayon",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a small robot starting an electric repair beam: a rising electric hum with soft zapping crackles",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 126,
+  "nom": "reparateurCasse",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a small metal robot breaking: a metal crunch, electrical sparks, a short-circuit pop, sparks fizzling out",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 127,
+  "nom": "reparateurCasse",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a small metal robot breaking: a metal crunch, electrical sparks, a short-circuit pop, sparks fizzling out",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 128,
+  "nom": "servo",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a giant iron arm moving: a heavy hydraulic servo whir and hiss, metal joints creaking",
+   "duration": 1.5
+  }
+ },
+ {
+  "index": 129,
+  "nom": "servo",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a giant iron arm moving: a heavy hydraulic servo whir and hiss, metal joints creaking",
+   "duration": 1.5
+  }
+ },
+ {
+  "index": 130,
+  "nom": "tiers2",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a giant iron armor cracking and partly breaking: metal plates bending and clanging down, sparks, a heavy metal groan, fades out smoothly",
+   "duration": 3.5
+  }
+ },
+ {
+  "index": 131,
+  "nom": "tiers2",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a giant iron armor cracking and partly breaking: metal plates bending and clanging down, sparks, a heavy metal groan, fades out smoothly",
+   "duration": 3.5
+  }
+ },
+ {
+  "index": 132,
+  "nom": "tiers3",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a giant iron armor blowing apart: heavy metal debris crashing down, electric sparks, roaring energy, fades out smoothly",
+   "duration": 4.0
+  }
+ },
+ {
+  "index": 133,
+  "nom": "tiers3",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a giant iron armor blowing apart: heavy metal debris crashing down, electric sparks, roaring energy, fades out smoothly",
+   "duration": 4.0
+  }
+ },
+ {
+  "index": 134,
+  "nom": "fin",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a giant iron armor collapsing to the ground: a huge metal crash, an explosion, debris raining down, a long rumble fading out smoothly",
+   "duration": 6.0
+  }
+ },
+ {
+  "index": 135,
+  "nom": "fin",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a giant iron armor collapsing to the ground: a huge metal crash, an explosion, debris raining down, a long rumble fading out smoothly",
+   "duration": 6.0
+  }
+ },
+ {
+  "index": 140,
+  "nom": "combat",
+  "v": 1,
+  "params": {
+   "model": "elevenlabs_music_v2_5",
+   "prompt": "the start of an epic fantasy boss fight: one single huge orchestral hit with a deep war drum, low brass and a cymbal swell, then a long reverb tail fading out, no melody, instrumental",
+   "duration": 4,
+   "force_instrumental": true
+  }
+ },
+ {
+  "index": 141,
+  "nom": "combat",
+  "v": 2,
+  "params": {
+   "model": "elevenlabs_music_v2_5",
+   "prompt": "the start of an epic fantasy boss fight: one single huge orchestral hit with a deep war drum, low brass and a cymbal swell, then a long reverb tail fading out, no melody, instrumental",
+   "duration": 4,
+   "force_instrumental": true
+  }
+ },
+ {
+  "index": 142,
+  "nom": "victoire",
+  "v": 1,
+  "params": {
+   "model": "elevenlabs_music_v2_5",
+   "prompt": "a short triumphant fantasy victory fanfare for kids, brass and timpani, bright and joyful, ending on a long held major chord that fades out, instrumental",
+   "duration": 6,
+   "force_instrumental": true
+  }
+ },
+ {
+  "index": 143,
+  "nom": "victoire",
+  "v": 2,
+  "params": {
+   "model": "elevenlabs_music_v2_5",
+   "prompt": "a short triumphant fantasy victory fanfare for kids, brass and timpani, bright and joyful, ending on a long held major chord that fades out, instrumental",
+   "duration": 6,
+   "force_instrumental": true
+  }
+ },
+ {
+  "index": 200,
+  "nom": "releve",
+  "v": 3,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a hero magically revived: bright sparkling glitter rising upward, high glassy chimes and twinkles getting brighter, ending with a soft airy whoosh, no low rumble",
+   "duration": 2.8
+  }
+ },
+ {
+  "index": 201,
+  "nom": "releve",
+  "v": 4,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a hero magically revived: bright sparkling glitter rising upward, high glassy chimes and twinkles getting brighter, ending with a soft airy whoosh, no low rumble",
+   "duration": 2.8
+  }
+ },
+ {
+  "index": 202,
+  "nom": "releve",
+  "v": 5,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a hero magically revived: bright sparkling glitter rising upward, high glassy chimes and twinkles getting brighter, ending with a soft airy whoosh, no low rumble",
+   "duration": 2.8
+  }
+ },
+ {
+  "index": 203,
+  "nom": "sageChargeFeu",
+  "v": 3,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a wizard drawing a fire rune in the air: crackling flames and fire sparks building up, a fiery whoosh growing louder and brighter until the end, no low rumble",
+   "duration": 3.6
+  }
+ },
+ {
+  "index": 204,
+  "nom": "sageChargeFeu",
+  "v": 4,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a wizard drawing a fire rune in the air: crackling flames and fire sparks building up, a fiery whoosh growing louder and brighter until the end, no low rumble",
+   "duration": 3.6
+  }
+ },
+ {
+  "index": 205,
+  "nom": "sageChargeFeu",
+  "v": 5,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a wizard drawing a fire rune in the air: crackling flames and fire sparks building up, a fiery whoosh growing louder and brighter until the end, no low rumble",
+   "duration": 3.6
+  }
+ },
+ {
+  "index": 206,
+  "nom": "sageSoin",
+  "v": 3,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a gentle healing spell: soft bright twinkling chimes and sparkling glitter rising, airy and luminous, no low rumble",
+   "duration": 2.6
+  }
+ },
+ {
+  "index": 207,
+  "nom": "sageSoin",
+  "v": 4,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a gentle healing spell: soft bright twinkling chimes and sparkling glitter rising, airy and luminous, no low rumble",
+   "duration": 2.6
+  }
+ },
+ {
+  "index": 208,
+  "nom": "sageSoin",
+  "v": 5,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a gentle healing spell: soft bright twinkling chimes and sparkling glitter rising, airy and luminous, no low rumble",
+   "duration": 2.6
+  }
+ },
+ {
+  "index": 209,
+  "nom": "cristauxAppel",
+  "v": 3,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "magical crystals forming in the sky: bright glassy shimmering and crystalline tinkling getting louder and louder, ending with a sparkling glass flash, no low rumble",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 210,
+  "nom": "cristauxAppel",
+  "v": 4,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "magical crystals forming in the sky: bright glassy shimmering and crystalline tinkling getting louder and louder, ending with a sparkling glass flash, no low rumble",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 211,
+  "nom": "cristauxAppel",
+  "v": 5,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "magical crystals forming in the sky: bright glassy shimmering and crystalline tinkling getting louder and louder, ending with a sparkling glass flash, no low rumble",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 212,
+  "nom": "chuteSiffle",
+  "v": 3,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a falling rock whistling through the air: a fast airy whoosh getting louder, like wind rushing past, stops abruptly",
+   "duration": 0.8
+  }
+ },
+ {
+  "index": 213,
+  "nom": "chuteSiffle",
+  "v": 4,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a falling rock whistling through the air: a fast airy whoosh getting louder, like wind rushing past, stops abruptly",
+   "duration": 0.8
+  }
+ },
+ {
+  "index": 214,
+  "nom": "chuteSiffle",
+  "v": 5,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a falling rock whistling through the air: a fast airy whoosh getting louder, like wind rushing past, stops abruptly",
+   "duration": 0.8
+  }
+ },
+ {
+  "index": 215,
+  "nom": "chuteSiffle3",
+  "v": 3,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a quick swish of wind as a stone drops from above, airy and crisp, gets louder, stops abruptly",
+   "duration": 0.9
+  }
+ },
+ {
+  "index": 216,
+  "nom": "chuteSiffle3",
+  "v": 4,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a quick swish of wind as a stone drops from above, airy and crisp, gets louder, stops abruptly",
+   "duration": 0.9
+  }
+ },
+ {
+  "index": 217,
+  "nom": "chuteSiffle3",
+  "v": 5,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a quick swish of wind as a stone drops from above, airy and crisp, gets louder, stops abruptly",
+   "duration": 0.9
+  }
+ },
+ {
+  "index": 218,
+  "nom": "coupAnnonce",
+  "v": 3,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "electric energy charging on a metal gauntlet: crackling sparks and buzzing electric arcs getting louder and faster until the end, with a metallic creak",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 219,
+  "nom": "coupAnnonce",
+  "v": 4,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "electric energy charging on a metal gauntlet: crackling sparks and buzzing electric arcs getting louder and faster until the end, with a metallic creak",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 220,
+  "nom": "coupAnnonce",
+  "v": 5,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "electric energy charging on a metal gauntlet: crackling sparks and buzzing electric arcs getting louder and faster until the end, with a metallic creak",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 221,
+  "nom": "coupFissures",
+  "v": 3,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "stone ground cracking: sharp rock crackles and splitting stone, gravel crunching, getting louder and faster until the end",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 222,
+  "nom": "coupFissures",
+  "v": 4,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "stone ground cracking: sharp rock crackles and splitting stone, gravel crunching, getting louder and faster until the end",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 223,
+  "nom": "coupFissures",
+  "v": 5,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "stone ground cracking: sharp rock crackles and splitting stone, gravel crunching, getting louder and faster until the end",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 224,
+  "nom": "mainGlace",
+  "v": 3,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "an icy blast of freezing wind: a sharp cold whoosh with crisp ice crystals crackling and tinkling as frost forms, fades out smoothly",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 225,
+  "nom": "mainGlace",
+  "v": 4,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "an icy blast of freezing wind: a sharp cold whoosh with crisp ice crystals crackling and tinkling as frost forms, fades out smoothly",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 226,
+  "nom": "mainGlace",
+  "v": 5,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "an icy blast of freezing wind: a sharp cold whoosh with crisp ice crystals crackling and tinkling as frost forms, fades out smoothly",
+   "duration": 3.0
+  }
+ },
+ {
+  "index": 227,
+  "nom": "doigts",
+  "v": 3,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "crackling electric energy running along the ground: buzzing sparks and zapping arcs building up louder and louder until the end",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 228,
+  "nom": "doigts",
+  "v": 4,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "crackling electric energy running along the ground: buzzing sparks and zapping arcs building up louder and louder until the end",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 229,
+  "nom": "doigts",
+  "v": 5,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "crackling electric energy running along the ground: buzzing sparks and zapping arcs building up louder and louder until the end",
+   "duration": 2.0
+  }
+ },
+ {
+  "index": 230,
+  "nom": "orbeMauvaise",
+  "v": 3,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a magic orb bursting: a sudden sharp electric zap explosion right at the very start, crackling sparks scattering, fades out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 231,
+  "nom": "orbeMauvaise",
+  "v": 4,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a magic orb bursting: a sudden sharp electric zap explosion right at the very start, crackling sparks scattering, fades out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 232,
+  "nom": "orbeMauvaise",
+  "v": 5,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a magic orb bursting: a sudden sharp electric zap explosion right at the very start, crackling sparks scattering, fades out smoothly",
+   "duration": 2.5
+  }
+ },
+ {
+  "index": 400,
+  "nom": "soinCle",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a small wrench tightening a bolt on metal armor: two quick soft clicks followed by a tiny magical sparkle chime, short and gentle, fades out smoothly",
+   "duration": 1.5
+  },
+  "note": "8 déc., 10 h 13 (Romain : « mets 2 ou 3 sons différents ») : gardés soinCle-1 → repare, soinSoudure-1 → repare2, soinMarteau-2 → repare3 ; les autres presque muets"
+ },
+ {
+  "index": 401,
+  "nom": "soinCle",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a small wrench tightening a bolt on metal armor: two quick soft clicks followed by a tiny magical sparkle chime, short and gentle, fades out smoothly",
+   "duration": 1.5
+  },
+  "note": "8 déc., 10 h 13 (Romain : « mets 2 ou 3 sons différents ») : gardés soinCle-1 → repare, soinSoudure-1 → repare2, soinMarteau-2 → repare3 ; les autres presque muets"
+ },
+ {
+  "index": 402,
+  "nom": "soinSoudure",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a soft welding spark crackle on a metal plate with a light warm magical shimmer, brief and gentle, fades out smoothly",
+   "duration": 1.5
+  },
+  "note": "8 déc., 10 h 13 (Romain : « mets 2 ou 3 sons différents ») : gardés soinCle-1 → repare, soinSoudure-1 → repare2, soinMarteau-2 → repare3 ; les autres presque muets"
+ },
+ {
+  "index": 403,
+  "nom": "soinSoudure",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a soft welding spark crackle on a metal plate with a light warm magical shimmer, brief and gentle, fades out smoothly",
+   "duration": 1.5
+  },
+  "note": "8 déc., 10 h 13 (Romain : « mets 2 ou 3 sons différents ») : gardés soinCle-1 → repare, soinSoudure-1 → repare2, soinMarteau-2 → repare3 ; les autres presque muets"
+ },
+ {
+  "index": 404,
+  "nom": "soinMarteau",
+  "v": 1,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a gentle tap-tap of a little hammer on an armor plate followed by a soft rising magic twinkle, short, smooth fade out",
+   "duration": 1.5
+  },
+  "note": "8 déc., 10 h 13 (Romain : « mets 2 ou 3 sons différents ») : gardés soinCle-1 → repare, soinSoudure-1 → repare2, soinMarteau-2 → repare3 ; les autres presque muets"
+ },
+ {
+  "index": 405,
+  "nom": "soinMarteau",
+  "v": 2,
+  "params": {
+   "model": "mirelo_text_to_audio",
+   "prompt": "a gentle tap-tap of a little hammer on an armor plate followed by a soft rising magic twinkle, short, smooth fade out",
+   "duration": 1.5
+  },
+  "note": "8 déc., 10 h 13 (Romain : « mets 2 ou 3 sons différents ») : gardés soinCle-1 → repare, soinSoudure-1 → repare2, soinMarteau-2 → repare3 ; les autres presque muets"
+ }
 ]

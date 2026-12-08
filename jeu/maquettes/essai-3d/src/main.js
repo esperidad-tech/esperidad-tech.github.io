@@ -3741,7 +3741,7 @@ function reparer(dt) {   // sous la bulle : il bricole son armure ; des étincel
   P2.repareT += dt;
   while (P2.repareT >= R.pas && armure.vie < armure.vieMax * R.part - 0.01) {
     P2.repareT -= R.pas; armure.vie = Math.min(armure.vieMax * R.part, armure.vie + pas); P2.repare = (P2.repare || 0) + pas;
-    armure.soinCote = -(armure.soinCote || 1); son('soinArmure');
+    armure.soinCote = -(armure.soinCote || 1); son('repare', { pan: armure.soinCote * 0.3 });   // (trois sons différents, au hasard : la clé, la soudure, le petit marteau)
     mot('+' + pas, '#7dff9a', ARM.x + armure.soinCote * (2.3 + Math.random() * 0.5), ARM.y + 0.3, ARM.z + 1.5 + Math.random() * 0.6, 1.7);
     etincellesArmure();
   }

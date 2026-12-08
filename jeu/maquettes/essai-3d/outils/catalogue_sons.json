@@ -274,6 +274,21 @@
      "De l'énergie qui entre dans le métal, un petit carillon."
     ],
     [
+     "repare",
+     "Il répare sous la bulle : la clé",
+     "Toutes les 2 s pendant sa minute de réparation, avec le « +5 » (au hasard parmi trois)"
+    ],
+    [
+     "repare2",
+     "Il répare sous la bulle : la soudure",
+     "Pareil, deuxième son"
+    ],
+    [
+     "repare3",
+     "Il répare sous la bulle : le petit marteau",
+     "Pareil, troisième son"
+    ],
+    [
      "servo",
      "L'armure bouge ses gros bras",
      "Des vérins qui sifflent, des articulations qui grincent."
