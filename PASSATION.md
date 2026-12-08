@@ -1,6 +1,16 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 12 h 18 ; essai en vraie 3D : 8 décembre, 12 h 14)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 12 h 30 ; essai en vraie 3D : 8 décembre, 12 h 14)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**8 décembre, 12 h 30 — RIEN DE CONSTRUIT, PAS DE GO : LA TOUTE FIN DE LA PHASE 3 CONTRE RABAN, IMAGINÉE PAR ROMAIN À LA VOIX (BIBLE § 18.42)** —
+Romain (12 h → 12 h 16), puis « ouais, vas-y, ajoute-le » (à la Bible, comme idée) : après la cinématique (Raban se change en énergie), un « 3, 2, 1 »,
+puis Raban **entre dans la tête des héros** : écran rouge brouillé, son visage en fondu dans une fumée rouge sur une tablette à la fois, sa voix qui
+résonne ; **une cinématique un peu interactive, plus de points de vie** : il pose des questions (sa voix les lit : **exception voulue** à « jamais de
+lecture automatique »), on touche une réponse ou pas (ça avance tout seul), **« C'est moi » toujours parmi les choix**, quoi qu'il arrive il sème le
+doute (il aurait tout manipulé depuis son cristal : **règle « personne ne parle dans la tête » cassée exprès, pour la fin seulement**) ; puis un feu
+d'artifice. Pas de micro ; pas d'image pour chaque réponse. **Ouvert** (fin du § 18.42) : combien de questions, quelques « ce n'était pas moi »
+(proposé), un temps fixe par question pour rester calé, comment ça s'accorde avec le § 18.2 (la potion, la flèche, l'explosion). **Ne rien construire
+sans son go.**
 
 **8 décembre, 12 h 20 — PHASE 3 CONTRE RABAN, VERSION 15 : EN LIGNE, PAS ENCORE JOUÉE** (version `1796728211-fd85`, https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q) —
 Romain (11 h 30 → 11 h 53, le go : « tout ce qu'on a dit, tu le fais ») : **trois cœurs** (à la mort, un cœur fait « pop » ; 1 s après, « Revivre » : là où

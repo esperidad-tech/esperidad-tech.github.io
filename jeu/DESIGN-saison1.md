@@ -2,6 +2,8 @@
 
 ## La Bible du jeu : elle fait foi
 
+> **Nouveau (8 décembre, 12 h 30) : la toute fin de la phase 3 en discussion (§ 18.42) — RIEN DE CONSTRUIT, PAS DE GO** : après la cinématique, « 3, 2, 1 », Raban entre dans la tête des héros (écran rouge brouillé, son visage dans une fumée rouge sur une tablette à la fois, sa voix qui résonne) ; une cinématique un peu interactive : il pose des questions, on peut répondre ou pas, il y a toujours « C'est moi » parmi les choix, et quoi qu'il arrive il sème le doute (il aurait tout manipulé depuis son cristal). Deux règles cassées exprès, pour la fin seulement : sa voix pose les questions toute seule ; il parle dans les têtes. Puis un feu d'artifice.
+>
 > **Nouveau (8 décembre, 0 h 05) : la phase 3 contre Raban, version 8 (§ 18.35) — en ligne, même adresse : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** : les sons du combat (chaque gros sort du début à la fin, les coups, le bouclier, les éclairs, une ambiance) et la voix de Raban (grande voix démoniaque : il annonce ses gros sorts, réagit aux coups, se moque, parle de l'histoire) ; la partie à viser change moins vite à la fin. Pas encore jouée par Romain.
 >
 > **Nouveau (7 décembre, 22 h 41) : la phase 3 contre Raban, version 7 (§ 18.34) — en ligne, même adresse : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** : le jeu choisit la finesse des grosses zones selon ce que l'appareil tient (pour l'ordinateur de Romain) ; nouvelle explosion quand on n'a pas mis son bouclier ; la boule est criée 2 s plus tôt et le bouclier dure 5 s. Pas encore jouée par Romain.
@@ -8788,6 +8790,7 @@ de Raban) ; le prisonnier soigné en entrant.
 une dernière phase**, Raban en **boule d'énergie**, une épreuve où il faut communiquer. Écartés par Romain : le « coup ensemble » (les tablettes ne
 peuvent pas vérifier qu'on frappe en même temps) ; des ordres criés (« Baissez-vous ! », « Protégez-vous ! ») : « ça ressemble au début, c'est pas
 terrible ». Dernière idée de Claude, sans réponse : **chacun protège un ami** (sa tablette ne montre que ce qui menace l'ami d'à côté).
+**→ Suite (8 décembre, midi) : Romain a imaginé la fin, Raban dans la tête des héros, une cinématique un peu interactive qui sème le doute : § 18.42 (en discussion, pas de go).**
 
 ### 18.37 La phase 3 contre Raban, version 10 : le corbeau et le cristal en vidéo, ses cris (8 décembre, 1 h 07 → 1 h 40) — JOUÉE PAR ROMAIN : LE CRISTAL ET LE CADRE « AFFREUX » (À MOITIÉ TRANSPARENTS) → REFAITS DÉTOURÉS EN VERSION 11 (§ 18.38) ; le reste tient
 
@@ -8980,3 +8983,83 @@ traînent), seulement le calcul des temps.
 `recommencer`, `S.coeurs`, `S.debutC2`) ; `ecrans.js` (`#coeurs`, `majCoeurs`, `popSon`, `#amis`, ↺) ; `page.html` ; `dessin3d-corps.js` (plus de
 compte à rebours au deuxième combat) ; `monde.js` (`videosPique` : toute la vidéo) ; `v9/preparer_v12.py` (plus de coupe) → les quatre
 `corbeau-*.mp4` refaits (8 s) ; `tests/regles.js`, `tests/coeurs.py`.
+
+### 18.42 La toute fin de la phase 3 : Raban dans la tête des héros, une cinématique un peu interactive qui sème le doute (8 décembre, 12 h → 12 h 16, à la voix) — IDÉE EN DISCUSSION, RIEN DE CONSTRUIT, PAS DE GO
+
+C'est la suite du « bouquet final » laissé ouvert au § 18.36 (fin) : le code des quatre symboles ne finit plus le combat, il lance une dernière
+phase. Romain l'a imaginée à la voix ce midi, et a dit à 12 h 15 : « **ouais, vas-y, ajoute-le** » (à la Bible, comme idée). **Rien ne se
+construit sans son go.** Étiquettes : [Romain] = son idée ou son choix ; [Proposé] = idée de Claude, pas validée ; [À voir] = pas tranché.
+
+**Le déroulé, dans l'ordre (sa dernière version, 12 h 16)** [Romain] :
+1. **Une cinématique** : Raban se change en énergie (une boule d'énergie) et **entre dans la tête des héros** (« un peu dans le corps »).
+2. **Une synchronisation : « 3, 2, 1 », GO** (comme « Attends tes amis ! ») : les quatre tablettes repartent ensemble. « C'est après la
+   cinématique qu'on fait le 3, 2, 1. »
+3. **On le voit entrer dans la tête** : sur chaque tablette, **un écran rouge un peu bizarre, comme s'il brouillait la vue**.
+4. **Il pose des questions.** « On peut y répondre ou pas : **quoi qu'il arrive, il sème le doute**. » **Il se balade sur les écrans de tout
+   le monde** et pose des questions à tout le monde.
+5. **Pour finir, un feu d'artifice explosif** (son idée de départ, 12 h). [Proposé, pas de réponse] : le garder pour le film de victoire,
+   pas comme une phase de jeu.
+
+**Ce n'est plus un combat : une cinématique un peu interactive** [Romain, remplace sa première version] :
+- **Plus de points de vie.** On peut toucher les réponses ; **si on ne touche rien, ça avance tout seul** : « Tu ne sais pas ? Eh bien,
+  c'était moi. » Selon la réponse : « Oui, c'était bien moi » ; ou « Non, ce n'était pas lui, c'était moi ».
+- **Remplacé** (sa première version, même midi) : un héros à la fois, une question avec un temps donné ; bonne réponse à temps = la vie de
+  Raban descend ; mauvaise réponse ou trop tard = rien ; puis au suivant ; « la bonne réponse le fait ressortir du corps ».
+
+**L'ambiance : un peu flippante** [Romain] :
+- **La tête de Raban apparaît sur un écran et pas sur un autre**, **en fondu, dans une fumée rouge** (« sa tête, elle fait un peu flipper ») ;
+  puis la fumée s'en va et **la tablette redevient noire**. Il **chuchote** quelque chose.
+- **Sa voix résonne en fond**, une voix résonante, un peu flippante.
+- [Proposé] Pour des enfants de 11 ans : un visage qui apparaît doucement et qui chuchote, oui ; **pas de gros sursaut avec un bruit fort**.
+  Romain a répondu « en fondu ».
+- **Les doutes de Raban ne sont pas des indices** [Romain] : ils n'aident pas à répondre. Ce sont **de petits bouts d'histoire sur Raban**,
+  peut-être des morceaux qu'on n'avait pas dans le jeu, « juste un effet sympa ». **Grâce au « go », ils peuvent passer par bribes** (un bout
+  de phrase sur une tablette, la suite sur une autre). [Proposé] Si ce sont des morceaux nouveaux, pouvoir les réécouter ensuite (dans le
+  Carnet, par exemple) : pendant qu'on répond, personne ne les écoute vraiment.
+
+**⚠ Deux règles du jeu cassées, exprès, pour la fin seulement** [Romain] :
+- **« Jamais de lecture automatique »** : **la voix de Raban pose la question en direct** (au Barde, par exemple). « On va faire une exception à
+  la règle. » Les consignes du projet (que seul Romain peut changer) disent encore l'ancienne règle.
+- **« Personne ne parle dans la tête de personne »** (0b.7 bis, point 22) : « **On s'en fiche des règles, on est là justement pour les
+  casser.** […] **Juste pour la fin.** » Les règles du § 0 bis restent vraies pour tout le reste du jeu.
+
+**Répondre** :
+- **Pas au micro** [Romain : « ça veut dire qu'il faut activer le micro et tout, c'est compliqué »] (et peu fiable avec quatre enfants qui
+  crient et la voix de Raban en fond) : **des choix à toucher**.
+- **Pas une image pour chaque réponse** [Romain : « il va y avoir beaucoup de questions […] ça va être compliqué de mettre des images »].
+  [Proposé] Des mots courts (un à trois mots : « Grosbec », « la crypte », « une rune ») ; le portrait du villageois quand la réponse est une
+  personne (ces portraits existent déjà dans le jeu).
+
+**Le doute : « C'est moi »** [Romain] :
+- **Raban aurait plus ou moins tout vu et tout manipulé depuis son cristal**, en soufflant les mauvaises choses dans la tête des gens. Après
+  sa mort, **on se met à douter de tout ce qui s'est passé**.
+- **Parmi les choix, il y a toujours « C'est moi »**. Exemple : « **Qui a donné à Grosbec les plans de l'armure ?** » : l'histoire a appris
+  qui c'était, et Raban répond que c'était lui. « On s'aperçoit que c'était lui, à plein d'endroits. »
+
+**Les exemples écrits par Claude** (Romain les a demandés « pour voir si ça rentre dans le style » ; il n'a pas jugé, il est passé au doute) :
+- Des doutes : « Elyra a avalé toute une capitale. Le monstre, c'est elle, pas moi. » ; « Elle vous a gardés trois ans pour se servir de vous. »
+  (le mensonge qui marche contient un peu de vrai).
+- Des questions : « Petit Barde… qui a vidé Elyra de son énergie ? » (Grosbec, Odette, Léo, Anselme) ; « Et pourquoi ne s'est-elle pas défendue,
+  ta chère Elyra ? » (elle tenait Raban, elle dormait, elle avait peur, elle était blessée) ; « Tu te souviens de la fausse lettre d'Odette ?
+  Qui l'a écrite ? » (Mélusine, Margot, Iris, Odette).
+- Une idée : le toucher ne passe pas par la parole dans la tête ; toucher une pierre fait voir les souvenirs : Raban **fouille les souvenirs**
+  des héros et les retourne contre eux. Romain a préféré casser la règle (ci-dessus).
+
+**Ce que Claude a dit franchement, pas tranché** [Proposé] :
+- **Si tout est « c'était moi », plus personne n'est responsable de rien** (Grosbec, Mélusine, Léo) et la saison perd son sens ; ce genre de
+  retournement donne souvent l'impression d'une triche. **Et c'est prévisible dès la troisième question** : ça devient un aveu, plus un doute.
+  Proposé : une ou deux fois « **Non… ça, ce n'était pas moi** » (s'il ne s'attribue pas tout, les autres aveux deviennent crédibles) ; un
+  petit détail dans le film de fin (une lueur rouge) qui laisse la question ouverte ; **cinq ou six questions au plus**.
+- **Les questions portent sur les grands moments**, pas sur des détails : des enfants de 11 ans auront oublié des enquêtes jouées des semaines
+  plus tôt.
+- Les autres vont crier la réponse à celui qui est interrogé : laisser faire ? (sans réponse).
+
+**À voir** :
+- **Les quatre tablettes restent calées** si chaque question dure **un temps fixe**, qu'on réponde ou non (la réponse ne change que la phrase
+  de Raban, pas la durée) [Proposé].
+- **« Il se balade sur les écrans de tout le monde »** : lu comme une tablette à la fois (celle qui doit répondre), les autres gardent l'écran
+  rouge et voient parfois son visage passer en chuchotant [à confirmer avec Romain].
+- **Comment ça finit** : il ressort des têtes ? le feu d'artifice ? et **comment ça s'accorde avec le § 18.2** (la potion d'Odette, la flèche
+  du Pisteur, Raban qui explose) : cette phase vient-elle avant l'explosion, ou à sa place ?
+- Ce que Raban dit est-il vrai ? (Romain veut le doute ; jamais confirmé ni démenti, ou confirmé plus tard ?)
+- Le nombre de questions, qui en reçoit combien, les bouts d'histoire de Raban à écrire.
