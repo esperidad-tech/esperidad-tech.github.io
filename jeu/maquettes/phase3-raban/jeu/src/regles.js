@@ -64,7 +64,7 @@ var REG = {
   //  fond. Et là […] on se fait projeter au sol ») : 30 s d'éclairs ; sa réplique (2,8 s, il se concentre, pas d'éclair) ; la tempête
   //  d'éclairs (2,4 s, la vie fond jusqu'à zéro) ; projetés au sol. (Avant : 60 s, puis 10 s de « tambour ».)
   combat1: {tenir: 30, puissance: 2.8, tempete: 2.4, eclairTempete: 0.06},
-  film: 9,                                    // (C) l'œil qui se ferme, puis on rouvre les yeux sous la rune d'Odette (ecrans.js : oeilEtRune), avant le bouton jaune
+  film: 10.5,                                 // (R, 22 h 35) l'œil qui se ferme, le noir, la cinématique d'Odette (ecrans.js : cineOdette), puis le bouton jaune GO
   lancement: 2,                               // (C) après le bouton jaune : deux secondes de calme
   // les trois endroits sûrs (R : la fontaine, la lanterne, la statue cassée) ; (C) leur place et leur taille
   lieux: [{n: 'lanterne', x: 7.05, y: 6.24, r: 0.25, sur: 1.7}, {n: 'statue', x: 15.94, y: 9.17, r: 0.8, sur: 2.1}, {n: 'fontaine', x: 17.49, y: 14.27, r: 1.75, sur: 3.3}],

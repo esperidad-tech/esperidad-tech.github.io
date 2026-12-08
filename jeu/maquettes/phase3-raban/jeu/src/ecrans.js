@@ -506,45 +506,96 @@ $('bReglages').addEventListener('click', function () { $('debut').classList.remo
 /* ---------- (R, 8 déc. 19 h 52) la fin du premier combat : l'œil qui se ferme, puis on rouvre les yeux sous la rune d'Odette ----------
    « il faudrait […] que l'écran […] se ferme comme si on était en vue […] comme s'il y avait un œil qui se fermait et ça devient tout noir […]
    Et là, tout de suite, cinématique. Et en fait, dans la cinématique, on verra les yeux du Pisteur se réouvrir […] on verra qu'il est protégé
-   par la rune d'Odette. » Deux paupières (de grandes formes noires au bord en arc) se ferment sur le combat ; le noir ; elles se rouvrent en
-   clignant, la vue encore trouble, sur la salle où chacun se relève sous sa rune bleue (monde.js : la rune pendant le film) pendant que le
-   village accourt ; un grand cercle de runes bleues tourne devant nos yeux, puis s'efface ; le bouton jaune GO. Rien de lourd : des animations
-   CSS sur cinq éléments. Durée : REG.film (9 s). */
+   par la rune d'Odette. » (19 h 52 → 22 h 35 : deux paupières aux arcs à l'envers, puis le jeu lui-même avec les villageois qui marchent :
+   refusé, voir ci-dessous.) */
+/* (R, 8 déc. 22 h 35, après l'avoir vue) « tu m'as fait l'inverse d'un œil. Tu m'as fait 2 arcs de cercle, mais dans le mauvais sens […]
+   ils se ferment. Et là, c'est noir. Et là, il y a une cinématique. Il n'y a pas de petits personnages qui arrivent à l'écran, les villageois
+   […] Non, non, là c'est la cinématique […] Et après, à la fin de la cinématique, il y a de nouveau un Go. Et là, on lance le combat contre
+   Raban […] Les personnages, ils arrivent dans la cinématique. »
+   cineOdette (10,5 s = REG.film), une petite cinématique 2D, sans un mot, posée par-dessus le jeu (des images que le téléphone déplace
+   lui-même : des animations CSS, rien de redessiné) :
+   0 → 1,05 s  l'œil se ferme sur le combat : une ouverture en amande (les deux paupières en arc, le bon sens : plus ouvert au milieu) qui se
+               referme, se rouvre un peu (on lutte), se ferme ; 1,05 → 2,5 s : le noir ;
+   2,5 → 4,6 s l'œil se rouvre en clignant, la vue floue qui revient : couché au sol, on voit Raban au-dessus du cratère ; devant nous,
+               Odette, bras ouverts, les mains bleues : sa rune, un grand cercle de runes bleues qui tourne, nous protège ;
+   5,2 et 5,9  deux éclairs rouges de Raban s'écrasent sur la rune (elle tient) ;
+   5,4 → 8,4   les villageois accourent (Gaspard et Mélusine par la gauche, Tim et Victor par la droite) ;
+   8,6 → 9,4   on se relève (la vue monte) ; 9,4 → 10 : noir ; 10 → 10,5 : le jeu revient, le bouton jaune GO (le deuxième combat).
+   Les images (site/cine-*.webp, cine-place*.jpg : outils/preparer_cine_odette.py) : ~300 Ko. */
+var D_CINE = 10.5;
+var CINE_IMG = ['cine-place.jpg', 'cine-place-flou.jpg', 'cine-raban.webp', 'cine-odette.webp', 'cine-gaspard.webp', 'cine-melusine.webp', 'cine-tim.webp', 'cine-victor.webp'];
+CINE_IMG.forEach(function (n) { var i = new Image(); i.src = n; });   // (prêtes bien avant : elles sont dans la tablette)
+function kf(nom, pas) {   // des étapes en secondes → @keyframes en pour cent de D_CINE
+  return '@keyframes ' + nom + '{' + pas.map(function (p) { return (Math.min(100, p[0] / D_CINE * 100)).toFixed(2) + '%{' + p[1] + '}'; }).join('') + '}';
+}
 var oeil = {partie: null, el: null, fin: 0};
-function oeilEtRune() {
+function cineOdette() {
   if (!oeil.el) {
+    var A = 'animation:', L = ' ' + D_CINE + 's linear both';
     var st = document.createElement('style');
-    st.textContent = '#oeil{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;display:none}#oeil.on{display:block}' +
-      '#oeil>div{position:absolute}#oeil .p{left:-15%;width:130%;height:62%;background:#000}' +
-      '#oeil .h{top:0;border-radius:0 0 50% 50%/0 0 100% 100%;animation:oeilH 9s linear both}' +
-      '#oeil .b{bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0;animation:oeilB 9s linear both}' +
-      '#oeil .n{inset:0;background:#000;animation:oeilN 9s linear both}' +
-      '#oeil .v{inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(210,230,255,.55),rgba(20,30,60,.5) 70%);animation:oeilV 9s linear both}' +
-      '#oeil .c{left:50%;top:62%;width:0;height:0;transition:left 1.2s ease,top 1.2s ease}#oeil .c>div{position:absolute}' +
-      '#oeil .g{width:90vmin;height:90vmin;margin:-45vmin 0 0 -45vmin;border-radius:50%;background:radial-gradient(circle,rgba(90,170,255,.38),rgba(60,120,255,.12) 45%,rgba(0,0,0,0) 68%);animation:oeilR 9s linear both}' +
-      '#oeil .r{width:60vmin;height:60vmin;margin:-30vmin 0 0 -30vmin;border-radius:50%;border:.5vmin solid rgba(140,210,255,.85);animation:oeilR 9s linear both}' +
-      '#oeil .r>div{position:absolute;inset:2.4vmin;border-radius:50%;border:.3vmin solid rgba(140,210,255,.6);animation:oeilTourne 14s linear infinite}' +
-      '#oeil .r span{position:absolute;left:50%;top:50%;width:6vmin;margin:-3vmin 0 0 -3vmin;text-align:center;font:700 4.6vmin/6vmin serif;color:#bfe6ff;text-shadow:0 0 1.5vmin #4aa8ff}' +
-      '@keyframes oeilH{0%{transform:translateY(-101%)}11%{transform:translateY(0)}26.7%{transform:translateY(0)}32%{transform:translateY(-45%)}35.5%{transform:translateY(-4%)}38.9%{transform:translateY(-4%)}48.9%{transform:translateY(-101%)}100%{transform:translateY(-101%)}}' +
-      '@keyframes oeilB{0%{transform:translateY(101%)}11%{transform:translateY(0)}26.7%{transform:translateY(0)}32%{transform:translateY(45%)}35.5%{transform:translateY(4%)}38.9%{transform:translateY(4%)}48.9%{transform:translateY(101%)}100%{transform:translateY(101%)}}' +
-      '@keyframes oeilN{0%,9.5%{opacity:0}11%,26%{opacity:1}27.5%,100%{opacity:0}}' +
-      '@keyframes oeilV{0%,26%{opacity:0}29%{opacity:1}45%{opacity:.8}62%,100%{opacity:0}}' +
-      '@keyframes oeilR{0%,38%{opacity:0;transform:scale(.7)}52%{opacity:1;transform:scale(1)}84%{opacity:.9;transform:scale(1.04)}96%,100%{opacity:0;transform:scale(1.1)}}' +
-      '@keyframes oeilTourne{to{transform:rotate(360deg)}}';
+    st.textContent = '#cineO{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;display:none;' + A + 'cRacine' + L + '}#cineO.on{display:block}' +
+      '#cineO div,#cineO img{position:absolute}' +
+      '#cineO .sc{inset:0;background:#05060c;' + A + 'cScene' + L + '}' +
+      '#cineO .place,#cineO .flou{left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;transform:scale(1.5);transform-origin:50% 42%}' +
+      '#cineO .flou{' + A + 'cFlou' + L + '}' +
+      '#cineO .som{inset:0;background:radial-gradient(ellipse 70% 60% at 50% 48%,rgba(0,0,0,0) 40%,rgba(2,2,10,.75) 100%),linear-gradient(rgba(10,6,30,.35),rgba(10,6,30,.35))}' +
+      '#cineO .aura{left:50%;top:0;width:56vh;height:56vh;margin-left:-28vh;border-radius:50%;background:radial-gradient(circle,rgba(255,40,30,.55),rgba(160,0,0,.18) 45%,rgba(0,0,0,0) 70%);' + A + 'cPouls 1.6s ease-in-out infinite alternate}' +
+      '#cineO .raban{left:50%;top:3%;height:42vh;transform:translateX(-50%);' + A + 'cFlotte 3s ease-in-out infinite alternate}' +
+      '#cineO .ecl{left:45%;top:21%;width:8vh;height:19vh;margin-left:-4vh;background:linear-gradient(#fff,#ff5040 40%,rgba(255,40,30,0));clip-path:polygon(40% 0,70% 0,52% 38%,80% 38%,30% 100%,45% 55%,20% 55%);opacity:0;transform-origin:50% 0}' +
+      '#cineO .e1{transform:rotate(10deg);' + A + 'cEclair1' + L + '}#cineO .e2{left:55%;transform:rotate(-10deg) scaleX(-1);' + A + 'cEclair2' + L + '}' +
+      '#cineO .imp{top:39%;width:44vh;height:44vh;margin:-22vh 0 0 -22vh;border-radius:50%;opacity:0;background:radial-gradient(circle,#fff,rgba(160,225,255,.9) 18%,rgba(80,170,255,.35) 42%,rgba(0,0,0,0) 68%)}' +
+      '#cineO .i1{left:43%;' + A + 'cEclair1' + L + '}#cineO .i2{left:57%;' + A + 'cEclair2' + L + '}' +
+      '#cineO .rune{left:50%;top:95%;width:0;height:0;' + A + 'cRune' + L + '}' +   // (un grand cercle devant nous, en bas : on est dessous, couchés)
+      '#cineO .rune div{left:-56vh;top:-56vh;width:112vh;height:112vh;border-radius:50%}' +
+      '#cineO .rf{background:radial-gradient(circle,rgba(110,190,255,.05) 30%,rgba(110,190,255,.22) 62%,rgba(150,220,255,.5) 70%,rgba(0,0,0,0) 72%)}' +
+      '#cineO .rr{border:.6vh solid rgba(150,215,255,.9);box-shadow:0 0 3vh rgba(80,170,255,.8),inset 0 0 3vh rgba(80,170,255,.6)}' +
+      '#cineO .rt{' + A + 'cTourne 9s linear infinite}#cineO .rt span{position:absolute;left:50%;top:50%;width:6vh;margin:-3vh 0 0 -3vh;text-align:center;font:700 5vh/6vh serif;color:#cfeeff;text-shadow:0 0 1.6vh #4aa8ff}' +
+      '#cineO .rc{background:radial-gradient(circle,rgba(170,230,255,.12) 40%,rgba(190,240,255,.55) 64%,rgba(255,255,255,.95) 70%,rgba(0,0,0,0) 73%);' + A + 'cChoc' + L + '}' +
+      '#cineO .od{left:2vw;bottom:-9vh;height:84vh;' + A + 'cOdette' + L + '}#cineO .od img{position:relative;height:100%;display:block}' +
+      '#cineO .main{width:16vh;height:16vh;margin:-8vh 0 0 -8vh;border-radius:50%;background:radial-gradient(circle,rgba(200,240,255,.95),rgba(80,170,255,.55) 35%,rgba(0,0,0,0) 70%);' + A + 'cPouls .5s ease-in-out infinite alternate}' +
+      '#cineO .vg{bottom:6vh;height:36vh}#cineO .vg img{position:relative;height:100%;display:block}' +
+      '#cineO .vg img{' + A + 'cPas .3s ease-in-out 8 alternate both;' + '}' +
+      '#cineO .g1{' + A + 'cV1' + L + '}#cineO .g2{' + A + 'cV2' + L + '}#cineO .g3{' + A + 'cV3' + L + '}#cineO .g4{' + A + 'cV4' + L + '}' +
+      '#cineO .g1 img{animation-delay:5.4s}#cineO .g2 img{animation-delay:5.9s}#cineO .g3 img{animation-delay:5.6s}#cineO .g4 img{animation-delay:6.2s}' +
+      '#cineO .bleu{inset:0;background:radial-gradient(circle at 50% 60%,rgba(120,200,255,.45),rgba(60,120,255,0) 70%);opacity:0;' + A + 'cBleu' + L + '}' +
+      '#cineO .oeil{left:50%;top:50%;width:170vw;height:230vh;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 160vmax #000,inset 0 0 9vh 5vh rgba(0,0,0,.9);' + A + 'cOeil' + L + '}' +
+      '#cineO .noir{inset:0;background:#000;opacity:0;' + A + 'cNoir' + L + '}' +
+      kf('cRacine', [[0, 'opacity:1'], [10, 'opacity:1'], [10.5, 'opacity:0']]) +
+      kf('cScene', [[0, 'opacity:0;transform:translateY(0)'], [1.1, 'opacity:0;transform:translateY(0)'], [1.2, 'opacity:1;transform:translateY(0)'], [8.6, 'opacity:1;transform:translateY(0)'], [9.4, 'opacity:1;transform:translateY(7vh)'], [10.5, 'opacity:1;transform:translateY(7vh)']]) +
+      kf('cOeil', [[0, 'height:230vh'], [0.45, 'height:55vh'], [0.65, 'height:80vh'], [1.05, 'height:0'], [2.5, 'height:0'], [2.9, 'height:20vh'], [3.15, 'height:3vh'], [3.7, 'height:70vh'], [3.95, 'height:52vh'], [4.6, 'height:230vh'], [10.5, 'height:230vh']]) +
+      kf('cFlou', [[0, 'opacity:1'], [3.3, 'opacity:1'], [5, 'opacity:0'], [10.5, 'opacity:0']]) +
+      kf('cOdette', [[0, 'opacity:0;transform:translateX(-14vw)'], [2.4, 'opacity:0;transform:translateX(-14vw)'], [3.4, 'opacity:1;transform:translateX(0)'], [10.5, 'opacity:1;transform:translateX(0)']]) +
+      kf('cRune', [[0, 'opacity:0;transform:scale(.5)'], [3.3, 'opacity:0;transform:scale(.5)'], [4.1, 'opacity:1;transform:scale(1)'], [8.8, 'opacity:1;transform:scale(1.02)'], [9.4, 'opacity:0;transform:scale(1.15)'], [10.5, 'opacity:0;transform:scale(1.15)']]) +
+      kf('cChoc', [[0, 'opacity:0'], [5.2, 'opacity:0'], [5.27, 'opacity:1'], [5.6, 'opacity:0'], [5.9, 'opacity:0'], [5.97, 'opacity:1'], [6.3, 'opacity:0'], [10.5, 'opacity:0']]) +
+      kf('cEclair1', [[0, 'opacity:0'], [5.12, 'opacity:0'], [5.18, 'opacity:1'], [5.4, 'opacity:0'], [10.5, 'opacity:0']]) +
+      kf('cEclair2', [[0, 'opacity:0'], [5.82, 'opacity:0'], [5.88, 'opacity:1'], [6.1, 'opacity:0'], [10.5, 'opacity:0']]) +
+      kf('cBleu', [[0, 'opacity:0'], [3.4, 'opacity:0'], [3.9, 'opacity:1'], [4.9, 'opacity:.25'], [8.8, 'opacity:.2'], [9.4, 'opacity:0'], [10.5, 'opacity:0']]) +
+      kf('cV1', [[0, 'transform:translateX(-30vw)'], [5.4, 'transform:translateX(-30vw)'], [7.8, 'transform:translateX(0)'], [10.5, 'transform:translateX(0)']]) +
+      kf('cV2', [[0, 'transform:translateX(-36vw)'], [5.9, 'transform:translateX(-36vw)'], [8.3, 'transform:translateX(0)'], [10.5, 'transform:translateX(0)']]) +
+      kf('cV3', [[0, 'transform:translateX(40vw)'], [5.6, 'transform:translateX(40vw)'], [8, 'transform:translateX(0)'], [10.5, 'transform:translateX(0)']]) +
+      kf('cV4', [[0, 'transform:translateX(34vw)'], [6.2, 'transform:translateX(34vw)'], [8.6, 'transform:translateX(0)'], [10.5, 'transform:translateX(0)']]) +
+      kf('cNoir', [[0, 'opacity:0'], [9.4, 'opacity:0'], [10, 'opacity:1'], [10.5, 'opacity:1']]) +
+      '@keyframes cPas{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-2.2vh) rotate(2deg)}}' +
+      '@keyframes cPouls{from{opacity:.75}to{opacity:1}}@keyframes cFlotte{from{margin-top:0}to{margin-top:-1.5vh}}@keyframes cTourne{to{transform:rotate(360deg)}}';
     document.head.appendChild(st);
-    var e = document.createElement('div'); e.id = 'oeil';
-    var runes = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃ'.split('').map(function (c, i) { return '<span style="transform:rotate(' + (i * 30) + 'deg) translateY(-25vmin)">' + c + '</span>'; }).join('');
-    e.innerHTML = '<div class="v"></div><div class="c"><div class="g"></div><div class="r"><div>' + runes + '</div></div></div><div class="n"></div><div class="p h"></div><div class="p b"></div>';
+    var e = document.createElement('div'); e.id = 'cineO';
+    var runes = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃ'.split('').map(function (c, i) { return '<span style="transform:rotate(' + (i * 30) + 'deg) translateY(-50vh)">' + c + '</span>'; }).join('');
+    e.innerHTML = '<div class="sc"><img class="place" src="cine-place.jpg" alt=""><img class="flou" src="cine-place-flou.jpg" alt=""><div class="som"></div>' +
+      '<div class="aura"></div><img class="raban" src="cine-raban.webp" alt="">' +
+      '<div class="vg g1" style="left:20vw"><img src="cine-gaspard.webp" alt=""></div><div class="vg g2" style="left:31vw"><img src="cine-melusine.webp" alt=""></div>' +
+      '<div class="vg g3" style="left:63vw"><img src="cine-tim.webp" alt=""></div><div class="vg g4" style="left:74vw"><img src="cine-victor.webp" alt=""></div>' +
+      '<div class="ecl e1"></div><div class="ecl e2"></div><div class="imp i1"></div><div class="imp i2"></div>' +
+      '<div class="rune"><div class="rf"></div><div class="rr"></div><div class="rt">' + runes + '</div><div class="rc"></div></div>' +
+      '<div class="od"><img src="cine-odette.webp" alt=""><div class="main" style="left:3%;top:57%"></div><div class="main" style="left:97%;top:57%"></div></div>' +
+      '<div class="bleu"></div></div><div class="oeil"></div><div class="noir"></div>';
     document.body.appendChild(e); oeil.el = e;
   }
   var el = oeil.el; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');   // (les animations repartent de zéro)
-  // le cercle de runes : autour de mon héros (là où il se relève), suivi doucement
-  var c = el.querySelector('.c'), suivre = function () {
-    var p = window.Monde && S && Monde.persoPoint(S.moi, 'Spine02'), r = el.getBoundingClientRect();
-    if (p && r.width) { c.style.left = Math.max(15, Math.min(85, p[0] / r.width * 100)).toFixed(1) + '%'; c.style.top = Math.max(25, Math.min(80, p[1] / r.height * 100)).toFixed(1) + '%'; }
-  };
-  suivre(); clearInterval(oeil.suit); oeil.suit = setInterval(suivre, 500);
-  clearTimeout(oeil.fin); oeil.fin = setTimeout(function () { el.classList.remove('on'); clearInterval(oeil.suit); }, REG.film * 1000 + 200);
+  // les sons, à l'horloge de la cinématique (les sons du combat ont été coupés au début du film)
+  clearTimeout(oeil.fin); (oeil.sons || []).forEach(clearTimeout);
+  oeil.sons = [[3.4, 'bouclier', 0.9], [5.2, 'eclair-2', 0.4], [5.25, 'bouclier-impact', 0.7], [5.9, 'eclair-3', 0.4], [5.95, 'bouclier-impact', 0.6], [8.7, 'releve', 0.8]]
+    .map(function (s) { return setTimeout(function () { try { jouer(s[1], {gain: s[2]}); } catch (x) {} }, s[0] * 1000); });
+  oeil.fin = setTimeout(function () { if (!window.__garderCine) el.classList.remove('on'); }, D_CINE * 1000 + 300);   // (__garderCine : pour les photos d'essai)
 }
 
 /* ---------- la fin : sans un mot ---------- */
@@ -578,11 +629,11 @@ function boucle(maintenant) {
       var dt = Math.min(0.05, cible - S.reel), kb = entreeClavier(), e = kb || {mx: joy.mx, my: joy.my};
       if (window.__pilote) e = window.__pilote(S, dt) || e;   // pour les essais : un robot peut tenir la manette
       P3.pas(S, dt, pause ? null : e);
-      // (R, 8 déc. 19 h 52 : « le vrai combat […] il démarre sur sa phrase directe : Méfiez-vous du corbeau ») le film fini, le deuxième combat
-      // part tout seul, sans bouton : la fin du film tombe au même instant sur les quatre tablettes, elles restent calées
-      if (S.etat === 'go') P3.demarrerC2(S);
     }
-    if (S.etat === 'film' && oeil.partie !== S.partie + '|' + S.finC1) { oeil.partie = S.partie + '|' + S.finC1; oeilEtRune(); }   // (R, 8 déc. 19 h 52) l'œil qui se ferme, puis la rune d'Odette
+    if (S.etat === 'film' && oeil.partie !== S.partie + '|' + S.finC1) { oeil.partie = S.partie + '|' + S.finC1; cineOdette(); }   // (R, 8 déc. 22 h 35) l'œil qui se ferme, le noir, la cinématique d'Odette
+    // (R, 22 h 35 : « à la fin de la cinématique, il y a de nouveau un Go. Et là, on lance le combat contre Raban ») — le bouton jaune GO (tous
+    // ensemble, au « 3, 2, 1… GO ! » du Pisteur) ; le deuxième combat commence sur « Méfiez-vous du corbeau… » (majSons)
+    if (S.etat === 'go' && !$('jaune').classList.contains('on')) montrerJaune('GO', false, function () { P3.demarrerC2(S); caler(); });
     if (S.etat === 'fini' && !finMontree) { var ev = P3.dernier(S, 'victoire', 99); if (!ev || S.reel - ev.t > 2.2) montrerFin(); }   // (v4) d'abord, il tombe
   }
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);

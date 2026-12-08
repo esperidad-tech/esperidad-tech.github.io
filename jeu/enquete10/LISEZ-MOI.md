@@ -7,6 +7,20 @@ fin de la phase 2, les explosions de l'armure et la cinématique dès la grosse 
 30 s, la tempête d'éclairs, l'œil qui se ferme, la rune d'Odette, le deuxième combat qui part seul sur « Méfiez-vous du corbeau »). Détail
 ci-dessous (points 3 à 5) et Bible § 18.50. **Les sons de la phase 2 (Barde, Sage, Alchimiste) : Romain donnera la liste.**
 
+**23 h 20 (Romain, 22 h 35) — en ligne en 65b2cc8** :
+- **Un seul GO** : plus d'écran « Je suis prêt ! » (`ponts/essai.js` : `etat` = 'pret' dès l'armure, les sons et le moteur prêts ; le toucher
+  du GO débloque les films). C'était lui, « le mini chargement et on revient sur la page de Go ». `parcours.py` vérifie « un seul bouton ».
+- **La phase 3** (sa version 25) : la cinématique d'Odette dans la page même (`ecrans.js` `cineOdette`, voir `phase3-raban/LISEZ-MOI.md`),
+  puis de nouveau son GO jaune entre les deux combats (`ponts/raban.js` n'a rien à faire : c'est la page).
+- **La phase 4, la toute fin** : `p4` = `jeu/maquettes/fin-raban/site` (copiée telle quelle, 7,4 Mo, dans la boîte avec le reste),
+  `ponts/fin.js` : elle est prise en « 📱 Ma tablette » avec le héros de l'enquête (`fin-raban-choix`), son accueil, son chargement et son
+  écran GO cachés ; dès qu'elle est là, son ▶ est touché par le pont (ses sons se chargent, décodés même son fermé) ; prête quand son écran
+  GO à elle s'ouvrirait ; GO = son `bGo` (le son s'ouvre dans le toucher, la suite écrite part à l'heure du GO). Elle vient après la
+  cinématique 3 (`finPhase` : `ouvrirPhase(c.n + 1)` jusqu'à 4 ; plus d'écran noir `#dernierGo` : il reste dans la page, plus servi). Pas de
+  fin après elle. `?essai=1` : départ « la fin ».
+- **La coquille prévenue tout de suite** : à la fin d'une page, le pont appelle `parent.E10_finPage()` (avant : la coquille regardait toutes
+  les 200 ms).
+
 **21 h 40 (Romain, 21 h 08, avec le Pisteur : « impossible de charger la phase 3 […] ça bloque à 90 % ou 92 ou 99 » ; « des explosions
 dans son dos ») — en ligne en 2c5a6e9** :
 - **Une phase coincée** (`src/index.html`, `coince()` / `relancerPhase()`) : si le pourcentage d'une page ne bouge plus pendant 20 s (ou si

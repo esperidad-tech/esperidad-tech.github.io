@@ -166,7 +166,7 @@
     if (P.finVue) return; P.finVue = true; P.note('fin ' + (mode || 'seul'));
     document.documentElement.classList.add('e10-fini');
     if (mode === 'coupe') P.coupe = true;
-    if (!bouton) { P.fini = true; return; }
+    if (!bouton) { P.fini = true; try { if (window.parent !== window && window.parent.E10_finPage) window.parent.E10_finPage(); } catch (e) {} return; }   // (22 h 35 : la coquille le sait tout de suite, sans attendre son tour de 200 ms)
     setTimeout(function () {
       suite = document.createElement('button'); suite.id = 'e10suite'; suite.textContent = '▶'; suite.setAttribute('aria-label', 'La suite');
       document.body.appendChild(suite); suite.classList.add('on');

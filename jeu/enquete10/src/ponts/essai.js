@@ -2,8 +2,8 @@
    Le héros est choisi tout de suite (choisir(), comme son premier écran) ; « à quatre / seul » : P2.aQuatre (gardé par la page sous
    « brumeval_p2_aquatre ») ; ses boutons d'essai sont cachés. Le chargement est son écran de départ (DEP : l'armure, les films, les sons),
    ouvert sans toucher ; son écran à lui est caché, la coquille montre le sien. Si la tablette refuse de préparer les films sans toucher
-   (iPad, Safari, mode économie d'énergie), on passe par « Je suis prêt ! » : ce toucher les débloque, ils prennent leur première image,
-   puis GO. GO = lancerDepart() : le combat part tout de suite, à l'heure du GO. La victoire : P2.fini, puis 4 s. */
+   (iPad, Safari, mode économie d'énergie), c'est le toucher du GO qui les débloque (22 h 35 : plus de « Je suis prêt ! » avant, Romain
+   devait toucher deux fois). GO : le combat part tout de suite, à l'heure du GO. La fin : les explosions de l'armure, puis la coupe. */
 (function () {
   var P = window.E10P, $ = P.$, finT = 0, touche = 0, ouvert = 0;
   try { localStorage.setItem('brumeval_p2_aquatre', P.mode === 'seul' ? '0' : '1'); } catch (e) {}
@@ -23,8 +23,12 @@
       var d = D(); if (!d || !d.ouvert) return 'charge';
       if (d.tout) return 'pret';
       var presque = d.baseOk && d.sonsOk && d.chaud, depuis = (performance.now() - ouvert) / 1000;
-      if (presque && !d.geste) return 'toucher';   // (les films attendent un toucher)
-      if (presque && touche && performance.now() - touche > 4000) return 'pret';   // (touché, mais un film ne vient pas : on part quand même)
+      /* (Romain, 8 déc., 22 h 35 : « quand j'appuie sur Go, il y a une sorte de mini chargement et on revient sur la page de Go. Du coup, il faut
+         réappuyer une deuxième fois. Mais ça, c'est la catastrophe […] il faut juste appuyer une seule fois sur Go et tout se lance
+         immédiatement ») Plus de « Je suis prêt ! » : sur une tablette qui attend un toucher pour ses films, c'est le toucher du GO lui-même
+         qui les débloque (partir : debloquerFilms) ; le combat part aussitôt, un film pas encore prêt part quand il sert (en général, une
+         seconde plus tard, bien avant la première attaque qui en a besoin). */
+      if (presque) return 'pret';
       if (d.baseOk && depuis > 40) return 'pret';
       return 'charge';
     },

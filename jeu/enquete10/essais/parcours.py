@@ -72,21 +72,25 @@ with sync_playwright() as p:
         if n == DEPART: note(len(vus) > 3, 'le pourcentage avance pendant le chargement', ' '.join(vus[:6]) + ' … ' + ' '.join(vus[-3:]))
         if not f: break
         pg.screenshot(path='%s/phase%d-go.jpg' % (CAP, n), quality=70)
+        note(v[0] == 'go', 'phase %d : un seul bouton, GO (plus de « Je suis prêt ! » : Romain, 22 h 35)' % n, v[0])   # (8 déc. 22 h 35)
         if v[0] == 'toucher':
             f.click('#e10gobt'); t = time.time()
             while time.time() - t < 60 and f.evaluate('E10P.vue') != 'go': time.sleep(0.2)
-            note(f.evaluate('E10P.vue') == 'go', 'phase %d : « Je suis prêt ! » puis GO' % n, '%.1f s' % (time.time() - t))
         time.sleep(1)
         tgo = time.time(); f.click('#e10gobt')
         time.sleep(8)
         etat = f.evaluate("""(() => { try {
-          if (window.__essai) return { actif: __essai.P2.actif, phase: __essai.P2.phase, dep: __essai.DEP.ouvert };
-          if (window.__p3) return { etat: __p3.S && __p3.S.etat, combat: __p3.S && __p3.S.combat };
           if (window.PH2) return { p2: PH2.etat, go: !!PH2.go };
+          if (window.__essai && __essai.DEP) return { actif: __essai.P2.actif, phase: __essai.P2.phase, dep: __essai.DEP.ouvert };
+          if (window.__p3) return { etat: __p3.S && __p3.S.etat, combat: __p3.S && __p3.S.combat };
           if (typeof G !== 'undefined' && G.etat) return { barde: G.etat };
           var b = document.getElementById('btnGo'); if (b) return { regles: document.getElementById('regles').className };
           return { autre: document.title }; } catch (e) { return { erreur: String(e) }; } })()""")
-        note(True, 'phase %d : la page après GO' % n, etat)
+        bon = True
+        if n == 2 and HEROS != 'pisteur': bon = bool(etat.get('actif')) and not etat.get('dep')   # (un seul GO : le combat est parti, l'écran de départ ne revient pas)
+        if n == 2 and HEROS == 'pisteur': bon = etat.get('p2') not in (None, '', 'attente')
+        if n == 3: bon = etat.get('etat') == 'combat'
+        note(bon, 'phase %d : la page après GO (le combat est parti)' % n, etat)
         apres = [x for x in demandes_depuis(tgo) if not x.startswith('/brumeval/enquete10/sw.js')]   # (sauf la petite vérification du navigateur : sw.js a-t-il changé ?)
         note(len(apres) == 0, 'phase %d : aucune demande au serveur après GO' % n, apres[:8])
         pg.screenshot(path='%s/phase%d-jeu.jpg' % (CAP, n), quality=70)
@@ -112,7 +116,9 @@ with sync_playwright() as p:
                 time.sleep(0.05)
             vu = E("document.getElementById('cine').classList.contains('on')")
             dms = E('window.__tCine && window.__tCoupe ? __tCine - __tCoupe : null')   # (mesuré dans le navigateur : la grosse explosion → la cinématique)
-            note(vu and dms is not None and dms < 600, 'phase 2 : les explosions, puis la cinématique tout de suite', 'coupe → cinématique : %s ms (vu d\'ici : %s)' % (dms, '%.2f s' % (time.time() - tc) if tc else '?'))
+            # (le navigateur d'essai fait 1 à 3 images par seconde : chaque tâche attend la fin d'une image de 300 à 900 ms ; sur une tablette
+            #  à 30-60 images/s, ce même chemin — le pont regarde toutes les 100 ms, puis prévient la coquille — prend une image ou deux)
+            note(vu and dms is not None and dms < 1500, 'phase 2 : les explosions, puis la cinématique tout de suite', 'coupe → cinématique : %s ms (vu d\'ici : %s)' % (dms, '%.2f s' % (time.time() - tc) if tc else '?'))
         elif n == 2 and HEROS == 'pisteur':   # (8 déc. 21 h 08) le Pisteur : Grosbec vaincu, la rafale d'explosions dans son dos, puis la cinématique
             E("(() => { const c = document.getElementById('cine'); new MutationObserver(() => { if (c.classList.contains('on') && !window.__tCine) window.__tCine = Date.now(); }).observe(c, { attributes: true }); })()")
             print('      moteur :', f.evaluate("(() => { const M = window.__moteur; return M ? { SJ: !!(M.SJ && M.SJ.temple), tex: !!M.T_LUEUR, enfants: M.monde.children.length, son: typeof son, secousse: typeof secousse } : null; })()"))
@@ -134,13 +140,22 @@ with sync_playwright() as p:
         for k, s in enumerate((1.5, 3.5, 5.5, 7.5)):
             time.sleep(s - (0 if k == 0 else (1.5, 3.5, 5.5, 7.5)[k - 1]))
             pg.screenshot(path='%s/cine%d-%d.jpg' % (CAP, n, k), quality=70)
-    if all(ok):
-        t = time.time()
-        while time.time() - t < 30 and not E("document.getElementById('dernierGo').classList.contains('on')"): time.sleep(0.3)
-        note(E("document.getElementById('dernierGo').classList.contains('on')"), 'la fin : « Attends tes amis ! » + GO sur du noir')
+    if all(ok):   # (22 h 35) la phase 4 : la maquette « Raban dans vos têtes », son chargement, le GO, la suite qui part
+        t = time.time(); f4 = None
+        while time.time() - t < 120:
+            f4 = next((x for x in pg.frames if '/p4/' in x.url), None)
+            try:
+                if f4 and f4.evaluate("window.E10P && E10P.vue") == 'go': break
+            except Exception as x: print('      (p4 :', str(x)[:120], ')')
+            if int(time.time() - t) % 15 == 0: print('      (cadres :', [x.url[-50:] for x in pg.frames], E("document.getElementById('nombre').textContent"), ')')
+            time.sleep(0.5)
+        note(bool(f4) and f4.evaluate("E10P.vue") == 'go', 'la fin : la maquette « Raban dans vos têtes », son écran GO', '%.1f s' % (time.time() - t))
         pg.screenshot(path=CAP + '/fin-go.jpg', quality=70)
-        pg.click('#bDernierGo'); time.sleep(1)
-        note(E("document.getElementById('noir').classList.contains('on') && !document.querySelector('#scene iframe')"), 'GO : écran noir, plus rien derrière')
+        tgo = time.time(); f4.click('#e10gobt'); time.sleep(4)
+        st = f4.evaluate("(() => ({ tablettes: __fin.S.tabs.length, role: __fin.S.tabs[0] && __fin.S.tabs[0].role, scene: document.getElementById('scene').className, son: __fin.Son.ctx && __fin.Son.ctx.state, i: __fin.S.i }))()")
+        note(st['tablettes'] == 1 and st['role'] == HEROS and 'on' in st['scene'], 'la fin : GO → la suite part (une tablette, mon héros)', st)
+        apres = [x for x in demandes_depuis(tgo) if not x.startswith('/brumeval/enquete10/sw.js')]
+        note(len(apres) == 0, 'la fin : aucune demande au serveur après GO', apres[:8])
         pg.screenshot(path=CAP + '/fin-noir.jpg', quality=70)
     note(not err, 'aucune erreur', err[:6])
     print('TOUT BON' if all(ok) else 'À REVOIR', '(%.0f s)' % (time.time() - t0))

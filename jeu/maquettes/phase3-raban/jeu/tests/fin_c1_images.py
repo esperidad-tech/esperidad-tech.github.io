@@ -30,11 +30,13 @@ try:
             aller(T); photo(nom)
         # jusqu'au film
         pg.evaluate("() => { const X = window.__p3, S = X.S; let n = 0; while (S.etat !== 'film' && n++ < 2000) X.etape(1 / 24); }")
-        pg.evaluate('() => { window.__p3.caler(); window.__p3.fige = false; }'); pg.wait_for_timeout(120); pg.evaluate('() => { window.__p3.fige = true; }')
-        for nom, t in [('8-ferme', 0.5), ('9-ferme', 1.0), ('a-noir', 1.8), ('b-rouvre', 2.85), ('c-cligne', 3.3), ('d-ouvert', 4.0), ('e-rune', 4.8), ('f-rune', 6.5), ('g-rune', 8.2)]:
-            pg.evaluate(f"""() => {{ const X = window.__p3, S = X.S; S.attente = 9 - {t}; X.etape(0.001);
-              document.getElementById('oeil').classList.add('on');   // (le navigateur d'essai est lent : le minuteur de 9 s l'aurait déjà ôté)
-              document.getAnimations().forEach(a => {{ const n = a.animationName || ''; if (n.indexOf('oeil') === 0) {{ a.pause(); a.currentTime = n === 'oeilTourne' ? {t} * 1000 : {t} * 1000; }} }}); }}""")
+        pg.evaluate('() => { window.__garderCine = true; window.__p3.caler(); window.__p3.fige = false; }'); pg.wait_for_timeout(120); pg.evaluate('() => { window.__p3.fige = true; }')
+        # (22 h 35) la cinématique d'Odette (#cineO, 10,5 s) : chaque animation posée à l'instant voulu
+        for nom, t in [('8-ferme', 0.45), ('9-ferme', 0.9), ('a-noir', 1.8), ('b-rouvre', 2.95), ('c-cligne', 3.5), ('d-ouvert', 4.2), ('e-rune', 4.8), ('f-eclair', 5.2),
+                       ('g-accourent', 6.6), ('h-arrives', 8.4), ('i-releve', 9.1), ('j-fin', 10.2)]:
+            pg.evaluate(f"""() => {{ const X = window.__p3, S = X.S; S.attente = Math.max(0.01, X.P3.REG.film - {t}); X.etape(0.001);
+              const c = document.getElementById('cineO'); c.classList.add('on');   // (le navigateur d'essai est lent : le minuteur l'aurait déjà ôté)
+              document.getAnimations().forEach(a => {{ const n = a.animationName || ''; if (c.contains(a.effect && a.effect.target)) {{ a.pause(); a.currentTime = {t} * 1000; }} }}); }}""")
             photo(nom)
         print('\n'.join(m for m in msgs if 'GL Driver' not in m and '404' not in m)[-2500:])
         b.close()

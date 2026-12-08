@@ -1,4 +1,4 @@
-# (8 déc. 19 h 52) La fin du premier combat, en vrai temps : on saute à 28 s, puis photos jusqu’au deuxième combat (qui part tout seul).
+# (8 déc. 19 h 52 ; 22 h 35) La fin du premier combat, en vrai temps : on saute à 28 s, puis photos ; la cinématique d’Odette ; GO ; le deuxième combat.
 # « Je vais vous montrer ma réelle puissance », la tempête d'éclairs, projetés au sol, l'œil qui se ferme, la rune d'Odette, le GO.
 # python3 tests/fin_c1.py [role]   → /tmp/f-*.png et, à la fin, le journal des sons (les trois répliques, « Méfiez-vous du corbeau »).
 import sys, subprocess, time, os
@@ -22,12 +22,13 @@ try:
           X.caler(); X.fige = false; }""")
         t0 = time.time(); k = 0; vus = set()
         while time.time() - t0 < 40:
-            info = pg.evaluate("() => { const S = window.__p3.S, M = Monde._; const o = document.getElementById('oeil'); return {etat: S.etat, combat: S.combat, T: +S.T.toFixed(1), at: +(S.attente || 0).toFixed(1), pv: Math.round(S.h.pv), mort: +S.h.mort.toFixed(1), anim: M.raban && M.raban.nom, charge: M.etat && +M.etat.charge.toFixed(2), oeil: !!(o && o.classList.contains('on')), jaune: document.getElementById('jaune').classList.contains('on')}; }")
+            info = pg.evaluate("() => { const S = window.__p3.S, M = Monde._; const o = document.getElementById('cineO'); return {etat: S.etat, combat: S.combat, T: +S.T.toFixed(1), at: +(S.attente || 0).toFixed(1), pv: Math.round(S.h.pv), mort: +S.h.mort.toFixed(1), anim: M.raban && M.raban.nom, charge: M.etat && +M.etat.charge.toFixed(2), oeil: !!(o && o.classList.contains('on')), jaune: document.getElementById('jaune').classList.contains('on')}; }")
             pg.screenshot(path=f'/tmp/f-{k:02d}.png'); print(f'{k:02d}', round(time.time() - t0, 1), info); k += 1
-            if info['jaune']: print('UN BOUTON JAUNE ?')
+            if info['jaune'] and 'go' not in vus:   # (22 h 35 : de nouveau un GO après la cinématique)
+                vus.add('go'); pg.evaluate('() => window.__p3.jaune()'); print('GO touché')
             if info['etat'] == 'combat' and info['combat'] == 2 and info['T'] > 3: break
             pg.wait_for_timeout(450)
-        print(pg.evaluate("() => (window.__sons().journal || []).filter(j => /v-|explosion|zone-touche/.test(JSON.stringify(j))).slice(-20)"))
+        print(pg.evaluate("() => (window.__sons().journal || []).filter(j => /v-|explosion|zone-touche|bouclier|releve|eclair-[23]/.test(JSON.stringify(j))).slice(-20)"))
         print('\n'.join(m for m in msgs if 'GL Driver' not in m and '404' not in m)[-2500:])
         b.close()
 finally:

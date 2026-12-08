@@ -56,6 +56,7 @@ PAGES = [
   ('p2', 'essai-3d/site', 'essai-3d/site/index.html', {}, 'essai'),
   ('p2-pisteur', None, 'phase2-pisteur/site/index.html', P2_PISTEUR, 'p2pisteur'),
   ('p3', 'phase3-raban/jeu/site', 'phase3-raban/jeu/site/index.html', {}, 'raban'),
+  ('p4', 'fin-raban/site', 'fin-raban/site/index.html', {}, 'fin'),   # (R, 8 déc. 22 h 35 : « il y a une maquette pour la fin du combat […] tu me la mets à la fin »)
 ]
 SAUTER = re.compile(r'(^|/)(sources/|\.DS_Store$|.*\.patch\.txt$)')
 

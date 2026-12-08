@@ -1,7 +1,23 @@
 # La phase 3 contre Raban — LE JEU EN 3D, VERSION 24 : LA FIN DU PREMIER COMBAT REFAITE (8 décembre 2026, en ligne à 20 h 50 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796762122-35f7`**, 8 déc. 21 h 35) ; et dans l'enquête 10 en vrai (`jeu/enquete10/`).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796768288-ae22`**, 8 déc. 23 h 15) ; et dans l'enquête 10 en vrai (`jeu/enquete10/`).
+
+**8 déc. 23 h 15 — VERSION 25 : LA CINÉMATIQUE D'ODETTE, PUIS GO** (Romain, 22 h 35 : « tu m'as fait l'inverse d'un œil […] 2 arcs de cercle,
+mais dans le mauvais sens […] Et là, c'est noir. Et là, il y a une cinématique […] pas de petits personnages qui arrivent à l'écran […] Et
+après, à la fin de la cinématique, il y a de nouveau un Go […] Les personnages, ils arrivent dans la cinématique. ») —
+- `src/ecrans.js` : `cineOdette()` remplace `oeilEtRune()` : `#cineO`, 10,5 s (`D_CINE` = `REG.film`), des animations CSS faites par `kf()`
+  (étapes en secondes) : `.oeil` (une ellipse de 170vw, l'extérieur noir par une ombre immense : sa hauteur s'anime — l'amande dans le
+  bon sens), `.sc` (la scène : la place nette et floue, Raban et son aura, les éclairs `.ecl` et leurs chocs `.imp`, la rune `.rune` — un
+  dôme de 112vh centré sous l'écran, ses runes qui tournent —, Odette `.od` et ses mains `.main`, les villageois `.vg` qui marchent), `.noir`.
+  Les sons : `bouclier`, `eclair-2/3`, `bouclier-impact`, `releve`, posés à l'horloge de la cinématique. Le GO jaune revient après le film
+  (`montrerJaune('GO', …)` dans la boucle ; le 20 h 50, il avait été enlevé). `window.__garderCine` : pour les photos d'essai.
+- `src/monde.js` : les autres villageois ne viennent plus dans la salle pendant le film (cachés). `src/regles.js` : `REG.film` 10,5.
+- `outils/preparer_cine_odette.py` → `site/cine-odette.webp` (de face), `cine-gaspard/melusine.webp` (de profil, vers la droite),
+  `cine-tim/victor.webp` (vers la gauche) — détourés depuis `origine/villageois/vues/` (le gris du fond, plus clair en bas et plus sombre
+  sur les côtés, pris comme une surface douce) —, `cine-place.jpg` / `cine-place-flou.jpg` (la peinture `fond.jpg`), `cine-raban.webp`
+  (l'image de Raban des cinématiques de l'enquête 10). ~300 Ko en tout.
+- Essais : `tests/fin_c1_images.py` (images de la cinématique, `/tmp/g-*.png`), `tests/fin_c1.py` (en vrai temps, GO touché).
 
 **8 déc. 21 h 35 — VERSION 24 b : LE CHARGEMENT** (Romain, 21 h 08, dans l'enquête 10, avec le Pisteur : « impossible de charger la phase 3
 […] ça bloque à 90 % ou 92 ou 99 ») — `src/monde.js` : `lire(fichier, type)` passe par une file de TROIS lectures à la fois (`LECT`),

@@ -955,15 +955,10 @@ function rendre(S, dt, sec) {
       for (const ro in S.amis) if (persos[ro]) piloterHeros(persos[ro], S, S.amis[ro], dt, false);
       const vg = S.villageois, bu = S.bulle, appel = !!(bu && bu.type === 'villageois');
       if (monVillageois) piloterVillageois(monVillageois, S, dt, vg.x, vg.y, appel && S.h.mort <= 0);
-      // le film d'Odette : tout le village accourt
-      for (const n in village) {
-        const p = village[n]; if (p === monVillageois) continue;
-        if (S.etat === 'film') {
-          const i = ['odette', 'gaspard', 'melusine', 'tim', 'victor'].indexOf(n), k = Math.min(1, (8 - S.attente) / 3.2);
-          const x0 = 9.5 + i * 1.1, y0 = 17.2, x1 = S.h.x - 2 + i * 0.9, y1 = S.h.y + 1.1 + (i % 2) * 0.5;
-          piloterVillageois(p, S, dt, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, k >= 1);
-        } else p.montrer(false);
-      }
+      // (R, 8 déc. 22 h 35 : « tu m'enlèves les personnages là qui avancent et qui arrivent […] Les personnages, ils n'arrivent pas sur le
+      // jeu […] ils arrivent dans la cinématique ») les autres villageois ne viennent plus dans la salle : ils accourent dans la cinématique
+      // d'Odette (ecrans.js : cineOdette). (Avant : pendant le film, tout le village accourait ici.)
+      for (const n in village) { const p = village[n]; if (p !== monVillageois) p.montrer(false); }
       piloterRaban(S, dt);
       majCristal(S, dt);
       // les boucliers de runes (le mien et ceux de mes amis) : posés sur eux à chaque image
