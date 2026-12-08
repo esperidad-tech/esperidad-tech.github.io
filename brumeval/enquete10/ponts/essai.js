@@ -29,7 +29,16 @@
       return 'charge';
     },
     preparer: function () { touche = performance.now(); var E = window.__essai; try { E.sonInit(); } catch (e) {} E.debloquerFilms(true); },
-    partir: function () { var E = window.__essai; E.DEP.pret = true; E.lancerDepart(); },
-    finie: function () { var E = window.__essai; if (!(E && E.P2 && E.P2.fini)) return false; if (!finT) finT = performance.now(); return performance.now() - finT > 4000 ? 'seul' : false; }
+    /* (Romain, 19 h 52 : « même après le go, même après tous les chargements, il y a eu quand même un ralentissement […] il faut que ça soit
+       absolument instantané ») GO = le combat part TOUT DE SUITE, à l'heure du toucher. Avant : lancerDepart() attendait encore jusqu'à 4 s
+       qu'un film ait son image (sur téléphone, un film qui ne venait pas = 4 s figé après GO). Un film pas encore prêt partira quand il sert. */
+    partir: function () {
+      var E = window.__essai, t = performance.now();
+      try { E.sonInit(); } catch (e) {} try { E.debloquerFilms(true); } catch (e) {}
+      E.DEP.ouvert = false; E.DEP.part2 = false; E.DEP.goT = t; try { E.dessinerDepart(); } catch (e) {}
+      E.demarrerCombat(E.DEP.tiers || 1, true);
+    },
+    /* (Romain, 19 h 52) la fin : les explosions de l'armure (essai : P2.phase 'explose') ; sur la grosse (P2.coupe), on coupe aussitôt */
+    finie: function () { var E = window.__essai; return E && E.P2 && (E.P2.coupe || E.P2.fini) ? 'coupe' : false; }
   };
 })();

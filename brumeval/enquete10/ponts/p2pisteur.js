@@ -9,6 +9,8 @@
     progres: function () { var b = $('btnGo'); if (b && !b.disabled) return 1; var c = $('chargement'), i = c && c.firstElementChild; return i ? Math.min(0.99, (parseFloat(i.style.width) || 0) / 100) : 0; },
     etat: function () { var b = $('btnGo'); return b && !b.disabled ? 'pret' : 'charge'; },
     partir: function () { if (window.PH2) PH2.aQuatre = P.mode !== 'seul'; $('btnGo').click(); },
-    finie: function () { if (!(window.PH2 && PH2.fini)) return false; if (!finT) finT = performance.now(); return performance.now() - finT > 4500 ? 'seul' : false; }
+    /* (Romain, 19 h 52) Grosbec vaincu : sa page le fait tomber (secousse, éclair) ; 1,2 s après, on coupe sur la cinématique, qui commence
+       sur les explosions de l'armure */
+    finie: function () { if (!(window.PH2 && PH2.fini)) return false; if (!finT) finT = performance.now(); return performance.now() - finT > 1200 ? 'coupe' : false; }
   };
 })();

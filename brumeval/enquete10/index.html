@@ -95,6 +95,7 @@ p{margin:0;max-width:600px;font-size:clamp(16px,3.4vw,21px);line-height:1.35;opa
 @keyframes cEteint{0%{opacity:.85}100%{opacity:0}}
 @keyframes cDefait{0%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) scale(.9)}}
 @keyframes cSombre{to{opacity:.5}}
+@keyframes cVoile4{from{opacity:0}to{opacity:.4}}
 @keyframes cBoule{0%{transform:translateY(0) scale(0);opacity:1}48%{transform:translateY(0) scale(1);opacity:1}70%{transform:translateY(-18vh) scale(1.05);opacity:1}
   78%{transform:translateY(-18vh) scale(.88);opacity:1}84%{transform:translateY(-18vh) scale(1.8);opacity:0}100%{transform:translateY(-18vh) scale(1.8);opacity:0}}
 @keyframes cTourne{to{transform:rotate(360deg)}}
@@ -309,7 +310,7 @@ $('bReessayer').onclick = demarrer;
 function creerCadre(n) {
   var page = pagesDe(E.heros)[n], f = document.createElement('iframe');
   f.setAttribute('allow', 'autoplay; fullscreen; screen-wake-lock');
-  f.src = page + '/index.html?heros=' + E.heros + '&mode=' + E.mode + (ESSAI ? '&essai=1' : '');
+  f.src = page + '/index.html?heros=' + E.heros + '&mode=' + E.mode + '&phase=' + n + (ESSAI ? '&essai=1' : '');
   $('scene').appendChild(f);
   return { n: n, page: page, el: f, t0: performance.now(), go: false, fini: false, P: null };
 }
@@ -347,7 +348,17 @@ $('passer').onclick = function () { var P = pontDe(E.cadre); if (P && !E.cadre.f
 function finPhase(c) {
   $('passer').classList.remove('on');
   if (E.cadre === c) E.cadre = null;   // (plus rien ne regarde cette page)
-  var P = pontDe(c); try { P.fondu(0.8); } catch (x) {}
+  var P = pontDe(c), coupe = !!(P && P.coupe);
+  /* (Romain, 19 h 52 : « au moment où il y a les explosions de l'armure, paf, on passe à la cinématique instantanément ») la coupe :
+     la cinématique couvre l'écran tout de suite (elle commence sur des explosions) ; la page est vidée et enlevée derrière elle */
+  if (coupe) {
+    try { P.fondu(0.3); } catch (x) {}
+    Cine.jouer(c.n, function () { if (c.n < 3) { ouvrirPhase(c.n + 1); Cine.cacher(); } else { montrer('dernierGo'); Cine.cacher(); } }, true);
+    setTimeout(function () { try { P.liberer(); } catch (x) {} P = null; c.P = null; try { c.el.src = 'about:blank'; } catch (x) {}
+      setTimeout(function () { try { c.el.remove(); } catch (x) {} c.el = null; }, 400); }, 350);
+    return;
+  }
+  try { P.fondu(0.8); } catch (x) {}
   Cine.rideau();
   setTimeout(function () {
     try { P.liberer(); } catch (x) {}
@@ -401,16 +412,16 @@ var Son = (function () {
    têtes ; tout finit sur du noir. */
 var Cine = (function () {
   var box = $('cine'), enCours = false, minuteurs = [], fin = null;
-  var DUREE = { 1: 8.2, 2: 9.6, 3: 10.4 };
+  var DUREE = { 1: 8.2, 2: 9.0, 3: 10.4 };
   function charger() { ['fond-nuit.jpg', 'fond-raban.jpg', 'armure.webp', 'raban.webp'].forEach(function (f) { var i = new Image(); i.src = 'cine/' + f; }); }
   function plus(t, f) { minuteurs.push(setTimeout(f, t * 1000)); }
   function d(cls, style, html) { return '<div class="' + cls + '" style="' + (style || '') + '">' + (html || '') + '</div>'; }
   var a = function (nom, dur, t, autre) { return 'animation:' + nom + ' ' + dur + 's ' + (autre || 'ease-out') + ' ' + t + 's both;'; };
-  function bandes(sortie) {   // (l'armure en quatre bandes ; sortie : elles s'envolent au lieu d'arriver)
+  function bandes(sortie, quand) {   // (l'armure en quatre bandes ; sortie : elles s'envolent au lieu d'arriver, à « quand » secondes)
     var D = [['-70vw', '-30vh', '-40deg'], ['75vw', '-10vh', '35deg'], ['-80vw', '25vh', '30deg'], ['70vw', '45vh', '-35deg']], h = '';
     for (var i = 0; i < 4; i++) {
       var st = 'top:' + (i * 25) + '%;--dx:' + D[i][0] + ';--dy:' + D[i][1] + ';--r:' + D[i][2] + ';background-position:0 ' + (i * 100 / 3) + '%;';
-      st += sortie ? a('cSort', 1.3, 2.2, 'cubic-bezier(.3,0,.8,.6)') : a('cVient', 0.7, 0.5 + i * 0.7, 'cubic-bezier(.2,1.3,.4,1)');
+      st += sortie ? a('cSort', 1.3, quand === undefined ? 2.2 : quand, 'cubic-bezier(.3,0,.8,.6)') : a('cVient', 0.7, 0.5 + i * 0.7, 'cubic-bezier(.2,1.3,.4,1)');
       h += d('bande', st);
       if (!sortie) h += d('lueur', 'left:50%;top:' + (i * 25 + 12) + '%;width:30vh;height:30vh;margin:-15vh 0 0 -15vh;--c:rgba(255,200,120,.9);' + a('cFlash', 0.6, 1.15 + i * 0.7));
     }
@@ -428,23 +439,29 @@ var Cine = (function () {
       plus(0.4, function () { Son.souffle(2.6, 300, 1500, 0.22); Son.grondement(5, 0.22); });
       [1.15, 1.85, 2.55, 3.25].forEach(function (t) { plus(t, function () { Son.choc(0.4); }); });
       plus(5, function () { Son.boum(0.9); });
-    } else if (n === 2) {
-      h += '<img class="fond" src="cine/fond-raban.jpg" alt="">' + d('voile', 'opacity:.4');
-      h += d('armure', a('cTremble', 1.9, 0.3, 'linear'),
-        d('lueur', 'left:50%;top:30%;width:50vh;height:50vh;margin:-25vh 0 0 -25vh;--c:rgba(255,110,20,.95);' + a('cMonte', 2.5, 0.3, 'ease-in')) + bandes(true));
-      h += d('flash', 'background:#ffd8a0;--t:2.2s');
-      h += d('fuyard', a('cFuit', 2.6, 2.5, 'linear'), d('f-tete') + d('f-corps'));
-      h += d('lueur', 'left:50%;top:30%;width:34vh;height:34vh;margin:-17vh 0 0 -17vh;--c:rgba(255,30,50,.9);' + a('cCristalL', 1.9, 4.0, 'ease-in'));
-      h += d('cristal', a('cCristal', 1.9, 4.0, 'ease-in'));
-      h += d('flash', 'background:#ff8090;--t:5.9s');
-      h += d('lueur', 'left:50%;top:48%;width:80vh;height:80vh;margin:-40vh 0 0 -40vh;--c:rgba(255,20,40,.6);' + a('cAura', 1.6, 6.0));
-      h += '<img class="raban" src="cine/raban.webp" alt="" style="' + a('cLeve', 1.8, 6.0) + '">';
-      h += d('noirfin', '--t:8.6s');
-      plus(0.2, function () { Son.grondement(2.2, 0.32); });
-      plus(2.2, function () { Son.boum(1); });
-      plus(2.6, function () { Son.souffle(1.6, 900, 300, 0.15); });
-      plus(4.0, function () { Son.grondement(2, 0.4); });
-      plus(5.9, function () { Son.boum(1); Son.eclat(0.22); });
+    } else if (n === 2) {   // (19 h 52 : elle commence SUR les explosions de l'armure — la phase 2 vient d'y couper)
+      h += '<img class="fond" src="cine/fond-nuit.jpg" alt="" style="animation:none;opacity:1;transform:scale(1.06)">' + d('voile', 'opacity:.4');
+      h += d('armure', '', bandes(true, 0.05)
+        + d('lueur', 'left:30%;top:30%;width:30vh;height:30vh;margin:-15vh 0 0 -15vh;--c:rgba(255,190,90,.95);' + a('cFlash', 0.6, 0))
+        + d('lueur', 'left:70%;top:55%;width:26vh;height:26vh;margin:-13vh 0 0 -13vh;--c:rgba(255,150,50,.95);' + a('cFlash', 0.6, 0.18))
+        + d('lueur', 'left:45%;top:75%;width:30vh;height:30vh;margin:-15vh 0 0 -15vh;--c:rgba(255,200,120,.95);' + a('cFlash', 0.7, 0.35))
+        + d('lueur', 'left:50%;top:40%;width:70vh;height:70vh;margin:-35vh 0 0 -35vh;--c:rgba(255,140,40,.9);' + a('cFlash', 1.1, 0)));
+      h += d('flash', 'background:#ffe2b0;--t:0s');
+      h += d('fuyard', a('cFuit', 1.8, 0.7, 'linear'), d('f-tete') + d('f-corps'));
+      h += d('noirfin', '--t:2.2s;animation-duration:.5s');
+      h += '<img class="fond" src="cine/fond-raban.jpg" alt="" style="opacity:0;animation:cFond .8s ease-out 2.8s both,cZoom 9s linear 2.8s both">' + d('voile', 'opacity:0;' + a('cVoile4', 0.8, 2.8));
+      h += d('lueur', 'left:50%;top:30%;width:34vh;height:34vh;margin:-17vh 0 0 -17vh;--c:rgba(255,30,50,.9);' + a('cCristalL', 2.2, 3.0, 'ease-in'));
+      h += d('cristal', a('cCristal', 2.2, 3.0, 'ease-in'));
+      h += d('flash', 'background:#ff8090;--t:5.15s');
+      h += d('lueur', 'left:50%;top:48%;width:80vh;height:80vh;margin:-40vh 0 0 -40vh;--c:rgba(255,20,40,.6);' + a('cAura', 1.6, 5.2));
+      h += '<img class="raban" src="cine/raban.webp" alt="" style="' + a('cLeve', 1.8, 5.2) + '">';
+      h += d('noirfin', '--t:8s');
+      plus(0, function () { Son.boum(1.1); Son.choc(0.6); });
+      plus(0.2, function () { Son.boum(0.7); });
+      plus(0.4, function () { Son.choc(0.5); });
+      plus(0.8, function () { Son.souffle(1.4, 900, 300, 0.15); });
+      plus(3.0, function () { Son.grondement(2.2, 0.4); });
+      plus(5.15, function () { Son.boum(1); Son.eclat(0.22); });
     } else {
       h += '<img class="fond" src="cine/fond-raban.jpg" alt="">' + d('voile', 'opacity:.55') + d('voile', 'opacity:0;' + a('cSombre', 1.5, 7));
       h += d('lueur', 'left:50%;top:50%;width:80vh;height:80vh;margin:-40vh 0 0 -40vh;--c:rgba(255,20,40,.55);' + a('cEteint', 2, 1.5));
@@ -473,9 +490,10 @@ var Cine = (function () {
     box.innerHTML = ''; box.style.transition = 'none'; box.style.opacity = '0'; box.classList.add('on'); void box.offsetWidth;
     box.style.transition = 'opacity .6s'; box.style.opacity = '1';
   }
-  function jouer(n, quandFini) {
+  function jouer(n, quandFini, coupe) {
     Son.ouvrir(); minuteurs.forEach(clearTimeout); minuteurs = []; enCours = true; fin = quandFini;
-    if (!box.classList.contains('on')) rideau();
+    if (coupe) { box.style.transition = 'none'; box.style.opacity = '1'; box.classList.add('on'); }   // (une coupe : tout de suite, sans fondu)
+    else if (!box.classList.contains('on')) rideau();
     box.innerHTML = construire(n);
     plus(DUREE[n], function () { enCours = false; var f = fin; fin = null; if (f) f(); });
   }

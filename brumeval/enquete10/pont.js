@@ -13,7 +13,7 @@
 (function () {
   'use strict';
   var q = new URLSearchParams(location.search);
-  var P = window.E10P = { heros: q.get('heros') || 'barde', mode: q.get('mode') === 'seul' ? 'seul' : 'quatre', essai: q.get('essai') === '1',
+  var P = window.E10P = { heros: q.get('heros') || 'barde', mode: q.get('mode') === 'seul' ? 'seul' : 'quatre', essai: q.get('essai') === '1', phase: +q.get('phase') || 0,
     adaptateur: null, fini: false, parti: false, goVu: false, gains: [], medias: [], gl: [], journal: [] };
   P.note = function (m) { P.journal.push(Math.round(performance.now()) + ' ' + m); if (P.journal.length > 60) P.journal.shift(); };
 
@@ -123,10 +123,11 @@
   var TITRE = 'Attends tes amis !', TEXTE = 'Quand le Pisteur crie « 3, 2, 1… GO ! », touchez GO tous en même temps.';
   function vue(quoi) {
     var e = construire(); e.classList.add('on'); P.vue = quoi;
+    var seul1 = P.phase === 1;   // (Romain, 19 h 52 : « je veux pas qu'il y ait de go à la phase 1. La phase 1, chacun peut commencer quand il veut » : juste ▶)
     if (!e.querySelector('#e10gobt')) {
-      e.innerHTML = '<h1>' + TITRE + '</h1><div class="compte">3, 2, 1… GO !</div>' +
+      e.innerHTML = seul1 ? '<button class="jaune" id="e10gobt"></button>' : '<h1>' + TITRE + '</h1><div class="compte">3, 2, 1… GO !</div>' +
         '<div class="lig"><button class="lire" aria-label="Écouter">🔊</button><p>' + TEXTE + '</p></div><button class="jaune" id="e10gobt"></button>';
-      e.querySelector('.lire').addEventListener('click', function () { lire(TITRE + ' ' + TEXTE); });
+      var lb = e.querySelector('.lire'); if (lb) lb.addEventListener('click', function () { lire(TITRE + ' ' + TEXTE); });
       e.querySelector('#e10gobt').addEventListener('click', function () {
         if (P.vue === 'toucher') {
           P.note('toucher'); try { P.debloquer(); } catch (x) {} try { if (P.adaptateur.preparer) P.adaptateur.preparer(); } catch (x) { P.note('preparer : ' + x); }
@@ -142,7 +143,7 @@
     }
     var b = e.querySelector('#e10gobt');
     b.disabled = quoi === 'attente'; b.classList.toggle('petit', quoi !== 'go');
-    b.innerHTML = quoi === 'toucher' ? 'Je suis prêt !' : quoi === 'attente' ? '<span class="attente"></span>' : 'GO !';
+    b.innerHTML = quoi === 'toucher' ? 'Je suis prêt !' : quoi === 'attente' ? '<span class="attente"></span>' : seul1 ? '▶' : 'GO !';
   }
   P.montrerGo = function () {
     if (P.goVu) return; P.goVu = true;
@@ -158,9 +159,11 @@
 
   /* ---- la fin du combat ---- */
   var suite = null;
-  P.signalerFin = function (bouton) {
-    if (P.finVue) return; P.finVue = true; P.note('fin ' + (bouton ? 'bouton' : 'seul'));
+  P.signalerFin = function (mode) {   // ('bouton' : la victoire reste, puis ▶ ; 'coupe' : la coquille coupe AUSSITÔT sur sa cinématique ; sinon : la suite vient seule)
+    var bouton = mode === 'bouton' || mode === true;
+    if (P.finVue) return; P.finVue = true; P.note('fin ' + (mode || 'seul'));
     document.documentElement.classList.add('e10-fini');
+    if (mode === 'coupe') P.coupe = true;
     if (!bouton) { P.fini = true; return; }
     setTimeout(function () {
       suite = document.createElement('button'); suite.id = 'e10suite'; suite.textContent = '▶'; suite.setAttribute('aria-label', 'La suite');
@@ -168,12 +171,12 @@
       suite.addEventListener('click', function (e) { e.stopPropagation(); suite.classList.remove('on'); P.fini = true; });
     }, 1800);
   };
-  /* la fin, vue par l'adaptateur : on regarde quatre fois par seconde */
+  /* la fin, vue par l'adaptateur : on regarde dix fois par seconde (une coupe doit tomber pile sur l'explosion) */
   setInterval(function () {
     if (!P.parti || P.finVue || !P.adaptateur || !P.adaptateur.finie) return;
     var f = false; try { f = P.adaptateur.finie(); } catch (e) {}
-    if (f) P.signalerFin(f === 'bouton');
-  }, 250);
+    if (f) P.signalerFin(f);
+  }, 100);
   /* pour essayer (adresse avec ?essai=1) : passer le combat */
   P.passer = function () { P.parti = true; P.signalerFin(false); };
 })();
