@@ -6,7 +6,8 @@
 « pour éviter tout problème, que ça soit toujours le même combat, avec les mêmes attaques qui s'enchaînent, avec un ordre défini » : dans les
 combats à quatre tablettes, **plus de hasard** : une suite fixe, toujours la même. À remplacer quand il donne le go : la graine du jour de
 `essai-3d/src/partition.js` (`jour()`, et les attaques tirées au hasard entre deux chez ceux de devant) ; le numéro de partie de
-`phase3-raban/jeu/src/regles.js` (`reg.partie`, et sa case sur l'écran de départ). Le numéro d'essai ne reste que pour le choix final (§ 18.42).
+`phase3-raban/jeu/src/regles.js` (`reg.partie`, et sa case sur l'écran de départ). Romain, 12 h 37 : « pour la fin, c'est pareil, le combat est écrit […] le côté hasard, c'est calculé à l'avance » : jusqu'au choix final,
+dont les symboles sont une liste écrite d'avance, essai par essai (le numéro d'essai ne sert qu'à ça).
 Dit franchement à Romain : un combat toujours identique s'apprend par cœur (les cris peuvent devenir inutiles) : à surveiller en jouant.
 
 **8 décembre, 12 h 30 — RIEN DE CONSTRUIT, PAS DE GO : LA TOUTE FIN DE LA PHASE 3 CONTRE RABAN, IMAGINÉE PAR ROMAIN À LA VOIX (BIBLE § 18.42)** —

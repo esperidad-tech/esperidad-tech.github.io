@@ -9049,9 +9049,8 @@ construit sans son go.** Étiquettes : [Romain] = son idée ou son choix ; [Prop
   1. Au moment où ils tapent les quatre symboles, le jeu voit qu'ils ne vont pas ensemble : **Raban ricane** (« Vous n'êtes même pas
      d'accord… ») et **les deux boutons reviennent sur toutes les tablettes : un nouvel essai**. Pas de troisième fin (un film de plus, et
      l'erreur d'un enfant ne gâche pas la fin des trois autres).
-  2. **Les symboles changent à chaque essai** : ceux notés sur un papier ne servent plus. Comme les tablettes ne se parlent pas, c'est **le
-     hasard partagé du § 18.5** : chaque tablette fait le même calcul à partir des quatre héros du groupe et **du numéro de l'essai** (rien à
-     taper en plus) ; **chaque tablette compte elle-même ses essais**, et comme le groupe recommence ensemble, elles restent au même numéro.
+  2. **Les symboles changent à chaque essai** : ceux notés sur un papier ne servent plus. Comme les tablettes ne se parlent pas, **une liste
+     écrite d'avance, essai par essai** (§ 18.43 : le même « hasard calculé à l'avance » que les combats ; rien à taper en plus) ; **chaque tablette compte elle-même ses essais**, et comme le groupe recommence ensemble, elles restent au même numéro.
   3. **« Essai 2 », « Essai 3 »… en petit sur chaque écran** : si une tablette a appuyé une fois de plus (une autre est à 3 quand les autres
      sont à 2), ses symboles ne vont pas avec ceux des autres et ça bloque ; le numéro montre tout de suite d'où vient le problème, et **le menu
      pause remet tout le groupe au même essai**.
@@ -9132,6 +9131,9 @@ combat, avec les mêmes attaques qui s'enchaînent, avec un ordre défini, et qu
 **La règle** [Romain] : dans les combats où les quatre tablettes doivent vivre la même chose en même temps (**la phase 2** et **la phase 3**),
 **plus de hasard du tout** : **une seule suite d'attaques, écrite d'avance, toujours la même**, partie, reprise et nouvelle partie. Les
 tablettes partent ensemble au « 3, 2, 1 » et lisent la même suite à la même seconde.
+**Précisé (12 h 37)** : « **pour la fin, c'est pareil, le combat est écrit. C'est juste que le côté hasard, c'est calculé à l'avance, et le
+combat est toujours le même quoi qu'il arrive.** » Pour les enfants, ça a l'air du hasard (les attaques ne tombent pas dans un ordre
+régulier) ; en vrai, tout est écrit d'avance et identique à chaque fois, **jusqu'à la toute fin** (§ 18.42).
 
 **Ce que ça remplace** :
 - **§ 18.5** : « à chaque nouvel essai, l'ordre change » (le hasard partagé, héros + numéro de l'essai) : **plus pour les combats**.
@@ -9140,8 +9142,9 @@ tablettes partent ensemble au « 3, 2, 1 » et lisent la même suite à la même
   tablettes qui n'ont pas la même date, autour de minuit, n'avaient pas le même combat.)
 - **La phase 3 contre Raban** (`regles.js`, « le hasard partagé ») : **plus de numéro de partie à taper** ; la suite, les cristaux et « qui montre
   quoi » sont toujours les mêmes.
-- **Ce qui reste** : le numéro de l'essai sert **seulement au choix final** (§ 18.42 : les symboles « tuer » et « épargner » changent à chaque
-  essai, pour qu'un papier noté ne serve à rien). Les petits détails qui ne touchent qu'une tablette (l'éclat d'une étincelle, les robots du mode
+- **Le choix final** (§ 18.42) suit la même règle : **les symboles « tuer » et « épargner » sont écrits d'avance, essai par essai** (essai 1 :
+  une paire, essai 2 : une autre…), toujours les mêmes d'une partie à l'autre. Ils changent d'un essai à l'autre (un papier noté à l'essai
+  précédent ne sert à rien) et la sauvegarde empêche de revoir le choix une fois une fin vue. Le numéro de l'essai ne sert qu'à ça. Les petits détails qui ne touchent qu'une tablette (l'éclat d'une étincelle, les robots du mode
   seul) peuvent rester au hasard. **Les combats de la phase 1** (chacun joue seul sur sa tablette) ne sont pas concernés.
 
 **Ce que Claude a dit franchement** [à surveiller en jouant] : **un combat toujours identique s'apprend par cœur.** Comme « Recommencer »
