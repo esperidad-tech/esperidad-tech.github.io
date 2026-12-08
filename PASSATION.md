@@ -1,6 +1,8 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 13 h 55 ; essai en vraie 3D : 8 décembre, 12 h 14)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, vers 14 h 30 ; essai en vraie 3D : 8 décembre, 12 h 14)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**8 décembre, vers 14 h — PHASE 2 DU PISTEUR, VERSION 8 (`1796734486-83e7`, même adresse) : LES ABRIS EN TRIANGLE, LA LAVE IMAGE PAR IMAGE — PAS ENCORE JOUÉE** — Romain, 12 h 57 (il a vu la version 6) : abris trop gros, le bleu « ne va pas du tout » → des triangles comme derrière les cristaux de ceux de devant, beaucoup plus petits, bordés de feu ; les gardes se battent dans les abris ; les dégâts de ceux de devant (front 30, puis tics de 10, 120 : mort) ; la zone de la flamme calculée image par image. Fait : `salle/feu/preparer_feu.py` lit la LAVE (clarté > 190 et +40, 3 images de suite), plus la lueur ; `src/phase2.js` : `calculerAbris`/`formeAbri`/`abriD`/`abriDe`/`abriG` (gouttes en pointe, 19 objets), `feuIci` (0 / 1 front 0,35 s / 2 lave), `brulure` (30 une fois, 10 toutes les 0,3 s, 120 au plus ; Pisteur et gardes), `p2Abri` réécrit + `p2Garder` (crochet après les règles des golems, dans `construire.py`) ; `src/rendu-p2.js` : `carteAbris` = distance au bord ; `src/fond-p2.py` : bord en langues de lave, préavis en braise. Tests : `tests/p2feu.py` 22/22 (nouveau, boucles image par image dans la page), `tests/p2regles.py` (la vague tue maintenant : l'essai attend son retour). Bible § 18.26 (fin).
 
 **8 décembre, 13 h 55 — PHASE 3 CONTRE RABAN, VERSIONS 18 ET 19 : EN LIGNE, PAS ENCORE JOUÉES** (même adresse ; v18 `1796731648-24db`, v19 `1796733141-b17f`) —
 **v18** (R, 12 h 59) : un cristal **toutes les 1 min 15** (la moitié du combat dans un cristal : dit à Romain). **v19** (R, 13 h 05) : **chaque piqué = une

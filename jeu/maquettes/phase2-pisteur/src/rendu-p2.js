@@ -122,13 +122,14 @@ U2.p2vid.value = NAP.tex;
 for (const ev of ['seeked', 'loadeddata']) NAP.el.addEventListener(ev, () => { NAP.tex.needsUpdate = true; });   /* (arrêtée et placée à un instant : l'image change quand même) */
 { const amorcer = () => { try { const pr = NAP.el.play(); if (pr && pr.then) pr.then(() => { if (!window.PH2 || !window.PH2.vg) NAP.el.pause(); }).catch(() => {}); } catch (_) {} window.removeEventListener('pointerdown', amorcer, true); };
   window.addEventListener('pointerdown', amorcer, true); }   /* (iPhone : un film n'a pas d'image tant qu'il n'a pas joué une fois) */
-function carteAbris() {   /* les abris, en pas de la salle (x de -2 à 34, y de 0 à 23, au dixième de pas) : le fond y garde le marbre */
-  const j = J(); if (!j || !j.abrite) return null;
+function carteAbris() {   /* les abris, en pas de la salle (x de -2 à 34, y de 0 à 23, au dixième de pas) : la distance à leur bord (0,5 : le bord ;
+     plus clair : dedans ; 0,8 pas de part et d'autre), pour que le fond dessine leur forme exacte — des gouttes en pointe — et y fasse onduler le feu */
+  const j = J(); if (!j || !j.abriD) return null;
   const nx = 360, ny = 230, d = new Uint8Array(nx * ny * 4);
-  const b = new Float32Array(nx * ny), c = new Float32Array(nx * ny), R = 6;   /* (un bord doux : la flamme du bord peut onduler) */
-  for (let iy = 0; iy < ny; iy++) for (let ix = 0; ix < nx; ix++) b[iy * nx + ix] = j.abrite(-2 + (ix + 0.5) * 0.1 + j.DX, (iy + 0.5) * 0.1) ? 1 : 0;
-  for (let iy = 0; iy < ny; iy++) for (let ix = 0; ix < nx; ix++) { let s_ = 0, n_ = 0; for (let k = -R; k <= R; k++) { const q = ix + k; if (q >= 0 && q < nx) { s_ += b[iy * nx + q]; n_++; } } c[iy * nx + ix] = s_ / n_; }   /* (des bords doux : une bande de 0,4 pas) */
-  for (let iy = 0; iy < ny; iy++) for (let ix = 0; ix < nx; ix++) { let s_ = 0, n_ = 0; for (let k = -R; k <= R; k++) { const q = iy + k; if (q >= 0 && q < ny) { s_ += c[q * nx + ix]; n_++; } } const v = Math.round(255 * s_ / n_), k4 = (iy * nx + ix) * 4; d[k4] = d[k4 + 1] = d[k4 + 2] = v; d[k4 + 3] = 255; }
+  for (let iy = 0; iy < ny; iy++) for (let ix = 0; ix < nx; ix++) {
+    const v = Math.round(255 * clamp(0.5 - j.abriD(-2 + (ix + 0.5) * 0.1 + j.DX, (iy + 0.5) * 0.1) / 0.8, 0, 1)), k4 = (iy * nx + ix) * 4;
+    d[k4] = d[k4 + 1] = d[k4 + 2] = v; d[k4 + 3] = 255;
+  }
   const tx = new THREE.DataTexture(d, nx, ny); tx.minFilter = tx.magFilter = THREE.LinearFilter; tx.needsUpdate = true; return tx;
 }
 /* ---------- la danse : des étincelles quand les anneaux éclatent (un seul nuage de points, réutilisé) ---------- */

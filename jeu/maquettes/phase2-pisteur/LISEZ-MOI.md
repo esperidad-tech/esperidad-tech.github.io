@@ -14,7 +14,7 @@ ne faut pas faire d'erreur » ; « les vagues d'ennemis arrivent au fur et à me
 « un temple un peu blanc, très luxueux »**, **provisoire** (« dès que je rajoute des crédits à Higgsfield, on la fera par Higgsfield »).
 Tout le reste vient de la Bible : § 18.4 (« le jeu du Pisteur »), § 18.14 (point 11), § 18.24.
 
-**En ligne, page à part, hors du jeu : https://claude.ai/artifact/AWFxFMk7sDBrSiY3Ehipfy** (version 7, `1796731730-15a7`, 8 décembre, 13 h 08 : toujours le même combat, partition v2, Bible § 18.43 ; version 6, `1796727863-2172`, 8 décembre, 12 h 10 : la bataille dehors, les abris bordés ; version 5, `1796726360-ee87`, 8 décembre, 11 h 45 : la vague, la vidéo telle quelle ; version 4, `1796724518-7a09`, 8 décembre,
+**En ligne, page à part, hors du jeu : https://claude.ai/artifact/AWFxFMk7sDBrSiY3Ehipfy** (version 8, `1796734486-83e7`, 8 décembre, vers 14 h : les abris en triangle, la lave image par image, les gardes qui se battent dans les abris ; version 7, `1796731730-15a7`, 8 décembre, 13 h 08 : toujours le même combat, partition v2, Bible § 18.43 ; version 6, `1796727863-2172`, 8 décembre, 12 h 10 : la bataille dehors, les abris bordés ; version 5, `1796726360-ee87`, 8 décembre, 11 h 45 : la vague, la vidéo telle quelle ; version 4, `1796724518-7a09`, 8 décembre,
 vers 10 h 50 : reliée aux trois de devant, la rivière de lave, Grosbec abîmé — voir « Les quatre phases 2 reliées » ; version 3, `1796579187-d6c4`, 6 décembre,
 vers 19 h 05 : la nappe de feu, les lumières, la danse, la console, les gardes à l'abri — les retours de Romain de 17 h 56 ; version 2,
 `1796574059-639d`, 17 h 20 : la salle peinte par Higgsfield ; version 1, `1796567550-5e68`, 15 h 32 : le temple de Blender). Les modèles (Pisteur, golems, armure) y sont recopiés côté serveur depuis la page du combat du Pisteur en 3D et celle de l'essai.
@@ -100,6 +100,40 @@ Romain, 16 h 55 : « J'ai des crédits, génère la salle. »
 - **Vérifié** : le Pisteur à moitié caché derrière une colonne, le cristal, un paravent ; les 32 règles (`tests/p2regles.py`).
   **Pas vérifié à la main, objet par objet** : les contours trouvés par GrabCut (quelques pixels de flou par endroits : les lanternes,
   les vasques). Si Romain préfère faire ses découpes à la main (comme pour la salle de la phase 1), un calque par objet suffit.
+
+## Les abris en triangle, la lave image par image (8 décembre, 12 h 57) — version 8
+
+Romain, à la voix : « les zones safe sont trop grosses, et la délimitation en bleu, ça ne va pas du tout ; le feu, tu le fais de la couleur du
+feu, avec la même texture que le feu ; des zones comme en triangle, comme dans la phase 2 des autres derrière les cristaux, beaucoup plus
+petites » ; « quand les ennemis sont dans les zones, ils continuent de se battre : priorité, ils vont dans les zones ; une fois dedans, si le
+héros est dans la même zone, ils se battent ; sinon, le corps à corps reste dans la zone jusqu'à la fin de la flamme ; le javelot, s'il est
+sur une zone où il voit le Pisteur, il lui tire dessus » ; « les mêmes dégâts que la phase 2 des autres : le front de la flamme, 30 d'un coup,
+puis des tics de 10 assez rapprochés ; toute la flamme sans se cacher, 120 : on meurt ; le front puis direct à l'abri : 30, ou 30 et 1 ou 2
+tics, 50 ; la même chose sur les ennemis » ; « calcule image par image la zone de la flamme : elle n'arrive pas au même endroit partout,
+elle est un peu en arc de cercle ; il faut que ce soit vraiment précis ».
+- **La lave, image par image** (`salle/feu/preparer_feu.py`) : avant, une case « brûlait » dès que la vidéo changeait — la **lueur** de la lave
+  rosit le marbre 2 à 3 pas devant elle, on brûlait donc avant que la lave arrive. Mesuré : le marbre éclairé reste sombre (clarté 65 à 145),
+  la lave est éclatante (240 à 255). Maintenant, pour chaque case du sol (un quart de pas) et chaque image (1/24 s) : la case est dans la lave
+  quand, sous ses pieds, la clarté dépasse 190 et 40 de plus qu'au départ, au moins 3 images de suite. Vérifié en posant la carte sur la
+  vidéo (le front tombe sur le bord clair de la lave, à 2,0 / 2,5 / 3,0 / 3,5 / 4,0 s). Arrivée de 0,42 à 4,46 s, départ de 1,4 à 6,2 s.
+- **Les dégâts** (`P2P.vague`, `brulure`, `feuIci` dans `src/phase2.js`) : **le front** (les 0,35 s où le bord de la lave passe sur une case) :
+  **30 d'un coup**, une fois par vague ; **dans la lave derrière** : **10 toutes les 0,3 s** ; **120 au plus** par vague. Rester : 30 + 9 tics
+  = 120, mort (100 points de vie). Le front puis à l'abri tout de suite : 30 ; 0,4 s après : 40 ; 0,7 s après : 50. À l'abri quand le front
+  passe, ressorti trop tôt : des tics de 10 seulement. Les gardes : la même chose. (Chez ceux de devant, après les 30, c'est 90 en 1 s ;
+  ici, (C) un tic toutes les 0,3 s, pour que « le front puis 1 ou 2 tics » laisse le temps de se cacher.)
+- **Les abris** (`calculerAbris`, `formeAbri`) : derrière chaque objet haut (19 : les colonnes, le cristal, Elyra, les statues, les
+  paravents, les braseros, les lanternes, la console), vu des pieds de Grosbec, **une goutte couchée** : ronde contre l'objet, elle s'affine
+  en pointe — la forme de ceux de devant. (C) La tête : la demi-largeur de l'objet (0,45 à 0,95 pas) ; la pointe, 4 fois plus loin (1,6 à
+  3,2 pas). Derrière une colonne : 1,5 pas carré où se tenir (avant : environ 3). Le bord dessiné est 0,06 pas en dedans des règles.
+- **Leur dessin** (`src/fond-p2.py`, `carteAbris` dans `src/rendu-p2.js`) : plus de bleu. La carte des abris donne la distance au bord (forme
+  exacte, pointe comprise). **Pendant le feu** : le bord est la lave de la vidéo elle-même, plus vive, en langues de flamme qui vacillent
+  jusqu'à 0,2 pas dedans, un cœur clair très fin, le marbre qui rougit près du bord. **Avant le feu** (le préavis) : le marbre de l'abri se
+  réchauffe et son bord rougeoie comme une braise qui bat.
+- **Les gardes pendant le feu** (`p2Abri`, `p2Garder`) : dès le préavis, chacun court vers une place libre d'un abri (une place par garde) ;
+  dans son abri, **si le Pisteur est dans le même abri, il se bat** avec ses règles de toujours, sans en sortir ; sinon **le javelot (et
+  (C) le mortier) qui le voit tire sans bouger** ; les autres attendent la fin du feu.
+- Vérifié : `tests/p2feu.py` (les abris, les dégâts image par image, les gardes) et `tests/p2regles.py`. Captures : les abris en goutte,
+  bordés de flammes ; le préavis orangé.
 
 ## La bataille dehors, les abris bordés (8 décembre, 11 h 49) — version 6
 

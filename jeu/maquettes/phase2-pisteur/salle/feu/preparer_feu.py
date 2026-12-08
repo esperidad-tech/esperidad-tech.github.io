@@ -51,18 +51,26 @@ for j, y in enumerate(ys):
     for i, x in enumerate(xs):
         u, v = pix(x, y, 0.0); U[j, i] = int(np.clip(u * 0.5, 0, OW - 1)); V[j, i] = int(np.clip(v * 0.5, 0, OH - 1))
 dans = (V > 0) & (V < OH - 1)
+# (8 déc., 12 h 57, Romain : « calcule image par image la zone de la flamme : elle n'arrive pas au même endroit partout, vu qu'elle est un peu
+#  en arc de cercle ; il faut que ce soit vraiment précis ». Avant, on prenait tout ce qui changeait par rapport à la première image : la
+#  LUEUR de la lave, qui rosit le marbre devant elle, comptait déjà comme du feu — on brûlait jusqu'à 2 ou 3 pas devant la lave qu'on voit.
+#  Mesuré sur la vidéo : le marbre, même éclairé par la lueur, reste sombre (clarté 65 à 145 sur 255) ; la lave, elle, est éclatante
+#  (clarté 240 à 255, orange). Maintenant, image par image : une case est en feu quand la LAVE est sous ses pieds — clarté de plus de
+#  190, et 40 de plus qu'au départ (les reflets clairs du marbre ne comptent pas) —, au moins 3 images de suite (1/8 s).)
 CH = np.zeros((len(FR), len(ys), len(xs)), bool); LUM = []
+Vref = cv2.GaussianBlur(OUTF[0], (0, 0), 1.5).max(axis=2).astype(np.int16)
 for k, f in enumerate(OUTF):
-    d = np.abs(cv2.GaussianBlur(f, (0, 0), 3).astype(np.int16) - R0).max(axis=2)
-    ch = d > 40; CH[k] = ch[V, U] & dans
-    LUM.append(round(float(CH[k][dans].mean()), 3))
+    fb = cv2.GaussianBlur(f, (0, 0), 1.5); Vk = fb.max(axis=2).astype(np.int16)
+    lave = (Vk > 190) & (Vk - Vref > 40); CH[k] = lave[V, U] & dans
+    d = np.abs(cv2.GaussianBlur(f, (0, 0), 3).astype(np.int16) - R0).max(axis=2)   # (la lumière : tout ce que le feu change, lueur comprise)
+    LUM.append(round(float((d > 40)[V, U][dans].mean()), 3))
 ARR = np.full(CH.shape[1:], -1.0); FIN = np.full(CH.shape[1:], -1.0)
 for j in range(CH.shape[1]):
     for i in range(CH.shape[2]):
-        s_ = CH[:, j, i].astype(np.int32); dur = np.convolve(s_, np.ones(4, int), 'valid') == 4   # (au moins 4 images de suite)
+        s_ = CH[:, j, i].astype(np.int32); dur = np.convolve(s_, np.ones(3, int), 'valid') == 3   # (au moins 3 images de suite)
         if dur.any():
-            k0 = int(np.argmax(dur)); k1 = len(dur) - 1 - int(np.argmax(dur[::-1])) + 3
-            ARR[j, i] = round(k0 / fps, 2); FIN[j, i] = round(k1 / fps, 2)
+            k0 = int(np.argmax(dur)); k1 = len(dur) - 1 - int(np.argmax(dur[::-1])) + 2
+            ARR[j, i] = round(k0 / fps, 3); FIN[j, i] = round(k1 / fps, 3)
 pris = ARR >= 0
 print('cases du sol prises par le feu : %.0f %%' % (100 * pris[dans].mean()), '; arrivée : %.2f à %.2f s' % (ARR[pris].min(), ARR[pris].max()), '; fin : %.2f à %.2f s' % (FIN[pris].min(), FIN[pris].max()))
 # ---------- le temps du jeu (Romain, 8 déc., 11 h 27 : « la vague, tu peux mettre directement la vidéo telle quelle ; tu la laisses jusqu'au bout ;
@@ -71,13 +79,13 @@ print('cases du sol prises par le feu : %.0f %%' % (100 * pris[dans].mean()), ';
 # de la lave à son départ, tels qu'on les voit dans la vidéo. (Le ralenti et le rideau du matin sont enlevés.)
 T0, S1, K = 1.0, 99.0, 1.0
 ARS = np.where(pris, ARR - T0, -1.0)
-FS = np.where(pris, np.maximum(FIN - T0, ARS + 0.3), -1.0)
+FS = np.where(pris, np.maximum(FIN - T0, ARS + 0.4), -1.0)
 DUREE = round(len(FR) / fps - T0 - 0.05, 2)
 LS = [round(float(LUM[min(len(LUM) - 1, int(round((T0 + s_) * fps)))]), 3) for s_ in np.arange(0, DUREE + 0.05, 0.05)]
 print('le feu, en temps du jeu : arrivée %.2f à %.2f s, fin %.2f à %.2f s, durée %.2f s' % (ARS[pris].min(), ARS[pris].max(), FS[pris].min(), FS[pris].max(), DUREE))
 J = {'source': 'higgsfield seedance_2_5 b13cbde7-403a-49c3-ba5e-9d10729bf5e3', 'fps': fps, 'images': len(FR), 'video': round(len(FR) / fps, 3),
      'T0': T0, 'S1': S1, 'K': K, 'duree': DUREE, 'ow': OW, 'oh': OH,
-     'pas': PAS, 'x0': S['x0'], 'y0': S['y0'], 'nx': len(xs), 'ny': len(ys), 'arr': ARS.flatten().round(2).tolist(), 'fin': FS.flatten().round(2).tolist(),
+     'pas': PAS, 'x0': S['x0'], 'y0': S['y0'], 'nx': len(xs), 'ny': len(ys), 'arr': ARS.flatten().round(3).tolist(), 'fin': FS.flatten().round(3).tolist(),
      'dl': 0.05, 'lumiere': LS}
 json.dump(J, open(os.path.join(OUT, 'feu.json'), 'w'), separators=(',', ':'))
 print('lumière', LS[::10]); print({f: os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT)})

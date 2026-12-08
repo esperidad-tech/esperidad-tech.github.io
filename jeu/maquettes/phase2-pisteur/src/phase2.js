@@ -25,9 +25,14 @@ const P2P={
   aura:20,                                   /* (C) 20 points par seconde dans l'aura de feu (R : « elle l'empêche de s'approcher ») */
   armure:200,                                /* (R) 200 points à la dague (10 s à 20 points par seconde), à chaque tiers */
   mort:10,                                   /* (R) il revient au bout de 10 s, dans l'ombre */
-  vague:{annonce:2.6,dps:30,max:60,gdps:30,gmax:90,v:9,brule:1.6},   /* (R) prévenu par ceux de devant ; (R, 6 déc., 17 h 56) les gardes aussi s'abritent, sinon le feu les blesse.
-     (R, 8 déc.) à l'heure de la vague de ceux de devant (la partition) ; (C) 2,6 s de préavis ; la nappe suit sa vidéo (salle/feu/feu.json : quand le feu
-     arrive et quand le rideau l'efface, case par case) ; 30 par seconde, 60 au plus par vague pour le Pisteur, 90 pour un garde */
+  vague:{annonce:2.6,front:30,tic:10,tous:0.3,max:120,fr:0.35,v:9,brule:1.6},   /* (R) prévenu par ceux de devant ; (R, 6 déc., 17 h 56) les gardes aussi s'abritent, sinon le feu les blesse.
+     (R, 8 déc.) à l'heure de la vague de ceux de devant (la partition) ; (C) 2,6 s de préavis ; la nappe suit sa vidéo (salle/feu/feu.json : quand la lave
+     arrive et quand elle repart, case par case, image par image).
+     (R, 8 déc., 12 h 57) les mêmes dégâts que chez ceux de devant : « le front de la flamme, on se prend 30 d'un coup ; après, c'est des tics de 10, assez
+     rapprochés » ; « si on se prend toute la flamme sans pouvoir se cacher, ça fait 120 en tout : on meurt » ; « si on s'est pris le front et que, direct
+     derrière, on s'est caché : 30, ou 30 et 1 ou 2 tics de 10, 50 » ; « ressorti trop tôt : que des tics de 10 » ; « la même chose sur les ennemis ».
+     front : 30 (une fois par vague) quand le bord de la lave passe sur lui (fr : (C) 0,35 s, le temps que le bord passe) ; tic : 10 toutes les 0,3 s (C)
+     dans la lave derrière le bord ; 120 au plus par vague */
   orbe:{tous:[22,32],vie:10,bonus:20,boom:20,rayon:2.4,premiere:12},   /* (R) 10 s avant d'exploser (20 points), sa dague ×2 pendant 20 s ; (C) une orbe toutes les 22 à 32 s */
   danse:{dure:20,n:5,w:3.6,alerte:0.6,degat:30,motif:[0,1,2,3,4,3,2,1,0]},   /* (R) 20 s, 30 par anneau, les gardes dansent aussi ; (R, 8 déc.) en même temps que chez ceux de devant (la partition) ; (C) 5 anneaux de 3,6 pas */
   transfo:2.2,                               /* (le GO d'un tiers : Grosbec se relève 2,2 s, comme chez ceux de devant — essai-3d P2R.transfo) */
@@ -259,38 +264,53 @@ function p2Relever(){
 }
 
 /* ---------------- la vague de flammes (tiers 1 et 2) : depuis les pieds de Grosbec, à travers toute la salle ---------------- */
-/* L'abri : derrière ce qui est haut (les colonnes, les statues, les paravents, le cristal…), sur une longueur à la mesure de l'objet ; le feu
-   se referme derrière. Les objets bas (bancs, vasques, la balustrade) ne protègent pas. Calculé une fois, rayon par rayon. */
-let ABRIS=null;const NA=240;
+/* Les abris (Romain, 8 déc., 12 h 57 : « les zones safe sont trop grosses […] fais des zones comme en triangle, comme dans la phase 2 des autres,
+   derrière les cristaux ; et beaucoup plus petites ») : derrière chaque objet haut (les colonnes, les statues, les paravents, le cristal, Elyra, les
+   braseros, les lanternes, la console), vu des pieds de Grosbec, une goutte couchée — ronde contre l'objet, elle s'affine en pointe en s'éloignant :
+   la forme des abris derrière les cristaux de ceux de devant (essai-3d : formeAbri), à la taille de l'objet. Les objets bas (bancs, vasques, la
+   balustrade) ne protègent pas. (C) la tête : la demi-largeur de l'objet vu de Grosbec (de 0,45 à 0,95 pas) ; la pointe : 4 fois plus loin (de 1,6
+   à 3,2 pas). Une colonne : environ un pas carré où se tenir, trois fois moins qu'avant. */
+let ABRIS=null;
 function calculerAbris(){
   ABRIS=[];
-  for(let i=0;i<NA;i++){
-    const a=Math.PI*(i+0.5)/NA,c=Math.cos(a),s=Math.sin(a),L=[];let dedans=null,fin=40;
-    for(let r=0.3;r<40;r+=0.08){
-      const x=TP.ax+c*r,y=TP.ay+s*r;
-      if(horsSalle(x,y,0.02)){fin=r;break;}
-      const o=obsEn(x,y,0.02,true);
-      if(o&&!dedans){dedans=o;}
-      else if(!o&&dedans){const t=dedans.c?2*dedans.r:Math.max(dedans.w,dedans.d),S=clamp(t*1.9,1.4,3.9);L.push([r,r+S]);dedans=null;}
-    }
-    ABRIS.push({L,fin});
+  for(const o of OBS){
+    if(!o.haut||o.plantee)continue;
+    const ux0=o.x-TP.ax,uy0=o.y-TP.ay,L=hyp(ux0,uy0);if(L<0.5)continue;
+    const ux=ux0/L,uy=uy0/L,hw=o.c?o.r:(Math.abs(o.w*uy)+Math.abs(o.d*ux))/2,hd=o.c?o.r:(Math.abs(o.w*ux)+Math.abs(o.d*uy))/2;
+    const Rh=clamp(hw,0.45,0.95);
+    ABRIS.push({id:ABRIS.length,nom:o.nom||o.k||'',x:o.x,y:o.y,ux,uy,Rh,Lt:clamp(Rh*4,1.6,3.2),off:hd*0.5});
   }
 }
-function abrite(x,y){
-  if(!ABRIS)calculerAbris();
-  const a=Math.atan2(y-TP.ay,x-TP.ax);if(a<=0||a>=Math.PI)return true;
-  const i=clamp(Math.floor(a/Math.PI*NA),0,NA-1),d=hyp(x-TP.ax,y-TP.ay);
-  for(const [r0,r1] of ABRIS[i].L)if(d>=r0-0.1&&d<=r1)return true;
-  return false;
+function formeAbri(A,x,y){   /* < 0 : dedans (en pas) */
+  const vx=x-A.x,vy=y-A.y,al=vx*A.ux+vy*A.uy-A.off,pe=Math.abs(vx*A.uy-vy*A.ux);
+  return al<0?Math.hypot(al,pe)-A.Rh:Math.max(pe-A.Rh*Math.pow(Math.max(0,1-al/A.Lt),0.85),al-A.Lt);
 }
-/* la nappe de feu de sa vidéo : brûle-t-il là (x, y : le jeu), s secondes après que le feu est parti ? (salle/feu/feu.json : quand il arrive,
-   quand le rideau l'efface) */
+function abriD(x,y){if(!ABRIS)calculerAbris();let d=9;for(const A of ABRIS){const v=formeAbri(A,x,y);if(v<d)d=v;}return d;}
+/* dans quel abri (son numéro), ou −1 ; (C) on y est jusqu'à 0,05 pas de son bord : le bord dessiné est un peu en dedans (on n'y croit jamais à tort) */
+function abriDe(x,y){if(!ABRIS)calculerAbris();let b=-1,bd=0.05;for(const A of ABRIS){const v=formeAbri(A,x,y);if(v<bd){bd=v;b=A.id;}}return b;}
+function abrite(x,y){return abriDe(x,y)>=0;}
+/* (C) un garde compte comme à l'abri jusqu'à 0,2 pas du bord (son corps déborde ; l'objet le repousse un peu) : sinon, dans un si petit abri,
+   il en ressortait sans cesse */
+const GMARGE=0.2;
+function abriG(g){if(!ABRIS)calculerAbris();let b=-1,bd=GMARGE;for(const A of ABRIS){const v=formeAbri(A,g.x,g.y);if(v<bd){bd=v;b=A.id;}}return b;}
+/* la lave de sa vidéo, là (x, y : le jeu), s secondes après que le feu est parti : 0 rien ; 1 le bord de la lave passe (le front) ; 2 la lave,
+   derrière le bord (salle/feu/feu.json : quand la lave arrive et quand elle repart, case par case — lu image par image sur la vidéo) */
 const FEU=MO.feu||null;
-function feuEn(x,y,tw){
-  if(!FEU){const V=P2P.vague,d=hyp(x-TP.ax,y-TP.ay),t=tw;return y>TP.ay-0.1&&t>=d/V.v&&t<=d/V.v+V.brule;}
+function feuIci(x,y,tw){
+  const V=P2P.vague;
+  if(!FEU){const d=hyp(x-TP.ax,y-TP.ay),a=d/V.v;return y<TP.ay-0.1||tw<a||tw>a+V.brule?0:tw<a+V.fr?1:2;}
   const i=Math.floor((x-DX-FEU.x0)/FEU.pas),j=Math.floor((y-FEU.y0)/FEU.pas);
-  if(i<0||j<0||i>=FEU.nx||j>=FEU.ny)return false;
-  const k=j*FEU.nx+i,a=FEU.arr[k];return a>=0&&tw>=a&&tw<=FEU.fin[k];
+  if(i<0||j<0||i>=FEU.nx||j>=FEU.ny)return 0;
+  const k=j*FEU.nx+i,a=FEU.arr[k];if(a<0||tw<a||tw>FEU.fin[k])return 0;
+  return tw<a+V.fr?1:2;
+}
+function feuEn(x,y,tw){return feuIci(x,y,tw)>0;}
+/* le feu sur quelqu'un (le Pisteur ou un garde) : o.f (ce qu'il a pris du feu), o.f30 (le front pris), o.ft (le dernier tic) ; rend les dégâts à faire */
+function brulure(o,ici,h){
+  const V=P2P.vague;if(!ici||(o.f||0)>=V.max)return 0;
+  if(ici===1&&!o.f30){o.f30=true;o.ft=h;const d=Math.min(V.front,V.max-(o.f||0));o.f=(o.f||0)+d;return d;}
+  if(o.ft==null||h-o.ft>=V.tous-1e-6){o.ft=o.ft!=null&&h-o.ft<V.tous*2?o.ft+V.tous:h;const d=Math.min(V.tic,V.max-(o.f||0));o.f=(o.f||0)+d;return d;}
+  return 0;
 }
 function majVagueFeu(dt){
   const V=P2P.vague,Pt=PH2.part;
@@ -300,38 +320,74 @@ function majVagueFeu(dt){
     const w=L[PH2.iv],ok=PH2.etat==='chasse';
     if(w&&ok&&!PH2.avert&&PH2.hor>=w.feu-V.annonce&&PH2.hor<w.feu){PH2.avert=1;son('alerte');son('gColosse1');if(window.P3D&&P3D.pied)P3D.pied();p2Ecrans();}   /* (R) ceux de devant crient « Pisteur, cache-toi ! » */
     if(w&&PH2.hor>=w.feu){PH2.iv++;const a=PH2.avert;PH2.avert=0;
-      if(ok&&a>=0){PH2.vg={t:PH2.hor-w.feu,h0:w.feu,tic:0,pris:0,n:PH2.iv};son('zonde');secousse(7);p2Ecrans();}}
+      if(ok&&a>=0){PH2.vg={t:PH2.hor-w.feu,h0:w.feu,n:PH2.iv,P:{}};son('zonde');secousse(7);p2Ecrans();}}
   }
   const W=PH2.vg;if(!W)return;
-  W.t=W.h0!=null?Math.max(W.t,PH2.hor-W.h0):W.t+dt;W.tic-=dt;const tw=W.t;   /* (le feu suit l'heure commune, pas le temps du jeu : sur un appareil qui rame, il ne traîne pas et la nappe suivante n'est pas perdue) */
-  W.brule=P.etat!=='aterre'&&P.etat!=='saut'&&P.etat!=='sautOmbre'&&!abrite(P.x,P.y)&&feuEn(P.x,P.y,tw);
-  if(W.brule&&W.tic<=0&&W.pris<V.max){W.tic=0.25;const d=Math.min(Math.round(V.dps*0.25),V.max-W.pris);W.pris+=d;blesserP(d,{nom:'flammes',sx:TP.ax,sy:TP.ay});}
-  /* (R) les gardes pris dans le feu, hors d'un abri : brûlés (une fois par demi-seconde) */
+  W.t=W.h0!=null?Math.max(W.t,PH2.hor-W.h0):W.t+dt;const tw=W.t;   /* (le feu suit l'heure commune, pas le temps du jeu : sur un appareil qui rame, il ne traîne pas et la nappe suivante n'est pas perdue) */
+  const libre=P.etat!=='aterre'&&P.etat!=='saut'&&P.etat!=='sautOmbre'&&!abrite(P.x,P.y),ici=libre?feuIci(P.x,P.y,tw):0;
+  W.brule=ici>0;W.front=ici===1;
+  { const d=brulure(W.P,ici,tw);if(d>0){W.pris=W.P.f;blesserP(d,{nom:'flammes',sx:TP.ax,sy:TP.ay});if(d>=V.front)secousse(5);} }
+  /* (R) les gardes pris dans le feu, hors d'un abri : les mêmes dégâts */
   for(const g of G){
     if(!vivant(g)||g.fantome||(g.z||0)>0.3)continue;
-    if(feuEn(g.x,g.y,tw)&&!abrite(g.x,g.y)){g.feuT=(g.feuT||0)-dt;if(g.feuT<=0&&(g.feuPris||0)<V.gmax){g.feuT=0.5;const d=Math.min(Math.round(V.gdps*0.5),V.gmax-(g.feuPris||0));g.feuPris=(g.feuPris||0)+d;stats.brules=(stats.brules||0)+d;blesserG(g,d,'flammes');}}
+    const gi=abriG(g)>=0?0:feuIci(g.x,g.y,tw);if(!g.feu||g.feu.n!==W.n)g.feu={n:W.n};
+    const d=brulure(g.feu,gi,tw);if(d>0){stats.brules=(stats.brules||0)+d;blesserG(g,d,'flammes');}
   }
-  if(tw>=(FEU?FEU.duree:4)-0.05){PH2.vg=null;for(const g of G){g.feuPris=0;g.feuT=0;g.abri=null;}if(ABRIP)for(const q of ABRIP)q.n=0;p2Ecrans();}
+  if(tw>=(FEU?FEU.duree:4)-0.05){PH2.vg=null;for(const g of G){g.feu=null;g.abri=null;}if(ABRIP)for(const q of ABRIP)q.n=0;p2Ecrans();}
 }
 /* les gardes s'abritent aussi (Romain, 6 déc., 17 h 56 : « ils doivent se mettre aussi à l'abri, sinon ils se prennent les dégâts de la vague
-   de feu ») : dès le préavis, chacun file vers la place à l'abri la plus proche (pas trop de monde au même endroit) et y attend la fin du feu,
-   tourné vers lui ; il en oublie le Pisteur. (golems.js : appelée avant ses règles, comme la danse) */
+   de feu »). Romain, 8 déc., 12 h 57 : « là, à chaque fois, ils s'arrêtent de se battre. Priorité, tu les fais aller dans les zones ; mais une
+   fois dans les zones, si le héros est dans la même zone qu'eux, ils se battent ; s'ils ne sont pas dans la même zone et que ce sont des combats
+   au corps à corps, ils restent dans la zone jusqu'à ce que la flamme se finisse ; mais le javelot, qui tire à distance, s'il est sur une zone
+   où il voit le Pisteur, il peut lui tirer dessus ». Donc, dès le préavis :
+   1. chacun file vers une place libre d'un abri (la plus proche ; une place par garde) ;
+   2. dans son abri : si le Pisteur est dans le même abri, il se bat, comme d'habitude, sans en sortir ;
+   3. sinon, le javelot et (C) le mortier, s'ils le voient, tirent sans bouger ; les autres attendent la fin du feu, tournés vers lui.
+   (golems.js : appelée avant ses règles, comme la danse ; p2Garder, après : un garde qui se bat dans son abri n'en sort pas) */
 let ABRIP=null;
 function pointsAbri(){
   if(!ABRIS)calculerAbris();ABRIP=[];
-  for(let i=0;i<NA;i+=3){const a=Math.PI*(i+0.5)/NA;
-    for(const [r0,r1] of ABRIS[i].L)for(let r=r0+0.45;r<r1-0.25;r+=0.7){const x=TP.ax+Math.cos(a)*r,y=TP.ay+Math.sin(a)*r;
-      if(!horsSalle(x,y,0.5)&&!obsEn(x,y,0.42,true)&&abrite(x,y))ABRIP.push({x,y,n:0});}}
+  for(const A of ABRIS){
+    const px=-A.uy,py=A.ux;
+    for(let al=-A.Rh;al<A.Lt;al+=0.4)for(const pe of [0,-0.42,0.42,-0.84,0.84]){
+      const x=A.x+A.ux*(A.off+al)+px*pe,y=A.y+A.uy*(A.off+al)+py*pe;
+      if(formeAbri(A,x,y)<-0.08&&abriDe(x,y)===A.id&&!horsSalle(x,y,0.45)&&!obsEn(x,y,0.45,false))ABRIP.push({x,y,n:0,id:A.id});
+    }
+  }
 }
+const LOIN={javelot:1,mortier:1};
 function p2Abri(g,dt){
   if(g.sonne>0||g.dort||g.boule||g.etat==='roule'||g.etat==='entre')return false;
   if(!ABRIP)pointsAbri();
-  if(!g.abri){let best=null,bd=1e9;for(const q of ABRIP){const d=hyp(q.x-g.x,q.y-g.y)+q.n*2.2;if(d<bd){bd=d;best=q;}}if(!best)return false;best.n++;g.abri=best;}
-  if(g.etat!=='normal'){g.etat='normal';g.t=0;g.zone=null;g.z=0;}
-  g.voit=false;const q=g.abri;
-  if(hyp(g.x-q.x,g.y-q.y)>0.3){allerBut(g,q.x,q.y,g.vit*1.4,dt,0.25);g.regC=g.fa;}
-  else{g.bouge=false;g.regC=Math.atan2(TP.ay-g.y,TP.ax-g.x)+Math.sin(tReel*1.7+g.id*3)*0.3;}
+  if(!g.abri){let best=null,bd=1e9;for(const q of ABRIP){const d=hyp(q.x-g.x,q.y-g.y)+(q.n>0?8+q.n*4:0);if(d<bd){bd=d;best=q;}}if(!best)return false;best.n++;g.abri=best;}
+  const q=g.abri,d=hyp(P.x-g.x,P.y-g.y),ici=formeAbri(ABRIS[q.id],g.x,g.y)<GMARGE?q.id:-1;
+  /* 1. il n'est pas encore dans son abri : il y court (un geste commencé s'arrête) */
+  if(ici!==q.id){
+    if(g.etat!=='normal'){g.etat='normal';g.t=0;g.zone=null;g.z=0;}
+    allerBut(g,q.x,q.y,g.vit*1.4,dt,0.2);g.regC=g.fa;return true;
+  }
+  const pIci=P.etat==='mort'||P.etat==='aterre'?-2:abriDe(P.x,P.y);
+  /* 2. le Pisteur est dans le même abri : il se bat (ses règles de toujours ; p2Garder le retient dans l'abri) */
+  if(pIci===ici){
+    if(!P.ombre){g.voit=true;g.rem=1;g.mode='chasse';g.su.x=P.x;g.su.y=P.y;g.suT=tReel;}
+    g.p2zone=ici;g.p2x=g.x;g.p2y=g.y;return false;
+  }
+  /* 3. ailleurs : le javelot (et le mortier) qui le voit tire sans bouger ; un geste commencé finit sur place ; sinon, il attend */
+  if((LOIN[g.type]&&g.voit)||g.etat!=='normal'){
+    const x0=g.x,y0=g.y;IA[g.type](g,dt,d);g.x=x0;g.y=y0;
+    if(g.etat==='recul'){g.etat='normal';g.t=0;}
+    return true;
+  }
+  if(hyp(g.x-q.x,g.y-q.y)>0.2){allerBut(g,q.x,q.y,g.vit,dt,0.15);g.regC=g.fa;}
+  else{g.bouge=false;
+    /* (le javelot et le mortier guettent le Pisteur ; les autres regardent le feu passer) */
+    g.regC=LOIN[g.type]&&d<13?Math.atan2(P.y-g.y,P.x-g.x):Math.atan2(TP.ay-g.y,TP.ax-g.x)+Math.sin(tReel*1.7+g.id*3)*0.3;tourner(g,g.regC,dt);}
   return true;
+}
+function p2Garder(g){   /* (après ses règles : il se battait dans son abri — il n'en sort pas tant que le feu court) */
+  if(g.p2zone==null)return;
+  if(formeAbri(ABRIS[g.p2zone],g.x,g.y)>=GMARGE){g.x=g.p2x;g.y=g.p2y;}
+  g.p2zone=null;
 }
 
 /* ---------------- les orbes (tiers 2) : elles tombent devant Grosbec ; la lanterne de leur couleur ; la dague ×2 ---------------- */
@@ -586,5 +642,5 @@ function montrerVictoire(){
   b.onclick=()=>{P2P.devant=CHOIX[(CHOIX.indexOf(P2P.devant)+1)%CHOIX.length];try{localStorage.setItem('p2pisteur_devant',P2P.devant);}catch(e){}maj();p2Ecrans();};
 })();
 window.P2P_V=P2P.vague;window.P2P=P2P;window.P2P_FEU=FEU?FEU.lumiere:null;window.P2P_FEUJ=FEU;
-Object.assign(window.JEU,{horsSalle:(x,y,m)=>horsSalle(x,y,m),abrite:(x,y)=>abrite(x,y),feuEn:(x,y,t)=>feuEn(x,y,t),PH2});
-window.__p2={DEHORS,p2Dehors,p2Go,p2Attendu,p2Go0,PART,feuEn,p2Abri,pointsAbri,get ABRIP(){return ABRIP;},PH2,P2P,TP,ARMD,p2Crier,p2Taper,p2CodeBon,p2Donne,p2CodeTape,debutTiers,lancerEscouade,escVivantes,abrite,anneauDe,blesserArmure,p2OrbeBoum};
+Object.assign(window.JEU,{horsSalle:(x,y,m)=>horsSalle(x,y,m),abrite:(x,y)=>abrite(x,y),abriD:(x,y)=>abriD(x,y),feuEn:(x,y,t)=>feuEn(x,y,t),PH2});
+window.__p2={DEHORS,p2Dehors,p2Go,p2Attendu,p2Go0,PART,feuEn,feuIci,abriDe,abriD,abriG,formeAbri,get ABRIS(){return ABRIS;},p2Abri,pointsAbri,get ABRIP(){return ABRIP;},PH2,P2P,TP,ARMD,p2Crier,p2Taper,p2CodeBon,p2Donne,p2CodeTape,debutTiers,lancerEscouade,escVivantes,abrite,anneauDe,blesserArmure,p2OrbeBoum};

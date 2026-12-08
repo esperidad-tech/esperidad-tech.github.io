@@ -95,7 +95,8 @@ with sync_playwright() as p:
     pg.evaluate('__pt.invincible(false)')
     E("for(const g of G){g.etat='mort';g.t=9;}G=[];PH2.vg=null;PH2.hor=PH2.part.vagues[PH2.iv].feu-0.05;P.hp=100;P.x=TP.ax+5;P.y=9;P.ombre=false;")
     jouer(4, "P.x=TP.ax+5;P.y=9;")
-    hp = E('P.hp'); verif('la vague de flammes brûle à découvert', hp < 100, hp)
+    hp = E('P.hp'); verif('la vague de flammes à découvert : elle tue (30 puis des tics de 10, 120 en tout)', hp <= 0 or E("P.etat") == 'aterre', [hp, E("P.etat")])
+    jouer(10.5)   # (8 déc., 12 h 57 : la vague tue ; il revient au bout de 10 s)
     # derrière une colonne
     col = J("OBS.find(o=>o.k==='pilier'&&o.y>9&&o.y<12&&o.x>TP.ax)")
     jouer(4); E("PH2.vg=null;PH2.hor=PH2.part.vagues[PH2.iv].feu-0.05;P.hp=100;")

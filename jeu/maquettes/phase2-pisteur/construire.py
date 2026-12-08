@@ -73,6 +73,7 @@ golems = rep(golems, "function chasseSansVue(g,dt){\n  g.regC=g.fa;\n",
 # (phase 2) les coups sur le dos de l'armure passent par blesserG (src/phase2.js) ; la danse des anneaux mène les golems
 golems = rep(golems, 'function blesserG(g,dmg,src,opt){', 'function blesserG0(g,dmg,src,opt){')
 golems = rep(golems, "    if(g.etat!=='normal')IA[g.type](g,dt,d);", "    if(PH2.danse&&p2Danse(g,dt)){}   /* (phase 2, tiers 3 : la danse des anneaux) */\n    else if((PH2.avert||PH2.vg)&&p2Abri(g,dt)){}   /* (phase 2 : la nappe de feu arrive, il s'abrite) */\n    else if(g.etat!=='normal')IA[g.type](g,dt,d);")
+golems = rep(golems, "    /* le regard : il rattrape la direction voulue en douceur", "    p2Garder(g);   /* (phase 2 : il se battait dans son abri, il n'en sort pas tant que le feu court) */\n    /* le regard : il rattrape la direction voulue en douceur")
 vagues = lire(os.path.join(C2, 'vagues.js'))
 i = vagues.index('const ROUTES={'); j = vagues.index('};', i) + 2
 vagues = vagues[:i] + 'const ROUTES=MO.routes;   /* (le temple : salle/generer.py) */' + vagues[j:]

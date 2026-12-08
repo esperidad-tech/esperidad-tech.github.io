@@ -5,7 +5,7 @@
 #  1. les lumières : plus de taches de couleur ajoutées ; la lumière peinte VIT (elle vacille autour des braseros, respire autour des lampes,
 #     du cristal, d'Elyra) et les flammes peintes ondulent ;
 #  2. la nappe de feu : la vidéo Higgsfield du feu sur CE temple (salle/feu/), recalée au pixel, montrée seulement là où elle change le sol,
-#     coupée derrière les abris (un bord de flammes vivant) ; avant, les abris s'éclairent en bleu ;
+#     coupée derrière les abris (un bord de flammes vivant, de la couleur et de la matière du feu) ; avant, leur bord rougeoie comme une braise ;
 #  3. la danse des anneaux : l'énergie rouge et dorée qui court dans le sol, comme la danse de l'autre phase 2.
 
 import json as _json, os as _os
@@ -62,12 +62,17 @@ def appliquer(mj, rep):
           vec4 pq = texture2D(prof, vec2(uv.x, 1.0 - uv.y)); float vq = floor(pq.r * 255.0 + 0.5) * 256.0 + floor(pq.g * 255.0 + 0.5);
           bool sol = vq < 0.5 && pq.b > 0.5 && p.y > sc.z + 1.0;
           float Dq = sc.x * sc.y / max(p.y - sc.z, 1.0); vec2 gq = vec2((p.x - p2c.x) * Dq / sc.y + p2c.y, p2c.z - Dq);   // (le point du sol, en pas de la salle)
+          // l'abri (8 déc., 12 h 57, Romain : « des zones comme en triangle, comme dans la phase 2 des autres derrière les cristaux, beaucoup plus
+          // petites ») : sa : la distance à son bord, lue dans la carte des abris (0,5 : le bord) ; de : le bord dessiné, un peu en dedans des règles
+          // (on n'y croit jamais à tort), qui ondule comme une flamme — le même mouvement que le bord des abris de ceux de devant
           float sa = sol ? texture2D(p2abri, (gq - p2box.xy) / p2box.zw).r : 0.0;
-          // avant la vague : les abris s'éclairent d'un bleu froid qui bat (on voit où se cacher)
+          float vit = 0.5 * p2n(gq * 2.3 + vec2(temps * 0.9, -temps * 1.7)) + 0.35 * p2n(gq * 5.1 - vec2(temps * 2.2, temps * 0.6)) + 0.15 * p2n(gq * 11.0 + temps * 3.1);
+          float de = (0.5 - sa) * 0.8 + 0.06 + (vit - 0.5) * 0.17;
+          // avant la vague (8 déc., 12 h 57 : plus de bleu) : le marbre de l'abri se réchauffe un peu, et son bord rougeoie comme une braise qui bat
           if (p2v.y > 0.001 && sol) {
-            float bat = 0.6 + 0.4 * sin(temps * 6.0);
-            c = mix(c, c * vec3(0.62, 0.86, 1.38) + vec3(0.0, 0.025, 0.07), smoothstep(0.3, 0.7, sa) * p2v.y);
-            c += vec3(0.3, 0.65, 1.0) * exp(-pow((sa - 0.5) / 0.16, 2.0)) * p2v.y * bat * 0.45;
+            float bat = 0.55 + 0.45 * sin(temps * 6.0), dd0 = 1.0 - smoothstep(-0.03, 0.03, de);
+            c = mix(c, c * vec3(1.2, 1.04, 0.82), dd0 * p2v.y * 0.8);
+            c += vec3(1.0, 0.42, 0.1) * (exp(-pow((de + 0.03) / 0.07, 2.0)) * 0.9 + dd0 * exp(de / 0.3) * 0.12) * p2v.y * bat * (0.6 + 0.4 * vit);
           }
           // la nappe de feu : la vidéo, là où elle change le sol ; derrière les abris, le marbre reste, bordé de flammes vivantes ;
           // ailleurs (les murs, les colonnes…), la peinture prend la lumière du feu (le rapport entre la vidéo et sa première image) ;
@@ -84,19 +89,20 @@ def appliquer(mj, rep):
             vec3 g3 = lr >= 1.0 ? vec3(1.0) + (lr - 1.0) * vec3(1.15, 0.6, 0.26) : vec3(lr);
             if (sol) {
               float m = smoothstep(0.05, 0.16, max(dd.r, max(dd.g, dd.b)));
-              // l'abri : toujours un peu plus petit que dans les règles (on n'y croit jamais à tort) ; son bord ondule
-              float seuil = 0.74 + 0.12 * (p2n(gq * 1.9 + vec2(0.0, -temps * 1.6)) - 0.5) + 0.05 * (p2n(gq * 5.3 - temps * 2.7) - 0.5);   // (8 déc., 11 h 49 : un peu plus petit, il abîme moins la vidéo du feu)
-              float dans = 1.0 - smoothstep(seuil - 0.04, seuil + 0.04, sa);
-              c *= mix(vec3(1.0), g3, p2v.x * 0.7 * (1.0 - dans) * wr);             // (dans l'abri : la lumière du feu tout autour)
-              // (8 déc., Romain : « utilise la vidéo […] comme de la lave qui passe autour des éléments, une rivière de feu » ; ce que j'y avais
-              //  ajouté — des flammes peintes par-dessus — faisait « un mélange des deux » : c'est la vidéo, telle quelle)
+              // dans l'abri, le marbre reste (la lumière du feu tout autour) ; dehors, la vidéo de la lave, telle quelle
+              float dans = smoothstep(-0.025, 0.025, de);   // (1 : dehors, le feu ; 0 : dans l'abri)
+              c *= mix(vec3(1.0), g3, p2v.x * 0.7 * (1.0 - dans) * wr);
+              c += c * vec3(0.7, 0.28, 0.08) * m * (1.0 - dans) * p2v.x * 0.35 * wr;   // (le sol de l'abri, éclairé par le feu tout autour)
               c = mix(c, vf, m * dans * p2v.x * wr);
-              // le bord de l'abri (8 déc., 11 h 49, Romain : « elles n'ont pas de rebord ; fais-moi un petit rebord animé, un truc un peu sympathique ») :
-              // un liseré de lumière bleue — la couleur des abris quand ils s'annoncent —, où des reflets clairs glissent le long du bord et scintillent
-              float bd = (sa - seuil) / 0.055, bande = exp(-bd * bd) * m * p2v.x;
-              float fl = p2n(gq * 2.6 + vec2(temps * 1.3, -temps * 0.9)), sc = p2n(gq * 9.0 - vec2(temps * 2.6, temps * 1.7)); sc = sc * sc * sc * sc * sc * sc;
-              c = mix(c, c * vec3(0.8, 0.93, 1.2) + vec3(0.0, 0.02, 0.05), smoothstep(seuil, seuil + 0.12, sa) * (1.0 - smoothstep(seuil + 0.12, seuil + 0.35, sa)) * m * p2v.x * 0.6);
-              c += mix(vec3(0.22, 0.62, 1.0), vec3(0.85, 0.97, 1.0), fl) * bande * (0.5 + 0.55 * fl + 1.6 * sc) * (0.85 + 0.15 * sin(temps * 5.0));
+              // le bord de l'abri (8 déc., 12 h 57, Romain : « la délimitation en bleu, ça ne va pas du tout ; le feu, tu le fais de la couleur du feu,
+              // avec la même texture que le feu ») : la lave de la vidéo elle-même, plus vive, lèche le bord en langues de flamme qui vacillent (jusqu'à
+              // 0,2 pas dedans) ; un cœur clair, fin, sur le bord ; le marbre rougit près du bord. Seulement là où la lave est passée (m)
+              float e = clamp(-de / 0.2, 0.0, 1.0), tg = p2n(gq * 6.5 + vec2(temps * 0.8, -temps * 3.3)), tg2 = p2n(gq * 13.0 - vec2(temps * 1.9, temps * 4.6));
+              float lang = (1.0 - smoothstep(0.0, 0.25 + 0.6 * tg * (0.6 + 0.4 * tg2), e)) * (1.0 - dans) * m * p2v.x * wr;
+              float fk = 0.78 + 0.22 * sin(temps * 13.0 + p.x * 0.031) * sin(temps * 7.3 - p.y * 0.027);
+              c = mix(c, vf * (1.3 + 0.4 * tg2) + vec3(0.18, 0.06, 0.0), clamp(lang * 1.15, 0.0, 1.0));
+              c += c * vec3(0.55, 0.2, 0.04) * exp(de / 0.3) * (1.0 - dans) * m * p2v.x * wr * 0.6;
+              c += vec3(1.0, 0.62, 0.25) * exp(-abs(de + 0.01) * 30.0) * m * p2v.x * wr * fk * 0.3;
             } else {
               c *= mix(vec3(1.0), g3, p2v.x * (1.0 - an.b) * wr);
               c *= 1.0 + vec3(0.55, 0.22, 0.05) * p2v.w * an.b * wr;
