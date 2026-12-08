@@ -1,7 +1,14 @@
 # La phase 3 contre Raban — LE JEU EN 3D, VERSION 24 : LA FIN DU PREMIER COMBAT REFAITE (8 décembre 2026, en ligne à 20 h 50 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796759448-31f8`**, 8 déc. 20 h 50) ; et dans l'enquête 10 en vrai (`jeu/enquete10/`).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796762122-35f7`**, 8 déc. 21 h 35) ; et dans l'enquête 10 en vrai (`jeu/enquete10/`).
+
+**8 déc. 21 h 35 — VERSION 24 b : LE CHARGEMENT** (Romain, 21 h 08, dans l'enquête 10, avec le Pisteur : « impossible de charger la phase 3
+[…] ça bloque à 90 % ou 92 ou 99 ») — `src/monde.js` : `lire(fichier, type)` passe par une file de TROIS lectures à la fois (`LECT`),
+`lireUneFois` abandonne (AbortController) un fichier qui n'avance plus pendant 15 s et `lire` le relit (4 essais, puis `LECT.erreur`) ;
+avec `type`, un film ou une image revient en « blob » fait des morceaux reçus (plus de grande copie en mémoire ; `video()` et `image()` s'en
+servent) ; `Monde.chargement()` : films, modèles, fond, essai, fichiers en cours, en file, relances, erreur (l'enquête 10 l'affiche quand ça
+coince). Essai : un film bloqué exprès à sa première demande → relu après 15 s, la page finit prête (`tests/chargement_bloque.py`).
 
 **8 déc. 20 h 50 — VERSION 24 (faite par la conversation de l'enquête 10 en vrai) : LES RÉPLIQUES DE RABAN, LE PREMIER COMBAT EN 30 S, LA
 TEMPÊTE D'ÉCLAIRS, L'ŒIL QUI SE FERME, LA RUNE D'ODETTE, LE DEUXIÈME COMBAT QUI PART TOUT SEUL** — Romain, 19 h 52 (Bible § 18.50, « Puis, 19 h 52 »).

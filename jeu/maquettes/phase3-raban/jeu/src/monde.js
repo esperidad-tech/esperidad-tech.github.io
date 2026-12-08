@@ -264,12 +264,51 @@ function progres() {
   lancerEssai();
   return pret.tout && pret.fond && pret.videos >= NB_VIDEOS && ESSAI.fait ? 1 : (t ? Math.min(0.99, r / t) : 0);
 }
-async function lire(fichier) {   // fetch, en comptant les octets
-  const r = await fetch(fichier); if (!r.ok) throw new Error(fichier + ' : ' + r.status);
-  if (!r.body || !r.body.getReader) { const b = await r.arrayBuffer(); PROG.recu[fichier] = b.byteLength; return b; }
-  const lec = r.body.getReader(), morceaux = []; let n = 0;
-  for (;;) { const { done, value } = await lec.read(); if (done) break; morceaux.push(value); n += value.length; PROG.recu[fichier] = n; }
-  const u = new Uint8Array(n); let o = 0; for (const m of morceaux) { u.set(m, o); o += m.length; } return u.buffer;
+/* (8 déc., 21 h 08 — Romain, avec le Pisteur, dans l'enquête 10 : « impossible de charger la phase 3. Ça reste bloqué sur le chargement […]
+   ça bloque à 90 % ou 92 ou 99 ») : les fichiers se lisent TROIS À LA FOIS (avant : la soixantaine d'un coup, tous les films entiers dans la
+   mémoire au même moment — de quoi étouffer un téléphone) ; un fichier qui n'avance plus pendant 15 s est abandonné et relu (4 essais) ;
+   un film ou une image est gardé tel quel dans un « blob » (avant : une copie de plus en mémoire). LECT : où en est la lecture (montré par
+   l'enquête 10 quand le chargement ne bouge plus : Monde.chargement()). */
+const LECT = { libres: 3, attente: [], encours: {}, relances: 0, erreur: null };
+function placeLecture() { return new Promise(ok => { if (LECT.libres > 0) { LECT.libres--; ok(); } else LECT.attente.push(ok); }); }
+function rendreLecture() { const s = LECT.attente.shift(); if (s) s(); else LECT.libres++; }
+async function lire(fichier, type) {   // fetch, en comptant les octets ; type : rendre un blob de ce type (un film, une image)
+  await placeLecture();
+  try {
+    for (let n = 1; ; n++) {
+      try { return await lireUneFois(fichier, type); }
+      catch (e) { PROG.recu[fichier] = 0; if (n >= 4) { LECT.erreur = String(e); throw e; } LECT.relances++; await new Promise(ok => setTimeout(ok, 600 * n)); }
+    }
+  } finally { delete LECT.encours[fichier]; rendreLecture(); }
+}
+function lireUneFois(fichier, type) {
+  return new Promise((ok, ko) => {
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    let vu = performance.now(), fini = false, garde = 0;
+    const finir = (f, v) => { if (fini) return; fini = true; clearInterval(garde); f(v); };
+    garde = setInterval(() => { if (performance.now() - vu > 15000) { try { if (ctl) ctl.abort(); } catch (e) {} finir(ko, new Error(fichier + ' : plus rien ne vient')); } }, 1000);
+    LECT.encours[fichier] = true;
+    (async () => {
+      const r = await fetch(fichier, ctl ? { signal: ctl.signal } : undefined); if (!r.ok) throw new Error(fichier + ' : ' + r.status);
+      vu = performance.now();
+      if (!r.body || !r.body.getReader) {
+        const b = type ? await r.blob() : await r.arrayBuffer(); PROG.recu[fichier] = type ? b.size : b.byteLength;
+        return type && b.type !== type ? new Blob([b], { type }) : b;
+      }
+      const lec = r.body.getReader(), morceaux = []; let n = 0;
+      for (;;) {
+        const { done, value } = await lec.read();
+        if (fini) { try { lec.cancel(); } catch (e) {} return null; }
+        if (done) break; morceaux.push(value); n += value.length; PROG.recu[fichier] = n; vu = performance.now();
+      }
+      if (type) return new Blob(morceaux, { type });
+      const u = new Uint8Array(n); let o = 0; for (const m of morceaux) { u.set(m, o); o += m.length; } return u.buffer;
+    })().then(v => finir(ok, v), e => finir(ko, e));
+  });
+}
+function chargement() {   // (pour l'enquête 10 : ce que la page attend encore)
+  return { films: pret.videos, nbFilms: NB_VIDEOS, modeles: pret.tout, fond: pret.fond, essai: ESSAI.fait, encours: Object.keys(LECT.encours),
+    attente: LECT.attente.length, relances: LECT.relances, erreur: LECT.erreur || pret.erreur };
 }
 function charger(nom) {
   if (cache[nom]) return cache[nom];
@@ -283,10 +322,10 @@ const NOMS_Q = (window.P3 ? window.P3.REG.cristal.corbeaux : []).map(v => v.n); 
 const NB_VIDEOS = 10 + NOMS_Q.length;   // (v10) + les quatre piqués du corbeau ; (v11) le cristal qui se forme, le cristal qui éclate (détourés)
 function video(src, boucle, compter = true, quand = null) {
   const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.loop = !!boucle; v.preload = 'auto';
-  lire(src).then(b => {   // la vidéo entière est dans la tablette (un « blob ») : rien à attendre du réseau pendant le combat
+  lire(src, 'video/mp4').then(b => {   // la vidéo entière est dans la tablette (un « blob ») : rien à attendre du réseau pendant le combat
     let compte = false; const ok = () => { if (!compte) { compte = true; if (compter) pret.videos++; if (quand) quand(v); } };
     v.addEventListener('loadeddata', ok, { once: true }); setTimeout(ok, 3000);   // (l'iPhone ne prépare pas toujours une vidéo qu'on ne joue pas : elle est déjà là, ça suffit)
-    v.src = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); v.load();
+    v.src = URL.createObjectURL(b); v.load();
     if (boucle) v.play().catch(() => {});
     else amorcer(v);
   }).catch(e => { pret.erreur = String(e); });
@@ -301,7 +340,7 @@ function amorcer(v) {
   }));
 }
 function image(src, quoi) {
-  lire(src).then(b => new THREE.TextureLoader().load(URL.createObjectURL(new Blob([b], { type: 'image/jpeg' })), t => {
+  lire(src, 'image/jpeg').then(b => new THREE.TextureLoader().load(URL.createObjectURL(b), t => {
     t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; quoi(t); })).catch(e => { pret.erreur = String(e); });
 }
 // les vidéos Higgsfield (Seedance 2.5, 7 déc. 15 h 20) :
@@ -1158,5 +1197,5 @@ function signaux() { const l = etat.signaux; etat.signaux = []; return l; }
 // (v7) pour le menu pause et l'adaptation de la qualité : une grosse zone est-elle en train de jouer ? quelle finesse, et que dit l'essai ?
 function zoneJoue() { const v = etat.vidEl; return !!(v && !v.paused && !v.ended); }
 function infoZones() { return { niv: nivZ, voulu: nivVoulu, essai: ESSAI, derniere: etat.dernZone || null, px: [2880, 1920, 1280][nivZ] }; }
-window.Monde = { cristalEcran, quartEcran, CENTRES_Q, presenceRaban: () => etatCristal.pres, signaux, placer, rendre, peint, ecran, ppm, versSol, centrePartie, partieSous, rabanMain, persoPoint, demarrer, changerRole, pret, VID, progres, PL: () => PL, PARTS, VILLAGEOIS_DE, ECH, zoneJoue, infoZones,
+window.Monde = { cristalEcran, quartEcran, CENTRES_Q, presenceRaban: () => etatCristal.pres, signaux, placer, rendre, peint, ecran, ppm, versSol, centrePartie, partieSous, rabanMain, persoPoint, demarrer, changerRole, pret, VID, progres, chargement, PL: () => PL, PARTS, VILLAGEOIS_DE, ECH, zoneJoue, infoZones,
   _: { CRIS, BOUC, AURA, PAIL, VID, QV, ZN, CAM, persos, village, get raban() { return raban; }, cam, R, fondU, OCC, FX, etat, RABAN, scene } };

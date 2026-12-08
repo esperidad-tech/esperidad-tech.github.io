@@ -113,6 +113,22 @@ with sync_playwright() as p:
             vu = E("document.getElementById('cine').classList.contains('on')")
             dms = E('window.__tCine && window.__tCoupe ? __tCine - __tCoupe : null')   # (mesuré dans le navigateur : la grosse explosion → la cinématique)
             note(vu and dms is not None and dms < 600, 'phase 2 : les explosions, puis la cinématique tout de suite', 'coupe → cinématique : %s ms (vu d\'ici : %s)' % (dms, '%.2f s' % (time.time() - tc) if tc else '?'))
+        elif n == 2 and HEROS == 'pisteur':   # (8 déc. 21 h 08) le Pisteur : Grosbec vaincu, la rafale d'explosions dans son dos, puis la cinématique
+            E("(() => { const c = document.getElementById('cine'); new MutationObserver(() => { if (c.classList.contains('on') && !window.__tCine) window.__tCine = Date.now(); }).observe(c, { attributes: true }); })()")
+            print('      moteur :', f.evaluate("(() => { const M = window.__moteur; return M ? { SJ: !!(M.SJ && M.SJ.temple), tex: !!M.T_LUEUR, enfants: M.monde.children.length, son: typeof son, secousse: typeof secousse } : null; })()"))
+            f.evaluate("(() => { const J = window.JEU, g = __moteur.SJ.temple.grosbec; J.P.x = g.x + J.DX; J.P.y = g.y + 2.6; })()"); time.sleep(2.5)   # (le Pisteur juste derrière lui, comme quand il vient de frapper)
+            pg.screenshot(path='%s/phase2-explosions-avant.jpg' % CAP, quality=70)
+            f.evaluate("(() => { top.__tFin = Date.now(); p2Victoire(); })()")
+            vus = []
+            for k in range(3):
+                time.sleep(0.15); pg.screenshot(path='%s/phase2-explosions-%d.jpg' % (CAP, k), quality=70)
+                try: vus.append(f.evaluate('__moteur.monde.children.length'))
+                except Exception: break
+            print('      objets dans la 3D, après chaque photo :', vus)
+            t = time.time()
+            while time.time() - t < 40 and not E("document.getElementById('cine').classList.contains('on')"): time.sleep(0.1)
+            dms = E('window.__tCine && window.__tFin ? __tCine - __tFin : null')
+            note(dms is not None and 2000 < dms < 6000, 'phase 2 (Pisteur) : la rafale d\'explosions, puis la cinématique', 'victoire → cinématique : %s ms' % dms)
         else: pg.click('#passer')
         time.sleep(0.8)
         for k, s in enumerate((1.5, 3.5, 5.5, 7.5)):

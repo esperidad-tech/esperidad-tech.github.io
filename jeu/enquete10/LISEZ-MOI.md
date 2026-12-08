@@ -6,6 +6,22 @@
 fin de la phase 2, les explosions de l'armure et la cinématique dès la grosse ; la fin du premier combat contre Raban refaite (répliques,
 30 s, la tempête d'éclairs, l'œil qui se ferme, la rune d'Odette, le deuxième combat qui part seul sur « Méfiez-vous du corbeau »). Détail
 ci-dessous (points 3 à 5) et Bible § 18.50. **Les sons de la phase 2 (Barde, Sage, Alchimiste) : Romain donnera la liste.**
+
+**21 h 40 (Romain, 21 h 08, avec le Pisteur : « impossible de charger la phase 3 […] ça bloque à 90 % ou 92 ou 99 » ; « des explosions
+dans son dos ») — en ligne en 2c5a6e9** :
+- **Une phase coincée** (`src/index.html`, `coince()` / `relancerPhase()`) : si le pourcentage d'une page ne bouge plus pendant 20 s (ou si
+  sa page ne répond pas), « Le chargement s'est coincé… On réessaie ? » + 🔊, le bouton jaune **Réessayer** (recharge cette phase seule,
+  `&r=n`, l'ancienne vidée d'abord) et, en petit (`#cDiag`), ce que la page attend : `E10P.diag()` → l'adaptateur (`ponts/raban.js` :
+  films n/27, modèles, fond, essai, fichiers en cours de lecture, relances, erreur). Essayé en bloquant la page exprès : l'écran apparaît
+  au bout de 20 s, Réessayer → GO. **Si Romain retombe dessus : lui demander une photo de la petite ligne.**
+- **La page de Raban** (`phase3-raban/jeu/src/monde.js`, `lire()`) : trois fichiers à la fois, un fichier immobile 15 s relu (4 essais),
+  films et images en « blob » sans copie (le suspect : tout lu d'un coup, tous les films copiés en mémoire à la fois ; un seul raté = bloqué
+  pour toujours). Pas prouvé que c'était ça : sur l'ordinateur, ça se chargeait déjà.
+- **Le Pisteur, fin de la phase 2** (`ponts/p2pisteur.js`, `explosions()`) : à `PH2.fini`, 14 explosions dans le dos de Grosbec en 2,4 s
+  (sprites feu et or du moteur de la page, `window.__moteur` ; étincelles ; lumières `prendre`/`rendreL` ; `secousse()` ; les boums :
+  `sons/coupBoum*.mp3`, `rocheImpact*.mp3`, `eclateFeu.mp3` de la page, décodés au GO et joués dans SON mélangeur — `P.gains`, celui qui
+  tourne ; son `son()` n'est pas joignable d'ici), puis la coupe à 2,75 s. La page elle-même n'est pas changée. `parcours.py pisteur …`
+  force la victoire (`p2Victoire()`), le Pisteur posé juste derrière Grosbec, et photographie.
 Pour essayer seul : **https://esperidad-tech.github.io/brumeval/enquete10/?essai=1** (choix de la phase de départ 1 / 2 / 3 sur l'accueil,
 et un petit bouton « ⏭ passer » en haut à gauche pendant chaque combat).
 
