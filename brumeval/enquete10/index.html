@@ -124,7 +124,7 @@ p{margin:0;max-width:600px;font-size:clamp(16px,3.4vw,21px);line-height:1.35;opa
   <h2>Qui es-tu ?</h2>
   <div id="heros"></div>
   <div id="modes"><button data-m="quatre">👥 À quatre</button><button data-m="seul">🧍 Tout seul</button></div>
-  <div id="phases">Phase <button data-p="1">1</button><button data-p="2">2</button><button data-p="3">3</button></div>
+  <div id="phases">Phase <button data-p="1">1</button><button data-p="2">2</button><button data-p="3">3</button><button data-p="4">la fin</button></div>
   <button class="jaune" id="bJouer" disabled>▶</button>
 </section>
 
@@ -160,10 +160,10 @@ var HEROS = [
   { id: 'alchimiste', nom: "L'Alchimiste", ic: '⚗️', c: '#b48cff' }];
 var E = { heros: null, mode: 'quatre', phase: 1, cadre: null, page: null, man: null, sw: false };
 try { var m = JSON.parse(localStorage.getItem('e10-choix') || '{}'); if (m.heros) E.heros = m.heros; if (m.mode) E.mode = m.mode; } catch (x) {}
-function pagesDe(h) { return { 1: 'p1-' + h, 2: h === 'pisteur' ? 'p2-pisteur' : 'p2', 3: 'p3' }; }
+function pagesDe(h) { return { 1: 'p1-' + h, 2: h === 'pisteur' ? 'p2-pisteur' : 'p2', 3: 'p3', 4: 'p4' }; }   // (22 h 35 : 4, la toute fin, Raban dans vos têtes)
 var TEXTES = {
   telecharge: 'La première fois, tout le combat entre dans la tablette : c’est un peu long.',
-  1: 'Les golems se mettent en rang…', 2: 'Grosbec astique son armure… Patience, il est vieux.', 3: 'Raban se réveille…',
+  1: 'Les golems se mettent en rang…', 2: 'Grosbec astique son armure… Patience, il est vieux.', 3: 'Raban se réveille…', 4: 'Tout est noir… Quelque chose bouge.',
   coince: 'Le chargement s’est coincé… On réessaie ?' };
 
 /* ---------- la voix (seulement les boutons 🔊) ---------- */
@@ -292,7 +292,7 @@ function telecharger(pages, surAvance) {
 function demarrer() {
   $('bReessayer').hidden = true; $('cDiag').textContent = ''; $('cTitre').textContent = 'Chargement…'; chiffre(0, TEXTES.telecharge);
   var pages = [], P = pagesDe(E.heros);
-  for (var n = E.phase; n <= 3; n++) pages.push(P[n]);
+  for (var n = E.phase; n <= 4; n++) pages.push(P[n]);
   pages.push('cine');
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (x) {}
   preparerBoite().then(function (sw) {
@@ -360,6 +360,10 @@ setInterval(function () {
   if (P.fini && !c.fini) { c.fini = true; finPhase(c); }
 }, 200);
 $('passer').onclick = function () { var P = pontDe(E.cadre); if (P && !E.cadre.fini) P.passer(); };
+window.E10_finPage = function () {   // (appelé par le pont dès la fin d'une page : la coupe sur la cinématique tombe sans attendre)
+  var c = E.cadre, P = pontDe(c); if (!c || c.fini || !c.go || !P || !P.fini) return;
+  c.fini = true; setTimeout(function () { finPhase(c); }, 0);
+};
 
 /* La fin d'une phase (Romain, 8 déc., 18 h 47 : « chaque cinématique, ça me fait bugger le téléphone […] fais une cinématique qui est
    légère »). Avant : la cinématique (une grande toile redessinée 60 fois par seconde) jouait PENDANT que la phase suivante se chargeait
@@ -371,12 +375,13 @@ $('passer').onclick = function () { var P = pontDe(E.cadre); if (P && !E.cadre.f
 function finPhase(c) {
   $('passer').classList.remove('on');
   if (E.cadre === c) E.cadre = null;   // (plus rien ne regarde cette page)
+  if (c.n >= 4) { $('noir').classList.add('on'); window.E10_FIN = true; return; }   // (la toute fin : rien après — seulement « ⏭ passer » des essais)
   var P = pontDe(c), coupe = !!(P && P.coupe);
   /* (Romain, 19 h 52 : « au moment où il y a les explosions de l'armure, paf, on passe à la cinématique instantanément ») la coupe :
      la cinématique couvre l'écran tout de suite (elle commence sur des explosions) ; la page est vidée et enlevée derrière elle */
   if (coupe) {
     try { P.fondu(0.3); } catch (x) {}
-    Cine.jouer(c.n, function () { if (c.n < 3) { ouvrirPhase(c.n + 1); Cine.cacher(); } else { montrer('dernierGo'); Cine.cacher(); } }, true);
+    Cine.jouer(c.n, function () { ouvrirPhase(c.n + 1); Cine.cacher(); }, true);
     setTimeout(function () { try { P.liberer(); } catch (x) {} P = null; c.P = null; try { c.el.src = 'about:blank'; } catch (x) {}
       setTimeout(function () { try { c.el.remove(); } catch (x) {} c.el = null; }, 400); }, 350);
     return;
@@ -390,15 +395,12 @@ function finPhase(c) {
     setTimeout(function () {
       try { c.el.remove(); } catch (x) {}
       c.el = null; if (E.cadre === c) E.cadre = null;
-      Cine.jouer(c.n, function () {
-        if (c.n < 3) { ouvrirPhase(c.n + 1); Cine.cacher(); }
-        else { montrer('dernierGo'); Cine.cacher(); }
-      });
+      Cine.jouer(c.n, function () { ouvrirPhase(c.n + 1); Cine.cacher(); });   // (après la 3 : la 4, la toute fin)
     }, 400);
   }, 800);
 }
-/* la toute fin (pour l'instant) : la cinématique finie sur du noir, « 3, 2, 1… GO ! », GO touché ensemble → écran noir.
-   La suite (les questions de Raban dans nos têtes) viendra d'une autre conversation. */
+/* (22 h 35 : plus servi) l'ancienne toute fin : « 3, 2, 1… GO ! » puis l'écran noir. Maintenant, après la cinématique 3, la phase 4 : la
+   maquette « Raban dans vos têtes » (jeu/maquettes/fin-raban, ponts/fin.js), avec son chargement et le même GO que les autres phases. */
 $('bDernierGo').onclick = function () { try { speechSynthesis.cancel(); } catch (x) {} $('noir').classList.add('on'); $('dernierGo').classList.remove('on'); window.E10_FIN = true; };
 
 /* ---------- les sons des cinématiques (fabriqués ici, petits : un grondement, des chocs, un souffle) ---------- */

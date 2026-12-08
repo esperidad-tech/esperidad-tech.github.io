@@ -1,8 +1,8 @@
 /* Phase 3 — contre Raban (jeu/maquettes/phase3-raban) : le héros et « seul / à quatre » sont posés dans ses réglages gardés
    (« phase3-v2 ») avant qu'elle démarre ; son écran de départ (#debut) et sa fin (#fin) sont cachés ; prêt quand Monde.progres() = 1
    (tout chargé : modèles, vidéos) ; GO = demarrer(), et à quatre son propre GO jaune est touché aussitôt (c'est le même) ;
-   la victoire : S.etat = 'fini' (Raban tombe), puis 3 s à sa chute avant la cinématique. (8 déc. 19 h 52) Entre les deux combats, plus de
-   bouton : le film d'Odette fini, le deuxième combat part tout seul (la page le fait), au même instant sur toutes les tablettes. */
+   la victoire : S.etat = 'fini' (Raban tombe), puis 3 s à sa chute avant la cinématique. Entre les deux combats (22 h 35, Romain) : l'œil
+   qui se ferme, la cinématique d'Odette, puis de nouveau le GO jaune de la page (tous ensemble, au « 3, 2, 1… GO ! »). */
 (function () {
   var P = window.E10P, finT = 0;
   P.garder('phase3-v2', { role: P.heros, mode: P.mode === 'seul' ? 'seul' : 'quatre' });
