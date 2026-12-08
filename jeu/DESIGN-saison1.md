@@ -8996,7 +8996,7 @@ construit sans son go.** Étiquettes : [Romain] = son idée ou son choix ; [Prop
    cinématique qu'on fait le 3, 2, 1. »
 3. **On le voit entrer dans la tête** : sur chaque tablette, **un écran rouge un peu bizarre, comme s'il brouillait la vue**.
 4. **Il pose des questions.** « On peut y répondre ou pas : **quoi qu'il arrive, il sème le doute**. » **Il se balade sur les écrans de tout
-   le monde** et pose des questions à tout le monde : **les quatre écrans côte à côte font une seule scène** (voir plus bas).
+   le monde** et pose des questions à tout le monde : des images différentes sur chaque tablette, **reliées par le son** (voir plus bas).
 5. **Le choix final, tous ensemble : le tuer ou l'épargner** (12 h 17 → 12 h 18 ; voir plus bas). Deux fins.
 6. **Un feu d'artifice explosif** (son idée de départ, 12 h). [À voir] dans quelle fin, et où. [Proposé, pas de réponse] : dans le film de
    victoire, pas comme une phase de jeu.
@@ -9007,18 +9007,17 @@ construit sans son go.** Étiquettes : [Romain] = son idée ou son choix ; [Prop
 - **Remplacé** (sa première version, même midi) : un héros à la fois, une question avec un temps donné ; bonne réponse à temps = la vie de
   Raban descend ; mauvaise réponse ou trop tard = rien ; puis au suivant ; « la bonne réponse le fait ressortir du corps ».
 
-**Les quatre écrans côte à côte** [Romain, à la voix, 12 h 20] : « **on va faire en sorte qu'il y ait 4 écrans et que vraiment sur chaque écran,
-il se passe quelque chose** […] **c'est différent** » ; « **quand on pose les 4 écrans à côté, on voit vraiment qu'il se balade dans les
-écrans** » : **ce n'est pas la même chose sur les quatre tablettes**, c'est une seule scène répartie sur les quatre, et Raban passe d'un écran à
-l'autre.
-- [Proposé, à valider] **L'ordre des tablettes** : chaque tablette sait quel héros elle a ; on fixe un ordre (par exemple Pisteur, Barde, Sage,
-  Alchimiste, de gauche à droite) et l'écran du « 3, 2, 1 » le **montre en image** (quatre tablettes posées côte à côte, la tête de chaque
-  héros dessus), sans texte. Sans ça, Raban « saute » dans le mauvais sens.
-- [Proposé] **Il faut que les enfants posent leurs tablettes** à ce moment-là (pendant le combat, ils les tiennent) : c'est l'image du
-  « 3, 2, 1 » qui le demande.
-- [Proposé] Le « 3, 2, 1 » cale les tablettes à **une demi-seconde près environ** (mesuré sur la maquette de la phase 3 : 0,65 s au plus) : assez
-  pour une fumée qui glisse lentement d'un écran à l'autre, **pas pour un mouvement rapide**. Et **des écrans de tailles différentes**
-  (téléphone et tablette) casseront un peu la continuité.
+**Les quatre tablettes reliées par le son, pas par l'image** [Romain, à la voix, 12 h 21 ; remplace son idée de 12 h 20] :
+- **Chaque enfant garde sa tablette devant lui** : « **il ne faut pas les obliger** » à les poser dans un ordre. **On oublie Raban qui passe d'un
+  écran à l'autre** (12 h 20 : une seule scène répartie sur les quatre écrans posés côte à côte, dans un ordre fixe).
+- **L'image** : sur chaque tablette, **des images différentes**, où Raban se promène.
+- **Le son** : « **c'est interconnecté plus avec le son** » ; « **s'ils ont tous mis le son, ça fait une harmonie** » : les sons des quatre
+  tablettes vont ensemble.
+- **Ce que Claude a dit franchement** [Proposé, pas tranché] : le « 3, 2, 1 » cale les tablettes à **environ une demi-seconde près** (0,65 s au
+  plus sur la maquette de la phase 3), et chaque appareil a son propre petit retard de son. **Une musique coupée en morceaux, ou des notes et un
+  rythme partagés entre tablettes, sonneraient faux** (comme un écho qui tape à côté). **Ce qui supporte ce décalage** : des voix et des
+  chuchotements qui passent d'une tablette à l'autre (Raban qui commence une phrase ici et la finit là-bas, les bribes de son histoire), et sur
+  chaque tablette une nappe grave, sans rythme, qui se mélange bien avec celles des autres.
 - [Proposé] Le code du choix final : celui des quatre portraits en haut à gauche, que les enfants connaissent déjà (chacun tape les symboles
   des trois autres) ; Raban ne meurt que si les quatre l'ont fait.
 
@@ -9092,7 +9091,8 @@ l'autre.
 **À voir** :
 - **Les quatre tablettes restent calées** si chaque question dure **un temps fixe**, qu'on réponde ou non (la réponse ne change que la phrase
   de Raban, pas la durée) [Proposé].
-- **« Il se balade sur les écrans de tout le monde » : réglé par Romain (12 h 20)**, voir « Les quatre écrans côte à côte » plus haut.
+- **« Il se balade sur les écrans de tout le monde » : réglé par Romain (12 h 21)**, voir « Les quatre tablettes reliées par le son » plus haut.
+- **Comment les sons des quatre tablettes vont ensemble** : ce que fait chaque tablette, à quel moment.
 - **Comment ça s'accorde avec le § 18.2** (la potion d'Odette, la flèche du Pisteur, Raban qui explose) : le choix final remplace-t-il
   l'explosion (Raban tué par les runes, tous d'accord), ou l'explosion devient-elle la fin « on le tue » ?
 - Ce que Raban dit est-il vrai ? (Romain veut le doute ; jamais confirmé ni démenti, ou confirmé plus tard ?)

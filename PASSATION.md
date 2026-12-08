@@ -10,8 +10,9 @@ lecture automatique »), on touche une réponse ou pas (ça avance tout seul), *
 doute (il aurait tout manipulé depuis son cristal : **règle « personne ne parle dans la tête » cassée exprès, pour la fin seulement**) ; puis un feu
 d'artifice. **Puis le choix final (12 h 18)** : Raban affaibli ne se bat plus, les villageois crient « Ne l'écoutez pas ! » ; un bouton de sorts de
 runes ; **le tuer** = un code, tous d'accord → la fin sans Raban ; **l'épargner** (tous d'accord) → **une autre fin, à trouver**. À trancher : les
-quatre tablettes doivent finir pareil (proposé : deux codes, pas de fin qui part seule au minuteur). **Les quatre écrans côte à côte (12 h 20)** : sur chaque tablette, quelque chose de différent ; posées côte à côte, on voit Raban passer d'un écran
-à l'autre (proposé : un ordre fixe des héros, montré en image au « 3, 2, 1 »). Pas de micro ; pas d'image pour chaque réponse. **Ouvert** (fin du § 18.42) : combien de questions, quelques « ce n'était pas moi »
+quatre tablettes doivent finir pareil (proposé : deux codes, pas de fin qui part seule au minuteur). **Les tablettes reliées par le son (12 h 21, remplace l'idée de 12 h 20 des écrans côte à côte)** : chacun garde sa tablette, pas d'ordre
+imposé ; des images différentes sur chacune ; les sons des quatre font une harmonie (attention : calage à ~0,5 s, donc des voix qui passent d'une
+tablette à l'autre et des nappes sans rythme, pas une musique partagée). Pas de micro ; pas d'image pour chaque réponse. **Ouvert** (fin du § 18.42) : combien de questions, quelques « ce n'était pas moi »
 (proposé), un temps fixe par question pour rester calé, comment ça s'accorde avec le § 18.2 (la potion, la flèche, l'explosion). **Ne rien construire
 sans son go.**
 
