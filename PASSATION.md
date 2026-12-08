@@ -1,6 +1,14 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 17 h 55 pour le combat du Sage ; combat du Barde : 8 décembre, 18 h 45 ; l'enquête 10 en vrai : 8 décembre, 19 h 20 ; le reste : 8 décembre, vers 14 h 30 ; essai en vraie 3D : 8 décembre, 16 h 08)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 17 h 55 pour le combat du Sage ; combat du Barde : 8 décembre, 18 h 45 ; l'enquête 10 en vrai : 8 décembre, 19 h 20 ; la toute fin, Raban dans vos têtes : 8 décembre, 19 h 30 ; le reste : 8 décembre, vers 14 h 30 ; essai en vraie 3D : 8 décembre, 16 h 08)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**8 décembre, 19 h 30 — LA TOUTE FIN : RABAN DANS VOS TÊTES, MAQUETTE EN LIGNE, HORS DU JEU : https://claude.ai/artifact/7yEhHZ8Mfw8VVXYaJmwexu
+(version `1796754329-9c0b`) — PAS ENCORE ÉCOUTÉE PAR ROMAIN** — le texte travaillé avec lui (16 h 45 → 17 h 58, version 3 :
+`claude/fin-raban-dans-les-tetes-texte.md` dans le projet), puis le go (18 h 53 : « commence à me faire une maquette de tout ça »). Bible
+**§ 18.51** (et § 18.42 pour la forme). Sources : `jeu/maquettes/fin-raban/` (`LISEZ-MOI.md` : tout ; `src/index.html` → `construire.py` →
+`site/` ; la voix : Seed Audio de Higgsfield clonée sur la voix du combat, `urls.txt` + `telecharger.sh` + `voix.py` ; `essai.py` : TOUT EST BON).
+≈ 8 min jusqu'au choix, la même suite sur les quatre tablettes. **Idée nouvelle de Romain** : Grosbec a disparu quand les héros se réveillent —
+ça change la fin du § 18.2 (prison, évasion à la fête) : à trancher. **Pas branché dans l'enquête 10** (l'écran noir de `bDernierGo`) : pas de go.
 
 **8 décembre, 18 h 40 — COMBAT DU BARDE, version 13 (`1796749325-b526`, même adresse : https://claude.ai/artifact/AQTR3occCQm8grWZXaPi3t) — LE REFRAIN QUI BALAIE, LE MÉNAGE DES SONS** — Romain (17 h 37) : « quand on bat toute la mesure avec la note… ça ralentit de plus en plus, puis ça bugge… je pensais que tu avais tout vérifié » ; « dès qu'un refrain se lance, tu envoies des ondes sonores et ça tue tous les ennemis ». Pas reproduit ici (Chrome : rien ne s'accumule, même note tapée 8/s pendant 3 min) → deux suspects propres à Safari corrigés : `son.js` **`suivre`/`noter`** (chaque élément créé pendant un son de `I` est débranché à la main 0,5 s après la fin du son) et **`pomper`** (plus d'ordres empilés sur `N.pompe.gain` : un `ConstantSource` par coup). `jeu.js` **`ondeRefrain`/`suivreOndeRefrain`** : au début du méga refrain, ondes d'or ; chaque golem touché meurt (son pour les 3 premiers), projectiles balayés ; `onde(…, retard, epais)`. **Les autres combats qui reprennent `son.js` du Barde peuvent reprendre `suivre` et `pomper`.** Bible § 18.25 (fin du bloc du Barde) ; `combat-barde/LISEZ-MOI.md`.
 

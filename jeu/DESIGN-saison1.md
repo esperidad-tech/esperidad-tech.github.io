@@ -2,6 +2,8 @@
 
 ## La Bible du jeu : elle fait foi
 
+> **Nouveau (8 décembre, 19 h 30) : la toute fin, Raban dans vos têtes — le texte (version 3) et une maquette (§ 18.51)** — go de Romain à 18 h 53 (« commence à me faire une maquette de tout ça ») ; en ligne, page à part : https://claude.ai/artifact/7yEhHZ8Mfw8VVXYaJmwexu ; le noir, il arrive, huit questions qui révèlent (Grosbec pire qu'on ne croyait, Elyra pas si bonne, les héros qui ont aidé Grosbec, Raban dernier espoir), les villageois, le choix à quatre. Idée nouvelle de Romain : Grosbec a disparu quand les héros se réveillent. Pas encore écoutée par Romain.
+>
 > **Nouveau (8 décembre, vers 14 h 30) : la phase 2 du Pisteur, version 8 (§ 18.26, fin)** — Romain, 12 h 57 : les abris en petits triangles derrière les objets (comme derrière les cristaux de ceux de devant), bordés de feu, plus de bleu ; la lave calculée image par image ; ses dégâts : le front 30, puis des tics de 10, 120 en tout (on meurt) ; les gardes courent aux abris et s'y battent. En ligne, pas encore jouée.
 >
 > **Nouveau (8 décembre, 13 h) : les combats à quatre tablettes (phases 2 et 3) toujours identiques, les attaques écrites d'avance (§ 18.43)** — go de Romain à 12 h 40 ; fait et en ligne : la phase 3 contre Raban, version 16 (toujours la suite 408, plus de numéro de partie) ; la phase 2 (la partition sans date du jour, toutes les attaques de ceux de devant écrites à la seconde), en ligne à 13 h 08 (essai 3D `1796731728-3631`, phase 2 du Pisteur `1796731730-15a7`). Pas encore joué par Romain.
@@ -9018,7 +9020,7 @@ traînent), seulement le calcul des temps.
 compte à rebours au deuxième combat) ; `monde.js` (`videosPique` : toute la vidéo) ; `v9/preparer_v12.py` (plus de coupe) → les quatre
 `corbeau-*.mp4` refaits (8 s) ; `tests/regles.js`, `tests/coeurs.py`.
 
-### 18.42 La toute fin de la phase 3 : Raban dans la tête des héros, une cinématique un peu interactive qui sème le doute, puis le choix de le tuer ou de l'épargner (deux fins) (8 décembre, 12 h → 12 h 18, à la voix) — IDÉE EN DISCUSSION, RIEN DE CONSTRUIT, PAS DE GO
+### 18.42 La toute fin de la phase 3 : Raban dans la tête des héros, une cinématique un peu interactive qui sème le doute, puis le choix de le tuer ou de l'épargner (deux fins) (8 décembre, 12 h → 12 h 18, à la voix) — IDÉE EN DISCUSSION, RIEN DE CONSTRUIT, PAS DE GO ; **→ LE TEXTE ÉCRIT AVEC ROMAIN ET UNE MAQUETTE (GO À 18 H 53) : § 18.51**
 
 C'est la suite du « bouquet final » laissé ouvert au § 18.36 (fin) : le code des quatre symboles ne finit plus le combat, il lance une dernière
 phase.
@@ -9481,3 +9483,85 @@ corbeau : le combat est dur pour qui rate des infos.
 - **Fait (en ligne à 19 h 20, commit 4992804 de `main`)** : en fin de phase, une chose à la fois — l'écran passe au noir, l'ancienne page est vidée pour de bon (ses dessins 3D, ses films, ses sons) puis enlevée, la cinématique joue, et SEULEMENT ENSUITE la phase suivante se charge (le pourcentage), puis son écran GO. Les trois cinématiques sont refaites légères : quelques images posées dans la page, que le téléphone fait bouger lui-même (rien n'est redessiné, pas de flou, ~0,3 Mo d'images) ; même histoire (l'armure qui arrive en quatre morceaux et s'allume ; l'armure qui éclate, Grosbec qui s'enfuit, le cristal qui explose, Raban qui se lève ; Raban qui devient une boule d'énergie qui entre dans nos quatre têtes, puis le noir).
 - **Le « 3, 2, 1, GO » à chaque phase** : le même écran partout, à quatre comme tout seul — « Attends tes amis ! », en gros « 3, 2, 1… GO ! », 🔊 « Quand le Pisteur crie « 3, 2, 1… GO ! », touchez GO tous en même temps. », le bouton jaune GO (avant, tout seul, l'écran disait seulement « Prêt ! »). Sur une tablette qui doit d'abord préparer ses films (iPad), le bouton dit « Je suis prêt ! », puis devient GO.
 - **Pas vérifié** : un vrai téléphone.
+
+### 18.51 La toute fin : Raban dans vos têtes — le texte (version 3) et la maquette (8 décembre, 16 h 45 → 19 h 30) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/7yEhHZ8Mfw8VVXYaJmwexu (version `1796754329-9c0b`) ; PAS ENCORE ÉCOUTÉE PAR ROMAIN
+
+La forme (décidée à midi) : § 18.42. Le texte complet, réplique par réplique : `claude/fin-raban-dans-les-tetes-texte.md` (projet) et
+`jeu/maquettes/fin-raban/repliques.json` ; la maquette : `jeu/maquettes/fin-raban/LISEZ-MOI.md`.
+
+**Romain (16 h 45, par écrit)** : après la cinématique (Raban en boule d'énergie qui entre dans la tête des héros, qui finit sur du noir),
+« la phase un peu flippante avec les questions, Raban qui remet tout en question » ; **5 à 10 minutes** ; **ça démarre sur un fond noir, sans
+son, sans musique, rien**, puis le son arrive petit à petit ; **sa tête en gros plan, un peu cachée, des formes d'énergie rouge, sa voix
+flippante** ; « un essai provisoire, avec des questions qu'on peut retrouver » ; « avant que tu fabriques quoi que ce soit, j'aimerais bien qu'on
+travaille un petit peu le texte ».
+
+**Le texte, travaillé en trois tours** [Romain] :
+- **17 h 08** : gardés le noir, l'arrivée (« Vous croyez… / …que c'est fini ? / Je suis là. / Dans vos têtes. »), « Des siècles dans le noir,
+  dans le froid… / …à vous entendre marcher au-dessus de moi. » et « Je vous ai vus chercher… / …deviner, accuser. Vous étiez si fiers. »,
+  coupés sur les quatre tablettes ; **retiré** « Je vais vous poser quelques questions… je vous dirai la vérité » (« trop explicite ») ;
+  **refusée** la question de la Lanterne d'Or et de Tim (« trop large », « ça apporte rien »). **La règle** : « à chaque fois, on doit donner la
+  bonne réponse, et après il dit : oui, c'est exact. Et après, il fait une autre révélation » ; bien cibler les questions « pour qu'il y ait une
+  grosse révélation à la fin, ce qui nous donne envie de douter, et de le laisser en vie ». **Idée nouvelle** : Grosbec, projeté contre le mur,
+  **a disparu** quand les héros se réveillent ; Raban peut dévoiler ses plans, « nous faire croire que c'est notre dernier espoir », qu'Elyra
+  « c'était la mauvaise personne », que Grosbec « est extrêmement méchant » : « il peut nous retourner le cerveau ».
+- **17 h 58** : les récoltes, plus clair (« un éleveur nourrit bien ses animaux pour les tuer et les manger plus tard », « comme Elyra a fait
+  pour vous ») ; Grosbec parti, plus clair, et **bien dire qu'il n'y a plus que Raban qui peut l'arrêter** ; le chuchotement « on m'appelait le
+  Corbeau » retiré (« je vois pas pourquoi il chuchote ça ») ; retiré « Vous m'avez écouté jusqu'au bout… » : tout de suite les villageois
+  (« Ne l'écoutez pas ! »), puis « Je n'ai plus de force. Tuez-moi… et Grosbec aura gagné. »
+- **[Proposé, gardé]** : Raban sait tout parce qu'**en vidant Elyra, il a vu tous ses souvenirs** (deux êtres d'énergie qui se touchent se lisent,
+  0b.7 bis, point 22). L'ordre monte : Grosbec pire qu'on ne croyait (des choses vraies : il gagne leur confiance), Elyra pas si bonne, les héros
+  qui ont aidé Grosbec, Raban dernier espoir.
+
+**Les huit questions** (deux par héros ; la bonne réponse, puis la révélation) :
+1. Sage : les pendentifs, qui les a fait disparaître ? (Grosbec) → pour que plus personne ne soit protégé ; il allait commencer par le village.
+2. Pisteur : qui descendait sous la ville tous les matins, mairie fermée ? (Grosbec) → vingt ans, et Elyra le savait, elle l'a laissé faire.
+3. Alchimiste : qui Grosbec n'a pas pu sauver, à dix ans ? (sa petite sœur) → il a supplié Elyra, ses bêtes l'ont jeté dehors ; « Grosbec est
+   devenu un monstre… et c'est elle qui l'a fabriqué ».
+4. Barde : la brume, qui l'a faite ? (Elyra) → plus personne n'a pu partir : « une cage ».
+5. Sage : la terre si généreuse ? (Elyra) → « un éleveur nourrit si bien ses bêtes… pour les tuer et les manger, plus tard ; Elyra a fait pareil
+   avec vous ».
+6. Alchimiste : avant toi, l'alchimiste des Fondateurs ? (« C'est moi » : la bonne réponse) → le guérisseur ; c'est lui qui a versé sa lumière
+   sur Tobias, elle a regardé ; « comme toi ».
+7. Barde : les quatre Lanternes d'Or, qui les a apportées à Grosbec ? (vous) → « Moi, je ne vous en veux pas. »
+8. Pisteur : « Regarde. » (le mur vide, un gant, des traces) « Qui a disparu ? » (Grosbec) → il a emporté mes carnets, il va devenir comme moi,
+   plus d'Elyra pour l'arrêter ; « Moi. » / « Il n'y a plus que moi. »
+Huit chuchotements sur une autre tablette pendant chaque question (des bouts de son histoire, pas des indices ; le dernier, « Il ne peut en
+rester qu'un », glissé exprès : son vrai but).
+
+**Changé pour l'oreille, en fabriquant la voix** (Claude) : « Votre maire est devenu un monstre » s'entendait « votre mère » → « Grosbec est
+devenu un monstre » ; « Qui manque ? » mal compris → « Qui a disparu ? » ; la fin de la question 8 était coupée → « …qui sait le combattre. Une
+seule. » ; un chuchotement refusé par Higgsfield (faux « nsfw ») → « Tout ce qu'elle a vu, je l'ai vu. Tout ce qu'elle savait. »
+
+**Le go (18 h 53)** : « Ok, commence à me faire une maquette de tout ça. »
+
+**Ce qui est fait** (détail : `jeu/maquettes/fin-raban/LISEZ-MOI.md`) :
+- **Une page à part** : « 📱 Ma tablette » (on choisit son héros) ou « 🖥️ Les 4 tablettes ici » (pour essayer seul) ; chargement en pourcentage ;
+  l'écran GO de l'enquête 10 (« Attends tes amis ! 3, 2, 1… GO ! ») ; des départs d'essai (aux questions, à la question 8, au choix).
+- **La suite écrite d'avance, la même sur les quatre tablettes**, lue à l'horloge du son : **≈ 8 minutes** jusqu'au choix. Le noir et le silence
+  7 s ; le grave (une nappe sans rythme, un peu différente sur chaque tablette), un craquement, un cœur lent (sur la seule tablette du Sage), la
+  fumée rouge ; l'arrivée (≈ 30 s → 1 min 10) ; les huit questions (1 min 18 → 7 min 30 : 10 s pour toucher ; Raban répond dès qu'on touche, sinon à
+  la fin ; la suite est réglée sur la réponse la plus longue, donc les tablettes restent calées) ; les villageois de plus en plus fort, d'une
+  tablette à l'autre ; « Je n'ai plus de force… » (sur le Sage ; le visage qui tremble sur les quatre) ; le choix (≈ 7 min 57).
+- **Le choix** : comme décidé (§ 18.42) : deux boutons, un symbole par bouton, on tape ceux des amis ; pas d'accord → « Ha… Vous n'êtes même pas
+  d'accord… », les boutons reviennent, « Essai 2 », d'autres symboles ; une faute de frappe secoue la case ; la fin vue est gardée.
+- **Les deux fins** : des places réservées (à écrire).
+- **La voix** : Seed Audio 1.0 de Higgsfield, **clonée sur la voix de Raban du combat**, lente, puis « dans la tête » (tout près, un souffle
+  chuchoté collé à la voix, une petite réverbération sombre) ; chaque réplique vérifiée mot à mot par une reconnaissance de la parole. Les
+  villageois : deux voix toutes faites, au loin. Les sons de fond : fabriqués (aucune banque). **Les images** : trois gros plans de son visage
+  (crâne de cristal, pics, yeux rouges, à moitié dans le noir et la fumée) et le mur vide, GPT Image 2.6 d'après son visage de la phase 3.
+  ~20 crédits Higgsfield.
+- **Vérifié** : `essai.py` (Chromium, la vue à quatre : questions, chuchoteur, réponse, désaccord puis accord, fin gardée, aucune erreur).
+  **Pas vérifié** : une vraie tablette, Safari, quatre tablettes ensemble ; **personne n'a écouté la voix** (Claude n'entend pas).
+
+**[C, à valider par Romain]** : la question écrite en petit au-dessus des réponses (en plus de la voix) ; 10 s pour répondre ; le cœur sur la
+tablette du Sage, la dernière phrase sur le Sage, « Moi. » sur le Sage et « Il n'y a plus que moi. » sur le Barde ; qui chuchote à chaque
+question ; le visage (il fait peur : un crâne de cristal qui sourit) ; la lenteur de la voix.
+
+**Ce que ça demande ailleurs** :
+- **Grosbec qui s'en va pendant la cinématique** remplace « Grosbec en prison, puis évadé pendant la fête » (§ 18.2) : la dernière fête perd sa
+  surprise ; à décider avec Romain (question posée à 17 h 15, pas de réponse). (La cinématique 2D de l'enquête 10, § 18.50, le montre déjà
+  s'enfuir après la phase 2.)
+- **À semer dans les enquêtes 4 à 9** : la petite sœur morte de Grosbec ; la terre rendue généreuse par Elyra ; Raban, premier alchimiste des
+  Fondateurs (les pendentifs, le laboratoire où le maire descend chaque matin et les lanternes sont déjà prévus).
+- **Le brancher dans l'enquête 10** : à la place de l'écran noir après le dernier GO (`bDernierGo`, `jeu/enquete10/src/index.html`) — pas fait,
+  pas de go.
