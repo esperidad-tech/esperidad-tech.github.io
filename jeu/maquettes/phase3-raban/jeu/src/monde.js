@@ -226,8 +226,9 @@ const fondMat = new THREE.ShaderMaterial({
       if (uCorb.z > 0.0 && sol > 0.5) {
         float k = uCorb.z, a = 0.0;
         // (v19) là où il va se poser (uCorb.xy, en m) : le rond où l'on tombe (3 m), bien net, puis ceux où ça fait moins mal (5,5, 8, 10,5 m), de plus en plus pâles
-        a = anneauC(G, uCorb.xy, ${P3R[0]}, k, 1.0);
-        a = max(a, anneauC(G, uCorb.xy, ${P3R[1]}, k, 0.55)); a = max(a, anneauC(G, uCorb.xy, ${P3R[2]}, k, 0.35)); a = max(a, anneauC(G, uCorb.xy, ${P3R[3]}, k, 0.2));
+        // (v22) uCorb.w : 1,3 pour un piqué double (il frappe plus large ; sa zone mortelle, non)
+        a = anneauC(G, uCorb.xy, ${P3R[0]}, k, 1.0);   // (la zone où l'on tombe ne grandit pas)
+        a = max(a, anneauC(G, uCorb.xy, ${P3R[1]} * uCorb.w, k, 0.55)); a = max(a, anneauC(G, uCorb.xy, ${P3R[2]} * uCorb.w, k, 0.35)); a = max(a, anneauC(G, uCorb.xy, ${P3R[3]} * uCorb.w, k, 0.2));
         float puls = 0.75 + 0.25 * sin(uT * (4.0 + 10.0 * k));
         col = mix(col, vec3(1.0, 0.82, 0.78), clamp(a * 0.55, 0.0, 1.0)) + vec3(1.0, 0.12, 0.08) * a * (0.9 + 0.8 * k) * puls;
       }
@@ -997,7 +998,7 @@ function passerCristal() {   // (après le rendu) : seulement chez le prisonnier
 // (v9) le cristal (sa pousse, ses fissures), et sur le sol : le quart que le corbeau vise (chez le prisonnier) et sa frappe (partout)
 function majCristal(S, dt) {
   const P3 = window.P3, cr = S.combat === 2 && P3 ? P3.cristalA(S.su, S.T) : null, T = S.T;
-  fondU.uCorb.value.set(0, 0, 0, 0);
+  fondU.uCorb.value.set(0, 0, 0, 1);
   videosPique(S, cr); videosCristal(S, cr);
   if (!cr || T >= cr.casse) { CRIS.maj(false); }
   else {
@@ -1018,7 +1019,7 @@ function majCristal(S, dt) {
     if (T < p.tA - 0.01 || T >= p.tI + 1.8) continue;
     const avert = prison && T < p.tI + 0.25 ? Math.max(0.001, lisse(p.tA, p.tI, T)) * (T > p.tI ? 1 - (T - p.tI) / 0.25 : 1) : 0;   // (v12) le rond en pointillés
     const frappe = T >= p.tI - 0.08 ? (T < p.tI ? 1 : Math.max(0, 1 - (T - p.tI) / 1.7)) : 0;
-    fondU.uCorb.value.set(p.x - 12, p.y - 24, avert, 0);   // (v19) là où il va se poser (en m, repère du dessin) ; la frappe, c'est la vidéo
+    fondU.uCorb.value.set(p.x - 12, p.y - 24, avert, window.P3.largeur(p));   // (v19) là où il va se poser (en m, repère du dessin) ; la frappe, c'est la vidéo
     if (frappe > 0) {   // la lumière de la frappe éclaire les héros qui sont autour
       FX.lum.visible = true; FX.lum.position.copy(monde(p.x, p.y, 1.0)); FX.lum.intensity = 26 * frappe * frappe;
     }

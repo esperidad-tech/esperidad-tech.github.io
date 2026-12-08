@@ -9376,3 +9376,33 @@ navigateur des essais n'affiche pas les images des vidéos ; vérifié sur les i
 **Fichiers** : `regles.js` (`bordProche`, `libre`, `deplacer`, `h.bouge` selon le vrai déplacement ; `REG.coups` ; `REG.cristal` premierCristal/apres/nombre/piques/tenu ;
 `PARTIE_FIXE` 586) ; `monde.js` (`uQh`, `DEVANT` : le calque du corbeau devant la cage) ; `v19/devant.py` (les détourages, rangés sous l'image ; les vidéos
 d'avant dans `v19/avant-devant/`, pas sur GitHub) ; `v19/videos.json` (`devant`, `devantBoite`) ; `tests/regles.js`.
+
+### 18.48 La phase 3 contre Raban, version 22 : plus de coin où se cacher (8 décembre, 15 h 06 → 16 h 05) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796740854-0f86`) ; PAS ENCORE JOUÉE PAR ROMAIN
+
+**Romain (15 h 06)** : « **quand on se met dans un coin en haut à gauche ou en haut à droite, on n'a aucun souci pour survivre. Il suffit de rester là et attendre
+et se soigner et balancer des sorts. Et ça m'embête.** »
+
+**Le constat (C, calculé)** : dans le coin du fond à droite (18,5 ; 2), aucune des 17 vidéos ne tuait (50 au pire, 13 en moyenne par piqué) ; au fond à gauche, une
+seule. Les vidéos posent presque toutes le corbeau au centre ou devant. **Sept essais Seedance pour viser les coins, tous ratés** (13 h 12 et 13 h 15) : cinq
+décrits par leurs repères et leur place dans l'image (trois au fond au centre, un qui traverse la salle sans se poser, un rayon au fond au centre), deux guidés
+par une copie de la peinture avec une croix rouge à l'endroit voulu (image_references) : au fond au centre, et la croix apparaît dans la vidéo. Aucun gardé
+(les vidéos sont dans `origine/videos/v22/`, pas sur GitHub ; les images repères dans `origine/v22-cibles/`).
+
+**Le choix de Romain (15 h 40, parmi quatre)** : « **les doubles frappent plus large** » et « **coins du fond moins profonds** ».
+
+**RÈGLES (R, elles font foi)** :
+1. **Les doubles frappent plus large** : les deux derniers piqués de chaque cristal (entre deux zones) ont leurs ronds de 75, 50 et 25 **1,3 fois plus grands**
+   (7,15 / 10,4 / 13,65 m) ; **la zone où l'on tombe garde ses 3 m** (C : à 1,5 fois, zone mortelle comprise, le pilote « moyen » devait recommencer 15 fois
+   sur 12 parties). Le prisonnier voit les ronds agrandis.
+2. **Les coins du fond moins profonds** : le sol s'arrête en biais aux deux coins du fond (des gravats) : on ne peut plus aller au-delà de (8,2 ; 1,2)–(5,9 ; 3,7) à
+   gauche et (16 ; 1,2)–(19,9 ; 4,1) à droite.
+3. **(C) À chaque cristal, les cinq piqués touchent les quatre quarts** (les trois simples dans trois quarts différents) : aucun quart n'est épargné.
+
+**Ce que ça donne** : dans le coin le plus sûr qui reste (17 ; 2), un cristal fait ~150 de dégâts, et **les deux doubles du fond tapent 75 puis 75 à 6,8 s** :
+sans se soigner entre les deux, on tombe. **Le combat écrit d'avance reste la 586** (calibrer.js refait : 67 bien mêlées, 14 toujours gagnées ; pilote bon 4 min 52,
+moyen 8 min en comptant les « Recommencer »).
+
+**Mesures** : `tests/regles.js verif` : 9 385, aucun souci ; `parties=12` : 12/12 (4 min 42). **Pas vérifié** : un vrai appareil.
+
+**Fichiers** : `regles.js` (`SOL` rogné, `largeur(p)`, `degatsCorbeau`, `REG.cristal.doubleLarge` 1,3, la règle des quatre quarts dans le tirage, `REFUGES`) ;
+`pilote.js` (`COINS`) ; `monde.js` (les ronds du prisonnier × `uCorb.w`).

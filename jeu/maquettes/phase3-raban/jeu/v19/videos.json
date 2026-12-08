@@ -167,6 +167,55 @@
    "coupe": 0.0,
    "x": 13.0,
    "y": 5.0
+  },
+  "v22fonddroite2": {
+   "frappe": 2.542,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 9.86,
+   "y": 4.76
+  },
+  "v22fondgauche2": {
+   "frappe": 0.042,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 3.43,
+   "y": 9.38
+  },
+  "v22fonddroite": {
+   "frappe": 3.708,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 12.13,
+   "y": 2.37
+  },
+  "v22fondgauche": {
+   "frappe": 3.5,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 10.2,
+   "y": 8.21
+  },
+  "v22chemindroite": {
+   "frappe": 3.125,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 14.34,
+   "y": 7.58
+  },
+  "v22reperegauche": {
+   "frappe": 2.417,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 12.09,
+   "y": 5.72
+  },
+  "v22reperedroite": {
+   "frappe": 2.375,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 8.99,
+   "y": 10.61
   }
  },
  "cristal": {

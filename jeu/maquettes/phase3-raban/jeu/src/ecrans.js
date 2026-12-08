@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 var P3 = window.P3, REG = P3.REG, Dessin = window.Dessin;
-var VERSION = 'contre Raban, version 21 : le bord, le corbeau devant la cage, 40 coups, 50 s entre deux cristaux, cinq piqués (8 décembre)';
+var VERSION = 'contre Raban, version 22 : plus de coin où se cacher (8 décembre)';
 var $ = function (id) { return document.getElementById(id); };
 var cv = $('c'), ctx = cv.getContext('2d');
 var S = null, pause = false, finMontree = false, fige = false, enJeu = false;

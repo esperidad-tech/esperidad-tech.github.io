@@ -69,7 +69,7 @@ Pilote.prototype.manette = function (S) {
   return {mx: 0, my: 0};
 };
 Pilote.CENTRES = [[8.8, 5.2], [17.5, 5.0], [15.0, 13.2], [10.4, 12.8]];
-Pilote.COINS = [[6.8, 1.8], [18.5, 2.2], [19.2, 16.0], [10.4, 16.0]];   // (v19) un coin de chaque quart, le plus loin possible du milieu (là où on fuit le corbeau)   // (v9) le milieu de chaque quart, loin des bords (lanterne, statue, fontaine, arbre)
+Pilote.COINS = [[8.6, 2.0], [16.2, 2.0], [19.2, 16.0], [10.4, 16.0]];   // (v22) les coins du fond rognés   // (v19) un coin de chaque quart, le plus loin possible du milieu (là où on fuit le corbeau)   // (v9) le milieu de chaque quart, loin des bords (lanterne, statue, fontaine, arbre)
 G.Pilote = Pilote;
 if (typeof module !== 'undefined') module.exports = Pilote;
 })(typeof window !== 'undefined' ? window : globalThis);

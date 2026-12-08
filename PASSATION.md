@@ -2,6 +2,11 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**8 décembre, 16 h 05 — PHASE 3 CONTRE RABAN, VERSION 22 : PLUS DE COIN OÙ SE CACHER — EN LIGNE, PAS ENCORE JOUÉE** (même adresse, `1796740854-0f86`) —
+Romain (15 h 06) : on survit sans rien faire dans les coins du fond. Seedance ne sait pas y poser le corbeau (7 essais ratés, aucun gardé). Son choix : **les doubles
+frappent plus large** (75/50/25 × 1,3 ; la zone mortelle garde 3 m) et **les coins du fond moins profonds** (`SOL` rogné) ; plus (C) chaque cristal touche les 4 quarts.
+`PARTIE_FIXE` toujours **586**. Bible **§ 18.48**.
+
 **8 décembre, 15 h 10 — PHASE 3 CONTRE RABAN, VERSION 21 : EN LIGNE, PAS ENCORE JOUÉE** (même adresse, `1796737853-3647`) — Romain (14 h 38) : **le bord**
 (plus de tremblement : `deplacer`/`libre` ; on ne « court » que si on avance vraiment) ; **le corbeau devant la cage** (détourage image par image autour du cristal,
 rangé sous l'image, `v19/devant.py` → calque `DEVANT` dans `monde.js`) ; **40 coups** ; **premier cristal à 1 min, puis 50 s après la fin de chacun** ; **5 piqués**.

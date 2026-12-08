@@ -1,7 +1,13 @@
-# La phase 3 contre Raban — LE JEU EN 3D, VERSION 21 : LE BORD, LE CORBEAU DEVANT LA CAGE, 40 COUPS (8 décembre 2026, en ligne à 15 h 10 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
+# La phase 3 contre Raban — LE JEU EN 3D, VERSION 22 : PLUS DE COIN OÙ SE CACHER (8 décembre 2026, en ligne à 16 h 05 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796737853-3647`**, 8 déc. 15 h 10).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796740854-0f86`**, 8 déc. 16 h 05).
+
+**8 déc. 16 h 05 — VERSION 22 : PLUS DE COIN OÙ SE CACHER** — Bible § 18.48. En ligne : `1796740854-0f86`.
+- `src/regles.js` : `SOL` rogné aux deux coins du fond ; `largeur(p)` (1,3 pour un double, `REG.cristal.doubleLarge`) dans `degatsCorbeau` (sauf la zone mortelle) ;
+  le tirage d'un cristal rejeté tant que les simples ne sont pas dans trois quarts différents et que les cinq ne touchent pas les quatre quarts ; `REFUGES` (coins).
+- `src/pilote.js` : `COINS` dans le sol rogné ; `src/monde.js` : les ronds du prisonnier (sauf le premier) × `uCorb.w` = `largeur(p)`.
+- Les 7 essais Seedance pour les coins (ratés) : `origine/videos/v22/` (pas sur GitHub, `.gitignore`) ; les images repères : `origine/v22-cibles/`.
 
 **8 déc. 15 h 10 — VERSION 21 : LE BORD, LE CORBEAU DEVANT LA CAGE, 40 COUPS, 50 S ENTRE DEUX CRISTAUX, CINQ PIQUÉS** — Bible § 18.47. En ligne : `1796737853-3647`.
 - `src/regles.js` : `bordProche`, `libre`, `deplacer` (le héros ne sort plus du sol, glisse le long du bord) ; `h.bouge` = il avance vraiment ; `REG.coups` 20/40/57 ;

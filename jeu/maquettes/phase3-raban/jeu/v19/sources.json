@@ -22,5 +22,12 @@
  "v20hautgauche": "v20/haut-gauche.mp4",
  "v20droite": "v20/droite.mp4",
  "v20basdroite": "v20/bas-droite.mp4",
- "v20hautdroite": "v20/haut-droite.mp4"
+ "v20hautdroite": "v20/haut-droite.mp4",
+ "v22fonddroite2": "v22/fond-droite-cote.mp4",
+ "v22fondgauche2": "v22/fond-gauche-cote.mp4",
+ "v22fonddroite": "v22/fond-droite.mp4",
+ "v22fondgauche": "v22/fond-gauche.mp4",
+ "v22chemindroite": "v22/chemin-droite.mp4",
+ "v22reperegauche": "v22/repere-fond-gauche.mp4",
+ "v22reperedroite": "v22/repere-fond-droite.mp4"
 }

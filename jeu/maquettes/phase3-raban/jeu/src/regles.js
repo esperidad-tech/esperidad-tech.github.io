@@ -21,7 +21,7 @@
 var ROLES = ['pisteur', 'alchimiste', 'barde', 'sage'];
 // (v16, R) le combat écrit d'avance : toujours cette suite-là, partie, « Recommencer » et nouvelle partie (le « hasard » est calculé à
 // l'avance). Choisie parmi 1000 par tests/calibrer.js (durée au milieu des autres, chacun crie autant, boules et endroits sûrs bien mêlés).
-var PARTIE_FIXE = 586;   // (v16) 408 ; (v19) 743 ; (v20) 817 ; (v21, 8 déc. 15 h : 40 coups, 50 s entre deux cristaux, cinq piqués, le bouclier qui recharge) tests/calibrer.js refait : 67 suites bien mêlées, 32 toujours gagnées ; la 586 est la plus au milieu (pilote bon 5 min 35, moyen 7 min 28 en comptant les « Recommencer »)
+var PARTIE_FIXE = 586;   // (v16) 408 ; (v19) 743 ; (v20) 817 ; (v21) 586 ; (v22, 8 déc. 16 h : les doubles plus larges sauf la zone mortelle, les coins rognés, les quatre quarts à chaque cristal) tests/calibrer.js refait : 67 bien mêlées, 14 toujours gagnées ; la 586 reste la plus au milieu (pilote bon 4 min 52, moyen 8 min en comptant les « Recommencer »)
 // (v19) les vidéos du corbeau et là où il se pose (v19/preparer.py → v19/videos.json ; recopié ici à la main)
 var CORBEAUX = [
   {n: 'lanterne2', x: 6.66, y: 4.75, q: [0]},
@@ -106,7 +106,7 @@ var REG = {
     // au milieu de la carte, on prend que 50. Et plus on s'éloigne, plus on descend […] si on s'éloigne bien de la zone, on prend 0 dégâts ») :
     // chaque piqué = UNE vidéo du corbeau, montrée entière ; les dégâts dépendent de la distance à l'endroit où il se pose DANS LA VIDÉO (mesuré par
     // v19/preparer.py, en m) ; (C) les paliers : moins de 3 m : 100 (on tombe) ; 3 à 5,5 m : 75 ; 5,5 à 8 m : 50 ; 8 à 10,5 m : 25 ; plus loin : rien.
-    paliers: [[3.0, 100], [5.5, 75], [8.0, 50], [10.5, 25]],
+    paliers: [[3.0, 100], [5.5, 75], [8.0, 50], [10.5, 25]], doubleLarge: 1.3,   // (v22) les doubles : 3 / 7,15 / 10,4 / 13,65 m (la zone mortelle ne grandit pas)
     // les vidéos : n (corbeau-<n>.mp4), x, y (là où il se pose) ; q (les quarts touchés : ceux à moins de 1,5 m de là où il se pose) — un seul quart :
     // un piqué simple ; deux ou plus (il se pose entre deux zones, ou au centre) : un piqué « double » (les deux derniers de chaque cristal)
     corbeaux: CORBEAUX}
@@ -123,7 +123,10 @@ function dansRond(x, y, q) { var R = REG.cristal.ronds[q]; return Math.hypot(x -
 // (v19) les dégâts du piqué à cet endroit : selon la distance à l'endroit où le corbeau se pose (REG.cristal.paliers)
 // (v20, R 8 déc. 13 h 57 : « si l'épicentre il est au centre de la carte, bah là, il faut juste dire éloignez-vous du centre ») : à moins de 3,5 m du milieu
 function auCentre(p) { return Math.hypot(p.x - 12, p.y - 8.5) < 3.5; }
-function degatsCorbeau(x, y, p) { var d = Math.hypot(x - p.x, y - p.y), P = REG.cristal.paliers; for (var i = 0; i < P.length; i++) if (d < P[i][0]) return P[i][1]; return 0; }
+// (v22, R 8 déc. 15 h 06, son choix : « les doubles frappent plus large ») : un piqué double (entre deux zones) frappe 1,5 fois plus loin
+function largeur(p) { return p.quarts && p.quarts.length > 1 ? REG.cristal.doubleLarge : 1; }
+// (la zone où l'on tombe garde ses 3 m : seuls les ronds de 75, 50 et 25 s'élargissent)
+function degatsCorbeau(x, y, p) { var d = Math.hypot(x - p.x, y - p.y), k = largeur(p), P = REG.cristal.paliers; for (var i = 0; i < P.length; i++) if (d < P[i][0] * (i ? k : 1)) return P[i][1]; return 0; }
 function dansPique(x, y, quarts) { for (var i = 0; i < quarts.length; i++) if (dansRond(x, y, quarts[i])) return true; return false; }   // (v12) les ronds
 var DEFAUT = {
   mode: 'seul',       // 'seul' (trois robots) | 'quatre' (quatre tablettes)
@@ -200,6 +203,13 @@ function suite(partie) {
           var cles = []; ok.forEach(function (i) { var x = K.corbeaux[i].q.join('+'); if (cles.indexOf(x) < 0) cles.push(x); }); cles.sort();
           var qc = cles[entier(rc, cles.length)]; ok = ok.filter(function (i) { return K.corbeaux[i].q.join('+') === qc; });
           var vi = ok[entier(rc, ok.length)]; dv = vi; seq.push(vi); h2.unshift(K.corbeaux[vi].q.slice());
+        }
+        // (v22, R 8 déc. 15 h 06 : « quand on se met dans un coin en haut à gauche ou en haut à droite, on n'a aucun souci pour survivre ») : à chaque cristal,
+        // les piqués simples tombent dans des quarts tous différents, et les cinq ensemble touchent les quatre quarts : aucun quart n'est épargné
+        if (bon && essai < 79) {
+          var simplesQ = [], tous = {};
+          seq.forEach(function (vi) { var q = K.corbeaux[vi].q; if (q.length === 1) simplesQ.push(q[0]); q.forEach(function (x) { tous[x] = 1; }); });
+          if (simplesQ.some(function (x, i) { return simplesQ.indexOf(x) !== i; }) || Object.keys(tous).length < 4) bon = false;
         }
         if (bon) tir = {seq: seq, hq: h2, dv: dv};
       }
@@ -379,8 +389,10 @@ function mourir(S, source) {
 
 /* ---------- les obstacles ---------- */
 // (7 déc.) le sol marchable de la salle explosée : le temple (murs soufflés) et la place devant, jusqu'à la fontaine (outils/camera.py)
-var SOL = [[6.3, 1.2], [17.8, 1.2], [19.16, 1.94], [20.21, 4.75], [21.6, 6.6], [21.5, 8.84], [20.59, 9.8], [19.6, 11.6], [20.6, 13.2],
-  [19.6, 16.35], [10.04, 16.35], [9.75, 14.0], [7.86, 13.39], [7.0, 13.0], [6.23, 10.24], [5.9, 5.71], [5.85, 1.94]];
+// (v22, R 8 déc. 15 h 06 : « quand on se met dans un coin en haut à gauche ou en haut à droite, on n'a aucun souci pour survivre » ; son choix : « coins du fond
+// moins profonds ») : les deux coins du fond coupés en biais (des gravats) — avant : [6.3, 1.2], [17.8, 1.2], [19.16, 1.94] … [5.85, 1.94]
+var SOL = [[8.2, 1.2], [16.0, 1.2], [19.9, 4.1], [20.21, 4.75], [21.6, 6.6], [21.5, 8.84], [20.59, 9.8], [19.6, 11.6], [20.6, 13.2],
+  [19.6, 16.35], [10.04, 16.35], [9.75, 14.0], [7.86, 13.39], [7.0, 13.0], [6.23, 10.24], [5.9, 5.71], [5.88, 3.7]];
 var OBJETS = [{x: 9.2, y: 15.3, r: 0.9}];   // (C) le coin du potager
 function dansSol(x, y) {
   var d = false;
@@ -923,7 +935,7 @@ var PLACES = [[-1.0, 0.1], [1.0, 0.1], [0.55, -0.9]];   // (7 déc.) plus serré
 // (v20, R 8 déc. 13 h 57 : « quand il y a quelqu'un qui est dans le cristal, que les autres personnages […] sur l'écran du gars qui est dans le cristal
 // […] ils s'éloignent de la zone automatiquement, ils fassent comme si c'était les joueurs qui sont en train d'essayer de courir ») : chez le prisonnier,
 // un peu après que le rond s'allume (le temps qu'il crie), chaque ami court vers l'abri le plus proche qui soit à plus de 8,5 m de là où le corbeau va se poser
-var REFUGES = [[6.8, 1.8], [18.5, 2.2], [19.2, 16], [10.4, 16], [6, 7], [20, 9.5], [12, 15.5], [12, 2.5], [20.5, 6], [16, 15.8], [8, 13]];
+var REFUGES = [[8.6, 2.0], [16.2, 2.0], [19.2, 16], [10.4, 16], [6, 7], [20, 9.5], [12, 15.5], [12, 2.5], [20.5, 6], [16, 15.8], [8, 13], [6.4, 4.0], [19.2, 4.2]];   // (v22) les coins du fond rognés
 function refuge(a, p, i) {
   var best = null, bd = 1e9, loin = null, ld = -1;
   REFUGES.forEach(function (r) {
@@ -973,7 +985,7 @@ G.P3 = {PARTIE_FIXE: PARTIE_FIXE, REG: REG, DEFAUT: DEFAUT, ROLES: ROLES, PARTIE
   hash: hash, rngDe: rngDe, suite: suite, faibleA: faibleA, symboles: symboles, ecart: ecart,
   nouvelle: nouvelle, pas: pas, lancer: lancer, sauter: sauter, bouclier: bouclier, viser: viser, taper: taper, victoire: victoire,
   reprendre: reprendre, mourir: mourir, rechargeBouclier: rechargeBouclier, sousBouclier: sousBouclier, revivre: revivre, peutRevivre: peutRevivre, recommencer: recommencer, pointDeReprise: pointDeReprise, mesInfos: mesInfos, choisirBulle: choisirBulle, candidatsBulle: candidatsBulle, relayer: relayer, relayerZone: relayerZone, aRelayer: aRelayer, relayerPart: relayerPart, partMontree: partMontree,
-  QUARTS: QUARTS, degatsCorbeau: degatsCorbeau, auCentre: auCentre, troisFois: troisFois, bouleSurMoi: bouleSurMoi, quartDe: quartDe, horsQuart: horsQuart, dansRond: dansRond, dansPique: dansPique, cristalA: cristalA, fenetreCristal: fenetreCristal, piqueVu: piqueVu, enPrison: enPrison, crierCorbeau: crierCorbeau,
+  QUARTS: QUARTS, degatsCorbeau: degatsCorbeau, largeur: largeur, auCentre: auCentre, troisFois: troisFois, bouleSurMoi: bouleSurMoi, quartDe: quartDe, horsQuart: horsQuart, dansRond: dansRond, dansPique: dansPique, cristalA: cristalA, fenetreCristal: fenetreCristal, piqueVu: piqueVu, enPrison: enPrison, crierCorbeau: crierCorbeau,
   allerC2: allerC2, SOL: SOL, dansSol: dansSol, enPreparation: enPreparation, PREPA: PREPA, demarrerC2: demarrerC2, dernier: dernier, vivant: vivant, protege: protege, aLAbri: aLAbri, libreEn: libreEn};
 if (typeof module !== 'undefined') module.exports = G.P3;
 })(typeof window !== 'undefined' ? window : globalThis);
