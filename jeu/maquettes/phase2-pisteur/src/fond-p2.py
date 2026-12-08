@@ -10,7 +10,7 @@
 
 import json as _json, os as _os
 _F = _json.load(open(_os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), 'salle', 'site', 'feu', 'feu.json')))
-RIDEAU = '      float p2onde(float x, float s){ return ' + ' + '.join('%.3f * sin(%.6f * x + %.3f + %.3f * s)' % (A, 6.283185 / L, ph, v) for A, L, ph, v in _F['rideau']['ondes']) + '; }\n'
+RIDEAU = '      float p2onde(float x, float s){ return ' + (' + '.join('%.3f * sin(%.6f * x + %.3f + %.3f * s)' % (A, 6.283185 / L, ph, v) for A, L, ph, v in _F['rideau']['ondes']) if 'rideau' in _F else '0.0') + '; }\n'   # (8 déc., 11 h 27 : plus de rideau — la vidéo telle quelle)
 
 def appliquer(mj, rep):
     # --- les nouvelles entrées du fond ---
@@ -91,9 +91,7 @@ def appliquer(mj, rep):
               // (8 déc., Romain : « utilise la vidéo […] comme de la lave qui passe autour des éléments, une rivière de feu » ; ce que j'y avais
               //  ajouté — des flammes peintes par-dessus — faisait « un mélange des deux » : c'est la vidéo, telle quelle)
               c = mix(c, vf, m * dans * p2v.x * wr);
-              // le bord de l'abri : la lave qui en fait le tour (la couleur de la vidéo, un peu plus vive)
-              float bord = exp(-pow((sa - seuil + 0.05) / 0.08, 2.0)) * m * p2v.x * p2v.z * wr;
-              c += vf * 0.6 * bord;
+              // (8 déc., 11 h 27, Romain : « pas besoin de faire d'effet ou de quoi que ce soit » : plus de bord ajouté autour des abris)
             } else {
               c *= mix(vec3(1.0), g3, p2v.x * (1.0 - an.b) * wr);
               c *= 1.0 + vec3(0.55, 0.22, 0.05) * p2v.w * an.b * wr;

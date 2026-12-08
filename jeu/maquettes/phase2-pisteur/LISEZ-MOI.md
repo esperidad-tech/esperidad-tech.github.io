@@ -8,7 +8,7 @@ ne faut pas faire d'erreur » ; « les vagues d'ennemis arrivent au fur et à me
 « un temple un peu blanc, très luxueux »**, **provisoire** (« dès que je rajoute des crédits à Higgsfield, on la fera par Higgsfield »).
 Tout le reste vient de la Bible : § 18.4 (« le jeu du Pisteur »), § 18.14 (point 11), § 18.24.
 
-**En ligne, page à part, hors du jeu : https://claude.ai/artifact/AWFxFMk7sDBrSiY3Ehipfy** (version 4, `1796724518-7a09`, 8 décembre,
+**En ligne, page à part, hors du jeu : https://claude.ai/artifact/AWFxFMk7sDBrSiY3Ehipfy** (version 5, `1796726360-ee87`, 8 décembre, 11 h 45 : la vague, la vidéo telle quelle ; version 4, `1796724518-7a09`, 8 décembre,
 vers 10 h 50 : reliée aux trois de devant, la rivière de lave, Grosbec abîmé — voir « Les quatre phases 2 reliées » ; version 3, `1796579187-d6c4`, 6 décembre,
 vers 19 h 05 : la nappe de feu, les lumières, la danse, la console, les gardes à l'abri — les retours de Romain de 17 h 56 ; version 2,
 `1796574059-639d`, 17 h 20 : la salle peinte par Higgsfield ; version 1, `1796567550-5e68`, 15 h 32 : le temple de Blender). Les modèles (Pisteur, golems, armure) y sont recopiés côté serveur depuis la page du combat du Pisteur en 3D et celle de l'essai.
@@ -94,6 +94,16 @@ Romain, 16 h 55 : « J'ai des crédits, génère la salle. »
 - **Vérifié** : le Pisteur à moitié caché derrière une colonne, le cristal, un paravent ; les 32 règles (`tests/p2regles.py`).
   **Pas vérifié à la main, objet par objet** : les contours trouvés par GrabCut (quelques pixels de flou par endroits : les lanternes,
   les vasques). Si Romain préfère faire ses découpes à la main (comme pour la salle de la phase 1), un calque par objet suffit.
+
+## La vague, la vidéo telle quelle (8 décembre, 11 h 27) — version 5
+
+Romain, à la voix : « là c'est pas beau la vague ; tu peux mettre directement la vidéo telle quelle ; tu la laisses jusqu'au bout ; pas besoin
+de faire d'effet ou de quoi que ce soit ; tu mets les zones de protection derrière les piliers, comme tu as fait ».
+- **Enlevés** : le rideau qui effaçait le feu du haut vers le bas, le ralenti, le bord de lave ajouté autour des abris, les braises.
+- **Restent** : la vidéo de la rivière de lave à sa vitesse, de 1 s jusqu'à sa dernière image (la lave repart d'elle-même) ; le sol pris
+  dans les abris (derrière les colonnes, les statues, les paravents…), annoncés en bleu avant ; à l'heure de la partition commune.
+- Les règles suivent la vidéo : chaque case brûle de l'arrivée de la lave à son départ, tels qu'on les voit (`feu.json` : `T0` 1, `K` 1, pas de
+  `rideau` ; 7 s en tout).
 
 ## Les quatre phases 2 reliées (8 décembre, 9 h 55 → 10 h 50) — version 4
 

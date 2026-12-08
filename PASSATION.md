@@ -1,6 +1,8 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 11 h 25 ; essai en vraie 3D : 8 décembre, 10 h 50)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 11 h 50 ; essai en vraie 3D : 8 décembre, 10 h 50)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**8 décembre, 11 h 45 — PHASE 2 DU PISTEUR, VERSION 5 (`1796726360-ee87`) : LA VAGUE = LA VIDÉO TELLE QUELLE — PAS ENCORE JOUÉE** — Romain, 11 h 27 : « mets directement la vidéo telle quelle ; tu la laisses jusqu'au bout ; pas besoin de faire d'effet ; les zones de protection derrière les piliers, comme tu as fait ». Enlevés : le rideau, le ralenti, le bord de lave des abris, les braises (`salle/feu/preparer_feu.py` : `T0` 1, `K` 1, plus de `rideau` ; `src/fond-p2.py`, `src/rendu-p2.js`). Les abris et la partition commune restent. 40/40 (`tests/p2regles.py`). Bible § 18.26 (fin).
 
 **8 décembre, 10 h 50 — LES QUATRE PHASES 2 RELIÉES (PHASE 2 DU PISTEUR, VERSION 4 : `1796724518-7a09`, https://claude.ai/artifact/AWFxFMk7sDBrSiY3Ehipfy ; ESSAI 3D DE CEUX DE DEVANT : `1796724539-614f`) — PAS ENCORE JOUÉES PAR ROMAIN** —
 Romain, à la voix, 9 h 55 : « je veux vraiment que les 4 phases 2 soient reliées » ; « exactement le même timer pour les flammes » ; l'armure cassée : « tout s'arrête », tout le monde tape le code, puis GO ensemble ; Grosbec abîmé au tiers 2 ; la nappe : la vidéo de la rivière de lave, « pas mélangée », effacée « du haut vers le bas, une courbe biscornue ». Tout : Bible § 18.26 (fin, « Puis, les quatre phases 2 reliées ») et § 18.21 (fin) ; `jeu/maquettes/phase2-pisteur/LISEZ-MOI.md` ; README de l'essai (« ⚠ Les quatre phases 2 reliées »).

@@ -246,11 +246,7 @@ C3.apres = (dt, t) => {
     U2.p2v.value.set(NAP.k, NAP.av, 1, L);
     const Rd = F && F.rideau;
     U2.p2rid.value.set(Rd && sf >= Rd.sw ? Rd.y0 + clamp((sf - Rd.sw) / Rd.dw, 0, 1) * (Rd.y1 - Rd.y0) : -1e4, sf, Rd ? Rd.plume : 26, Rd ? 1 : 0);
-    /* des braises qui montent de la nappe (autour du Pisteur, là où le feu est passé, pas dans les abris) */
-    if (j.feuEn) { const P_ = j.P; let nb = Math.min(5, Math.floor(dt * 30 * NAP.k + Math.random()));   /* (peu : c'est la vidéo qui fait le feu) */
-      while (nb-- > 0) { const x = P_.x + (Math.random() - 0.5) * 22, y = P_.y + (Math.random() - 0.62) * 15;
-        if (!j.feuEn(x, y, sf) || j.abrite(x, y)) continue;
-        etincelle(x - j.DX, y, 0.05, (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.3, 0.6 + Math.random() * 1.3, 0.7 + Math.random() * 0.9, Math.random() < 0.6 ? C_FEU : C_OR, -0.5); } }
+    /* (8 déc., 11 h 27 : plus de braises ajoutées — la vidéo telle quelle) */
     if (!NAP.lum && prendre) NAP.lum = prendre(0xff7a2a, 0, 7);
     if (NAP.lum) { const P_ = j.P, abri = j.abrite(P_.x, P_.y); NAP.lum.position.copy(G(P_.x - j.DX, P_.y + 0.6, 1.6)); NAP.lum.intensity = 34 * L * NAP.k * (abri ? 0.35 : 1) * (0.85 + 0.15 * Math.sin(t * 17)); }
   } else {
