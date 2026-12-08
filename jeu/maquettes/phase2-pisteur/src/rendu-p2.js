@@ -30,6 +30,17 @@ charger('armure.json', g => {
   m.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false;
     if (o.material && o.material.isMeshStandardMaterial) { o.material.envMapIntensity = 0.5; o.material.color.multiplyScalar(0.85); o.material.emissiveIntensity = 1.4; salle.eclairer(o.material, A.U); } } });
   m.scale.setScalar(HAUT / 3.0); piv.add(m);
+  /* GROSBEC ABÎMÉ (Romain, 8 déc. : « il faut Grosbec abîmé en tiers 2 ») : les deux modèles abîmés de l'essai (armure2.json : un peu détruit ;
+     armure3.json : très abîmé, sans casque, sans bras droit), montés sur le même squelette, comme chez ceux de devant (essai-3d, peaux) */
+  { let P0 = null; m.traverse(o => { if (o.isSkinnedMesh && !P0) P0 = o; }); A.peaux = { 1: P0 };
+    if (P0) for (const n of [2, 3]) charger('armure' + n + '.json', g2 => {
+      let s2 = null; g2.scene.traverse(o => { if (o.isSkinnedMesh && !s2) s2 = o; }); if (!s2) return;
+      const mt = s2.material; if (mt.isMeshStandardMaterial) { mt.envMapIntensity = 0.5; mt.color.multiplyScalar(0.8); mt.emissiveIntensity = n === 2 ? 2 : 1.4; salle.eclairer(mt, A.U); }
+      const q = new THREE.SkinnedMesh(s2.geometry, mt); q.name = 'armure' + n; q.position.copy(P0.position); q.quaternion.copy(P0.quaternion); q.scale.copy(P0.scale);
+      q.castShadow = false; q.receiveShadow = false; q.frustumCulled = false; q.visible = false; q.layers.mask = P0.layers.mask; P0.parent.add(q); q.bind(P0.skeleton, P0.bindMatrix);
+      for (const x of [mt.map, mt.emissiveMap, mt.metalnessMap, mt.roughnessMap]) if (x) try { rendu.initTexture(x); } catch (_) {}
+      A.peaux[n] = q;
+    }, e => console.warn('armure' + n + '.json', e)); }
   m.traverse(o => { if (o.userData && o.userData.suit) { const c = m.getObjectByName(o.userData.suit); if (c) A.suiveurs.push([o, c, o.quaternion.clone(), o.userData.part]); } });
   if (g.animations.length) {
     A.mix = new THREE.AnimationMixer(m); const a = A.mix.clipAction(g.animations[0]); a.timeScale = 0.6; a.play(); A.attente = a;
@@ -170,6 +181,20 @@ C3.apres = (dt, t) => {
   avant(dt, t);
   const j = J(), PH = window.PH2; if (!j || !PH) return;
   /* Grosbec : son attente, ses gestes ; étourdi, il vacille ; touché, il tressaille ; à la fin, il tombe en avant, dans la place */
+  if (A.m && A.peaux) {   /* le modèle du tiers (au GO, pendant qu'il se relève, il change) */
+    const voulu = Math.min(3, PH.etat === 'transfo' ? PH.tiers + 1 : PH.tiers), P_ = A.peaux;
+    if (voulu !== A.forme && (P_[voulu] || voulu === 1)) {
+      const monte = A.forme && voulu > A.forme; A.forme = voulu; for (const n in P_) if (P_[n]) P_[n].visible = +n === voulu;
+      if (monte) { A.choc = 1; eclat(DOS.x, DOS.y, DOS.z, T_FEU, 10, 1.0); eclat(DOS.x, DOS.y + 0.3, DOS.z - 1.2, T_OR, 8, 0.9);
+        for (let i = 0; i < 60; i++) { const a = Math.random() * 6.283, v = 2 + Math.random() * 4; etincelle(DOS.x + (Math.random() - 0.5), DOS.y, DOS.z - Math.random() * 1.5, Math.cos(a) * v, Math.random() * 1.5, Math.sin(a) * v * 0.6 + 1.5, 0.6 + Math.random() * 0.6, i % 3 ? C_FEU : C_OR); } }
+    }
+    if (A.forme >= 2 && A.chute < 0 && (A.etiT = (A.etiT || 0) - dt) <= 0) {   /* (abîmé : des étincelles qui fuient de ses fissures, de plus en plus souvent) */
+      A.etiT = (A.forme >= 3 ? 0.4 : 0.75) * (0.6 + Math.random() * 0.8);
+      const L = A.osEti || (A.osEti = ['Spine02', 'Spine', 'LeftShoulder', 'RightShoulder', 'Hips', 'LeftLeg', 'RightLeg', 'LeftForeArm'].map(n => A.m.getObjectByName(n)).filter(Boolean));
+      if (L.length) { L[(Math.random() * L.length) | 0].getWorldPosition(_v); monde.worldToLocal(_v); const x = _v.x, y = -_v.y, z = _v.z;
+        for (let i = 0; i < 9; i++) { const a = Math.random() * 6.283, v = 1 + Math.random() * 2.6; etincelle(x, y, z, Math.cos(a) * v, Math.sin(a) * v * 0.6, 0.5 + Math.random() * 2.2, 0.35 + Math.random() * 0.4, i % 3 ? C_FEU : C_OR); } }
+    }
+  }
   if (A.m) {
     if (A.retour >= 0 && (A.retour -= dt) <= 0) { A.retour = -1; A.attente.reset().fadeIn(0.6).play(); if (A.retourDe) A.retourDe.fadeOut(0.6); A.retourDe = null; }
     if (A.mix) A.mix.update(dt * (A.chute >= 0 ? 0.3 : 1));
@@ -209,22 +234,28 @@ C3.apres = (dt, t) => {
   if ((PH.avert || W) && !NAP.abri) { NAP.abri = carteAbris(); if (NAP.abri) U2.p2abri.value = NAP.abri; }
   NAP.av += ((PH.avert || (W && W.t < 0.6) ? 1 : 0) - NAP.av) * Math.min(1, dt * 5);
   if (W && PV) {
-    const tw = W.t + PV.t0, du = NAP.el.duration || 8.04;
+    /* (8 déc.) la vidéo de la rivière de lave, telle quelle ; quand la salle est pleine, elle défile deux fois moins vite pendant que le rideau
+       l'efface du haut vers le bas (salle/feu/feu.json : T0, S1, K, rideau) */
+    const F = window.P2P_FEUJ, sf = W.t, du = NAP.el.duration || 8.04;
+    const tw = !F ? sf + 1 : sf <= F.S1 ? F.T0 + sf : F.T0 + F.S1 + (sf - F.S1) * F.K, rate = F && sf > F.S1 ? F.K : 1;
+    if (NAP.el.playbackRate !== rate) { try { NAP.el.playbackRate = rate; } catch (_) {} }
     if (NAP.el.paused && !window.__p2seek) { try { NAP.el.currentTime = Math.min(tw, du - 0.05); NAP.el.play().catch(() => {}); } catch (_) {} }
     if (window.__p2seek || Math.abs(NAP.el.currentTime - tw) > 0.25) { try { NAP.el.currentTime = Math.min(tw, du - 0.05); } catch (_) {} }
-    NAP.k = Math.min(1, W.t / 0.25) * clamp((du - tw) / 0.3, 0, 1);
-    const L = window.P2P_FEU ? window.P2P_FEU[Math.min(window.P2P_FEU.length - 1, Math.max(0, Math.round(tw * 24)))] : 0.5;
+    NAP.k = Math.min(1, sf / 0.25) * (F ? clamp((F.duree - sf) / 0.3, 0, 1) : clamp((du - tw) / 0.3, 0, 1));
+    const L = F ? F.lumiere[clamp(Math.round(sf / F.dl), 0, F.lumiere.length - 1)] : 0.5;
     U2.p2v.value.set(NAP.k, NAP.av, 1, L);
+    const Rd = F && F.rideau;
+    U2.p2rid.value.set(Rd && sf >= Rd.sw ? Rd.y0 + clamp((sf - Rd.sw) / Rd.dw, 0, 1) * (Rd.y1 - Rd.y0) : -1e4, sf, Rd ? Rd.plume : 26, Rd ? 1 : 0);
     /* des braises qui montent de la nappe (autour du Pisteur, là où le feu est passé, pas dans les abris) */
-    if (j.feuEn) { const P_ = j.P; let nb = Math.min(12, Math.floor(dt * 90 * NAP.k + Math.random()));
+    if (j.feuEn) { const P_ = j.P; let nb = Math.min(5, Math.floor(dt * 30 * NAP.k + Math.random()));   /* (peu : c'est la vidéo qui fait le feu) */
       while (nb-- > 0) { const x = P_.x + (Math.random() - 0.5) * 22, y = P_.y + (Math.random() - 0.62) * 15;
-        if (!j.feuEn(x, y, tw) || j.abrite(x, y)) continue;
+        if (!j.feuEn(x, y, sf) || j.abrite(x, y)) continue;
         etincelle(x - j.DX, y, 0.05, (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.3, 0.6 + Math.random() * 1.3, 0.7 + Math.random() * 0.9, Math.random() < 0.6 ? C_FEU : C_OR, -0.5); } }
     if (!NAP.lum && prendre) NAP.lum = prendre(0xff7a2a, 0, 7);
     if (NAP.lum) { const P_ = j.P, abri = j.abrite(P_.x, P_.y); NAP.lum.position.copy(G(P_.x - j.DX, P_.y + 0.6, 1.6)); NAP.lum.intensity = 34 * L * NAP.k * (abri ? 0.35 : 1) * (0.85 + 0.15 * Math.sin(t * 17)); }
   } else {
-    U2.p2v.value.set(0, NAP.av, 0, 0);
-    if (!NAP.el.paused) { NAP.el.pause(); try { NAP.el.currentTime = PV ? PV.t0 : 1; } catch (_) {} }
+    U2.p2v.value.set(0, NAP.av, 0, 0); U2.p2rid.value.w = 0;
+    if (!NAP.el.paused) { NAP.el.pause(); try { NAP.el.playbackRate = 1; NAP.el.currentTime = window.P2P_FEUJ ? window.P2P_FEUJ.T0 : 1; } catch (_) {} }
     if (NAP.lum) { NAP.lum.intensity = 0; if (rendreL) rendreL(NAP.lum); NAP.lum = null; }
   }
   /* la danse des anneaux : l'énergie dans le sol (le fond), des étincelles quand ils éclatent */
@@ -247,14 +278,14 @@ C3.apres = (dt, t) => {
       else ETI.col[c + 3] = 0; }
     ETI.geo.attributes.position.needsUpdate = ETI.geo.attributes.color.needsUpdate = true; ETI.mat.size = 0.22 * cam.projectionMatrix.elements[5] / 4.4; }
   /* la console : la colonne de lumière, les symboles au-dessus, la flèche au bord de l'écran */
-  { const attend = PH.etat === 'chasse' && !!PH.sym && !PH.ouvert && !(PH.mortT > 0) && !PH.fini;
+  { const attend = PH.etat === 'chasse' && (!!PH.sym || !!PH.aQuatre) && !PH.ouvert && !(PH.mortT > 0) && !PH.fini;   /* (à quatre : toujours ; on ne sait pas quand ils crient) */
     GUI.k += ((attend ? 1 : 0) - GUI.k) * Math.min(1, dt * 4);
     COL.visible = GUI.k > 0.02; COL.scale.set(1.9 + 0.2 * Math.sin(t * 4), 9, 1); COL.material.opacity = GUI.k * (0.85 + 0.15 * Math.sin(t * 5));
     if (attend && Math.random() < dt * 14) etincelle(COX + (Math.random() - 0.5) * 0.6, COY + (Math.random() - 0.5) * 0.4, 0.3, 0, 0, 1.5 + Math.random() * 1.5, 1.2 + Math.random() * 0.6, C_BLEU, -0.4);   /* (des étincelles bleues qui montent dans le rai) */
     if (GUI.el) {
       const e = ecranDe(COX, COY, CO.h + 2.2), m = 44, dedans = e.z < 1 && e.x > e.l + m && e.x < e.l + e.w - m && e.y > e.t + m + 40 && e.y < e.t + e.h - m;
       if (PH.sym && PH.sym !== GUI.sym) { GUI.sym = PH.sym; GUI.el.querySelector('.bulle').innerHTML = PH.sym.map(s_ => '<b>' + s_ + '</b>').join(''); envoler(PH.sym, dedans ? e : { x: clamp(e.x, e.l + 60, e.l + e.w - 60), y: clamp(e.y, e.t + 90, e.t + e.h - 60) }); }
-      if (!PH.sym) GUI.sym = null;
+      if (!PH.sym && GUI.sym !== 'tetes') { GUI.sym = 'tetes'; GUI.el.querySelector('.bulle').innerHTML = ['🎸', '🦉', '⚗️'].map(s_ => '<b>' + s_ + '</b>').join(''); }   /* (à quatre : leurs trois têtes — « ici, le code de tes amis ») */
       GUI.el.classList.toggle('on', GUI.k > 0.05); GUI.el.style.opacity = GUI.k;
       if (GUI.k > 0.05) {
         const x = dedans ? e.x : clamp(e.x, e.l + 95, e.l + e.w - 95), y = dedans ? e.y : clamp(e.y, e.t + 150, e.t + e.h - 120);

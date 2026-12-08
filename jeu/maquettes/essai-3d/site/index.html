@@ -116,7 +116,10 @@ body.combat #tiers{display:flex}
 #symb span{font-size:2.5rem;line-height:1.1}
 #symb small{font-size:1.05rem;color:#cfe6ff}
 #cri span{font-size:1.8rem;letter-spacing:3px}
-#cri .jaune{padding:8px 16px;font-size:1.1rem}
+#cri .jaune,#symb .jaune{padding:8px 16px;font-size:1.1rem}
+/* (8 déc.) à quatre (les tablettes reliées par la partition commune : le vrai Pisteur crie son code) ou essai seul (un faux Pisteur) */
+#bMode{position:fixed;right:calc(50% + 74px);bottom:calc(62px + env(safe-area-inset-bottom));z-index:7;padding:7px 13px;font-size:.92rem}
+body:not(.barde) #bMode,body.combat #bMode{display:none}
 #bPisteur{position:fixed;left:calc(14px + env(safe-area-inset-left));top:112px;z-index:7;display:none;background:rgba(10,16,30,.6);color:#f3e6c4;border:1px solid rgba(160,210,255,.7);border-radius:12px;padding:6px 12px;font-size:.95rem}
 #mort{position:fixed;left:50%;top:58%;transform:translate(-50%,-50%);width:86px;height:86px;border-radius:50%;z-index:8;display:none;--r:0;background:conic-gradient(#8dffb0 calc(var(--r) * 1turn),rgba(10,16,30,.62) 0);align-items:center;justify-content:center;font-size:2rem;pointer-events:none;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
 #mort::after{content:'💫';display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:rgba(8,12,24,.9)}
@@ -172,9 +175,10 @@ body.combat #tiers{display:flex}
 <button id="bParle">🗣 Grosbec</button>
 <div id="lance"><span></span><i></i></div>
 <button id="bCombat" class="jaune">▶ Combat</button>
+<button id="bMode" class="gris">👥 À quatre</button>
 <button id="bPause" aria-label="Pause">⏸</button>
 <div id="tiers"><i></i><i></i><i></i></div>
-<div id="symb"><span></span><small>Crie-le !</small></div>
+<div id="symb"><span></span><small>Crie-le !</small><button class="jaune" id="bCode2" hidden>Code</button></div>
 <div id="cri"><span></span><button class="jaune" id="bCode">Code</button></div>
 <button id="bPisteur">🗡️ Pisteur</button>
 <div id="mort"></div>

@@ -92,6 +92,9 @@ ecrans = lire(os.path.join(C2, 'ecrans.js'))
 ecrans = rep(ecrans, "  dessiner(dt);\n}", "  dessiner(dt);\n  if(window.V3TICK)window.V3TICK();\n}")
 ecrans = rep(ecrans, "if(P.bandages!==nbVu){nbVu=P.bandages;nb4.textContent=nbVu;}", "if(nbVu!==-2){nbVu=-2;nb4.textContent='∞';}")
 ecrans = rep(ecrans, 'function montrerVictoire(){', 'function montrerVictoire0(){')
+# (8 déc.) l'horloge commune des quatre phases 2 (src/phase2.js, p2Horloge) ; l'armure cassée : tout s'arrête jusqu'au GO
+ecrans = rep(ecrans, "  tReel+=dt;\n  if(prepare<3)chargement();", "  tReel+=dt;p2Horloge(now);\n  if(prepare<3)chargement();")
+ecrans = rep(ecrans, "function pasDeJeu(dt){\n", "function pasDeJeu(dt){\n  if(PH2.etat==='amis')return;   /* (phase 2 : on attend le GO de tout le monde) */\n")
 ecrans = rep(ecrans, "$('pMesures').textContent=`Mesures (version 15) :", "$('pMesures').textContent=`Mesures (phase 2) :")
 monde2 = lire(os.path.join(C2, 'monde.js')); monde2 = monde2[monde2.index('function cel(x,y)'):]
 monde2 = rep(monde2, "return [((best%GW)+0.5)*CEL,(((best/GW)|0)+0.5)*CEL];", "return ptCel(best);")
@@ -108,7 +111,7 @@ vue = rep(vue, "    for(let i=0;i<P.saigne.length&&i<6;i++){const gx=x+w+22+nbB*
 vue = rep(vue, "  window.SOLMAJ=(window.SOLMAJ||0)+1;\n}", "  p2Sol();   /* (phase 2 : l'aura, la vague de flammes, les anneaux, l'orbe, la console) */\n  window.SOLMAJ=(window.SOLMAJ||0)+1;\n}")
 vue = rep(vue, "  dessinerAir();dessinerParts();", "  dessinerAir();dessinerParts();p2Air();")
 phase2 = lire(os.path.join(ici, 'src', 'phase2.js'))
-morceaux = [('base', base), ('son', lire(os.path.join(C2, 'son.js'))), ('monde3d', 'const MONDE_DATA=' + json.dumps(DATA, separators=(',', ':')) + ';\n' + monde3d),
+morceaux = [('la partition commune des quatre phases 2', lire(os.path.join(E3, 'src', 'partition.js'))), ('base', base), ('son', lire(os.path.join(C2, 'son.js'))), ('monde3d', 'const MONDE_DATA=' + json.dumps(DATA, separators=(',', ':')) + ';\n' + monde3d),
             ('grille3d', V3('grille3d.js')), ('monde (le chemin)', monde2), ('pisteur', pisteur), ('golems', golems), ('vagues', vagues), ('vue', vue),
             ('phase 2', phase2), ('ecrans', ecrans)]
 jeu = ''.join('/* ===== ' + n + ' ===== */\n' + t + '\n' for n, t in morceaux)
@@ -125,6 +128,7 @@ s = rep(s, '</style>', lire(os.path.join(ici, 'src', 'page-p2.css')) + '\n</styl
 s = rep(s, '<button class="gris" id="pVague">Repartir d\'une vague</button>', '<button class="gris" id="pVague" hidden>Repartir d\'une vague</button>\n    <button class="gris" id="p2reg">Devant : 1 min 30</button>')
 s = rep(s, '<button class="gris" id="pSuivant">Essai : vague suivante</button>', '<button class="gris" id="pSuivant">Essai : tiers suivant</button>')
 s = rep(s, '<div id="doigt"></div>', '<div id="doigt"></div>\n' + lire(os.path.join(ici, 'src', 'page-p2.html')))
+s = rep(s, '<div class="bas"><button class="jaune" id="btnGo" disabled>Démarrer</button></div>', '<div class="bas"><button class="jaune" id="btnGo" disabled>Démarrer</button><button class="gris" id="p2mode">👥 À quatre</button></div>')
 fin_ = ('<script>/* la 3D : le moteur de l\'essai en vraie 3D, dans le temple ; le jeu le mène (window.JEU) */\n'
         "window.COMBAT = {}; window.QUI = 'pisteur'; window.P2PISTEUR = true;\n"
         "window.ANIMS = { marche: 'p-marche.json', course: 'p-course.json', furtif: 'p-furtif.json', guet: 'p-guet.json', saut: 'p-saut.json', d1: 'p-coup1.json', d2: 'p-coup2.json', d3: 'p-coup3.json', emb: 'p-embuscade.json', assomme: 'p-assomme.json' };\n"
@@ -138,6 +142,15 @@ mj = rep(mj, "import SJ from '../site/pisteur/salle.json';", "import SJ from %s;
 for f in ('fond.jpg', 'prof.png', 'portes.png', 'anim.png', 'sol.png'):
     mj = rep(mj, "'pisteur/%s'" % f, "'temple/%s'" % f)
 mj = rep(mj, ".concat(COMBAT ? ['golems'] : [])", ".concat(COMBAT ? ['golems', 'grosbec'] : [])")   # (Grosbec de dos : src/rendu-p2.js)
+# (8 déc.) les sons de la place de nuit (essai-3d/src/sons.js) ne servent pas ici : le Pisteur a les siens (son.js). Un module vide les remplace.
+_m = re.search(r"import \{([^}]*)\} from './sons\.js';", mj)
+if _m:
+    _noms = [n.strip() for n in _m.group(1).split(',') if n.strip()]
+    _vals = {'NOMS_SONS': '[]', 'NOMS_VRAIS': '[]', 'SONS': '{ nappes: {}, charges: 0, total: 0 }'}
+    open(os.path.join(BUILD, 'sons-vide.js'), 'w', encoding='utf8').write('/* (phase 2 du Pisteur : les sons de la place de nuit ne servent pas ici) */\n' + ''.join(
+        'export const %s = %s;\n' % (n, _vals.get(n, '() => {}')) for n in _noms))
+    mj = mj.replace(_m.group(0), "import {%s} from './sons-vide.js';" % _m.group(1))
+mj = mj.replace("import './partition.js';", "")   # (la partition commune est déjà dans jeu.js : window.PARTITION)
 import importlib.util as _iu
 _sp = _iu.spec_from_file_location('fond_p2', os.path.join(ici, 'src', 'fond-p2.py')); _fp = _iu.module_from_spec(_sp); _sp.loader.exec_module(_fp)
 mj = _fp.appliquer(mj, rep)   # (les lumières naturelles, la nappe de feu, les abris, la danse : src/fond-p2.py)
@@ -164,7 +177,7 @@ for f in ['fond.jpg', 'prof.png', 'anim.png', 'portes.png', 'sol.png']: copie(os
 os.makedirs(os.path.join(SITE, 'temple', 'feu'), exist_ok=True)
 for f in ['feu.mp4', 'feu.webm', 'feu-ref.jpg']: copie(os.path.join(SALLE, 'feu', f), os.path.join(SITE, 'temple', 'feu', f))
 for f in os.listdir(os.path.join(E3, 'site')):
-    if f == 'pisteur.json' or re.match(r'p-.*\.json$', f) or f in ('armure.json', 'armure-pied.json', 'armure-sort.json', 'armure-main-d.json', 'armure-coup.json', 'armure-parle.json'):
+    if f == 'pisteur.json' or re.match(r'p-.*\.json$', f) or f in ('armure.json', 'armure2.json', 'armure3.json', 'armure-pied.json', 'armure-sort.json', 'armure-main-d.json', 'armure-coup.json', 'armure-parle.json'):
         copie(os.path.join(E3, 'site', f), os.path.join(SITE, f))
 copie(os.path.join(MAQ, 'combat-barde-3d', 'site', 'dalle.json'), os.path.join(SITE, 'dalle.json'))
 copie(os.path.join(C3D, 'modeles', 'rodeur.json'), os.path.join(SITE, 'rodeur.json'))

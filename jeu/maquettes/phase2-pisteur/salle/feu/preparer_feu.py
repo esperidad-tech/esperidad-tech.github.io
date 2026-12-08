@@ -35,7 +35,9 @@ M = (A @ np.linalg.inv(Wv))[:2]                                                 
 def poser(f): return cv2.warpAffine(f, M, (OW, OH), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 OUTF = [poser(f) for f in FR]
 cv2.imwrite(os.path.join(OUT, 'feu-ref.jpg'), OUTF[0], [cv2.IMWRITE_JPEG_QUALITY, 92])
+REFAIRE = not os.path.exists(os.path.join(OUT, 'feu.mp4')) or '--videos' in sys.argv   # (les vidéos ne changent pas : on ne les refait qu'à la demande)
 def ecrire(nom, args):
+    if not REFAIRE: return
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', '%dx%d' % (OW, OH), '-r', '24', '-i', '-'] + args + [os.path.join(OUT, nom)], stdin=subprocess.PIPE)
     for f in OUTF: p.stdin.write(f.tobytes())
     p.stdin.close(); p.wait()
@@ -63,7 +65,38 @@ for j in range(CH.shape[1]):
             ARR[j, i] = round(k0 / fps, 2); FIN[j, i] = round(k1 / fps, 2)
 pris = ARR >= 0
 print('cases du sol prises par le feu : %.0f %%' % (100 * pris[dans].mean()), '; arrivée : %.2f à %.2f s' % (ARR[pris].min(), ARR[pris].max()), '; fin : %.2f à %.2f s' % (FIN[pris].min(), FIN[pris].max()))
-J = {'source': 'higgsfield seedance_2_5 b13cbde7-403a-49c3-ba5e-9d10729bf5e3', 'fps': fps, 'images': len(FR), 'duree': round(len(FR) / fps, 3),
-     'pas': PAS, 'x0': S['x0'], 'y0': S['y0'], 'nx': len(xs), 'ny': len(ys), 'arr': ARR.flatten().tolist(), 'fin': FIN.flatten().tolist(), 'lumiere': LUM}
+# ---------- le temps du jeu (Romain, 8 déc., 9 h 55 : « utilise la vidéo où […] c'est comme de la lave qui passe autour des éléments, une rivière
+# de feu ; et après tu fais disparaître le feu petit à petit, […] par une transition venant du haut vers le bas ; pas une ligne droite : une
+# courbe un peu toute biscornue ») ----------
+# s : le temps du feu, depuis qu'il part du palier. La vidéo : T0 + s ; à partir de S1 (la salle est pleine), elle défile deux fois moins vite
+# (K) : la lave reste vivante pendant que le rideau l'efface. Le rideau : une courbe qui ondule, du haut de l'image vers le bas, de SW à SW+DW ;
+# au-dessus d'elle, plus de feu. Ses ondes : (hauteur en pixels de la vidéo, longueur d'onde, phase, vitesse de dérive).
+T0, S1, K = 1.0, 3.4, 0.5
+RID = {'sw': 3.5, 'dw': 2.4, 'y0': 160.0, 'y1': 1000.0, 'plume': 26.0,
+       'ondes': [[30, 760, 1.3, 0.35], [17, 310, 4.1, -0.6], [9, 127, 0.4, 1.1], [4.5, 53, 2.2, -1.7]]}
+def tv(s): return T0 + s if s <= S1 else T0 + S1 + (s - S1) * K
+def courbe(s, x):
+    b = RID['y0'] + np.clip((s - RID['sw']) / RID['dw'], 0, 1) * (RID['y1'] - RID['y0']) if s >= RID['sw'] else -1e4
+    return b + sum(A * np.sin(2 * np.pi * x / L + ph + v * s) for A, L, ph, v in RID['ondes'])
+UH = U.astype(np.float64); VH = V.astype(np.float64)   # (la case, en pixels de la vidéo du jeu)
+ARS = np.where(pris, np.where(ARR <= T0 + S1, ARR - T0, S1 + (ARR - T0 - S1) / K), -1.0)   # (l'heure de la vidéo, ramenée au temps du jeu)
+FS = np.full_like(ARS, -1.0)
+st = np.arange(0, RID['sw'] + RID['dw'] + 0.6, 0.02)
+for s_ in st:   # (le rideau passe la case : le feu s'y éteint)
+    y = courbe(s_, UH); passe = pris & (FS < 0) & (y >= VH)
+    FS[passe] = round(float(s_), 2)
+FS[pris & (FS < 0)] = round(float(st[-1]), 2)
+FS = np.maximum(FS, ARS + 0.3)
+DUREE = round(RID['sw'] + RID['dw'] + 0.35, 2)
+# la lumière du feu, toutes les 0,05 s : la vidéo, et la part de la salle que le rideau n'a pas encore éteinte
+LS = []
+for s_ in np.arange(0, DUREE + 0.05, 0.05):
+    k = min(len(LUM) - 1, int(round(tv(s_) * fps))); reste = ((FS > s_) & pris).sum() / max(1, pris.sum())
+    LS.append(round(float(LUM[k] * (reste if s_ >= RID['sw'] else 1.0)), 3))
+print('le feu, en temps du jeu : arrivée %.2f à %.2f s, fin %.2f à %.2f s, durée %.2f s' % (ARS[pris].min(), ARS[pris].max(), FS[pris].min(), FS[pris].max(), DUREE))
+J = {'source': 'higgsfield seedance_2_5 b13cbde7-403a-49c3-ba5e-9d10729bf5e3', 'fps': fps, 'images': len(FR), 'video': round(len(FR) / fps, 3),
+     'T0': T0, 'S1': S1, 'K': K, 'rideau': RID, 'duree': DUREE, 'ow': OW, 'oh': OH,
+     'pas': PAS, 'x0': S['x0'], 'y0': S['y0'], 'nx': len(xs), 'ny': len(ys), 'arr': ARS.flatten().round(2).tolist(), 'fin': FS.flatten().round(2).tolist(),
+     'dl': 0.05, 'lumiere': LS}
 json.dump(J, open(os.path.join(OUT, 'feu.json'), 'w'), separators=(',', ':'))
-print('lumière', LUM[::12]); print({f: os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT)})
+print('lumière', LS[::10]); print({f: os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT)})

@@ -116,7 +116,10 @@ body.combat #tiers{display:flex}
 #symb span{font-size:2.5rem;line-height:1.1}
 #symb small{font-size:1.05rem;color:#cfe6ff}
 #cri span{font-size:1.8rem;letter-spacing:3px}
-#cri .jaune{padding:8px 16px;font-size:1.1rem}
+#cri .jaune,#symb .jaune{padding:8px 16px;font-size:1.1rem}
+/* (8 déc.) à quatre (les tablettes reliées par la partition commune : le vrai Pisteur crie son code) ou essai seul (un faux Pisteur) */
+#bMode{position:fixed;right:calc(50% + 74px);bottom:calc(62px + env(safe-area-inset-bottom));z-index:7;padding:7px 13px;font-size:.92rem}
+body:not(.barde) #bMode,body.combat #bMode{display:none}
 #bPisteur{position:fixed;left:calc(14px + env(safe-area-inset-left));top:112px;z-index:7;display:none;background:rgba(10,16,30,.6);color:#f3e6c4;border:1px solid rgba(160,210,255,.7);border-radius:12px;padding:6px 12px;font-size:.95rem}
 #mort{position:fixed;left:50%;top:58%;transform:translate(-50%,-50%);width:86px;height:86px;border-radius:50%;z-index:8;display:none;--r:0;background:conic-gradient(#8dffb0 calc(var(--r) * 1turn),rgba(10,16,30,.62) 0);align-items:center;justify-content:center;font-size:2rem;pointer-events:none;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
 #mort::after{content:'💫';display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:rgba(8,12,24,.9)}
@@ -135,6 +138,13 @@ body.combat #tiers{display:flex}
 #menu .rang{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #fin .titre{font-size:3.2rem}
 #finT{font-size:1.25rem;letter-spacing:1px;white-space:pre}
+/* (Romain, 8 déc. matin, à la voix) le code bon : « Attends tes amis », un gros bouton jaune « GO ! » ; 🔊 pour le texte */
+#amis{position:fixed;inset:0;z-index:35;display:none;align-items:center;justify-content:center;background:rgba(4,6,12,.62)}
+#amis .boite{position:relative;max-width:min(560px,86vw);background:#101828;border:2px solid #ffd23a;border-radius:20px;padding:20px 26px 22px;display:flex;flex-direction:column;align-items:center;gap:16px;color:#f3e6c4;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#amis .titre{font-size:1.8rem;font-weight:800;color:#ffd23a;margin-right:34px}
+#amis p{margin:0;font-size:1.2rem;line-height:1.4}
+#amis #aGo{font-size:2rem;padding:14px 56px;border-radius:20px}
+#amis #aLire{position:absolute;top:10px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(243,212,138,.6);background:rgba(20,28,48,.92);font-size:1.3rem;padding:0}
 </style>
 </head>
 <body>
@@ -165,15 +175,17 @@ body.combat #tiers{display:flex}
 <button id="bParle">🗣 Grosbec</button>
 <div id="lance"><span></span><i></i></div>
 <button id="bCombat" class="jaune">▶ Combat</button>
+<button id="bMode" class="gris">👥 À quatre</button>
 <button id="bPause" aria-label="Pause">⏸</button>
 <div id="tiers"><i></i><i></i><i></i></div>
-<div id="symb"><span></span><small>Crie-le !</small></div>
+<div id="symb"><span></span><small>Crie-le !</small><button class="jaune" id="bCode2" hidden>Code</button></div>
 <div id="cri"><span></span><button class="jaune" id="bCode">Code</button></div>
 <button id="bPisteur">🗡️ Pisteur</button>
 <div id="mort"></div>
 <div id="eclair"></div>
 <div id="cote"></div>
 <div id="code"><div class="boite"><div class="cri"></div><div class="cases"><i></i><i></i><i></i></div><div class="touches"></div><div class="bas"><button class="gris" id="cEfface" aria-label="Effacer">⌫</button><button class="gris" id="cFerme" aria-label="Fermer">✕</button></div></div></div>
+<div id="amis"><div class="boite"><button id="aLire" aria-label="Lire le texte">🔊</button><div class="titre">Attends tes amis !</div><p>Quand le Pisteur crie « 3, 2, 1… GO ! », tout le monde repart en même temps.</p><button class="jaune" id="aGo">GO !</button></div></div>
 <div id="menu"><button class="jaune" id="mReprendre">▶ Reprendre</button><div class="rang"><button class="gris" data-t="1">Tiers 1</button><button class="gris" data-t="2">Tiers 2</button><button class="gris" data-t="3">Tiers 3</button></div><div class="rang"><button class="gris" id="mVie">Vie : 1000</button><button class="gris" id="mPisteur">Pisteur : 15 s</button><button class="gris" id="mSon">🔊 Son : oui</button></div><button class="gris" id="mArret">✕ Arrêter</button></div>
 <div id="fin"><div class="titre">🏆</div><div id="finT"></div><button class="jaune" id="fRejouer">▶ Rejouer</button></div>
 <button id="bPortes">🚪 Renforts</button>

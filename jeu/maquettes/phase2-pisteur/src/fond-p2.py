@@ -8,21 +8,25 @@
 #     coupée derrière les abris (un bord de flammes vivant) ; avant, les abris s'éclairent en bleu ;
 #  3. la danse des anneaux : l'énergie rouge et dorée qui court dans le sol, comme la danse de l'autre phase 2.
 
+import json as _json, os as _os
+_F = _json.load(open(_os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), 'salle', 'site', 'feu', 'feu.json')))
+RIDEAU = '      float p2onde(float x, float s){ return ' + ' + '.join('%.3f * sin(%.6f * x + %.3f + %.3f * s)' % (A, 6.283185 / L, ph, v) for A, L, ph, v in _F['rideau']['ondes']) + '; }\n'
+
 def appliquer(mj, rep):
     # --- les nouvelles entrées du fond ---
     mj = rep(mj, "anim: { value: anim }, cr: { value: CRv }, crc: { value: CRc }, fl: { value: FLv } },",
              "anim: { value: anim }, cr: { value: CRv }, crc: { value: CRc }, fl: { value: FLv },\n"
              "      p2c: { value: new THREE.Vector3(SJ.cx, SJ.xoff, SJ.dmax) }, p2vid: { value: P2VIDE }, p2ref: { value: P2VIDE }, p2abri: { value: P2VIDE },\n"
-             "      p2v: { value: new THREE.Vector4(0, 0, 0, 0) }, p2an: { value: new THREE.Vector4(0, 0, 0, 0) }, p2anB: { value: new THREE.Vector4(0, 0, 0, 5) }, p2box: { value: new THREE.Vector4(-2, 0, 36, 23) } },")
+             "      p2v: { value: new THREE.Vector4(0, 0, 0, 0) }, p2an: { value: new THREE.Vector4(0, 0, 0, 0) }, p2anB: { value: new THREE.Vector4(0, 0, 0, 5) }, p2box: { value: new THREE.Vector4(-2, 0, 36, 23) }, p2rid: { value: new THREE.Vector4(-1e4, 0, 26, 0) } },")
     mj = rep(mj, "  const P0 = SJ.portes[0], P1 = SJ.portes[1];",
              "  const P2VIDE = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); P2VIDE.needsUpdate = true;\n  const P0 = SJ.portes[0], P1 = SJ.portes[1];")
     mj = rep(mj, "uniform sampler2D anim; uniform vec4 cr[6]; uniform vec3 crc[6]; uniform vec4 fl[4]; varying vec2 vU;\n      void main(){",
              "uniform sampler2D anim; uniform vec4 cr[6]; uniform vec3 crc[6]; uniform vec4 fl[4]; varying vec2 vU;\n"
-             "      uniform vec3 p2c; uniform sampler2D p2vid; uniform sampler2D p2ref; uniform sampler2D p2abri; uniform vec4 p2v; uniform vec4 p2an; uniform vec4 p2anB; uniform vec4 p2box;\n"
+             "      uniform vec3 p2c; uniform sampler2D p2vid; uniform sampler2D p2ref; uniform sampler2D p2abri; uniform vec4 p2v; uniform vec4 p2an; uniform vec4 p2anB; uniform vec4 p2box; uniform vec4 p2rid;\n"
              "      vec3 p2lin(vec3 c){ return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }\n"
              "      float p2h(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }\n"
              "      float p2n(vec2 q){ vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f); return mix(mix(p2h(i), p2h(i + vec2(1.0, 0.0)), f.x), mix(p2h(i + vec2(0.0, 1.0)), p2h(i + vec2(1.0, 1.0)), f.x), f.y); }\n"
-             "      float p2fbm(vec2 q){ float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += a * p2n(q); q = q * 2.07 + vec2(1.7, 9.2); a *= 0.5; } return s / 0.9375; }\n"
+             + RIDEAU +
              "      void main(){")
     # --- 1. les lumières naturelles ---
     a = """        for (int i = 0; i < 6; i++) {
@@ -72,6 +76,8 @@ def appliquer(mj, rep):
             vec2 vu = vec2(clamp(p.x / img.x, 0.0, 1.0), 1.0 - clamp(p.y / img.y, 0.0, 1.0));
             vec3 vb = texture2D(p2vid, vu).rgb, rb = texture2D(p2ref, vu).rgb, dd = abs(vb - rb);
             vec3 vf = p2lin(vb); const vec3 LU = vec3(0.2126, 0.7152, 0.0722);
+            // le rideau : le feu s'efface du haut de l'image vers le bas, sous une courbe biscornue (en pixels de la vidéo : la peinture à moitié de taille)
+            vec2 ph = p * 0.5; float yr = p2rid.x + p2onde(ph.x, p2rid.y), wr = p2rid.w > 0.5 ? smoothstep(yr - p2rid.z, yr + p2rid.z, ph.y) : 1.0;
             // (la lumière du feu : le rapport de clarté entre la vidéo et sa première image, teinté de feu — jamais par couleur :
             //  sinon les colonnes verdissaient)
             float lr = clamp((dot(vf, LU) + 0.02) / (dot(p2lin(rb), LU) + 0.02), 0.8, 2.6);
@@ -81,28 +87,16 @@ def appliquer(mj, rep):
               // l'abri : toujours un peu plus petit que dans les règles (on n'y croit jamais à tort) ; son bord ondule
               float seuil = 0.68 + 0.26 * (p2n(gq * 1.9 + vec2(0.0, -temps * 1.6)) - 0.5) + 0.1 * (p2n(gq * 5.3 - temps * 2.7) - 0.5);
               float dans = 1.0 - smoothstep(seuil - 0.04, seuil + 0.04, sa);
-              c *= mix(vec3(1.0), g3, p2v.x * 0.7 * (1.0 - dans));                  // (dans l'abri : la lumière du feu tout autour)
-              // le feu : le mouvement de la vidéo (son front, ses vagues), peint en vraies flammes — du rouge sombre au jaune —, avec des
-              // volutes qui tournent et des veines claires qui coulent vers nous (le feu vient du fond de la salle)
-              vec2 fq = gq * 0.9;
-              vec2 wq = vec2(p2fbm(fq + vec2(0.0, -temps * 0.6)), p2fbm(fq + vec2(5.2, 1.3) - vec2(temps * 0.25, temps * 0.45)));
-              float fd = p2fbm(gq * 1.6 + wq * 2.2 - vec2(0.0, temps * 1.5));
-              float ve = 1.0 - abs(2.0 * p2fbm(gq * 2.4 + wq * 1.5 + vec2(3.1, -temps * 2.2)) - 1.0); ve = ve * ve * ve * ve; ve *= ve;
-              float lv = dot(vb, vec3(0.299, 0.587, 0.114));
-              float heat = clamp((lv - 0.3) * 1.25 + (fd - 0.5) * 0.95 + ve * 0.5, 0.0, 1.0);
-              vec3 ra = mix(vec3(0.16, 0.01, 0.0), vec3(0.6, 0.07, 0.0), smoothstep(0.0, 0.3, heat));
-              ra = mix(ra, vec3(0.95, 0.24, 0.01), smoothstep(0.25, 0.55, heat));
-              ra = mix(ra, vec3(1.0, 0.5, 0.07), smoothstep(0.5, 0.78, heat));
-              ra = mix(ra, vec3(1.0, 0.82, 0.38), smoothstep(0.78, 1.0, heat));
-              vec3 fe = mix(vf * 0.85, ra, 0.78) * (0.92 + 0.12 * sin(temps * 11.0 + fd * 6.0));
-              c = mix(c, fe, m * dans * p2v.x);
-              c += vec3(1.0, 0.58, 0.16) * m * (1.0 - m) * 2.2 * dans * p2v.x;   // (le front du feu brille)
-              // le bord de l'abri : une flamme qui vit, côté feu
-              float bord = exp(-pow((sa - seuil + 0.05) / 0.09, 2.0)) * m * p2v.x * p2v.z;
-              c += vec3(1.0, 0.48, 0.08) * 1.3 * bord * (0.4 + 0.9 * p2n(gq * 4.0 + vec2(0.0, -temps * 5.0)));
+              c *= mix(vec3(1.0), g3, p2v.x * 0.7 * (1.0 - dans) * wr);             // (dans l'abri : la lumière du feu tout autour)
+              // (8 déc., Romain : « utilise la vidéo […] comme de la lave qui passe autour des éléments, une rivière de feu » ; ce que j'y avais
+              //  ajouté — des flammes peintes par-dessus — faisait « un mélange des deux » : c'est la vidéo, telle quelle)
+              c = mix(c, vf, m * dans * p2v.x * wr);
+              // le bord de l'abri : la lave qui en fait le tour (la couleur de la vidéo, un peu plus vive)
+              float bord = exp(-pow((sa - seuil + 0.05) / 0.08, 2.0)) * m * p2v.x * p2v.z * wr;
+              c += vf * 0.6 * bord;
             } else {
-              c *= mix(vec3(1.0), g3, p2v.x * (1.0 - an.b));
-              c *= 1.0 + vec3(0.55, 0.22, 0.05) * p2v.w * an.b;
+              c *= mix(vec3(1.0), g3, p2v.x * (1.0 - an.b) * wr);
+              c *= 1.0 + vec3(0.55, 0.22, 0.05) * p2v.w * an.b * wr;
             }
           }
           // la danse des anneaux : la place en arcs autour de lui ; tous brûlent d'énergie, sauf un (comme la danse de l'autre phase 2)

@@ -22,11 +22,21 @@ with sync_playwright() as p:
         for k in range(n):
             pg.evaluate('__pt.pas(10)')
             if garder: E(garder)
+    E("PH2.aQuatre=false;")   # (essai tout seul : le faux devant crie ; à quatre, plus bas)
+    # (8 déc.) la partition commune : la première nappe de feu tombe à l'heure de la première vague de ceux de devant
+    W0 = J('PH2.part.vagues[0]'); vu = {}
+    for k in range(int((W0['feu'] + 1) * 6)):
+        pg.evaluate('__pt.pas(10)')
+        if 'avert' not in vu and E('PH2.avert'): vu['avert'] = E('PH2.hor')
+        if 'vg' not in vu and J('PH2.vg') is not None: vu['vg'] = E('PH2.hor') - E('PH2.vg.t')
+    verif('la nappe de feu part à l\'heure de la partition (à 0,2 s près)', 'vg' in vu and abs(vu['vg'] - W0['feu']) < 0.2, [W0, vu])
+    verif('« Cache-toi ! » 2,6 s avant', 'avert' in vu and abs(vu['avert'] - (W0['feu'] - 2.6)) < 0.25, vu.get('avert'))
+    verif('les symboles de la console = ceux de devant (partition)', J('p2Attendu()') == J("(()=>{const S=PARTITION.partition(1).symboles;return[S.barde,S.sage,S.alchimiste];})()"), J('p2Attendu()'))
     st = J('{etat:PH2.etat,tiers:PH2.tiers,P:[P.x,P.y,P.ombre]}')
-    verif('départ : tiers 1, chasse, dans l\'abri, dans l\'ombre', st['etat'] == 'chasse' and st['tiers'] == 1 and st['P'][2], st)
+    verif('tiers 1, chasse', st['etat'] == 'chasse' and st['tiers'] == 1, st)
+    n1 = E("G.length+file.length"); verif("une escouade est entrée tout de suite", n1 >= 2, n1)
     E("P.x=15.9+DX;P.y=21.3;")
-    jouer(4.5); n1 = E("G.length+file.length"); verif("une escouade entre tout de suite (≈ 3 s)", n1 >= 2, n1)
-    jouer(29); verif('une deuxième escouade au bout de 30 s', E('renforts.length') == 2, E('renforts.length'))
+    jouer(17.5); verif('une deuxième escouade au bout de 30 s', E('renforts.length') == 2, E('renforts.length'))
     jouer(31 * 2.2)
     verif('quatre escouades au plus', E('escVivantes()') <= 4, [E('escVivantes()'), E('renforts.length')])
     verif('le faux devant a crié ses symboles (90 s)', J('PH2.sym') is not None, J('PH2.sym'))
@@ -54,10 +64,15 @@ with sync_playwright() as p:
     for k in range(80):
         if E("PH2.etat") != 'frappe': break
         E("P.x=ARMD.x;P.y=ARMD.y+ARMD.r+0.9;P.fa=-Math.PI/2;__pt.appui(1)"); jouer(0.35); coups += 1
-    verif('200 points à la dague : son code apparaît', E('PH2.etat') == 'donne' and J('PH2.code') is not None, [coups, E('ARMD.hp'), J('PH2.code')])
-    verif('son code est montré', pg.evaluate("document.getElementById('p2code').classList.contains('on')"))
-    jouer(7.5); verif('les trois de devant tapent son code : on change de tiers', E('PH2.etat') == 'transfo', E('PH2.etat'))
-    jouer(3.5); verif('tiers 2', E('PH2.tiers') == 2 and E('PH2.etat') == 'chasse', [E('PH2.tiers'), E('PH2.etat')])
+    verif('200 points à la dague : tout s\'arrête, son code apparaît', E('PH2.etat') == 'amis' and J('PH2.code') is not None, [coups, E('ARMD.hp'), J('PH2.code')])
+    verif('son code = celui qu\'attendent ceux de devant (partition)', J('PH2.code') == J('PARTITION.partition(1).pisteur'), J('PH2.code'))
+    verif('son code et le bouton GO sont montrés', pg.evaluate("document.getElementById('p2code').classList.contains('on')&&!!document.getElementById('p2go')"))
+    E("(()=>{const g=nouveauGolem('chien',P.x+3,P.y,P.x+3,P.y,{grp:97});g.etat='normal';G.push(g);})()"); g0 = J("(()=>{const g=G.find(o=>o.grp===97);return[g.x,g.y]})()")
+    jouer(7.5); verif('tout reste figé jusqu\'au GO (le garde ne bouge pas)', E('PH2.etat') == 'amis' and J("(()=>{const g=G.find(o=>o.grp===97);return[g.x,g.y]})()") == g0, E('PH2.etat'))
+    E("for(const g of G){g.etat='mort';g.t=9;}G=[];")
+    pg.evaluate("document.getElementById('p2go').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
+    verif('GO : Grosbec se relève, l\'heure du tiers repart', E('PH2.etat') == 'transfo' and E('PH2.hor') < 0.1, [E('PH2.etat'), E('PH2.hor')])
+    jouer(2.5); verif('tiers 2 (2,2 s après le GO)', E('PH2.tiers') == 2 and E('PH2.etat') == 'chasse', [E('PH2.tiers'), E('PH2.etat')])
     # les orbes
     E("P.x=15.9+DX;P.y=21.3;"); jouer(13)
     o = J('PH2.orbe'); verif('une orbe tombe devant Grosbec', o is not None, o)
@@ -78,12 +93,12 @@ with sync_playwright() as p:
         pg.evaluate('__pt.invincible(true)')
     # la vague de flammes (tiers 2 aussi)
     pg.evaluate('__pt.invincible(false)')
-    E("for(const g of G){g.etat='mort';g.t=9;}G=[];PH2.vagueT=0.01;PH2.avert=1;P.hp=100;P.x=TP.ax+5;P.y=9;P.ombre=false;")
+    E("for(const g of G){g.etat='mort';g.t=9;}G=[];PH2.vg=null;PH2.hor=PH2.part.vagues[PH2.iv].feu-0.05;P.hp=100;P.x=TP.ax+5;P.y=9;P.ombre=false;")
     jouer(4, "P.x=TP.ax+5;P.y=9;")
     hp = E('P.hp'); verif('la vague de flammes brûle à découvert', hp < 100, hp)
     # derrière une colonne
     col = J("OBS.find(o=>o.k==='pilier'&&o.y>9&&o.y<12&&o.x>TP.ax)")
-    E("PH2.vg=null;PH2.vagueT=0.01;PH2.avert=1;P.hp=100;")
+    jouer(4); E("PH2.vg=null;PH2.hor=PH2.part.vagues[PH2.iv].feu-0.05;P.hp=100;")
     pos = E("(()=>{const o=OBS.find(o=>o.k==='pilier'&&o.y>9&&o.y<12&&o.x>TP.ax),a=Math.atan2(o.y-TP.ay,o.x-TP.ax),d=Math.hypot(o.x-TP.ax,o.y-TP.ay)+o.r+0.55;return [TP.ax+Math.cos(a)*d,TP.ay+Math.sin(a)*d];})()")
     E("P.x=%f;P.y=%f;" % tuple(pos)); verif('derrière la colonne : à l\'abri (calcul)', E("abrite(P.x,P.y)"), pos)
     jouer(4, "P.x=%f;P.y=%f;" % tuple(pos))
@@ -97,7 +112,7 @@ with sync_playwright() as p:
     # le tiers 3 : la danse des anneaux, le colosse
     pg.evaluate('__pt.invincible(true)')
     E("__pt.suivant()"); verif('essai : tiers 3', E('PH2.tiers') == 3)
-    E("PH2.danseT=0.01;P.x=15.9+DX;P.y=21.3;"); jouer(0.2)
+    E("PH2.hor=PH2.part.danses[0]-0.01;P.x=15.9+DX;P.y=21.3;"); jouer(0.2)
     verif('la danse des anneaux commence', J('PH2.danse') is not None)
     E("(()=>{const g=nouveauGolem('dalle',TP.ax+3,TP.ay+6,TP.ax+3,TP.ay+6,{grp:98});g.etat='normal';G.push(g);})()")
     r0 = E("anneauDe(G[G.length-1].x,G[G.length-1].y)")
@@ -110,8 +125,13 @@ with sync_playwright() as p:
     E("p2Crier();for(let i=0;i<3;i++)p2Taper(PH2.sym[i]);"); E("PH2.ouvert=true;for(let i=0;i<3;i++)p2Taper(PH2.sym[i]);")
     if E('PH2.etat') == 'frappe':
         E("ARMD.hp=10;"); E("blesserArmure(20,'dague')")
-    jouer(14)
+    jouer(1); E("p2Go()"); jouer(14)
     verif('tiers 3 fini : Grosbec tombe, la victoire', E('PH2.fini') and E('etatJeu') in ('gagne', 'fin'), [E('PH2.etat'), E('etatJeu')])
     print('erreurs de la page :', err[:6])
+    # à quatre : personne ne crie ; la console attend quand même, et prend les symboles de la partition
+    E("demarrer(0,false);"); pg.evaluate('__pt.figer(true)'); E("PH2.aQuatre=true;P.x=TP.cx;P.y=TP.cy;"); jouer(0.4, "P.x=TP.cx;P.y=TP.cy;")
+    verif('à quatre : la console attend sans cri', E('PH2.ouvert') and J('PH2.sym') is None and not pg.evaluate("document.getElementById('p2console').classList.contains('attend')"))
+    E("for(const s of p2Attendu())p2Taper(s);"); verif('à quatre : les symboles de ceux de devant ouvrent le dos de Grosbec', E('PH2.etat') == 'frappe', E('PH2.etat'))
+    verif('à quatre : le faux devant ne crie jamais', not pg.evaluate("document.getElementById('p2devant').classList.contains('on')"))
     print('\n%d bons, %d ratés' % (len(ok), len(ko)), ko)
     b.close()

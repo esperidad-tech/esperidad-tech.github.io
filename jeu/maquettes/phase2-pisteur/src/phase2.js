@@ -8,8 +8,14 @@
    devant tapent ; trois tiers (les orbes au 2e, cuirassés, un colosse et la danse des anneaux au 3e) ; la mort (10 s, il garde ce qu'il
    a fait, il revient dans l'ombre, dans un coin où les golems ne vont pas) ; les bandages illimités ; la vague de flammes (les trois de
    devant le préviennent ; il se cache derrière les murs ; les golems ne craignent pas le feu).
-   LES TROIS DE DEVANT NE SONT PAS LÀ (une tablette seule) : un « faux devant » crie ses trois symboles au bout d'un moment (réglable dans
-   la pause, ou au bouton), puis tape le code du Pisteur quelques secondes après qu'il l'a montré.
+   RELIÉE AUX TROIS AUTRES (Romain, 8 déc., 9 h 55 : « il faut que la phase 2 du Pisteur soit reliée avec la phase 2 des autres ; il faut
+   exactement le même timer pour les flammes ») : la partition commune (essai-3d/src/partition.js) dit, à la seconde près depuis le GO,
+   quand la nappe de feu arrive (la vague de lave de ceux de devant) et quand les anneaux dansent ; elle donne aussi les codes : la console
+   attend les symboles de ceux de devant, et son code à lui est celui qu'ils attendent. « Dès qu'il a détruit Grosbec, tout s'arrête » :
+   son code s'affiche, on attend que tout le monde l'ait tapé, puis tout le monde touche GO en même temps (« 3, 2, 1… GO ! ») : tout le
+   monde repart synchronisé.
+   À QUATRE (le départ le propose) : personne ne crie à sa place ; on lui dit les symboles à voix haute. ESSAI TOUT SEUL : un « faux devant »
+   crie leurs symboles au bout d'un moment (réglable dans la pause, ou au bouton).
    (R) = Romain ; (C) = choix de Claude, à régler en jouant. Les règles du combat de la phase 1 ne changent pas (les golems, l'ombre, la dague…). */
 const P2P={
   escouade:30,maxEsc:4,                      /* (R) une nouvelle escouade toutes les 30 s ; quatre au plus dans la salle, la suivante attend derrière la porte */
@@ -19,14 +25,16 @@ const P2P={
   aura:20,                                   /* (C) 20 points par seconde dans l'aura de feu (R : « elle l'empêche de s'approcher ») */
   armure:200,                                /* (R) 200 points à la dague (10 s à 20 points par seconde), à chaque tiers */
   mort:10,                                   /* (R) il revient au bout de 10 s, dans l'ombre */
-  vague:{tous:[40,55],annonce:2.6,t0:1.0,dps:30,max:60,gdps:30,gmax:90,v:9,brule:1.6},   /* (R) prévenu par ceux de devant ; (R, 6 déc., 17 h 56) les gardes aussi s'abritent, sinon le feu les blesse.
-     (C) toutes les 40 à 55 s, 2,6 s de préavis ; la nappe de feu suit sa vidéo (salle/feu/feu.json : quand le feu arrive et s'éteint, case par case ;
-     t0 : on la prend 1 s après son début, quand le feu jaillit) ; 30 par seconde, 60 au plus par vague pour le Pisteur, 90 pour un garde */
+  vague:{annonce:2.6,dps:30,max:60,gdps:30,gmax:90,v:9,brule:1.6},   /* (R) prévenu par ceux de devant ; (R, 6 déc., 17 h 56) les gardes aussi s'abritent, sinon le feu les blesse.
+     (R, 8 déc.) à l'heure de la vague de ceux de devant (la partition) ; (C) 2,6 s de préavis ; la nappe suit sa vidéo (salle/feu/feu.json : quand le feu
+     arrive et quand le rideau l'efface, case par case) ; 30 par seconde, 60 au plus par vague pour le Pisteur, 90 pour un garde */
   orbe:{tous:[22,32],vie:10,bonus:20,boom:20,rayon:2.4,premiere:12},   /* (R) 10 s avant d'exploser (20 points), sa dague ×2 pendant 20 s ; (C) une orbe toutes les 22 à 32 s */
-  danse:{tous:60,dure:20,premiere:30,n:5,w:3.6,alerte:0.6,degat:30,motif:[0,1,2,3,4,3,2,1,0]},   /* (R) 1 par minute, 20 s, 30 par anneau, les gardes dansent aussi ; (C) 5 anneaux de 3,6 pas */
+  danse:{dure:20,n:5,w:3.6,alerte:0.6,degat:30,motif:[0,1,2,3,4,3,2,1,0]},   /* (R) 20 s, 30 par anneau, les gardes dansent aussi ; (R, 8 déc.) en même temps que chez ceux de devant (la partition) ; (C) 5 anneaux de 3,6 pas */
+  transfo:2.2,                               /* (le GO d'un tiers : Grosbec se relève 2,2 s, comme chez ceux de devant — essai-3d P2R.transfo) */
   colosse:0.5                                /* (R) un seul colosse, au milieu du troisième tiers */
 };
-const SYMS=['🌙','⭐','☀️','🔑','🍄','🐟','🌳','🔔','🎩','❤️','🔥','🐱'];   /* (les mêmes que ceux de devant : essai-3d, SYMS) */
+const SYMS=PARTITION.SYMS;   /* (les mêmes que ceux de devant : la partition commune) */
+const PART=PARTITION;
 const HEROS=[{n:'Barde',e:'🎸'},{n:'Sage',e:'🦉'},{n:'Alchimiste',e:'⚗️'}];
 /* les escouades de chaque tiers, de la plus simple à la plus dure (C) ; « mortier » : il prend un poste */
 const ESCOUADES={
@@ -45,9 +53,17 @@ const TP=(()=>{const T=MO.temple,g=T.grosbec;return{gx:g.x+DX,gy:g.y,porte0:g.po
 /* le dos de l'armure : une cible pour la dague, quand le code est tapé (comme un golem, mais il n'est pas dans G) */
 const ARMD={type:'colosse',nom:'armure',T:{h:5.5,armure:false,reac:9,r:1.3},x:TP.gx,y:0.95,z:0,r:1.25,hp:200,max:200,etat:'normal',fantome:false,flash:0,grp:-1,su:{x:0,y:0},suT:0,mode:'ronde',sonne:0,reagit:0,excl:0,armureP2:true};
 const PH2={tiers:1,etat:'chasse',tT:0,escT:2,sym:null,symT:-9,saisie:[],code:null,donneT:0,transT:0,mortT:0,auraK:1,auraTic:0,etourdi:0,
-  vg:null,vagueT:30,avert:0,orbe:null,orbeT:12,bonusT:0,danse:null,danseT:30,colosse:false,ouvert:false,rangEsc:0,nRoute:0,porteN:0,
+  vg:null,avert:0,orbe:null,orbeT:12,bonusT:0,danse:null,colosse:false,ouvert:false,rangEsc:0,nRoute:0,porteN:0,
+  go:null,hor:0,part:null,iv:0,id:0,aQuatre:true,suivant:1,
   stats:{erreurs:0,morts:0,tiers:[],debut:0},fini:false,cris:[],message:null,flashC:0,flashErr:0};
 window.PH2=PH2;window.TP=TP;window.ARMD=ARMD;
+
+/* ---------------- l'horloge commune : les secondes vraies depuis le GO (pas le temps du jeu) ---------------- */
+function p2Go0(){PH2.go=performance.now();PH2.hor=0;}
+function p2Horloge(now){if(!fige&&PH2.go!=null)PH2.hor=(now-PH2.go)/1000;}   /* (appelée à chaque image ; en essai figé, majVagues l'avance avec le jeu) */
+try{const a=localStorage.getItem('p2pisteur_aquatre');if(a!==null)PH2.aQuatre=a==='1';}catch(e){}
+/* le code que la console attend : les symboles du Barde, du Sage et de l'Alchimiste (la partition) */
+const p2Attendu=()=>{const S=PART.partition(PH2.tiers).symboles;return[S.barde,S.sage,S.alchimiste];};
 
 /* ---------------- les escouades ---------------- */
 function escVivantes(){let n=0;for(const b of renforts){if(b.morte)continue;if(G.some(g=>g.grp===b.id&&g.etat!=='mort')||file.some(s=>s.spec.grp===b.id))n++;else b.morte=true;}return n;}
@@ -66,9 +82,10 @@ function lancerEscouade(liste,force){
 
 /* ---------------- les tiers ---------------- */
 function debutTiers(n){
-  Object.assign(PH2,{tiers:n,etat:'chasse',tT:0,escT:1.2,sym:null,saisie:[],code:null,donneT:0,transT:0,etourdi:0,vg:null,avert:0,orbe:null,danse:null,colosse:false,rangEsc:0,derEsc:-1});
-  PH2.vagueT=n<3?rnd(P2P.vague.tous[0],P2P.vague.tous[1])*0.6:1e9;
-  PH2.orbeT=n===2?P2P.orbe.premiere:1e9;PH2.danseT=n===3?P2P.danse.premiere:1e9;
+  Object.assign(PH2,{tiers:n,etat:'chasse',tT:0,escT:1.2,sym:null,saisie:[],code:null,donneT:0,transT:0,etourdi:0,vg:null,avert:0,orbe:null,danse:null,colosse:false,rangEsc:0,derEsc:-1,
+    part:PART.partition(n),iv:0,id:0});
+  if(PH2.go==null)p2Go0();   /* (l'heure du tiers part de son GO ; « Essai : tiers suivant » repart de maintenant) */
+  PH2.orbeT=n===2?P2P.orbe.premiere:1e9;
   ARMD.hp=ARMD.max=P2P.armure;ARMD.etat='normal';
   P.cartes={fleche:1,sifflet:1,cape:1};                                 /* (C) les trois cartes dorées reviennent à chaque tiers */
   PH2.stats.tiers.push({debut:tReel});
@@ -86,25 +103,25 @@ function demarrerVague(i){
   /* il entre dans le temple par son abri, en bas à droite, dans l'ombre */
   P.x=TP.dep[0];P.y=TP.dep[1];P.lx=P.x;P.ly=P.y;P.vx3=null;P.fa=-Math.PI/2;P.ombre=true;P.ombreCD=0;P.fondu=1;
   P.bandages=REG.bandage.nb;
-  debutTiers(i+1);
+  p2Go0();debutTiers(i+1);   /* (le bouton de départ : le GO du premier tiers, en même temps sur les quatre tablettes) */
 }
 function passerVague(){   /* (la pause : « essai, tiers suivant ») */
   for(const g of G)if(g.etat!=='mort'){g.etat='mort';g.t=0;g.zone=null;}file=[];for(const b of renforts)b.morte=true;javs=[];obus=[];
-  if(PH2.tiers<3)debutTiers(PH2.tiers+1);else p2Victoire();
+  if(PH2.tiers<3){p2Go0();debutTiers(PH2.tiers+1);}else p2Victoire();
 }
 
 /* ---------------- les trois de devant (faux) : leurs symboles, puis le code du Pisteur ---------------- */
 function p2Crier(){
   if(PH2.sym||PH2.etat!=='chasse')return;
-  let c;do{c=[0,0,0].map(()=>SYMS[Math.floor(Math.random()*SYMS.length)]);}while(c[0]===c[1]&&c[1]===c[2]);
+  const c=p2Attendu();   /* (les mêmes que sur les tablettes de devant : la partition) */
   PH2.sym=c;PH2.symT=tReel;son('choix');son('or');p2Ecrans();
   if(!PH2.ouvert)texte(P.x,P.y,2.5,'À la console !','#8ff0ff');   /* (6 déc. : « ne pas savoir quoi faire du code ») */
 }
 function p2Taper(s){
-  if(!PH2.ouvert||!PH2.sym||PH2.etat!=='chasse'||PH2.saisie.length>=3)return;
+  if(!PH2.ouvert||!(PH2.sym||PH2.aQuatre)||PH2.etat!=='chasse'||PH2.saisie.length>=3)return;   /* (à quatre : la console attend toujours ; on lui dit les symboles) */
   PH2.saisie.push(s);son('clic');
   if(PH2.saisie.length===3){
-    if(PH2.saisie.join('')===PH2.sym.join(''))p2CodeBon();
+    if(PH2.saisie.join('')===p2Attendu().join(''))p2CodeBon();
     else{
       /* (R) « à chaque erreur, ça fait apparaître une nouvelle vague » : une escouade de plus, tout de suite, et plus dure (au-delà des quatre) */
       PH2.stats.erreurs++;PH2.flashErr=1;PH2.saisie=[];son('refus');son('renfort',TP.cx,TP.cy);secousse(5);texte(P.x,P.y,2.3,'✗','#ff6a5a');
@@ -135,21 +152,24 @@ function blesserArmure(dmg,src){
   return true;
 }
 function p2Donne(){
-  /* les 200 points : son code à lui apparaît ; il le crie aux trois autres (ici, le faux devant le tape au bout de quelques secondes) */
-  let c;do{c=[0,0,0].map(()=>SYMS[Math.floor(Math.random()*SYMS.length)]);}while(c[0]===c[1]&&c[1]===c[2]);
-  PH2.etat='donne';PH2.code=c;PH2.donneT=P2P.donne;son('victoire');secousse(10);flashB=0.6;
+  /* les 200 points : son code à lui (la partition : celui que ceux de devant attendent). (R, 8 déc.) « Dès qu'il a détruit Grosbec, il y a tout
+     qui s'arrête, et tout le monde doit se resynchroniser » : le jeu se fige ; il crie son code ; quand tout le monde l'a tapé, GO, tous ensemble */
+  PH2.etat='amis';PH2.code=PART.partition(PH2.tiers).pisteur.slice();PH2.donneT=P2P.donne;son('victoire');secousse(10);flashB=0.6;
+  PH2.ouvert=false;PH2.saisie=[];
   PH2.stats.tiers[PH2.stats.tiers.length-1].frappe=tReel;
   if(window.P3D&&P3D.brise)P3D.brise(PH2.tiers);
   p2Ecrans();
 }
-function p2CodeTape(){
-  PH2.stats.tiers[PH2.stats.tiers.length-1].fin=tReel;
-  if(PH2.tiers>=3){p2Victoire();return;}
-  /* entre deux tiers : Grosbec se relève, gronde ; la bulle tombe devant ; le tiers suivant commence */
-  PH2.etat='transfo';PH2.transT=3.2;PH2.code=null;PH2.etourdi=0;son('gColosse4');secousse(6);
+function p2Go(){   /* le bouton GO (au « 3, 2, 1… GO ! ») : l'heure du tiers suivant part d'ici, sur les quatre tablettes */
+  if(PH2.etat!=='amis')return false;
+  PH2.stats.tiers[PH2.stats.tiers.length-1].fin=tReel;p2Go0();PH2.code=null;
+  if(PH2.tiers>=3){p2Victoire();return true;}
+  /* entre deux tiers : Grosbec se relève, gronde ; le tiers suivant commence (2,2 s : comme chez ceux de devant) */
+  PH2.etat='transfo';PH2.transT=P2P.transfo;PH2.etourdi=0;son('gColosse4');secousse(6);
   if(window.P3D&&P3D.colere)P3D.colere();
-  p2Ecrans();
+  p2Ecrans();return true;
 }
+const p2CodeTape=p2Go;   /* (l'ancien nom, pour les essais) */
 function p2Victoire(){
   PH2.etat='fin';PH2.fini=true;phase='fin';phaseT=0;PH2.code=null;PH2.etourdi=0;sortirOmbre('fin');
   for(const g of G)if(g.etat!=='mort'){g.etat='mort';g.t=0;g.zone=null;}
@@ -198,23 +218,27 @@ function abrite(x,y){
   for(const [r0,r1] of ABRIS[i].L)if(d>=r0-0.1&&d<=r1)return true;
   return false;
 }
-/* la nappe de feu de sa vidéo : brûle-t-il là (x, y : le jeu), à l'instant tw de la vidéo ? */
+/* la nappe de feu de sa vidéo : brûle-t-il là (x, y : le jeu), s secondes après que le feu est parti ? (salle/feu/feu.json : quand il arrive,
+   quand le rideau l'efface) */
 const FEU=MO.feu||null;
 function feuEn(x,y,tw){
-  if(!FEU){const V=P2P.vague,d=hyp(x-TP.ax,y-TP.ay),t=tw-V.t0;return y>TP.ay-0.1&&t>=d/V.v&&t<=d/V.v+V.brule;}
+  if(!FEU){const V=P2P.vague,d=hyp(x-TP.ax,y-TP.ay),t=tw;return y>TP.ay-0.1&&t>=d/V.v&&t<=d/V.v+V.brule;}
   const i=Math.floor((x-DX-FEU.x0)/FEU.pas),j=Math.floor((y-FEU.y0)/FEU.pas);
   if(i<0||j<0||i>=FEU.nx||j>=FEU.ny)return false;
   const k=j*FEU.nx+i,a=FEU.arr[k];return a>=0&&tw>=a&&tw<=FEU.fin[k];
 }
 function majVagueFeu(dt){
-  const V=P2P.vague;
-  if(PH2.etat==='chasse'&&PH2.tiers<3&&!PH2.vg&&!PH2.danse){
-    PH2.vagueT-=dt;
-    if(PH2.vagueT<=V.annonce&&!PH2.avert){PH2.avert=1;son('alerte');son('gColosse1');if(window.P3D&&P3D.pied)P3D.pied();p2Ecrans();}   /* (R) ceux de devant crient « Pisteur, cache-toi ! » */
-    if(PH2.vagueT<=0){PH2.vg={t:0,tic:0,pris:0};PH2.avert=0;PH2.vagueT=rnd(V.tous[0],V.tous[1]);son('zonde');secousse(7);p2Ecrans();}
+  const V=P2P.vague,Pt=PH2.part;
+  if(Pt&&PH2.tiers<3&&!PH2.vg){
+    /* (R, 8 déc.) à l'heure de la vague de ceux de devant : le préavis 2,6 s avant que le feu parte ; un rendez-vous manqué de loin passe */
+    const L=Pt.vagues;while(PH2.iv<L.length&&PH2.hor-L[PH2.iv].feu>PART.R.retard){PH2.iv++;PH2.avert=0;}
+    const w=L[PH2.iv],ok=PH2.etat==='chasse';
+    if(w&&ok&&!PH2.avert&&PH2.hor>=w.feu-V.annonce&&PH2.hor<w.feu){PH2.avert=1;son('alerte');son('gColosse1');if(window.P3D&&P3D.pied)P3D.pied();p2Ecrans();}   /* (R) ceux de devant crient « Pisteur, cache-toi ! » */
+    if(w&&PH2.hor>=w.feu){PH2.iv++;const a=PH2.avert;PH2.avert=0;
+      if(ok&&a>=0){PH2.vg={t:PH2.hor-w.feu,h0:w.feu,tic:0,pris:0,n:PH2.iv};son('zonde');secousse(7);p2Ecrans();}}
   }
   const W=PH2.vg;if(!W)return;
-  W.t+=dt;W.tic-=dt;const tw=W.t+V.t0;
+  W.t=W.h0!=null?Math.max(W.t,PH2.hor-W.h0):W.t+dt;W.tic-=dt;const tw=W.t;   /* (le feu suit l'heure commune, pas le temps du jeu : sur un appareil qui rame, il ne traîne pas et la nappe suivante n'est pas perdue) */
   W.brule=P.etat!=='aterre'&&P.etat!=='saut'&&P.etat!=='sautOmbre'&&!abrite(P.x,P.y)&&feuEn(P.x,P.y,tw);
   if(W.brule&&W.tic<=0&&W.pris<V.max){W.tic=0.25;const d=Math.min(Math.round(V.dps*0.25),V.max-W.pris);W.pris+=d;blesserP(d,{nom:'flammes',sx:TP.ax,sy:TP.ay});}
   /* (R) les gardes pris dans le feu, hors d'un abri : brûlés (une fois par demi-seconde) */
@@ -222,7 +246,7 @@ function majVagueFeu(dt){
     if(!vivant(g)||g.fantome||(g.z||0)>0.3)continue;
     if(feuEn(g.x,g.y,tw)&&!abrite(g.x,g.y)){g.feuT=(g.feuT||0)-dt;if(g.feuT<=0&&(g.feuPris||0)<V.gmax){g.feuT=0.5;const d=Math.min(Math.round(V.gdps*0.5),V.gmax-(g.feuPris||0));g.feuPris=(g.feuPris||0)+d;stats.brules=(stats.brules||0)+d;blesserG(g,d,'flammes');}}
   }
-  if(tw>=(FEU?FEU.duree:4+V.t0)-0.05){PH2.vg=null;for(const g of G){g.feuPris=0;g.feuT=0;g.abri=null;}if(ABRIP)for(const q of ABRIP)q.n=0;p2Ecrans();}
+  if(tw>=(FEU?FEU.duree:4)-0.05){PH2.vg=null;for(const g of G){g.feuPris=0;g.feuT=0;g.abri=null;}if(ABRIP)for(const q of ABRIP)q.n=0;p2Ecrans();}
 }
 /* les gardes s'abritent aussi (Romain, 6 déc., 17 h 56 : « ils doivent se mettre aussi à l'abri, sinon ils se prennent les dégâts de la vague
    de feu ») : dès le préavis, chacun file vers la place à l'abri la plus proche (pas trop de monde au même endroit) et y attend la fin du feu,
@@ -286,20 +310,23 @@ function p2OrbeBoum(){
 const anneauDe=(x,y)=>clamp(Math.floor((hyp(x-TP.ax,y-TP.ay)-TP.aura)/P2P.danse.w),0,P2P.danse.n-1);
 function majDanse(dt){
   const D=P2P.danse;
-  if(PH2.tiers===3&&PH2.etat==='chasse'&&!PH2.danse){
-    PH2.danseT-=dt;
-    if(PH2.danseT<=0){PH2.danse={t:0,k:0,st:0,explose:false};PH2.danseT=D.tous;son('gColosse3');if(window.P3D&&P3D.sort)P3D.sort();
+  if(PH2.tiers===3&&PH2.part&&!PH2.danse){
+    const L=PH2.part.danses;while(PH2.id<L.length&&PH2.hor-L[PH2.id]>PART.R.retard)PH2.id++;
+    if(PH2.id<L.length&&PH2.hor>=L[PH2.id]&&PH2.etat!=='chasse')PH2.id++;   /* (étourdi : pas de danse) */
+    else if(PH2.id<L.length&&PH2.hor>=L[PH2.id]){const tard=PH2.hor-L[PH2.id];PH2.id++;PH2.danse={t:tard,k:0,st:tard,explose:false,h0:L[PH2.id-1]};son('gColosse3');if(window.P3D&&P3D.sort)P3D.sort();
       for(const g of G){g.voit=false;g.rem=0;g.zone=null;if(g.mode==='chasse'||g.mode==='fouille'){g.mode='ronde';g.ch=null;}}   /* (R) ils oublient le Pisteur pour survivre */
       p2Ecrans();}
   }
   const Z=PH2.danse;if(!Z)return;
-  const T=D.dure/D.motif.length;Z.t+=dt;Z.st+=dt;
-  if(!Z.explose&&Z.st>=T*D.alerte){
-    Z.explose=true;son('zanneau');secousse(5);const sur=D.motif[Z.k];
-    if(P.etat!=='aterre'&&P.etat!=='saut'&&P.etat!=='sautOmbre'&&anneauDe(P.x,P.y)!==sur)blesserP(D.degat,{nom:'anneaux',sx:TP.ax,sy:TP.ay});
-    for(const g of G)if(vivant(g)&&g.z<0.2&&anneauDe(g.x,g.y)!==sur)blesserG(g,D.degat,'anneau');
+  const T=D.dure/D.motif.length,t1=Z.h0!=null?Math.max(Z.t,PH2.hor-Z.h0):Z.t+dt;Z.st+=t1-Z.t;Z.t=t1;   /* (l'heure commune, comme chez ceux de devant) */
+  for(let n=0;n<D.motif.length&&PH2.danse;n++){   /* (une image très longue peut sauter plusieurs pas : chaque anneau éclate quand même) */
+    if(!Z.explose&&Z.st>=T*D.alerte){
+      Z.explose=true;son('zanneau');secousse(5);const sur=D.motif[Z.k];
+      if(P.etat!=='aterre'&&P.etat!=='saut'&&P.etat!=='sautOmbre'&&anneauDe(P.x,P.y)!==sur)blesserP(D.degat,{nom:'anneaux',sx:TP.ax,sy:TP.ay});
+      for(const g of G)if(vivant(g)&&g.z<0.2&&anneauDe(g.x,g.y)!==sur)blesserG(g,D.degat,'anneau');
+    }
+    if(Z.st>=T){Z.k++;Z.st-=T;Z.explose=false;if(Z.k>=D.motif.length){p2FinDanse();break;}}else break;
   }
-  if(Z.st>=T){Z.k++;Z.st=0;Z.explose=false;if(Z.k>=D.motif.length)p2FinDanse();}
 }
 function p2FinDanse(){PH2.danse=null;p2Ecrans();}
 /* (golems.js : appelée pour chaque golem avant ses règles) pendant la danse, il file vers l'anneau qui ne va pas exploser */
@@ -321,12 +348,12 @@ function majVagues(dt){
   for(const s of file)if(!s.fait&&phaseT>=s.quand){s.fait=true;apparaitre(s.type,s.ou,s.spec,s.i);}
   file=file.filter(s=>!s.fait);
   if(essai||phase!=='vague')return;
-  tVague+=dt;PH2.tT+=dt;
+  tVague+=dt;PH2.tT+=dt;if(fige&&PH2.go!=null)PH2.hor+=dt;   /* (en essai figé, l'horloge commune avance avec le jeu) */
   if(P.bandages<50)P.bandages=REG.bandage.nb;                     /* (R) bandages illimités */
   if(PH2.mortT>0){PH2.mortT-=dt;if(PH2.mortT<=0)p2Relever();}
   PH2.flashC=Math.max(0,PH2.flashC-dt*1.5);PH2.flashErr=Math.max(0,PH2.flashErr-dt*1.8);
   /* le faux devant */
-  if(PH2.etat==='chasse'&&!PH2.sym&&P2P.devant>0&&PH2.tT>=P2P.devant)p2Crier();
+  if(PH2.etat==='chasse'&&!PH2.sym&&!PH2.aQuatre&&P2P.devant>0&&PH2.tT>=P2P.devant)p2Crier();   /* (seulement en essai tout seul) */
   /* les escouades : pas pendant qu'il est à terre (R : « les malus ne s'accumulent pas ») */
   if(PH2.etat==='chasse'&&PH2.mortT<=0){
     PH2.escT-=dt;
@@ -341,8 +368,7 @@ function majVagues(dt){
   const pres=P.etat!=='aterre'&&hyp(P.x-TP.cx,P.y-TP.cy)<TP.cr&&PH2.etat==='chasse';
   if(pres!==PH2.ouvert){PH2.ouvert=pres;if(!pres)PH2.saisie=[];else son('clic');p2Ecrans();}
   majVagueFeu(dt);majOrbes(dt);majDanse(dt);
-  if(PH2.etat==='donne'){PH2.donneT-=dt;if(PH2.donneT<=0)p2CodeTape();}
-  else if(PH2.etat==='transfo'){PH2.transT-=dt;if(PH2.transT<=0)debutTiers(PH2.tiers+1);}
+  if(PH2.etat==='transfo'){PH2.transT-=dt;if(PH2.transT<=0)debutTiers(PH2.tiers+1);}
   if(ARMD.flash>0)ARMD.flash=Math.max(0,ARMD.flash-dt*6);
 }
 
@@ -373,7 +399,7 @@ function p2Ecrans(){
   if(!P2E.dev)return;
   const jeu=etatJeu==='jeu'&&!PH2.fini;
   /* les trois de devant : leurs symboles, criés (sur une vraie partie, ils les disent à voix haute) */
-  const voir=jeu&&PH2.etat==='chasse';
+  const voir=jeu&&PH2.etat==='chasse'&&!PH2.aQuatre;   /* (à quatre : rien, ils le disent à voix haute) */
   P2E.dev.classList.toggle('on',voir);
   if(voir){P2E.dev.innerHTML=HEROS.map((h,i)=>`<div class="hero${PH2.sym?' crie':''}"><span class="tete">${h.e}</span><b>${PH2.sym?PH2.sym[i]:'…'}</b></div>`).join('');}
   /* la console */
@@ -381,16 +407,21 @@ function p2Ecrans(){
   if(jeu&&PH2.ouvert){
     const cases=HEROS.map((h,i)=>`<i class="case${PH2.saisie[i]?' pleine':''}"><span class="tete">${h.e}</span>${PH2.saisie[i]||''}</i>`).join('');
     P2E.con.querySelector('.cases').innerHTML=cases;
-    P2E.con.classList.toggle('attend',!PH2.sym);P2E.con.classList.toggle('erreur',PH2.flashErr>0.3);
+    P2E.con.classList.toggle('attend',!PH2.sym&&!PH2.aQuatre);P2E.con.classList.toggle('erreur',PH2.flashErr>0.3);
   }
   /* son code à lui */
-  P2E.code.classList.toggle('on',jeu&&PH2.etat==='donne'&&!!PH2.code);
-  if(PH2.code)P2E.code.innerHTML=`<span class="mega">📣</span>${PH2.code.map(s=>`<b>${s}</b>`).join('')}<span class="vers">${HEROS.map(h=>h.e).join(' ')}</span>`;
+  /* (R, 8 déc.) l'armure cassée : tout s'arrête ; son code reste là ; GO, tous ensemble */
+  const amis=jeu&&PH2.etat==='amis'&&!!PH2.code;P2E.code.classList.toggle('on',amis);
+  if(amis&&P2E.code.dataset.c!==PH2.code.join('')){P2E.code.dataset.c=PH2.code.join('');
+    P2E.code.innerHTML=`<button class="lire" id="p2lire" aria-label="Lire le texte">🔊</button><div class="t1">📣 Crie ton code à tes amis !</div>`+
+      `<div class="syms">${PH2.code.map(s=>`<b>${s}</b>`).join('')}</div><div class="t2">Quand ils l'ont tous tapé : « 3, 2, 1… GO ! »</div><button class="jaune" id="p2go">GO !</button>`;}
+  if(!amis)P2E.code.dataset.c='';
   /* à terre */
   P2E.mort.classList.toggle('on',jeu&&PH2.mortT>0);
   /* « Pisteur, cache-toi ! » */
   P2E.feu.classList.toggle('on',jeu&&(!!PH2.avert||!!PH2.vg));   /* (le cri reste tant que le feu court) */
-  if(P2E.btn)P2E.btn.classList.toggle('on',jeu&&PH2.etat==='chasse'&&!PH2.sym&&P2P.devant===0);
+  if(P2E.btn)P2E.btn.classList.toggle('on',jeu&&PH2.etat==='chasse'&&!PH2.sym&&P2P.devant===0&&!PH2.aQuatre);
+  const md=$('p2mode');if(md)md.textContent=PH2.aQuatre?'👥 À quatre':'🧍 Essai tout seul';
 }
 (()=>{
   if(!P2E.con)return;
@@ -400,6 +431,11 @@ function p2Ecrans(){
   $('p2efface').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();p2Effacer();});
   for(const el of [P2E.con,P2E.dev,P2E.code])el.addEventListener('pointerdown',e=>e.stopPropagation());
   if(P2E.btn)P2E.btn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();p2Crier();});
+  P2E.code.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();initSon();
+    if(b.id==='p2go')p2Go();
+    else if(b.id==='p2lire'){try{const t=['.t1','.t2'].map(q=>(P2E.code.querySelector(q)||{}).textContent||'').join(' ').replace(/[«»📣]/g,'');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=0.95;speechSynthesis.speak(u);}catch(_){}}});
+  /* le départ : à quatre (on se dit les symboles) ou essai tout seul (un faux devant les crie) */
+  const md=$('p2mode');if(md)md.addEventListener('click',e=>{e.preventDefault();PH2.aQuatre=!PH2.aQuatre;try{localStorage.setItem('p2pisteur_aquatre',PH2.aQuatre?'1':'0');}catch(_){}p2Ecrans();});
 })();
 let p2MortVu=-1;
 function p2MajMort(){if(PH2.mortT>0){const n=Math.ceil(PH2.mortT);if(n!==p2MortVu){p2MortVu=n;P2E.mort.querySelector('b').textContent=n;}}}
@@ -421,13 +457,13 @@ function p2Sol(){
     const p=clamp(B.t/P2P.orbe.vie,0,1);sx.strokeStyle=`rgba(${c},.85)`;sx.lineWidth=2.6*LW;sx.beginPath();sx.arc(fx(B.x),fy(B.y),0.75*FT,-Math.PI/2,-Math.PI/2+TAU*(1-p));sx.stroke();}
   /* la console : un cercle bleu au sol, là où il faut se tenir */
   if(PH2.etat==='chasse'){
-    if(PH2.sym){   /* (le code attend : le cercle bat et des ondes en partent — 6 déc., 17 h 56 : « qu'elle soit mieux indiquée ») */
+    if(PH2.sym||PH2.aQuatre){   /* (le code attend : le cercle bat et des ondes en partent — 6 déc., 17 h 56 : « qu'elle soit mieux indiquée ») */
       const X=fx(TP.cx),Y=fy(TP.cy),R=TP.cr*0.8*FT;sx.fillStyle=`rgba(110,230,255,${0.16+0.1*Math.sin(tReel*5)})`;sx.beginPath();sx.arc(X,Y,R,0,TAU);sx.fill();
       for(let q=0;q<3;q++){const u=(tReel*0.7+q/3)%1;sx.strokeStyle=`rgba(150,240,255,${0.9*(1-u)})`;sx.lineWidth=(3.5-2*u)*LW;sx.beginPath();sx.arc(X,Y,R*(0.6+u*1.6),0,TAU);sx.stroke();}
       sx.strokeStyle='rgba(170,245,255,.95)';sx.lineWidth=3.4*LW;sx.beginPath();sx.arc(X,Y,R,0,TAU);sx.stroke();
       /* et, à ses pieds, des flèches de lumière qui filent vers elle (on ne peut plus la rater) */
       const dx=TP.cx-P.x,dy=TP.cy-P.y,d=hyp(dx,dy);
-      if(!PH2.ouvert&&!(PH2.mortT>0)&&d>TP.cr+1.2){const ux=dx/d,uy=dy/d,vx=-uy,vy=ux,w=0.6;sx.lineCap='round';sx.lineJoin='round';
+      if(PH2.sym&&!PH2.ouvert&&!(PH2.mortT>0)&&d>TP.cr+1.2){   /* (en essai seul, quand le faux devant a crié) */const ux=dx/d,uy=dy/d,vx=-uy,vy=ux,w=0.6;sx.lineCap='round';sx.lineJoin='round';
         for(let q=0;q<4;q++){const u=(tReel*1.1+q/4)%1,r=1.0+u*3.2,a=Math.sin(u*Math.PI),cx=P.x+ux*r,cy=P.y+uy*r;
           sx.strokeStyle=`rgba(20,60,80,${0.5*a})`;sx.lineWidth=9*LW;sx.beginPath();sx.moveTo(fx(cx-ux*0.45+vx*w),fy(cy-uy*0.45+vy*w));sx.lineTo(fx(cx),fy(cy));sx.lineTo(fx(cx-ux*0.45-vx*w),fy(cy-uy*0.45-vy*w));sx.stroke();
           sx.strokeStyle=`rgba(160,245,255,${a})`;sx.lineWidth=5*LW;sx.stroke();}
@@ -439,7 +475,7 @@ function p2Sol(){
 }
 function p2Air(){
   /* la barre du dos de l'armure (quand on peut la frapper) */
-  if(PH2.etat==='frappe'||PH2.etat==='donne'){
+  if(PH2.etat==='frappe'){
     const e=scr(ARMD.x,ARMD.y-0.6,6.0);if(e){const w=150,k=clamp(ARMD.hp/ARMD.max,0,1),X=clamp(e[0],w/2+10,Ws-w/2-10),Y=clamp(e[1],86,Hs-60);
       cx.fillStyle='rgba(0,0,0,.72)';cx.fillRect(X-w/2-2,Y-3,w+4,12);cx.fillStyle='#3a1210';cx.fillRect(X-w/2,Y-1,w,8);
       cx.fillStyle=ARMD.flash>0?'#fff':'#ffb040';cx.fillRect(X-w/2,Y-1,w*k,8);
@@ -456,7 +492,7 @@ function p2Interface(L){
   cx.font='800 12px Nunito,sans-serif';cx.textAlign='left';cx.textBaseline='top';
   cx.fillStyle='rgba(241,231,208,.85)';cx.fillText(`Tiers ${PH2.tiers} / 3`,L,32);
   cx.font='900 15px Nunito,sans-serif';cx.fillStyle=P.ombre?'#c8b6ff':nVoient>0?'#ff7a6a':'#9fe6c0';cx.fillText(P.ombre?'◐':nVoient>0?'◉':'○',L+80,30);
-  const ic=PH2.etat==='chasse'?'🔥':PH2.etat==='frappe'?'🗡️':PH2.etat==='donne'?'📣':'';
+  const ic=PH2.etat==='chasse'?'🔥':PH2.etat==='frappe'?'🗡️':PH2.etat==='amis'?'📣':'';
   if(ic){cx.font='15px sans-serif';cx.fillText(ic,L+100,29);}
   /* l'orbe bien rapportée : ×2 et ce qu'il en reste */
   if(PH2.bonusT>0){const x=L+214,y=17,k=PH2.bonusT/P2P.orbe.bonus;cx.fillStyle='rgba(30,22,6,.85)';disque(x,y,12);cx.strokeStyle='#ffd23a';cx.lineWidth=2.4;cx.beginPath();cx.arc(x,y,12,-Math.PI/2,-Math.PI/2+TAU*k);cx.stroke();
@@ -481,6 +517,6 @@ function montrerVictoire(){
   const maj=()=>{b.textContent='Devant : '+nom(P2P.devant);};maj();
   b.onclick=()=>{P2P.devant=CHOIX[(CHOIX.indexOf(P2P.devant)+1)%CHOIX.length];try{localStorage.setItem('p2pisteur_devant',P2P.devant);}catch(e){}maj();p2Ecrans();};
 })();
-window.P2P_V=P2P.vague;window.P2P=P2P;window.P2P_FEU=FEU?FEU.lumiere:null;
+window.P2P_V=P2P.vague;window.P2P=P2P;window.P2P_FEU=FEU?FEU.lumiere:null;window.P2P_FEUJ=FEU;
 Object.assign(window.JEU,{horsSalle:(x,y,m)=>horsSalle(x,y,m),abrite:(x,y)=>abrite(x,y),feuEn:(x,y,t)=>feuEn(x,y,t),PH2});
-window.__p2={feuEn,p2Abri,pointsAbri,get ABRIP(){return ABRIP;},PH2,P2P,TP,ARMD,p2Crier,p2Taper,p2CodeBon,p2Donne,p2CodeTape,debutTiers,lancerEscouade,escVivantes,abrite,anneauDe,blesserArmure,p2OrbeBoum};
+window.__p2={p2Go,p2Attendu,p2Go0,PART,feuEn,p2Abri,pointsAbri,get ABRIP(){return ABRIP;},PH2,P2P,TP,ARMD,p2Crier,p2Taper,p2CodeBon,p2Donne,p2CodeTape,debutTiers,lancerEscouade,escVivantes,abrite,anneauDe,blesserArmure,p2OrbeBoum};

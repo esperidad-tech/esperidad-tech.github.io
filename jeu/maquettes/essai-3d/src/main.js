@@ -7,7 +7,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { clone as cloneSquelette } from 'three/examples/jsm/utils/SkeletonUtils.js';   // (les réparateurs : plusieurs fois le même modèle articulé)
+import { clone as cloneSquelette } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import './partition.js';   // (8 déc. : la partition commune des quatre phases 2 — window.PARTITION ; elle sert aussi à la page du Pisteur)   // (les réparateurs : plusieurs fois le même modèle articulé)
 import NJ from '../site/nuit/nuit.json';
 import { son, sonBoucle, sonArret, sonInit, sonPrepare, sonRegler, sonMesure, NOMS_SONS, NOMS_VRAIS, SONS, sonNappe, sonNappeNiveau, sonNappeFin, sonVoix, sonReaction, sonArmureTombe } from './sons.js';   // (les sons du combat contre l'armure : 6 décembre)
 import SJ from '../site/pisteur/salle.json';   // (la salle du Pisteur peinte par Romain, de nuit : la caméra, les cases, les lumières, les portes ; outils/salle-pisteur/generer.py)   // (les 20 cristaux peints par Romain : leur pied, leur taille, leurs découpes ; outils/salle-nuit/cristaux_peints.py…)   // (la place de nuit : la caméra de la peinture, les cases du sol, les repères ; outils/salle-nuit/generer.py)
@@ -3634,7 +3635,8 @@ function avancerForme(dt, t) {
    - La mort : 10 s à terre, l'armure garde sa vie, pas de nouveau réparateur, 4 s intouchable en se relevant.
    Ce qui est de Claude ici (pas de Romain) est noté (C) ; tout est listé dans le lisez-moi.
    ====================================================================================================================== */
-const SYMS = ['🌙', '⭐', '☀️', '🔑', '🍄', '🐟', '🌳', '🔔', '🎩', '❤️', '🔥', '🐱'];
+const SYMS = window.PARTITION.SYMS;   // (les mêmes sur les quatre tablettes : src/partition.js)
+const PART = window.PARTITION;
 const P2R = {
   rythme: 4, bulle: { de: 4, a: 2 }, mort: { attente: 10, intouchable: 4 }, transfo: 2.2, explose: 3.4, ralenti: 0.3, reserveMax: 300,
   repare: { part: 0.15, dure: 60, pas: 2 },                                   // (R, 8 déc. matin, à la voix) sous la bulle, il répare : 15 % de sa vie en 1 min, un « +5 » toutes les 2 s ; au bout d'1 min sans code, il revient
@@ -3647,7 +3649,14 @@ const P2R = {
 };
 const P2 = { actif: false, pause: false, fini: false, tiers: 0, phase: null, t: 0, reg: { vie: 1000, pisteur: 15, accel: 4, ralenti: 5 },
   prochaine: 0, derniers: [], cotes: [], reserve: 0, tRep: 0, bulleT: 0, symbole: null, cri: null, pisteurT: 0, code: { ouvert: false, saisie: [], ralenti: 0 },
-  transfoT: 0, debutTiers: 0, stats: { tiers: [], morts: 0 }, ting: 0, journal: [] };
+  transfoT: 0, debutTiers: 0, stats: { tiers: [], morts: 0 }, ting: 0, journal: [],
+  go: 0, hor: 0, part: null, iv: 0, ivC: false, id: 0, aQuatre: true };   // (8 déc. : l'heure commune depuis le GO, la partition du tiers, à quatre ou essai seul)
+try { const a = localStorage.getItem('brumeval_p2_aquatre'); if (a !== null) P2.aQuatre = a === '1'; } catch (_) {}
+/* L'HEURE COMMUNE (Romain, 8 déc., 9 h 55 : « je veux vraiment que les 4 phases 2 soient reliées » ; « exactement le même timer pour les flammes ») :
+   les secondes vraies depuis le GO (le bouton du départ, puis le GO de chaque tiers, au « 3, 2, 1… GO ! » du Pisteur) — pas le temps du jeu,
+   qui ralentit quand on tape un code. Les cristaux et la vague (tiers 1 et 2), la danse (tiers 3) tombent à l'heure de la partition
+   (src/partition.js), la même chez les trois de devant et dans le temple du Pisteur (sa nappe de feu). */
+const p2Go0 = () => { P2.go = performance.now(); P2.hor = 0; };
 const T3 = { doigts: null, rayon: null, coque: null, danse: null, tR: 0, tC: 0, tD: 0, niveau: 0, mainM: { os: 'RightHand', coul: 0xffa040, type: 2 } };
 const _vCouche = new THREE.Vector3(), _apex = { x: ARM.x, y: 0.25 }, _cCoque1 = new THREE.Color(0xff2a10), _cCoque2 = new THREE.Color(0xff7a2c);
 const p2Note = (quoi, o) => { P2.journal.push(Object.assign({ t: +P2.t.toFixed(2), quoi }, o || {})); if (P2.journal.length > 400) P2.journal.shift(); };
@@ -3661,6 +3670,8 @@ function p2Recharger(tiers) {   // (repartir d'une page neuve : rien ne traîne 
 function demarrerCombat(tiers, sansRecharger) {
   tiers = tiers || 1; if (!NUIT || PIST || !armure.m) return false;
   if (!sansRecharger && !(p2Calme() && !P2.actif && (tiers === 3 || !crev.ouvert))) { p2Recharger(tiers); return false; }
+  p2Go0();   // (le bouton du départ : le GO du premier tiers, en même temps sur les quatre tablettes)
+  if (window.__pilote) P2.aQuatre = !!window.__aQuatre;   // (les essais pilotés (outils/essai_*.py) jouent en essai seul, avec le faux Pisteur, sauf window.__aQuatre)
   Object.assign(P2, { actif: true, pause: false, fini: false, tiers: tiers - 1, phase: 'combat', t: 0, derniers: [], cotes: [], reserve: 0, bulleT: 0, symbole: null, cri: null,
     code: { ouvert: false, saisie: [], ralenti: 0 }, debutTiers: 0, stats: { tiers: [], morts: 0 }, journal: [] });
   h.vie = h.vieMax; h.terre = 0; h.protege = 0; OR.bonus = 0; OR.tDerniere = -99;
@@ -3672,6 +3683,7 @@ function arreterCombat() { P2.actif = false; document.body.classList.remove('com
 function tiersSuivant() {
   P2.tiers++; P2.phase = 'combat';
   armure.vieMax = P2.reg.vie + P2.reserve; armure.vie = armure.vieMax; P2.reserve = 0;   // (les réparateurs arrivés sous la bulle comptent maintenant)
+  P2.part = PART.partition(P2.tiers); P2.iv = 0; P2.ivC = false; P2.id = 0;   // (l'heure, elle, part du GO : p2Go0)
   P2.symbole = null; P2.cri = null; P2.derniers = []; P2.prochaine = 2; P2.debutTiers = P2.t; P2.stats.tiers.push({ debut: P2.t }); P2.tRep = P2.t - (P2R.rep.ecart - P2R.rep.premier);
   if (P2.tiers === 3) { T3.tR = 13; T3.tC = 17; T3.tD = P2R.danse.premiere; if (!crev.ouvert) fissurer(); P2.prochaine = crev.t < 2 ? 3.2 : 2;
     if (HM.pret) { HM.flamme.material.uniforms.froid.value = 0; HM.ecl.material.uniforms.teinte.value.setHex(0xffb060); HM.halo.material.color.setHex(0xffa040); } }   // (sa main : plus de glace ni de feu, de l'énergie)
@@ -3682,9 +3694,9 @@ function tiersSuivant() {
 const p2Pas3 = x => { const d = P2.derniers; return !(d.length >= 2 && d[d.length - 1] === x && d[d.length - 2] === x); };   // (R) jamais trois fois de suite la même
 function p2Eligibles() {
   const L = [], t = P2.tiers;
-  if (t === 1 || t === 2) {
-    if (peutCristaux() && p2Pas3('cristaux')) L.push(['cristaux', 3]);
-    if (peutVague() && p2Pas3('vague')) L.push(['vague', 2]);                   // (R) seulement s'il y a des cristaux plantés
+  if ((t === 1 || t === 2) && window.__p2Force) {   // (8 déc. : les cristaux et la vague viennent de la partition commune ; ici, seulement pour les essais)
+    if (peutCristaux()) L.push(['cristaux', 3]);
+    if (peutVague()) L.push(['vague', 2]);
   }
   if (t === 1) {
     if (peutCoup() && !vg.actifs.length && p2Pas3('coup')) L.push(['coup', 3]);   // (R, 28 nov.) pas tant qu'un cristal est planté
@@ -3709,12 +3721,36 @@ function p2Lancer(q) {
 }
 function p2Tirer() {
   if (P2.tiers === 3) { if (T3.doigts) return false; lancerDoigts(); p2Note('attaque', { q: 'doigts' }); return true; }
+  if (p2Reserve() && !window.__p2Force) return false;   // (les cristaux de la partition arrivent : la place leur est gardée)
   const L = p2Eligibles(); if (!L.length) return false;
   let choix = null; const voulu = window.__p2Force;   // (pour les essais)
   if (voulu && L.some(e => e[0] === voulu)) { choix = voulu; window.__p2Force = null; }
   if (!choix) { let r = Math.random() * L.reduce((s, e) => s + e[1], 0); for (const e of L) { r -= e[1]; if (r <= 0) { choix = e[0]; break; } } choix = choix || L[L.length - 1][0]; }
   P2.derniers.push(choix); if (P2.derniers.length > 4) P2.derniers.shift();
   p2Lancer(choix); p2Note('attaque', { q: choix }); return true;
+}
+/* la partition commune : les cristaux, puis la vague, à leur heure ; de 5 s avant les cristaux jusqu'à la vague, plus rien d'autre ne part */
+function p2Reserve() { const w = P2.part && (P2.tiers === 1 || P2.tiers === 2) ? P2.part.vagues[P2.iv] : null; return !!w && P2.hor >= w.cristaux - 5; }
+function p2Partition() {
+  const R = PART.R, combat = P2.phase === 'combat' && P2.prochaine < 900;   // (P2.prochaine ≥ 900 : un essai a coupé les attaques)
+  if (P2.part && (P2.tiers === 1 || P2.tiers === 2)) {
+    const L = P2.part.vagues;
+    const attendre = 8;   // (ses cristaux sont lancés mais pas encore plantés — un appareil qui rame : on attend la vague jusqu'à 8 s, plutôt que de la perdre)
+    while (P2.iv < L.length && P2.hor - L[P2.iv].vague > (P2.ivC ? attendre : R.retard)) { P2.iv++; P2.ivC = false; }   // (un rendez-vous manqué de loin : sous la bulle, en pause…)
+    const w = L[P2.iv];
+    if (w && !P2.ivC && P2.hor >= w.cristaux) {
+      if (combat && peutCristaux()) { lancerCristaux(); P2.ivC = true; P2.derniers.push('cristaux'); if (P2.derniers.length > 4) P2.derniers.shift(); p2Note('attaque', { q: 'cristaux', partition: P2.iv, hor: +P2.hor.toFixed(2) }); }
+      else if (P2.hor - w.cristaux > R.retard) P2.ivC = true;   // (pas pu : la vague viendra quand même, s'il en reste de plantés)
+    }
+    if (w && P2.hor >= w.vague) {
+      if (combat && peutVague()) { lancerVague(); P2.iv++; P2.ivC = false; P2.derniers.push('vague'); if (P2.derniers.length > 4) P2.derniers.shift(); p2Note('attaque', { q: 'vague', partition: P2.iv - 1, hor: +P2.hor.toFixed(2) }); }
+      else if (P2.hor - w.vague > (P2.ivC ? attendre : R.retard)) { P2.iv++; P2.ivC = false; }
+    }
+  }
+  if (P2.part && P2.tiers === 3) {   // la danse des anneaux : à son heure, chez les quatre
+    const L = P2.part.danses; while (P2.id < L.length && P2.hor - L[P2.id] > R.retard) P2.id++;
+    if (P2.id < L.length && P2.hor >= L[P2.id]) { P2.id++; if (P2.phase === 'combat' && !T3.danse && !(T3.tD >= 5000)) { lancerDanse(); p2Note('danse', { partition: P2.id - 1, hor: +P2.hor.toFixed(2) }); } }   // (T3.tD ≥ 5000 : un essai a coupé la danse)
+  }
 }
 function p2Intervalle() {   // (R) sous la bulle : 4 s au départ, 3 s à mi-chemin, 2 s au bout
   if (P2.phase !== 'bulle') return P2R.rythme;
@@ -3730,8 +3766,8 @@ function p2Intervalle() {   // (R) sous la bulle : 4 s au départ, 3 s à mi-che
    du Pisteur. Ce qui était déjà lancé finit ; rien de nouveau ne part sous la bulle. */
 function entrerBulle() {
   const deja = !!P2.symbole;   // (revenu après une minute, puis battu encore : le même symbole, le Pisteur l'a déjà)
-  P2.phase = 'bulle'; P2.bulleT = 0; P2.repareT = 0; if (!deja) { P2.symbole = SYMS[Math.floor(Math.random() * SYMS.length)]; P2.cri = null; } son('bulle'); sonVoix('bulle');
-  if (!deja) P2.pisteurT = P2.reg.pisteur > 0 ? P2.reg.pisteur : Infinity;
+  P2.phase = 'bulle'; P2.bulleT = 0; P2.repareT = 0; if (!deja) { const S = PART.partition(P2.tiers).symboles; P2.symbole = S[window.QUI] || S.barde; P2.cri = null; } son('bulle'); sonVoix('bulle');   // (le symbole : celui que la console du Pisteur attend de ce héros)
+  if (!deja) P2.pisteurT = P2.reg.pisteur > 0 && !P2.aQuatre ? P2.reg.pisteur : Infinity;   // (à quatre : le vrai Pisteur crie son code, à voix haute)
   finRayon(); finCoque(false);   // (C) sous la bulle du troisième tiers : ni rayon ni coque (il ne peut plus perdre de vie : ce seraient de fausses menaces)
   const st = P2.stats.tiers[P2.stats.tiers.length - 1]; if (!deja) st.symbole = P2.t; st.bulles = (st.bulles || 0) + 1; fen.bouge = Math.max(fen.bouge, 0.6); p2Eclair(0.35);
   p2Note('bulle', { tiers: P2.tiers, fois: st.bulles }); p2Ecrans();
@@ -3758,11 +3794,11 @@ function revenirApresReparation() {   // (une minute sans code : il revient, raf
 }
 function pisteurCrie() {
   if (!P2.symbole || P2.cri || (P2.phase !== 'bulle' && P2.phase !== 'combat')) return false;
-  let c; do { c = [0, 0, 0].map(() => SYMS[Math.floor(Math.random() * SYMS.length)]); } while (c[0] === c[1] && c[1] === c[2]);
+  const c = PART.partition(P2.tiers).pisteur.slice();   // (le code que le Pisteur reçoit quand il casse le dos de l'armure : la partition)
   P2.cri = c; son('pisteur'); p2Note('cri'); p2Ecrans(); return true;
 }
 function ouvrirCode() {
-  if ((P2.phase !== 'bulle' && P2.phase !== 'combat') || !P2.symbole || !P2.cri || h.terre > 0 || P2.code.ouvert) return false;
+  if ((P2.phase !== 'bulle' && P2.phase !== 'combat') || !P2.symbole || !(P2.cri || P2.aQuatre) || h.terre > 0 || P2.code.ouvert) return false;   // (à quatre : on l'ouvre dès la bulle ; le code, on l'entend)
   P2.code.ouvert = true; P2.code.saisie = []; P2.code.ralenti = P2.reg.ralenti; if (h.sort) annulerSort(); p2Ecrans(); return true;
 }
 function fermerCode() { if (!P2.code.ouvert) return false; P2.code.ouvert = false; P2.code.saisie = []; P2.code.ralenti = 0; p2Ecrans(); return true; }
@@ -3770,7 +3806,7 @@ function effacerCode() { if (!P2.code.ouvert || !P2.code.saisie.length) return f
 function taperCode(sym) {
   const c = P2.code; if (!c.ouvert || c.saisie.length >= 3) return false;
   c.saisie.push(sym); son('touche');
-  if (c.saisie.length === 3) { if (P2.cri && c.saisie.join('') === P2.cri.join('')) reussirCode(); else { P2.stats.mauvais = (P2.stats.mauvais || 0) + 1; fermerCode(); son('codeFaux'); p2Note('codeFaux'); } }
+  if (c.saisie.length === 3) { if (c.saisie.join('') === PART.partition(P2.tiers).pisteur.join('')) reussirCode(); else { P2.stats.mauvais = (P2.stats.mauvais || 0) + 1; fermerCode(); son('codeFaux'); p2Note('codeFaux'); } }
   p2Ecrans(); return true;
 }
 function retirerOrbe() { for (const o of OR.liste.slice()) oterOrbe(o); }   // (toutes les orbes : la bulle tombe, le tiers change)
@@ -3787,6 +3823,7 @@ function reussirCode() {
 }
 function partirGo() {   // (le bouton « GO ! » : au « 3, 2, 1… GO ! » du Pisteur, tout le monde touche en même temps)
   if (!P2.actif || P2.phase !== 'amis') return false;
+  p2Go0();   // (l'heure du tiers suivant part d'ici, sur les quatre tablettes)
   P2.phase = P2.tiers >= 3 ? 'explose' : 'transfo'; P2.transfoT = 0; P2.transfoPas = 0; sonReaction('enerve', { fort: true });
   p2Eclair(0.7); chocArmure(2.2); fen.bouge = Math.max(fen.bouge, 0.85);
   p2Note('go', { tiers: P2.tiers }); p2Ecrans(); return true;
@@ -4041,8 +4078,9 @@ function avancerCombat(dt, t) {
   if (P2.pretObj) avancerTiers3(dt, t);
   p2Dessins(dt, t);
   if (!P2.actif || P2.fini) return;
-  P2.t += dt;
+  P2.t += dt; P2.hor = window.__pilote ? P2.hor + dt : (performance.now() - P2.go) / 1000;   // (l'heure commune ; en essai piloté, elle suit le jeu)
   if (P2.phase === 'combat' || P2.phase === 'bulle') {
+    p2Partition();
     if (P2.phase === 'combat' && armure.vie <= 0) entrerBulle();
     if (P2.symbole && !P2.cri) { P2.pisteurT -= dt; if (P2.pisteurT <= 0) pisteurCrie(); }   // (le Pisteur crie le code quand il l'a : sous la bulle, ou pendant le combat qui a repris)
     if (P2.phase === 'bulle') { P2.bulleT += dt; reparer(dt); if (P2.bulleT >= P2R.repare.dure && !P2.code.ouvert) revenirApresReparation(); }
@@ -4052,7 +4090,7 @@ function avancerCombat(dt, t) {
     if (combat && !occupe) { P2.prochaine -= dt; if (P2.prochaine <= 0) P2.prochaine = p2Tirer() ? p2Intervalle() : 0.25; }   // (sous la bulle : plus aucune attaque)
     if (combat && P2.tiers === 3 && !T3.danse) {   // le troisième tiers : chaque chose à son heure (les horloges s'arrêtent sous la bulle)
       T3.tR -= dt; T3.tC -= dt; T3.tD -= dt;
-      if (T3.tD <= 0) { lancerDanse(); T3.tD = P2R.danse.tous; }
+      if (!P2.part && T3.tD <= 0) { lancerDanse(); T3.tD = P2R.danse.tous; }   // (sans partition seulement : sinon, la danse vient de la partition)
       else {
         if (T3.tR <= 0) { if (P2.phase === 'combat' && !T3.rayon && h.terre <= 0) lancerRayon(); T3.tR = P2R.rayon.tous - 2 + Math.random() * 4; }
         if (T3.tC <= 0) { if (P2.phase === 'combat' && !T3.coque) lancerCoque(); const K = P2R.coque.tous; T3.tC = K[0] + Math.random() * (K[1] - K[0]); }
@@ -4095,7 +4133,9 @@ function p2Ecrans() {   // (les écrans ne bougent qu'aux événements)
   const pips = $$('tiers'); if (pips) [...pips.children].forEach((e, i) => { e.className = !P2.actif ? '' : i + 1 < P2.tiers || P2.fini || (i + 1 === P2.tiers && P2.phase !== 'combat' && P2.phase !== 'bulle') ? 'fait' : i + 1 === P2.tiers ? 'la' : ''; });
   const s = set('symb', bulle && !P2.cri && !code); if (s) s.firstElementChild.textContent = P2.symbole || '';
   const c = set('cri', bulle && !!P2.cri && !code); if (c) c.firstElementChild.textContent = P2.cri ? '🗡️ ' + P2.cri.join(' ') : '';
-  set('bPisteur', bulle && !P2.cri && !(P2.reg.pisteur > 0), 'block');
+  set('bPisteur', bulle && !P2.cri && !(P2.reg.pisteur > 0) && !P2.aQuatre, 'block');
+  const bm = $$('bMode'); if (bm) bm.textContent = P2.aQuatre ? '👥 À quatre' : '🧍 Essai seul';
+  const b2 = $$('bCode2'); if (b2) b2.hidden = !P2.aQuatre;   // (à quatre : le bouton du code est à côté de son symbole, dès la bulle)
   const k = set('code', code); if (k) { k.querySelector('.cri').textContent = P2.cri ? P2.cri.join(' ') : ''; [...k.querySelectorAll('.cases i')].forEach((e, i) => { e.textContent = P2.code.saisie[i] || ''; }); }
   set('amis', P2.actif && P2.phase === 'amis');
   set('menu', P2.actif && P2.pause);
@@ -4106,6 +4146,7 @@ function p2Ecrans() {   // (les écrans ne bougent qu'aux événements)
 if (NUIT && !PIST && !COMBAT && $$('bCombat')) {
   const clic = (id, f) => { const e = $$(id); if (e) e.addEventListener('click', ev => { ev.preventDefault(); f(ev); }); };
   clic('bCombat', () => demarrerCombat(1));
+  clic('bMode', () => { P2.aQuatre = !P2.aQuatre; try { localStorage.setItem('brumeval_p2_aquatre', P2.aQuatre ? '1' : '0'); } catch (_) {} p2Ecrans(); });
   clic('aGo', () => partirGo()); clic('aLire', () => lireAmis());
   clic('bPause', () => { if (!P2.actif || P2.fini) return; P2.pause = true; p2Ecrans(); });
   clic('mReprendre', () => { P2.pause = false; avant = performance.now(); p2Ecrans(); });
@@ -4114,7 +4155,7 @@ if (NUIT && !PIST && !COMBAT && $$('bCombat')) {
   clic('mSon', () => { sonInit(); sonRegler(!SONS.actif); p2Ecrans(); });
   clic('mPisteur', () => { const L = [15, 30, 60, 0]; P2.reg.pisteur = L[(L.indexOf(P2.reg.pisteur) + 1) % L.length]; p2Ecrans(); });
   document.querySelectorAll('#menu [data-t]').forEach(b => b.addEventListener('click', ev => { ev.preventDefault(); p2Recharger(+b.dataset.t); }));
-  clic('bCode', () => ouvrirCode()); clic('bPisteur', () => pisteurCrie()); clic('cEfface', () => effacerCode()); clic('cFerme', () => fermerCode()); clic('fRejouer', () => p2Recharger(1));
+  clic('bCode', () => ouvrirCode()); clic('bCode2', () => ouvrirCode()); clic('bPisteur', () => pisteurCrie()); clic('cEfface', () => effacerCode()); clic('cFerme', () => fermerCode()); clic('fRejouer', () => p2Recharger(1));
   const T = document.querySelector('#code .touches'); if (T) for (const sy of SYMS) { const b = document.createElement('button'); b.textContent = sy; b.addEventListener('click', ev => { ev.preventDefault(); taperCode(sy); }); T.appendChild(b); }
 }
 function boucle(maint) {
@@ -4208,7 +4249,7 @@ function poser(nom, t) {   // (essai) un seul mouvement, à un instant donné
   for (const n in actions) { actions[n].play(); actions[n].setEffectiveWeight(n === nom ? 1 : 0); actions[n].timeScale = 0; }
   actions[nom].time = t; melangeur.update(0); MOD.updateMatrixWorld(true); const r = piedsModele(); for (const n of ['LeftUpLeg', 'LeftLeg', 'Hips']) { const o = MOD.getObjectByName(n); r[n + '_q'] = o.quaternion.toArray(); r[n + '_p'] = o.position.toArray(); } r.pistes = actions[nom].getClip().tracks.slice(0, 6).map(k => k.name); r.nbPistes = actions[nom].getClip().tracks.length; r.duree = actions[nom].getClip().duration; return r;
 }
-window.__essai = { THREE, rendu, scene, coupDevant, ROC, lancerRochers, etourdir, sonVoix, sonReaction, partirGo, sonNappe, sonNappeFin, NOMS_VRAIS, etape, QUAL, regler, ETI, etinc, LANCE, cercleSort, ARM, FORME, dansRayon, toucheArmure, SONS, son, sonInit, sonRegler, sonMesure, NOMS_SONS, sonBoucle, sonArret, longueurSaut, SAUT_PLUS, armure, ZN, MAINS, OR, ORBE, HM, T2, RECEP, P2, P2R, T3, SYMS, demarrerCombat, p2Eligibles, p2Tirer, p2Intervalle, entrerBulle, pisteurCrie, ouvrirCode, fermerCode, taperCode, reussirCode, tiersSuivant, lancerDoigts, lancerRayon, lancerCoque, lancerDanse, surDoigt, anneauDe, briserCristaux, p2Calme, blesserArmure, retirerOrbe, finCoque, finRayon, pretAChaud: () => !!(REP.chaud && T2.chaud === 2), garderProgrammes, lancerMain, lancerOrbe, exploserOrbe, impulsionOrbe, oterOrbe, peutMain, peutOrbe, dansZone, distZone, blesser, chocArmure, piliersM: piliers, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, formeAbri, abriEn: (x, y) => abrite(x, y), abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
+window.__essai = { PART, p2Partition, THREE, rendu, scene, coupDevant, ROC, lancerRochers, etourdir, sonVoix, sonReaction, partirGo, sonNappe, sonNappeFin, NOMS_VRAIS, etape, QUAL, regler, ETI, etinc, LANCE, cercleSort, ARM, FORME, dansRayon, toucheArmure, SONS, son, sonInit, sonRegler, sonMesure, NOMS_SONS, sonBoucle, sonArret, longueurSaut, SAUT_PLUS, armure, ZN, MAINS, OR, ORBE, HM, T2, RECEP, P2, P2R, T3, SYMS, demarrerCombat, p2Eligibles, p2Tirer, p2Intervalle, entrerBulle, pisteurCrie, ouvrirCode, fermerCode, taperCode, reussirCode, tiersSuivant, lancerDoigts, lancerRayon, lancerCoque, lancerDanse, surDoigt, anneauDe, briserCristaux, p2Calme, blesserArmure, retirerOrbe, finCoque, finRayon, pretAChaud: () => !!(REP.chaud && T2.chaud === 2), garderProgrammes, lancerMain, lancerOrbe, exploserOrbe, impulsionOrbe, oterOrbe, peutMain, peutOrbe, dansZone, distZone, blesser, chocArmure, piliersM: piliers, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, formeAbri, abriEn: (x, y) => abrite(x, y), abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
 /* le combat du Pisteur en 3D (2 décembre) : ce que combat-pisteur-3d/src/rendu3d.js utilise du moteur de l'essai */
 if (COMBAT) {
   window.V3 = { ecran: window.__essai.ecran,
