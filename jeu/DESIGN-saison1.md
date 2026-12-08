@@ -8989,7 +8989,13 @@ compte à rebours au deuxième combat) ; `monde.js` (`videosPique` : toute la vi
 ### 18.42 La toute fin de la phase 3 : Raban dans la tête des héros, une cinématique un peu interactive qui sème le doute, puis le choix de le tuer ou de l'épargner (deux fins) (8 décembre, 12 h → 12 h 18, à la voix) — IDÉE EN DISCUSSION, RIEN DE CONSTRUIT, PAS DE GO
 
 C'est la suite du « bouquet final » laissé ouvert au § 18.36 (fin) : le code des quatre symboles ne finit plus le combat, il lance une dernière
-phase. Romain l'a imaginée à la voix ce midi, et a dit à 12 h 15 : « **ouais, vas-y, ajoute-le** » (à la Bible, comme idée). **Rien ne se
+phase.
+
+**⚠ Quand la faire (Romain, 12 h 38)** : « **c'est de l'écriture à la fin, c'est comme une cinématique** » ; « **c'est peut-être un truc qu'on
+fera une fois qu'on aura fini tout le jeu** » ; en écrivant les enquêtes 4 à 9, « **on va peut-être changer deux trois trucs de l'histoire** »,
+« **la fin peut changer aussi, et même les questions qu'il va poser, les doutes qu'il va mettre** ». Donc **on garde la forme** (la
+cinématique, le « 3, 2, 1 », Raban dans les têtes, le « C'est moi », le choix à quatre et ses deux fins) ; **le contenu (questions, doutes,
+bouts d'histoire de Raban, la fin où on l'épargne) s'écrira à la fin, après les enquêtes 4 à 9.** Romain l'a imaginée à la voix ce midi, et a dit à 12 h 15 : « **ouais, vas-y, ajoute-le** » (à la Bible, comme idée). **Rien ne se
 construit sans son go.** Étiquettes : [Romain] = son idée ou son choix ; [Proposé] = idée de Claude, pas validée ; [À voir] = pas tranché.
 
 **Le déroulé, dans l'ordre (sa dernière version, 12 h 16)** [Romain] :
@@ -9151,6 +9157,8 @@ régulier) ; en vrai, tout est écrit d'avance et identique à chaque fois, **ju
 renvoie au début du combat, les enfants vont rejouer le début plusieurs fois ; au bout de quelques essais, ils sauront où tombe la prochaine
 grosse zone **sans écouter celui qui la crie**, alors que tout le combat repose sur ces cris. C'est comme les boss de World of Warcraft (des
 temps fixes), et sur un combat de 4 à 6 minutes, retenir toute la suite est difficile : à voir en jouant si ça casse les cris.
+**Romain garde son choix (12 h 39)** : « **il va y avoir tellement de phases que c'est dur à apprendre. Peut-être qu'ils vont apprendre les 3
+premières, mais il y en a plein.** » Décidé.
 
 **Pour les conversations de la phase 2 et de la phase 3** : ne rien changer sans le go de Romain ; quand il le donne, remplacer la graine
 (`partition.js` : `jour()` ; `phase3-raban/jeu/src/regles.js` : `reg.partie`) par une suite fixe, et retirer le numéro de partie de l'écran de
