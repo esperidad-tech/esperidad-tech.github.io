@@ -12,11 +12,7 @@ Tout : Bible **§ 18.36** et `jeu/maquettes/phase3-raban/LISEZ-MOI.md` (en tête
 `tests/webkit_cristal.py`. **Attendu de Romain** : son avis en jouant (les temps, les 60 points, la lisibilité du quart chez le prisonnier, le corbeau,
 le cristal). **En discussion, rien de construit, pas de go** : le bouquet final (le code lance une dernière phase, Raban en boule d'énergie ; la
 dernière idée de Claude, « chacun protège un ami », est sans réponse).
-**⚠ GITHUB : PAS ENVOYÉ.** Cette conversation n'a pas le droit d'écrire sur `brumeval-sources` (refus du dépôt ; Claude n'a pas cherché à le
-contourner). Le travail est un seul commit local par-dessus `5355822`. **Copie de secours** : le correctif complet (sources, essais, Bible § 18.36,
-LISEZ-MOI, cette entrée) est publié dans la page elle-même, `sources/phase3-v9-cristal.patch.txt` (lire avec l'outil Artifact, `path`) ;
-**à appliquer par la prochaine conversation qui a GitHub** (`git am` sur `brumeval-sources`), puis reconstruire (`python3 construire.py`) : la page
-en ligne a déjà la version 9.
+**Sur GitHub** (branche `brumeval-sources`, commit `9c3238d`), avec l'accord de Romain (1 h 06 : « Ouais, vas-y, envoie sur GitHub »).
 
 **8 décembre, 0 h 05 — PHASE 3 CONTRE RABAN, VERSION 8 : LES SONS ET LA VOIX DE RABAN (RETOURS DE ROMAIN DE 23 H 31 ET 23 H 42) : EN LIGNE,
 PAS ENCORE JOUÉE** — https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796684702-a0d7`). La partie à viser change moins vite à la
