@@ -25,6 +25,7 @@ h1{margin:0;font:900 clamp(30px,7vw,56px)/1.05 Cinzel,Georgia,serif;color:#ffe08
 h2{margin:0;font:700 clamp(18px,4vw,26px)/1.2 Cinzel,Georgia,serif;color:#e9d9b0}
 p{margin:0;max-width:600px;font-size:clamp(16px,3.4vw,21px);line-height:1.35;opacity:.92}
 .lig{display:flex;align-items:center;gap:10px;justify-content:center}
+#cDiag{margin:14px auto 0;max-width:92vw;font:12px/1.35 ui-monospace,Menlo,monospace;color:rgba(255,255,255,.42);word-break:break-word;min-height:1em}
 .lire{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,224,138,.6);background:rgba(255,255,255,.08);color:#fff;font-size:22px;flex:none;cursor:pointer}
 .jaune{background:#ffd23a;color:#111;border:4px solid #1a1404;border-radius:22px;box-shadow:0 6px 0 #8a6b00,0 12px 28px rgba(0,0,0,.55);
   font:900 clamp(30px,7vw,48px)/1 Nunito,system-ui,sans-serif;padding:14px 46px;min-width:180px;cursor:pointer}
@@ -133,6 +134,7 @@ p{margin:0;max-width:600px;font-size:clamp(16px,3.4vw,21px);line-height:1.35;opa
   <div class="barre"><i id="cBarre"></i></div>
   <div class="lig" id="cLig"><button class="lire" id="cLire" aria-label="Écouter">🔊</button><p id="cTexte"></p></div>
   <button class="jaune" id="bReessayer" hidden>Réessayer</button>
+  <p id="cDiag"></p>
 </section>
 
 <section class="ecran" id="dernierGo">
@@ -161,7 +163,8 @@ try { var m = JSON.parse(localStorage.getItem('e10-choix') || '{}'); if (m.heros
 function pagesDe(h) { return { 1: 'p1-' + h, 2: h === 'pisteur' ? 'p2-pisteur' : 'p2', 3: 'p3' }; }
 var TEXTES = {
   telecharge: 'La première fois, tout le combat entre dans la tablette : c’est un peu long.',
-  1: 'Les golems se mettent en rang…', 2: 'Grosbec astique son armure… Patience, il est vieux.', 3: 'Raban se réveille…' };
+  1: 'Les golems se mettent en rang…', 2: 'Grosbec astique son armure… Patience, il est vieux.', 3: 'Raban se réveille…',
+  coince: 'Le chargement s’est coincé… On réessaie ?' };
 
 /* ---------- la voix (seulement les boutons 🔊) ---------- */
 function lire(t) { try { var s = window.speechSynthesis; if (!s) return; s.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; u.rate = 0.95; s.speak(u); } catch (x) {} }
@@ -287,7 +290,7 @@ function telecharger(pages, surAvance) {
 
 /* ---------- le déroulé ---------- */
 function demarrer() {
-  $('bReessayer').hidden = true; $('cTitre').textContent = 'Chargement…'; chiffre(0, TEXTES.telecharge);
+  $('bReessayer').hidden = true; $('cDiag').textContent = ''; $('cTitre').textContent = 'Chargement…'; chiffre(0, TEXTES.telecharge);
   var pages = [], P = pagesDe(E.heros);
   for (var n = E.phase; n <= 3; n++) pages.push(P[n]);
   pages.push('cine');
@@ -305,7 +308,24 @@ function demarrer() {
     $('bReessayer').hidden = false;
   });
 }
-$('bReessayer').onclick = demarrer;
+$('bReessayer').onclick = function () { if (E.coince) relancerPhase(E.coince); else demarrer(); };
+/* (8 déc., 21 h 08, Romain avec le Pisteur : « impossible de charger la phase 3. Ça reste bloqué sur le chargement […] ça bloque à 90 % ou
+   92 ou 99 ») — une page dont le chargement ne bouge plus depuis 20 s : « Le chargement s'est coincé… On réessaie ? », le bouton jaune
+   Réessayer (qui recharge cette phase seule, l'ancienne vidée d'abord), et en petit ce que la page attend encore (pour savoir où ça coince). */
+function coince(c, mtn, P, k) {
+  var oui = !Cine.enCours && mtn - c.tVu > 20000;
+  if (oui) {
+    E.coince = c; $('bReessayer').hidden = false;
+    $('cDiag').textContent = 'phase ' + c.n + ' · ' + (P ? Math.floor(k * 100) + ' %' + (P.diag() ? ' · ' + P.diag() : '') : 'la page ne répond pas') + (c.essais ? ' · réessayé ' + c.essais + ' fois' : '');
+  } else if (E.coince === c) { E.coince = null; $('bReessayer').hidden = true; $('cDiag').textContent = ''; }
+  return oui;
+}
+function relancerPhase(c) {
+  E.coince = null; $('bReessayer').hidden = true; $('cDiag').textContent = '';
+  var P = pontDe(c); try { if (P) P.liberer(); } catch (x) {}
+  c.P = null; c.go = false; c.kVu = undefined; c.tVu = performance.now(); c.essais = (c.essais || 0) + 1;
+  try { c.el.src = c.el.src.replace(/&r=\d+$/, '') + '&r=' + c.essais; } catch (x) {}
+}
 
 function creerCadre(n) {
   var page = pagesDe(E.heros)[n], f = document.createElement('iframe');
@@ -325,10 +345,13 @@ setInterval(function () {
   var c = E.cadre; if (!c || c.fini) return;
   var P = pontDe(c);
   if (P !== c.P) { c.P = P; c.go = false; }   // (la page s'est rechargée : on recommence avec elle)
-  if (!P) return;
+  var mtn = performance.now(); if (c.tVu === undefined) c.tVu = mtn;
+  if (!P) { coince(c, mtn, null, 0); return; }
   if (!c.go) {
     var k = P.progres(), et = P.etat();
-    if (!Cine.enCours) { $('cTitre').textContent = 'Chargement…'; chiffre(c.debut ? 0.9 + 0.1 * k : k, TEXTES[c.n]); }
+    if (c.kVu === undefined || Math.abs(k - c.kVu) > 0.0004) { c.kVu = k; c.tVu = mtn; }
+    var bloque = coince(c, mtn, P, k);
+    if (!Cine.enCours) { $('cTitre').textContent = 'Chargement…'; chiffre(c.debut ? 0.9 + 0.1 * k : k, bloque ? TEXTES.coince : TEXTES[c.n]); }
     if (et !== 'charge' && !Cine.enCours) {   // (prête : l'écran GO de la page, puis on découvre)
       c.go = true; P.montrerGo(); cacherEcrans(); $('passer').classList.add('on');
     }

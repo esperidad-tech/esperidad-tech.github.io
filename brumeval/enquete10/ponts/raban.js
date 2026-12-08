@@ -10,6 +10,13 @@
   P.adaptateur = {
     progres: function () { return window.Monde && Monde.progres ? Monde.progres() : 0; },
     etat: function () { return window.__p3 && window.Monde && Monde.progres && Monde.progres() >= 1 ? 'pret' : 'charge'; },
+    /* (8 déc., 21 h 08 : « ça bloque à 90 % ou 92 ou 99 ») ce que la page attend encore, en une ligne */
+    diag: function () {
+      var M = window.Monde; if (!M || !M.chargement) return window.Monde ? '' : 'la 3D ne démarre pas';
+      var d = M.chargement();
+      return 'films ' + d.films + '/' + d.nbFilms + ' · modèles ' + (d.modeles ? 'ok' : '…') + ' · fond ' + (d.fond ? 'ok' : '…') + ' · essai ' + (d.essai ? 'ok' : '…') +
+        (d.encours.length ? ' · lit ' + d.encours.join(', ') : '') + (d.attente ? ' · ' + d.attente + ' en file' : '') + (d.relances ? ' · relancé ' + d.relances : '') + (d.erreur ? ' · ERREUR ' + d.erreur : '');
+    },
     partir: function () { var p = window.__p3; p.reglages.role = P.heros; p.reglages.mode = P.mode === 'seul' ? 'seul' : 'quatre'; p.demarrer(); if (P.mode !== 'seul') p.jaune(); },
     finie: function () { var S = window.__p3 && __p3.S; if (!(S && S.etat === 'fini')) return false; if (!finT) finT = performance.now(); return performance.now() - finT > 3000 ? 'seul' : false; }
   };

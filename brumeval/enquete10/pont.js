@@ -85,6 +85,8 @@
   P.garder = function (cle, maj) { try { var o = JSON.parse(localStorage.getItem(cle) || '{}'); for (var k in maj) o[k] = maj[k]; localStorage.setItem(cle, JSON.stringify(o)); } catch (e) {} };
   P.progres = function () { try { return P.adaptateur ? Math.max(0, Math.min(1, +P.adaptateur.progres() || 0)) : 0; } catch (e) { return 0; } };
   P.etat = function () { try { return P.adaptateur ? P.adaptateur.etat() : 'charge'; } catch (e) { return 'charge'; } };
+  /* (8 déc., 21 h 08) ce qui manque encore, en une ligne (montré par la coquille quand le chargement ne bouge plus) */
+  P.diag = function () { try { return P.adaptateur && P.adaptateur.diag ? String(P.adaptateur.diag() || '') : ''; } catch (e) { return 'diag : ' + e; } };
 
   /* ---- l'écran « Attends tes amis ! » + GO (le même que celui de la coquille) ---- */
   P.css(
