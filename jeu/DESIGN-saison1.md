@@ -9041,8 +9041,26 @@ construit sans son go.** Étiquettes : [Romain] = son idée ou son choix ; [Prop
   « tuer », un pour « épargner ») ; chacun **dit son symbole à voix haute** et **tape ceux des trois autres** (comme le code des quatre portraits) :
   **chaque tablette connaît les quatre choix et calcule la même fin**. Personne ne triche en cachette : tout le monde entend le choix des
   autres. Plus de fin qui part toute seule au bout d'un minuteur.
-- **À trancher** : **si, malgré tout, les quatre symboles ne sont pas les mêmes** (un enfant a appuyé sur l'autre bouton), que se passe-t-il ?
-  [Proposé] Raban rit (« Vous n'êtes même pas d'accord… ») et le choix revient une seule fois ; ou une troisième fin.
+- **Si les quatre symboles ne sont pas les mêmes** (le groupe s'est mis d'accord pour le tuer, mais un enfant se trompe, ou ne veut pas, et
+  appuie sur « L'épargner » : trois symboles « tuer », un symbole « épargner » : personne ne peut finir) — **décidé à essayer** [Proposé,
+  Romain, 12 h 33 : « **bon, on peut essayer de faire ça alors** »] :
+  1. Au moment où ils tapent les quatre symboles, le jeu voit qu'ils ne vont pas ensemble : **Raban ricane** (« Vous n'êtes même pas
+     d'accord… ») et **les deux boutons reviennent sur toutes les tablettes : un nouvel essai**. Pas de troisième fin (un film de plus, et
+     l'erreur d'un enfant ne gâche pas la fin des trois autres).
+  2. **Les symboles changent à chaque essai** : ceux notés sur un papier ne servent plus. Comme les tablettes ne se parlent pas, c'est **le
+     hasard partagé du § 18.5** : chaque tablette fait le même calcul à partir des quatre héros du groupe et **du numéro de l'essai** (rien à
+     taper en plus) ; **chaque tablette compte elle-même ses essais**, et comme le groupe recommence ensemble, elles restent au même numéro.
+  3. **« Essai 2 », « Essai 3 »… en petit sur chaque écran** : si une tablette a appuyé une fois de plus (une autre est à 3 quand les autres
+     sont à 2), ses symboles ne vont pas avec ceux des autres et ça bloque ; le numéro montre tout de suite d'où vient le problème, et **le menu
+     pause remet tout le groupe au même essai**.
+  4. **On ne peut pas voir les deux fins** [Romain : « ce que je voudrais, c'est qu'on puisse pas voir les deux fins »] : dès qu'une fin est
+     lancée, **chaque tablette l'écrit dans sa sauvegarde** (« fin vue : Raban épargné » ou « Raban tué ») ; si on rejoue ce moment, la tablette
+     n'affiche plus les deux boutons et remontre la même fin. Chacune le fait seule : pas besoin de connexion.
+  5. **Le risque accepté** : sans connexion, aucune protection n'est parfaite. Un enfant qui veut vraiment tricher le peut (rejouer sur une
+     autre tablette, effacer toute sa partie et refaire tout le jeu). Pour un jeu de famille, avec un adulte à côté, c'est acceptable.
+- **Écarté** (à la voix) : lier les symboles à l'heure du « 3, 2, 1 » (une tablette peut lire 47 et l'autre 48 au changement de minute, et les
+  horloges des tablettes ne sont pas toujours à la même heure) ; un numéro de groupe à taper avant chaque partie (Romain : « ça fait une manip en
+  plus à faire à chaque fois »).
 - **La fin où on l'épargne** : tout est à trouver (que devient Raban ? que fait-il ensuite ? est-ce lui qui disait vrai ?).
 
 **L'ambiance : un peu flippante** [Romain] :

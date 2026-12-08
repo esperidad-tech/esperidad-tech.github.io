@@ -11,7 +11,10 @@ doute (il aurait tout manipulé depuis son cristal : **règle « personne ne par
 d'artifice. **Puis le choix final (12 h 18)** : Raban affaibli ne se bat plus, les villageois crient « Ne l'écoutez pas ! » ; un bouton de sorts de
 runes ; **le tuer** → la fin sans Raban ; **l'épargner** → **une autre fin, à trouver**. **12 h 24** : deux boutons par enfant (« L'épargner »,
 « Le tuer »), un code, pas de retour en arrière ; **les quatre doivent être d'accord** (pas de majorité) ; proposé : un symbole par choix, dit à
-voix haute, chacun tape ceux des autres, donc chaque tablette calcule la même fin. À trancher : si les quatre symboles ne sont pas les mêmes. **Les tablettes reliées par le son (12 h 21, remplace l'idée de 12 h 20 des écrans côte à côte)** : chacun garde sa tablette, pas d'ordre
+voix haute, chacun tape ceux des autres, donc chaque tablette calcule la même fin. **12 h 33, à essayer** : s'ils ne vont pas ensemble, Raban
+ricane et les deux boutons reviennent (nouvel essai) ; les symboles changent à chaque essai (hasard partagé du § 18.5 : héros + numéro de
+l'essai, « Essai 3 » affiché, le menu pause remet le groupe au même essai) ; la fin vue est écrite dans la sauvegarde de chaque tablette : on ne
+peut pas voir les deux fins (risque de triche accepté). **Les tablettes reliées par le son (12 h 21, remplace l'idée de 12 h 20 des écrans côte à côte)** : chacun garde sa tablette, pas d'ordre
 imposé ; des images différentes sur chacune ; les sons des quatre font une harmonie (attention : calage à ~0,5 s, donc des voix qui passent d'une
 tablette à l'autre et des nappes sans rythme, pas une musique partagée : accepté par Romain à 12 h 22). Pas de micro ; pas d'image pour chaque réponse. **Ouvert** (fin du § 18.42) : combien de questions, quelques « ce n'était pas moi »
 (proposé), un temps fixe par question pour rester calé, comment ça s'accorde avec le § 18.2 (la potion, la flèche, l'explosion). **Ne rien construire
