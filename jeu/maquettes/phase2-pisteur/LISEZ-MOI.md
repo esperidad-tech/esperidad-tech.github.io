@@ -8,7 +8,7 @@ ne faut pas faire d'erreur » ; « les vagues d'ennemis arrivent au fur et à me
 « un temple un peu blanc, très luxueux »**, **provisoire** (« dès que je rajoute des crédits à Higgsfield, on la fera par Higgsfield »).
 Tout le reste vient de la Bible : § 18.4 (« le jeu du Pisteur »), § 18.14 (point 11), § 18.24.
 
-**En ligne, page à part, hors du jeu : https://claude.ai/artifact/AWFxFMk7sDBrSiY3Ehipfy** (version 5, `1796726360-ee87`, 8 décembre, 11 h 45 : la vague, la vidéo telle quelle ; version 4, `1796724518-7a09`, 8 décembre,
+**En ligne, page à part, hors du jeu : https://claude.ai/artifact/AWFxFMk7sDBrSiY3Ehipfy** (version 6, `1796727863-2172`, 8 décembre, 12 h 10 : la bataille dehors, les abris bordés ; version 5, `1796726360-ee87`, 8 décembre, 11 h 45 : la vague, la vidéo telle quelle ; version 4, `1796724518-7a09`, 8 décembre,
 vers 10 h 50 : reliée aux trois de devant, la rivière de lave, Grosbec abîmé — voir « Les quatre phases 2 reliées » ; version 3, `1796579187-d6c4`, 6 décembre,
 vers 19 h 05 : la nappe de feu, les lumières, la danse, la console, les gardes à l'abri — les retours de Romain de 17 h 56 ; version 2,
 `1796574059-639d`, 17 h 20 : la salle peinte par Higgsfield ; version 1, `1796567550-5e68`, 15 h 32 : le temple de Blender). Les modèles (Pisteur, golems, armure) y sont recopiés côté serveur depuis la page du combat du Pisteur en 3D et celle de l'essai.
@@ -94,6 +94,24 @@ Romain, 16 h 55 : « J'ai des crédits, génère la salle. »
 - **Vérifié** : le Pisteur à moitié caché derrière une colonne, le cristal, un paravent ; les 32 règles (`tests/p2regles.py`).
   **Pas vérifié à la main, objet par objet** : les contours trouvés par GrabCut (quelques pixels de flou par endroits : les lanternes,
   les vasques). Si Romain préfère faire ses découpes à la main (comme pour la salle de la phase 1), un calque par objet suffit.
+
+## La bataille dehors, les abris bordés (8 décembre, 11 h 49) — version 6
+
+Romain, à la voix : « les voix de Grosbec : vu que tout est calculé à l'avance, tu dois pouvoir avoir la timeline ; qu'on entende la voix, mais
+un petit peu étouffée, sauf quand il fait son feu : un petit peu plus clair, pas beaucoup » ; « les zones safe sont moches, elles n'ont pas de
+rebord : un petit rebord animé, un truc sympathique ; réduis-les un petit peu, pour éviter que ça abîme la vidéo du feu » ; « certains
+bruitages de sorts, pour qu'on comprenne qu'il y a une bataille dehors ».
+- **Ses vraies phrases** (celles de la page de ceux de devant : `../essai-3d/site/sons/voix-*.mp3`, recopiées dans `site/sons/`) **à l'heure
+  de la partition** : l'appel des cristaux (« ciel ») avec la chute des cristaux et des rochers ; **« Brûlez ! » plus clair** (filtre à 2 000 Hz
+  au lieu de 1 100) avec l'annonce et le grondement de la vague ; la danse ; le début de chaque tiers (« approchez », « assez », « payer ») ; la
+  fin. Et à ce qui se passe chez lui : un cri énervé quand la console tombe juste, des « aïe » sous la dague (3 coups sur 10), un grand rire
+  quand son dos casse. **Pas synchronisées** (impossible : chez ceux de devant aussi, ces attaques-là sont tirées au hasard) : ses autres cris
+  (rires, efforts, moqueries) toutes les 14 à 30 s, et **les sorts des trois de devant** (notes, fioles, runes, coups) toutes les 2 à 7 s,
+  plus loin (800 Hz). Jamais deux voix à la fois. Rien quand tout est figé, ni pendant qu'il est étourdi. `src/phase2.js` : `DEHORS`, `p2Dehors`.
+- **Les abris** : un peu plus courts (derrière un objet : 1,9 fois sa taille, de 1,4 à 3,9 pas ; avant 2,2 fois, de 1,6 à 4,5), dessinés un
+  peu en dedans ; **bordés d'un liseré de lumière bleue** (la couleur des abris quand ils s'annoncent) où des reflets clairs glissent et
+  scintillent (`src/fond-p2.py`).
+- Vérifié : les 59 sons chargés, l'ordre des sons d'une vague (`tests/p2sons.py`), les règles. **Pas écouté** (pas de haut-parleur ici).
 
 ## La vague, la vidéo telle quelle (8 décembre, 11 h 27) — version 5
 

@@ -65,6 +65,64 @@ try{const a=localStorage.getItem('p2pisteur_aquatre');if(a!==null)PH2.aQuatre=a=
 /* le code que la console attend : les symboles du Barde, du Sage et de l'Alchimiste (la partition) */
 const p2Attendu=()=>{const S=PART.partition(PH2.tiers).symboles;return[S.barde,S.sage,S.alchimiste];};
 
+/* ---------------- LA BATAILLE DEHORS (Romain, 8 déc., 11 h 49) : « les voix de Grosbec : vu que tout est calculé à l'avance, tu dois pouvoir avoir la
+   timeline ; j'aimerais qu'on entende la voix, mais un petit peu étouffée, sauf quand il fait son feu : là, un petit peu plus clair, pas beaucoup » ;
+   « certains bruitages de sorts, pour qu'on comprenne qu'il y a une bataille dehors ». Ses vraies phrases (celles de la page de ceux de devant :
+   essai-3d/site/sons) aux heures de la partition commune — elles tombent en même temps que sur les tablettes de devant : l'appel des cristaux,
+   « Brûlez ! » (plus clair), la danse, le début de chaque tiers, la fin ; et, entre deux, ses cris et les sorts des trois de devant, au hasard
+   (ceux-là ne sont pas les mêmes que chez eux : chez eux aussi, ces attaques-là sont tirées au hasard). Tout passe derrière un mur : un filtre qui
+   ne garde que les graves (voix : 1 100 Hz ; son feu : 2 000 Hz ; les sorts, plus loin : 800 Hz). Rien avant le premier toucher (le navigateur). */
+const DEHORS=(()=>{
+  const V={brulez:['voix-brulez1','voix-brulez2'],ciel:['voix-ciel1'],dansez:['voix-dansez1','voix-dansez2','voix-dansez3'],approchez:['voix-approchez1','voix-approchez2','voix-approchez3'],
+    assez:['voix-assez1'],payer:['voix-payer1'],fin:['voix-fin1'],aie:['voix-aie1','voix-aie2','voix-aie3','voix-aie4'],enerve:['voix-enerve1','voix-enerve2','voix-enerve3'],
+    rire:['voix-rire1','voix-rire2','voix-rire3','voix-rire4','voix-rire5','voix-rire7'],effort:['voix-effort1','voix-effort2','voix-effort3','voix-effort4'],
+    moque:['voix-moque1','voix-moque2','voix-moque3','voix-moque4'],rireFort:['voix-rireFort1','voix-rireFort2','voix-rireFort3']};
+  const SORTS=['partFeu','partGlace','eclateFeu','eclateGlace','impactFeu','impactGlace','alchImpactFeu','alchImpactGlace','sagePartFeu','sagePartGlace','bardePart','coupBoum','coupBoum2'];
+  const EVT=['cristauxAppel','vagueAnnonce','vague','rocheImpact','rocheImpact2','rocheImpact3','cristalChute','cristalBrise','cristalBrise2','doigtsBoum'];
+  const NOMS=[].concat(...Object.values(V),SORTS,EVT);
+  const B={},JOUES=[];let ac=null,sortie=null,voixFin=0,sortT=3,criT=12;
+  const hasard=L=>L[Math.floor(Math.random()*L.length)];
+  /* les fichiers sont lus dès le chargement de la page ; décodés au premier toucher (quand le navigateur permet le son) */
+  const BRUT={};for(const n of NOMS)fetch('sons/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>{BRUT[n]=b;if(ac)decoder(n);}).catch(()=>{});
+  function decoder(n){const b=BRUT[n];if(!b||B[n])return;BRUT[n]=null;new Promise((ok,non)=>{const q=ac.decodeAudioData(b,ok,non);if(q&&q.then)q.then(ok,non);}).then(x=>{B[n]=x;}).catch(()=>{});}
+  function preparer(){
+    if(sortie||!window.P2AC)return;ac=window.P2AC;sortie=ac.createGain();sortie.gain.value=1;sortie.connect(ac.destination);
+    for(const n of NOMS)decoder(n);
+  }
+  function jouer(n,o){
+    o=o||{};preparer();const x=B[n];if(!x||!ac||!sonOn||demo)return 0;
+    const t=ac.currentTime+0.02+(o.apres||0),s=ac.createBufferSource();s.buffer=x;
+    const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=o.lp||1100;lp.Q.value=0.6;
+    const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;
+    const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.vol||0.8,t+0.03);
+    s.connect(lp);lp.connect(hp);hp.connect(g);g.connect(sortie);s.start(t);JOUES.push([n,+(o.lp||1100)]);if(JOUES.length>60)JOUES.shift();return x.duration+(o.apres||0);
+  }
+  function voix(nom,o){   /* une phrase ou un cri : jamais deux voix à la fois ; une phrase de la partition passe avant un cri */
+    o=o||{};preparer();if(!ac)return false;const t=ac.currentTime;if(t<voixFin&&!o.fort)return false;
+    const L=V[nom].filter(n=>B[n]);if(!L.length){if(o.attendre&&(o.essais=(o.essais||0)+1)<16)setTimeout(()=>voix(nom,o),200);return false;}   /* (pas encore décodée : on réessaie un moment) */
+    const d=jouer(hasard(L),{lp:o.clair?2000:1100,vol:o.clair?1.0:0.85,apres:o.apres});if(d)voixFin=t+d+0.3;return !!d;
+  }
+  function sort(n,o){o=o||{};return jouer(n,{lp:o.lp||800,vol:o.vol||0.45,apres:o.apres});}
+  /* entre deux : la bataille continue, dehors (pas quand tout est figé, ni pendant son étourdissement : les trois de devant sont sous sa bulle) */
+  function pas(dt){
+    if(!ac||PH2.fini||PH2.etat!=='chasse')return;
+    if((sortT-=dt)<=0){sortT=2.2+Math.random()*4.5;sort(hasard(SORTS.concat(PH2.tiers===3?['doigtsBoum']:[])),{vol:0.18+Math.random()*0.3,lp:650+Math.random()*400});}
+    if((criT-=dt)<=0){criT=14+Math.random()*16;voix(hasard(['rire','effort','moque','enerve','rire']));}
+  }
+  return {voix,sort,pas,preparer,JOUES,get charges(){return Object.keys(B).length;},get total(){return NOMS.length;}};   /* (JOUES, charges : pour les essais) */
+})();
+/* ses phrases, à l'heure de la partition (les mêmes secondes que sur les tablettes de devant) */
+function p2Dehors(dt){
+  DEHORS.pas(dt);const Pt=PH2.part;if(!Pt)return;const S=PH2.sons||(PH2.sons={c:0,v:0,f:0,d:0,tiers:0});
+  if(S.tiers!==PH2.tiers){Object.assign(S,{c:0,v:0,f:0,d:0,tiers:PH2.tiers});}
+  const ok=PH2.etat==='chasse',L=Pt.vagues,h=PH2.hor,pret=(t)=>h>=t&&h-t<1.2;
+  while(S.c<L.length&&h>=L[S.c].cristaux){if(ok&&pret(L[S.c].cristaux)){DEHORS.voix('ciel',{fort:true});DEHORS.sort('cristauxAppel',{lp:900,vol:0.5});DEHORS.sort('cristalChute',{apres:1.9,vol:0.4});
+    DEHORS.sort('rocheImpact',{apres:2.6,vol:0.45});DEHORS.sort('rocheImpact2',{apres:3.2,vol:0.4});DEHORS.sort('rocheImpact3',{apres:3.9,vol:0.35});}S.c++;}
+  while(S.v<L.length&&h>=L[S.v].vague){if(ok&&pret(L[S.v].vague)){DEHORS.voix('brulez',{fort:true,clair:true});DEHORS.sort('vagueAnnonce',{lp:1600,vol:0.5});}S.v++;}   /* (son feu : un peu plus clair) */
+  while(S.f<L.length&&h>=L[S.f].feu){if(ok&&pret(L[S.f].feu)){DEHORS.sort('vague',{lp:1800,vol:0.55});DEHORS.sort(Math.random()<0.5?'cristalBrise':'cristalBrise2',{apres:4.6,vol:0.35});}S.f++;}
+  const D=Pt.danses;while(S.d<D.length&&h>=D[S.d]){if(ok&&pret(D[S.d]))DEHORS.voix('dansez',{fort:true});S.d++;}
+}
+
 /* ---------------- les escouades ---------------- */
 function escVivantes(){let n=0;for(const b of renforts){if(b.morte)continue;if(G.some(g=>g.grp===b.id&&g.etat!=='mort')||file.some(s=>s.spec.grp===b.id))n++;else b.morte=true;}return n;}
 function lancerEscouade(liste,force){
@@ -91,6 +149,7 @@ function debutTiers(n){
   PH2.stats.tiers.push({debut:tReel});
   bandeau={a:`Tiers ${n} / 3`,b:'',t:tReel};
   if(window.P3D&&P3D.tiers)P3D.tiers(n);
+  DEHORS.voix(n===1?'approchez':n===2?'assez':'payer',{fort:true,apres:n===1?0.6:0,attendre:true});   /* (chez ceux de devant aussi, au début de chaque tiers) */
   p2Ecrans();majBoutons();
 }
 /* (remplace la vague du combat de la phase 1 : demarrer(i) commence au tiers i + 1) */
@@ -139,6 +198,7 @@ function p2CodeBon(){
   son('choix');son('gColosse2');secousse(8);flashB=0.4;texte(P.x,P.y,2.4,'✓','#9fe6c0');
   PH2.stats.tiers[PH2.stats.tiers.length-1].code=tReel;
   if(window.P3D&&P3D.etourdi)P3D.etourdi();
+  DEHORS.voix('enerve',{fort:true});
   p2Ecrans();
 }
 function blesserArmure(dmg,src){
@@ -148,6 +208,7 @@ function blesserArmure(dmg,src){
   etincelles(ARMD.x+rnd(-0.5,0.5),ARMD.y,rnd(1.6,3.4),src==='embuscade'?'#d6c4ff':'#ffd080',8);
   son(src==='embuscade'?'assassin':'dague'+clamp(P.rangCoup||1,1,3),ARMD.x,ARMD.y);hitstop=Math.max(hitstop,0.04);
   if(window.P3D&&P3D.touche)P3D.touche();
+  if(Math.random()<0.3)DEHORS.voix('aie');   /* (la dague dans son dos : un « aïe » étouffé, pas à chaque coup) */
   if(ARMD.hp<=0)p2Donne();
   return true;
 }
@@ -158,6 +219,7 @@ function p2Donne(){
   PH2.ouvert=false;PH2.saisie=[];
   PH2.stats.tiers[PH2.stats.tiers.length-1].frappe=tReel;
   if(window.P3D&&P3D.brise)P3D.brise(PH2.tiers);
+  DEHORS.voix('rireFort',{fort:true,apres:0.4});
   p2Ecrans();
 }
 function p2Go(){   /* le bouton GO (au « 3, 2, 1… GO ! ») : l'heure du tiers suivant part d'ici, sur les quatre tablettes */
@@ -174,6 +236,7 @@ function p2Victoire(){
   PH2.etat='fin';PH2.fini=true;phase='fin';phaseT=0;PH2.code=null;PH2.etourdi=0;sortirOmbre('fin');
   for(const g of G)if(g.etat!=='mort'){g.etat='mort';g.t=0;g.zone=null;}
   if(window.P3D&&P3D.tombe)P3D.tombe();
+  DEHORS.voix('fin',{fort:true});
   son('gColosse5');secousse(14);flashB=0.8;p2Ecrans();
   finDans=4.2;son('victoire');musique(false);
 }
@@ -206,7 +269,7 @@ function calculerAbris(){
       if(horsSalle(x,y,0.02)){fin=r;break;}
       const o=obsEn(x,y,0.02,true);
       if(o&&!dedans){dedans=o;}
-      else if(!o&&dedans){const t=dedans.c?2*dedans.r:Math.max(dedans.w,dedans.d),S=clamp(t*2.2,1.6,4.5);L.push([r,r+S]);dedans=null;}
+      else if(!o&&dedans){const t=dedans.c?2*dedans.r:Math.max(dedans.w,dedans.d),S=clamp(t*1.9,1.4,3.9);L.push([r,r+S]);dedans=null;}
     }
     ABRIS.push({L,fin});
   }
@@ -367,7 +430,7 @@ function majVagues(dt){
   /* la console : il s'y tient, elle s'ouvre */
   const pres=P.etat!=='aterre'&&hyp(P.x-TP.cx,P.y-TP.cy)<TP.cr&&PH2.etat==='chasse';
   if(pres!==PH2.ouvert){PH2.ouvert=pres;if(!pres)PH2.saisie=[];else son('clic');p2Ecrans();}
-  majVagueFeu(dt);majOrbes(dt);majDanse(dt);
+  majVagueFeu(dt);majOrbes(dt);majDanse(dt);p2Dehors(dt);
   if(PH2.etat==='transfo'){PH2.transT-=dt;if(PH2.transT<=0)debutTiers(PH2.tiers+1);}
   if(ARMD.flash>0)ARMD.flash=Math.max(0,ARMD.flash-dt*6);
 }
@@ -519,4 +582,4 @@ function montrerVictoire(){
 })();
 window.P2P_V=P2P.vague;window.P2P=P2P;window.P2P_FEU=FEU?FEU.lumiere:null;window.P2P_FEUJ=FEU;
 Object.assign(window.JEU,{horsSalle:(x,y,m)=>horsSalle(x,y,m),abrite:(x,y)=>abrite(x,y),feuEn:(x,y,t)=>feuEn(x,y,t),PH2});
-window.__p2={p2Go,p2Attendu,p2Go0,PART,feuEn,p2Abri,pointsAbri,get ABRIP(){return ABRIP;},PH2,P2P,TP,ARMD,p2Crier,p2Taper,p2CodeBon,p2Donne,p2CodeTape,debutTiers,lancerEscouade,escVivantes,abrite,anneauDe,blesserArmure,p2OrbeBoum};
+window.__p2={DEHORS,p2Dehors,p2Go,p2Attendu,p2Go0,PART,feuEn,p2Abri,pointsAbri,get ABRIP(){return ABRIP;},PH2,P2P,TP,ARMD,p2Crier,p2Taper,p2CodeBon,p2Donne,p2CodeTape,debutTiers,lancerEscouade,escVivantes,abrite,anneauDe,blesserArmure,p2OrbeBoum};

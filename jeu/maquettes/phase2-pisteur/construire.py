@@ -111,7 +111,8 @@ vue = rep(vue, "    for(let i=0;i<P.saigne.length&&i<6;i++){const gx=x+w+22+nbB*
 vue = rep(vue, "  window.SOLMAJ=(window.SOLMAJ||0)+1;\n}", "  p2Sol();   /* (phase 2 : l'aura, la vague de flammes, les anneaux, l'orbe, la console) */\n  window.SOLMAJ=(window.SOLMAJ||0)+1;\n}")
 vue = rep(vue, "  dessinerAir();dessinerParts();", "  dessinerAir();dessinerParts();p2Air();")
 phase2 = lire(os.path.join(ici, 'src', 'phase2.js'))
-morceaux = [('la partition commune des quatre phases 2', lire(os.path.join(E3, 'src', 'partition.js'))), ('base', base), ('son', lire(os.path.join(C2, 'son.js'))), ('monde3d', 'const MONDE_DATA=' + json.dumps(DATA, separators=(',', ':')) + ';\n' + monde3d),
+son_js = rep(lire(os.path.join(C2, 'son.js')), "A=window.Moteur(AC,{volume:sonOn?VOL:0});", "A=window.Moteur(AC,{volume:sonOn?VOL:0});window.P2AC=AC;   /* (phase 2 : la bataille dehors s'en sert aussi — src/phase2.js, DEHORS) */")
+morceaux = [('la partition commune des quatre phases 2', lire(os.path.join(E3, 'src', 'partition.js'))), ('base', base), ('son', son_js), ('monde3d', 'const MONDE_DATA=' + json.dumps(DATA, separators=(',', ':')) + ';\n' + monde3d),
             ('grille3d', V3('grille3d.js')), ('monde (le chemin)', monde2), ('pisteur', pisteur), ('golems', golems), ('vagues', vagues), ('vue', vue),
             ('phase 2', phase2), ('ecrans', ecrans)]
 jeu = ''.join('/* ===== ' + n + ' ===== */\n' + t + '\n' for n, t in morceaux)
@@ -176,6 +177,11 @@ def copie(a, b):
 for f in ['fond.jpg', 'prof.png', 'anim.png', 'portes.png', 'sol.png']: copie(os.path.join(SALLE, f), os.path.join(SITE, 'temple', f))
 os.makedirs(os.path.join(SITE, 'temple', 'feu'), exist_ok=True)
 for f in ['feu.mp4', 'feu.webm', 'feu-ref.jpg']: copie(os.path.join(SALLE, 'feu', f), os.path.join(SITE, 'temple', 'feu', f))
+# (8 déc.) la bataille dehors : les voix de Grosbec et des sorts de la page de ceux de devant (src/phase2.js, DEHORS : la liste)
+os.makedirs(os.path.join(SITE, 'sons'), exist_ok=True)
+_p2 = lire(os.path.join(ici, 'src', 'phase2.js'))
+for n in sorted(set(re.findall(r"'((?:voix-[a-zA-Z]+[0-9]+)|partFeu|partGlace|eclateFeu|eclateGlace|impactFeu|impactGlace|alchImpactFeu|alchImpactGlace|sagePartFeu|sagePartGlace|bardePart|coupBoum2?|cristauxAppel|vagueAnnonce|vague|rocheImpact[23]?|cristalChute|cristalBrise2?|doigtsBoum)'", _p2))):
+    copie(os.path.join(E3, 'site', 'sons', n + '.mp3'), os.path.join(SITE, 'sons', n + '.mp3'))
 for f in os.listdir(os.path.join(E3, 'site')):
     if f == 'pisteur.json' or re.match(r'p-.*\.json$', f) or f in ('armure.json', 'armure2.json', 'armure3.json', 'armure-pied.json', 'armure-sort.json', 'armure-main-d.json', 'armure-coup.json', 'armure-parle.json'):
         copie(os.path.join(E3, 'site', f), os.path.join(SITE, f))

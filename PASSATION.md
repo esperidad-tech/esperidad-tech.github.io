@@ -1,6 +1,8 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 11 h 50 ; essai en vraie 3D : 8 décembre, 10 h 50)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 12 h 15 ; essai en vraie 3D : 8 décembre, 10 h 50)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**8 décembre, 12 h 10 — PHASE 2 DU PISTEUR, VERSION 6 (`1796727863-2172`, même adresse) : LA BATAILLE DEHORS, LES ABRIS BORDÉS — PAS ENCORE JOUÉE** — Romain, 11 h 49 : les voix de Grosbec sur la timeline, étouffées, « Brûlez ! » un peu plus clair ; les abris un peu plus petits, avec un rebord animé ; des bruitages de sorts dehors. Fait : module `DEHORS` + `p2Dehors` dans `src/phase2.js` (WebAudio, filtres passe-bas : voix 1 100 Hz, « Brûlez ! » 2 000 Hz, sorts 800 Hz ; sons préchargés au chargement, décodés au premier toucher) ; les grands moments (cristaux, vague, danse, débuts de tiers, fin) à l'heure de la partition, le reste au hasard ; 59 sons recopiés de `essai-3d/site/sons/` par `construire.py` (`window.P2AC` exposé par son.js) ; abris `S = clamp(t*1,9 ; 1,4 ; 3,9)`, seuil 0,74, liseré bleu animé (`src/fond-p2.py`). 40/40 (`tests/p2regles.py`), sons 59/59 (`tests/p2sons.py`). Pas écouté. Bible § 18.26 (fin).
 
 **8 décembre, 11 h 45 — PHASE 2 DU PISTEUR, VERSION 5 (`1796726360-ee87`) : LA VAGUE = LA VIDÉO TELLE QUELLE — PAS ENCORE JOUÉE** — Romain, 11 h 27 : « mets directement la vidéo telle quelle ; tu la laisses jusqu'au bout ; pas besoin de faire d'effet ; les zones de protection derrière les piliers, comme tu as fait ». Enlevés : le rideau, le ralenti, le bord de lave des abris, les braises (`salle/feu/preparer_feu.py` : `T0` 1, `K` 1, plus de `rideau` ; `src/fond-p2.py`, `src/rendu-p2.js`). Les abris et la partition commune restent. 40/40 (`tests/p2regles.py`). Bible § 18.26 (fin).
 

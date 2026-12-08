@@ -85,13 +85,18 @@ def appliquer(mj, rep):
             if (sol) {
               float m = smoothstep(0.05, 0.16, max(dd.r, max(dd.g, dd.b)));
               // l'abri : toujours un peu plus petit que dans les règles (on n'y croit jamais à tort) ; son bord ondule
-              float seuil = 0.68 + 0.26 * (p2n(gq * 1.9 + vec2(0.0, -temps * 1.6)) - 0.5) + 0.1 * (p2n(gq * 5.3 - temps * 2.7) - 0.5);
+              float seuil = 0.74 + 0.12 * (p2n(gq * 1.9 + vec2(0.0, -temps * 1.6)) - 0.5) + 0.05 * (p2n(gq * 5.3 - temps * 2.7) - 0.5);   // (8 déc., 11 h 49 : un peu plus petit, il abîme moins la vidéo du feu)
               float dans = 1.0 - smoothstep(seuil - 0.04, seuil + 0.04, sa);
               c *= mix(vec3(1.0), g3, p2v.x * 0.7 * (1.0 - dans) * wr);             // (dans l'abri : la lumière du feu tout autour)
               // (8 déc., Romain : « utilise la vidéo […] comme de la lave qui passe autour des éléments, une rivière de feu » ; ce que j'y avais
               //  ajouté — des flammes peintes par-dessus — faisait « un mélange des deux » : c'est la vidéo, telle quelle)
               c = mix(c, vf, m * dans * p2v.x * wr);
-              // (8 déc., 11 h 27, Romain : « pas besoin de faire d'effet ou de quoi que ce soit » : plus de bord ajouté autour des abris)
+              // le bord de l'abri (8 déc., 11 h 49, Romain : « elles n'ont pas de rebord ; fais-moi un petit rebord animé, un truc un peu sympathique ») :
+              // un liseré de lumière bleue — la couleur des abris quand ils s'annoncent —, où des reflets clairs glissent le long du bord et scintillent
+              float bd = (sa - seuil) / 0.055, bande = exp(-bd * bd) * m * p2v.x;
+              float fl = p2n(gq * 2.6 + vec2(temps * 1.3, -temps * 0.9)), sc = p2n(gq * 9.0 - vec2(temps * 2.6, temps * 1.7)); sc = sc * sc * sc * sc * sc * sc;
+              c = mix(c, c * vec3(0.8, 0.93, 1.2) + vec3(0.0, 0.02, 0.05), smoothstep(seuil, seuil + 0.12, sa) * (1.0 - smoothstep(seuil + 0.12, seuil + 0.35, sa)) * m * p2v.x * 0.6);
+              c += mix(vec3(0.22, 0.62, 1.0), vec3(0.85, 0.97, 1.0), fl) * bande * (0.5 + 0.55 * fl + 1.6 * sc) * (0.85 + 0.15 * sin(temps * 5.0));
             } else {
               c *= mix(vec3(1.0), g3, p2v.x * (1.0 - an.b) * wr);
               c *= 1.0 + vec3(0.55, 0.22, 0.05) * p2v.w * an.b * wr;
