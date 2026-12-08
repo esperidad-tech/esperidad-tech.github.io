@@ -2,6 +2,9 @@
 # Chez ceux de devant, chaque attaque écrite dans la partition part à son heure (à moins de PART.R.rattrape près), dans chaque tiers ;
 # rien n'est plus tiré au hasard ; deux parties de suite donnent exactement les mêmes attaques, aux mêmes heures, avec les mêmes détails.
 # Le héros est hors d'atteinte (h.protege), le combat suit le jeu (window.__pilote : l'heure commune avance avec __essai.avancer).
+# Comme un joueur, il s'occupe des orbes et des réparateurs (toutes les 8 s, il les ôte) : sinon ils s'entassent (deux orbes au plus,
+# réparateurs : REP.MAX) et les suivants passent, comme dans le jeu quand on les laisse.
+# Usage : python3 outils/essai_ecrites.py [site] [tiers, ex. 23]
 # Le serveur est dans ce script (pas besoin d'en lancer un) ; le navigateur est le Chromium de Playwright, sans réglage particulier.
 import functools, http.server, json, os, sys, threading, time
 from playwright.sync_api import sync_playwright
@@ -35,7 +38,9 @@ def partie(b, tiers, duree):
     else: E("window.__intent = { tiers: %d, vie: 100000 }; __essai.avancer(0.1)" % tiers)
     E("__essai.h.protege = 9999; __essai.armure.vie = __essai.armure.vieMax = 100000")   # (pas de bulle : on regarde seulement les attaques)
     n = int(duree / 0.5)
-    for k in range(n): E("__essai.h.protege = 9999; __essai.avancer(0.5)")
+    for k in range(n):
+        E("__essai.h.protege = 9999; __essai.avancer(0.5)")
+        if k % 16 == 15: E("for (const o of __essai.OR.liste.slice()) __essai.oterOrbe(o); for (const r of __essai.REP.actifs) __essai.casserReparateur(r)")
     J = E("__essai.P2.journal")
     part = E("__essai.PART.partition(%d)" % tiers)
     etat = E("({ tiers: __essai.P2.tiers, hor: __essai.P2.hor })")
@@ -44,7 +49,9 @@ def partie(b, tiers, duree):
 
 with sync_playwright() as p:
     b = p.chromium.launch()
+    QUELS = [int(c) for c in sys.argv[2]] if len(sys.argv) > 2 else [1, 2, 3]
     for tiers, duree in ((1, 75), (2, 75), (3, 75)):
+        if tiers not in QUELS: continue
         print('== tiers %d (%d s)' % (tiers, duree), flush=True)
         t0 = time.time()
         J, part, etat, err = partie(b, tiers, duree)
