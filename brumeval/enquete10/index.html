@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#05050b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:,">
+<title>Brumeval — Enquête 10 : le combat final</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+/* L'enquête 10 en vrai (Romain, 8 déc., 16 h 41). La coquille : choisir son héros, tout charger (le pourcentage écrit), chaque phase dans
+   un cadre (la page de son combat, avec son pont), les petites cinématiques 2D entre les phases, la fin en noir. Voir jeu/enquete10/LISEZ-MOI.md. */
+html,body{margin:0;height:100%;background:#05050b;color:#f4ecd8;font-family:Nunito,system-ui,sans-serif;overflow:hidden;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#scene{position:fixed;inset:0;background:#000}
+#scene iframe{position:absolute;border:0;left:env(safe-area-inset-left);right:env(safe-area-inset-right);top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);
+  width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));background:#000}
+.ecran{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px;box-sizing:border-box;
+  background:radial-gradient(ellipse at 50% 40%,#1e1834,#05050b 75%);transition:opacity .45s}
+.ecran.on{display:flex}.ecran.part{opacity:0;pointer-events:none}
+h1{margin:0;font:900 clamp(30px,7vw,56px)/1.05 Cinzel,Georgia,serif;color:#ffe08a;text-shadow:0 3px 22px rgba(255,180,60,.35);letter-spacing:.02em}
+h2{margin:0;font:700 clamp(18px,4vw,26px)/1.2 Cinzel,Georgia,serif;color:#e9d9b0}
+p{margin:0;max-width:600px;font-size:clamp(16px,3.4vw,21px);line-height:1.35;opacity:.92}
+.lig{display:flex;align-items:center;gap:10px;justify-content:center}
+.lire{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,224,138,.6);background:rgba(255,255,255,.08);color:#fff;font-size:22px;flex:none;cursor:pointer}
+.jaune{background:#ffd23a;color:#111;border:4px solid #1a1404;border-radius:22px;box-shadow:0 6px 0 #8a6b00,0 12px 28px rgba(0,0,0,.55);
+  font:900 clamp(30px,7vw,48px)/1 Nunito,system-ui,sans-serif;padding:14px 46px;min-width:180px;cursor:pointer}
+.jaune:active{transform:translateY(4px);box-shadow:0 2px 0 #8a6b00}
+.jaune:disabled{opacity:.4;filter:grayscale(.6)}
+#heros{display:grid;grid-template-columns:repeat(4,minmax(0,150px));gap:12px}
+#heros button{border:3px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#f4ecd8;border-radius:18px;padding:12px 6px;cursor:pointer;
+  font:800 clamp(14px,3vw,19px)/1.2 Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;gap:6px}
+#heros button b{font-size:clamp(30px,7vw,46px);line-height:1}
+#heros button.choisi{border-color:var(--c);background:color-mix(in srgb,var(--c) 26%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--c) 55%,transparent)}
+#modes{display:flex;gap:10px}
+#modes button,#phases button{border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#f4ecd8;border-radius:14px;padding:8px 16px;font:800 17px Nunito,sans-serif;cursor:pointer}
+#modes button.choisi,#phases button.choisi{border-color:#ffd23a;background:rgba(255,210,58,.18)}
+#phases{display:none;gap:8px;align-items:center;font-size:14px;opacity:.8}
+.essai #phases{display:flex}
+@media (max-height:520px){#heros{grid-template-columns:repeat(4,minmax(0,120px))}#heros button{padding:6px 4px;gap:3px}#heros button b{font-size:28px}
+  .ecran{gap:8px;padding:10px}#accueil h1{font-size:30px}#accueil .sous{display:none}#accueil .jaune{font-size:30px;padding:8px 40px}#modes button{padding:6px 14px}
+  #nombre{font-size:64px}#chargement h1{font-size:30px}}
+@media (max-width:520px){#heros{grid-template-columns:repeat(2,minmax(0,150px))}}
+#nombre{font:900 clamp(56px,14vw,110px)/1 Nunito,system-ui,sans-serif;color:#fff;text-shadow:0 4px 30px rgba(255,210,80,.35);font-variant-numeric:tabular-nums}
+.barre{width:min(520px,80vw);height:14px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
+.barre i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb52e,#ffe08a);border-radius:9px;transition:width .25s}
+#cine{position:fixed;inset:0;z-index:15;width:100%;height:100%;display:none;background:#000}
+#cine.on{display:block}
+#dernierGo{background:#000}
+#noir{position:fixed;inset:0;z-index:40;background:#000;display:none}
+#noir.on{display:block}
+#passer{position:fixed;z-index:30;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));display:none;border:0;border-radius:12px;
+  background:rgba(0,0,0,.5);color:#fff;font:800 15px Nunito,sans-serif;padding:8px 12px;opacity:.7;cursor:pointer}
+.essai #passer.on{display:block}
+#tourne{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#05050b;font-size:64px}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<canvas id="cine"></canvas>
+
+<section class="ecran on" id="accueil">
+  <h1>Enquête 10</h1>
+  <h2 class="sous">Le combat final</h2>
+  <h2>Qui es-tu ?</h2>
+  <div id="heros"></div>
+  <div id="modes"><button data-m="quatre">👥 À quatre</button><button data-m="seul">🧍 Tout seul</button></div>
+  <div id="phases">Phase <button data-p="1">1</button><button data-p="2">2</button><button data-p="3">3</button></div>
+  <button class="jaune" id="bJouer" disabled>▶</button>
+</section>
+
+<section class="ecran" id="chargement">
+  <h1 id="cTitre">Chargement…</h1>
+  <div id="nombre">0 %</div>
+  <div class="barre"><i id="cBarre"></i></div>
+  <div class="lig" id="cLig"><button class="lire" id="cLire" aria-label="Écouter">🔊</button><p id="cTexte"></p></div>
+  <button class="jaune" id="bReessayer" hidden>Réessayer</button>
+</section>
+
+<section class="ecran" id="dernierGo">
+  <h1>Attends tes amis !</h1>
+  <div class="lig"><button class="lire" id="gLire" aria-label="Écouter">🔊</button><p id="gTexte">Quand le Pisteur crie « 3, 2, 1… GO ! », touchez GO tous en même temps.</p></div>
+  <button class="jaune" id="bDernierGo">GO !</button>
+</section>
+
+<div id="noir"></div>
+<button id="passer">⏭ passer</button>
+
+<script>
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var ESSAI = /[?&]essai=1/.test(location.search);
+if (ESSAI) document.documentElement.classList.add('essai');
+var HEROS = [
+  { id: 'pisteur', nom: 'Le Pisteur', ic: '🗡️', c: '#5fcf86' },
+  { id: 'barde', nom: 'Le Barde', ic: '🎵', c: '#ff8fb3' },
+  { id: 'sage', nom: 'Le Sage', ic: '📜', c: '#6cb6ff' },
+  { id: 'alchimiste', nom: "L'Alchimiste", ic: '⚗️', c: '#b48cff' }];
+var E = { heros: null, mode: 'quatre', phase: 1, cadre: null, page: null, man: null, sw: false };
+try { var m = JSON.parse(localStorage.getItem('e10-choix') || '{}'); if (m.heros) E.heros = m.heros; if (m.mode) E.mode = m.mode; } catch (x) {}
+function pagesDe(h) { return { 1: 'p1-' + h, 2: h === 'pisteur' ? 'p2-pisteur' : 'p2', 3: 'p3' }; }
+var TEXTES = {
+  telecharge: 'La première fois, tout le combat entre dans la tablette : c’est un peu long.',
+  1: 'Les golems se mettent en rang…', 2: 'Grosbec astique son armure… Patience, il est vieux.', 3: 'Raban se réveille…' };
+
+/* ---------- la voix (seulement les boutons 🔊) ---------- */
+function lire(t) { try { var s = window.speechSynthesis; if (!s) return; s.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; u.rate = 0.95; s.speak(u); } catch (x) {} }
+$('cLire').onclick = function () { lire($('cTitre').textContent + ' ' + $('cTexte').textContent); };
+$('gLire').onclick = function () { lire('Attends tes amis ! ' + $('gTexte').textContent); };
+
+/* ---------- l'accueil ---------- */
+HEROS.forEach(function (h) {
+  var b = document.createElement('button'); b.dataset.h = h.id; b.style.setProperty('--c', h.c);
+  b.innerHTML = '<b>' + h.ic + '</b>' + h.nom; b.onclick = function () { E.heros = h.id; majAccueil(); };
+  $('heros').appendChild(b);
+});
+$('modes').onclick = function (e) { var b = e.target.closest('button'); if (b) { E.mode = b.dataset.m; majAccueil(); } };
+$('phases').onclick = function (e) { var b = e.target.closest('button'); if (b) { E.phase = +b.dataset.p; majAccueil(); } };
+function majAccueil() {
+  [].forEach.call($('heros').children, function (b) { b.classList.toggle('choisi', b.dataset.h === E.heros); });
+  [].forEach.call($('modes').children, function (b) { b.classList.toggle('choisi', b.dataset.m === E.mode); });
+  [].forEach.call($('phases').querySelectorAll('button'), function (b) { b.classList.toggle('choisi', +b.dataset.p === E.phase); });
+  $('bJouer').disabled = !E.heros;
+}
+majAccueil();
+$('bJouer').onclick = function () {
+  if (!E.heros) return;
+  try { localStorage.setItem('e10-choix', JSON.stringify({ heros: E.heros, mode: E.mode })); } catch (x) {}
+  pleinEcran(); Son.ouvrir(); garderEveille();
+  montrer('chargement'); demarrer();
+};
+
+/* ---------- plein écran, écran allumé ---------- */
+function pleinEcran() { var d = document.documentElement; try { var f = d.requestFullscreen || d.webkitRequestFullscreen; if (f && !document.fullscreenElement && !document.webkitFullscreenElement) { var r = f.call(d); if (r && r.catch) r.catch(function () {}); } } catch (x) {} }
+var verrou = null;
+function garderEveille() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (v) { verrou = v; }).catch(function () {}); } catch (x) {} }
+document.addEventListener('visibilitychange', function () { if (!document.hidden && verrou && verrou.released) garderEveille(); });
+
+/* ---------- les écrans ---------- */
+function montrer(id) {
+  ['accueil', 'chargement', 'dernierGo'].forEach(function (k) { var e = $(k); if (k === id) { e.classList.add('on'); e.classList.remove('part'); } else e.classList.remove('on'); });
+}
+function cacherEcrans() { ['accueil', 'chargement', 'dernierGo'].forEach(function (k) { var e = $(k); if (e.classList.contains('on')) { e.classList.add('part'); setTimeout(function () { e.classList.remove('on', 'part'); }, 460); } }); }
+function chiffre(k, texte) {
+  var n = Math.max(0, Math.min(100, Math.floor(k * 100)));
+  $('nombre').textContent = n + ' %'; $('cBarre').style.width = n + '%';
+  if (texte !== undefined && $('cTexte').textContent !== texte) $('cTexte').textContent = texte;
+}
+
+/* ---------- la boîte : le « service worker » de ce dossier ---------- */
+function attendre(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+function preparerBoite() {
+  if (!('serviceWorker' in navigator) || !window.caches) return Promise.resolve(false);
+  return navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function () {
+    var nous = function () { var c = navigator.serviceWorker.controller; return !!(c && /\/enquete10\/sw\.js$/.test(new URL(c.scriptURL).pathname)); };
+    if (nous()) { E.fetch = window.fetch.bind(window); return true; }
+    /* La toute première fois, cette page-ci est peut-être encore servie par la boîte du JEU (/brumeval/sw.js, si la tablette a déjà
+       joué) : elle recopierait chaque fichier téléchargé dans sa propre boîte (300 Mo en double). On télécharge donc par un petit cadre
+       caché (vide.html), ouvert après coup : c'est la boîte de ce dossier qui le sert. */
+    return new Promise(function (ok) {
+      var f = document.createElement('iframe'), fini = false; f.style.display = 'none'; f.src = 'vide.html?' + Date.now();
+      var fin = function (w) { if (fini) return; fini = true; E.fetch = w ? w.fetch.bind(w) : window.fetch.bind(window); ok(true); };
+      f.onload = function () { var w = f.contentWindow, c = w && w.navigator.serviceWorker && w.navigator.serviceWorker.controller; fin(c ? w : null); };
+      setTimeout(function () { fin(null); }, 8000);
+      document.body.appendChild(f);
+    });
+  }).catch(function () { return false; });
+}
+
+/* ---------- tout télécharger d'avance (les pages du héros choisi, les images des cinématiques) ---------- */
+function telecharger(pages, surAvance) {
+  var charge = E.fetch || window.fetch.bind(window);
+  return charge(new URL('manifeste.json?e10dl=' + Date.now(), location.href).href, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('manifeste ' + r.status); return r.json(); }).then(function (man) {
+    E.man = man;
+    var liste = []; pages.forEach(function (p) { (man.pages[p] || []).forEach(function (f) { liste.push(f); }); });
+    var total = liste.reduce(function (s, f) { return s + f[1]; }, 0) || 1, fait = 0, enCours = {};
+    function avance() { var n = fait; for (var k in enCours) n += enCours[k]; surAvance(n / total); }
+    var abs = function (rel) { return new URL(rel, location.href).href; };
+    if (!E.sw) {   // (pas de boîte : on réchauffe au moins le cache du navigateur)
+      var i0 = 0;
+      var un0 = function () { if (i0 >= liste.length) return Promise.resolve(); var f = liste[i0++];
+        return fetch(f[0]).then(function (r) { return r.arrayBuffer(); }).catch(function () {}).then(function () { fait += f[1]; avance(); return un0(); }); };
+      return Promise.all([un0(), un0(), un0(), un0()]);
+    }
+    return caches.open('e10-fichiers').then(function (boite) {
+      var aFaire = [];
+      return Promise.all(liste.map(function (f) {
+        return boite.match(abs(f[0])).then(function (r) { if (r && r.headers.get('x-e10-h') === f[2]) fait += f[1]; else aFaire.push(f); });
+      })).then(function () {
+        avance();
+        var i = 0;
+        function un() {
+          if (i >= aFaire.length) return Promise.resolve();
+          var f = aFaire[i++], essai = 0;
+          function tenter() {
+            return charge(abs(f[0]) + '?e10dl=' + f[2], { cache: 'no-store' }).then(function (r) {
+              if (!r.ok) throw new Error(f[0] + ' : ' + r.status);
+              var type = r.headers.get('Content-Type') || 'application/octet-stream';
+              var fin = function (morceaux, n) {
+                return boite.put(abs(f[0]), new Response(new Blob(morceaux, { type: type }), { headers: { 'Content-Type': type, 'Content-Length': String(n), 'x-e10-h': f[2] } }));
+              };
+              if (!r.body || !r.body.getReader) return r.arrayBuffer().then(function (b) { return fin([b], b.byteLength); });
+              var lec = r.body.getReader(), morceaux = [], n = 0;
+              return (function lireUn() {
+                return lec.read().then(function (x) {
+                  if (x.done) return fin(morceaux, n);
+                  morceaux.push(x.value); n += x.value.length; enCours[f[0]] = Math.min(n, f[1]); avance(); return lireUn();
+                });
+              })();
+            }).then(function () { delete enCours[f[0]]; fait += f[1]; avance(); }, function (err) {
+              delete enCours[f[0]];
+              if (err && err.name === 'QuotaExceededError') throw err;
+              if (++essai >= 4) throw err;
+              return attendre(900 * essai).then(tenter);
+            });
+          }
+          return tenter().then(un);
+        }
+        return Promise.all([un(), un(), un(), un()]);
+      }).then(function () {   // (le ménage : ce qui n'est plus dans le manifeste)
+        var garde = {}; Object.keys(man.pages).forEach(function (p) { man.pages[p].forEach(function (f) { garde[abs(f[0])] = 1; }); });
+        boite.keys().then(function (ks) { ks.forEach(function (k) { if (!garde[k.url]) boite.delete(k); }); }).catch(function () {});
+      });
+    });
+  });
+}
+
+/* ---------- le déroulé ---------- */
+function demarrer() {
+  $('bReessayer').hidden = true; $('cTitre').textContent = 'Chargement…'; chiffre(0, TEXTES.telecharge);
+  var pages = [], P = pagesDe(E.heros);
+  for (var n = E.phase; n <= 3; n++) pages.push(P[n]);
+  pages.push('cine');
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (x) {}
+  preparerBoite().then(function (sw) {
+    E.sw = sw;
+    return telecharger(pages, function (k) { chiffre(0.9 * k); });
+  }).then(function () {
+    Cine.charger();
+    ouvrirPhase(E.phase, true);
+  }).catch(function (err) {
+    console.error(err);
+    $('cTitre').textContent = 'Oups…';
+    chiffre(0, err && err.name === 'QuotaExceededError' ? 'La tablette n’a plus assez de place pour le combat.' : 'Le chargement n’a pas marché. Vérifie internet, puis réessaie.');
+    $('bReessayer').hidden = false;
+  });
+}
+$('bReessayer').onclick = demarrer;
+
+function creerCadre(n) {
+  var page = pagesDe(E.heros)[n], f = document.createElement('iframe');
+  f.setAttribute('allow', 'autoplay; fullscreen; screen-wake-lock');
+  f.src = page + '/index.html?heros=' + E.heros + '&mode=' + E.mode + (ESSAI ? '&essai=1' : '');
+  $('scene').appendChild(f);
+  return { n: n, page: page, el: f, t0: performance.now(), go: false, fini: false, P: null };
+}
+function pontDe(c) { try { return c && c.el.contentWindow && c.el.contentWindow.E10P; } catch (x) { return null; } }
+/* ouvrir une phase : son cadre se charge (derrière l'écran de chargement, ou derrière la cinématique) */
+function ouvrirPhase(n, depuisLeDebut) {
+  E.phase = n; E.cadre = creerCadre(n); E.cadre.debut = !!depuisLeDebut;
+  if (!Cine.enCours) { montrer('chargement'); $('cTitre').textContent = 'Chargement…'; chiffre(depuisLeDebut ? 0.9 : 0, TEXTES[n]); }
+}
+/* toutes les 200 ms : où en est la page de la phase */
+setInterval(function () {
+  var c = E.cadre; if (!c) return;
+  var P = pontDe(c);
+  if (P !== c.P) { c.P = P; c.go = false; }   // (la page s'est rechargée : on recommence avec elle)
+  if (!P) return;
+  if (!c.go) {
+    var k = P.progres(), et = P.etat();
+    if (!Cine.enCours) { $('cTitre').textContent = 'Chargement…'; chiffre(c.debut ? 0.9 + 0.1 * k : k, TEXTES[c.n]); }
+    if (et !== 'charge' && !Cine.enCours) {   // (prête : l'écran GO de la page, puis on découvre)
+      c.go = true; P.montrerGo(); cacherEcrans(); $('passer').classList.add('on');
+    }
+    return;
+  }
+  if (P.fini && !c.fini) { c.fini = true; finPhase(c); }
+}, 200);
+$('passer').onclick = function () { var P = pontDe(E.cadre); if (P && !E.cadre.fini) P.passer(); };
+
+function finPhase(c) {
+  $('passer').classList.remove('on');
+  var P = pontDe(c); try { P.fondu(1.2); } catch (x) {}
+  Cine.jouer(c.n, function quandNoir() {   // (l'écran est noir : on enlève l'ancienne page, la suivante se charge derrière la cinématique)
+    c.el.remove(); if (E.cadre === c) E.cadre = null;
+    if (c.n < 3) ouvrirPhase(c.n + 1);
+  }, function quandFini() {
+    if (c.n < 3) {
+      var s = E.cadre, P2 = pontDe(s);
+      if (s && P2 && P2.etat() !== 'charge') { s.go = true; P2.montrerGo(); Cine.cacher(); $('passer').classList.add('on'); }
+      else { montrer('chargement'); $('cTitre').textContent = 'Chargement…'; chiffre(s && P2 ? P2.progres() : 0, TEXTES[c.n + 1]); Cine.cacher(); }
+    } else { montrer('dernierGo'); Cine.cacher(); }
+  });
+}
+/* la toute fin (pour l'instant) : la cinématique finie sur du noir, « 3, 2, 1… GO ! », GO touché ensemble → écran noir.
+   La suite (les questions de Raban dans nos têtes) viendra d'une autre conversation. */
+$('bDernierGo').onclick = function () { try { speechSynthesis.cancel(); } catch (x) {} $('noir').classList.add('on'); $('dernierGo').classList.remove('on'); window.E10_FIN = true; };
+
+/* ---------- les sons des cinématiques (fabriqués ici : un grondement, des chocs, un souffle) ---------- */
+var Son = (function () {
+  var ac = null, maitre = null;
+  function ouvrir() {
+    try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); maitre = ac.createGain(); maitre.gain.value = 0.7; maitre.connect(ac.destination); }
+      if (ac.state !== 'running') ac.resume(); } catch (x) {}
+  }
+  function bruit(d) { var n = Math.floor(ac.sampleRate * d), b = ac.createBuffer(1, n, ac.sampleRate), x = b.getChannelData(0); for (var i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; return b; }
+  function env(g, t, a, v, r) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + r); }
+  function boum(v, grave) { if (!ac) return; var t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = bruit(2.5);
+    f.type = 'lowpass'; f.frequency.setValueAtTime(grave ? 900 : 1800, t); f.frequency.exponentialRampToValueAtTime(60, t + 1.8); s.connect(f); f.connect(g); g.connect(maitre); env(g, t, 0.01, v || 0.9, 2.2); s.start(t); s.stop(t + 2.5);
+    var o = ac.createOscillator(), g2 = ac.createGain(); o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(32, t + 1.2); o.connect(g2); g2.connect(maitre); env(g2, t, 0.01, (v || 0.9) * 0.8, 1.3); o.start(t); o.stop(t + 1.5); }
+  function choc(v) { if (!ac) return; var t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = bruit(0.4);
+    f.type = 'bandpass'; f.frequency.value = 1400 + Math.random() * 1600; f.Q.value = 3; s.connect(f); f.connect(g); g.connect(maitre); env(g, t, 0.003, v || 0.5, 0.25); s.start(t); s.stop(t + 0.4);
+    var o = ac.createOscillator(), g2 = ac.createGain(); o.type = 'square'; o.frequency.value = 180 + Math.random() * 120; o.connect(g2); g2.connect(maitre); env(g2, t, 0.003, (v || 0.5) * 0.15, 0.12); o.start(t); o.stop(t + 0.2); }
+  function souffle(d, de, a, v) { if (!ac) return; var t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = bruit(d + 0.2);
+    f.type = 'bandpass'; f.Q.value = 2; f.frequency.setValueAtTime(de, t); f.frequency.exponentialRampToValueAtTime(a, t + d); s.connect(f); f.connect(g); g.connect(maitre);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.4, t + d * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.start(t); s.stop(t + d + 0.2); }
+  function grondement(d, v) { if (!ac) return; var t = ac.currentTime, o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.value = 42; o2.type = 'sawtooth'; o2.frequency.value = 44.5; f.type = 'lowpass'; f.frequency.value = 160;
+    o.connect(f); o2.connect(f); f.connect(g); g.connect(maitre); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.35, t + d * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.start(t); o2.start(t); o.stop(t + d + 0.1); o2.stop(t + d + 0.1); }
+  function eclat(v) { if (!ac) return; var t = ac.currentTime; [523, 659, 784, 1046].forEach(function (fr, i) { var o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = fr * (i % 2 ? 1.003 : 1); o.connect(g); g.connect(maitre); env(g, t + i * 0.03, 0.02, (v || 0.3) / 4, 1.6); o.start(t + i * 0.03); o.stop(t + 2); }); }
+  return { ouvrir: ouvrir, boum: boum, choc: choc, souffle: souffle, grondement: grondement, eclat: eclat };
+})();
+
+/* ---------- les cinématiques 2D (« vite fait en 2D, un truc un peu pourri » — Romain) ----------
+   1 (après la phase 1) : l'armure de Grosbec s'assemble pièce à pièce et s'allume.
+   2 (après la phase 2) : l'armure éclate, Grosbec (rajeuni) s'enfuit ; le cristal rouge explose : Raban se lève.
+   3 (après la phase 3) : Raban vaincu devient une boule d'énergie, qui se divise et entre dans nos quatre têtes ; tout finit sur du noir. */
+var Cine = (function () {
+  var cv = $('cine'), g = cv.getContext('2d'), W = 0, H = 0, K = 1, IM = {}, enCours = false, t0 = 0, n = 0, quandNoir = null, quandFini = null, noirFait = false, parts = [], dernier = 0, sons = {};
+  function charger() { ['fond-nuit.jpg', 'fond-raban.jpg', 'armure.webp', 'raban.webp'].forEach(function (f) { if (IM[f]) return; var i = new Image(); i.src = 'cine/' + f; if (i.decode) i.decode().catch(function () {}); IM[f] = i; }); }
+  function taille() { var d = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d); K = d; }
+  addEventListener('resize', function () { if (enCours) taille(); });
+  var DUREE = { 1: 8.6, 2: 10.4, 3: 11.2 };
+  function jouer(phase, noir, fini) {
+    charger(); taille(); Son.ouvrir(); n = phase; quandNoir = noir; quandFini = fini; noirFait = false; parts = []; sons = {};
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height);
+    cv.style.transition = 'none'; cv.style.opacity = '0'; cv.classList.add('on'); void cv.offsetWidth;   // (le combat s'assombrit d'abord, en 0,6 s)
+    cv.style.transition = 'opacity .6s'; cv.style.opacity = '1';
+    enCours = true; t0 = performance.now() + 650; dernier = t0;
+    setTimeout(function () { requestAnimationFrame(image); }, 650);
+  }
+  function cacher() { enCours = false; cv.style.transition = 'opacity .5s'; cv.style.opacity = '0'; setTimeout(function () { cv.classList.remove('on'); cv.style.opacity = ''; cv.style.transition = ''; }, 520); }
+  var cl = function (x, a, b) { return Math.max(a, Math.min(b, x)); }, lis = function (x) { x = cl(x, 0, 1); return x * x * (3 - 2 * x); };
+  var dos = function (x) { x = cl(x, 0, 1); var c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  function une(cle, t, f) { if (t >= 0 && !sons[cle]) { sons[cle] = 1; f(); } }
+  function fond(img, t, zoom, sombre, cx, cy) {
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    if (img && img.complete && img.naturalWidth) {
+      var s = Math.max(W / img.naturalWidth, H / img.naturalHeight) * (zoom || 1), w = img.naturalWidth * s, h = img.naturalHeight * s;
+      g.drawImage(img, W / 2 - w * (cx || 0.5), H / 2 - h * (cy || 0.5), w, h);
+    }
+    if (sombre) { g.fillStyle = 'rgba(0,0,0,' + sombre + ')'; g.fillRect(0, 0, W, H); }
+  }
+  function lueur(x, y, r, c, a) { if (r <= 0 || a <= 0) return; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = cl(a, 0, 1);
+    var gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.restore(); }
+  function etincelles(x, y, nb, v, c, vie) { for (var i = 0; i < nb; i++) { var a = Math.random() * 6.283, s = v * (0.3 + Math.random()); parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - v * 0.2, t: 0, vie: (vie || 0.8) * (0.6 + Math.random() * 0.8), r: 1.5 + Math.random() * 2.5, c: c || '255,190,90', gr: 1 }); } }
+  function particules(dt) {
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (var i = parts.length - 1; i >= 0; i--) { var p = parts[i]; p.t += dt; if (p.t >= p.vie) { parts.splice(i, 1); continue; }
+      if (p.vers) { p.vx += (p.vers.x - p.x) * dt * 3; p.vy += (p.vers.y - p.y) * dt * 3; p.vx *= 0.94; p.vy *= 0.94; }
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.gr ? 260 : 0) * dt * (p.gr || 0);
+      var a = 1 - p.t / p.vie; g.fillStyle = 'rgba(' + p.c + ',' + a.toFixed(3) + ')'; g.beginPath(); g.arc(p.x, p.y, p.r * (0.5 + a * 0.5), 0, 7); g.fill(); }
+    g.restore();
+  }
+  /* les morceaux de l'armure (une grille sur son image) */
+  var TU = [];
+  function morceaux(img) { if (TU.img === img && TU.length) return TU; TU = []; TU.img = img; var C = 4, L = 6;
+    for (var j = 0; j < L; j++) for (var i = 0; i < C; i++) { var a = Math.random() * 6.283; TU.push({ i: i, j: j, C: C, L: L, a: a, rot: (Math.random() - 0.5) * 5, ordre: Math.random(), v: 0.6 + Math.random() * 0.8 }); }
+    return TU; }
+  function armure(t, cx, bas, haut, mode, k) {   // mode 'arrive' : les morceaux viennent se poser (k : temps de chacun) ; 'part' : ils s'envolent
+    var img = IM['armure.webp']; if (!img || !img.complete || !img.naturalWidth) return null;
+    var h = haut, w = h * img.naturalWidth / img.naturalHeight, x0 = cx - w / 2, y0 = bas - h, T = morceaux(img), sw = img.naturalWidth / 4, sh = img.naturalHeight / 6, D = Math.hypot(W, H);
+    for (var q = 0; q < T.length; q++) { var m = T[q], px = x0 + m.i * w / 4, py = y0 + m.j * h / 6, ox = 0, oy = 0, r = 0, al = 1;
+      if (mode === 'arrive') { var ta = 0.5 + m.ordre * 2.6, u = (t - ta) / 0.65; if (u < 0) continue; var e = dos(u); ox = Math.cos(m.a) * D * (1 - e); oy = Math.sin(m.a) * D * (1 - e); r = m.rot * (1 - e);
+        if (u >= 1) une('pose' + q, 0, function () { Son.choc(0.35); }); if (u >= 1 && u < 1.25) etincelles(px + w / 8, py + h / 12, 2, 160, '255,200,120', 0.5); }
+      else if (mode === 'part') { var dd = Math.max(0, t - k); ox = Math.cos(m.a) * dd * 700 * m.v; oy = Math.sin(m.a) * dd * 700 * m.v + dd * dd * 300; r = m.rot * dd * 1.5; al = cl(1 - dd / 1.6, 0, 1); }
+      g.save(); g.globalAlpha = al; g.translate(px + w / 8 + ox, py + h / 12 + oy); g.rotate(r); g.drawImage(img, m.i * sw, m.j * sh, sw + 1, sh + 1, -w / 8, -h / 12, w / 4 + 1, h / 6 + 1); g.restore(); }
+    return { x: x0, y: y0, w: w, h: h };
+  }
+  function secousse(a) { if (a > 0) g.translate((Math.random() - 0.5) * a, (Math.random() - 0.5) * a); }
+  function voile(a, c) { if (a <= 0) return; g.fillStyle = c ? c.replace('A', a.toFixed(3)) : 'rgba(0,0,0,' + cl(a, 0, 1).toFixed(3) + ')'; g.fillRect(0, 0, W, H); }
+
+  /* 1 — l'armure se réveille */
+  function cine1(t) {
+    g.save(); secousse(t > 6 && t < 6.6 ? 14 * (6.6 - t) : 0);
+    fond(IM['fond-nuit.jpg'], t, 1.25 + t * 0.012, 0.45, 0.5, 0.42);
+    var M = Math.min(W, H), haut = Math.min(H * 0.68, M * 0.95) * (1 + 0.1 * lis((t - 6) / 0.6)), b = armure(t, W / 2, H * 0.92, haut, 'arrive');
+    une('vol', 0.4 - t, function () { Son.souffle(3.2, 300, 1600, 0.25); Son.grondement(6, 0.25); });
+    if (b) { var k = lis((t - 4.6) / 1.2), pul = 0.75 + 0.25 * Math.sin(t * 9);
+      lueur(W / 2, b.y + b.h * 0.27, b.w * 0.55 * k, 'rgba(255,170,40,0.9)', k * pul);   // (le cœur de la poitrine)
+      lueur(W / 2 - b.w * 0.045, b.y + b.h * 0.145, b.w * 0.09 * k, 'rgba(255,40,20,1)', k); lueur(W / 2 + b.w * 0.045, b.y + b.h * 0.145, b.w * 0.09 * k, 'rgba(255,40,20,1)', k);
+      if (t > 6) { une('boum', 0, function () { Son.boum(1); etincelles(W / 2, b.y + b.h * 0.3, 70, 520, '255,170,60', 1.4); }); }
+      if (t > 6.2 && Math.random() < 0.5) parts.push({ x: b.x + Math.random() * b.w, y: b.y + b.h * (0.3 + Math.random() * 0.7), vx: (Math.random() - 0.5) * 20, vy: -40 - Math.random() * 60, t: 0, vie: 2, r: 1.5 + Math.random() * 2, c: '255,150,60', gr: -0.1 }); }
+    particules(1 / 60);
+    g.restore();
+    voile(t > 6 && t < 6.7 ? (6.7 - t) / 0.7 * 0.8 : 0, 'rgba(255,220,170,A)');
+    voile(1 - lis(t / 1));
+    return t > 7.5 ? lis((t - 7.5) / 1.0) : 0;   // (le noir de la fin)
+  }
+  /* 2 — l'armure éclate ; Raban sort du cristal */
+  function cine2(t) {
+    g.save(); var sec = t < 2.3 ? t / 2.3 * 6 : t < 2.9 ? 18 : t > 6.4 && t < 7.1 ? 14 : 0; secousse(sec);
+    fond(IM['fond-raban.jpg'], t, 1.15 + t * 0.01, 0.4, 0.5, 0.45);
+    var M = Math.min(W, H), haut = Math.min(H * 0.6, M * 0.9), cx = W / 2, cy = H * 0.34;
+    une('gr', -t, function () { Son.grondement(2.6, 0.35); });
+    if (t < 2.3) { var b = armure(t, W * 0.5, H * 0.95, haut, 'tenir'); if (b) { var fk = t / 2.3; lueur(W / 2, b.y + b.h * 0.3, b.w * (0.3 + fk), 'rgba(255,110,20,1)', fk * (0.6 + 0.4 * Math.sin(t * 30)));
+        g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(255,190,90,' + fk.toFixed(2) + ')'; g.lineWidth = 2; for (var c = 0; c < Math.floor(fk * 14); c++) { var sx = b.x + b.w * ((c * 37) % 100) / 100, sy = b.y + b.h * ((c * 61) % 100) / 100; g.beginPath(); g.moveTo(sx, sy); for (var s = 0; s < 4; s++) { sx += (((c * 13 + s * 7) % 11) - 5) * 6; sy += (((c * 17 + s * 5) % 11) - 5) * 6; g.lineTo(sx, sy); } g.stroke(); } g.restore(); } }
+    else if (t < 4.2) { var b2 = armure(t, W * 0.5, H * 0.95, haut, 'part', 2.3); une('eclate', 0, function () { Son.boum(1.1); if (b2) etincelles(W / 2, b2.y + b2.h * 0.35, 90, 700, '255,170,60', 1.5); }); }
+    if (t > 2.6 && t < 5.2) {   // (Grosbec, rajeuni, s'enfuit en courant)
+      var u = (t - 2.6) / 2.6, gx = W * (0.5 + 0.55 * u), gy = H * 0.9 - M * 0.02 * Math.abs(Math.sin(t * 16)), s = M * 0.05 * (1 - 0.4 * u);
+      g.save(); g.fillStyle = 'rgba(255,240,210,0.9)'; g.beginPath(); g.arc(gx, gy - s * 2.2, s * 0.5, 0, 7); g.fill(); g.fillRect(gx - s * 0.35, gy - s * 1.7, s * 0.7, s * 1.2);
+      g.lineWidth = s * 0.25; g.strokeStyle = 'rgba(255,240,210,0.9)'; var j = Math.sin(t * 16) * s * 0.6; g.beginPath(); g.moveTo(gx, gy - s * 0.5); g.lineTo(gx + j, gy); g.moveTo(gx, gy - s * 0.5); g.lineTo(gx - j, gy); g.stroke(); g.restore();
+      lueur(gx, gy - s, s * 3, 'rgba(255,230,180,0.6)', 0.5);
+      if (Math.random() < 0.3) parts.push({ x: gx, y: gy, vx: -30, vy: -10, t: 0, vie: 0.6, r: 3, c: '200,180,160', gr: 0 });
+    }
+    var kc = lis((t - 4.2) / 1.6);   // (le cristal rouge, au fond)
+    if (t > 4.2 && t < 6.5) { var rr = M * 0.09 * (1 + 0.15 * Math.sin(t * (8 + 14 * kc))); une('cr', 0, function () { Son.grondement(2.4, 0.45); });
+      g.save(); g.translate(cx, cy); g.globalAlpha = kc; g.fillStyle = 'rgba(190,20,40,0.85)'; g.beginPath(); g.moveTo(0, -rr * 1.8); g.lineTo(rr * 0.7, 0); g.lineTo(0, rr * 1.3); g.lineTo(-rr * 0.7, 0); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(255,140,150,0.9)'; g.lineWidth = 2; g.stroke(); g.restore(); lueur(cx, cy, rr * 4 * kc, 'rgba(255,30,50,1)', kc * 0.8); }
+    if (t > 6.5) { une('crb', 0, function () { Son.boum(1.2, true); Son.eclat(0.25); etincelles(cx, cy, 110, 800, '255,60,80', 1.6); }); }
+    if (t > 6.7) {   // (Raban se lève)
+      var kr = lis((t - 6.7) / 1.8), img = IM['raban.webp'];
+      lueur(cx, cy + M * 0.1, M * 0.55 * kr, 'rgba(255,20,40,1)', 0.55 * kr * (0.8 + 0.2 * Math.sin(t * 6)));
+      if (img && img.complete && img.naturalWidth) { var hr = Math.min(H * 0.62, M * 0.95) * (0.7 + 0.3 * kr), wr = hr * img.naturalWidth / img.naturalHeight;
+        g.save(); g.globalAlpha = kr; g.drawImage(img, cx - wr / 2, cy + M * 0.32 - hr * (0.5 + 0.25 * kr), wr, hr); g.restore();
+        var yt = cy + M * 0.32 - hr * (0.5 + 0.25 * kr); lueur(cx - wr * 0.035, yt + hr * 0.11, wr * 0.05, 'rgba(255,40,30,1)', kr); lueur(cx + wr * 0.035, yt + hr * 0.11, wr * 0.05, 'rgba(255,40,30,1)', kr); }
+      for (var q = 0; q < 3; q++) { var a = t * 2 + q * 2.1; parts.push({ x: cx + Math.cos(a) * M * 0.25, y: cy + M * 0.12 + Math.sin(a) * M * 0.12, vx: -Math.sin(a) * 60, vy: -30, t: 0, vie: 1.2, r: 2, c: '255,60,70', gr: -0.05 }); }
+    }
+    particules(1 / 60);
+    g.restore();
+    voile(t > 2.3 && t < 2.9 ? (2.9 - t) / 0.6 * 0.85 : t > 6.5 && t < 7.1 ? (7.1 - t) / 0.6 * 0.7 : 0, t < 4 ? 'rgba(255,210,150,A)' : 'rgba(255,120,130,A)');
+    voile(1 - lis(t / 0.8));
+    return t > 9.4 ? lis((t - 9.4) / 1.0) : 0;
+  }
+  /* 3 — Raban vaincu : une boule d'énergie, qui entre dans nos têtes */
+  var TETES = null;
+  function cine3(t) {
+    g.save(); secousse(t > 4.9 && t < 5.4 ? 10 : t < 1 ? 4 : 0);
+    fond(IM['fond-raban.jpg'], t, 1.2, 0.55 + 0.35 * lis((t - 7) / 2), 0.5, 0.45);
+    var M = Math.min(W, H), cx = W / 2, img = IM['raban.webp'], hr = Math.min(H * 0.66, M), kd = lis((t - 0.8) / 2.6);
+    var bx = cx, by = H * 0.38 - M * 0.08 * lis((t - 3.4) / 1.4), rb = M * (0.02 + 0.07 * kd) * (1 + 0.12 * Math.sin(t * 11));
+    une('d', -t, function () { Son.grondement(3.5, 0.3); Son.souffle(3, 2000, 300, 0.25); });
+    if (img && img.complete && img.naturalWidth && kd < 1) { var wr = hr * img.naturalWidth / img.naturalHeight, x = cx - wr / 2 + (Math.random() - 0.5) * 6 * (1 - kd), y = H * 0.38 - hr * 0.3;
+      lueur(cx, H * 0.45, M * 0.5, 'rgba(255,20,40,1)', 0.35 * (1 - kd) * (0.7 + 0.3 * Math.random()));
+      g.save(); g.globalAlpha = 1 - kd; g.drawImage(img, x, y, wr, hr); g.restore();
+      if (t > 0.8) for (var q = 0; q < 6; q++) parts.push({ x: x + Math.random() * wr, y: y + Math.random() * hr, vx: 0, vy: 0, vers: { x: bx, y: by }, t: 0, vie: 1.1, r: 2 + Math.random() * 2, c: '255,70,80' }); }
+    if (t > 0.8 && t < 5.1) {   // (la boule)
+      lueur(bx, by, rb * 5, 'rgba(255,30,50,1)', 0.7); lueur(bx, by, rb * 1.6, 'rgba(255,210,210,1)', 0.9);
+      g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(255,120,130,0.8)'; g.lineWidth = 1.6;
+      for (var e = 0; e < 3; e++) { var a0 = t * (4 + e) + e * 2; g.beginPath(); g.ellipse(bx, by, rb * 2.2, rb * 0.9, a0, 0, 6.283); g.stroke(); } g.restore();
+      une('boule', 3.4 - t, function () { Son.eclat(0.3); Son.grondement(2.2, 0.35); });
+    }
+    if (!TETES || TETES.W !== W || TETES.H !== H) { TETES = HEROS.map(function (h, i) { return { h: h, x: W * (0.2 + 0.2 * i), y: H * 0.84, f: 0 }; }); TETES.W = W; TETES.H = H; }
+    var kt = lis((t - 3.6) / 0.9), R = M * 0.07;
+    TETES.forEach(function (T, i) {   // (nos quatre têtes)
+      var d0 = 5.3 + i * 0.16, u = (t - d0) / 1.05;
+      if (u > 0 && u < 1) {   // (l'éclat qui file vers sa tête)
+        var e = lis(u), mx = (bx + T.x) / 2 + (i - 1.5) * W * 0.12, my = Math.min(by, T.y) - M * 0.25, px = (1 - e) * (1 - e) * bx + 2 * (1 - e) * e * mx + e * e * T.x, py = (1 - e) * (1 - e) * by + 2 * (1 - e) * e * my + e * e * T.y;
+        lueur(px, py, M * 0.06, 'rgba(255,40,60,1)', 0.9); lueur(px, py, M * 0.018, 'rgba(255,230,230,1)', 1);
+        parts.push({ x: px, y: py, vx: 0, vy: 0, t: 0, vie: 0.5, r: 3, c: '255,80,90', gr: 0 });
+        une('part' + i, 0, function () { Son.souffle(1.1, 500, 2600, 0.3); });
+      }
+      if (u >= 1) une('t' + i, 0, function () { T.f = 1; Son.choc(0.6); Son.boum(0.35, true); etincelles(T.x, T.y, 30, 300, '255,70,80', 0.9); });
+      T.f = Math.max(0, T.f - 1 / 60 * 0.8);
+      var rouge = u >= 1 ? 0.55 + 0.45 * Math.sin((t - d0) * 5) * Math.exp(-(t - d0 - 1) * 0.3) : 0;
+      g.save(); g.globalAlpha = kt; g.translate(T.x + (T.f > 0.5 ? (Math.random() - 0.5) * 8 : 0), T.y + (1 - kt) * M * 0.2);
+      lueur(0, 0, R * 2.2, u >= 1 ? 'rgba(255,40,60,1)' : 'rgba(255,255,255,0.6)', u >= 1 ? 0.5 + 0.5 * T.f : 0.25);
+      g.fillStyle = '#14101e'; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill();
+      g.lineWidth = Math.max(3, R * 0.12); g.strokeStyle = u >= 1 ? 'rgb(255,' + Math.round(60 + 120 * (1 - rouge)) + ',' + Math.round(70 + 100 * (1 - rouge)) + ')' : T.h.c; g.stroke();
+      g.font = Math.round(R * 1.05) + 'px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(T.h.ic, 0, R * 0.04);
+      g.restore();
+    });
+    une('fond', 8.6 - t, function () { Son.boum(0.5, true); });
+    particules(1 / 60);
+    g.restore();
+    voile(t > 4.9 && t < 5.5 ? (5.5 - t) / 0.6 * 0.6 : 0, 'rgba(255,150,160,A)');
+    voile(1 - lis(t / 0.8));
+    return t > 8.6 ? lis((t - 8.6) / 2.2) : 0;   // (tout finit sur du noir)
+  }
+  function image(maint) {
+    if (!enCours) return;
+    var t = (maint - t0) / 1000, dt = Math.min(0.05, (maint - dernier) / 1000); dernier = maint;
+    g.setTransform(K, 0, 0, K, 0, 0);
+    var noir = n === 1 ? cine1(t) : n === 2 ? cine2(t) : cine3(t);
+    if (noir > 0) { g.setTransform(K, 0, 0, K, 0, 0); voile(noir); }
+    if (!noirFait && t > 1.25) { noirFait = true; if (quandNoir) quandNoir(); }   // (la cinématique couvre tout : l'ancienne page s'en va)
+    if (t >= DUREE[n]) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height); var f = quandFini; quandFini = null; if (f) f(); if (n === 3) enCours = false; return; }
+    requestAnimationFrame(image);
+  }
+  function voir(phase, t) {   // (pour les essais : l'image de la cinématique au temps t, sans son)
+    taille(); cv.classList.add('on'); cv.style.opacity = '1'; n = phase; parts = []; sons = {}; TU = [];
+    for (var tt = 0; tt <= t + 1e-6; tt += 1 / 30) { g.setTransform(K, 0, 0, K, 0, 0); var noir = n === 1 ? cine1(tt) : n === 2 ? cine2(tt) : cine3(tt); if (noir > 0) { g.setTransform(K, 0, 0, K, 0, 0); voile(noir); } }
+  }
+  return { jouer: jouer, cacher: cacher, charger: charger, voir: voir, get enCours() { return enCours; } };
+})();
+window.E10 = { E: E, Cine: Cine, pontDe: pontDe };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+/* Phase 3 — contre Raban (jeu/maquettes/phase3-raban) : le héros et « seul / à quatre » sont posés dans ses réglages gardés
+   (« phase3-v2 ») avant qu'elle démarre ; son écran de départ (#debut) et sa fin (#fin) sont cachés ; prêt quand Monde.progres() = 1
+   (tout chargé : modèles, vidéos) ; GO = demarrer(), et à quatre son propre GO jaune est touché aussitôt (c'est le même) ;
+   la victoire : S.etat = 'fini' (Raban tombe), puis 3 s à sa chute avant la cinématique. Son GO jaune entre les deux combats reste le sien. */
+(function () {
+  var P = window.E10P, finT = 0;
+  P.garder('phase3-v2', { role: P.heros, mode: P.mode === 'seul' ? 'seul' : 'quatre' });
+  P.css('#debut,#fin,#bAccueil,#mesures{display:none!important}');
+  P.adaptateur = {
+    progres: function () { return window.Monde && Monde.progres ? Monde.progres() : 0; },
+    etat: function () { return window.__p3 && window.Monde && Monde.progres && Monde.progres() >= 1 ? 'pret' : 'charge'; },
+    partir: function () { var p = window.__p3; p.reglages.role = P.heros; p.reglages.mode = P.mode === 'seul' ? 'seul' : 'quatre'; p.demarrer(); if (P.mode !== 'seul') p.jaune(); },
+    finie: function () { var S = window.__p3 && __p3.S; if (!(S && S.etat === 'fini')) return false; if (!finT) finT = performance.now(); return performance.now() - finT > 3000 ? 'seul' : false; }
+  };
+})();

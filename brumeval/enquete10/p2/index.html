@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="../pont.js"></script><script src="../ponts/essai.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="icon" href="data:,">
+<title>Essai en vraie 3D — le Barde sur la place de nuit, le Pisteur dans sa salle</title>
+<style>
+html,body{margin:0;height:100%;background:#030406;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:system-ui,sans-serif}
+#jeu{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.bt{position:fixed;border-radius:50%;border:3px solid rgba(255,226,150,.85);background:rgba(10,16,30,.42);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;font-size:2rem;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.45);touch-action:none;cursor:pointer}
+.bt:active{transform:scale(.93)}
+/* (Romain, 6 déc., 15 h 35 : « peut-être réduire un tout petit peu les boutons de sort sur le côté droit ») : 86 → 78 et 66 → 60, resserrés d'autant */
+#bFeu{right:calc(18px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));width:78px;height:78px;border-color:#ff9a4a;font-size:1.8rem}
+#bGlace{right:calc(106px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:60px;height:60px;border-color:#9fe3ff;font-size:1.35rem}
+#bAcide{right:calc(96px + env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom));width:60px;height:60px;border-color:#c8f53a;font-size:1.35rem}
+/* (5 déc., 16 h 41, Romain : « échange le sort de soin et le sort de saut ») */
+#bSoin{right:calc(176px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:60px;height:60px;border-color:#8ff0b0;font-size:1.35rem}
+#bSaut{right:calc(27px + env(safe-area-inset-right));bottom:calc(110px + env(safe-area-inset-bottom));width:60px;height:60px;border-color:#ffe28a;font-size:1.35rem;--r:0;background:conic-gradient(rgba(0,0,0,.62) calc(var(--r) * 1turn),rgba(10,16,30,.42) 0)}
+#zone{position:fixed;left:calc(40px + env(safe-area-inset-left));bottom:calc(36px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;border:2px solid rgba(243,212,138,.35);pointer-events:none}
+#pouce{position:absolute;left:28px;top:28px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.3)}
+#charge{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#04060b;color:#ffd23a;font-size:3rem}
+#charge i{display:block;width:60px;height:60px;border-radius:50%;border:5px solid rgba(255,210,58,.25);border-top-color:#ffd23a;animation:t 1s linear infinite}
+@keyframes t{to{transform:rotate(360deg)}}
+#ips{position:fixed;left:8px;top:6px;color:rgba(255,255,255,.35);font-size:11px}
+#tourne{display:none;position:fixed;inset:0;background:#04060b;color:#fff;align-items:center;justify-content:center;font-size:4rem}
+@media (orientation:portrait){#tourne{display:flex}}
+/* le choix du héros (boutons jaunes, texte noir) */
+#choix{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 40%,#1c2442,#05070c)}
+#choix .titre{color:#f3e6c4;font-size:1.5rem}
+#choix .rang{display:flex;gap:22px}
+.jaune{background:#ffd23a;color:#111;border:0;border-radius:16px;padding:16px 26px;font-size:1.35rem;font-weight:700;box-shadow:0 4px 0 #b8901a,0 8px 18px rgba(0,0,0,.4);cursor:pointer}
+.jaune:active{transform:translateY(2px)}
+#bFissure{position:fixed;right:calc(104px + env(safe-area-inset-right));top:8px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(190,140,255,.6);border-radius:12px;padding:6px 10px;font-size:.95rem}
+#bFissure.fait,#bVague.fait,#bCoup.fait,#bCristaux.fait,#bEnchaine.fait,#bRepare.fait{opacity:.35;pointer-events:none}
+#bRepare{position:fixed;left:calc(8px + env(safe-area-inset-left));top:140px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(120,255,140,.7);border-radius:12px;padding:6px 10px;font-size:.95rem}
+/* (Romain, 6 déc., 15 h 35 : « il faut que la barre de vie du boss, elle soit pas en bas du personnage ; que la barre de vie du personnage, elle soit pas non plus en bas
+   du personnage ») : la vie de Grosbec en haut au milieu, fine ; celle du héros en haut à gauche, à la place qu'elle a dans le combat du Pisteur (Romain, 26 nov. : « la même
+   interface que le combat du Pisteur »). Sous le personnage, il ne reste que la barre de lancement. Sur la page d'essai (hors combat), le haut à gauche est pris par les
+   boutons d'essai : la vie du héros se range sous celle de Grosbec. */
+/* (16 h 14, après l'avoir vue en haut : « la barre du boss, mets-la plutôt sous le boss en petit. Pas trop petit, mais petit quand même ») : 150 × 14, sous les pieds de
+   Grosbec ; elle le suit à l'écran (sa place : avancerReparateurs, à chaque image), les trois points des tiers juste dessous */
+#vieArmure{position:fixed;left:0;top:0;transform:translate(50vw,60px) translateX(-50%);width:150px;height:14px;z-index:5;background:rgba(10,12,20,.7);border:1px solid rgba(255,205,110,.7);border-radius:9px;overflow:hidden;pointer-events:none}
+#vieArmure i{display:block;height:100%;background:linear-gradient(#e2573f,#a8271c);transition:background .2s}
+#vieArmure.soin i{background:linear-gradient(#7dff9a,#2fb85a)}
+#vieArmure b{position:absolute;inset:0;font:700 10.5px/14px system-ui,sans-serif;color:#fff;text-align:center;text-shadow:0 1px 2px #000}
+/* (5 déc., le deuxième tiers) la vie du héros, avec son chiffre : verte, orange de 61 à 70, rouge à 60 et moins (§ 18.14) */
+#vieHeros{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);width:min(24vw,190px);height:18px;z-index:5;background:rgba(10,12,20,.7);border:1px solid rgba(255,255,255,.55);border-radius:9px;overflow:hidden;pointer-events:none}
+#vieHeros i{display:block;width:100%;height:100%;background:linear-gradient(#6fe08a,#2c9a4e);transition:width .15s}
+#vieHeros.orange i{background:linear-gradient(#ffb347,#d9781a)}
+#vieHeros.rouge i{background:linear-gradient(#f0604a,#a8271c)}
+#vieHeros b{position:absolute;inset:0;font:700 12px/18px system-ui,sans-serif;color:#fff;text-align:center;text-shadow:0 1px 2px #000}
+body.combat #vieHeros{left:calc(14px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));transform:none}
+body.combat #ips{top:calc(30px + env(safe-area-inset-top))}
+body.combat #autre{display:none}   /* (en combat, on sort par ⏸ puis « ✕ Arrêter » : la place en haut à droite est pour ⏸, comme dans le combat du Pisteur) */
+#bMainG,#bMainF,#bOrbe{position:fixed;left:calc(150px + env(safe-area-inset-left));z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border-radius:12px;padding:6px 10px;font-size:.95rem}
+#bMainG{top:8px;border:1px solid rgba(140,220,255,.8)}
+#bMainF{top:52px;border:1px solid rgba(255,140,60,.8)}
+#bOrbe{top:96px;border:1px solid rgba(255,215,100,.8)}
+#bMainG.fait,#bMainF.fait,#bOrbe.fait{opacity:.35;pointer-events:none}
+body:not(.barde) #bRepare,body:not(.barde) #vieArmure,body:not(.barde) #vieHeros,body:not(.barde) #bMainG,body:not(.barde) #bMainF,body:not(.barde) #bOrbe{display:none}
+#bCristaux{position:fixed;left:calc(34px + env(safe-area-inset-left));top:52px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(190,140,255,.75);border-radius:12px;padding:6px 10px;font-size:.95rem}
+#bEnchaine{position:fixed;left:calc(34px + env(safe-area-inset-left));top:96px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(255,255,255,.45);border-radius:12px;padding:6px 10px;font-size:.95rem}
+/* (5 déc. : « Coup » et « Vague » rangés à droite, sous « héros » — en haut au milieu, ils cachaient Grosbec et ce qu'il a dans la main) */
+#bCoup{position:fixed;right:calc(10px + env(safe-area-inset-right));top:96px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(255,205,110,.75);border-radius:12px;padding:6px 10px;font-size:.95rem}
+#bVague{position:fixed;right:calc(10px + env(safe-area-inset-right));top:52px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(255,140,60,.7);border-radius:12px;padding:6px 10px;font-size:.95rem}
+#bParle{position:fixed;left:calc(34px + env(safe-area-inset-left));top:8px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(255,210,120,.7);border-radius:12px;padding:6px 10px;font-size:.95rem}
+body:not(.barde) #bFissure,body:not(.barde) #bVague,body:not(.barde) #bCoup,body:not(.barde) #bParle,body:not(.barde) #bCristaux,body:not(.barde) #bEnchaine{display:none}
+#bPortes{position:fixed;right:calc(104px + env(safe-area-inset-right));top:8px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(255,90,60,.7);border-radius:12px;padding:6px 10px;font-size:.95rem}
+body:not(.pisteur) #bPortes{display:none}
+#rouge{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(ellipse at 50% 50%,rgba(255,40,0,0) 40%,rgba(255,40,0,.55) 100%)}
+#autre{position:fixed;right:calc(10px + env(safe-area-inset-right));top:8px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(243,212,138,.45);border-radius:12px;padding:6px 10px;font-size:.95rem}
+body.barde .p,body.pisteur .b{display:none}
+body:not(.barde):not(.pisteur) .bt,body:not(.barde):not(.pisteur) #zone,body:not(.barde):not(.pisteur) #autre{display:none}
+/* les boutons du Pisteur */
+#pDague{right:calc(18px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));width:86px;height:86px;border-color:#e8eef8}
+#pAssomme{right:calc(116px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:66px;height:66px;border-color:#ffd96a;font-size:1.5rem}
+#pSaut{right:calc(104px + env(safe-area-inset-right));bottom:calc(100px + env(safe-area-inset-bottom));width:66px;height:66px;border-color:#ffe28a;font-size:1.5rem}
+#pOmbre{right:calc(28px + env(safe-area-inset-right));bottom:calc(120px + env(safe-area-inset-bottom));width:66px;height:66px;border-color:#b58cff;font-size:1.5rem}
+#pSaut,#pOmbre{--r:0;background:conic-gradient(rgba(0,0,0,.62) calc(var(--r) * 1turn),rgba(10,16,30,.42) 0)}
+#pDague i{position:absolute;right:6px;top:4px;font-style:normal;font-size:.8rem;font-weight:700;color:#fff;background:rgba(0,0,0,.45);border-radius:8px;padding:1px 5px}
+body.ombre .p{border-color:#a06bff!important;box-shadow:0 0 14px rgba(150,90,255,.8)}
+#voile{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse at 50% 50%,rgba(40,10,80,0) 35%,rgba(40,10,80,.55) 100%)}
+body.ombre #voile{opacity:1}
+/* ON VOIT QU'UN SORT SE LANCE (6 déc., 14 h) : la barre de lancement, le bouton qui se remplit, les autres qui s'assombrissent */
+/* (Romain, 6 déc., 15 h 35 : « la barre de cast, elle soit un petit peu plus petite et en dessous du personnage, mais vraiment en dessous des pieds, sinon c'est pas bon ») :
+   92 × 9 (avant : jusqu'à 250 × 15), sans l'icône ; posée juste sous ses pieds, elle le suit à l'écran (sa place : majLance, à chaque image) */
+#lance{position:fixed;left:0;top:0;transform:translate(50vw,62vh) translateX(-50%);width:92px;height:9px;z-index:4;display:none;opacity:.7;background:rgba(10,12,20,.8);border:1.5px solid rgba(255,255,255,.85);border-radius:6px;pointer-events:none;--c:#5cc8ff;box-sizing:border-box}
+#lance i{display:block;height:100%;width:0;border-radius:4px;background:var(--c);box-shadow:0 0 8px var(--c)}
+#lance span{display:none}
+#lance.parti i{background:#fff;box-shadow:0 0 14px #fff}
+#lance.coupe{border-color:#ff5a4a}
+#lance.coupe i{background:#e2473a;box-shadow:none}
+.bt.b.lance{background:conic-gradient(var(--c) calc(var(--k,0) * 1turn),rgba(10,16,30,.55) 0);box-shadow:0 0 0 3px rgba(255,255,255,.92),0 0 18px 5px var(--c);border-color:#fff}
+.bt.b.attend{opacity:.38;filter:grayscale(.7)}
+/* LE LASER D'UNE LANTERNE (6 déc., 14 h 05 : « on le voit pas forcément vu que c'est sur le côté de l'écran ») : le bord de l'écran s'allume du côté d'où il vient */
+#cote{position:fixed;top:0;bottom:0;width:17vw;pointer-events:none;z-index:2;opacity:0;transition:opacity .25s;--c:#ffc94a}
+#cote.g{left:0;opacity:.4;background:linear-gradient(90deg,var(--c),transparent)}
+#cote.d{right:0;opacity:.4;background:linear-gradient(270deg,var(--c),transparent)}
+#cote.actif{animation:cote .45s ease-in-out infinite alternate}
+#cote.coupe{opacity:.16}
+@keyframes cote{from{opacity:.35}to{opacity:.8}}
+/* LE COMBAT ENTIER (6 déc.) : un bouton jaune pour le lancer ; pendant le combat, les boutons d'essai s'effacent */
+#bCombat{position:fixed;left:50%;bottom:calc(60px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;padding:9px 18px;font-size:1.05rem}
+#bCombat:active{transform:translateX(-50%) translateY(2px)}
+#bPause{position:fixed;right:calc(10px + env(safe-area-inset-right));top:6px;z-index:7;display:none;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(243,212,138,.6);border-radius:12px;padding:6px 16px;font-size:1.05rem}
+body:not(.barde) #bCombat,body.combat #bCombat{display:none}
+body.combat #bPause{display:block}
+body.combat #bFissure,body.combat #bCristaux,body.combat #bEnchaine,body.combat #bVague,body.combat #bCoup,body.combat #bRepare,body.combat #bMainG,body.combat #bMainF,body.combat #bOrbe,body.combat #bParle,body.combat #bAcide{display:none}
+#tiers{position:fixed;left:0;top:0;transform:translate(50vw,80px) translateX(-50%);display:none;gap:6px;z-index:5;pointer-events:none}
+body.combat #tiers{display:flex}
+#tiers i{width:9px;height:9px;border-radius:50%;border:2px solid rgba(255,205,110,.9);box-sizing:border-box}
+#tiers i.fait{background:#ffcd6e}
+#tiers i.la{background:#e2573f;box-shadow:0 0 8px #ff7a4a}
+#symb,#cri{position:fixed;left:calc(14px + env(safe-area-inset-left));top:46px;z-index:7;display:none;align-items:center;gap:12px;background:rgba(8,12,24,.74);border:2px solid rgba(160,210,255,.85);border-radius:16px;padding:5px 14px;color:#fff;white-space:nowrap}
+#symb span{font-size:2.5rem;line-height:1.1}
+#symb small{font-size:1.05rem;color:#cfe6ff}
+#cri span{font-size:1.8rem;letter-spacing:3px}
+#cri .jaune,#symb .jaune{padding:8px 16px;font-size:1.1rem}
+/* (8 déc.) à quatre (les tablettes reliées par la partition commune : le vrai Pisteur crie son code) ou essai seul (un faux Pisteur) */
+#bMode{position:fixed;right:calc(50% + 74px);bottom:calc(62px + env(safe-area-inset-bottom));z-index:7;padding:7px 13px;font-size:.92rem}
+body:not(.barde) #bMode,body.combat #bMode{display:none}
+#bPisteur{position:fixed;left:calc(14px + env(safe-area-inset-left));top:112px;z-index:7;display:none;background:rgba(10,16,30,.6);color:#f3e6c4;border:1px solid rgba(160,210,255,.7);border-radius:12px;padding:6px 12px;font-size:.95rem}
+#mort{position:fixed;left:50%;top:58%;transform:translate(-50%,-50%);width:86px;height:86px;border-radius:50%;z-index:8;display:none;--r:0;background:conic-gradient(#8dffb0 calc(var(--r) * 1turn),rgba(10,16,30,.62) 0);align-items:center;justify-content:center;font-size:2rem;pointer-events:none;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+#mort::after{content:'💫';display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:rgba(8,12,24,.9)}
+#eclair{position:fixed;inset:0;background:#fff8e6;opacity:0;pointer-events:none;z-index:9}
+#code{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(4,6,12,.5)}
+#code .boite{background:#101828;border:2px solid #ffd23a;border-radius:18px;padding:10px 14px;display:flex;flex-direction:column;gap:8px;align-items:center}
+#code .cri{font-size:1.5rem;letter-spacing:6px;color:#fff;min-height:1.9rem}
+#code .cases{display:flex;gap:8px}
+#code .cases i{width:44px;height:44px;border-radius:10px;border:2px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-style:normal}
+#code .touches{display:grid;grid-template-columns:repeat(6,46px);gap:6px}
+#code .touches button{width:46px;height:46px;font-size:1.45rem;border-radius:10px;border:0;background:#26324d;padding:0}
+#code .touches button:active{background:#3b4c74}
+#code .bas{display:flex;gap:16px}
+.gris{background:rgba(20,28,48,.92);color:#f3e6c4;border:1px solid rgba(243,212,138,.6);border-radius:12px;padding:9px 14px;font-size:1rem}
+#menu,#fin{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(4,6,12,.8);color:#f3e6c4}
+#menu .rang{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#fin .titre{font-size:3.2rem}
+#finT{font-size:1.25rem;letter-spacing:1px;white-space:pre}
+/* (Romain, 8 déc. matin, à la voix) le code bon : « Attends tes amis », un gros bouton jaune « GO ! » ; 🔊 pour le texte */
+#amis{position:fixed;inset:0;z-index:35;display:none;align-items:center;justify-content:center;background:rgba(4,6,12,.62)}
+#amis .boite{position:relative;max-width:min(560px,86vw);background:#101828;border:2px solid #ffd23a;border-radius:20px;padding:20px 26px 22px;display:flex;flex-direction:column;align-items:center;gap:16px;color:#f3e6c4;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#amis .titre{font-size:1.8rem;font-weight:800;color:#ffd23a;margin-right:34px}
+#amis p{margin:0;font-size:1.2rem;line-height:1.4}
+#amis #aGo{font-size:2rem;padding:14px 56px;border-radius:20px}
+#amis #aLire{position:absolute;top:10px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(243,212,138,.6);background:rgba(20,28,48,.92);font-size:1.3rem;padding:0}
+/* (8 déc., 14 h 58) l'écran de départ du combat : « Chargement… » avec sa barre, puis « Prêt ! » et le gros bouton jaune « GO ! » */
+#depart{position:fixed;inset:0;z-index:36;display:none;align-items:center;justify-content:center;background:rgba(4,6,12,.78)}
+#depart .boite{position:relative;width:min(520px,86vw);background:#101828;border:2px solid #ffd23a;border-radius:20px;padding:20px 26px 22px;display:flex;flex-direction:column;align-items:center;gap:16px;color:#f3e6c4;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#depart .titre{font-size:1.8rem;font-weight:800;color:#ffd23a;margin:0 34px}
+#depart p{margin:0;font-size:1.2rem;line-height:1.4}
+#depart .barre{width:100%;height:16px;border-radius:9px;background:rgba(255,210,58,.15);overflow:hidden}
+#depart .barre i{display:block;height:100%;width:0;background:#ffd23a;border-radius:9px;transition:width .3s}
+#depart #dGo{font-size:2rem;padding:14px 56px;border-radius:20px}
+#depart #dLire{position:absolute;top:10px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(243,212,138,.6);background:rgba(20,28,48,.92);font-size:1.3rem;padding:0}
+</style>
+</head>
+<body>
+<canvas id="jeu"></canvas>
+<div id="zone"><div id="pouce"></div></div>
+<div id="voile"></div>
+<button class="bt b" id="bSaut" aria-label="Saut">💨</button>
+<button class="bt b" id="bGlace" aria-label="Note glacée">❄️</button>
+<button class="bt b" id="bAcide" aria-label="Note d'acide">🧪</button>
+<button class="bt b" id="bSoin" aria-label="Soin">💚</button>
+<button class="bt b" id="bFeu" aria-label="Note de feu">🔥</button>
+<button class="bt p" id="pSaut" aria-label="Saut">💨</button>
+<button class="bt p" id="pAssomme" aria-label="Coup qui assomme">💫</button>
+<button class="bt p" id="pOmbre" aria-label="Ombre">🌑</button>
+<button class="bt p" id="pDague" aria-label="Dague"><span id="pDagueIc">🗡️</span><i id="pRang">1</i></button>
+<button id="autre">↺ héros</button>
+<button id="bFissure">⚡ Fissures</button>
+<button id="bCristaux" class="fait">💎 Cristaux</button>
+<button id="bEnchaine" class="fait">▶ Enchaîner</button>
+<button id="bVague" class="fait">🔥 Vague</button>
+<button id="bCoup">👊 Coup</button>
+<button id="bRepare" class="fait">🔧 Réparateurs</button>
+<button id="bMainG" class="fait">❄️ Main glacée</button>
+<button id="bMainF" class="fait">🔥 Main brûlante</button>
+<button id="bOrbe" class="fait">🟡 Orbe</button>
+<div id="vieHeros"><i></i><b>♥ 100</b></div>
+<div id="vieArmure"><i></i><b></b></div>
+<button id="bParle">🗣 Grosbec</button>
+<div id="lance"><span></span><i></i></div>
+<button id="bCombat" class="jaune">▶ Combat</button>
+<button id="bMode" class="gris">👥 À quatre</button>
+<button id="bPause" aria-label="Pause">⏸</button>
+<div id="tiers"><i></i><i></i><i></i></div>
+<div id="symb"><span></span><small>Crie-le !</small><button class="jaune" id="bCode2" hidden>Code</button></div>
+<div id="cri"><span></span><button class="jaune" id="bCode">Code</button></div>
+<button id="bPisteur">🗡️ Pisteur</button>
+<div id="mort"></div>
+<div id="eclair"></div>
+<div id="cote"></div>
+<div id="code"><div class="boite"><div class="cri"></div><div class="cases"><i></i><i></i><i></i></div><div class="touches"></div><div class="bas"><button class="gris" id="cEfface" aria-label="Effacer">⌫</button><button class="gris" id="cFerme" aria-label="Fermer">✕</button></div></div></div>
+<div id="depart"><div class="boite"><button id="dLire" aria-label="Lire le texte">🔊</button><div class="titre" id="dTitre">Chargement…</div><div class="barre"><i id="dBarre"></i></div><p id="dTexte">Grosbec astique son armure… Patience, il est vieux.</p><button class="jaune" id="dGo" style="display:none">GO !</button></div></div>
+<div id="amis"><div class="boite"><button id="aLire" aria-label="Lire le texte">🔊</button><div class="titre">Attends tes amis !</div><p>Quand le Pisteur crie « 3, 2, 1… GO ! », tout le monde repart en même temps.</p><button class="jaune" id="aGo">GO !</button></div></div>
+<div id="menu"><button class="jaune" id="mReprendre">▶ Reprendre</button><div class="rang"><button class="gris" data-t="1">Tiers 1</button><button class="gris" data-t="2">Tiers 2</button><button class="gris" data-t="3">Tiers 3</button></div><div class="rang"><button class="gris" id="mVie">Vie : 1000</button><button class="gris" id="mPisteur">Pisteur : 15 s</button><button class="gris" id="mSon">🔊 Son : oui</button></div><button class="gris" id="mArret">✕ Arrêter</button></div>
+<div id="fin"><div class="titre">🏆</div><div id="finT"></div><button class="jaune" id="fRejouer">▶ Rejouer</button></div>
+<button id="bPortes">🚪 Renforts</button>
+<div id="rouge"></div>
+<div id="ips"></div>
+<div id="charge" style="display:none"><i></i></div>
+<div id="choix"><div class="titre">Qui veux-tu essayer ?</div><div class="rang"><button class="jaune" data-q="barde">🎵 Le Barde</button><button class="jaune" data-q="pisteur">🗡️ Le Pisteur</button></div><div class="rang"><button class="jaune" data-q="sage">📜 Le Sage</button><button class="jaune" data-q="alchimiste">⚗️ L'Alchimiste</button></div></div>
+<div id="tourne">📱↻</div>
+<script>
+/* le héros choisi : ses mouvements, puis le jeu */
+var MOUVEMENTS = {
+  barde: { marche: 'anim-marche.json', course: 'anim-charge.json', saut: 'anim-saut.json', projete: 'anim-projete.json' },
+  sage: { marche: 's-marche.json', course: 's-course.json', saut: 's-saut.json', projete: 's-projete.json', glace: 's-glace.json', feu: 's-feu.json', soin: 's-soin.json' },
+  alchimiste: { marche: 'a-marche.json', course: 'a-course.json', saut: 'a-saut.json', projete: 'a-projete.json', glace: 'a-glace.json', feu: 'a-feu.json', soin: 'a-soin.json' },
+  pisteur: { marche: 'p-marche.json', course: 'p-course.json', furtif: 'p-furtif.json', guet: 'p-guet.json', saut: 'p-saut.json', d1: 'p-dague1.json', d2: 'p-dague2.json', d3: 'p-dague3.json', assomme: 'p-assomme.json' }
+};
+function choisir(q) {
+  window.QUI = q; window.ANIMS = MOUVEMENTS[q]; document.body.classList.add(q); if (q === 'sage' || q === 'alchimiste') document.body.classList.add('barde');   // (6 déc. : le Sage et l'Alchimiste jouent sur la place de nuit, avec les boutons du Barde)
+  document.getElementById('choix').remove(); document.getElementById('charge').style.display = 'flex';
+  var s = document.createElement('script'); s.src = 'essai3d.js'; document.body.appendChild(s);
+}
+document.querySelectorAll('#choix .jaune').forEach(function (b) { b.addEventListener('click', function () { choisir(b.dataset.q); }); });
+document.getElementById('autre').addEventListener('click', function () { location.reload(); });
+/* (6 déc.) repartir d'une page neuve droit dans le combat (« Rejouer », « Tiers 2 »…) : le choix a été laissé dans window.name avant de recharger */
+try { var W = JSON.parse(window.name || '{}'); if (W && W.brumeval) { window.name = ''; window.__intent = W.brumeval; choisir(W.brumeval.qui === 'sage' || W.brumeval.qui === 'alchimiste' ? W.brumeval.qui : 'barde'); } } catch (e) {}
+</script>
+</body>
+</html>
