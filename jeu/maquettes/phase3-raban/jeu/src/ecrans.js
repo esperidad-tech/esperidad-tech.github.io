@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 var P3 = window.P3, REG = P3.REG, Dessin = window.Dessin;
-var VERSION = 'contre Raban, version 19 : le corbeau en entier, les dégâts selon la distance, douze vidéos (8 décembre)';
+var VERSION = 'contre Raban, version 20 : le bouclier qui recharge, le corbeau qui arrive vite, les vidéos telles quelles (8 décembre)';
 var $ = function (id) { return document.getElementById(id); };
 var cv = $('c'), ctx = cv.getContext('2d');
 var S = null, pause = false, finMontree = false, fige = false, enJeu = false;
@@ -290,7 +290,7 @@ function geste(id) {
   else if (id === 'bSoin') ok = P3.lancer(S, 'soin');
   else if (id === 'bSaut') { var kb = entreeClavier(); ok = P3.sauter(S, kb ? kb.mx : joy.mx, kb ? kb.my : joy.my); }
   else if (id === 'bBouclier') ok = P3.bouclier(S);
-  if (!ok) { if (id !== 'bBouclier') refus(el); }   // (v13, R : le bouclier hors de la boule, « quand on clique dessus, ça fait rien »)
+  if (!ok) refus(el);   // (v20) le bouclier aussi : quand il recharge, le bouton secoue (avant, v13 : il ne faisait rien hors de la boule)
   else { el.classList.add('appui'); setTimeout(function () { el.classList.remove('appui'); }, 120); }
 }
 BOUTONS.forEach(function (id) { $(id).addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); audio(); geste(id); }); });
@@ -414,7 +414,7 @@ function majInterface() {
   });
   $('bSaut').style.setProperty('--r', h.sautT > 0 ? (h.sautT / REG.saut.recharge).toFixed(3) : 0);
   var bq = $('bBouclier'), att = Math.max(0, h.bouclierPret - S.T);
-  cls(bq, 'leve', h.bouclierFin > S.T); bq.style.setProperty('--r', h.bouclierFin > S.T ? 0 : (att / S.reg.recharge).toFixed(3));
+  cls(bq, 'leve', h.bouclierFin > S.T); bq.style.setProperty('--r', h.bouclierFin > S.T ? 0 : (att / P3.rechargeBouclier(S)).toFixed(3));   // (v20) la recharge de mon héros
   cls($('bSoin'), 'appel', h.pv <= 40 && !h.lance);
   // le groupe
   var mc = cadres[S.moi];

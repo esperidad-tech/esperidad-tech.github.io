@@ -215,7 +215,10 @@ const fondMat = new THREE.ShaderMaterial({
         vec2 uq = vec2(vq.x / uVidT.x, 1.0 - vq.y / uVidT.y);
         float dq0 = step(0.0, uq.x) * step(uq.x, 1.0) * step(0.0, uq.y) * step(uq.y, 1.0) * smoothstep(0.0, 0.1, vq.y / uVidT.y)
                   * smoothstep(0.0, 0.05, uq.x) * smoothstep(1.0, 0.95, uq.x) * smoothstep(0.0, 0.05, uq.y); uq = clamp(uq, 0.0, 1.0);
-        if (uQv.x > 0.0) col = videoQ(uQa, uQaR, uq, uQv.x, col, dq0);   // (v19) toute la vidéo (plus de masque)
+        // (v20, R 8 déc. 13 h 57 : « ne fais pas d'effet sur les vidéos, mets-les telles quelles […] mets-les par-dessus l'image […] on voit qu'il y a des fois, il y a
+        // la statue qui apparaît par-dessus le corbeau ») : la vidéo entière, opaque, par-dessus la peinture (plus de « ce qui change seulement ») ; seuls ses
+        // bords se fondent dans la peinture (v10, R : « sur grand écran, on voit les bordures »)
+        if (uQv.x > 0.0) col = mix(col, lin(texture2D(uQa, uq).rgb), uQv.x * dq0);
       }
       // (v12, R 8 déc. 9 h 43) LE CORBEAU, chez le prisonnier seulement : le rond visé, en pointillés (rien d'autre : plus d'aplat, plus de veines) ;
       // la frappe, chez tout le monde, c'est la vidéo du corbeau qui se pose
@@ -776,14 +779,15 @@ function energie(fini, S, dt) {
   }
   AURA.maj(p, RABAN.taille * (S ? Math.max(0.05, etatCristal.pres) : 1), c, cam, t, dt, p.visible);
 }
-function videoA(v, tv) {   // une vidéo jouée calée sur l'horloge du jeu : on la lance au bon moment, puis on la laisse filer
+function videoA(v, tv, base) {   // une vidéo jouée calée sur l'horloge du jeu : on la lance au bon moment, puis on la laisse filer ; base : sa vitesse (v20 : le corbeau qui arrive vite)
+  base = base || 1;
   // (v7) plus jamais de saut en pleine lecture : sur un ordinateur qui peine, chaque saut redécode tout depuis l'image clé et le fait ramer
   // davantage (« il n'arrive plus à rattraper ») ; si elle traîne, elle accélère un peu (jusqu'à ×1,25), si elle est en avance, elle ralentit
   const t = performance.now();
-  if (v.paused || v.ended) { if (!v.__lance || t - v.__lance > 400) { v.__lance = t; if (!v.__fixe) v.playbackRate = 1; try { v.currentTime = Math.max(0, tv); } catch (e) {} v.play().catch(() => {}); } return; }
+  if (v.paused || v.ended) { if (!v.__lance || t - v.__lance > 400) { v.__lance = t; if (!v.__fixe) v.playbackRate = base; try { v.currentTime = Math.max(0, tv); } catch (e) {} v.play().catch(() => {}); } return; }
   if (v.__fixe) return;   // (les essais pas à pas tiennent la vidéo eux-mêmes)
   const retard = tv - v.currentTime; if (v.currentTime > 0.8) v.__retard = Math.max(v.__retard || 0, retard);   // (le démarrage ne compte pas)
-  const r = Math.abs(retard) < 0.08 ? 1 : Math.max(0.85, Math.min(1.25, 1 + retard * 0.6)); if (Math.abs(v.playbackRate - r) > 0.02) v.playbackRate = r;
+  const r = base * (Math.abs(retard) < 0.08 ? 1 : Math.max(0.85, Math.min(1.25, 1 + retard * 0.6 / base))); if (Math.abs(v.playbackRate - r) > 0.02 * base) v.playbackRate = r;
 }
 function cibleMega(S, mg, sol) {
   const ro = mg.cible, p = persos[ro], h = ro === S.moi ? S.h : S.amis[ro];
@@ -1027,22 +1031,29 @@ function majCristal(S, dt) {
 // en fondu (0,8 s) juste avant que la suivante commence ; jamais deux piqués à l'écran en même temps
 // (v19, R 8 déc. 13 h 05 : « tu peux les mettre telles quelles. Tu les cales pile poil. Tu n'as pas besoin de faire d'effet dessus ») : UNE vidéo par
 // piqué (p.v), toute la salle (plus de masque autour d'un rond : l'onde de choc va où elle va) ; on n'en montre que ce qui change, comme les gros sorts
-const FONDU_Q = 1.0, PASSE_Q = 0.8;
-const debutPique = p => p.tI - CT.piques[p.v].frappe;
+// (v20, R 8 déc. 14 h 04 : « on voit à l'avance où les corbeaux vont atterrir, parce qu'on voit le corbeau arriver […] le mec qui est dans le cristal […] il
+// sert à rien […] tu accélères la vidéo, juste le morceau où le corbeau apparaît et il se pose […] x2 ou x3 […] il faut pas qu'on ait le temps de réagir. Et il
+// faut quand même que la vidéo soit jolie ») : de sa première image au choc, la vidéo passe en ~1 s (×2 à ×3,5 selon la vidéo) ; puis à sa vitesse
+const FONDU_Q = 1.0, PASSE_Q = 0.8, ARRIVEE_Q = 1.0;
+const viteQ = t => Math.max(2, Math.min(3.5, t.frappe / ARRIVEE_Q));
+const debutPique = p => { const t = CT.piques[p.v]; return p.tI - t.frappe / viteQ(t); };
+function tempsQ(t, g) { const k = viteQ(t), a = t.frappe / k; return g < a ? [g * k, k] : [t.frappe + g - a, 1]; }   // le temps de jeu depuis le début → [le temps de la vidéo, sa vitesse]
 function videosPique(S, cr) {
   const T = S.T; let o = null;
   if (cr) for (let i = 0; i < cr.piques.length; i++) {
     const p = cr.piques[i], suivant = cr.piques[i + 1], finP = suivant ? debutPique(suivant) : Infinity;
     if (T >= finP) continue;
-    const t = CT.piques[p.v], tv = T - p.tI + t.frappe;
-    if (tv >= 0 && tv < t.duree - 0.04) { o = { n: p.v, tv, t, passe: (finP - T) / PASSE_Q }; break; }
+    const t = CT.piques[p.v], g = T - debutPique(p), [tv, vite] = g >= 0 ? tempsQ(t, g) : [-1, 1];
+    if (tv >= 0 && tv < t.duree - 0.04) { o = { n: p.v, tv, vite, t, passe: (finP - T) / PASSE_Q }; break; }
   }
   for (const n in QV) if ((!o || o.n !== n) && !QV[n].v.paused) QV[n].v.pause();
   fondU.uQv.value.set(0, 0, -1, -1);
-  if (!o || !QV[o.n] || !QV[o.n].ref) return;
-  const qv = QV[o.n]; videoA(qv.v, o.tv);
-  fondU.uQa.value = qv.tex; fondU.uQaR.value = qv.ref;
-  fondU.uQv.value.x = Math.max(0, Math.min(1, o.tv / 0.12, (o.t.duree - 0.04 - o.tv) / FONDU_Q, o.passe));
+  // (v20) les découpes de la statue, de la fontaine, de la lanterne (posées devant les héros) se cachent pendant la vidéo : elles passaient devant le corbeau
+  const montre = !!(o && QV[o.n] && QV[o.n].ref);
+  if (montre) { const qv = QV[o.n]; videoA(qv.v, o.tv, o.vite); fondU.uQa.value = qv.tex; fondU.uQaR.value = qv.ref;
+    fondU.uQv.value.x = Math.max(0, Math.min(1, o.tv / 0.12, (o.t.duree - 0.04 - o.tv) / FONDU_Q, o.passe)); }
+  const cacheOcc = fondU.uQv.value.x > 0.5;
+  for (const m of OCC) if (m.userData.occ !== undefined) m.visible = !cacheOcc;
 }
 // (v11) le cristal détouré : il jaillit (cristal-forme, sur l'horloge du jeu), il tient (cristal-tenu.png), il se fend 2 s puis vole en éclats
 // (cristal-casse : l'éclat tombe pile au moment où le cristal casse dans les règles) ; plaque de derrière pleine, plaque de devant en vitre
@@ -1108,4 +1119,4 @@ function signaux() { const l = etat.signaux; etat.signaux = []; return l; }
 function zoneJoue() { const v = etat.vidEl; return !!(v && !v.paused && !v.ended); }
 function infoZones() { return { niv: nivZ, voulu: nivVoulu, essai: ESSAI, derniere: etat.dernZone || null, px: [2880, 1920, 1280][nivZ] }; }
 window.Monde = { cristalEcran, quartEcran, CENTRES_Q, presenceRaban: () => etatCristal.pres, signaux, placer, rendre, peint, ecran, ppm, versSol, centrePartie, partieSous, rabanMain, persoPoint, demarrer, changerRole, pret, VID, progres, PL: () => PL, PARTS, VILLAGEOIS_DE, ECH, zoneJoue, infoZones,
-  _: { CRIS, BOUC, AURA, PAIL, VID, ZN, CAM, persos, village, get raban() { return raban; }, cam, R, fondU, OCC, FX, etat, RABAN, scene } };
+  _: { CRIS, BOUC, AURA, PAIL, VID, QV, ZN, CAM, persos, village, get raban() { return raban; }, cam, R, fondU, OCC, FX, etat, RABAN, scene } };

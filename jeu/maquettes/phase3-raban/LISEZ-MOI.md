@@ -1,7 +1,16 @@
-# La phase 3 contre Raban — LE JEU EN 3D, VERSION 19 : LE CORBEAU EN ENTIER, LES DÉGÂTS SELON LA DISTANCE (8 décembre 2026, en ligne à 13 h 55 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
+# La phase 3 contre Raban — LE JEU EN 3D, VERSION 20 : LE BOUCLIER QUI RECHARGE, LE CORBEAU QUI ARRIVE VITE (8 décembre 2026, en ligne à 14 h 35 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796733141-b17f`**, 8 déc. 13 h 55).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796735636-bf55`**, 8 déc. 14 h 35).
+
+**8 déc. 14 h 35 — VERSION 20 : LE BOUCLIER QUI RECHARGE, LE CORBEAU QUI ARRIVE VITE, LES VIDÉOS TELLES QUELLES** — Bible § 18.46. En ligne : `1796735636-bf55`.
+- `src/regles.js` : `REG.bouclier` {dure, recharge [20, 60], marge 6, fenetre 480} ; `rechargesBouclier(su)` (dans `suite()`), `rechargeBouclier(S)`, `bouclier()`
+  (quand on veut, puis recharge), `protege()` = intouchable seulement, `sousBouclier()` pour la boule ; `REG.cristal` premier 1,6 / annonce 6,5 / entre 0,3 / tenu 44,7 ;
+  `REFUGES`, `refuge()`, `suivre()` (chez le prisonnier, les amis fuient) ; `auCentre(p)` (cri « Loin du centre ! ») ; tirage par endroit (quart ou paire) ; `PARTIE_FIXE` 817.
+- `src/monde.js` : la vidéo du piqué opaque (`mix(col, lin(vidéo), force × bords)`) ; `OCC` cachés pendant la vidéo ; `videoA(v, t, vitesse)` ; `viteQ`, `tempsQ`,
+  `ARRIVEE_Q` (1 s du début au choc) ; `Monde._.QV` (pour les essais).
+- `src/ecrans.js` : le bouclier secoue s'il recharge, affiche sa recharge ; `src/dessin3d-corps.js` : la bulle « Loin du centre ! » ; `src/pilote.js` : fuit le centre.
+- Vidéos : `origine/videos/v20/` (8, le corbeau qui apparaît sur place) → `v19/preparer.py` ; gardées 4 (`v19/gardees.json`) ; `v19/videos.json` : `poses`, `quarts`.
 
 **8 déc. 13 h 55 — VERSIONS 18 ET 19 : UN CRISTAL TOUTES LES 1 MIN 15 ; LE CORBEAU EN ENTIER, LES DÉGÂTS SELON LA DISTANCE** — Bible § 18.45.
 En ligne : v18 `1796731648-24db`, v19 `1796733141-b17f`.

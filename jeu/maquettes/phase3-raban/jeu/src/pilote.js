@@ -38,6 +38,7 @@ Pilote.prototype.manette = function (S) {
       if (bu.type === 'ami' && x) {
         if (x.quoi === 'corbeau') {   // (v9) fuir le quart crié ; (v19) les dégâts baissent avec la distance : le coin le plus loin du ou des quarts criés
           var mx0 = 0, my0 = 0; x.val.forEach(function (q) { mx0 += Pilote.CENTRES[q][0] / x.val.length; my0 += Pilote.CENTRES[q][1] / x.val.length; });
+          if (x.centre) { mx0 = 12; my0 = 8.5; }   // (v20) « loin du centre ! »
           var qq = [0, 1, 2, 3].filter(function (q) { return x.val.indexOf(q) < 0; }).sort(function (a, b) { return Math.hypot(Pilote.COINS[b][0] - mx0, Pilote.COINS[b][1] - my0) - Math.hypot(Pilote.COINS[a][0] - mx0, Pilote.COINS[a][1] - my0); })[0];
           if (qq === undefined) qq = 0;
           this.but = {x: Pilote.COINS[qq][0], y: Pilote.COINS[qq][1], fin: x.tFin + 0.2}; }

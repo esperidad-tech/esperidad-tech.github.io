@@ -266,6 +266,7 @@ function bulle(c, S, ctx) {
   } else if (x && x.quoi === 'corbeau') {   // (v9) le robot enfermé crie le quart (l'objet de la salle : la lanterne, la statue, la fontaine, l'arbre)
     var tc = Monde.persoPoint(bu.de, 'Head') || Monde.cristalEcran(); s = Math.max(30, V.T * 1.0); pad = 7;
     larg = x.val.length * s * 1.3 + pad * 2; hautB = s * 1.3 + pad * 2; cx = tc[0]; cy = tc[1] - V.T * 0.9;
+    if (x.centre) { fs = Math.max(15, Math.round(V.T * 0.46)); c.font = '900 ' + fs + 'px Nunito,' + EMO; larg = c.measureText('Loin du centre !').width + 26; hautB = fs + 18; }   // (v20, R) au centre : « loin du centre ! »
   } else {
     var tete = Monde.persoPoint(bu.de, 'Head') || pointAmi(bu.de), txt = texteCri(bu), big = !!bu.sym; fs = Math.max(15, Math.round(V.T * 0.46));
     c.font = '900 ' + (big ? fs * 1.8 : fs) + 'px Nunito,' + EMO;
@@ -286,7 +287,8 @@ function bulle(c, S, ctx) {
   c.beginPath(); c.moveTo(qx - 7, by + hautB - 1); c.lineTo(cx, by + hautB + 9); c.lineTo(qx + 7, by + hautB - 1); c.fillStyle = fond2; c.fill();
   var my = by + hautB / 2;
   if (corb) {
-    x.val.forEach(function (q, i) { iconeQuart(c, bx + pad + s * 0.65 + i * s * 1.3, my, s, q); });
+    if (x.centre) { c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + fs + 'px Nunito,' + EMO; c.fillText('Loin du centre !', bx + larg / 2, my + 1); }
+    else x.val.forEach(function (q, i) { iconeQuart(c, bx + pad + s * 0.65 + i * s * 1.3, my, s, q); });
     var reste2 = cl((x.tFin - S.T) / (x.tFin - x.tA), 0, 1); c.fillStyle = '#ff5a4a'; c.fillRect(bx + 9, by + hautB - 4.5, (larg - 18) * reste2, 2.5);
   } else if (bu.type === 'villageois') {
     var x1 = bx + pad + (x.quoi === 'zone' ? s * 0.65 : s / 2), x2 = bx + pad * 2 + s * 1.5;

@@ -14,5 +14,13 @@
  "statue3": "v19/statue3.mp4",
  "devantdroite": "v19/devant-droite.mp4",
  "devantgauche": "v19/devant-gauche.mp4",
- "devantcentre": "v19/devant-centre.mp4"
+ "devantcentre": "v19/devant-centre.mp4",
+ "v20bascentre": "v20/bas-centre.mp4",
+ "v20gauche": "v20/gauche.mp4",
+ "v20centre": "v20/centre.mp4",
+ "v20basgauche": "v20/bas-gauche.mp4",
+ "v20hautgauche": "v20/haut-gauche.mp4",
+ "v20droite": "v20/droite.mp4",
+ "v20basdroite": "v20/bas-droite.mp4",
+ "v20hautdroite": "v20/haut-droite.mp4"
 }

@@ -1,0 +1,3 @@
+v20droite {'frappe': 3.083, 'duree': 8.042, 'coupe': 0.0, 'x': 11.65, 'y': 9.81}
+v20basdroite {'frappe': 3.083, 'duree': 8.042, 'coupe': 0.0, 'x': 13.73, 'y': 16.3}
+v20hautdroite {'frappe': 5.833, 'duree': 8.042, 'coupe': 0.0, 'x': 14.31, 'y': 5.16}

@@ -9286,3 +9286,57 @@ zones » devant (aujourd'hui, 3 doubles sur 4 tombent au fond) ; la moitié du c
 `regles.js`), `v19/sources.json`, `v19/gardees.json`, `v19/videos.json` (remplace `v9/videos.json` dans `monde.js`), `v19/verif/` ; `regles.js`
 (`CORBEAUX`, `REG.cristal.paliers/corbeaux`, `degatsCorbeau`, le tirage d'un bloc, `PARTIE_FIXE` 743) ; `monde.js` (`QV` par nom, `videosPique` :
 une vidéo, plus de `masqueQ` ; `anneauC`, `uCorb.xy` = là où il se pose) ; `pilote.js` (`COINS`) ; `origine/videos/v19/` (les 10 vidéos d'origine).
+
+### 18.46 La phase 3 contre Raban, version 20 : le bouclier qui recharge, le corbeau qui arrive vite, les vidéos telles quelles, les ronds tout de suite, les amis qui fuient (8 décembre, 13 h 57 → 14 h 35) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796735636-bf55`) ; PAS ENCORE JOUÉE PAR ROMAIN
+
+**Romain (13 h 57)** : « quand il y a quelqu'un dans le cristal, **les zones en pointillé, elles s'affichent vraiment encore plus en avance, qu'elles
+s'affichent tout de suite**. Et que **l'épicentre, il soit là où apparaît le corbeau**. Que ce soit un peu n'importe où […] **si l'épicentre il est au centre
+de la carte, il faut juste dire éloignez-vous du centre** […] **que les autres personnages non joueurs qui sont sur l'écran du gars qui est dans le cristal
+[…] ils s'éloignent de la zone automatiquement** […] comme si c'était les joueurs […] **à chaque phase de corbeau, ça se finit toujours par entre le
+lampadaire et la statue. Essaie de générer d'autres vidéos** […] **ne fais pas d'effet sur les vidéos, mets-les telles quelles** […] **il y a la statue qui
+apparaît par-dessus le corbeau** […] tu mets juste les personnages en 3D qu'on contrôle par-dessus la vidéo […] pour le problème du cristal, soit tu fais un
+petit détourage du cristal, soit tu génères la vidéo avec le cristal […] **plus de diversité sur les doubles zones**. »
+**Romain (14 h 04)** : « **le bouclier** […] à chaque fois qu'il fait son attaque, il suffit d'appuyer sur le bouclier et c'est bon, il n'y a pas besoin
+d'informations […] **quand on appuie sur le bouclier, il faut un long timer** […] si on appuie à un mauvais moment, il faut que ça soit payé par un cœur
+[…] **tu calcules le temps entre chaque bouclier pour chaque personnage** […] si tu n'appuies pas dans le moment où il faut, le bouclier il soit en train de
+recharger » ; « j'ai fait une partie en mode réel […] **on voit à l'avance où les corbeaux vont atterrir, parce qu'on voit le corbeau arriver** […] le mec
+qui est dans le cristal […] il sert à rien […] **tu accélères la vidéo, juste le morceau où le corbeau apparaît et il se pose** […] x2 ou x3 […] il faut pas
+qu'on ait le temps de réagir. Et il faut quand même que la vidéo soit jolie. »
+
+**RÈGLES (R, elles font foi)** :
+1. **Les ronds du prisonnier tout de suite** : le rond du piqué suivant s'allume 0,3 s après la frappe du précédent (le premier : dès que le cristal est
+   fermé) — 6,5 s avant le choc (avant : 4 s). Toujours un piqué toutes les 6,8 s (`premier` 1,6 ; `annonce` 6,5 ; `entre` 0,3 ; `tenu` 44,7 s).
+2. **L'épicentre = là où le corbeau se pose dans la vidéo**, n'importe où. **Au centre** (à moins de 3,5 m du milieu, 12 ; 8,5) : le robot crie
+   « **Loin du centre !** » (au lieu des quarts) ; le pilote fuit loin du centre.
+3. **Chez le prisonnier, les amis fuient** : un peu après que le rond s'allume (0,9 s, puis 0,35 s de plus pour chacun), chaque ami court vers l'abri le plus
+   proche qui soit à plus de 8,5 m de l'épicentre (11 abris marchables, `REFUGES`). Aux essais : ils finissent à 8 à 17 m.
+4. **Les vidéos telles quelles** : la vidéo entière, **opaque**, par-dessus la peinture (plus de « ce qui change seulement » : c'est ce tri qui laissait la
+   statue passer à travers le corbeau) ; seuls ses bords se fondent dans la peinture. **Les découpes de la statue, de la fontaine, de la lanterne** (posées
+   devant les héros) **se cachent pendant la vidéo**. Par-dessus la vidéo : les héros en 3D et **le cristal détouré** (le choix « petit détourage » de Romain :
+   c'est déjà une image détourée, posée devant).
+5. **Le corbeau arrive vite** : de la première image de la vidéo au choc, ~1 s (×2 à ×3,5 selon la vidéo, `ARRIVEE_Q`), puis la vidéo à sa vitesse. Les
+   autres joueurs ne voient plus le corbeau venir : il faut le cri du prisonnier.
+6. **Le bouclier** : il se lève **quand on veut** (avant, v13 : seulement quand la boule me visait) ; il ne protège **que de la boule** (plus des zones, du
+   corbeau ni du rebond) ; puis il **recharge** : chaque héros a sa recharge, un peu moins (6 s) que le plus court écart entre deux boules qui le visent dans
+   les 8 premières minutes, entre 20 et 60 s (`rechargesBouclier`). Le bouton secoue s'il recharge ; il montre sa recharge.
+7. **Plus de diversité sur les doubles** : un piqué tire d'abord l'endroit (un quart pour un simple, une PAIRE de quarts pour un double : fond, gauche, devant,
+   droite, chacune une fois sur quatre), puis une de ses vidéos. `statue2` est rangée double (statue + fontaine, à la main).
+
+**Les vidéos (3e série, 8)** : le corbeau **apparaît sur place** dans une fumée rouge (au lieu de plonger du ciel), l'endroit décrit par sa place dans
+l'image. Gardées 4 : **v20bascentre** (12 ; 13,5) et **v20gauche** (11,2 ; 13) — **enfin des doubles devant, entre l'arbre et la fontaine** —,
+v20hautgauche (6,5 ; 6 : lanterne), v20basdroite (14 ; 15,5 : fontaine). Écartées 4 : trois encore au fond au centre, une ratée (corbeau en poussière).
+**17 vidéos dans le jeu** (8 simples par quart : lanterne 2, statue 1, fontaine 5, arbre 2 ; doubles : fond 3, gauche 1, droite 1, devant 2).
+
+**Le combat écrit d'avance** : `calibrer.js` refait : 162 suites bien mêlées, 160 toujours gagnées ; **la 817** (pilote bon 3 min 54, moyen 3 min 59).
+⚠️ **Avec un cristal toutes les 1 min 15, il ne reste que 2 grosses boules dans tout le combat** (à 2 min 09 sur le Pisteur, à 3 min 30 sur l'Alchimiste) et
+3 à 5 grosses zones : le bouclier compte peu. Recharges dans la 817 : Pisteur 20 s, Alchimiste 60, Barde 60, Sage 20.
+
+**Mesures** : `tests/regles.js verif` : 9 388, aucun souci (dont : le bouclier se lève quand on veut, n'arrête ni rebond, ni zone, ni corbeau ; levé trop
+tôt, il recharge encore au cri et la boule tue ; la recharge de chacun entre 20 et 60 s et sous l'écart de ses boules) ; `parties=12` : 12/12 (3 min 57),
+pilote moyen 12/12 (3 min 58). **Pas vérifié** : la vidéo opaque et l'arrivée accélérée à l'œil (le navigateur des essais ne décode pas les images des
+vidéos) ; un vrai appareil ; le poids des 17 vidéos (~72 Mo).
+
+**Fichiers** : `regles.js` (`REG.cristal` premier/annonce/entre/tenu, `REFUGES`, `refuge`, `suivre`, `auCentre`, le tirage par endroit, `REG.bouclier`,
+`rechargesBouclier`, `rechargeBouclier`, `bouclier`, `protege`/`sousBouclier`, `PARTIE_FIXE` 817) ; `monde.js` (la vidéo opaque, `OCC` cachés, `videoA(v, t,
+vitesse)`, `viteQ`, `tempsQ`, `ARRIVEE_Q`) ; `ecrans.js` (bouclier : secousse, recharge) ; `dessin3d-corps.js` (« Loin du centre ! ») ; `pilote.js` ;
+`v19/vers_regles.py` (`quarts` à la main) ; `origine/videos/v20/` (les 8 vidéos d'origine).

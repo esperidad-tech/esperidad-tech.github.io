@@ -111,6 +111,62 @@
    "coupe": 0.0,
    "x": 11.0,
    "y": 7.7
+  },
+  "v20bascentre": {
+   "frappe": 3.333,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 12.0,
+   "y": 13.5
+  },
+  "v20gauche": {
+   "frappe": 3.833,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 11.2,
+   "y": 13.0
+  },
+  "v20centre": {
+   "frappe": 2.417,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 12.0,
+   "y": 6.0
+  },
+  "v20basgauche": {
+   "frappe": 3.708,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 12.0,
+   "y": 6.0
+  },
+  "v20hautgauche": {
+   "frappe": 3.667,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 6.5,
+   "y": 6.0
+  },
+  "v20droite": {
+   "frappe": 3.083,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 12.0,
+   "y": 6.0
+  },
+  "v20basdroite": {
+   "frappe": 3.083,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 14.0,
+   "y": 15.5
+  },
+  "v20hautdroite": {
+   "frappe": 5.833,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 13.0,
+   "y": 5.0
   }
  },
  "cristal": {
@@ -180,6 +236,44 @@
   "devantcentre": [
    11.0,
    7.7
+  ],
+  "v20bascentre": [
+   12.0,
+   13.5
+  ],
+  "v20gauche": [
+   11.2,
+   13.0
+  ],
+  "v20hautgauche": [
+   6.5,
+   6.0
+  ],
+  "v20basdroite": [
+   14.0,
+   15.5
+  ],
+  "v20centre": [
+   12.0,
+   6.0
+  ],
+  "v20basgauche": [
+   12.0,
+   6.0
+  ],
+  "v20droite": [
+   12.0,
+   6.0
+  ],
+  "v20hautdroite": [
+   13.0,
+   5.0
+  ]
+ },
+ "quarts": {
+  "statue2": [
+   1,
+   2
   ]
  }
 }

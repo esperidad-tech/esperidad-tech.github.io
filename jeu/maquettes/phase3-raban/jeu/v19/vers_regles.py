@@ -8,7 +8,7 @@ def hors(x, y, q):
     return (dx * dx + dy * dy) ** 0.5
 lignes = []
 for n in GARDE:
-    t = CT['piques'][n]; q = [k for k in range(4) if hors(t["x"], t["y"], k) < 1.5]
+    t = CT['piques'][n]; q = CT.get('quarts', {}).get(n) or [k for k in range(4) if hors(t["x"], t["y"], k) < 1.5]   # (v20) ou les quarts donnés à la main
     lignes.append(f"  {{n: '{n}', x: {t['x']}, y: {t['y']}, q: {q}}}")
 s = open(R).read(); a = s.index('var CORBEAUX = [') + len('var CORBEAUX = ['); b = s.index('\n];', a)
 s = s[:a] + '\n' + ',\n'.join(lignes) + s[b:]; open(R, 'w').write(s)
