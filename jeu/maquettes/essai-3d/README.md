@@ -1288,6 +1288,33 @@ Romain, par écrit, 16 h 14, après avoir rejoué la version de 15 h 49 : « La 
   préparé en cours de jeu) ; photos : `captures/retours-6dec/2-*.jpg`, `7-*.jpg`. **Pas vérifié** : sur un vrai téléphone ; la
   difficulté du deuxième tiers avec deux orbes (personne n'y a joué).
 
+### L'écran de départ : tout se charge avant le GO (8 décembre ; en ligne à 15 h 15, version 1796739305-35d1)
+
+Romain, 14 h 58 : « À chaque fois que je lance le combat, ça marche pas bien. Les vidéos se chargent pas, il y a des problèmes. Même la voix de
+Grosbec, normalement, elle est censée commencer par une voix spéciale de début de combat. Là, j'ai jamais tout ça. Est-ce que tu peux t'assurer
+que le début marche bien et que tout se charge bien avant de commencer ? Tu peux faire un chargement. »
+- **Ce qui n'allait pas** : « ▶ Combat » lançait le combat tout de suite. (1) Les sons se chargeaient un par un, dans l'ordre de la liste : sa
+  voix du début (`voix-approchez`, presque au bout) arrivait bien après le début — et le chargement était étouffé par l'image de la place,
+  dessinée en plein pendant ce temps (sur l'ordinateur d'essai : 40 s pour les 170 sons). (2) Les films (vague, coups de poing, cristaux,
+  fournaise, éclairs) n'avaient pas toujours d'image. (3) Après une page neuve (« Rejouer », « Tiers 2 », ou « Combat » quand quelque chose
+  traînait), le combat partait tout seul, sans qu'on ait touché l'écran : la tablette n'a alors pas le droit d'ouvrir le son.
+- **Maintenant** (`DEP`, `ouvrirDepart`, `avancerDepart`, `lancerDepart` ; `#depart` dans `src/index.html`) : « Combat » ouvre un écran
+  « Chargement… » avec une barre jaune (« Grosbec astique son armure… Patience, il est vieux. », 🔊). Il attend : l'armure et ses morceaux,
+  les 16 films (chacun lancé et arrêté une fois pour qu'il ait vraiment une image, `amorcerFilm`, toutes les 2 s), les 170 sons, les dessins
+  préparés. Puis « Prêt ! — Quand le Pisteur crie « 3, 2, 1… GO ! », tout le monde commence en même temps. » et le gros bouton jaune « GO ! ».
+  Toucher GO ouvre le son (`sonInit`) et lance le combat : sa musique et « Approchez… ». Une page neuve ouvre le même écran (plus de combat
+  tout seul). Au bout de 40 s, s'il manque encore un film ou un son, GO apparaît quand même (l'armure, elle, doit être là).
+- **Les sons** (`src/sons.js`) : le fond de la place, puis la musique et la voix du début, puis le reste ; huit à la fois ; un son raté compte
+  (`SONS.rates`, `sonsPrets`). **Pendant le chargement**, derrière l'écran, la place n'est dessinée qu'une image sur six : de 40 s à 5 s.
+- `outils/serveur_csp.py` sert maintenant plusieurs demandes à la fois (comme le vrai serveur ; avant, une par une).
+- **Vérifié** (`outils/essai_depart.py`, en temps réel, pas en pilotage) : « Chargement… » sans GO ; prêt en 4,7 s avec tout (16/16 films,
+  170/170 sons) ; GO : le combat part, la musique et « Approchez… » jouées pour de vrai ; une page neuve (tiers 2) : l'écran, pas le combat,
+  prêt en 8,5 s, GO : tiers 2 ; aucune erreur. `essai_pause_reparation.py` : bon. Photos `captures/depart-8dec/`. Les essais pilotés d'avant
+  partent comme avant (sans l'écran), sauf `window.__avecDepart`. **Pas vérifié** sur la tablette de Romain.
+- ⚠ `essai_phase2.py tout` : deux règles d'avant ne passent plus, **déjà avant ce changement** (vérifié sur la version d'avant) — « jamais moins
+  de 4 s entre deux attaques » (2,3 s : un coup de poing puis les cristaux de la partition) et « la coque pas cassée en 10 s explose, 60 points »
+  (0 dégât). Viennent de la partition commune (conversation de la phase 2) : à regarder là-bas.
+
 ### Les cristaux ne disparaissent plus sans casser (8 décembre ; en ligne à 12 h 14, version 1796728439-62a7)
 
 Romain, 11 h 57 : « Quand les cristaux sont censés se casser et tomber, il y en a certains qui disparaissent. T'as dû faire une erreur. »

@@ -1,4 +1,4 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, vers 14 h 30 ; essai en vraie 3D : 8 décembre, 12 h 14)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, vers 14 h 30 ; essai en vraie 3D : 8 décembre, 15 h 15)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
@@ -149,6 +149,15 @@ GitHub : commit `c5e1a6d`. **Attendu de Romain** : les sons et la voix lui plais
 **Droits des sons (Romain, 8 déc. 0 h 20)** : on garde les sons Epidemic Sound tant que le jeu reste familial ; **avant toute vente**, ils ne
 sont très probablement pas couverts (abonnement Business d'Epidemic Sound, ou les refaire avec des banques pour jeux comme Sonniss) —
 Bible § 18.35.
+
+**8 décembre, 15 h 15 — ESSAI EN VRAIE 3D : L'ÉCRAN DE DÉPART, TOUT SE CHARGE AVANT LE GO (EN LIGNE, version `1796739305-35d1`)** —
+« Combat » (et toute page neuve : « Rejouer », « Tiers 2 ») ouvre `#depart` : « Chargement… » + barre, attend armure, 16 films (amorcés), 170
+sons, dessins ; puis « Prêt ! » + bouton jaune « GO ! » ; GO ouvre le son (`sonInit`) et lance `demarrerCombat` (musique, « Approchez… »).
+`DEP`, `ouvrirDepart`, `avancerDepart`, `lancerDepart` (`src/main.js`) ; sons : 8 à la fois, voix du début d'abord, `SONS.rates`, `sonsPrets`
+(`src/sons.js`) ; la place dessinée une image sur six pendant le chargement (40 s → 5 s). Les essais pilotés partent sans l'écran (sauf
+`window.__avecDepart`). `outils/serveur_csp.py` : plusieurs demandes à la fois. Essai : `essai_depart.py`. ⚠ Pour la conversation de la phase 2 :
+`essai_phase2.py tout` a deux échecs **qui existaient déjà avant** (4 s entre deux attaques ; la coque du tiers 3 qui explose sans dégâts) — voir
+le README de l'essai. La page du Pisteur (combat3d.js) n'a pas besoin d'être refaite pour ça (l'écran ne s'ouvre que chez ceux de devant).
 
 **8 décembre, 12 h 14 — ESSAI EN VRAIE 3D : LES CRISTAUX NE DISPARAISSENT PLUS SANS CASSER (EN LIGNE, version `1796728439-62a7`)** — un
 cristal dont le film de bris tarde reste entier et attend (`brisFilms`, `ATTENTE_FILM` 1,2 s, film relancé), puis éclate en morceaux s'il ne

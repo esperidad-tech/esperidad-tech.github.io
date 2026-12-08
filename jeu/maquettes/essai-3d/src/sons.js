@@ -17,7 +17,7 @@
    moment du combat appelle bien son son. */
 import '../../../donjon/essai/sons/moteur.js';
 
-export const SONS = { actif: true, pret: false, joues: {}, dernier: null, volume: 0.75, boucles: {}, vrais: {}, enleves: {}, fabriques: {}, charges: 0, aCharger: 0, nappes: {}, voix: null };
+export const SONS = { actif: true, pret: false, joues: {}, dernier: null, volume: 0.75, boucles: {}, vrais: {}, enleves: {}, fabriques: {}, charges: 0, rates: 0, aCharger: 0, nappes: {}, voix: null };
 try { if (localStorage.getItem('brumeval-essai3d-son') === 'non') SONS.actif = false; } catch (_) {}
 let AC = null, A = null, charge = null; const DERNIER = {};
 const N = m => 440 * Math.pow(2, (m - 69) / 12), al = (a, b) => a + Math.random() * (b - a);
@@ -71,12 +71,22 @@ async function chargerVrais() {
   if (SONS.aCharger || !AC) return; SONS.aCharger = -1;
   try { INFOS = await (await fetch('sons/sons.json')).json(); } catch (_) { INFOS = {}; }
   const noms = Object.keys(INFOS).filter(n => !INFOS[n].enleve); SONS.aCharger = noms.length;   // (les sons enlevés : enleve, ci-dessous)
-  noms.sort((a, b) => (a === 'ambiance' || a === 'armureRonron' ? -1 : 0) - (b === 'ambiance' || b === 'armureRonron' ? -1 : 0));   // (le fond de la place d'abord)
-  for (const n of noms) {   // (un par un, sans bloquer le jeu)
-    try { const r = await fetch('sons/' + n + (INFOS[n].boucle ? '.wav' : '.mp3')); const b = await r.arrayBuffer(); ECH[n] = await new Promise((ok, non) => { const p = AC.decodeAudioData(b, ok, non); if (p && p.then) p.then(ok, non); }); SONS.charges++;
-      if (n === 'ambiance' || n === 'armureRonron') ambiance(); } catch (_) {}
-  }
+  /* (8 déc., 14 h 58, Romain : « à chaque fois que je lance le combat, ça marche pas bien […] même la voix de Grosbec, normalement elle est
+     censée commencer par une voix spéciale de début de combat ») Les sons se chargeaient un par un, dans l'ordre de la liste : sa voix du
+     début (« voix-approchez », tout au bout) arrivait bien après le début du combat. Maintenant : le fond de la place, puis la musique et la
+     voix du début de combat, puis le reste ; huit à la fois ; un son qui ne vient pas compte quand même (SONS.rates), pour que l'écran de
+     départ ne l'attende pas pour toujours. */
+  const rang = n => n === 'ambiance' || n === 'armureRonron' ? 0 : n === 'combat' || n.startsWith('voix-approchez') ? 1 : 2;
+  noms.sort((a, b) => rang(a) - rang(b));
+  let i = 0;
+  const ouvrier = async () => {
+    while (i < noms.length) { const n = noms[i++];
+      try { const r = await fetch('sons/' + n + (INFOS[n].boucle ? '.wav' : '.mp3')); if (!r.ok) throw new Error(r.status); const b = await r.arrayBuffer(); ECH[n] = await new Promise((ok, non) => { const p = AC.decodeAudioData(b, ok, non); if (p && p.then) p.then(ok, non); }); SONS.charges++;
+        if (n === 'ambiance' || n === 'armureRonron') ambiance(); } catch (_) { SONS.rates++; } }
+  };
+  await Promise.all(Array.from({ length: 8 }, ouvrier));   // (huit à la fois)
 }
+export const sonsPrets = () => SONS.aCharger > 0 && SONS.charges + SONS.rates >= SONS.aCharger;
 /* Les sons se branchent sur quelques bus faits une fois pour toutes (à gauche, au milieu, à droite ; un peu ou beaucoup de la résonance de la
    place) : un son ne coûte plus que deux petits branchements (avant : sept, et une minuterie pour les débrancher). */
 function bus(pan, rev) {
