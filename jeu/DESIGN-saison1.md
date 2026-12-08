@@ -2,7 +2,7 @@
 
 ## La Bible du jeu : elle fait foi
 
-> **Nouveau (8 décembre, 12 h 40) : les combats à quatre tablettes (phases 2 et 3) toujours identiques, les attaques dans un ordre fixe (§ 18.43)** — décidé par Romain, pas encore appliqué aux maquettes.
+> **Nouveau (8 décembre, 13 h) : les combats à quatre tablettes (phases 2 et 3) toujours identiques, les attaques écrites d'avance (§ 18.43)** — go de Romain à 12 h 40 ; fait et en ligne : la phase 3 contre Raban, version 16 (toujours la suite 408, plus de numéro de partie) ; la phase 2 (la partition sans date du jour, toutes les attaques de ceux de devant écrites à la seconde). Pas encore joué par Romain.
 >
 > **Nouveau (8 décembre, 12 h 30) : la toute fin de la phase 3 en discussion (§ 18.42) — RIEN DE CONSTRUIT, PAS DE GO** : après la cinématique, « 3, 2, 1 », Raban entre dans la tête des héros (écran rouge brouillé, son visage dans une fumée rouge sur une tablette à la fois, sa voix qui résonne) ; une cinématique un peu interactive : il pose des questions, on peut répondre ou pas, il y a toujours « C'est moi » parmi les choix, et quoi qu'il arrive il sème le doute (il aurait tout manipulé depuis son cristal). Deux règles cassées exprès, pour la fin seulement : sa voix pose les questions toute seule ; il parle dans les têtes. Puis le choix, tous ensemble : le tuer (un code, tous d'accord : la fin sans Raban) ou l'épargner (une autre fin, à trouver). Et un feu d'artifice.
 >
@@ -9128,7 +9128,7 @@ construit sans son go.** Étiquettes : [Romain] = son idée ou son choix ; [Prop
 - Ce que Raban dit est-il vrai ? (Romain veut le doute ; jamais confirmé ni démenti, ou confirmé plus tard ?)
 - Le nombre de questions, qui en reçoit combien, les bouts d'histoire de Raban à écrire.
 
-### 18.43 Les combats à quatre tablettes : toujours le même combat, les attaques dans un ordre fixe (8 décembre, 12 h 36, à la voix) — DÉCIDÉ PAR ROMAIN, PAS ENCORE APPLIQUÉ AUX MAQUETTES
+### 18.43 Les combats à quatre tablettes : toujours le même combat, les attaques dans un ordre fixe (8 décembre, 12 h 36, à la voix) — DÉCIDÉ PAR ROMAIN ; GO À 12 H 40 ; FAIT ET EN LIGNE (voir « Ce qui est fait », plus bas) ; PAS ENCORE JOUÉ PAR ROMAIN
 
 **Romain (12 h 33 → 12 h 36)** : le « 3, 2, 1 » de la phase 2, « **le principe, c'est qu'ils aient exactement le même combat sur toutes les
 tablettes, et que ce soit synchro sur les attaques** » ; « **ce que je préférerais, pour éviter tout problème, c'est que ça soit toujours le même
@@ -9160,6 +9160,30 @@ temps fixes), et sur un combat de 4 à 6 minutes, retenir toute la suite est dif
 **Romain garde son choix (12 h 39)** : « **il va y avoir tellement de phases que c'est dur à apprendre. Peut-être qu'ils vont apprendre les 3
 premières, mais il y en a plein.** » Décidé.
 
-**Pour les conversations de la phase 2 et de la phase 3** : ne rien changer sans le go de Romain ; quand il le donne, remplacer la graine
-(`partition.js` : `jour()` ; `phase3-raban/jeu/src/regles.js` : `reg.partie`) par une suite fixe, et retirer le numéro de partie de l'écran de
-départ de la phase 3.
+**Le go (Romain, 12 h 40)** : « **go pour faire en sorte que les combats soient toujours les mêmes pour les phases 2 et 3, que tout soit calibré
+et que ça soit exactement les mêmes** ». Avant, sur les quatre tablettes : « parce que vraiment, la phase 3, quand on arrive à Raban, il faut
+synchroniser les tablettes ; si elles sont pas synchronisées, le combat ne fonctionnera pas […] quelqu'un va manquer pour dire où il faut
+tirer, où il faut bouger, qui doit être protégé par le bouclier ».
+
+**Ce qui est fait (8 décembre, 13 h)** :
+- **La phase 3 contre Raban, version 16** (https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q, version `1796730705-f350`) : **toujours la suite
+  n° 408**, choisie parmi 1 000 (`tests/calibrer.js`) : 88 suites bien mêlées sur les 5 premières minutes (chacun crie autant ; les boules
+  visent chacun à peu près autant ; les trois endroits sûrs reviennent autant), 79 toujours gagnées par le pilote ; **la 408 est la plus au
+  milieu** (pilote bon : 3 min 48 ; moyen : 3 min 57). **Plus de numéro de partie à taper** au départ. **« Recommencer » rejoue exactement le
+  même combat**, jusqu'aux petits détails (la main qui lance l'éclair, les robots du mode seul). Essais : `tests/regles.js verif` (8 884,
+  aucun souci), 12 parties sur 12 gagnées (3 min 42 en moyenne), pilote moyen 12 sur 12 (3 min 55) ; page vérifiée (pas de case de numéro,
+  GO actif, suite 408, aucune erreur).
+- **La phase 2** (la partition commune, `essai-3d/src/partition.js` v2) : **plus de date du jour** ; **toutes les attaques de ceux de devant
+  sont écrites d'avance, à la seconde depuis le GO** (avant : tirées au hasard toutes les 4 s sur chaque tablette) : tiers 1, le coup de poing
+  (gauche, centre ou droite) et les réparateurs (un ou deux) ; tiers 2, la main glacée ou brûlante et les orbes (dorée ou rouge) ; tiers 3,
+  les doigts d'énergie, le rayon d'une lanterne, la coque ; avec les mêmes règles qu'avant (une toutes les 4 s, jamais trois fois la même,
+  la place gardée pour les cristaux et la vague). **Chaque attaque a sa graine** : où tombent les cristaux, leurs couleurs, les rochers, l'orbe,
+  l'éventail des doigts sont les mêmes partout et à chaque partie. **Une tablette qui ne peut pas lancer une attaque à son heure** (un sort pas
+  fini, à terre) a 3 s pour le faire, puis la laisse passer ; les autres ne changent pas. **Sous la bulle**, rien ne part (comme avant).
+  Chez le Pisteur : la nappe, la danse et les codes viennent de la même partition ; le poste du mortier et chaque orbe viennent d'une graine
+  fixe ; l'arrivée des escouades l'était déjà.
+- **Ce qui reste au hasard, exprès** : ce qui vise le héros lui-même (les rochers qui le visent, où il est quand ils tombent), les étincelles
+  et les sons, et **les réactions des golems du Pisteur** (elles répondent à ce qu'il fait).
+- **[C, à valider en jouant]** : 3 s pour rattraper une attaque en retard ; le temps que dure un coup de poing (6 s) et une main (glace 14 s,
+  feu 10 s) dans l'écriture de la partition ; la phase 2 n'a pas été « calibrée » sur plusieurs suites comme la phase 3 (pas de pilote qui la
+  joue en entier) : c'est la suite n° 1, aux mêmes règles qu'avant.

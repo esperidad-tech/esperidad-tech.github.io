@@ -1,5 +1,11 @@
 # La phase 2 du Pisteur (enquête 10, chantier 6 du § 18.11) — 6 décembre
 
+**8 déc., 13 h — TOUJOURS LE MÊME COMBAT (Bible § 18.43)** : la partition commune (`essai-3d/src/partition.js` v2) n'a plus de date du jour : la
+nappe, la danse, les symboles et le code sont toujours les mêmes ; chez ceux de devant, toutes les attaques sont écrites (voir le README de
+l'essai). Ici, `src/phase2.js` : le poste du mortier d'une escouade et chaque orbe (couleur, place, attente de la suivante) viennent d'une graine
+fixe (`PART.alea`) ; l'arrivée des escouades l'était déjà (toutes les 30 s, de plus en plus dures, portes et routes à tour de rôle). Les réactions
+des golems (le moteur du combat du Pisteur) restent au hasard : elles répondent à ce que fait le joueur.
+
 Demande de Romain (6 décembre, 14 h 12 – 14 h 17, à la voix) : « la phase 2 du Pisteur pour l'enquête 10 » ;
 « une grande salle qui n'est pas la même que la phase 1 » ; « au milieu, Elyra et Raban, Raban dans le cristal et Elyra en train de
 soigner le cristal pour qu'il tienne le coup » ; « en haut de la salle, Grosbec de dos, avec son aura de feu : le Pisteur ne peut pas

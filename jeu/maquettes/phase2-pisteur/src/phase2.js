@@ -132,7 +132,9 @@ function lancerEscouade(liste,force){
     let i=k;if(PH2.derEsc===i&&i>0)i--;PH2.derEsc=i;liste=L[i];
   }
   const postes=Object.values(MO.postes);
-  const m=liste.map(t=>t==='mortier'?{t:'mortier',poste:postes[Math.floor(Math.random()*postes.length)],a:Math.PI/2}:t);
+  /* (8 déc., R 12 h 40 : « toujours le même combat ») le poste du mortier : tiré de la graine de l'escouade (le même à chaque partie) */
+  const rE=PART.alea(((PART.FIXE||1)*7919+PH2.tiers*104729+(PH2.stats.escouades||0)*15485863)>>>0);
+  const m=liste.map(t=>t==='mortier'?{t:'mortier',poste:postes[Math.floor(rE()*postes.length)],a:Math.PI/2}:t);
   const porte=(PH2.porteN++%2)?'p2':'p1',route=ROUTES_P2[PH2.nRoute++%ROUTES_P2.length];
   lancerGroupe({porte,route,m});
   PH2.stats.escouades=(PH2.stats.escouades||0)+1;
@@ -143,7 +145,7 @@ function debutTiers(n){
   Object.assign(PH2,{tiers:n,etat:'chasse',tT:0,escT:1.2,sym:null,saisie:[],code:null,donneT:0,transT:0,etourdi:0,vg:null,avert:0,orbe:null,danse:null,colosse:false,rangEsc:0,derEsc:-1,
     part:PART.partition(n),iv:0,id:0});
   if(PH2.go==null)p2Go0();   /* (l'heure du tiers part de son GO ; « Essai : tiers suivant » repart de maintenant) */
-  PH2.orbeT=n===2?P2P.orbe.premiere:1e9;
+  PH2.orbeT=n===2?P2P.orbe.premiere:1e9;PH2.nOrbe=0;
   ARMD.hp=ARMD.max=P2P.armure;ARMD.etat='normal';
   P.cartes={fleche:1,sifflet:1,cape:1};                                 /* (C) les trois cartes dorées reviennent à chaque tiers */
   PH2.stats.tiers.push({debut:tReel});
@@ -339,12 +341,15 @@ function majOrbes(dt){
   if(PH2.tiers===2&&PH2.etat==='chasse'&&!PH2.orbe){
     PH2.orbeT-=dt;
     if(PH2.orbeT<=0){
+      /* (8 déc., R 12 h 40 : « toujours le même combat ») la couleur, la place et l'attente de la suivante : tirées de la graine de l'orbe */
+      PH2.nOrbe=(PH2.nOrbe||0)+1;const rO=PART.alea(((PART.FIXE||1)*31+PH2.nOrbe*2654435761)>>>0),entreO=(a,b)=>a+rO()*(b-a);
+      const coul=rO()<0.5?'or':'rouge';
       for(let k=0;k<60;k++){
-        const a=rnd(0.35,Math.PI-0.35),r=rnd(TP.aura+1.3,TP.aura+4.2),x=TP.ax+Math.cos(a)*r,y=TP.ay+Math.sin(a)*r;
+        const a=entreO(0.35,Math.PI-0.35),r=entreO(TP.aura+1.3,TP.aura+4.2),x=TP.ax+Math.cos(a)*r,y=TP.ay+Math.sin(a)*r;
         if(horsSalle(x,y,0.6)||obsEn(x,y,0.6,false))continue;
-        PH2.orbe={x,y,z:6,coul:Math.random()<0.5?'or':'rouge',t:0,porte:false};son('or');if(window.P3D&&P3D.lache)P3D.lache();break;
+        PH2.orbe={x,y,z:6,coul,t:0,porte:false};son('or');if(window.P3D&&P3D.lache)P3D.lache();break;
       }
-      PH2.orbeT=rnd(O.tous[0],O.tous[1]);
+      PH2.orbeT=entreO(O.tous[0],O.tous[1]);
     }
   }
   const B=PH2.orbe;if(!B)return;

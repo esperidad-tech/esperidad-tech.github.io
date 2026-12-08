@@ -1,6 +1,16 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 12 h 40 ; essai en vraie 3D : 8 décembre, 12 h 14)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 13 h ; essai en vraie 3D : 8 décembre, 12 h 14)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**8 décembre, 13 h — TOUJOURS LE MÊME COMBAT (BIBLE § 18.43), GO DE ROMAIN À 12 H 40 : PHASE 3 EN LIGNE ; PHASE 2 FAITE, ESSAI EN COURS, PAS
+ENCORE EN LIGNE** — **Phase 3 contre Raban, version 16** (`1796730705-f350`, https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q) : toujours la
+suite 408 (`regles.js` : `PARTIE_FIXE`, choisie par `tests/calibrer.js` parmi 1 000) ; plus de numéro de partie ; « Recommencer » = le même
+combat (`S.rnd` repart du même point dans `allerC2`) ; `tests/regles.js` : `partieEssai` pour les anciens essais. **Phase 2** : `essai-3d/src/partition.js`
+v2 (plus de date du jour ; `attaquesDe` : toutes les attaques de ceux de devant écrites à la seconde, avec leurs détails et leur graine) ;
+`essai-3d/src/main.js` (`p2Ecrites` remplace le tirage et les horloges du tiers 3 ; `avecGraine`/`semer`/`alea`) ; `phase2-pisteur/src/phase2.js`
+(le poste du mortier, les orbes : graine fixe). Essais : `essai-3d/outils/essai_ecrites.py`, `phase2-pisteur/tests/p2fixe.py` (OK). **⚠ Pour les
+conversations de l'essai 3D et de la phase 2 du Pisteur** : repartez de GitHub ; `PARTITION.version` = 2 ; `window.__p2Force` / `window.__p2Tirage`
+remettent l'ancien tirage pour les anciens essais. Le détail : README de l'essai (en tête), LISEZ-MOI de la phase 2 du Pisteur.
 
 **8 décembre, 12 h 40 — ⚠ POUR LES CONVERSATIONS DE LA PHASE 2 ET DE LA PHASE 3 : DÉCIDÉ PAR ROMAIN, PAS ENCORE APPLIQUÉ (BIBLE § 18.43)** —
 « pour éviter tout problème, que ça soit toujours le même combat, avec les mêmes attaques qui s'enchaînent, avec un ordre défini » : dans les

@@ -2243,11 +2243,18 @@ function formeAbri(c, x, y) {   // l'abri derrière ce cristal (la même forme q
   return al < 0 ? Math.hypot(al, pe) - Rh : Math.max(pe - Rh * Math.pow(Math.max(0, 1 - al / Lt), 0.85), al - Lt);
 }
 function abrite(x, y) { for (const c of vg.actifs) if (debout(c) && formeAbri(c, x, y) < 0.12) return true; return false; }   // (7 déc. : 0,12 au lieu de −0,08 — le bord dessiné ondule ; à son bord, on est à l'abri)
+/* (v2 de la partition, R 8 déc. 12 h 40 : « toujours le même combat ») : le hasard d'une attaque vient de SA graine (partition.js), donc il
+   est le même sur toutes les tablettes et d'une partie à l'autre ; semer(k) : un morceau à part pour chaque chose tirée (les cristaux, leurs
+   places, les rochers…), pour qu'une place refusée parce que le héros y était ne décale pas tout le reste. Sans graine (boutons d'essai) : Math.random. */
+let RJ = null, GRAINE = null;
+const alea = () => RJ ? RJ() : Math.random();
+function semer(k) { RJ = GRAINE == null ? null : PART.alea(((GRAINE >>> 0) + k * 2654435761) >>> 0); }
+function avecGraine(g, f) { GRAINE = g; semer(0); try { return f(); } finally { GRAINE = null; RJ = null; } }
 function tirerPlaces() {   // six places au hasard sur la place : sur le sol libre, écartées, pas sur le héros
   if (window.__tirage) return window.__tirage;   // (pour les essais : [[x, y], …])
   const pris = [];
   for (let essai = 0; essai < 4000 && pris.length < CR.N; essai++) {
-    const x = 0.6 + Math.random() * 19.8, y = 2.0 + Math.random() * 16.0, sep = essai < 2500 ? 3.6 : 2.8;
+    const x = 0.6 + alea() * 19.8, y = 2.0 + alea() * 16.0, sep = essai < 2500 ? 3.6 : 2.8;
     if (caseDe(GR.libre, x, y) !== 1 || caseDe(GR.libre, x + 0.6, y) !== 1 || caseDe(GR.libre, x - 0.6, y) !== 1 || (crev.ouvert && dansCrevasse(x, y, 0.9))) continue;
     if (Math.hypot(x - h.x, y - h.y) < 2.4 || pris.some(p => Math.hypot(x - p[0], y - p[1]) < sep)) continue;
     pris.push([x, y]);
@@ -2264,16 +2271,17 @@ function lancerCristaux() {
   if (!peutCristaux()) return;
   vg.tc = 0; vg.touche = 0; vg.casseApres = false; for (const V of [...VID.impact, ...VID.brise]) arreter(V);
   for (const V of VID.brise) amorcer(V);
-  const ordre = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - 0.5);
-  const couleurs = [0, 0, 1, 1, 2, 2].sort(() => Math.random() - 0.5);   // (deux bleus, deux violets, deux verts, au hasard)
-  const places = tirerPlaces(); lancerRochers(places);
+  const melanger = l => { for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(alea() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };   // (v2 : un vrai mélange, tiré de la graine)
+  const ordre = melanger([0, 1, 2, 3, 4, 5]);
+  const couleurs = melanger([0, 0, 1, 1, 2, 2]);   // (deux bleus, deux violets, deux verts, au hasard)
+  semer(1); const places = tirerPlaces(); semer(2); lancerRochers(places); semer(3);
   places.forEach(([x, y], k) => {
     const miroir = k % 2 === 1, pied = imgDe(x, y, 0), cl = couleurs[k];
     const mesh = new THREE.Mesh(GEO_CR[miroir ? 1 : 0], matCristal(miroir, pied, TEINTES_CR[cl])); mesh.frustumCulled = false; mesh.visible = false; mesh.position.copy(G(x, y, 0)); monde.add(mesh);
     const tombe = new THREE.Mesh(GEO_TOMBE[miroir ? 1 : 0], matTombe(miroir, TEINTES_CR[cl])); tombe.frustumCulled = false; tombe.visible = false; monde.add(tombe);
     const ombre = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), matDecal(ombreChute, 0xffffff)); ombre.renderOrder = -8; ombre.position.copy(G(x, y, 0.01)); monde.add(ombre);
-    const tT = 0.7 + ordre[k] * 0.22 + Math.random() * 0.1, dG = 1.15 + Math.random() * 0.3;   // (les taches : décalées, puis elles grandissent)
-    const a = Math.random() * 6.283; fondMat.uniforms.crb.value[k].set(Math.cos(a), Math.sin(a), 0, 0); fondMat.uniforms.cra.value[k].set(x, y, CR.cratere, 0);
+    const tT = 0.7 + ordre[k] * 0.22 + alea() * 0.1, dG = 1.15 + alea() * 0.3;   // (les taches : décalées, puis elles grandissent)
+    const a = alea() * 6.283; fondMat.uniforms.crb.value[k].set(Math.cos(a), Math.sin(a), 0, 0); fondMat.uniforms.cra.value[k].set(x, y, CR.cratere, 0);
     vg.actifs.push({ k, x, y, grp: k % 2, cl, miroir, mesh, tombe, ombre, V: VID.impact[k], etat: 'tache', tT, tC: tT + dG, tI: tT + dG + CHUTE, tb: -9, ta: Infinity, braiseT: 0 });
   });
   // il ramasse l'énergie, puis lève les deux mains
@@ -2647,14 +2655,14 @@ function lancerRochers(places) {
   ROC.liste = []; ROC.t = 0; ROC.places = places; ROC.secoue = false;
   const prises = [];
   for (let k = 0, essai = 0; k < ROC.n && essai < 4000; essai++) {
-    const x = 0.5 + Math.random() * 20, y = 1.4 + Math.random() * 17.6; if (!placeLibre(x, y, places)) continue;
-    const tI = ROC.debut + Math.random() * (ROC.fin - ROC.debut);
+    const x = 0.5 + alea() * 20, y = 1.4 + alea() * 17.6; if (!placeLibre(x, y, places)) continue;
+    const tI = ROC.debut + alea() * (ROC.fin - ROC.debut);
     if (prises.some(p => Math.hypot(p.x - x, p.y - y) < ROC.ecart)) continue;   // (ils tombent tous ensemble : écartés les uns des autres)
     prises.push({ x, y, tI, vise: false }); k++;
   }
   for (let k = 0; k < ROC.cibles; k++) prises.push({ x: h.x, y: h.y, tI: ROC.debut + 0.1 + k * (ROC.fin - ROC.debut - 0.1) / (ROC.cibles - 1), vise: true });
   for (const p of prises) {
-    const v = Math.floor(Math.random() * ROC.tex.length), I = ROC.info.roches[v], C = ROC.info.chute[v];
+    const v = Math.floor(alea() * ROC.tex.length), I = ROC.info.roches[v], C = ROC.info.chute[v];
     const ombre = new THREE.Mesh(ROC.geo, matDecal(ombreRoc, 0xffffff)); ombre.renderOrder = -8; ombre.visible = false; monde.add(ombre);
     const tombe = new THREE.Sprite(new THREE.SpriteMaterial({ map: ROC.tex[v].chute, color: TEINTE_ROC, transparent: true, depthWrite: false, toneMapped: false }));   // (la même teinte que le rocher posé de la vidéo : au choc, on passe de l'un à l'autre)
     tombe.center.set(0.5, 0); tombe.scale.set(ROC.taille, ROC.taille * C.h / C.w, 1); tombe.visible = false; monde.add(tombe);
@@ -3140,8 +3148,8 @@ const peutOrbe = () => !!(NUIT && armure.m && OR.liste.length < ORBE.max);
 function lancerOrbe(q) {
   if (!peutOrbe()) return null; preparerOrbe();
   const J = OR.jeux.find(j => j.libre); if (!J) return null; J.libre = false;
-  q = q === 'or' || q === 'rouge' ? q : Math.random() < 0.5 ? 'or' : 'rouge'; OR.voulu = 1;   // (la lanterne de droite vire au rouge à la première orbe, et le reste)
-  let cx = 10.6, cy = 4.5; for (let e = 0; e < 80; e++) { const x = 4.5 + Math.random() * 12, y = 2.6 + Math.random() * 4.2; if (libre(x, y) && Math.hypot(x - h.x, y - h.y) > 1.6 && !OR.liste.some(o => Math.hypot(x - (o.etat === 'vol' ? o.cx : o.x), y - (o.etat === 'vol' ? o.cy : o.y)) < 3)) { cx = x; cy = y; break; } }   // (devant lui : ni au milieu, ni au fond de la place ; pas sur une autre orbe)
+  q = q === 'or' || q === 'rouge' ? q : alea() < 0.5 ? 'or' : 'rouge'; OR.voulu = 1;   // (la lanterne de droite vire au rouge à la première orbe, et le reste)
+  semer(1); let cx = 10.6, cy = 4.5; for (let e = 0; e < 80; e++) { const x = 4.5 + alea() * 12, y = 2.6 + alea() * 4.2; if (libre(x, y) && Math.hypot(x - h.x, y - h.y) > 1.6 && !OR.liste.some(o => Math.hypot(x - (o.etat === 'vol' ? o.cx : o.x), y - (o.etat === 'vol' ? o.cy : o.y)) < 3)) { cx = x; cy = y; break; } }   // (devant lui : ni au milieu, ni au fond de la place ; pas sur une autre orbe)
   if (window.__orbe) { cx = window.__orbe[0]; cy = window.__orbe[1]; }   // (pour les essais)
   const c = ORBE.coul[q], o = { J, q, etat: 'vol', t: 0, tp: 0, tv: 0, x0: ARM.x, y0: ARM.y + 0.7, z0: ARM.z + 1.9, cx, cy, x: ARM.x, y: ARM.y + 0.7, z: ARM.z + 1.9, lum: prendre(c, 0, 6), eclat: 0 };
   J.mat.uniforms.coul.value.setHex(c); J.sol.material.color.setHex(c); J.cercle.material.uniforms.coul.value.setHex(c); J.fil.material.uniforms.coul.value.setHex(c); J.onde.material.color.setHex(c); J.m.visible = true;
@@ -3374,7 +3382,7 @@ function blesserArmure(n) {   // (rend ce qui a encaissé : un nombre (l'armure)
 const peutReparateurs = () => !!(NUIT && REP.modele && REP.actifs.filter(r => r.etat !== 'mort').length < REP.MAX);
 function lancerReparateurs(combien) {
   if (!peutReparateurs()) return; son('reparateur'); sonVoix('reparez');
-  const n = Math.min(combien || (Math.random() < 0.5 ? 1 : 2), REP.MAX - REP.actifs.filter(r => r.etat !== 'mort').length);
+  const n = Math.min(combien || (alea() < 0.5 ? 1 : 2), REP.MAX - REP.actifs.filter(r => r.etat !== 'mort').length);
   for (let k = 0; k < n; k++) {
     const cote = REP.cote; REP.cote = 1 - REP.cote; const libres = REP.postes.filter(p => !REP.actifs.some(r => r.etat !== 'mort' && r.poste === p)); if (!libres.length) return;
     const poste = libres.sort((a, b) => (cote ? -1 : 1) * (a[0] - b[0]))[0], ch = REP.chemins[cote].map(p => p.slice()).concat([[poste[0], poste[1], 0]]);
@@ -3685,7 +3693,7 @@ const P2R = {
 const P2 = { actif: false, pause: false, fini: false, tiers: 0, phase: null, t: 0, reg: { vie: 1000, pisteur: 15, accel: 4, ralenti: 5 },
   prochaine: 0, derniers: [], cotes: [], reserve: 0, tRep: 0, bulleT: 0, symbole: null, cri: null, pisteurT: 0, code: { ouvert: false, saisie: [], ralenti: 0 },
   transfoT: 0, debutTiers: 0, stats: { tiers: [], morts: 0 }, ting: 0, journal: [],
-  go: 0, hor: 0, part: null, iv: 0, ivC: false, id: 0, aQuatre: true };   // (8 déc. : l'heure commune depuis le GO, la partition du tiers, à quatre ou essai seul)
+  go: 0, hor: 0, part: null, iv: 0, ivC: false, id: 0, ia: 0, aQuatre: true };   // (ia, v2 : la prochaine attaque écrite dans la partition)   // (8 déc. : l'heure commune depuis le GO, la partition du tiers, à quatre ou essai seul)
 try { const a = localStorage.getItem('brumeval_p2_aquatre'); if (a !== null) P2.aQuatre = a === '1'; } catch (_) {}
 /* L'HEURE COMMUNE (Romain, 8 déc., 9 h 55 : « je veux vraiment que les 4 phases 2 soient reliées » ; « exactement le même timer pour les flammes ») :
    les secondes vraies depuis le GO (le bouton du départ, puis le GO de chaque tiers, au « 3, 2, 1… GO ! » du Pisteur) — pas le temps du jeu,
@@ -3718,7 +3726,7 @@ function arreterCombat() { P2.actif = false; document.body.classList.remove('com
 function tiersSuivant() {
   P2.tiers++; P2.phase = 'combat';
   armure.vieMax = P2.reg.vie + P2.reserve; armure.vie = armure.vieMax; P2.reserve = 0;   // (les réparateurs arrivés sous la bulle comptent maintenant)
-  P2.part = PART.partition(P2.tiers); P2.iv = 0; P2.ivC = false; P2.id = 0;   // (l'heure, elle, part du GO : p2Go0)
+  P2.part = PART.partition(P2.tiers); P2.iv = 0; P2.ivC = false; P2.id = 0; P2.ia = 0; P2.faites = {};   // (l'heure, elle, part du GO : p2Go0)
   P2.symbole = null; P2.cri = null; P2.derniers = []; P2.prochaine = 2; P2.debutTiers = P2.t; P2.stats.tiers.push({ debut: P2.t }); P2.tRep = P2.t - (P2R.rep.ecart - P2R.rep.premier);
   if (P2.tiers === 3) { T3.tR = 13; T3.tC = 17; T3.tD = P2R.danse.premiere; if (!crev.ouvert) fissurer(); P2.prochaine = crev.t < 2 ? 3.2 : 2;
     if (HM.pret) { HM.flamme.material.uniforms.froid.value = 0; HM.ecl.material.uniforms.teinte.value.setHex(0xffb060); HM.halo.material.color.setHex(0xffa040); } }   // (sa main : plus de glace ni de feu, de l'énergie)
@@ -3774,7 +3782,7 @@ function p2Partition() {
     while (P2.iv < L.length && P2.hor - L[P2.iv].vague > (P2.ivC ? attendre : R.retard)) { P2.iv++; P2.ivC = false; }   // (un rendez-vous manqué de loin : sous la bulle, en pause…)
     const w = L[P2.iv];
     if (w && !P2.ivC && P2.hor >= w.cristaux) {
-      if (combat && peutCristaux()) { lancerCristaux(); P2.ivC = true; P2.derniers.push('cristaux'); if (P2.derniers.length > 4) P2.derniers.shift(); p2Note('attaque', { q: 'cristaux', partition: P2.iv, hor: +P2.hor.toFixed(2) }); }
+      if (combat && peutCristaux()) { avecGraine(((P2.part.jour * 7919 + P2.tiers * 31 + P2.iv * 104729) >>> 0) || 1, lancerCristaux); P2.ivC = true; P2.derniers.push('cristaux'); if (P2.derniers.length > 4) P2.derniers.shift(); p2Note('attaque', { q: 'cristaux', partition: P2.iv, hor: +P2.hor.toFixed(2) }); }
       else if (P2.hor - w.cristaux > R.retard) P2.ivC = true;   // (pas pu : la vague viendra quand même, s'il en reste de plantés)
     }
     if (w && P2.hor >= w.vague) {
@@ -3786,6 +3794,41 @@ function p2Partition() {
     const L = P2.part.danses; while (P2.id < L.length && P2.hor - L[P2.id] > R.retard) P2.id++;
     if (P2.id < L.length && P2.hor >= L[P2.id]) { P2.id++; if (P2.phase === 'combat' && !T3.danse && !(T3.tD >= 5000)) { lancerDanse(); p2Note('danse', { partition: P2.id - 1, hor: +P2.hor.toFixed(2) }); } }   // (T3.tD ≥ 5000 : un essai a coupé la danse)
   }
+}
+/* (v2, R 8 déc. 12 h 40) les attaques écrites dans la partition : chacune à son heure (les secondes vraies depuis le GO), sur toutes les
+   tablettes ; si cette tablette ne peut pas la lancer tout de suite (un sort pas fini, à terre), elle a PART.R.rattrape secondes, puis la
+   laisse passer. occupe : la vague ou la danse prennent toute la place (comme avant). */
+function p2Peut(a) {
+  if (a.q === 'coup') return peutCoup();
+  if (a.q === 'reparateurs') return h.terre <= 0 && peutReparateurs();   // (R) pas de nouveau réparateur pendant qu'on est mort
+  if (a.q === 'main') return peutMain();
+  if (a.q === 'orbe') return peutOrbe() && h.terre <= 0;                  // (C) aucune orbe pendant qu'on est à terre
+  if (a.q === 'doigts') return !T3.doigts && !T3.danse;
+  if (a.q === 'rayon') return !!P2.pretObj && !T3.rayon && !T3.danse && h.terre <= 0;
+  if (a.q === 'coque') return !!P2.pretObj && !T3.coque && !T3.danse;
+  return false;
+}
+function p2LancerA(a, ia) {
+  avecGraine(a.g, () => {
+    if (a.q === 'coup') coupDePoing(a.p.cote);
+    else if (a.q === 'reparateurs') { lancerReparateurs(a.p.n); P2.tRep = P2.t; }
+    else if (a.q === 'main') { P2.derniereMain = a.p.m; lancerMain(a.p.m); }
+    else if (a.q === 'orbe') lancerOrbe(a.p.q);
+    else if (a.q === 'doigts') lancerDoigts(a.p.tourne);
+    else if (a.q === 'rayon') lancerRayon(a.p.q);
+    else if (a.q === 'coque') lancerCoque();
+  });
+  if (a.q !== 'rayon' && a.q !== 'coque') { P2.derniers.push(a.q); if (P2.derniers.length > 4) P2.derniers.shift(); }
+  p2Note('attaque', { q: a.q, ecrite: ia, hor: +P2.hor.toFixed(2), retard: +(P2.hor - a.t).toFixed(2) });
+}
+function p2Ecrites(occupe) {
+  const L = P2.part.attaques, R = PART.R, F = P2.faites || (P2.faites = {});
+  for (let i = P2.ia; i < L.length && P2.hor >= L[i].t; i++) {
+    const a = L[i]; if (F[i]) continue;
+    const libre = a.q === 'rayon' || a.q === 'coque' ? true : !occupe;   // (le rayon et la coque ont leur propre heure : comme avant, la vague ne les gêne pas)
+    if (libre && p2Peut(a)) { p2LancerA(a, i); F[i] = 1; }   // (sinon : on réessaie à l'image suivante, jusqu'à R.rattrape)
+  }
+  while (P2.ia < L.length && (F[P2.ia] || P2.hor - L[P2.ia].t > R.rattrape)) { if (!F[P2.ia]) p2Note('passee', { q: L[P2.ia].q, ecrite: P2.ia }); P2.ia++; }   // (pas pu à temps : elle passe)
 }
 function p2Intervalle() {   // (R) sous la bulle : 4 s au départ, 3 s à mi-chemin, 2 s au bout
   if (P2.phase !== 'bulle') return P2R.rythme;
@@ -3924,14 +3967,14 @@ function surDoigt(a, x, y, marge) {
   for (const an of a) { const dx = Math.cos(an), dy = Math.sin(an); if (rx * dx + ry * dy > 0 && Math.abs(rx * dy - ry * dx) < P2R.doigts.demi + (marge || 0)) return true; }
   return false;
 }
-function lancerDoigts() {
+function lancerDoigts(tourne) {
   const D = P2R.doigts, R = T3.rayon, ec = (R ? D.serre : D.ecart) * Math.PI / 180, etendue = ec * (D.n - 1), milieu = (Math.PI - etendue) / 2;
   const angles = a0 => Array.from({ length: D.n }, (_, i) => a0 + i * ec);
-  let a = angles(milieu + (Math.random() - 0.5) * 0.52);   // (C) l'éventail tourné au hasard, de 15° de chaque côté
+  let a = angles(milieu + (tourne !== undefined ? tourne : (alea() - 0.5) * 0.52));   // (C) l'éventail tourné au hasard, de 15° de chaque côté ; (v2) le tour vient de la partition
   if (R) {   // aucune ligne sur la trace du rayon (de la lanterne au pied des marches)
     const pts = []; for (let u = 0; u <= 1.001; u += 0.04) { const x = R.L.x + (ARM.x - R.L.x) * u, y = R.L.y + (ARM.y - R.L.y) * u; if (y > 0.4) pts.push([x, y]); }
     const libreDe = A => !pts.some(([x, y]) => surDoigt(A, x, y, 0.75));
-    for (let e = 0; e < 60 && !libreDe(a); e++) a = angles(milieu + (Math.random() - 0.5) * 1.7);
+    for (let e = 0; e < 60 && !libreDe(a); e++) a = angles(milieu + (alea() - 0.5) * 1.7);
     if (!libreDe(a)) a = angles(R.q === 'or' ? 0.12 : Math.PI - etendue - 0.12);   // (au pire : tout l'éventail de l'autre côté)
   }
   T3.doigts = { a, t: 0, boum: false }; son('doigts', { jusqua: P2R.doigts.annonce }); sonVoix('geste');
@@ -4122,8 +4165,10 @@ function avancerCombat(dt, t) {
     const combat = P2.phase === 'combat', occupe = vg.t >= 0 || !!T3.danse;   // (la vague et la danse prennent toute la place : le tirage attend)
     if (P2.vagueAvant && vg.t < 0) P2.prochaine = Math.min(P2.prochaine, 0.3);   // (R) à peine les flammes éteintes, la suite arrive
     P2.vagueAvant = vg.t >= 0;
-    if (combat && !occupe) { P2.prochaine -= dt; if (P2.prochaine <= 0) P2.prochaine = p2Tirer() ? p2Intervalle() : 0.25; }   // (sous la bulle : plus aucune attaque)
-    if (combat && P2.tiers === 3 && !T3.danse) {   // le troisième tiers : chaque chose à son heure (les horloges s'arrêtent sous la bulle)
+    const ecrites = !!(P2.part && P2.part.attaques) && !window.__p2Force && !window.__p2Tirage;   // (v2 : les attaques écrites ; __p2Force / __p2Tirage : les anciens essais)
+    if (combat && ecrites) p2Ecrites(occupe);   // (sous la bulle : plus aucune attaque — celles de la partition passent)
+    else if (combat && !occupe) { P2.prochaine -= dt; if (P2.prochaine <= 0) P2.prochaine = p2Tirer() ? p2Intervalle() : 0.25; }   // (sous la bulle : plus aucune attaque)
+    if (combat && P2.tiers === 3 && !T3.danse && !ecrites) {   // le troisième tiers : chaque chose à son heure (les horloges s'arrêtent sous la bulle)
       T3.tR -= dt; T3.tC -= dt; T3.tD -= dt;
       if (!P2.part && T3.tD <= 0) { lancerDanse(); T3.tD = P2R.danse.tous; }   // (sans partition seulement : sinon, la danse vient de la partition)
       else {

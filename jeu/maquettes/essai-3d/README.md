@@ -26,6 +26,27 @@ au petit greffon `images_par_img` de `src/main.js`. Les `.glb` sont gardés dans
 Pour vérifier avant de publier : `python3 serveur_csp.py <dossier> 8766` (un serveur qui imite ces
 règles) puis `python3 voir_csp.py`.
 
+## ⚠ Toujours le même combat : les attaques écrites dans la partition (8 décembre, 13 h ; Bible § 18.43) — fait par la conversation de la toute fin
+
+Romain (12 h 36 → 12 h 40, à la voix) : « que ça soit toujours le même combat, avec les mêmes attaques qui s'enchaînent, avec un ordre défini » ;
+« le côté hasard, c'est calculé à l'avance » ; « go pour faire en sorte que les combats soient toujours les mêmes pour les phases 2 et 3, que tout
+soit calibré et que ça soit exactement les mêmes ».
+- **`src/partition.js` (v2)** : plus de date du jour (`FIXE` = 1, `window.__jourPartition` reste pour les essais) ; **`attaquesDe`** écrit toutes
+  les attaques de ceux de devant à la seconde depuis le GO, avec les règles de l'ancien tirage (une toutes les 4 s, jamais trois fois la même,
+  rien de 5 s avant les cristaux à la fin de la vague, pas de coup de poing avant le bris, réparateurs à 12 s puis tous les 25 s au moins, orbes
+  tous les 10 s au moins, une main attend la fin de la précédente : `R.occupe`) ; tiers 3 : les doigts toutes les 4 s hors des danses, le rayon
+  (13 s puis 13 à 17 s) et la coque (17 s puis 15 à 20 s), décalés après une danse. Chaque attaque a ses détails (`p` : le côté du coup, une ou
+  deux réparateurs, glace ou feu, la couleur de l'orbe ou du rayon, le tour de l'éventail) et sa graine (`g`). `alea` et `FIXE` exportés ;
+  `module.exports` (pour node).
+- **`src/main.js`** : `p2Ecrites` remplace le tirage (`p2Tirer` ne sert plus qu'aux anciens essais : `window.__p2Force`, `window.__p2Tirage`) et
+  les horloges du troisième tiers : chaque attaque part à son heure (l'heure commune, `P2.hor`) si `p2Peut` le permet, sinon jusqu'à
+  `PART.R.rattrape` (3 s) plus tard, sinon elle passe (`p2Note('passee')`) ; `P2.ia`, `P2.faites`. **`avecGraine` / `semer` / `alea`** : le hasard
+  d'une attaque vient de sa graine (cristaux : leur ordre, leurs couleurs, leurs places, les rochers ; l'orbe ; l'éventail des doigts ; les
+  réparateurs) ; un morceau à part par chose tirée (`semer(k)`), pour qu'une place refusée parce que le héros y est ne décale pas le reste.
+  Les cristaux de la partition ont aussi leur graine. Ce qui vise le héros (les 8 rochers visés, `viserHeros`) et les étincelles restent au hasard.
+- **Essai** : `outils/essai_ecrites.py [site]` (son propre petit serveur ; le Chromium de Playwright sans réglage) : chaque attaque écrite part à son
+  heure dans les trois tiers ; rien hors de la partition ; deux parties = les mêmes attaques dans le même ordre, les cristaux aux mêmes heures.
+
 ## ⚠ Les quatre phases 2 reliées : la partition commune (8 décembre, 10 h 50 ; en ligne, version `1796724539-614f`) — fait par la conversation de la phase 2 du Pisteur
 
 Romain, 8 déc., 9 h 55, à la voix : « il faut que la phase 2 du Pisteur soit reliée avec la phase 2 des autres ; le même timer pour les
