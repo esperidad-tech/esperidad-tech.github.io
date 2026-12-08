@@ -26,6 +26,21 @@ au petit greffon `images_par_img` de `src/main.js`. Les `.glb` sont gardés dans
 Pour vérifier avant de publier : `python3 serveur_csp.py <dossier> 8766` (un serveur qui imite ces
 règles) puis `python3 voir_csp.py`.
 
+## Le blocage au premier toucher (8 décembre, 16 h 08 ; en ligne, version `1796746079-659d`)
+Romain, 16 h 41 : « ça se lance même plus […] ça tourne, il y a tout qui est bloqué, on peut plus rien faire ». Le premier toucher
+(n'importe où, avant le combat) lançait les 16 films EN MÊME TEMPS et ne les arrêtait qu'une fois partis — plus de 3 s, et ils restaient
+à tourner, tous, derrière l'écran ; un refus les faisait relancer à chaque toucher. Maintenant `debloquerFilms(force)` lance et arrête
+chaque film AUSSITÔT dans le toucher (seulement dans un vrai toucher : `navigator.userActivation`, ou `force` depuis l'interface finale),
+une seule fois ; pendant le chargement, les films prennent leur première image UN PAR UN (`DEP.amorce`, 1,2 s au plus chacun, jamais
+laissés à tourner) ; une page neuve venue d'un rechargement ouvre l'écran de départ sans recharger encore (`ouvrirDepart(t, true)`).
+`DEP` garde aussi `tout`, `baseOk`, `filmsOk`, `sonsOk` : l'interface finale de l'enquête 10 (`jeu/enquete10/ponts/essai.js`) les lit.
+
+## Dans l'interface finale de l'enquête 10 (8 décembre, 18 h ; `jeu/enquete10/`, Bible § 18.50)
+L'essai est la phase 2 du Barde, du Sage et de l'Alchimiste sur https://esperidad-tech.github.io/brumeval/enquete10/ — une COPIE de `site/`
+(faite par `jeu/enquete10/assembler.py`), avec un pont qui choisit le héros, cache les boutons d'essai, ouvre l'écran de départ sans
+toucher, montre son propre « Attends tes amis » + GO et part par `lancerDepart()`. **Après un changement ici : relancer
+`jeu/enquete10/assembler.py` et remettre le dossier en ligne** (LISEZ-MOI de `jeu/enquete10/`).
+
 ## ⚠ Toujours le même combat : les attaques écrites dans la partition (8 décembre, 13 h ; Bible § 18.43) — fait par la conversation de la toute fin
 
 **En ligne à 13 h 08, version `1796731728-3631`** (même adresse). Essai : `python3 outils/essai_ecrites.py site [tiers, ex. 23]` (les trois tiers OK).

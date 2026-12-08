@@ -1,0 +1,114 @@
+# essais/parcours.py — l'enquête 10 d'un bout à l'autre, sur la machine (Chrome, sans écran) :
+#   python3 essais/parcours.py [heros] [quatre|seul] [phase de départ]
+# Il faut le serveur d'essai (serveur_essai.py) sur le port 8777, qui note chaque demande dans /tmp/e10-journal.txt.
+# Vérifie : le téléchargement (pourcentage), l'écran GO de chaque phase, le combat qui part au GO, AUCUNE demande au serveur après GO,
+# les cinématiques (images dans /tmp/e10-captures/), la fin : « Attends tes amis » + GO → écran noir.
+import os, sys, time, json
+from playwright.sync_api import sync_playwright
+HEROS = sys.argv[1] if len(sys.argv) > 1 else 'barde'
+MODE = sys.argv[2] if len(sys.argv) > 2 else 'seul'
+DEPART = int(sys.argv[3]) if len(sys.argv) > 3 else 1
+IPAD = 'ipad' in sys.argv          # (comme un iPad : un film ne part que s'il a été lancé une fois pendant un toucher)
+VICTOIRE = 'victoire' in sys.argv  # (la fin de la phase 1 « pour de vrai » : l'écran de victoire de la page, puis ▶)
+REGLE = """(() => { const o = HTMLMediaElement.prototype.play; window.__geste = false;
+  for (const ev of ['pointerdown', 'pointerup', 'click', 'touchend', 'keydown']) addEventListener(ev, () => { window.__geste = true; setTimeout(() => { window.__geste = false; }, 0); }, true);
+  HTMLMediaElement.prototype.play = function () { if (!this.__debloqueIPAD && !window.__geste) return Promise.reject(new DOMException('refusé hors toucher', 'NotAllowedError'));
+    this.__debloqueIPAD = true; const r = o.call(this); r.then(() => { this.__aJoue = true; }).catch(() => {}); return r; };
+  const d = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'readyState');
+  Object.defineProperty(HTMLMediaElement.prototype, 'readyState', { get() { const v = d.get.call(this); return this.__aJoue ? v : Math.min(v, 1); } }); })();"""
+FAUX_GAIN = {   # (l'écran de victoire de chaque page de la phase 1, posé à la main)
+  'barde': "document.getElementById('finTitre').textContent = 'Grosbec a mal à la tête !'; document.getElementById('fin').classList.remove('cache')",
+  'sage': "document.getElementById('endTitle').textContent = 'Tu as tenu 10 minutes !'; document.getElementById('ovEnd').hidden = false",
+  'alchimiste': "document.getElementById('fin-titre').textContent = 'Gagné !'; document.getElementById('fin').hidden = false",
+  'pisteur': "document.getElementById('finCarte').innerHTML = '<h1>La garde est en miettes !</h1><button>Rejouer</button>'; document.getElementById('fin').classList.add('on')"}
+URL = 'http://localhost:8777/brumeval/enquete10/?essai=1'
+CAP = '/tmp/e10-captures'; os.makedirs(CAP, exist_ok=True)
+JOURNAL = '/tmp/e10-journal.txt'
+ok = []
+def note(bon, quoi, detail=''):
+    ok.append(bon); print(('   OK  ' if bon else '  RATÉ ') + quoi + ((' — ' + str(detail)) if detail != '' else ''), flush=True)
+def demandes_depuis(t):
+    L = []
+    for l in open(JOURNAL):
+        a, b = l.split(' ', 1)
+        if float(a) >= t: L.append(b.strip())
+    return L
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
+    ctx = b.new_context(viewport={'width': 900, 'height': 420})
+    if IPAD: ctx.add_init_script(REGLE)
+    pg = ctx.new_page(); err = []
+    pg.on('pageerror', lambda e: err.append('page : ' + str(e)[:300]))
+    pg.on('console', lambda m: err.append(m.text[:300]) if m.type == 'error' and 'favicon' not in m.text else None)
+    E = pg.evaluate
+    pg.goto(URL)
+    pg.click('#heros [data-h="%s"]' % HEROS); pg.click('#modes [data-m="%s"]' % MODE)
+    if DEPART != 1: pg.click('#phases [data-p="%d"]' % DEPART)
+    t0 = time.time(); pg.click('#bJouer')
+    vus = []
+    def cadre():
+        for f in pg.frames:
+            if '/p1-' in f.url or '/p2' in f.url or '/p3/' in f.url: return f
+        return None
+    def attendre_go(n, limite=300):
+        t = time.time(); dernier = None
+        while time.time() - t < limite:
+            f = cadre()
+            if f:
+                try:
+                    v = f.evaluate("window.E10P ? [E10P.vue || '', E10P.progres(), E10P.etat()] : null")
+                except Exception: v = None
+                if v and v != dernier:
+                    dernier = v
+                if v and v[0] in ('go', 'toucher'): return f, v, time.time() - t
+            pct = E("document.getElementById('nombre').textContent")
+            if pct not in vus: vus.append(pct)
+            time.sleep(0.25)
+        return None, dernier, time.time() - t
+    for n in range(DEPART, 4):
+        f, v, d = attendre_go(n)
+        note(f is not None, 'phase %d : l\'écran GO (%s)' % (n, v[0] if v else '?'), '%.1f s' % d)
+        if n == DEPART: note(len(vus) > 3, 'le pourcentage avance pendant le chargement', ' '.join(vus[:6]) + ' … ' + ' '.join(vus[-3:]))
+        if not f: break
+        pg.screenshot(path='%s/phase%d-go.jpg' % (CAP, n), quality=70)
+        if v[0] == 'toucher':
+            f.click('#e10pret'); t = time.time()
+            while time.time() - t < 60 and f.evaluate('E10P.vue') != 'go': time.sleep(0.2)
+            note(f.evaluate('E10P.vue') == 'go', 'phase %d : « Je suis prêt ! » puis GO' % n, '%.1f s' % (time.time() - t))
+        time.sleep(1)
+        tgo = time.time(); f.click('#e10gobt')
+        time.sleep(8)
+        etat = f.evaluate("""(() => { try {
+          if (window.__essai) return { actif: __essai.P2.actif, phase: __essai.P2.phase, dep: __essai.DEP.ouvert };
+          if (window.__p3) return { etat: __p3.S && __p3.S.etat, combat: __p3.S && __p3.S.combat };
+          if (window.PH2) return { p2: PH2.etat, go: !!PH2.go };
+          if (typeof G !== 'undefined' && G.etat) return { barde: G.etat };
+          var b = document.getElementById('btnGo'); if (b) return { regles: document.getElementById('regles').className };
+          return { autre: document.title }; } catch (e) { return { erreur: String(e) }; } })()""")
+        note(True, 'phase %d : la page après GO' % n, etat)
+        apres = [x for x in demandes_depuis(tgo) if not x.startswith('/brumeval/enquete10/sw.js')]   # (sauf la petite vérification du navigateur : sw.js a-t-il changé ?)
+        note(len(apres) == 0, 'phase %d : aucune demande au serveur après GO' % n, apres[:8])
+        pg.screenshot(path='%s/phase%d-jeu.jpg' % (CAP, n), quality=70)
+        if VICTOIRE and n == 1:
+            f.evaluate(FAUX_GAIN[HEROS]); time.sleep(2.6)
+            vu = f.evaluate("!!document.querySelector('#e10suite.on')")
+            note(vu, 'phase 1 : la victoire de la page, puis le bouton jaune ▶')
+            pg.screenshot(path='%s/phase1-victoire.jpg' % CAP, quality=70)
+            if vu: f.click('#e10suite', force=True)
+        else: pg.click('#passer')
+        time.sleep(0.8)
+        for k, s in enumerate((1.5, 3.5, 5.5, 7.5)):
+            time.sleep(s - (0 if k == 0 else (1.5, 3.5, 5.5, 7.5)[k - 1]))
+            pg.screenshot(path='%s/cine%d-%d.jpg' % (CAP, n, k), quality=70)
+    if all(ok):
+        t = time.time()
+        while time.time() - t < 30 and not E("document.getElementById('dernierGo').classList.contains('on')"): time.sleep(0.3)
+        note(E("document.getElementById('dernierGo').classList.contains('on')"), 'la fin : « Attends tes amis ! » + GO sur du noir')
+        pg.screenshot(path=CAP + '/fin-go.jpg', quality=70)
+        pg.click('#bDernierGo'); time.sleep(1)
+        note(E("document.getElementById('noir').classList.contains('on') && !document.querySelector('#scene iframe')"), 'GO : écran noir, plus rien derrière')
+        pg.screenshot(path=CAP + '/fin-noir.jpg', quality=70)
+    note(not err, 'aucune erreur', err[:6])
+    print('TOUT BON' if all(ok) else 'À REVOIR', '(%.0f s)' % (time.time() - t0))
+    b.close()

@@ -1,0 +1,95 @@
+# L'enquête 10 en vrai — l'interface finale (8 décembre 2026)
+
+**En ligne : https://esperidad-tech.github.io/brumeval/enquete10/** (branche `main`, dossier `brumeval/enquete10/`, commit c19223a).
+Pour essayer seul : **https://esperidad-tech.github.io/brumeval/enquete10/?essai=1** (choix de la phase de départ 1 / 2 / 3 sur l'accueil,
+et un petit bouton « ⏭ passer » en haut à gauche pendant chaque combat).
+
+## Ce que Romain a demandé (8 déc., 16 h 41, à la voix)
+« Ce que je te propose, c'est de tout mettre en réel, comme si c'était vraiment le jeu final. […] j'aimerais que tu me crées l'interface
+finale avec à chaque fois les chargements avec marqué les pourcentages […] quand on appuie sur Go, eh ben, toutes les tablettes démarrent
+au quart de tour en même temps. Donc que tous les fichiers soient bien chargés […] Et qu'il n'y ait pas, après le Go, encore des
+chargements, quoi. Ça, c'est très très important. Et donc, tu vas me créer à chaque fin de phase […] une petite cinématique rapide. Tu
+fais ça vite fait en 2D, un truc un peu pourri. […] On fait la phase 1. Ensuite la phase 2, la phase 3. Et à la fin de la phase 3 […] une
+petite cinématique avec Raban qui est vaincu. […] Raban il se transforme en boule d'énergie et il rentre dans nos têtes. […] la
+cinématique est finie sur un fond noir. Donc là, tu fais apparaître le 3, 2, 1, go. Et ensuite, quand on appuie sur go en même temps, ça
+fait écran noir. Et après, tu t'arrêtes là. […] Et moi, je vais aller tester à la fois sur l'ordinateur et sur le téléphone. »
+
+## Le déroulé
+1. **L'accueil** : « Enquête 10 — Le combat final — Qui es-tu ? », les quatre héros, « 👥 À quatre / 🧍 Tout seul », le bouton jaune ▶
+   (le choix est gardé : `localStorage` « e10-choix »). Le ▶ met en plein écran (pas sur iPhone), garde l'écran allumé, ouvre le son.
+2. **Le chargement** : « Chargement… 47 % » en gros. La première fois, **tout le combat du héros choisi entre dans la tablette**
+   (phase 1 de son héros, sa phase 2, la phase 3, les images des cinématiques : ~310 Mo pour le Barde, le Sage, l'Alchimiste ; ~280 Mo
+   pour le Pisteur) — ensuite, quelques secondes. Puis la page du combat se prépare (ses modèles, ses films, ses sons) : les derniers %.
+3. **Chaque phase** : la page du combat dans un cadre ; quand elle est prête, son écran **« Attends tes amis ! » + 🔊 + GO jaune**
+   (tout seul : « Prêt ! » + GO). Si la tablette refuse de préparer les films sans toucher (iPad, Safari, mode économie d'énergie),
+   d'abord un bouton jaune **« Je suis prêt ! »** : ce toucher les débloque, ils prennent leur première image (une seconde), puis GO.
+   Au GO, le combat part tout de suite, à l'heure du GO : rien ne se charge après.
+4. **La fin d'une phase** : en phase 1, la page montre sa victoire (et le code à crier au Sage), puis un bouton jaune ▶ ; en phases 2 et 3,
+   la suite vient seule (4 s et 3 s après la chute de Grosbec / de Raban). Les sons de la page baissent en fondu, l'écran s'assombrit,
+   **la cinématique** (8 à 11 s) ; derrière elle, la phase suivante se charge ; puis son écran GO (ou le chargement, s'il reste des %).
+5. **Les cinématiques 2D** (« vite fait », dessinées par la coquille, avec des sons fabriqués sur place) :
+   - après la phase 1 : l'armure de Grosbec s'assemble pièce à pièce sur la place de nuit, son cœur et ses yeux s'allument, un éclair ;
+   - après la phase 2 : l'armure se fend et éclate, Grosbec (rajeuni, tout petit) s'enfuit en courant ; au fond, le cristal rouge
+     pulse et explose : Raban se lève, dans une aura rouge ;
+   - après la phase 3 : Raban vaincu tremble, se défait en étincelles qui forment une boule d'énergie ; elle monte, se divise en quatre
+     éclats qui filent chacun dans une des quatre têtes (les quatre héros en bas) ; les têtes rougeoient ; tout finit sur du noir.
+6. **La toute fin (pour l'instant)** : sur le noir, « Attends tes amis ! » + 🔊 + GO ; GO → **écran noir, plus rien**. La suite (les
+   questions de Raban dans nos têtes, Bible § 18.42) se fera dans une autre conversation : elle remplacera ce noir.
+
+## Comment c'est fait
+- **La coquille** (`src/index.html`) : l'accueil, le téléchargement, les cadres, les cinématiques (`Cine` : un `<canvas>`), la fin.
+  `window.E10` pour les essais (`E10.Cine.voir(n, t)` : l'image de la cinématique n au temps t).
+- **La boîte** (`src/sw.js`, un « service worker » pour ce dossier seulement) : chaque fichier des pages est servi depuis la tablette
+  (boîte « e10-fichiers », avec son empreinte `x-e10-h`) ; les films lus par morceaux (Safari) reçoivent le morceau voulu. La coquille,
+  le manifeste et le pont sont toujours redemandés au serveur (une mise en ligne arrive tout de suite). La boîte du jeu (`/brumeval/sw.js`)
+  ne touche pas à ce dossier (la plus précise gagne) ; la toute première fois, la coquille télécharge par un petit cadre caché
+  (`vide.html`) servi par la nôtre — sinon celle du jeu aurait recopié les 300 Mo dans sa propre boîte (vérifié : `essais/boite_du_jeu.py`).
+- **Le manifeste** (`manifeste.json`, fait par `assembler.py`) : pour chaque page, chaque fichier, sa taille, son empreinte. Une nouvelle
+  version d'une page ne fait retélécharger que ses fichiers changés ; ce qui n'est plus dans le manifeste est jeté de la boîte.
+- **Les pages** : des COPIES des pages de chaque combat, telles que leurs conversations les ont faites (rien n'est changé dans leurs
+  dossiers). `assembler.py` ajoute au début de chaque page `<script src="../pont.js"></script><script src="../ponts/<page>.js"></script>`.
+  - `p1-pisteur` (combat-pisteur-3d), `p1-barde` (combat-barde), `p1-sage` (combat-sage/temple), `p1-alchimiste` (pieges-alchimiste.html,
+    une page sans début : les quatre lignes de `deploy/deployer.sh` ajoutées), `p2` (essai-3d : le Barde, le Sage, l'Alchimiste),
+    `p2-pisteur` (phase2-pisteur), `p3` (phase3-raban).
+  - Les fichiers que les pages du Pisteur ont reçus d'ailleurs sont retrouvés par leur empreinte (listes `P1_PISTEUR`, `P2_PISTEUR`) ;
+    leurs modèles « allégés » ne sont pas dans git : `assembler.py` les refait (`essai-3d/outils/alleger-anime.mjs`, comme
+    `combat-pisteur-3d/construire.py` ; le 8 déc., les douze refaits avaient exactement l'empreinte de ceux en ligne) dans `.modeles-legers/`.
+- **Le pont** (`src/pont.js`, dans chaque page, avant tout le reste) : `E10P` — le pourcentage, l'état (`charge` / `toucher` / `pret`),
+  l'écran « Attends tes amis » + GO DANS la page (le toucher sur GO est un vrai toucher de la page : son et films permis sur iPad), la fin
+  (`E10P.fini`, le ▶ de la phase 1), le fondu de tous les sons de la page (chaque son passe par un volume général), aucun plein écran depuis
+  la page (il cacherait la coquille). Au toucher de « Je suis prêt ! » et de GO, chaque film de la page qui n'a jamais joué est lancé et
+  arrêté aussitôt (permis pour toute la partie).
+- **Les adaptateurs** (`src/ponts/*.js`) : pour chaque page, où est son chargement, son bouton de départ, sa victoire ; ce qu'on cache
+  (écrans de départ, boutons d'essai, fins). Le héros et « seul / à quatre » sont posés dans les réglages de la page avant qu'elle démarre
+  (`phase3-v2`, `brumeval_p2_aquatre`, `p2pisteur_aquatre`). La phase 3 à quatre : son propre GO jaune est touché aussitôt (c'est le même) ;
+  son GO jaune entre ses deux combats (après le film d'Odette) reste le sien.
+
+## Refaire, remettre en ligne
+```
+python3 jeu/enquete10/preparer_cine.py      # (seulement si les images des cinématiques changent)
+python3 jeu/enquete10/assembler.py          # → jeu/enquete10/site/ (pas dans git) ; s'arrête si un fichier manque
+# essayer :
+python3 jeu/enquete10/serveur_essai.py /tmp/e10root 8777 /tmp/e10-journal.txt &   # (/tmp/e10root/brumeval/enquete10 → site/)
+python3 jeu/enquete10/essais/parcours.py barde seul 1 [ipad] [victoire]   # tout le parcours ; « aucune demande au serveur après GO »
+python3 jeu/enquete10/essais/cine.py                                     # les trois cinématiques, image par image → /tmp/apercu/
+python3 jeu/enquete10/essais/boite_du_jeu.py                             # avec la boîte du jeu déjà installée
+# en ligne (branche main) :
+git fetch --depth=1 origin main && git update-ref refs/remotes/origin/main FETCH_HEAD && git worktree add --detach ../site-main origin/main
+rm -rf ../site-main/brumeval/enquete10 && cp -r jeu/enquete10/site ../site-main/brumeval/enquete10   # puis commit, git push origin HEAD:main
+```
+Quand une conversation de combat change sa page : `assembler.py` reprend sa dernière version gardée dans git (pour le Pisteur : vérifier
+que les empreintes de `P1_PISTEUR` / `P2_PISTEUR` sont toujours celles de sa page en ligne, `list_files` de sa page Claude).
+
+## Vérifié (8 déc., sur la machine : Chrome sans écran)
+- `parcours.py` : Barde (seul), Pisteur (à quatre, victoire), Sage (à quatre, iPad imité, victoire ; puis seul après sa version 34),
+  Alchimiste (seul, victoire) : l'écran GO de chaque phase, le combat qui part au GO, **aucune demande au serveur après chaque GO**, les
+  trois cinématiques, la fin noire. iPad imité : la phase 2 passe par « Je suis prêt ! », GO 0,5 s après.
+- Le téléchargement complet (~310 Mo) en ~8 s sur la machine (serveur local) — sur le wifi de la maison, compter quelques minutes la
+  première fois.
+- **Pas vérifié** : un vrai iPhone, un vrai iPad, Safari, le vrai wifi ; quatre tablettes ensemble.
+
+## À savoir
+- Le combat du Barde (phase 1) se joue téléphone debout (sa page le demande : « Tourne ton téléphone ») ; les phases 2 et 3, couché.
+- Une tablette qui plante en plein combat : recharger l'adresse et rechoisir son héros (la reprise directe à une phase n'existe qu'avec
+  `?essai=1`) — à proposer à Romain si besoin.
+- Les pages restent aussi en ligne à part (pages Claude) pour les essais de chaque conversation.
