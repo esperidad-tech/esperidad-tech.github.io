@@ -6047,6 +6047,15 @@ Détail, réglages et choix à valider : `jeu/maquettes/combat-sage/LISEZ-MOI.md
 - **Fait** (version `1796548057-7b14`) : 43 cartes, 122 textes réécrits (32 lettres en moyenne au lieu de 78), plus gros ; le titre « Choisis un pouvoir » ; l'étiquette du build en court (« + Trait large = Volcan », « Prépare : Volcan »). Les textes longs des règles restent pour le détail d'un pouvoir et l'aide-mémoire.
 - Détail : `jeu/maquettes/combat-sage/LISEZ-MOI.md`, « La version 33 » ; `v33/textes-courts.js`.
 
+### 15.24 La version 34 : le V n'est plus pris pour un triangle (8 décembre, 17 h 37) [Romain, 8 déc., 17 h 26] — EN LIGNE (MÊME PAGE), PAS ENCORE REJOUÉE PAR ROMAIN
+- **Romain** : « À chaque fois que j'essaie de faire un V, il me dit que je fais un triangle. C'est un peu chiant. Règle-moi le souci. »
+- **La cause** (un défaut de la version 28, § 15.18) : un V assez fermé a ses deux bouts proches ; le jeu le refermait d'un trait imaginaire et lisait un triangle (un V à 24° : 44 % de « triangle », 25 % de « lune »). Le triangle d'or ne servant qu'une fois, tous les V suivants répondaient « déjà utilisée ».
+- **Corrigé** (version `1796747866-7aea`) : **le V est lu en premier, à sa forme** (deux branches à peu près droites et une pointe, 95° au plus) ; **une forme dorée doit être vraiment fermée par le doigt**, et un triangle a au moins deux coins tracés.
+- **Mesuré** : des V à la main de 12° à 75° : 97 à 100 % lus « V », aucun « triangle » ; les autres formes (étoiles, triangle, lune, cercle, carré, mur, escargot, trait) sont lues exactement comme avant. 86 vérifications des règles.
+- **Règle pour les prochaines runes à tracer** [Claude, d'après ce défaut] : une lecture de forme s'essaie aussi sur les formes VOISINES mal faites (un V fermé, un cercle pas fini), pas seulement sur la forme qu'on attend.
+- ⚠️ La version 29 de la salle des jeux du site a toujours le défaut (pas de go pour y toucher).
+- Détail : `jeu/maquettes/combat-sage/LISEZ-MOI.md`, « La version 34 ».
+
 ## 16. L'enquête 10, le combat final — le combat du Barde contre Grosbec, et les modèles de la ville d'en bas (maquette, 24 novembre, version 11) — HORS DU JEU, RIEN EN LIGNE SUR LE SITE, PAS ENCORE SUR GITHUB
 
 **Où on en est** : c'est une **maquette de test**, pas le vrai jeu. Rien n'est construit dans Brumeval. Elle se joue ici : https://claude.ai/artifact/5vCVNgJnhYV3aRgUY2ttT1 (version 11, en ligne depuis le 24 novembre, 23 h 59). Tout le détail, version par version, est dans le document du projet `claude/maquette-combat-du-barde.md`.

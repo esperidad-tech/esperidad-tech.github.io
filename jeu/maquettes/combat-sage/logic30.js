@@ -1,4 +1,4 @@
-// Le Sage contre Grosbec — maquette 30 (le temple : les golems sortent de portails, au fond et sur les côtés ; plus par le bas) ; avant, maquette 19 : la grande salle vue de haut, Grosbec et ses golems (ceux du combat du Barde) ; 10 combos à 3 niveaux, la colère de Grosbec
+// Le Sage contre Grosbec — maquettes 30 à 34 (le temple : les golems sortent de portails, au fond et sur les côtés ; plus par le bas ; version 34 : le V n'est plus pris pour un triangle) ; avant, maquette 19 : la grande salle vue de haut, Grosbec et ses golems (ceux du combat du Barde) ; 10 combos à 3 niveaux, la colère de Grosbec
 const G = (() => {
   const W = 900, H = 900;
   const CFG = {
@@ -1088,6 +1088,8 @@ const G = (() => {
     let bi = 0, bj = n0 - 1, bd = 1e9;
     for (let i = 0; i <= Math.floor(n0 * 0.2); i++) for (let j = Math.floor(n0 * 0.7); j < n0; j++) { const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y); if (d < bd) { bd = d; bi = i; bj = j; } }
     const boucle = pts.slice(bi, bj + 1), ferme = [...boucle, boucle[0]], L = pathLen(ferme); if (L < 150) return null;
+    // version 34 : le doigt est-il revenu à son départ ? (l'écart entre le début et la fin : un cinquième de la forme au plus)
+    { let X0 = 1e9, Y0 = 1e9, X1 = -1e9, Y1 = -1e9; for (const p of pts) { X0 = Math.min(X0, p.x); Y0 = Math.min(Y0, p.y); X1 = Math.max(X1, p.x); Y1 = Math.max(Y1, p.y); } if (bd > 0.2 * Math.hypot(X1 - X0, Y1 - Y0)) return null; }
     const N = 96, P = resample(ferme, L / N).slice(0, N); if (P.length < 40) return null;
     const n = P.length, ang = (u, v) => { let d = Math.atan2(v.y, v.x) - Math.atan2(u.y, u.x); while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
     // 2. les coins : on simplifie le tracé en lignes droites (on garde les points qui s'écartent de plus de 5 % de la taille),
@@ -1103,6 +1105,9 @@ const G = (() => {
     for (let i = 0; i < m; i++) { let j = i, k = i; do { j = (j - 1 + m) % m; } while (j !== i && Math.hypot(V[j].x - V[i].x, V[j].y - V[i].y) < loin); do { k = (k + 1) % m; } while (k !== i && Math.hypot(V[k].x - V[i].x, V[k].y - V[i].y) < loin); tours.push(j === i || k === i ? 0 : ang({ x: V[i].x - V[j].x, y: V[i].y - V[j].y }, { x: V[k].x - V[i].x, y: V[k].y - V[i].y })); }
     const coins = seuil => { const o = []; for (let i = 0; i < m; i++) { const v = Math.abs(tours[i]); if (v < seuil) continue; if ([...Array(m).keys()].some(j => j !== i && Math.abs(tours[j]) > v && Math.hypot(V[j].x - V[i].x, V[j].y - V[i].y) < loin)) continue; if (!o.some(j => Math.hypot(V[j].x - V[i].x, V[j].y - V[i].y) < loin)) o.push(i); } return o.length; };
     const secs = coins(1.83), forts = coins(1.4);
+    // version 34 : les coins vraiment tracés par le doigt (pas ceux du raccord entre la fin et le début du tracé)
+    const J0 = boucle[0], J1 = boucle[boucle.length - 1], raccord = p => Math.hypot(p.x - J0.x, p.y - J0.y) < loin || Math.hypot(p.x - J1.x, p.y - J1.y) < loin;
+    let traces = 0; { const o = []; for (let i = 0; i < m; i++) { if (Math.abs(tours[i]) < 1.4 || raccord(V[i])) continue; if (!o.some(j => Math.hypot(V[j].x - V[i].x, V[j].y - V[i].y) < loin)) { o.push(i); traces++; } } }
     // 3. pleine ou creusée : la surface de la forme / la surface de l'élastique tendu autour
     let A = 0; for (let i = 0; i < n; i++) { const p = P[i], q = P[(i + 1) % n]; A += p.x * q.y - q.x * p.y; } A = Math.abs(A) / 2;
     const Q = [...P].sort((a, b) => a.x - b.x || a.y - b.y), cr = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x), lo = [], hi = [];
@@ -1110,10 +1115,30 @@ const G = (() => {
     for (let i = Q.length - 1; i >= 0; i--) { const p = Q[i]; while (hi.length >= 2 && cr(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
     const H = [...lo.slice(0, -1), ...hi.slice(0, -1)]; let AH = 0; for (let i = 0; i < H.length; i++) { const p = H[i], q = H[(i + 1) % H.length]; AH += p.x * q.y - q.x * p.y; } AH = Math.abs(AH) / 2;
     const plein = AH > 0 ? A / AH : 1;
+    if (AH < 0.12 * taille * taille) return null;      // version 34 : une forme toute plate (un V très fermé, un aller-retour) n'est pas une forme dorée
     if ((secs >= 4 && secs <= 6) || (forts >= 4 && forts <= 7 && plein < 0.75)) return 'etoile';
-    if (forts === 3 && secs >= 2 && plein > 0.85) return 'triangle';
+    if (forts === 3 && secs >= 2 && plein > 0.85 && traces >= 2) return 'triangle';
     if (forts >= 1 && forts <= 3 && secs <= 2 && plein < (forts === 3 ? 0.84 : 0.9)) return 'lune';
     return null;
+  }
+  // version 34 : le V lu à sa forme — deux branches à peu près droites (l'écart à la ligne droite : 13 % de la branche au plus) qui se
+  // rejoignent en une pointe, ouvertes de vMax degrés au plus. null si ce n'en est pas un (la suite de recognize décide).
+  function veDroit(pts, a0, b0, chord, len) {
+    const n = pts.length, colles = chord < 0.12 * len, dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y); let k0 = -1, best = -1;
+    // la pointe : le point le plus loin de la ligne début-fin (du début, si les deux bouts se touchent presque)
+    for (let k = 1; k < n - 1; k++) { const p = pts[k], d = colles ? dist(p, a0) : Math.abs((p.x - a0.x) * (b0.y - a0.y) - (p.y - a0.y) * (b0.x - a0.x)) / chord; if (d > best) { best = d; k0 = k; } }
+    if (k0 < 1) return null; const tip = pts[k0];
+    // le bout de chaque branche : son point le plus loin de la pointe (un petit crochet du doigt, au départ ou en levant, ne compte pas)
+    let ka = 0, kb = n - 1; for (let k = 0; k <= k0; k++) if (dist(pts[k], tip) > dist(pts[ka], tip)) ka = k; for (let k = k0; k < n; k++) if (dist(pts[k], tip) > dist(pts[kb], tip)) kb = k;
+    const a = pts[ka], b = pts[kb], l1 = dist(a, tip), l2 = dist(b, tip); if (l1 < 50 || l2 < 50) return null;
+    let c1 = 0, c2 = 0; for (let k = 1; k <= ka; k++) c1 += dist(pts[k], pts[k - 1]); for (let k = kb + 1; k < n; k++) c2 += dist(pts[k], pts[k - 1]);
+    if (c1 > Math.max(14, 0.25 * l1) || c2 > Math.max(14, 0.25 * l2)) return null;            // (ce n'est pas un crochet : le tracé continue, c'est une autre forme)
+    const droite = (i, j, p0, p1, l) => { for (let k = i; k <= j; k++) { const p = pts[k]; if (Math.abs((p.x - p0.x) * (p1.y - p0.y) - (p.y - p0.y) * (p1.x - p0.x)) / l > Math.max(6, 0.13 * l)) return false; } return true; };
+    if (!droite(ka, k0, a, tip, l1) || !droite(k0, kb, tip, b, l2)) return null;
+    const u1 = { x: a.x - tip.x, y: a.y - tip.y }, u2 = { x: b.x - tip.x, y: b.y - tip.y };
+    const ang = Math.acos(Math.max(-1, Math.min(1, (u1.x * u2.x + u1.y * u2.y) / (l1 * l2)))) * 180 / Math.PI; if (ang > CFG.vMax) return null;
+    const dx = (a.x + b.x) / 2 - tip.x, dy = (a.y + b.y) / 2 - tip.y, dl = Math.hypot(dx, dy) || 1;
+    return { kind: 'poussee', tip, a, b, dir: [dx / dl, dy / dl] };
   }
   function recognize(pts) {
     if (pts.length < 3) return { kind: null };
@@ -1122,6 +1147,7 @@ const G = (() => {
     const a = pts[0], b = pts[pts.length - 1], chord = Math.hypot(b.x - a.x, b.y - a.y);
     let sag = 0; for (const p of pts) sag = Math.max(sag, Math.abs((p.x - a.x) * (b.y - a.y) - (p.y - a.y) * (b.x - a.x)) / (chord || 1));
     if (chord / len > 0.93 || (chord / len > 0.86 && sag / (chord || 1) < 0.12)) return { kind: 'trait', a, b };
+    { const v = veDroit(pts, a, b, chord, len); if (v) return v; }      // version 34 : le V d'abord (avant les formes dorées)
     const r = resample(pts, 12);
     let turn = 0;
     for (let i = 2; i < r.length; i++) {

@@ -98,3 +98,20 @@ const tracer = (f, R, rot, x = 450, y = 445, amp = 1.2) => trembler(placer(FORME
   for (let i = 0; i <= 40; i++) { const a = Math.PI * (1 + i / 40); arc.push([450 + Math.cos(a) * 160, 445 + Math.sin(a) * 160]); }
   for (let i = 0; i <= 120; i++) { const a = i / 120 * 6 * Math.PI, r = 20 + i * 1.3; sp.push([450 + Math.cos(a) * r, 445 + Math.sin(a) * r]); }
   const k = [R(ligne).kind, R(V).kind, R(arc).kind, R(sp).kind]; ok(k[1] === 'poussee' && k[3] === 'spirale' && !R(ligne).forme && !R(arc).forme, `les autres runes ne changent pas : trait ${k[0]}, V ${k[1]}, arc ${k[2]}, spirale ${k[3]}`); }
+
+// ===== version 34 : le V n'est plus pris pour un triangle (Romain, 8 déc. : « À chaque fois que j'essaie de faire un V, il me dit que je fais un triangle ») =====
+{ let g = 7; const h = () => { g = (g * 1103515245 + 12345) & 0x7fffffff; return g / 0x7fffffff; };
+  // un V imité à la main : branches inégales, tremblées, un peu courbes, la pointe parfois coupée, un petit crochet en levant le doigt
+  const veMain = th => { const L1 = 110 + h() * 260, L2 = L1 * (0.6 + h() * 0.8), rot = h() * 6.283, t2 = th * Math.PI / 360, tip = { x: 450, y: 450 }, a = { x: 450 + Math.cos(rot - t2) * L1, y: 450 + Math.sin(rot - t2) * L1 }, b = { x: 450 + Math.cos(rot + t2) * L2, y: 450 + Math.sin(rot + t2) * L2 }, pts = [], pas = 5 + h() * 6, trem = 1.5 + h() * 2.5, courbe = (h() - 0.5) * 0.16;
+    const seg = (p, q, n0) => { const d = Math.hypot(q.x - p.x, q.y - p.y), n = Math.max(3, Math.round(d / pas)), nx = -(q.y - p.y) / d, ny = (q.x - p.x) / d; for (let i = n0; i <= n; i++) { const u = i / n, c = Math.sin(u * Math.PI) * courbe * d; pts.push({ x: p.x + (q.x - p.x) * u + nx * c + (h() - 0.5) * trem, y: p.y + (q.y - p.y) * u + ny * c + (h() - 0.5) * trem }); } };
+    seg(a, tip, 0); if (h() < 0.5) pts.splice(pts.length - 2, 2); seg(tip, b, 1);
+    if (h() < 0.5) { const e = pts[pts.length - 1], an = h() * 6.283, l = 8 + h() * 14; pts.push({ x: e.x + Math.cos(an) * l * 0.5, y: e.y + Math.sin(an) * l * 0.5 }, { x: e.x + Math.cos(an) * l, y: e.y + Math.sin(an) * l }); }
+    return pts; };
+  let n = 0, ve = 0, dore = 0, tri = 0; for (const th of [15, 20, 25, 30, 40, 50, 60, 75]) for (let i = 0; i < 100; i++) { const r = G.recognize(veMain(th).map(p => ({ x: p.x, y: p.y * (i % 2 ? 1.25 : 1) }))); n++; if (r.kind === 'poussee') ve++; if (r.forme) dore++; if (r.forme === 'triangle') tri++; }
+  ok(ve >= n * 0.97 && tri === 0 && dore <= 2, `des V à la main, de 15° à 75° d'ouverture : ${ve} lus « V » sur ${n}, ${tri} « triangle », ${dore} autre(s) forme(s) dorée(s)`);
+  // un V très fermé, aux deux bouts presque collés : c'est un V, et le triangle d'or reste disponible
+  const s = neuf(340), etroit = []; for (let i = 0; i <= 30; i++) etroit.push({ x: 430 + i * 0.7, y: 250 + i * 8 }); for (let i = 1; i <= 30; i++) etroit.push({ x: 451 + i * 0.7, y: 490 - i * 8 });
+  const r = G.recognize(etroit); const c = G.cast(s, r);
+  ok(r.kind === 'poussee' && c.ok && s.dorees.triangle, 'un V très fermé (10°) part comme un V, et ne gaspille pas le triangle d’or');
+  // et un vrai triangle fermé reste le triangle d'or
+  ok(G.recognize(tracer('triangle', 100, 0.3)).forme === 'triangle', 'un triangle fermé reste le triangle d’or'); }

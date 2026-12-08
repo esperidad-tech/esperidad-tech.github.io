@@ -99,7 +99,7 @@ entre30("    burst(a.x, a.y + F, 7 + Math.round(P.bw / 8), { k: 'rock', col: '#3
 # ---------- 7. les images préparées : plus rien à « cuire » (les planches sont chargées, puis recopiées) ----------
 entre30("  // les golems et Grosbec sont cuits à la taille de l'écran (on ne les recuit que si elle change vraiment)\n", "}\n// ----- particules (cailloux, poussière, étincelles) -----", "")
 rep30("${Golems.cuits} + ${Object.keys(GB.im).length} images", "${Films.prets()} planches${GB.ok ? ' + Grosbec' : ''}${Temple.pret ? ' + temple' : ''}")
-rep30("Mesures (version 29)", "Mesures (version 33)")
+rep30("Mesures (version 29)", "Mesures (version 34)")
 rep30("  if (R8.cuit > 0 || Golems.cuits !== QUAL.gc) { if (R8.cuit > 0) R8.cuit--; QUAL.gc = Golems.cuits; return; }", "  if (R8.cuit > 0) { R8.cuit--; return; }")
 i = h.index("get cuits() { return [Golems.cuits"); j = h.index("\n", i)
 h = h[:i] + "get cuits() { return [Films.prets(), GB.ok ? 1 : 0, Temple.pret ? 1 : 0]; }, get caches() { return [TEXTES.size, MOTS.size]; }, get vue() { return view(); }, get portails() { return PORTAILS; }, get tirs() { return R8.tirs; }, pk: pkDe, geste: (g, m) => { GB.g = { film: g, mir: m || 1, t0: R8.t }; }, get dpr() { return R8.dpr; } };" + h[j:]
@@ -124,7 +124,7 @@ rep30("body.plein .stage{position:fixed;inset:0;width:100vw;height:100vh;height:
 rep30('<button class="tool" id="bPlein"', '<button class="tool" id="bEcran" hidden aria-label="Remonter le bas du jeu" title="Le bas du jeu est caché ? Remonte-le">⇕</button><button class="tool" id="bPlein"')
 rep30('<canvas id="cv" aria-label="La grande salle de Grosbec"></canvas>', '<canvas id="cv" aria-label="Le temple : le parvis où le Sage protège ses amis"></canvas>')
 i = h.index('  <p>Maquette n° 29'); j = h.index('\n', i)
-h = h[:i] + "  <p>Maquette n° 33 : le combat du Sage dans le temple (la salle du Barde et de l’Alchimiste), avec les golems filmés et Grosbec filmé. Les règles sont celles de la version 29 ; les golems sortent de portails, au fond et sur les côtés.</p>" + h[j:]
+h = h[:i] + "  <p>Maquette n° 34 : le combat du Sage dans le temple (la salle du Barde et de l’Alchimiste), avec les golems filmés et Grosbec filmé. Les règles sont celles de la version 29 ; les golems sortent de portails, au fond et sur les côtés.</p>" + h[j:]
 rep30("new ResizeObserver(resize).observe(stage);", """new ResizeObserver(resize).observe(stage);
 // ----- LA PLACE DU JEU À L'ÉCRAN (repris du combat de l'Alchimiste, 5 déc. au soir : dans l'appli Claude, la page peut être plus haute
 // que ce qu'on voit — son bas passe sous la barre de l'appli). 1. On mesure la partie de la page qu'on VOIT (un IntersectionObserver le
@@ -304,4 +304,4 @@ assert 'COUPE = { x: 1290, y: 520, w: 1242, h: 1570 }' in T
 if os.path.exists(D + '/temple/images/temple.jpg'): os.remove(D + '/temple/images/temple.jpg')                    # (l'image allégée de la version 30)
 for n in [attente['img']] + ['gb-' + g + '.webp' for g in GB_GESTES]: shutil.copyfile(A + '/images/golems/' + n, D + '/temple/images/' + n)
 if os.path.exists(D + '/temple/images/grosbec-face.webp'): os.remove(D + '/temple/images/grosbec-face.webp')     # (le Grosbec de la version 30)
-print('version 33 (le temple) : temple/index.html', len(page) // 1024, 'Ko')
+print('version 34 (le temple) : temple/index.html', len(page) // 1024, 'Ko')

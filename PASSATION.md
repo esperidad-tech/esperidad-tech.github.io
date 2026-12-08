@@ -1,6 +1,11 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, vers 14 h 30 ; essai en vraie 3D : 8 décembre, 15 h 47)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 17 h 40)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**8 décembre, 17 h 40 — COMBAT DU SAGE (phase 1, enquête 10), VERSION 34, EN LIGNE, même adresse : https://claude.ai/artifact/P4QZRCMtnNvHLgPeGrZkny (version `1796747866-7aea`) — PAS ENCORE REJOUÉE PAR ROMAIN** — Romain, 17 h 26 : « À chaque fois que j'essaie de faire un V, il me dit que je fais un triangle. C'est un peu chiant. Règle-moi le souci. » Détail : LISEZ-MOI de `combat-sage` (« La version 34 ») ; Bible § 15.24.
+- **La cause** : un V assez fermé a ses deux bouts proches ; la lecture des formes dorées (version 28) le refermait et lisait un triangle ; le triangle d'or ne servant qu'une fois, tous les V suivants répondaient « déjà utilisée ».
+- **Fait** (`jeu/maquettes/combat-sage/v30/regles.py` → `logic30.js`) : le V est lu en premier, à sa forme (`veDroit`) ; une forme dorée doit être vraiment fermée, et un triangle a au moins deux coins tracés. Des V à la main de 12° à 75° : 97 à 100 % lus « V », aucun « triangle » ; les autres formes sont lues exactement comme avant. `node test-regles30.js` : 86 vérifications.
+- **⚠️ La version 29 de la salle des jeux du site a toujours ce défaut** (elle tourne sur `logic28.js`). Toujours pas de go de Romain pour la remplacer par la version du temple : **à lui redemander**.
 
 **8 décembre, 16 h 35 — PHASE 3 CONTRE RABAN, VERSION 23 : EN LIGNE, PAS ENCORE JOUÉE** (même adresse, `1796742554-3a70`) — Romain (16 h 05, à la voix, le go) :
 **le fond fermé** juste derrière la lanterne, des deux côtés ; **le potager ouvert** ; **zones plus grandes** (100 < 4 m, 75 < 7, 50 < 9, 25 < 11) ; **plus de hasard** : chaque
