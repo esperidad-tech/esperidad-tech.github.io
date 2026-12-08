@@ -2,6 +2,11 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**8 décembre, 13 h 05 — PHASE 3 CONTRE RABAN, VERSION 17 : EN LIGNE, PAS ENCORE JOUÉE** (version `1796731075-144a`, même adresse ; faite PAR-DESSUS la
+version 16 de l'autre conversation, la suite 408 gardée) — Romain (12 h 52) : dans le cristal, **un piqué toutes les 6,8 s** (avant 8,8), **six piqués**,
+**les deux derniers doublés**. Le cristal dure ~47 s ; les vidéos du corbeau s'enchaînent (la fin calme de l'une s'efface 0,8 s avant la suivante).
+`calibrer.js` refait : la 408 tient. 12/12, ~4 min. Bible **§ 18.44**. ⚠️ Deux conversations ont touché la phase 3 ce matin : toujours `git pull` avant.
+
 **8 décembre, 13 h — TOUJOURS LE MÊME COMBAT (BIBLE § 18.43), GO DE ROMAIN À 12 H 40 : PHASE 3 EN LIGNE ; PHASE 2 FAITE, ESSAI EN COURS, PAS
 ENCORE EN LIGNE** — **Phase 3 contre Raban, version 16** (`1796730705-f350`, https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q) : toujours la
 suite 408 (`regles.js` : `PARTIE_FIXE`, choisie par `tests/calibrer.js` parmi 1 000) ; plus de numéro de partie ; « Recommencer » = le même

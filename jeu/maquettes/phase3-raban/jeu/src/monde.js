@@ -1011,11 +1011,16 @@ function majCristal(S, dt) {
 // (v10) les vidéos du piqué, calées sur l'horloge du jeu (l'impact de la vidéo tombe pile sur celui des règles)
 // (v15, R 8 déc. 11 h 53 : « qu'on voie la vidéo en entier ») : toute la vidéo, de sa première image (le corbeau arrive du ciel, 2 à 2,7 s
 // avant l'impact) à sa dernière (8 s) ; sa première image est la référence : elle entre sans coupure ; à la fin, un long fondu (1 s)
-const FONDU_Q = 1.0;
+// (v16, R 8 déc. 12 h 52 : un piqué toutes les 6,8 s) une vidéo (8 s) déborde sur la suivante : la fin de l'une (calme, le corbeau est parti) s'efface
+// en fondu (0,8 s) juste avant que la suivante commence ; jamais deux piqués à l'écran en même temps (deux vidéos au plus : le piqué dédoublé)
+const FONDU_Q = 1.0, PASSE_Q = 0.8;
+const debutPique = p => Math.min(...p.quarts.map(q => p.tI - CT.piques[NOMS_Q[q]].frappe));
 function videosPique(S, cr) {
   const T = S.T, slots = [];
-  if (cr) for (const p of cr.piques) {
-    for (const q of p.quarts) { const t = CT.piques[NOMS_Q[q]]; const tv = T - p.tI + t.frappe; if (tv >= 0 && tv < t.duree - 0.04) slots.push({ q, tv, t }); }
+  if (cr) for (let i = 0; i < cr.piques.length; i++) {
+    const p = cr.piques[i], suivant = cr.piques[i + 1], finP = suivant ? debutPique(suivant) : Infinity;
+    if (T >= finP) continue;
+    for (const q of p.quarts) { const t = CT.piques[NOMS_Q[q]]; const tv = T - p.tI + t.frappe; if (tv >= 0 && tv < t.duree - 0.04) slots.push({ q, tv, t, passe: (finP - T) / PASSE_Q }); }
     if (slots.length) break;
   }
   const actifs = new Set(slots.map(o => o.q));
@@ -1024,7 +1029,7 @@ function videosPique(S, cr) {
   slots.slice(0, 2).forEach((o, i) => {
     const qv = QV[o.q]; if (!qv.ref) return;
     videoA(qv.v, o.tv);
-    const force = Math.max(0, Math.min(1, o.tv / 0.12, (o.t.duree - 0.04 - o.tv) / FONDU_Q));
+    const force = Math.max(0, Math.min(1, o.tv / 0.12, (o.t.duree - 0.04 - o.tv) / FONDU_Q, o.passe));
     if (i === 0) { fondU.uQa.value = qv.tex; fondU.uQaR.value = qv.ref; fondU.uQv.value.x = force; fondU.uQv.value.z = o.q; }
     else { fondU.uQb.value = qv.tex; fondU.uQbR.value = qv.ref; fondU.uQv.value.y = force; fondU.uQv.value.w = o.q; }
   });

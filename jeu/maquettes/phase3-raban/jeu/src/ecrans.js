@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 var P3 = window.P3, REG = P3.REG, Dessin = window.Dessin;
-var VERSION = 'contre Raban, version 16 : toujours le même combat, écrit d\'avance (8 décembre)';
+var VERSION = 'contre Raban, version 17 : six piqués du corbeau, un toutes les 6,8 s, les deux derniers doublés (8 décembre)';
 var $ = function (id) { return document.getElementById(id); };
 var cv = $('c'), ctx = cv.getContext('2d');
 var S = null, pause = false, finMontree = false, fige = false, enJeu = false;

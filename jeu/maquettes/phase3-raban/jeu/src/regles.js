@@ -65,9 +65,11 @@ var REG = {
   // (v15, R 8 déc. 11 h 51 : « on va mettre un cristal toutes les 2 minutes » ; « c'est pas grave s'il y a pas tout le monde dans les cristaux »)
   //   à 2, 4, 6 et 8 min : avec 30 coups, le combat dure 3 min 30 à 4 min 30, donc un ou deux cristaux
   cristal: {debuts: [120, 240, 360, 480], jeu: 5,    // (C) le début des quatre cristaux (± 5 s, le même hasard partout), toutes les 75 s : le premier une fois toutes les attaques connues ; le quatrième avant 6 min (d'après les robots)
-    prise: 1.6, tenu: 36, retour: 2.0,              // (v15) 36 s (avant : 25) : les vidéos du corbeau se voient en entier (8 s chacune), il faut 8,8 s entre deux piqués              // (R) environ 25 s dans le cristal ; (C) 1,6 s pour l'enfermer, 2 s pour que Raban revienne
-    premier: 3.0, annonce: 4.0, entre: 4.8,         // (v15) 4,8 s de calme entre deux (avant : 1,2) : une vidéo de corbeau finit avant que la suivante commence         // (C) le premier piqué annoncé 3 s après le début ; 4 s entre ce que voit le prisonnier et le piqué ; 1,2 s de calme entre deux
-    piques: 4, doubles: [0, 1, 1, 2],               // (R) quatre piqués par cristal ; « de temps en temps il se dédouble » : (C) aucun au premier cristal, puis 1, 1, 2
+    prise: 1.6, tenu: 43.6, retour: 2.0,            // (v15) 36 s (avant : 25) ; (v16) 43,6 s : six piqués, le dernier 4,2 s avant que le cristal éclate              // (R) environ 25 s dans le cristal ; (C) 1,6 s pour l'enfermer, 2 s pour que Raban revienne
+    premier: 3.0, annonce: 4.0, entre: 2.8,         // (v15) 4,8 s de calme entre deux (avant : 1,2) ; (v16, R 8 déc. 12 h 52 : « les attaques, elles mettent trop
+                                                    // de temps entre chaque attaque […] réduis de 2 secondes ») 2,8 s : un piqué toutes les 6,8 s (avant 8,8)         // (C) le premier piqué annoncé 3 s après le début ; 4 s entre ce que voit le prisonnier et le piqué ; 1,2 s de calme entre deux
+    piques: 6, doubles: [2, 2, 2, 2],               // (R) quatre piqués par cristal ; « de temps en temps il se dédouble » : (C) aucun au premier cristal, puis 1, 1, 2
+                                                    // (v16, R 8 déc. 12 h 52 : « fais en sorte qu'il y ait 6 attaques. Et à la fin, les 2 dernières, tu fais des doubles zones ») : 6, les 2 dernières doublées
     degats: 60, marge: 0.8,                         // (v13, R 8 déc. 11 h 18 : « je préfère qu'on one-shot plutôt que 60 dégâts ») : le piqué TUE d'un coup (degats ne sert plus) ; (R) le rond dépasse un peu du quart
     // (v12, R 8 déc. 9 h 43 : « je veux qu'elles soient rondes […] tout le quart soit rempli […] c'est pas grave si ça déborde ») un ROND par quart :
     // le plus petit rond qui couvre tout le sol marchable du quart (x, y, rayon en m) ; il déborde sur les quarts voisins

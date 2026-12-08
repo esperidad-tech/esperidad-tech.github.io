@@ -9187,3 +9187,27 @@ tirer, où il faut bouger, qui doit être protégé par le bouclier ».
 - **[C, à valider en jouant]** : 3 s pour rattraper une attaque en retard ; le temps que dure un coup de poing (6 s) et une main (glace 14 s,
   feu 10 s) dans l'écriture de la partition ; la phase 2 n'a pas été « calibrée » sur plusieurs suites comme la phase 3 (pas de pilote qui la
   joue en entier) : c'est la suite n° 1, aux mêmes règles qu'avant.
+
+### 18.44 La phase 3 contre Raban, version 17 : six piqués du corbeau par cristal, un toutes les 6,8 s, les deux derniers doublés (8 décembre, 12 h 52 → 13 h 05) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796731075-144a`, faite sur la version 16 de § 18.43) ; PAS ENCORE JOUÉE PAR ROMAIN
+
+**Romain (12 h 52)** : « **quand il y a la phase de cristal, je trouve que les attaques, elles mettent trop de temps entre chaque attaque […]
+réduis de 2 secondes et fais en sorte qu'il y ait 6 attaques. Et à la fin, les 2 dernières, tu fais des doubles zones.** »
+
+**RÈGLES (R, elles font foi)** :
+1. **Un piqué toutes les 6,8 s** dans le cristal (avant 8,8 s) : `entre` 2,8 s (le prisonnier voit toujours son rond 4 s avant).
+2. **Six piqués par cristal** (avant quatre), **les deux derniers doublés**, à chaque cristal (avant : 0, 1, 1, 2 doublés selon le cristal).
+
+**Ce que ça entraîne (C)** :
+- **Le cristal dure plus longtemps : environ 47 s** (avant 40) : `tenu` 43,6 s (le dernier piqué 4,2 s avant que le cristal éclate).
+- **Les vidéos du corbeau (8 s) débordent l'une sur l'autre** : la fin de chacune (calme, le corbeau est déjà parti) s'efface en fondu (0,8 s)
+  juste avant que la suivante commence ; on en voit 6,2 à 7,4 s sur 8 (l'arrivée du ciel, le choc, l'explosion, la fumée qui retombe). Jamais
+  deux piqués à l'écran en même temps. Si Romain voit encore « une coupure », c'est là.
+- **Le combat écrit d'avance (§ 18.43, suite 408) est gardé** : `tests/calibrer.js` refait avec les six piqués : 90 suites bien mêlées, 76
+  toujours gagnées ; la 408 reste bien mêlée, toujours gagnée et au milieu (pilote bon 4 min 01, moyen 4 min 06 ; la plus au milieu serait
+  la 270, à 4 s près : pas la peine de changer le combat choisi).
+
+**Mesures** : `node tests/regles.js verif` : 9 256 vérifications, aucun souci ; `parties=12` (suite 408) : 12 sur 12, 3 min 59 en moyenne
+(pilote moyen : 12 sur 12, 3 min 59). Le premier cristal (2 min) : piqués à 7, 13,8, 20,6, 27,4 s, puis deux doublés à 34,2 et 41 s.
+**Pas vérifié** : un vrai téléphone ; le fondu entre deux vidéos regardé en vrai (calculé seconde par seconde seulement).
+
+**Fichiers** : `regles.js` (`REG.cristal.tenu/entre/piques/doubles`) ; `monde.js` (`videosPique` : `debutPique`, `PASSE_Q`) ; `ecrans.js` (version).

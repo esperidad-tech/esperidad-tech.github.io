@@ -1,7 +1,14 @@
-# La phase 3 contre Raban — LE JEU EN 3D, VERSION 15 : TROIS CŒURS, RABAN À 30 COUPS, LE CORBEAU EN ENTIER (8 décembre 2026, en ligne à 12 h 20 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
+# La phase 3 contre Raban — LE JEU EN 3D, VERSION 17 : SIX PIQUÉS DU CORBEAU (8 décembre 2026, en ligne à 13 h 05 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796728211-fd85`**, 8 déc. 12 h 20).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796731075-144a`**, 8 déc. 13 h 05).
+
+**8 déc. 13 h 05 — VERSION 17 : SIX PIQUÉS** (R, 12 h 52 : « réduis de 2 secondes […] 6 attaques […] les 2 dernières, des doubles zones ») — Bible § 18.44.
+En ligne : version `1796731075-144a`.
+- `src/regles.js` : `REG.cristal` `entre` 2,8 (un piqué toutes les 6,8 s), `piques` 6, `doubles` [2, 2, 2, 2], `tenu` 43,6.
+- `src/monde.js` : `videosPique` — chaque piqué s'efface en fondu (`PASSE_Q` 0,8 s) juste avant que le suivant commence (`debutPique`) : la fin calme de
+  sa vidéo (8 s) n'est plus montrée quand le suivant arrive ; un seul piqué à la fois (deux vidéos au plus).
+- `tests/calibrer.js` refait : la 408 tient (bon 241 s, moyen 246 s ; la 270 serait la plus au milieu, à 4 s près).
 
 **8 déc. 13 h — VERSION 16 : TOUJOURS LE MÊME COMBAT** (R, 12 h 36 → 12 h 40 : « que ça soit toujours le même combat, avec les mêmes attaques
 qui s'enchaînent, avec un ordre défini » ; « le côté hasard, c'est calculé à l'avance » ; « go […] que tout soit calibré ») — Bible § 18.43.
