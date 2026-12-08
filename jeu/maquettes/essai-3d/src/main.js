@@ -3714,6 +3714,7 @@ function demarrerCombat(tiers, sansRecharger) {
   tiers = tiers || 1; if (!NUIT || PIST || !armure.m) return false;
   if (!sansRecharger && !(p2Calme() && !P2.actif && (tiers === 3 || !crev.ouvert))) { p2Recharger(tiers); return false; }
   p2Go0();   // (le bouton du départ : le GO du premier tiers, en même temps sur les quatre tablettes)
+  if (DEP.goT && performance.now() - DEP.goT < 15000) P2.go = DEP.goT; DEP.goT = 0;   // (8 déc. : si les films ont pris un instant après GO, l'heure commune part quand même du toucher)
   if (window.__pilote) P2.aQuatre = !!window.__aQuatre;   // (les essais pilotés (outils/essai_*.py) jouent en essai seul, avec le faux Pisteur, sauf window.__aQuatre)
   Object.assign(P2, { actif: true, pause: false, fini: false, tiers: tiers - 1, phase: 'combat', t: 0, derniers: [], cotes: [], reserve: 0, bulleT: 0, symbole: null, cri: null,
     code: { ouvert: false, saisie: [], ralenti: 0 }, debutTiers: 0, stats: { tiers: [], morts: 0 }, journal: [] });
@@ -3732,7 +3733,21 @@ function demarrerCombat(tiers, sansRecharger) {
    dessins préparés ; puis « Prêt ! » et le bouton jaune « GO ! » (au « 3, 2, 1… GO ! » du Pisteur, comme entre deux tiers). Toucher GO ouvre
    le son ; le combat part, avec sa musique et « Approchez… ». Au bout de 40 s, s'il manque encore un film ou un son, on peut partir quand même
    (l'armure, elle, doit être là). */
-const DEP = { ouvert: false, tiers: 1, t0: 0, pret: false, part: 0, relance: 0 };
+const DEP = { ouvert: false, tiers: 1, t0: 0, pret: false, part: 0, relance: 0, geste: false, part2: false, goT: 0 };
+/* (Romain, 8 déc., 15 h 19 : « il y a eu l'écran de chargement, ça a duré longtemps d'ailleurs. Et après, quand j'ai lancé le combat, les
+   vidéos ne se lançaient pas […] il y avait des ralentissements ») Sa tablette refuse de lancer un film tant qu'on ne l'a pas lancé une
+   première fois PENDANT un toucher (iPad, Safari, mode économie d'énergie). Les films de l'écran de chargement, lancés « tout seuls », ne
+   partaient donc jamais : l'écran attendait 40 s pour rien, et pendant le combat aucun film ne tournait. Imité sur l'ordinateur
+   (outils/essai_films_ipad.py : 8 refus, aucun film). Maintenant : chaque toucher avant le combat (« Combat », GO, l'écran lui-même) lance
+   et arrête aussitôt chaque film — il est « débloqué » pour toute la partie. */
+function debloquerFilms() {   // (à appeler DANS un toucher)
+  if (!NUIT || PIST || COMBAT || window.__pilote) return;   // (les essais pilotés mènent les films eux-mêmes)
+  for (const V of filmsDuCombat()) { const el = V.el; if (el.__debloque || !el.src) continue;
+    if (!el.paused) { el.__debloque = true; continue; }
+    try { const t = performance.now(), pr = el.play(); el.__debloque = true;
+      if (pr && pr.then) pr.then(() => { DEP.geste = true; if (!V.parti && performance.now() - t < 3000 && !(P2.actif && el === videoEl && vg.t >= 0)) { el.pause(); try { el.currentTime = 0; } catch (_) {} } }).catch(() => { el.__debloque = false; }); } catch (_) {}
+  }
+}
 function filmsDuCombat() {
   if (!NUIT) return [];
   const L = [videoEl, CP.ecl && CP.ecl.el, ...(CP.zones ? Object.values(CP.zones).map(z => z.el) : [])].filter(Boolean).map(el => ({ el }));
@@ -3740,14 +3755,14 @@ function filmsDuCombat() {
 }
 const filmPret = V => !!(V.el.src && V.el.readyState >= 2);
 function amorcerFilm(V) {   // (le lancer et l'arrêter aussitôt sur sa première image : sur tablette, un film n'a pas d'image tant qu'il n'a pas joué)
-  if (window.__pilote || !V.el.src || filmPret(V)) return;
+  if (window.__pilote || !V.el.src || filmPret(V) || !V.el.__debloque) return;   // (pas encore débloqué par un toucher : inutile d'essayer, la tablette refuserait)
   if (V.tex && V.poser) { amorcer(V); return; }
   try { const el = V.el, pr = el.play(); if (pr && pr.then) pr.then(() => { el.pause(); el.currentTime = 0; }).catch(() => {}); } catch (_) {}
 }
 function ouvrirDepart(tiers) {
   tiers = tiers || 1; if (!NUIT || PIST || P2.actif) return false;
   if (!(p2Calme() && (tiers === 3 || !crev.ouvert))) { p2Recharger(tiers); return false; }   // (quelque chose traîne d'un essai : une page neuve d'abord)
-  Object.assign(DEP, { ouvert: true, tiers, t0: performance.now(), pret: false, part: 0, relance: 0 }); avancerDepart(); return true;
+  Object.assign(DEP, { ouvert: true, tiers, t0: performance.now(), pret: false, part: 0, relance: 0, part2: false }); debloquerFilms(); avancerDepart(); return true;   // (« Combat » est un toucher : les films sont débloqués tout de suite)
 }
 function avancerDepart() {
   if (!DEP.ouvert) return;
@@ -3757,10 +3772,15 @@ function avancerDepart() {
   const chaud = !!(REP.chaud && T2.chaud === 2);
   const maint = performance.now(), depuis = (maint - DEP.t0) / 1000;
   if (maint > DEP.relance) { DEP.relance = maint + 2000; for (const V of films) amorcerFilm(V); }   // (toutes les 2 s, les films qui n'ont pas encore d'image)
-  const baseOk = base.every(Boolean), tout = baseOk && nf === films.length && films.length >= 14 && sonsPrets() && chaud;
+  const baseOk = base.every(Boolean), filmsOk = nf === films.length && films.length >= 14, tout = baseOk && filmsOk && sonsPrets() && chaud;
+  if (DEP.part2) {   // (GO touché : les films viennent d'être débloqués ; le combat part dès qu'ils ont une image — 4 s au plus —, à l'heure du GO)
+    if (filmsOk || maint - DEP.goT > 4000) { DEP.ouvert = false; DEP.part2 = false; dessinerDepart(); demarrerCombat(DEP.tiers, true); }
+    else dessinerDepart();
+    return;
+  }
   DEP.part = Math.round(100 * (0.3 * base.filter(Boolean).length / base.length + 0.3 * (films.length ? nf / Math.max(14, films.length) : 0) + 0.3 * sons + 0.1 * (chaud ? 1 : 0)));
   DEP.manque = { base: base.map(Number).join(''), films: nf + '/' + films.length, sons: SONS.charges + '+' + SONS.rates + '/' + SONS.aCharger, chaud };
-  const etait = DEP.pret; DEP.pret = tout || (baseOk && depuis > 40);
+  const etait = DEP.pret; DEP.pret = tout || (baseOk && sonsPrets() && chaud && !DEP.geste) || (baseOk && depuis > 25);   // (sans toucher encore — une page neuve —, les films ne peuvent pas se préparer : GO les débloquera)
   if (DEP.pret && !etait) { DEP.part = 100; DEP.pretA = +depuis.toFixed(1); DEP.complet = tout; }
   if (DEP.pret && window.__pilote && !window.__avecDepart) { lancerDepart(); return; }   // (les essais pilotés partent seuls)
   dessinerDepart();
@@ -3768,15 +3788,16 @@ function avancerDepart() {
 function dessinerDepart() {
   const d = $$('depart'); if (!d) return; d.style.display = DEP.ouvert ? 'flex' : 'none'; if (!DEP.ouvert) return;
   const ti = $$('dTitre'), tx = $$('dTexte'), go = $$('dGo'), br = $$('dBarre');
-  if (ti) ti.textContent = DEP.pret ? 'Prêt !' : 'Chargement…';
+  if (ti) ti.textContent = DEP.part2 ? 'C\u2019est parti !' : DEP.pret ? 'Prêt !' : 'Chargement…';
   if (tx) tx.textContent = DEP.pret ? 'Quand le Pisteur crie « 3, 2, 1… GO ! », tout le monde commence en même temps.' : 'Grosbec astique son armure… Patience, il est vieux.';
-  if (go) go.style.display = DEP.pret ? '' : 'none';
-  if (br) { br.parentElement.style.display = DEP.pret ? 'none' : ''; br.style.width = DEP.part + '%'; }
+  if (go) go.style.display = DEP.pret && !DEP.part2 ? '' : 'none';
+  if (br) { br.parentElement.style.display = DEP.pret && !DEP.part2 ? 'none' : ''; br.style.width = (DEP.part2 ? 100 : DEP.part) + '%'; }
 }
-function lancerDepart() {   // (le bouton GO : ce toucher ouvre le son de la tablette ; le combat part)
-  if (!DEP.ouvert || !DEP.pret) return false;
-  DEP.ouvert = false; dessinerDepart(); sonInit();
-  return demarrerCombat(DEP.tiers, true);
+function lancerDepart() {   // (le bouton GO : ce toucher ouvre le son et débloque les films ; le combat part à l'heure du GO)
+  if (!DEP.ouvert || !DEP.pret || DEP.part2) return false;
+  sonInit(); debloquerFilms(); DEP.goT = performance.now();
+  const films = filmsDuCombat(); if (window.__pilote || (films.length >= 14 && films.every(filmPret))) { DEP.ouvert = false; dessinerDepart(); return demarrerCombat(DEP.tiers, true); }
+  DEP.part2 = true; dessinerDepart(); return true;
 }
 function lireDepart() { try { const t = ['#dTitre', '#dTexte'].map(q => (document.querySelector(q) || {}).textContent || '').join(' '); speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[«»]/g, '')); u.lang = 'fr-FR'; u.rate = 0.95; speechSynthesis.speak(u); } catch (_) {} }
 function arreterCombat() { P2.actif = false; document.body.classList.remove('combat'); p2Recharger(0); }   // (retour à la page d'essai du Barde, toute neuve)
@@ -4390,7 +4411,7 @@ function poser(nom, t) {   // (essai) un seul mouvement, à un instant donné
   for (const n in actions) { actions[n].play(); actions[n].setEffectiveWeight(n === nom ? 1 : 0); actions[n].timeScale = 0; }
   actions[nom].time = t; melangeur.update(0); MOD.updateMatrixWorld(true); const r = piedsModele(); for (const n of ['LeftUpLeg', 'LeftLeg', 'Hips']) { const o = MOD.getObjectByName(n); r[n + '_q'] = o.quaternion.toArray(); r[n + '_p'] = o.position.toArray(); } r.pistes = actions[nom].getClip().tracks.slice(0, 6).map(k => k.name); r.nbPistes = actions[nom].getClip().tracks.length; r.duree = actions[nom].getClip().duration; return r;
 }
-window.__essai = { DEP, ouvrirDepart, lancerDepart, SONS_PRETS: () => sonsPrets(), PART, p2Partition, THREE, rendu, scene, coupDevant, ROC, lancerRochers, etourdir, sonVoix, sonReaction, partirGo, sonNappe, sonNappeFin, NOMS_VRAIS, etape, QUAL, regler, ETI, etinc, LANCE, cercleSort, ARM, FORME, dansRayon, toucheArmure, SONS, son, sonInit, sonRegler, sonMesure, NOMS_SONS, sonBoucle, sonArret, longueurSaut, SAUT_PLUS, armure, ZN, MAINS, OR, ORBE, HM, T2, RECEP, P2, P2R, T3, SYMS, demarrerCombat, p2Eligibles, p2Tirer, p2Intervalle, entrerBulle, pisteurCrie, ouvrirCode, fermerCode, taperCode, reussirCode, tiersSuivant, lancerDoigts, lancerRayon, lancerCoque, lancerDanse, surDoigt, anneauDe, briserCristaux, p2Calme, blesserArmure, retirerOrbe, finCoque, finRayon, pretAChaud: () => !!(REP.chaud && T2.chaud === 2), garderProgrammes, lancerMain, lancerOrbe, exploserOrbe, impulsionOrbe, oterOrbe, peutMain, peutOrbe, dansZone, distZone, blesser, chocArmure, piliersM: piliers, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, formeAbri, abriEn: (x, y) => abrite(x, y), abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
+window.__essai = { DEP, ouvrirDepart, lancerDepart, filmsDuCombat, VID, SONS_PRETS: () => sonsPrets(), PART, p2Partition, THREE, rendu, scene, coupDevant, ROC, lancerRochers, etourdir, sonVoix, sonReaction, partirGo, sonNappe, sonNappeFin, NOMS_VRAIS, etape, QUAL, regler, ETI, etinc, LANCE, cercleSort, ARM, FORME, dansRayon, toucheArmure, SONS, son, sonInit, sonRegler, sonMesure, NOMS_SONS, sonBoucle, sonArret, longueurSaut, SAUT_PLUS, armure, ZN, MAINS, OR, ORBE, HM, T2, RECEP, P2, P2R, T3, SYMS, demarrerCombat, p2Eligibles, p2Tirer, p2Intervalle, entrerBulle, pisteurCrie, ouvrirCode, fermerCode, taperCode, reussirCode, tiersSuivant, lancerDoigts, lancerRayon, lancerCoque, lancerDanse, surDoigt, anneauDe, briserCristaux, p2Calme, blesserArmure, retirerOrbe, finCoque, finRayon, pretAChaud: () => !!(REP.chaud && T2.chaud === 2), garderProgrammes, lancerMain, lancerOrbe, exploserOrbe, impulsionOrbe, oterOrbe, peutMain, peutOrbe, dansZone, distZone, blesser, chocArmure, piliersM: piliers, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, formeAbri, abriEn: (x, y) => abrite(x, y), abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
 /* le combat du Pisteur en 3D (2 décembre) : ce que combat-pisteur-3d/src/rendu3d.js utilise du moteur de l'essai */
 if (COMBAT) {
   window.V3 = { ecran: window.__essai.ecran,
@@ -4401,4 +4422,5 @@ if (COMBAT) {
 }
 
 /* le son : les navigateurs n'en laissent sortir aucun avant le premier toucher — c'est lui qui le réveille (le choix du héros, « ▶ Combat », le pouce…) */
-if (NUIT && !PIST && !COMBAT) { sonPrepare(); for (const ev of ['pointerdown', 'touchend', 'keydown']) addEventListener(ev, sonInit, { capture: true, passive: true }); }   // (7 déc. : préparé pendant le chargement ; le premier toucher ne fait que le réveiller)
+if (NUIT && !PIST && !COMBAT) { sonPrepare(); for (const ev of ['pointerdown', 'touchend', 'keydown']) addEventListener(ev, sonInit, { capture: true, passive: true });
+  for (const ev of ['touchend', 'click', 'keydown']) addEventListener(ev, () => { if (!P2.actif || DEP.ouvert) debloquerFilms(); }, { capture: true, passive: true }); }   // (8 déc. : les films aussi — un toucher, pas un appui, pour Safari)   // (7 déc. : préparé pendant le chargement ; le premier toucher ne fait que le réveiller)

@@ -1288,6 +1288,27 @@ Romain, par écrit, 16 h 14, après avoir rejoué la version de 15 h 49 : « La 
   préparé en cours de jeu) ; photos : `captures/retours-6dec/2-*.jpg`, `7-*.jpg`. **Pas vérifié** : sur un vrai téléphone ; la
   difficulté du deuxième tiers avec deux orbes (personne n'y a joué).
 
+### Les films débloqués par un toucher (8 décembre ; en ligne à 15 h 47, version 1796741215-5fb9)
+
+Romain, 15 h 19 : « Non, ça marche toujours pas. Là, il y a eu l'écran de chargement. Ça a duré longtemps d'ailleurs. Et après, quand j'ai lancé
+le combat, les vidéos ne se lançaient pas. Par contre, j'avais le discours de début de Grosbec, ça c'est bon. Mais les vidéos n'étaient pas
+lancées, il y avait des ralentissements. »
+- **La cause** : sa tablette refuse de lancer un film tant qu'il n'a pas été lancé une première fois PENDANT un toucher (Safari sur iPad, et
+  surtout en mode économie d'énergie ; Safari ne prépare pas non plus l'image d'un film qui n'a jamais joué). L'écran de chargement lançait
+  les films « tout seul » : refusé → il attendait ses 40 s pour rien ; puis, en combat, chaque film était refusé. Imité sur l'ordinateur
+  (`outils/essai_films_ipad.py` : play() refusé hors d'un toucher, pas d'image avant d'avoir joué) : sur la version de 15 h 15, **aucun film
+  n'a tourné** (8 refus).
+- **Le correctif** (`debloquerFilms`) : dans le toucher de « Combat », de « GO », et de tout toucher avant le combat (page neuve), chaque
+  film est lancé et arrêté aussitôt sur sa première image : il est débloqué pour toute la partie. L'écran de chargement ne relance plus que
+  les films déjà débloqués. Page neuve (aucun toucher encore) : « Prêt ! » dès que l'armure, les sons et les dessins sont là ; GO débloque les
+  films et le combat part dès qu'ils ont une image (4 s au plus), l'heure commune comptée depuis le toucher (`DEP.goT`). Au bout de 25 s
+  (au lieu de 40), GO apparaît quand même.
+- **Vérifié** sous la règle de l'iPad : par « Combat », prêt en 3,4 s, 16/16 films, le combat part 0,2 s après GO, et les films tournent
+  (coups de poing, éclairs, cristaux qui tombent, fournaise, vague) ; page neuve : « Prêt ! » en 4,7 s, le combat 0,7 s après GO, les films
+  tournent ; sans la règle : pareil. `essai_depart.py` et `essai_pause_reparation.py` : bons. Les essais pilotés ne débloquent rien (ils mènent
+  les films eux-mêmes). **Pas vérifié** sur la tablette de Romain.
+- ⚠ Pour les autres pages (phase 2 du Pisteur, phase 3) : elles lancent sûrement leurs films de la même façon ; même cause possible.
+
 ### L'écran de départ : tout se charge avant le GO (8 décembre ; en ligne à 15 h 15, version 1796739305-35d1)
 
 Romain, 14 h 58 : « À chaque fois que je lance le combat, ça marche pas bien. Les vidéos se chargent pas, il y a des problèmes. Même la voix de

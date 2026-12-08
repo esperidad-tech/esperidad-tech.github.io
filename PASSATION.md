@@ -1,4 +1,4 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, vers 14 h 30 ; essai en vraie 3D : 8 décembre, 15 h 15)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, vers 14 h 30 ; essai en vraie 3D : 8 décembre, 15 h 47)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
@@ -154,6 +154,13 @@ GitHub : commit `c5e1a6d`. **Attendu de Romain** : les sons et la voix lui plais
 **Droits des sons (Romain, 8 déc. 0 h 20)** : on garde les sons Epidemic Sound tant que le jeu reste familial ; **avant toute vente**, ils ne
 sont très probablement pas couverts (abonnement Business d'Epidemic Sound, ou les refaire avec des banques pour jeux comme Sonniss) —
 Bible § 18.35.
+
+**8 décembre, 15 h 47 — ESSAI EN VRAIE 3D : LES FILMS DÉBLOQUÉS PAR UN TOUCHER (EN LIGNE, version `1796741215-5fb9`)** — l'iPad de Romain
+refuse play() sur un film jamais lancé pendant un toucher (et ne lui prépare pas d'image) : `debloquerFilms` (dans les touchers de « Combat »,
+GO, et tout toucher avant le combat) lance et arrête chaque film ; page neuve : GO débloque, le combat part dès que les films ont une image (4 s
+au plus, `DEP.part2`, heure commune `DEP.goT`). Essai : `outils/essai_films_ipad.py` (imite la règle : `page` = page neuve, `tel` = sans la
+règle). ⚠ **Pour les conversations des phases 2 (Pisteur) et 3 (Raban)** : leurs pages lancent sûrement leurs films hors d'un toucher — même
+panne probable sur l'iPad de Romain ; même remède (un toucher qui lance et arrête chaque film avant le combat).
 
 **8 décembre, 15 h 15 — ESSAI EN VRAIE 3D : L'ÉCRAN DE DÉPART, TOUT SE CHARGE AVANT LE GO (EN LIGNE, version `1796739305-35d1`)** —
 « Combat » (et toute page neuve : « Rejouer », « Tiers 2 ») ouvre `#depart` : « Chargement… » + barre, attend armure, 16 films (amorcés), 170
