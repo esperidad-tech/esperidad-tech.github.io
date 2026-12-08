@@ -26,6 +26,30 @@ au petit greffon `images_par_img` de `src/main.js`. Les `.glb` sont gardés dans
 Pour vérifier avant de publier : `python3 serveur_csp.py <dossier> 8766` (un serveur qui imite ces
 règles) puis `python3 voir_csp.py`.
 
+## ⚠ Les quatre phases 2 reliées : la partition commune (8 décembre, 10 h 50 ; en ligne, version `1796724539-614f`) — fait par la conversation de la phase 2 du Pisteur
+
+Romain, 8 déc., 9 h 55, à la voix : « il faut que la phase 2 du Pisteur soit reliée avec la phase 2 des autres ; le même timer pour les
+flammes, exactement » ; « je veux vraiment que les 4 phases 2 soient reliées ». Les tablettes ne se parlent pas : elles partent ensemble
+(« ▶ Combat », puis le GO de chaque tiers) et lisent **`src/partition.js`** (importé par `main.js` ; la page du Pisteur le recopie) :
+- l'heure : **les secondes vraies depuis le GO** (`P2.go`, `P2.hor`, `p2Go0`) — pas `P2.t`, qui ralentit au code ; en essai piloté
+  (`window.__pilote`), elle avance avec le jeu ;
+- tiers 1 et 2 : **les cristaux et la vague ne sont plus tirés au hasard** : `p2Partition()` les lance à leur heure (cristaux à 8 s, vague
+  5 s après, puis une vague toutes les 21 à 29 s) ; `p2Eligibles` ne les propose plus (sauf `window.__p2Force`, pour les essais) ; de 5 s
+  avant les cristaux jusqu'à la vague, rien d'autre ne part (`p2Reserve`) ; si les cristaux sont lancés mais pas encore plantés (appareil
+  qui rame), la vague les attend jusqu'à 8 s ; un rendez-vous manqué de plus de 2,5 s passe (sous la bulle, en pause) ;
+- tiers 3 : **la danse** à 44 s puis toutes les 80 s (avant : `T3.tD`) ; un essai qui met `T3.tD` à 9999 la coupe toujours ;
+  `P2.prochaine ≥ 900` coupe aussi cristaux et vague ;
+- **les codes** : le symbole de chaque héros (`symboles[window.QUI]`, ce que la console du Pisteur attend) et le code du Pisteur (`pisteur`,
+  ce que `taperCode` attend) viennent de la partition ; le hasard vient de la date du jour ;
+- **« 👥 À quatre » / « 🧍 Essai seul »** (`#bMode`, à gauche de « ▶ Combat » ; `P2.aQuatre`, retenu sur l'appareil) : à quatre, pas de faux
+  Pisteur, le bouton « Code » est à côté du symbole dès la bulle (`#bCode2`) ; **les essais pilotés jouent en essai seul** (sauf `window.__aQuatre`).
+- Essais : `outils/essai_partition.py` (les heures, les codes, à quatre) ; `essai_phase2.py t1 t2 t3`, `essai_pause_reparation.py`,
+  `essai_tiers2.py`, `essai_danse_main.py` passent ; `essai_retours.py` : il manquait le GO après le code (corrigé dans l'essai) ; un de ses
+  contrôles rate encore (« les étincelles retombent en une seconde » après la danse : 11 encore en l'air) — sans doute les braises de sa main
+  levée (7 déc.), pas la partition : à vérifier par la conversation de l'essai.
+- **Pour la conversation de l'essai** : si vous touchez au tirage, aux cristaux, à la vague ou à la danse, gardez la partition (sinon la
+  nappe de feu du Pisteur ne tombe plus avec votre vague). `PIED.frappe + 0,25` doit rester égal à `R.depart` de la partition (1,03 s).
+
 ## Comment le Barde 3D a été fait (Higgsfield, environ 71 crédits)
 
 1. Une image propre du Barde en trois vues (face, profil, dos) avec Nano Banana 2 (4 crédits) :

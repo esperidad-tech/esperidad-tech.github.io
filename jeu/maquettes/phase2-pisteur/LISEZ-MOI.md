@@ -8,7 +8,8 @@ ne faut pas faire d'erreur » ; « les vagues d'ennemis arrivent au fur et à me
 « un temple un peu blanc, très luxueux »**, **provisoire** (« dès que je rajoute des crédits à Higgsfield, on la fera par Higgsfield »).
 Tout le reste vient de la Bible : § 18.4 (« le jeu du Pisteur »), § 18.14 (point 11), § 18.24.
 
-**En ligne, page à part, hors du jeu : https://claude.ai/artifact/AWFxFMk7sDBrSiY3Ehipfy** (version 3, `1796579187-d6c4`, 6 décembre,
+**En ligne, page à part, hors du jeu : https://claude.ai/artifact/AWFxFMk7sDBrSiY3Ehipfy** (version 4, `1796724518-7a09`, 8 décembre,
+vers 10 h 50 : reliée aux trois de devant, la rivière de lave, Grosbec abîmé — voir « Les quatre phases 2 reliées » ; version 3, `1796579187-d6c4`, 6 décembre,
 vers 19 h 05 : la nappe de feu, les lumières, la danse, la console, les gardes à l'abri — les retours de Romain de 17 h 56 ; version 2,
 `1796574059-639d`, 17 h 20 : la salle peinte par Higgsfield ; version 1, `1796567550-5e68`, 15 h 32 : le temple de Blender). Les modèles (Pisteur, golems, armure) y sont recopiés côté serveur depuis la page du combat du Pisteur en 3D et celle de l'essai.
 
@@ -93,6 +94,45 @@ Romain, 16 h 55 : « J'ai des crédits, génère la salle. »
 - **Vérifié** : le Pisteur à moitié caché derrière une colonne, le cristal, un paravent ; les 32 règles (`tests/p2regles.py`).
   **Pas vérifié à la main, objet par objet** : les contours trouvés par GrabCut (quelques pixels de flou par endroits : les lanternes,
   les vasques). Si Romain préfère faire ses découpes à la main (comme pour la salle de la phase 1), un calque par objet suffit.
+
+## Les quatre phases 2 reliées (8 décembre, 9 h 55 → 10 h 50) — version 4
+
+Romain, à la voix : « il faut que la phase 2 du Pisteur soit reliée avec la phase 2 des autres ; il faut le même timer pour les flammes,
+donc ça arrive beaucoup plus souvent ; exactement le même timer » ; les symboles reçus de ceux de devant : « il ne les note pas : il attend
+d'être devant la console et il redemande à tout le monde ; il n'y a rien à faire » ; « dès qu'il a détruit Grosbec, il y a tout qui
+s'arrête ; tout le monde doit se resynchroniser : on attend que tout le monde ait tapé le code, et ils tapent sur le bouton GO en même
+temps » (il a d'abord pensé à un menu déroulant pour garder le code, puis : « j'ai rien dit, on enlève le menu déroulant ») ; « il faut
+Grosbec abîmé en tiers 2 » ; la nappe : « tu as mélangé les deux : utilise la vidéo […] comme de la lave qui passe autour des éléments, une
+rivière de feu ; après, fais disparaître le feu petit à petit, par une transition du haut vers le bas, pas une ligne droite : une courbe
+toute biscornue » ; « je veux vraiment que les 4 phases 2 soient reliées ».
+- **La partition commune** (`../essai-3d/src/partition.js`, la même pour les deux pages ; ici, recopiée en tête de `jeu.js`) : les
+  tablettes ne se parlent pas ; elles partent ensemble (le bouton de départ, puis le GO de chaque tiers) et lisent à la même seconde,
+  comptée en **secondes vraies depuis le GO** (pas le temps du jeu), la même chose : tiers 1 et 2, les cristaux à 8 s puis **la vague
+  5 s après** (chez ceux de devant), qui est **la nappe de feu ici 1,03 s plus tard** (quand le feu quitte le palier de Grosbec) ; puis une
+  vague toutes les 21 à 29 s ; tiers 3, **la danse à 44 s, puis toutes les 80 s** ; **les codes** : le symbole du Barde, du Sage et de
+  l'Alchimiste (ce que la console attend, dans cet ordre) et **le code du Pisteur** (ce qu'eux tapent). Le hasard vient de la date du jour :
+  le même sur les quatre tablettes, un autre demain. Un rendez-vous manqué de plus de 2,5 s (en pause…) passe.
+- **Le départ** : « 👥 À quatre » ou « 🧍 Essai tout seul » à côté du bouton jaune (retenu sur l'appareil). **À quatre** : personne ne crie à
+  sa place ; la console attend toujours (on lui dit les symboles) ; le rai de lumière et le rond au bord de l'écran (avec les trois têtes)
+  montrent la console. **Essai tout seul** : le faux devant crie leurs symboles (réglable dans la pause), les flèches au sol mènent à la console.
+- **L'armure cassée (200 points)** : **tout se fige** (les gardes, les escouades, le feu) ; au milieu, « 📣 Crie ton code à tes amis ! »,
+  ses trois symboles, « Quand ils l'ont tous tapé : « 3, 2, 1… GO ! » », un 🔊, le **bouton jaune GO**. GO : l'heure du tiers repart ;
+  Grosbec se relève (2,2 s, comme chez ceux de devant) ; le tiers suivant. Au troisième tiers, GO : il tombe, la fin.
+- **La nappe** : **la vidéo de la rivière de lave, telle quelle** (Seedance `b13cbde7`) : plus de flammes ajoutées par-dessus ; quand la
+  salle est pleine, elle défile deux fois moins vite et **un rideau** l'efface **du haut vers le bas**, sous **une courbe qui ondule**
+  (quatre ondes, bord fondu) ; les règles suivent : chaque case brûle de l'arrivée de la lave jusqu'au passage du rideau
+  (`salle/feu/preparer_feu.py` → `feu.json` : `T0`, `S1`, `K`, `rideau`, `arr`, `fin` ; en tout 6,25 s). Les abris restent dessinés (le bord
+  : la couleur de la vidéo) ; peu de braises.
+- **Le feu et la danse suivent l'heure commune** (pas le temps du jeu) : sur un appareil qui rame, ils ne traînent pas et la nappe suivante
+  n'est pas perdue.
+- **Grosbec abîmé** : au GO du tiers 2, son deuxième modèle (un peu détruit), au tiers 3 le troisième (sans casque, très abîmé) — ceux de
+  l'essai (`armure2.json`, `armure3.json`, même squelette) — une gerbe d'étincelles au changement, puis des étincelles qui fuient de ses
+  fissures.
+- **Vérifié** : `tests/p2regles.py` (40 sur 40 : la nappe part à l'heure de la partition à 0,02 s près, « Cache-toi ! » 2,6 s avant, la console
+  = leurs symboles, son code = celui qu'ils attendent, tout figé jusqu'au GO, tiers 2 2,2 s après, à quatre sans faux devant…) ;
+  `tests/p2synchro.py` (les deux pages ensemble, pas à pas : même partition, le feu part dans le temple 1,03 s après leur cri de vague, pour
+  les deux premières) ; chez ceux de devant, `essai-3d/outils/essai_partition.py`. **Pas vérifié** : en temps vrai sur deux vrais appareils
+  (ici, sans carte graphique, la page de devant tourne à 3 images par seconde : son jeu y traîne) ; le plaisir de jouer.
 
 ## Les retours de Romain (6 décembre, 17 h 56) — version 3
 
