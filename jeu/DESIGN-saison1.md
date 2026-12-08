@@ -9220,3 +9220,57 @@ réduis de 2 secondes et fais en sorte qu'il y ait 6 attaques. Et à la fin, les
 **Pas vérifié** : un vrai téléphone ; le fondu entre deux vidéos regardé en vrai (calculé seconde par seconde seulement).
 
 **Fichiers** : `regles.js` (`REG.cristal.tenu/entre/piques/doubles`) ; `monde.js` (`videosPique` : `debutPique`, `PASSE_Q`) ; `ecrans.js` (version).
+
+### 18.45 La phase 3 contre Raban, versions 18 et 19 : un cristal toutes les 1 min 15 ; le corbeau en entier, les dégâts selon la distance, treize vidéos (8 décembre, 12 h 59 → 13 h 55) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version 18 : `1796731648-24db` ; version 19 : `1796733141-b17f`) ; PAS ENCORE JOUÉES PAR ROMAIN
+
+**Version 18 — Romain (12 h 59)** : « **2 minutes c'était un peu long. Donc mets-moi toutes les 1 minute 15. La phase de cristal toutes les 1 minute 15.** »
+**RÈGLE (R)** : un cristal à 1 min 15, 2 min 30, 3 min 45, 5 min (± 5 s). **Ce que ça entraîne (C)** : un cristal dure ~47 s, il ne reste
+qu'environ 30 s de combat normal entre deux ; sur un combat de ~4 min, trois cristaux, **la moitié du combat dans un cristal** (dit à Romain) ;
+moins de zones et de boules (3 à 5 de chaque sur 5 min).
+
+**Version 19 — Romain (13 h 05)** : « les vidéos que tu as générées avec le corbeau qui arrive et qui frappe une zone, elles sont bien, mais […] le
+corbeau, il est pas pile poil au-dessus de la fontaine. Mais j'ai vu qu'il y a certaines vidéos […] le corbeau, il arrive pile poil entre les deux
+zones. Et ça peut être intéressant quand le corbeau, il frappe deux zones. […] que tu génères des vidéos de bonne qualité où le corbeau, il frappe
+chaque zone et que tu mettes la vidéo en entier. Même si sur la vidéo, on voit le corbeau qui frappe toute la carte […] c'est au niveau de la
+fontaine que ça a fait vraiment mal […] **quand on est sous le corbeau, on prend 100 dégâts. Quand on est au milieu de la carte, on prend que 50. Et
+plus on s'éloigne, plus on descend** […] **si on s'éloigne bien de la zone, on prend 0 dégâts.** Comme ça, tes vidéos […] sont valables, tu peux les
+mettre telles quelles. **Tu les cales pile poil. Tu n'as pas besoin de faire d'effet dessus** […] le joueur, peut-être, il va devoir se soigner
+entre deux corbeaux […] Vas-y, fais-moi ça et régénère-moi encore d'autres vidéos. »
+
+**RÈGLES (R, elles font foi)** :
+1. **Chaque piqué = une vidéo du corbeau, montrée en entier et telle quelle** (calée sur la peinture image par image, rien que ce qui change, comme
+   les gros sorts ; plus de masque autour d'un rond : l'onde de choc va où elle va).
+2. **Les dégâts dépendent de la distance à l'endroit où le corbeau se pose DANS LA VIDÉO** : dessous, 100 (on tombe) ; au milieu de la salle,
+   50 ; plus loin, moins ; assez loin, rien. **Paliers (C)** : moins de 3 m : 100 ; 3 à 5,5 m : 75 ; 5,5 à 8 m : 50 ; 8 à 10,5 m : 25 ; au-delà : 0.
+3. **Les piqués « doubles »** (les deux derniers de chaque cristal) = les vidéos où le corbeau se pose **entre deux zones**.
+
+**Ce que voit le prisonnier (C)** : autour de là où le corbeau va se poser, **quatre ronds en pointillés** aux rayons des paliers : le premier
+(3 m, on y tombe) net et brillant, les autres de plus en plus pâles et fins. Il crie toujours le ou les quarts (la lanterne, la statue, la fontaine,
+l'arbre). **Les quarts d'une vidéo (C)** : ceux à moins de 1,5 m de là où il se pose ; un seul : piqué simple ; deux : piqué double.
+
+**Les vidéos** (Seedance 2.5, 21:9, 1080p, 8 s, bitrate haut, sans son ; première et dernière image = la salle) : **10 nouvelles** (6 à 13 h 10, puis
+4 à 13 h 35, décrites par leur place dans l'image), plus les 6 de la version 12 (dont les deux « ratées » que Romain a trouvées bonnes). **Seedance
+pose souvent le corbeau au fond, au centre**, quoi qu'on demande : 6 vidéos sur 16 y tombent ; seules la lanterne, la statue (2e série) et le devant
+gauche tombent à peu près où demandé. **Là où il se pose** : mesuré dans chaque vidéo (`v19/preparer.py` : l'éclat de lumière au sol au choc), puis
+**vérifié à l'œil sur la grille du sol** (`v19/grille.py`) et corrigé pour 10 d'entre elles (la mesure prenait le rayon de lumière en l'air).
+**Gardées (13)** : simples — lanterne2 (lanterne, 6,7 ; 4,8), statue3 (15,2 ; 8,4) et statue2 (16,5 ; 8,5) (statue), statue (14,8 ; 12,5),
+fontaine (17,5 ; 14,3), fontaine2 (17,3 ; 13,8), devantdroite (15 ; 15) (fontaine), arbre (7,8 ; 12,5), devantgauche (9 ; 14) (arbre) ; doubles —
+lanterne (8,6 ; 9,8 : lanterne + arbre), terrasse (12 ; 5,5), centre (12,1 ; 6,8), arbre2 (12,8 ; 5) (lanterne + statue, au fond). **Écartées (3)** :
+devant, gauche, devantcentre (encore au fond au centre). Un piqué simple tire d'abord le quart (chacun sa chance), puis une de ses vidéos ; jamais la
+même vidéo deux fois de suite ; les six d'un cristal tirées d'un bloc, retirées tant qu'un quart revient trois fois de suite.
+
+**Le combat écrit d'avance (§ 18.43) change** : `tests/calibrer.js` refait (cristaux toutes les 1 min 15, six piqués, dégâts selon la distance) :
+145 suites bien mêlées sur 1 000, 143 toujours gagnées ; **la 743** est la plus au milieu (pilote bon 3 min 54, moyen 3 min 59) — elle remplace la 408.
+
+**Mesures** : `tests/regles.js verif` : 9 377 vérifications, aucun souci (dont : sous le corbeau, on tombe ; les paliers 100/75/50/25/0 ; loin, rien ;
+à 6-7 m, 50) ; `parties=12` : 12 sur 12 (3 min 47) ; pilote moyen : 12 sur 12 (4 min 13). Sur 16 combats du pilote moyen : 153 piqués, 64 % sans
+dégât, 20 % à 25, 5 % à 50, 10 % à 75, 1 % à 100 (il fuit vers le coin le plus loin du quart crié). **Pas vérifié** : un vrai appareil ; le poids des
+13 vidéos (56 Mo) au chargement sur tablette.
+
+**À demander à Romain** : les paliers (3 / 5,5 / 8 / 10,5 m) ; les ronds du prisonnier (quatre, est-ce trop ?) ; s'il veut d'autres vidéos « entre deux
+zones » devant (aujourd'hui, 3 doubles sur 4 tombent au fond) ; la moitié du combat dans un cristal.
+
+**Fichiers** : `v19/preparer.py`, `v19/sol.py` (vidéo ↔ sol de la salle), `v19/grille.py`, `v19/vers_regles.py` (→ `var CORBEAUX` dans
+`regles.js`), `v19/sources.json`, `v19/gardees.json`, `v19/videos.json` (remplace `v9/videos.json` dans `monde.js`), `v19/verif/` ; `regles.js`
+(`CORBEAUX`, `REG.cristal.paliers/corbeaux`, `degatsCorbeau`, le tirage d'un bloc, `PARTIE_FIXE` 743) ; `monde.js` (`QV` par nom, `videosPique` :
+une vidéo, plus de `masqueQ` ; `anneauC`, `uCorb.xy` = là où il se pose) ; `pilote.js` (`COINS`) ; `origine/videos/v19/` (les 10 vidéos d'origine).

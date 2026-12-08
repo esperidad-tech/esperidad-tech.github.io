@@ -21,7 +21,23 @@
 var ROLES = ['pisteur', 'alchimiste', 'barde', 'sage'];
 // (v16, R) le combat écrit d'avance : toujours cette suite-là, partie, « Recommencer » et nouvelle partie (le « hasard » est calculé à
 // l'avance). Choisie parmi 1000 par tests/calibrer.js (durée au milieu des autres, chacun crie autant, boules et endroits sûrs bien mêlés).
-var PARTIE_FIXE = 408;   // (v16) tests/calibrer.js : 88 suites bien mêlées sur 1000, 79 toujours gagnées ; la 408 est au milieu (pilote bon 3 min 48, moyen 3 min 57)
+var PARTIE_FIXE = 743;   // (v16) 408 ; (v19, 8 déc. 13 h 50 : un cristal toutes les 1 min 15, six piqués, les dégâts selon la distance) tests/calibrer.js refait : 145 suites bien mêlées, 143 toujours gagnées ; la 743 est la plus au milieu (pilote bon 3 min 54, moyen 3 min 59)
+// (v19) les vidéos du corbeau et là où il se pose (v19/preparer.py → v19/videos.json ; recopié ici à la main)
+var CORBEAUX = [
+  {n: 'lanterne2', x: 6.66, y: 4.75, q: [0]},
+  {n: 'statue3', x: 15.2, y: 8.4, q: [1]},
+  {n: 'statue', x: 14.84, y: 12.53, q: [2]},
+  {n: 'fontaine', x: 17.5, y: 14.3, q: [2]},
+  {n: 'fontaine2', x: 17.3, y: 13.8, q: [2]},
+  {n: 'devantdroite', x: 15.0, y: 15.0, q: [2]},
+  {n: 'arbre', x: 7.78, y: 12.45, q: [3]},
+  {n: 'devantgauche', x: 9.0, y: 14.0, q: [3]},
+  {n: 'lanterne', x: 8.62, y: 9.78, q: [0, 3]},
+  {n: 'statue2', x: 16.5, y: 8.5, q: [1]},
+  {n: 'terrasse', x: 12.0, y: 5.5, q: [0, 1]},
+  {n: 'centre', x: 12.06, y: 6.78, q: [0, 1]},
+  {n: 'arbre2', x: 12.83, y: 4.96, q: [0, 1]}
+];
 var REG = {
   salle: {L: 24, P: 16.6},                     // (C, v3) plus large que profonde, pour remplir l'écran d'un téléphone couché ; Grosbec au fond (y = 0)
   grosbec: {x: 12, y: 7.5, r: 1.5},            // (C, 7 déc.) Raban, au-dessus du cristal éclaté ; on ne passe pas dessous            // (C) son pied ; on ne marche pas dessus
@@ -64,7 +80,8 @@ var REG = {
   // un temps fixe (il se fissure, puis éclate) ; un sort qui le touche compte comme un coup juste sur Raban, sur la tablette de celui qui tire.
   // (v15, R 8 déc. 11 h 51 : « on va mettre un cristal toutes les 2 minutes » ; « c'est pas grave s'il y a pas tout le monde dans les cristaux »)
   //   à 2, 4, 6 et 8 min : avec 30 coups, le combat dure 3 min 30 à 4 min 30, donc un ou deux cristaux
-  cristal: {debuts: [120, 240, 360, 480], jeu: 5,    // (C) le début des quatre cristaux (± 5 s, le même hasard partout), toutes les 75 s : le premier une fois toutes les attaques connues ; le quatrième avant 6 min (d'après les robots)
+  // (v18, R 8 déc. 12 h 59 : « 2 minutes c'était un peu long. Donc mets-moi toutes les 1 minute 15 ») : à 1 min 15, 2 min 30, 3 min 45, 5 min
+  cristal: {debuts: [75, 150, 225, 300], jeu: 5,    // (C) le début des quatre cristaux (± 5 s, le même hasard partout), toutes les 75 s : le premier une fois toutes les attaques connues ; le quatrième avant 6 min (d'après les robots)
     prise: 1.6, tenu: 43.6, retour: 2.0,            // (v15) 36 s (avant : 25) ; (v16) 43,6 s : six piqués, le dernier 4,2 s avant que le cristal éclate              // (R) environ 25 s dans le cristal ; (C) 1,6 s pour l'enfermer, 2 s pour que Raban revienne
     premier: 3.0, annonce: 4.0, entre: 2.8,         // (v15) 4,8 s de calme entre deux (avant : 1,2) ; (v16, R 8 déc. 12 h 52 : « les attaques, elles mettent trop
                                                     // de temps entre chaque attaque […] réduis de 2 secondes ») 2,8 s : un piqué toutes les 6,8 s (avant 8,8)         // (C) le premier piqué annoncé 3 s après le début ; 4 s entre ce que voit le prisonnier et le piqué ; 1,2 s de calme entre deux
@@ -75,7 +92,15 @@ var REG = {
     // le plus petit rond qui couvre tout le sol marchable du quart (x, y, rayon en m) ; il déborde sur les quarts voisins
     ronds: [[9.1, 5.7, 5.4], [16.15, 5.8, 6.16], [15.95, 13.0, 5.12], [9.15, 13.3, 4.17]],
     centre: {x: 12, y: 7.5}, sortie: {x: 12, y: 9.6},
-    coupe: {x: 12, y: 10.3}}                        // (R) la salle coupée en quatre : la bande d'or du milieu (x = 12) et le bord du temple (y = 10,3)
+    coupe: {x: 12, y: 10.3},                        // (R) la salle coupée en quatre : la bande d'or du milieu (x = 12) et le bord du temple (y = 10,3)
+    // (v19, R 8 déc. 13 h 05 : « tes vidéos, elles sont valables, tu peux les mettre telles quelles […] sous le corbeau, on prend 100 dégâts. Quand on est
+    // au milieu de la carte, on prend que 50. Et plus on s'éloigne, plus on descend […] si on s'éloigne bien de la zone, on prend 0 dégâts ») :
+    // chaque piqué = UNE vidéo du corbeau, montrée entière ; les dégâts dépendent de la distance à l'endroit où il se pose DANS LA VIDÉO (mesuré par
+    // v19/preparer.py, en m) ; (C) les paliers : moins de 3 m : 100 (on tombe) ; 3 à 5,5 m : 75 ; 5,5 à 8 m : 50 ; 8 à 10,5 m : 25 ; plus loin : rien.
+    paliers: [[3.0, 100], [5.5, 75], [8.0, 50], [10.5, 25]],
+    // les vidéos : n (corbeau-<n>.mp4), x, y (là où il se pose) ; q (les quarts touchés : ceux à moins de 1,5 m de là où il se pose) — un seul quart :
+    // un piqué simple ; deux ou plus (il se pose entre deux zones, ou au centre) : un piqué « double » (les deux derniers de chaque cristal)
+    corbeaux: CORBEAUX}
 };
 // (v9, R) les quatre quarts de la salle : 0 la lanterne (au fond à gauche), 1 la statue (au fond à droite), 2 la fontaine (devant à droite), 3 l'arbre (devant à gauche)
 var QUARTS = ['lanterne', 'statue', 'fontaine', 'arbre'];
@@ -86,6 +111,8 @@ function horsQuart(x, y, q) {   // la distance (en mètres) entre ce point et le
   return Math.hypot(dx, dy);
 }
 function dansRond(x, y, q) { var R = REG.cristal.ronds[q]; return Math.hypot(x - R[0], y - R[1]) <= R[2]; }
+// (v19) les dégâts du piqué à cet endroit : selon la distance à l'endroit où le corbeau se pose (REG.cristal.paliers)
+function degatsCorbeau(x, y, p) { var d = Math.hypot(x - p.x, y - p.y), P = REG.cristal.paliers; for (var i = 0; i < P.length; i++) if (d < P[i][0]) return P[i][1]; return 0; }
 function dansPique(x, y, quarts) { for (var i = 0; i < quarts.length; i++) if (dansRond(x, y, quarts[i])) return true; return false; }   // (v12) les ronds
 var DEFAUT = {
   mode: 'seul',       // 'seul' (trois robots) | 'quatre' (quatre tablettes)
@@ -139,20 +166,37 @@ function suite(partie) {
   // (v9) les quatre cristaux, d'abord (un hasard à part) : qui est enfermé (chacun une fois), et les piqués du corbeau
   var cristaux = [];
   (function () {
-    var K = REG.cristal, rc = rngDe('cristaux|' + partie), ordre = ROLES.slice(), hq = [];   // hq : les quarts des derniers piqués (d'un cristal à l'autre aussi)
+    var K = REG.cristal, rc = rngDe('cristaux|' + partie), ordre = ROLES.slice(), hq = [], dernierV = -1;   // hq : les quarts des derniers piqués (d'un cristal à l'autre aussi)
     for (var i = ordre.length - 1; i > 0; i--) { var j = entier(rc, i + 1), x = ordre[i]; ordre[i] = ordre[j]; ordre[j] = x; }
     K.debuts.forEach(function (d, n) {
       var t0 = arr(d + (rc() * 2 - 1) * K.jeu), c = {k: 'cristal', id: ++id, n: n, t0: t0, prisonnier: ordre[n], piques: []};
       c.tenu = arr(t0 + K.prise); c.casse = arr(c.tenu + K.tenu); c.fin = arr(c.casse + K.retour);
       var tA = c.t0 + K.premier, nd = K.doubles[n] || 0;
-      for (var p = 0; p < K.piques; p++) {
-        var double = p >= K.piques - nd, q, a, b;
-        if (double) { do { a = entier(rc, 4); } while (troisFois(hq, a)); do { b = entier(rc, 4); } while (b === a || troisFois(hq, b)); q = [a, b]; }
-        else { do { a = entier(rc, 4); } while (troisFois(hq, a)); q = [a]; }
-        hq.unshift(q);
-        c.piques.push({id: ++id, tA: arr(tA), tI: arr(tA + K.annonce), quarts: q});
-        tA += K.annonce + K.entre;
+      // (v19) les six vidéos tirées d'un bloc (et retirées tant que la suite fait trois fois de suite le même quart, ce cristal et le précédent
+      // compris : les « doubles » tombent souvent au fond, entre la lanterne et la statue)
+      var tir = null;
+      for (var essai = 0; essai < 80 && !tir; essai++) {
+        var h2 = hq.slice(), dv = dernierV, seq = [], bon = true;
+        for (var p = 0; p < K.piques; p++) {
+          var double = p >= K.piques - nd, liste = [];
+          K.corbeaux.forEach(function (v, i) { if ((v.q.length > 1) === double) liste.push(i); });
+          if (!liste.length) liste = K.corbeaux.map(function (v, i) { return i; });
+          var ok = liste.filter(function (i) { return i !== dv && !K.corbeaux[i].q.some(function (x) { return troisFois(h2, x); }); });
+          if (!ok.length) { if (essai < 79) { bon = false; break; } ok = liste.filter(function (i) { return i !== dv; }); }
+          if (!double) {   // un piqué simple : d'abord le quart (chacun sa chance, même s'il a plus de vidéos), puis une de ses vidéos
+            var qs = []; ok.forEach(function (i) { var x = K.corbeaux[i].q[0]; if (qs.indexOf(x) < 0) qs.push(x); }); qs.sort();
+            var qc = qs[entier(rc, qs.length)]; ok = ok.filter(function (i) { return K.corbeaux[i].q[0] === qc; });
+          }
+          var vi = ok[entier(rc, ok.length)]; dv = vi; seq.push(vi); h2.unshift(K.corbeaux[vi].q.slice());
+        }
+        if (bon) tir = {seq: seq, hq: h2, dv: dv};
       }
+      hq = tir.hq; dernierV = tir.dv;
+      tir.seq.forEach(function (vi) {
+        var V = K.corbeaux[vi];
+        c.piques.push({id: ++id, tA: arr(tA), tI: arr(tA + K.annonce), quarts: V.q.slice(), v: V.n, x: V.x, y: V.y});
+        tA += K.annonce + K.entre;
+      });
       cristaux.push(c);
     });
   })();
@@ -639,9 +683,9 @@ function cristaux(S, T) {
       }
       if (T >= p.tI && !S.vus['ki' + p.id]) {
         S.vus['ki' + p.id] = 1;
-        var dedans = !moi && vivant(S) && dansPique(h.x, h.y, p.quarts), ok = !dedans || protege(S);
-        if (!ok) { S.stats.corbeaux = (S.stats.corbeaux || 0) + 1; mourir(S, 'corbeau'); }   // (v13, R) d'un coup, comme les grosses zones
-        evt(S, 'corbeau', {id: p.id, quarts: p.quarts, ok: ok, moi: moi, touche: !ok});
+        var n = degatsCorbeau(h.x, h.y, p), dedans = !moi && vivant(S) && n > 0, ok = !dedans || protege(S);
+        if (!ok) { S.stats.corbeaux = (S.stats.corbeaux || 0) + 1; blesser(S, n, 'corbeau'); }   // (v19, R) selon la distance : 100 dessous (on tombe), puis 75, 50, 25, rien
+        evt(S, 'corbeau', {id: p.id, quarts: p.quarts, ok: ok, moi: moi, touche: !ok, n: ok ? 0 : n});
         if (S.seul) for (var ro in S.amis) if (ro !== c.prisonnier) robotCorbeau(S, S.amis[ro], p, c);
       }
     });
@@ -850,7 +894,7 @@ G.P3 = {PARTIE_FIXE: PARTIE_FIXE, REG: REG, DEFAUT: DEFAUT, ROLES: ROLES, PARTIE
   hash: hash, rngDe: rngDe, suite: suite, faibleA: faibleA, symboles: symboles, ecart: ecart,
   nouvelle: nouvelle, pas: pas, lancer: lancer, sauter: sauter, bouclier: bouclier, viser: viser, taper: taper, victoire: victoire,
   reprendre: reprendre, mourir: mourir, revivre: revivre, peutRevivre: peutRevivre, recommencer: recommencer, pointDeReprise: pointDeReprise, mesInfos: mesInfos, choisirBulle: choisirBulle, candidatsBulle: candidatsBulle, relayer: relayer, relayerZone: relayerZone, aRelayer: aRelayer, relayerPart: relayerPart, partMontree: partMontree,
-  QUARTS: QUARTS, troisFois: troisFois, bouleSurMoi: bouleSurMoi, quartDe: quartDe, horsQuart: horsQuart, dansRond: dansRond, dansPique: dansPique, cristalA: cristalA, fenetreCristal: fenetreCristal, piqueVu: piqueVu, enPrison: enPrison, crierCorbeau: crierCorbeau,
+  QUARTS: QUARTS, degatsCorbeau: degatsCorbeau, troisFois: troisFois, bouleSurMoi: bouleSurMoi, quartDe: quartDe, horsQuart: horsQuart, dansRond: dansRond, dansPique: dansPique, cristalA: cristalA, fenetreCristal: fenetreCristal, piqueVu: piqueVu, enPrison: enPrison, crierCorbeau: crierCorbeau,
   allerC2: allerC2, SOL: SOL, dansSol: dansSol, enPreparation: enPreparation, PREPA: PREPA, demarrerC2: demarrerC2, dernier: dernier, vivant: vivant, protege: protege, aLAbri: aLAbri, libreEn: libreEn};
 if (typeof module !== 'undefined') module.exports = G.P3;
 })(typeof window !== 'undefined' ? window : globalThis);

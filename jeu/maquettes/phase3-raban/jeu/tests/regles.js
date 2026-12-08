@@ -148,7 +148,7 @@ function verif() {
   non(vuPart >= 3 && bullePart === 0, 'la partie faible se montre sur Grosbec, jamais dans une bulle (' + vuPart + ' fois)');
   // mode seul : la méga attaque pour un robot, relayée en touchant son portrait (seulement celle que montre la bulle)
   S = P3.nouvelle({mode: 'seul', role: 'barde', debut: 3, robots: 1, partieEssai: 9}, 9); S.attente = 0;
-  while (S.T < 600 && !(S.bulle && S.bulle.type === 'villageois' && S.bulle.x.cible)) P3.pas(S, 0.05, null);
+  while (S.T < 600 && !(S.bulle && S.bulle.type === 'villageois' && S.bulle.x.cible)) { P3.pas(S, 0.05, null); if (P3.peutRevivre(S)) { S.coeurs = 3; P3.revivre(S); } }   // (v18) immobile, il tombe : il « revit »
   var bu = S.bulle, autre = P3.ROLES.filter(function (r) { return r !== 'barde' && r !== (bu && bu.x.cible); })[0];
   non(!!bu && !P3.relayer(S, autre), 'on ne relaie pas à quelqu\'un d\'autre que celui de la bulle');
   non(!!bu && P3.aRelayer(S, bu.x.cible) && P3.relayer(S, bu.x.cible) && !P3.aRelayer(S, bu.x.cible), 'je relaie l\'info de la bulle à son ami');
@@ -185,7 +185,7 @@ function verif() {
       c.piques.forEach(function (p) { non(p.tA >= c.tenu && p.tI <= c.casse - 1, 'les piqués pendant que le cristal tient'); non(Math.abs(p.tI - p.tA - K.annonce) < 0.02, '4 s pour crier et courir');
         non(p.quarts.length === 1 || p.quarts[0] !== p.quarts[1], 'deux quarts différents'); });
       for (var j = 1; j < c.piques.length; j++) non(c.piques[j].tA >= c.piques[j - 1].tI + 1, 'un piqué à la fois');
-      if (i) non(c.t0 > cr[i - 1].fin + 30, 'du temps entre deux cristaux');
+      if (i) non(c.t0 > cr[i - 1].fin + 15, 'du temps entre deux cristaux');   // (v18, R : un cristal toutes les 1 min 15 ; il dure ~47 s : 18 s au moins entre deux)
     });
     non(!P3.fenetreCristal(su, P3.pointDeReprise(cr[1].t0 + 10, su), 1, 0), 'la reprise ne tombe jamais au milieu d\'un cristal');
   });
@@ -207,16 +207,23 @@ function verif() {
     non(!P3.lancer(S, 'sort') && !P3.sauter(S, 1, 0) && !P3.bouclier(S), 'enfermé : ni sort, ni saut, ni bouclier');
     while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null); non(S.h.pv === 100, 'le corbeau ne touche pas le prisonnier');
     while (S.T < c.casse + 0.1) P3.pas(S, 0.05, null); non(!S.h.prison && P3.vivant(S) && Math.abs(S.h.y - K0().sortie.y) < 0.6, 'le cristal éclate : il est libre');
-    // les autres : dans le quart (ou juste au bord), 60 ; ailleurs, rien ; pas d'éclairs pendant le cristal
+    // les autres : selon la distance (v19) ; pas d'éclairs pendant le cristal
     S = vers(S0({role: moi, eclairs2: 10}), c.t0 - 0.2);
     var ailleurs = [0, 1, 2, 3].filter(function (x) { return p.quarts.indexOf(x) < 0; })[0];
     S.h.x = C[ailleurs][0]; S.h.y = C[ailleurs][1]; var pv0 = S.h.pv;
     while (S.T < p.tA) P3.pas(S, 0.05, null); non(S.h.pv === pv0, 'pas d\'éclairs pendant le cristal (' + pv0 + ' → ' + S.h.pv + ')');
-    S.h.x = C[q][0]; S.h.y = C[q][1]; while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null);
-    non(!P3.vivant(S) && S.h.pv === 0, '(v13, R) dans le rond visé : mort d\'un coup (' + S.h.pv + ')');
-    S = vers(S0({role: moi, eclairs2: 0}), p.tA - 0.1); S.h.x = C[ailleurs][0]; S.h.y = C[ailleurs][1];
-    while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null); non(S.h.pv === 100, 'ailleurs : rien');
-    S = vers(S0({role: moi, eclairs2: 0}), p.tA - 0.1); S.h.x = C[q][0]; S.h.y = C[q][1];
+    S.h.x = p.x; S.h.y = p.y; while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null);
+    non(!P3.vivant(S) && S.h.pv === 0, '(v19, R) sous le corbeau : 100, on tombe (' + S.h.pv + ')');
+    // (v19, R) plus on s'éloigne de là où il se pose, moins ça fait mal : 100, 75, 50, 25, rien
+    var loin = null, mi = null;
+    for (var gx = 3; gx < 22 && !loin; gx += 0.5) for (var gy = 1; gy < 18; gy += 0.5) if (P3.dansSol(gx, gy) && Math.hypot(gx - p.x, gy - p.y) > 11) { loin = [gx, gy]; break; }
+    for (gx = 3; gx < 22 && !mi; gx += 0.25) for (gy = 1; gy < 18; gy += 0.25) { var dd = Math.hypot(gx - p.x, gy - p.y); if (P3.dansSol(gx, gy) && dd > 6 && dd < 7.5) { mi = [gx, gy]; break; } }
+    non(P3.degatsCorbeau(p.x + 1, p.y, p) === 100 && P3.degatsCorbeau(p.x + 4, p.y, p) === 75 && P3.degatsCorbeau(p.x, p.y + 6.5, p) === 50 && P3.degatsCorbeau(p.x - 9, p.y, p) === 25 && P3.degatsCorbeau(p.x + 12, p.y, p) === 0, '(v19) les paliers : 100, 75, 50, 25, 0');
+    S = vers(S0({role: moi, eclairs2: 0}), p.tA - 0.1); S.h.x = loin[0]; S.h.y = loin[1];
+    while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null); non(S.h.pv === 100, '(v19) loin (plus de 10,5 m) : rien');
+    S = vers(S0({role: moi, eclairs2: 0}), p.tA - 0.1); S.h.x = mi[0]; S.h.y = mi[1];
+    while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null); non(S.h.pv === 50 && P3.vivant(S), '(v19) à 6 ou 7 m : 50 (' + S.h.pv + ')');
+    S = vers(S0({role: moi, eclairs2: 0}), p.tA - 0.1); S.h.x = p.x; S.h.y = p.y;
     while (S.T < p.tI - 1) P3.pas(S, 0.05, null); non(!P3.bouclier(S), '(v13) pas de bouclier contre le corbeau'); while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null); non(!P3.vivant(S), '(v13, R) le corbeau tue d\'un coup : le bouclier ne sert que contre la boule');
     // un sort qui touche le cristal compte, quelle que soit la partie visée
     S = vers(S0({role: moi, eclairs2: 0}), c.tenu + 0.2); S.h.x = C[ailleurs][0]; S.h.y = C[ailleurs][1];

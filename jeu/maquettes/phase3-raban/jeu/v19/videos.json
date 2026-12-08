@@ -1,0 +1,185 @@
+{
+ "piques": {
+  "lanterne": {
+   "frappe": 2.042,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 8.62,
+   "y": 9.78
+  },
+  "statue": {
+   "frappe": 2.333,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 14.84,
+   "y": 12.53
+  },
+  "fontaine": {
+   "frappe": 2.708,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 17.5,
+   "y": 14.3
+  },
+  "arbre": {
+   "frappe": 2.375,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 7.78,
+   "y": 12.45
+  },
+  "fontaine2": {
+   "frappe": 1.833,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 17.3,
+   "y": 13.8
+  },
+  "terrasse": {
+   "frappe": 2.458,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 12.0,
+   "y": 5.5
+  },
+  "devant": {
+   "frappe": 1.792,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 12.0,
+   "y": 7.0
+  },
+  "gauche": {
+   "frappe": 1.75,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 12.0,
+   "y": 5.5
+  },
+  "lanterne2": {
+   "frappe": 2.625,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 6.66,
+   "y": 4.75
+  },
+  "statue2": {
+   "frappe": 2.292,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 16.5,
+   "y": 8.5
+  },
+  "arbre2": {
+   "frappe": 2.042,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 12.83,
+   "y": 4.96
+  },
+  "centre": {
+   "frappe": 2.333,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 12.06,
+   "y": 6.78
+  },
+  "statue3": {
+   "frappe": 2.125,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 15.2,
+   "y": 8.4
+  },
+  "devantdroite": {
+   "frappe": 2.625,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 15.0,
+   "y": 15.0
+  },
+  "devantgauche": {
+   "frappe": 1.917,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 9.0,
+   "y": 14.0
+  },
+  "devantcentre": {
+   "frappe": 1.917,
+   "duree": 8.042,
+   "coupe": 0.0,
+   "x": 11.0,
+   "y": 7.7
+  }
+ },
+ "cristal": {
+  "image": {
+   "taille": 2.715,
+   "y": 1.213,
+   "boite": [
+    0.131,
+    0.019,
+    0.868,
+    0.939
+   ],
+   "vertFond": 236.0
+  },
+  "forme": {
+   "debut": 0.125,
+   "ferme": 1.708,
+   "duree": 5.042
+  },
+  "casse": {
+   "eclat": 2.333,
+   "vide": 3.667,
+   "duree": 5.042
+  }
+ },
+ "ecran": {
+  "debut": 0.208,
+  "duree": 5.042
+ },
+ "poses": {
+  "fontaine": [
+   17.5,
+   14.3
+  ],
+  "fontaine2": [
+   17.3,
+   13.8
+  ],
+  "terrasse": [
+   12.0,
+   5.5
+  ],
+  "devant": [
+   12.0,
+   7.0
+  ],
+  "gauche": [
+   12.0,
+   5.5
+  ],
+  "statue2": [
+   16.5,
+   8.5
+  ],
+  "statue3": [
+   15.2,
+   8.4
+  ],
+  "devantdroite": [
+   15.0,
+   15.0
+  ],
+  "devantgauche": [
+   9.0,
+   14.0
+  ],
+  "devantcentre": [
+   11.0,
+   7.7
+  ]
+ }
+}

@@ -1,0 +1,6 @@
+devant {'frappe': 1.792, 'duree': 8.042, 'coupe': 0.0, 'x': 11.02, 'y': 9.11}
+gauche {'frappe': 1.75, 'duree': 8.042, 'coupe': 0.0, 'x': 11.7, 'y': 10.44}
+lanterne2 {'frappe': 2.625, 'duree': 8.042, 'coupe': 0.0, 'x': 6.66, 'y': 4.75}
+statue2 {'frappe': 2.292, 'duree': 8.042, 'coupe': 0.0, 'x': 15.53, 'y': 10.67}
+arbre2 {'frappe': 2.042, 'duree': 8.042, 'coupe': 0.0, 'x': 12.83, 'y': 4.96}
+centre {'frappe': 2.333, 'duree': 8.042, 'coupe': 0.0, 'x': 12.06, 'y': 6.78}

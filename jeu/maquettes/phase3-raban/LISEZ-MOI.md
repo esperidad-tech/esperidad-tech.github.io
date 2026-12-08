@@ -1,7 +1,19 @@
-# La phase 3 contre Raban — LE JEU EN 3D, VERSION 17 : SIX PIQUÉS DU CORBEAU (8 décembre 2026, en ligne à 13 h 05 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
+# La phase 3 contre Raban — LE JEU EN 3D, VERSION 19 : LE CORBEAU EN ENTIER, LES DÉGÂTS SELON LA DISTANCE (8 décembre 2026, en ligne à 13 h 55 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796731075-144a`**, 8 déc. 13 h 05).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796733141-b17f`**, 8 déc. 13 h 55).
+
+**8 déc. 13 h 55 — VERSIONS 18 ET 19 : UN CRISTAL TOUTES LES 1 MIN 15 ; LE CORBEAU EN ENTIER, LES DÉGÂTS SELON LA DISTANCE** — Bible § 18.45.
+En ligne : v18 `1796731648-24db`, v19 `1796733141-b17f`.
+- v18 : `REG.cristal.debuts` [75, 150, 225, 300] ; `tests/regles.js` : 15 s au moins entre deux cristaux.
+- v19, les vidéos : `origine/videos/v19/*.mp4` (Seedance, voir `origine/travaux-higgsfield-3d.txt`) + v12 → `v19/sources.json` → `v19/preparer.py` (calage
+  image par image, vidéo entière, là où il se pose mesuré) → `site/corbeau-<nom>.mp4`, `-ref.jpg`, `v19/videos.json` (`piques[nom]` : frappe, duree, x, y ;
+  `poses` : les places corrigées à l'œil avec `v19/grille.py`, vérifs dans `v19/verif/`) → `v19/gardees.json` (les 13 gardées) → `v19/vers_regles.py`
+  (réécrit `var CORBEAUX` dans `regles.js`, avec les quarts à moins de 1,5 m). `v19/sol.py` : vidéo ↔ sol (les formules de `monde.js`).
+- `src/regles.js` : `REG.cristal.paliers`, `corbeaux` ; `degatsCorbeau(x, y, p)` → `blesser` ; piqué = `{v, x, y, quarts}` ; les six d'un cristal tirés d'un
+  bloc (retirés si trois fois de suite le même quart) ; `PARTIE_FIXE` 743. `src/pilote.js` : fuit vers `COINS` (le coin le plus loin des quarts criés).
+- `src/monde.js` : `import CT from '../v19/videos.json'` ; `QV` par nom ; `NB_VIDEOS` = 10 + vidéos du corbeau ; `videosPique` : une vidéo par piqué, sans
+  `masqueQ` ; `anneauC(G, c, r, k, f)` : les quatre ronds du prisonnier autour de `uCorb.xy` (aux rayons de `paliers`).
 
 **8 déc. 13 h 05 — VERSION 17 : SIX PIQUÉS** (R, 12 h 52 : « réduis de 2 secondes […] 6 attaques […] les 2 dernières, des doubles zones ») — Bible § 18.44.
 En ligne : version `1796731075-144a`.

@@ -1,6 +1,13 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 13 h 10 ; essai en vraie 3D : 8 décembre, 12 h 14)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 13 h 55 ; essai en vraie 3D : 8 décembre, 12 h 14)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**8 décembre, 13 h 55 — PHASE 3 CONTRE RABAN, VERSIONS 18 ET 19 : EN LIGNE, PAS ENCORE JOUÉES** (même adresse ; v18 `1796731648-24db`, v19 `1796733141-b17f`) —
+**v18** (R, 12 h 59) : un cristal **toutes les 1 min 15** (la moitié du combat dans un cristal : dit à Romain). **v19** (R, 13 h 05) : **chaque piqué = une
+vidéo du corbeau en entier, telle quelle** (plus de masque) ; **dégâts selon la distance** à là où il se pose dans la vidéo (< 3 m : 100 ; 5,5 : 75 ; 8 : 50 ;
+10,5 : 25 ; plus loin : 0) ; les 2 derniers piqués = vidéos « entre deux zones » ; le prisonnier voit 4 ronds en pointillés. **13 vidéos** (10 nouvelles
+Seedance + 6 de la v12, 3 écartées) ; places mesurées puis pointées à l'œil (`v19/grille.py`). **`PARTIE_FIXE` = 743** (calibrer.js refait ; avant 408).
+Bible **§ 18.45**. ⚠️ `monde.js` lit maintenant `v19/videos.json`.
 
 **8 décembre, 13 h 10 — PHASE 2 TOUJOURS LA MÊME : EN LIGNE, PAS ENCORE JOUÉE (BIBLE § 18.43, « Ce qui est fait »)** — essai en vraie 3D
 `1796731728-3631` (https://claude.ai/artifact/4HpT1KZxu5ZvcuDkELP7rP) et phase 2 du Pisteur `1796731730-15a7` (https://claude.ai/artifact/AWFxFMk7sDBrSiY3Ehipfy),

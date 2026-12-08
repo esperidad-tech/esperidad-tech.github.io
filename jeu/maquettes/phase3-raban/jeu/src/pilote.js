@@ -36,7 +36,11 @@ Pilote.prototype.manette = function (S) {
     if (this.r() >= this.oubli) {
       var x = bu.x;
       if (bu.type === 'ami' && x) {
-        if (x.quoi === 'corbeau') { var loin = [0, 1, 2, 3].filter(function (q) { return x.val.indexOf(q) < 0; }), qq = loin.sort(function (a, b) { return Math.hypot(Pilote.CENTRES[a][0] - h.x, Pilote.CENTRES[a][1] - h.y) - Math.hypot(Pilote.CENTRES[b][0] - h.x, Pilote.CENTRES[b][1] - h.y); })[0]; this.but = {x: Pilote.CENTRES[qq][0], y: Pilote.CENTRES[qq][1], fin: x.tFin + 0.2}; }   // (v9) fuir le quart crié
+        if (x.quoi === 'corbeau') {   // (v9) fuir le quart crié ; (v19) les dégâts baissent avec la distance : le coin le plus loin du ou des quarts criés
+          var mx0 = 0, my0 = 0; x.val.forEach(function (q) { mx0 += Pilote.CENTRES[q][0] / x.val.length; my0 += Pilote.CENTRES[q][1] / x.val.length; });
+          var qq = [0, 1, 2, 3].filter(function (q) { return x.val.indexOf(q) < 0; }).sort(function (a, b) { return Math.hypot(Pilote.COINS[b][0] - mx0, Pilote.COINS[b][1] - my0) - Math.hypot(Pilote.COINS[a][0] - mx0, Pilote.COINS[a][1] - my0); })[0];
+          if (qq === undefined) qq = 0;
+          this.but = {x: Pilote.COINS[qq][0], y: Pilote.COINS[qq][1], fin: x.tFin + 0.2}; }
         else if (x.quoi === 'zone') this.but = {lieu: x.val, fin: T + 6};
         else if (x.quoi === 'mega') P.bouclier(S);
         else if (x.quoi === 'part') { P.viser(S, x.val); this.connue = true; }
@@ -63,7 +67,8 @@ Pilote.prototype.manette = function (S) {
   }
   return {mx: 0, my: 0};
 };
-Pilote.CENTRES = [[8.8, 5.2], [17.5, 5.0], [15.0, 13.2], [10.4, 12.8]];   // (v9) le milieu de chaque quart, loin des bords (lanterne, statue, fontaine, arbre)
+Pilote.CENTRES = [[8.8, 5.2], [17.5, 5.0], [15.0, 13.2], [10.4, 12.8]];
+Pilote.COINS = [[6.8, 1.8], [18.5, 2.2], [19.2, 16.0], [10.4, 16.0]];   // (v19) un coin de chaque quart, le plus loin possible du milieu (là où on fuit le corbeau)   // (v9) le milieu de chaque quart, loin des bords (lanterne, statue, fontaine, arbre)
 G.Pilote = Pilote;
 if (typeof module !== 'undefined') module.exports = Pilote;
 })(typeof window !== 'undefined' ? window : globalThis);
