@@ -55,7 +55,7 @@ function verif() {
     non(s10.length >= 5, 'vers 10 minutes, au moins 5 gros sorts par minute (' + s10.length + ')');
   });
   // les gestes du héros
-  function S0(o) { var S = P3.nouvelle(Object.assign({mode: 'quatre', role: 'sage', partie: 47, debut: 2, eclairs2: 0}, o || {}), 1); S.attente = 0; return S; }
+  function S0(o) { var S = P3.nouvelle(Object.assign({mode: 'quatre', role: 'sage', partieEssai: 47, debut: 2, eclairs2: 0}, o || {}), 1); S.attente = 0; return S; }
   var S = S0();
   non(!P3.lancer(S, 'feu'), 'plus de feu (v4)'); non(P3.lancer(S, 'sort'), 'on lance l\'attaque'); non(!P3.lancer(S, 'soin'), 'pas deux choses à la fois');
   P3.pas(S, 1, {mx: 1, my: 0}); non(!S.h.lance, 'bouger coupe le sort');
@@ -125,7 +125,7 @@ function verif() {
   S = S0(); ['barde', 'pisteur', 'alchimiste'].forEach(function (r) { P3.taper(S, r, S.symboles[r]); }); non(S.etat === 'combat', 'les trois tapés, mon boss vivant : pas encore');
   S.boss = 1; S.faible = {id: -1, part: S.cible}; S.tirs.push({quoi: 'sort', part: S.cible, x: S.h.x, y: S.h.y, t: P3.REG.sort.vol - 0.01}); P3.pas(S, 0.05, null); non(S.etat === 'fini', 'mon boss tombe après les trois symboles : la victoire tout de suite');
   // le premier combat : une minute, le tambour, tout le monde tombe, le film, le bouton jaune
-  S = P3.nouvelle({mode: 'quatre', role: 'pisteur', partie: 3, debut: 1}, 1);
+  S = P3.nouvelle({mode: 'quatre', role: 'pisteur', partieEssai: 3, debut: 1}, 1);
   non(!P3.bouclier(S), 'pas de bouclier au premier combat');
   for (k = 0; k < 2000 && S.etat === 'combat'; k++) P3.pas(S, 0.05, null);
   non(S.etat === 'film' && S.T >= 70 && S.T < 72, 'le film arrive après 70 s (' + S.T + ')');
@@ -133,7 +133,7 @@ function verif() {
   // (v4) la partie faible : sur une seule tablette, jamais dans une bulle ; en mode seul, la toucher la crie aux robots
   var vuPart = 0, bullePart = 0;
   [5, 6, 8].forEach(function (g) {
-    var S3 = P3.nouvelle({mode: 'seul', role: P3.ROLES[g % 4], debut: 2, robots: 1}, g); S3.attente = 0;
+    var S3 = P3.nouvelle({mode: 'seul', role: P3.ROLES[g % 4], debut: 2, robots: 1, partieEssai: g || 1}, g); S3.attente = 0;
     while (S3.T < 200) {
       P3.pas(S3, 0.05, null); if (P3.peutRevivre(S3)) { S3.coeurs = 3; P3.revivre(S3); } var pm = P3.partMontree(S3);   // (v15) il « revit » (sinon, immobile, il reste à terre)
       if (S3.bulle && S3.bulle.type === 'villageois' && S3.bulle.x.quoi === 'part') bullePart++;
@@ -147,14 +147,14 @@ function verif() {
   });
   non(vuPart >= 3 && bullePart === 0, 'la partie faible se montre sur Grosbec, jamais dans une bulle (' + vuPart + ' fois)');
   // mode seul : la méga attaque pour un robot, relayée en touchant son portrait (seulement celle que montre la bulle)
-  S = P3.nouvelle({mode: 'seul', role: 'barde', debut: 3, robots: 1}, 9); S.attente = 0;
+  S = P3.nouvelle({mode: 'seul', role: 'barde', debut: 3, robots: 1, partieEssai: 9}, 9); S.attente = 0;
   while (S.T < 600 && !(S.bulle && S.bulle.type === 'villageois' && S.bulle.x.cible)) P3.pas(S, 0.05, null);
   var bu = S.bulle, autre = P3.ROLES.filter(function (r) { return r !== 'barde' && r !== (bu && bu.x.cible); })[0];
   non(!!bu && !P3.relayer(S, autre), 'on ne relaie pas à quelqu\'un d\'autre que celui de la bulle');
   non(!!bu && P3.aRelayer(S, bu.x.cible) && P3.relayer(S, bu.x.cible) && !P3.aRelayer(S, bu.x.cible), 'je relaie l\'info de la bulle à son ami');
   // (v3) une seule bulle à la fois : l'endroit sûr passe avant tout et ne reste jamais après la frappe
   [3, 7, 11].forEach(function (g) {
-    var S2 = P3.nouvelle({mode: 'seul', role: P3.ROLES[g % 4], debut: 3, robots: 1}, g); S2.attente = 0;
+    var S2 = P3.nouvelle({mode: 'seul', role: P3.ROLES[g % 4], debut: 3, robots: 1, partieEssai: g || 1}, g); S2.attente = 0;
     var p2 = new Pilote({}), apres = 0, zonesVues = {}, retard = [], T0 = S2.T;   // (la partie commence en route : une zone déjà annoncée compte depuis le départ)
     while (S2.T < 420) {
       P3.pas(S2, 0.05, p2.manette(S2));
@@ -223,10 +223,25 @@ function verif() {
     var b0 = S.boss; P3.viser(S, 0); non(P3.lancer(S, 'sort'), 'on tire sur le cristal'); for (var k = 0; k < 75; k++) P3.pas(S, 0.05, null);
     non(S.boss === b0 - 1 && S.stats.rebonds === 0, 'un sort sur le cristal = un coup juste sur Raban');
     // mode seul : enfermé, je crie en touchant le quart qui s'allume
-    var S4 = P3.nouvelle({mode: 'seul', role: c.prisonnier, debut: 2, robots: 1}, 47); vers(S4, p.tA + 0.2);
+    var S4 = P3.nouvelle({mode: 'seul', role: c.prisonnier, debut: 2, robots: 1, partieEssai: 47}, 47); vers(S4, p.tA + 0.2);
     non(!P3.crierCorbeau(S4, C[ailleurs][0], C[ailleurs][1]) && P3.crierCorbeau(S4, C[q][0], C[q][1]), 'mode seul : toucher le bon quart le crie aux robots');
   })();
   // (v9) des parties entières : le cristal ne bloque rien (les quatre passent, les parties se gagnent)
+  // (v16, R 8 déc. 12 h 40) toujours le même combat : quel que soit le héros, le mode ou l'heure, la même suite et les mêmes symboles
+  (function () {
+    var a = P3.nouvelle({mode: 'quatre', role: 'barde', debut: 2}, 7), b = P3.nouvelle({mode: 'quatre', role: 'pisteur', debut: 2, partie: 47}, 999),
+        c = P3.nouvelle({mode: 'seul', role: 'sage', debut: 1}, 12345);
+    non(a.partie === P3.PARTIE_FIXE && b.partie === P3.PARTIE_FIXE && c.partie === P3.PARTIE_FIXE, '(v16) toujours la suite fixe');
+    non(JSON.stringify(a.su) === JSON.stringify(b.su) && JSON.stringify(a.su) === JSON.stringify(c.su), '(v16) la même suite partout');
+    non(JSON.stringify(a.symboles) === JSON.stringify(c.symboles), '(v16) les mêmes symboles partout');
+    // « Recommencer » rejoue exactement le même combat, jusqu'au hasard local (la main des éclairs, les robots)
+    var d = P3.nouvelle({mode: 'seul', role: 'alchimiste', debut: 2}, 1); d.attente = 0;
+    var x = [d.rnd(), d.rnd(), d.rnd()];
+    for (var i = 0; i < 400; i++) P3.pas(d, 0.05, {});
+    P3.recommencer(d); var y = [d.rnd(), d.rnd(), d.rnd()];
+    var e = P3.nouvelle({mode: 'seul', role: 'alchimiste', debut: 2}, 2); var z = [e.rnd(), e.rnd(), e.rnd()];
+    non(JSON.stringify(x) === JSON.stringify(y) && JSON.stringify(x) === JSON.stringify(z), '(v16) « Recommencer » et une nouvelle partie : le même hasard local');
+  })();
   console.log(n + ' vérifications, ' + soucis + ' souci(s)');
 }
 function K0() { return P3.REG.cristal; }
@@ -235,7 +250,7 @@ function parties() {
   var N = +(A.parties || 6), res = [];
   var pil = {bon: {reaction: 0.5, relais: 0.8, oubli: 0.03}, moyen: {reaction: 0.9, relais: 1.4, oubli: 0.12}}[A.pilote || 'bon'];
   for (var g = 0; g < N; g++) {
-    var S = P3.nouvelle({mode: 'seul', role: P3.ROLES[g % 4], debut: +(A.debut || 2), robots: +(A.robots || 0.9), vie: A.vie || 'normal', eclairs2: +(A.eclairs2 || 10), recharge: +(A.recharge || 10)}, 100 + g);
+    var S = P3.nouvelle({mode: 'seul', role: P3.ROLES[g % 4], debut: +(A.debut || 2), robots: +(A.robots || 0.9), vie: A.vie || 'normal', eclairs2: +(A.eclairs2 || 10), recharge: +(A.recharge || 10), partieEssai: A.varie ? 100 + g : 0}, 100 + g);   // (v16) le combat fixe ; varie=1 : 40 combats différents comme avant
     S.attente = 0;
     var p = new Pilote(pil), tue = 0, tousMorts = 0;
     while (S.T < 900 && S.reel < 2400 && S.etat === 'combat') {   // (v15) S.reel : « Recommencer » remet S.T au début

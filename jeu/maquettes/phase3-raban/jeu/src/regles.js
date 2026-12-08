@@ -9,13 +9,19 @@
    (R) = décidé par Romain (§ 18.16) ; (C) = point de départ de Claude, à régler en jouant.
 
    Les quatre tablettes ne sont pas reliées. Chacune calcule LA MÊME suite des coups de Grosbec
-   à partir du numéro de partie (aucun Math.random dans la suite), et ne simule que SON héros.
+   (aucun Math.random dans la suite), et ne simule que SON héros.
+   (v16, R 8 déc. 12 h 36 → 12 h 40 : « que ça soit toujours le même combat, avec les mêmes attaques qui s'enchaînent, avec un ordre
+   défini » ; « le côté hasard, c'est calculé à l'avance » ; « go […] que tout soit calibré et que ça soit exactement les mêmes ») :
+   plus de numéro de partie : la suite est TOUJOURS celle de PARTIE_FIXE (choisie par tests/calibrer.js, Bible § 18.43).
    En mode seul, la tablette simule aussi trois robots (les amis), pour essayer sans quatre tablettes.
    ========================================================== */
 (function (G) {
 'use strict';
 
 var ROLES = ['pisteur', 'alchimiste', 'barde', 'sage'];
+// (v16, R) le combat écrit d'avance : toujours cette suite-là, partie, « Recommencer » et nouvelle partie (le « hasard » est calculé à
+// l'avance). Choisie parmi 1000 par tests/calibrer.js (durée au milieu des autres, chacun crie autant, boules et endroits sûrs bien mêlés).
+var PARTIE_FIXE = 408;   // (v16) tests/calibrer.js : 88 suites bien mêlées sur 1000, 79 toujours gagnées ; la 408 est au milieu (pilote bon 3 min 48, moyen 3 min 57)
 var REG = {
   salle: {L: 24, P: 16.6},                     // (C, v3) plus large que profonde, pour remplir l'écran d'un téléphone couché ; Grosbec au fond (y = 0)
   grosbec: {x: 12, y: 7.5, r: 1.5},            // (C, 7 déc.) Raban, au-dessus du cristal éclaté ; on ne passe pas dessous            // (C) son pied ; on ne marche pas dessus
@@ -231,8 +237,8 @@ function nouvelle(reglages, graine) {
   var H = REG.heros, moi = reg.role;
   var S = {
     reg: reg, moi: moi, seul: reg.mode === 'seul',
-    partie: reg.mode === 'seul' ? (graine || 1) : reg.partie,
-    rnd: rngDe('local|' + (graine || 1) + '|' + Date.now()),   // le hasard local (les éclairs, les robots) : pas besoin d'être partagé
+    partie: (reglages && reglages.partieEssai) || PARTIE_FIXE,   // (v16) toujours le même combat ; partieEssai : seulement pour les essais (tests/)
+    rnd: null,                                   // (v16) le hasard local (la main des éclairs, les robots) : lui aussi écrit d'avance (voir plus bas)
     combat: 1, etat: 'combat', T: 0, reel: 0, attente: 0,
     h: {x: H.x, y: H.y, pv: H.pv, dx: 0, dy: -1, lance: null, saut: null, sautT: 0, mort: 0, intouchable: 0, coupe: 0,
         bouclierFin: -1, bouclierPret: 0, bouge: false, prison: false},
@@ -246,6 +252,7 @@ function nouvelle(reglages, graine) {
     stats: {morts: 0, sorts: 0, justes: 0, rebonds: 0, soins: 0, zones: 0, zonesRatees: 0, megas: 0, megasRatees: 0, reprises: 0, relaisFaits: 0, relaisRates: 0, symboleT: null},
     evts: []
   };
+  S.rnd = rngDe('local|' + moi + '|' + S.partie);   // (v16) le même à chaque partie (avant : l'heure)
   S.symboles = symboles(S.partie);
   S.su = suite(S.partie);
   S.bossMax = REG.coups[reg.vie] || REG.coups.normal; S.boss = S.bossMax;   // (au premier combat, la barre ne bouge presque pas : on ne sait rien)
@@ -267,6 +274,7 @@ function protege(S) { return S.h.bouclierFin > S.T || S.h.intouchable > 0; }
 function allerC2(S, T0) {
   var H = REG.heros, h = S.h;
   S.combat = 2; S.etat = 'combat'; S.T = T0 || 0; S.attente = REG.lancement;
+  S.rnd = rngDe('local2|' + S.moi + '|' + S.partie);   // (v16) « Recommencer » rejoue exactement le même combat, jusqu'aux robots
   var cf = fenetreCristal(S.su, S.T, 0, 0); if (cf) S.T = cf.fin + 1;   // (v9) jamais au milieu d'un cristal
   S.cristal = null; h.prison = false;
   S.debutC2 = S.T; S.coeurs = REG.mort.coeurs; S.mortReel = -99;   // (v15) le début du combat (pour « Recommencer ») ; les trois cœurs
@@ -817,7 +825,7 @@ function suivre(S, dt) {
     var dx = tx - a.x, dy = ty - a.y, d = Math.hypot(dx, dy), v = REG.heros.vit * 1.05 * dt;
     if (d > 0.05) { var k = Math.min(1, v / d); a.x += dx * k; a.y += dy * k; }
     pousser(a, REG.heros.r);
-    if (Math.random() < dt / 4) a.delai = ro === 'pisteur' ? 0.1 + 0.1 * Math.random() : 0.28 + 0.35 * Math.random();
+    if (S.rnd() < dt / 4) a.delai = ro === 'pisteur' ? 0.1 + 0.1 * S.rnd() : 0.28 + 0.35 * S.rnd();   // (v16) plus de Math.random
   }
   var vg = S.villageois, cx, cy;
   if (vg.court && S.T < vg.court.fin && vivant(S)) { var l = REG.lieux[vg.court.lieu], ax = 12 - l.x, ay = 11 - l.y, an = Math.hypot(ax, ay) || 1, rr = (l.r || 0.4) + 0.55; cx = l.x + ax / an * rr; cy = l.y + ay / an * rr; }
@@ -836,7 +844,7 @@ function suiteC1(S) {
 }
 function demarrerC2(S) { if (S.etat === 'go') { allerC2(S, 0); return true; } return false; }
 
-G.P3 = {REG: REG, DEFAUT: DEFAUT, ROLES: ROLES, PARTIES: PARTIES, MOTS: MOTS, SYMS: SYMS,
+G.P3 = {PARTIE_FIXE: PARTIE_FIXE, REG: REG, DEFAUT: DEFAUT, ROLES: ROLES, PARTIES: PARTIES, MOTS: MOTS, SYMS: SYMS,
   hash: hash, rngDe: rngDe, suite: suite, faibleA: faibleA, symboles: symboles, ecart: ecart,
   nouvelle: nouvelle, pas: pas, lancer: lancer, sauter: sauter, bouclier: bouclier, viser: viser, taper: taper, victoire: victoire,
   reprendre: reprendre, mourir: mourir, revivre: revivre, peutRevivre: peutRevivre, recommencer: recommencer, pointDeReprise: pointDeReprise, mesInfos: mesInfos, choisirBulle: choisirBulle, candidatsBulle: candidatsBulle, relayer: relayer, relayerZone: relayerZone, aRelayer: aRelayer, relayerPart: relayerPart, partMontree: partMontree,

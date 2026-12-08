@@ -3,6 +3,18 @@
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
 `f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796728211-fd85`**, 8 déc. 12 h 20).
 
+**8 déc. 13 h — VERSION 16 : TOUJOURS LE MÊME COMBAT** (R, 12 h 36 → 12 h 40 : « que ça soit toujours le même combat, avec les mêmes attaques
+qui s'enchaînent, avec un ordre défini » ; « le côté hasard, c'est calculé à l'avance » ; « go […] que tout soit calibré ») — Bible § 18.43.
+En ligne : version `1796730705-f350`.
+- `src/regles.js` : `PARTIE_FIXE` = 408 ; `nouvelle()` prend toujours cette suite (`reglages.partieEssai` : seulement pour les essais) ; le hasard
+  local (`S.rnd` : la main des éclairs, les robots) part de `'local|' + héros + suite` (avant : l'heure) et repart du même point dans `allerC2`
+  (« Recommencer » rejoue exactement le même combat) ; le dernier `Math.random` (le retard des robots qui suivent) passe par `S.rnd`.
+- `src/ecrans.js` : plus de numéro de partie (la case et son pavé sont cachés ; GO dès que tout est chargé).
+- `tests/calibrer.js` : essaie 1 000 suites ; garde celles bien mêlées sur 5 min (chacun crie autant ; les boules et les trois endroits sûrs à
+  peu près autant) : 88 ; toutes gagnées par le pilote bon et moyen : 79 ; la 408 est la plus au milieu (bon 3 min 48, moyen 3 min 57).
+- `tests/regles.js` : les anciens essais passent `partieEssai` ; nouveaux : la même suite partout, « Recommencer » = le même hasard local ;
+  `parties=12` : 12 sur 12 (3 min 42 en moyenne), pilote moyen 12 sur 12 (3 min 55). Page vérifiée : pas de case de numéro, GO actif, suite 408.
+
 **8 déc. 12 h 20 — VERSION 15** (R, 11 h 30 → 11 h 53, le go) — Bible § 18.41.
 - `src/regles.js` : `REG.mort` {coeurs 3, revivre 1 s, robot 2,5 s} ; au deuxième combat `mourir()` enlève un cœur (`S.coeurs`, `S.mortReel`) et
   laisse le héros à terre (`h.mort` = 1e6, plus de retour tout seul) ; `peutRevivre`, `revivre` (là où on est, au moment présent) ;

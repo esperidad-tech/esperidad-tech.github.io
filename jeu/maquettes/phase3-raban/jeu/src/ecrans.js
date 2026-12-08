@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 var P3 = window.P3, REG = P3.REG, Dessin = window.Dessin;
-var VERSION = 'contre Raban, version 15 : trois cœurs, « Revivre », Raban à 30 coups, un cristal toutes les 2 min, le corbeau en entier (8 décembre)';
+var VERSION = 'contre Raban, version 16 : toujours le même combat, écrit d\'avance (8 décembre)';
 var $ = function (id) { return document.getElementById(id); };
 var cv = $('c'), ctx = cv.getContext('2d');
 var S = null, pause = false, finMontree = false, fige = false, enJeu = false;
@@ -218,8 +218,7 @@ function surEvt(e) {
 
 /* ---------- une partie ---------- */
 function nouvelle() {
-  reglages.partie = +numero || 1;
-  S = P3.nouvelle(reglages, (Date.now() & 0xffff) + 1);
+  S = P3.nouvelle(reglages, 1);   // (v16, R 8 déc. 12 h 40) toujours le même combat : plus de numéro de partie à taper (P3.PARTIE_FIXE)
   couperSons(0.3); if (ambiance) { ambiance.arreter(0.5); ambiance = null; } voixEnCours = null; derniereVoix = -99;   // (v8) une nouvelle partie : les sons repartent de zéro
   S.surEvt = surEvt; S.attente = Math.max(S.attente, REG.lancement);
   finMontree = false; $('fin').classList.remove('on'); fermerSymboles(); Dessin.nouvellePartie();
@@ -479,10 +478,10 @@ $('modes').addEventListener('click', function (e) { var b = e.target.closest('bu
 function majDebut() {
   roles.querySelectorAll('button').forEach(function (b) { b.classList.toggle('choisi', b.dataset.r === reglages.role); });
   $('modes').querySelectorAll('button').forEach(function (b) { b.classList.toggle('choisi', b.dataset.m === reglages.mode); });
-  cls($('numero'), 'on', reglages.mode === 'quatre'); $('numVal').textContent = numero || '—';
+  cls($('numero'), 'on', false);   // (v16) plus de numéro à taper : le combat est toujours le même
   // (7 déc.) on ne lance pas tant que tout n'est pas chargé (modèles, vidéos) : rien ne se charge en plein combat
   var pr = window.Monde ? Monde.progres() : 1, pret = pr >= 1;
-  $('bGo').disabled = (reglages.mode === 'quatre' && !numero) || !pret; $('bGo').style.opacity = $('bGo').disabled ? 0.45 : 1;
+  $('bGo').disabled = !pret; $('bGo').style.opacity = $('bGo').disabled ? 0.45 : 1;
   var txt = pret ? '▶' : '⏳ ' + Math.floor(pr * 100) + ' %'; if ($('bGo').textContent !== txt) $('bGo').textContent = txt;
 }
 setInterval(function () { if (!enJeu) majDebut(); }, 250);
