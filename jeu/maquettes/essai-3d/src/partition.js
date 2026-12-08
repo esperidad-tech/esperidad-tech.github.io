@@ -92,10 +92,12 @@
       }
     } else if (tiers === 3) {
       const D = R.t3, dansLaDanse = t => danses.some(d => t >= d - 0.5 && t < d + D.danse + 3.5);   // (la danse finit un peu après ses 20 s : 3,5 s de marge)
-      const sauter = t => { for (const d of danses) if (t >= d - 0.5 && t < d + D.danse + 3.5) return d + D.danse + 3.5; return t; };
+      // (comme les anciennes horloges : celles du rayon et de la coque s'arrêtent pendant la danse et repartent après, là où elles en étaient ;
+      //  avant, tout ce qui tombait dans la danse était repoussé à sa fin, et deux rayons pouvaient tomber à la même seconde)
+      const reel = v => { let t = v; for (const d of danses) { if (t >= d - 0.5) t += D.danse + 4; else break; } return t; };
       const ev = [];
-      for (let t = D.rayon[0]; t < R.duree; t += D.rayon[1] + r() * (D.rayon[2] - D.rayon[1])) ev.push([sauter(t), 'rayon', { q: r() < 0.5 ? 'or' : 'rouge' }]);
-      for (let t = D.coque[0]; t < R.duree; t += D.coque[1] + r() * (D.coque[2] - D.coque[1])) ev.push([sauter(t), 'coque', {}]);
+      for (let v = D.rayon[0]; reel(v) < R.duree; v += D.rayon[1] + r() * (D.rayon[2] - D.rayon[1])) ev.push([+reel(v).toFixed(2), 'rayon', { q: r() < 0.5 ? 'or' : 'rouge' }]);
+      for (let v = D.coque[0]; reel(v) < R.duree; v += D.coque[1] + r() * (D.coque[2] - D.coque[1])) ev.push([+reel(v).toFixed(2), 'coque', {}]);
       for (let t = 2; t < R.duree; t += R.rythme) if (!dansLaDanse(t)) ev.push([t, 'doigts', { tourne: +((r() - 0.5) * 0.52).toFixed(3) }]);
       ev.sort((a, b) => a[0] - b[0]).forEach(e => pousser(e[0], e[1], e[2]));
     }
