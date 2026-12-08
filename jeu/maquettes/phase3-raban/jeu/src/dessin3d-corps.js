@@ -104,7 +104,7 @@ function corbeaux(c, S, crP) {
   }
 }
 // la vue à travers le cristal (le prisonnier) : des facettes sur les bords, le milieu net ; les fissures avancent ; tout vole en éclats
-var FACETTES = null, CADRE = new Image(); CADRE.src = 'cristal-cadre.png';   // (v10) le cadre de facettes de cristal, peint (Higgsfield) ; son noir rendu transparent (v9/preparer.py)
+var FACETTES = null, CADRE = new Image(); CADRE.src = 'cristal-cadre.png';   // (v11) le cadre de cristaux, peint (Higgsfield) directement sur fond transparent : détouré, opaque
 function facettesDe(W, H) {
   if (FACETTES && FACETTES.W === W && FACETTES.H === H) return FACETTES;
   var r = Math.random, l = [], n = 26;   // des triangles plantés le long du bord, pointe vers le milieu
@@ -130,33 +130,13 @@ function facettes(c, S, W, H) {
   var entre = lisse01((u - 0.4) / 0.8), sortie = T >= cr.casse ? (T - cr.casse) / 0.6 : 0; if (sortie >= 1 || entre <= 0) return;
   var fente = cl((T - cr.tenu) / (cr.casse - cr.tenu), 0, 1), pouls = fente > 0.82 ? Math.pow(Math.sin(t * (6 + 10 * (fente - 0.82) / 0.18)) * 0.5 + 0.5, 2) : 0;
   c.save();
-  // un voile rose très léger sur les bords (on est dans le cristal), jamais au milieu
-  var vg = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, Math.max(W, H) * 0.62);
-  vg.addColorStop(0, 'rgba(120,10,30,0)'); vg.addColorStop(1, 'rgba(120,10,30,' + (0.35 * entre * (1 - sortie)) + ')'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
-  c.globalCompositeOperation = 'lighter';
-  if (CADRE.complete && CADRE.naturalWidth) {   // (v10) le cadre peint, étiré à la taille de l'écran (sur tous les écrans, les cristaux restent sur les quatre bords) ; le milieu (noir) n'ajoute rien
-    var ex = 1.22 + 0.25 * sortie, ey = 1.08 + 0.25 * sortie;   // (plus grand que l'écran, surtout en largeur : les cristaux restent sur les bords, la salle se voit en entier)
-    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 0.95 * entre * (1 - sortie); c.drawImage(CADRE, W / 2 - W * ex / 2, H / 2 - H * ey / 2, W * ex, H * ey); c.globalAlpha = 1; c.globalCompositeOperation = 'lighter';
-  } else F.l.forEach(function (f) {
-    var dx = f.dir[0] * sortie * W * 0.4, dy = f.dir[1] * sortie * H * 0.4, al = entre * (1 - sortie);
-    c.beginPath(); f.p.forEach(function (q, i) { var x = q[0] + dx, y = q[1] + dy; if (i) c.lineTo(x, y); else c.moveTo(x, y); }); c.closePath();
-    var reflet = 0.5 + 0.5 * Math.sin(t * 0.9 + f.ph);
-    var g = c.createLinearGradient(f.p[0][0], f.p[0][1], f.p[2][0], f.p[2][1]);
-    g.addColorStop(0, 'rgba(255,120,140,' + (0.16 + 0.12 * f.lum) * al + ')'); g.addColorStop(1, 'rgba(255,220,230,' + (0.03 + 0.07 * reflet) * al + ')');
-    c.fillStyle = g; c.fill();
-    c.strokeStyle = 'rgba(255,235,240,' + (0.18 + 0.22 * reflet + 0.3 * pouls) * al + ')'; c.lineWidth = 1.2; c.stroke();
-  });
-  // les fissures : elles avancent avec le temps du cristal
-  c.lineCap = 'round';
-  F.fentes.forEach(function (fe) {
-    var k = cl((fente - fe.quand) / 0.12, 0, 1); if (k <= 0) return;
-    var n = Math.max(2, Math.ceil(fe.pts.length * k)); c.beginPath();
-    for (var i = 0; i < n; i++) { var q = fe.pts[i]; if (i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }
-    if (k >= 1) { c.moveTo(fe.br[0][0], fe.br[0][1]); for (i = 1; i < fe.br.length; i++) c.lineTo(fe.br[i][0], fe.br[i][1]); }
-    c.strokeStyle = 'rgba(255,90,120,' + 0.3 * (1 - sortie) + ')'; c.lineWidth = 5; c.stroke();
-    c.strokeStyle = 'rgba(255,245,248,' + (0.8 + 0.2 * pouls) * (1 - sortie) + ')'; c.lineWidth = 1.4; c.stroke();
-  });
-  if (pouls > 0) { c.fillStyle = 'rgba(255,200,215,' + 0.1 * pouls + ')'; c.fillRect(0, 0, W, H); }
+  // (v11, R 8 déc. 9 h 08 : « à moitié transparent, c'est moche… juste des détourages ») plus de voile, plus de fissures dessinées : seulement
+  // le cadre de cristaux détouré (opaque) ; c'est lui l'horloge : il se resserre doucement pendant les 25 s, tremble à la fin, puis s'envole
+  if (CADRE.complete && CADRE.naturalWidth) {
+    var tr = pouls > 0 ? 3 * pouls : 0, jx = tr * Math.sin(t * 47), jy = tr * Math.cos(t * 53);
+    var ex = 1.16 - 0.16 * fente + 0.35 * sortie, ey = 1.12 - 0.12 * fente + 0.35 * sortie;   // (au début, un peu plus grand que l'écran ; à la fin, juste l'écran)
+    c.globalAlpha = entre * (1 - sortie); c.drawImage(CADRE, W / 2 - W * ex / 2 + jx, H / 2 - H * ey / 2 + jy, W * ex, H * ey); c.globalAlpha = 1;
+  }
   c.restore();
 }
 

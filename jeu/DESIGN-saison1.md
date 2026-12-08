@@ -8754,7 +8754,7 @@ une dernière phase**, Raban en **boule d'énergie**, une épreuve où il faut c
 peuvent pas vérifier qu'on frappe en même temps) ; des ordres criés (« Baissez-vous ! », « Protégez-vous ! ») : « ça ressemble au début, c'est pas
 terrible ». Dernière idée de Claude, sans réponse : **chacun protège un ami** (sa tablette ne montre que ce qui menace l'ami d'à côté).
 
-### 18.37 La phase 3 contre Raban, version 10 : le corbeau et le cristal en vidéo, ses cris (8 décembre, 1 h 07 → 1 h 40) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796690273-49e6`) ; PAS ENCORE JOUÉE PAR ROMAIN
+### 18.37 La phase 3 contre Raban, version 10 : le corbeau et le cristal en vidéo, ses cris (8 décembre, 1 h 07 → 1 h 40) — JOUÉE PAR ROMAIN : LE CRISTAL ET LE CADRE « AFFREUX » (À MOITIÉ TRANSPARENTS) → REFAITS DÉTOURÉS EN VERSION 11 (§ 18.38) ; le reste tient
 
 **Ce que Romain a dit en jouant la version 9 (8 déc., à la voix)** :
 - 1 h 07 : « le cristal, on se doute pas qu'un personnage est dans le cristal, donc c'est pas terrible » ; « les effets […] vraiment pas jolis » ;
@@ -8797,3 +8797,32 @@ cris 2 fois sur 3. **Les cris n'ont pas été écoutés** (Claude n'entend pas) 
 **Pas vérifié** : un vrai téléphone ; quatre tablettes ; les cris à l'oreille.
 
 **Toujours en discussion, RIEN DE CONSTRUIT** : le bouquet final (§ 18.36, fin).
+
+### 18.38 La phase 3 contre Raban, version 11 : le cristal détouré (8 décembre, 9 h 08 → 9 h 20) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796718082-cec9`) ; PAS ENCORE JOUÉE PAR ROMAIN
+
+**Romain (9 h 08, à la voix, après la version 10)** : « c'est vraiment moche. Là, ce que t'as fait, c'est que t'as tout mis en surbrillance […]
+T'as enlevé le fond, et du coup, tout est à moitié transparent […] fais juste des détourages et pas des incrustations en luminance […] un peu comme
+quand tu fais ces gros sorts. »
+
+**⚠️ RÈGLE DE ROMAIN, POUR TOUT LE JEU : un objet (cristal, cadre, éclats…) se DÉTOURE — opaque, ses vraies couleurs, un bord net. Jamais « le
+noir retiré et le reste ajouté en lumière » (ça le rend fantôme, à moitié transparent). Les grosses attaques d'énergie restent faites comme « les gros
+sorts » : la vidéo faite sur la peinture, on ne montre que ce qui change.** Pour détourer : faire l'image ou la vidéo **sur fond vert uni** (pas de
+sol, pas d'ombre, pas de brume), ou directement **sur fond transparent** pour une image fixe.
+
+**Ce qui est refait** (détail : `jeu/maquettes/phase3-raban/LISEZ-MOI.md`, en tête) :
+1. **Le cristal** : une cage de cristal rubis à six piliers, toit pointu, ouverte (on voit le héros entre les piliers), **haute de 2,5 m** ; faite
+   **sur fond vert** (une image), puis deux vidéos Seedance sur fond vert : **il jaillit** (il finit sur l'image), **il se fend 2 s puis vole en
+   éclats** (il part de l'image : plus de changement de forme). Détourées (`v9/detourer.py`) : chaque image de vidéo porte sa couleur en haut et sa
+   transparence en bas. Dans le jeu : **une plaque derrière le héros (pleine)**, **une plaque devant (seulement autour du héros, à moitié : une vitre)**
+   → on voit le héros dedans. Les éclats volent devant tout le monde. **L'horloge** : il bat de plus en plus vite dans le dernier quart, puis ses
+   fissures (dans la vidéo) 2 s avant l'éclat. Du cristal 3D, il ne reste que la lumière (sur le héros, et un halo plus discret au sol).
+2. **Le cadre du prisonnier** : refait directement **sur fond transparent**, opaque ; plus de voile rose ni de fissures dessinées ; **c'est lui
+   l'horloge** : il se resserre doucement pendant les 25 s, tremble à la fin, puis s'envole.
+3. **Plus de surbrillance** sur le héros enfermé (le halo de sa couleur est enlevé).
+4. Pas touché : les piqués du corbeau (déjà faits comme les gros sorts), l'aura derrière Raban (énergie, en lumière, bords en fondu depuis la v10),
+   les cris.
+
+**Coût** : 2 images, 2 vidéos (payées par le remboursement Seedance).
+
+**À demander à Romain** : si l'avertissement du prisonnier (le quart visé qui rougit, avec ses veines) fait aussi partie de ce qu'il trouve moche ;
+si l'aura derrière Raban doit changer.

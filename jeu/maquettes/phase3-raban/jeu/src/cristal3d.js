@@ -68,11 +68,12 @@ export function Cristal(scene) {
       const s = k < 1 ? Math.min(1.08, 1.0 - Math.pow(1 - k, 3) + 0.08 * Math.sin(k * Math.PI)) : 1;
       const ex = fissures ? 0.92 : 1, ey = fissures ? 1.15 : 1;
       pousse.scale.set((0.6 + 0.4 * s) * ex, Math.max(0.001, s) * ey, (0.6 + 0.4 * s) * ex); U.uVoile.value = fissures ? 0.1 : 1;
+      pousse.visible = !fissures;   // (v11) le cristal est l'image détourée (monde.js) : d'ici, seulement sa lumière
       U.uT.value = t; U.uFente.value = fente; U.uFort.value = f; g.visible = f > 0.01;
       const pouls = fente > 0.82 ? Math.pow(Math.sin(t * (6 + 10 * (fente - 0.82) / 0.18)) * 0.5 + 0.5, 2) : 0;   // (il bat de plus en plus vite juste avant d'éclater)
       U.uPouls.value = pouls; matArete.opacity = (fissures ? 0 : 0.55 + 0.4 * pouls) * f;
-      lum.intensity = (3 + 3 * fente + 4 * pouls) * Math.min(1, s) * f; lumH.intensity = 5 * Math.min(1, s) * f;
-      sol.material.opacity = 0.55 * Math.min(1, s) * (0.85 + 0.15 * Math.sin(t * 3)) * f;
+      lum.intensity = (3 + 3 * fente + 4 * pouls) * Math.min(1, s) * f; lumH.intensity = (fissures ? 2.5 : 5) * Math.min(1, s) * f;
+      sol.material.opacity = (fissures ? 0.3 : 0.55) * Math.min(1, s) * (0.85 + 0.15 * Math.sin(t * 3)) * f;
     }
   };
 }

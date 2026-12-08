@@ -1,6 +1,14 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 1 h 40 ; essai en vraie 3D : 8 décembre, 0 h 49)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 9 h 25 ; essai en vraie 3D : 8 décembre, 0 h 49)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**8 décembre, 9 h 20 — PHASE 3 CONTRE RABAN, VERSION 11 : LE CRISTAL DÉTOURÉ : EN LIGNE, PAS ENCORE JOUÉE** — même adresse (version `1796718082-cec9`).
+Romain (9 h 08) sur la v10 : « c'est vraiment moche… tout est à moitié transparent… fais juste des détourages et pas des incrustations en
+luminance ». **⚠️ Règle pour tout le jeu (Bible § 18.38) : un objet se DÉTOURE (fait sur fond vert ou transparent, opaque, ses vraies couleurs) ;
+jamais « noir retiré + ajouté en lumière ».** Fait : le cristal (cage de cristal rubis de 2,5 m, ouverte : on voit le héros) fait sur fond vert,
+jaillit / tient / se fend et éclate (deux vidéos qui partent ou finissent sur la même image) ; deux plaques (derrière le héros pleine, devant en vitre) ;
+cadre du prisonnier sur fond transparent, c'est lui l'horloge (il se resserre) ; plus de surbrillance sur le héros. `jeu/v9/detourer.py` ; plus le
+cristal dans `v9/preparer.py`. **À demander** : l'avertissement rouge du prisonnier et l'aura de Raban sont-ils aussi « moches » ?
 
 **8 décembre, 1 h 40 — PHASE 3 CONTRE RABAN, VERSION 10 : LE CORBEAU ET LE CRISTAL EN VIDÉO, SES CRIS : EN LIGNE, PAS ENCORE JOUÉE** —
 même adresse (version `1796690273-49e6`). Romain a joué la v9 : cristal illisible (« on se doute pas qu'un personnage est dans le cristal »), effets « pas

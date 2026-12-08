@@ -1,7 +1,23 @@
-# La phase 3 contre Raban — LE JEU EN 3D, VERSION 10 : LE CORBEAU ET LE CRISTAL EN VIDÉO, SES CRIS (8 décembre 2026, en ligne à 1 h 35 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
+# La phase 3 contre Raban — LE JEU EN 3D, VERSION 11 : LE CRISTAL DÉTOURÉ (8 décembre 2026, en ligne à 9 h 20 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796690273-49e6`**, 8 déc. 1 h 35).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796718082-cec9`**, 8 déc. 9 h 20).
+
+**8 déc. 9 h 20 — VERSION 11 : LE CRISTAL DÉTOURÉ** (R, 9 h 08 : « tout est à moitié transparent, c'est moche… fais juste des détourages et pas
+des incrustations en luminance ») — Bible § 18.38 (avec la règle pour tout le jeu).
+- **Les images et vidéos** (`origine/videos/v11/`) : `cristal-vert.png` (la cage fermée, sur fond vert, faite d'après l'ancien cristal) ;
+  `cristal-forme.mp4` (fond vert uni → la cage : finit sur cette image) ; `cristal-casse.mp4` (part de cette image : fissures 2 s puis éclats →
+  fond vert uni) ; `cadre-transparent.png` (le cadre du prisonnier, fait directement sur fond transparent).
+- **`jeu/v9/detourer.py`** : le détourage (le vert qui dépasse nettement le rouge et le bleu = le fond ; bord net ; le vert qui déborde retiré ;
+  la couleur du bord rendue pleine) → `site/cristal-tenu.png`, `site/cristal-forme.mp4` et `cristal-casse.mp4` (720 × 1440 : couleur en haut,
+  transparence en bas), `site/cristal-cadre.png` ; écrit `cristal.image` (taille 2,5 m, hauteur), `cristal.forme`, `cristal.casse` dans
+  `v9/videos.json`. `v9/preparer.py` ne fait plus que les piqués.
+- **`src/monde.js`** : `matDetoure(tex, pile)` (opaque, vraies couleurs ; `uVitre` : seulement autour du héros, à 55 % ; `uBord` : les éclats qui
+  sortent de l'image s'effacent) ; `videosCristal` (forme → image → casse, sur l'horloge du jeu ; l'éclat de la vidéo tombe sur `cr.casse`) ;
+  `FX.cDos` (derrière le héros, plein) et `FX.cFace` (devant, la vitre ; les éclats pleins) ; le héros n'a plus de surbrillance (`briller(p, 0)`).
+- **`src/cristal3d.js`** : en mode `fissures`, les prismes sont cachés ; reste la lumière (plus douce) et le halo au sol (plus discret).
+- **`src/dessin3d-corps.js`** : `facettes()` = seulement le cadre détouré (il se resserre avec le temps, tremble à la fin, s'envole).
+- Essais : `tests/regles.js verif` (4 690, aucun souci), `parties=6` (6 gagnées), `tests/cristal.py`, `tests/webkit_cristal.py` (0 erreur).
 
 **8 déc. 1 h 35 — VERSION 10 : LE CORBEAU ET LE CRISTAL EN VIDÉO, SES CRIS** (R, 1 h 07, 1 h 12, 1 h 13 : « digne d'Hollywood… n'hésite pas à générer
 des vidéos », « le corbeau… enlève ce truc », « on voit les côtés de la vidéo [de l'aura]… fais une petite transition », « des cris quand il se prend
