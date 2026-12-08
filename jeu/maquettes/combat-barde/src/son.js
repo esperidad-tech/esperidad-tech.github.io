@@ -4,6 +4,29 @@ const Son = (() => {
   const N = {};
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
   const ksCache = new Map();
+  // le ménage des sons (voir `construire`) : les éléments créés pendant un son, et l'heure où il finit
+  let SUIVI = null;
+  function noter(n, S) {
+    S.n.push(n);
+    if (!n.start) return;                       // (pas une source : un volume, un filtre…)
+    S.sources.push(n); n._fin = Infinity;
+    const st = n.start.bind(n), sp = n.stop.bind(n);
+    n.start = (t = 0, off, dur) => { if (n.buffer && !n.loop) n._fin = t + (dur != null ? dur : n.buffer.duration - (off || 0)) / Math.max(0.05, n.playbackRate.value); return st(t, off, dur); };
+    n.stop = (t = 0) => { n._fin = Math.min(n._fin, t); return sp(t); };
+  }
+  function suivre(f) {
+    return function (...a) {
+      if (SUIVI || !ac) return f.apply(this, a);          // (un son dans un son — l'accord gratté, le chœur — : c'est le premier qui suit)
+      const S = SUIVI = { n: [], sources: [] };
+      try { return f.apply(this, a); }
+      finally {
+        SUIVI = null;
+        const fin = S.sources.reduce((m, x) => Math.max(m, x._fin), 0);
+        if (S.n.length && S.sources.length && isFinite(fin))   // (un son qui tourne en boucle sans fin : on n'y touche pas)
+          setTimeout(() => { for (const x of S.n) try { x.disconnect(); } catch (e) {} }, Math.max(0, fin - ac.currentTime + 0.5) * 1000);
+      }
+    };
+  }
   // LE SON LÉGER (6 déc. au soir) : 0 = tout ; 1 = sans l'écho de la salle, les doublures plus fines ; 2 = en plus, la musique
   // sans ses doublures (Musique le lit). Monté tout seul par le jeu quand l'horloge du son prend du retard (`garderSon`).
   let LEGER = 0;
@@ -67,6 +90,16 @@ const Son = (() => {
     const cbf = c.createBiquadFilter.bind(c), cos = c.createOscillator.bind(c);
     c.createBiquadFilter = () => { const b = cbf(); kr(b.frequency, b.Q, b.gain, b.detune); return b; };
     c.createOscillator = () => { const o = cos(); kr(o.frequency, o.detune); return o; };
+    // LE MÉNAGE (8 déc., 17 h 37 : « quand on bat toute la mesure avec la note… au bout d'un moment ça ralentit de plus en plus,
+    // puis ça finit par bugger ») : chaque son du jeu fabrique une dizaine de petits éléments (oscillateurs, filtres, volumes),
+    // plus de 300 par seconde au plus fort. Ici (Chrome), une fois le son fini, ils disparaissent tout seuls ; sur iPhone, ceux qui
+    // restent branchés peuvent rester dans le circuit et coûter à chaque instant, de plus en plus. Donc chaque élément créé pendant
+    // un son est noté, et débranché à la main une demi-seconde après la fin de ce son.
+    for (const nom of ['createGain', 'createBiquadFilter', 'createOscillator', 'createBufferSource', 'createStereoPanner', 'createWaveShaper', 'createDelay', 'createConstantSource']) {
+      const f = c[nom]; if (!f) continue;
+      const cree = f.bind(c);
+      c[nom] = (...a) => { const n = cree(...a); if (SUIVI) noter(n, SUIVI); return n; };
+    }
     // la chaîne finale : un compresseur doux qui « colle » le mélange, puis un limiteur qui empêche de saturer
     N.comp = c.createDynamicsCompressor();
     N.comp.threshold.value = -16; N.comp.knee.value = 8; N.comp.ratio.value = 3;
@@ -122,8 +155,15 @@ const Son = (() => {
   function tempo(bpm) { if (ac) N.dly.delayTime.setValueAtTime(60 / bpm * 0.75, ac.currentTime); }
 
   function pomper(t, sp) {
-    const p = N.pompe.gain;
-    p.cancelScheduledValues(t); p.setValueAtTime(0.45, t); p.setTargetAtTime(1, t + 0.015, sp * 0.13);
+    // (8 déc., « ça ralentit de plus en plus ») : la musique qui « pompe » à chaque grosse caisse était réglée en ajoutant des
+    // ordres au volume du bus, un élément qui vit toute la partie : deux ou trois ordres par temps, des milliers au bout de dix
+    // minutes — une liste qu'un navigateur peut relire à chaque instant, de plus en plus longue. Maintenant : un petit élément par
+    // coup (−0,55 qui remonte à 0), ajouté au volume (qui reste à 1), et qui disparaît ensuite ; le précédent s'arrête net.
+    if (!ac.createConstantSource) { const p = N.pompe.gain; p.cancelScheduledValues(t); p.setValueAtTime(0.45, t); p.setTargetAtTime(1, t + 0.015, sp * 0.13); return; }
+    const c = ac.createConstantSource(); c.offset.setValueAtTime(-0.55, t); c.offset.setTargetAtTime(0, t + 0.015, sp * 0.13);
+    c.connect(N.pompe.gain); c.start(t); c.stop(t + 0.015 + sp * 0.13 * 7);
+    if (N.pompeEnCours) try { N.pompeEnCours.stop(t); } catch (e) {}
+    N.pompeEnCours = c;
   }
 
   // corde pincée (Karplus-Strong) pour le luth
@@ -860,5 +900,6 @@ const Son = (() => {
   };
 
   const vider = () => ksCache.clear(); // (les cordes pincées déjà calculées : on les oublie entre deux chansons, pour la mémoire du téléphone)
+  for (const k of Object.keys(I)) if (typeof I[k] === 'function') I[k] = suivre(I[k]);   // (le ménage : chaque son est suivi)
   return { construire, tempo, volume, couper, retablir, salle, vider, I, mtof, leger, get ac() { return ac; }, get N() { return N; } };
 })();

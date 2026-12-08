@@ -456,8 +456,39 @@ function debutMega(b) {
   G.enMega = true; G.megaDemande = false; G.tMega = entendu(); G.st.megas++; G.secoue = 0.8;
   texte('MÉGA REFRAIN !', W / 2, L.placeY0 + 120, '#ffd23f', 42, 2.4);
   if (G.coeurs < R.COEURS) { G.coeurs++; texte('+1 cœur', L.bardeX, L.bardeY - 120, '#ff9fb0', 20, 1.4); }
-  texte('Tes notes cognent deux fois plus fort', W / 2, L.placeY0 + 156, '#ffffff', 15, 2.4);
-  onde(L.bardeX, L.bardeY - 40, 'rgba(255,210,63,.95)', H, 1);
+  texte('Onde de choc !', W / 2, L.placeY0 + 156, '#ffffff', 17, 1.6);
+  texte('Notes ×2', W / 2, L.placeY0 + 156, '#ffffff', 16, 1.4, 1.6);
+  ondeRefrain(entendu());
+}
+// LE REFRAIN QUI BALAIE (Romain, 8 déc., 17 h 37 : « dès qu'un refrain se lance, tu envoies des ondes sonores et ça tue tous
+// les ennemis. Comme ça, le refrain, il sert à quelque chose ») : au début du méga refrain, trois ondes d'or partent du Barde ;
+// la première balaie la salle en une seconde et chaque golem qu'elle touche vole en morceaux ; les pierres et les plumes en vol
+// sont balayées tout de suite. (Les golems qui arrivent ensuite par les portails se battent comme d'habitude.)
+const ONDE_REFRAIN = { r: 1.25, dur: 1.0 };   // (le rayon, en hauteurs d'écran ; le temps pour l'atteindre)
+function ondeRefrain(now) {
+  const rmax = H * ONDE_REFRAIN.r;
+  onde(L.bardeX, L.bardeY - 40, 'rgba(255,214,80,.98)', rmax, ONDE_REFRAIN.dur, 0, 16);   // (épaisses : on doit les voir passer)
+  onde(L.bardeX, L.bardeY - 40, 'rgba(255,240,170,.85)', rmax, ONDE_REFRAIN.dur, 0.13, 10);
+  onde(L.bardeX, L.bardeY - 40, 'rgba(255,190,60,.75)', rmax, ONDE_REFRAIN.dur, 0.26, 7);
+  G.ondeRefrain = { t0: now, rmax, k: 0 };
+  for (const p of G.proj) if (p.etat === 'aller') {
+    p.etat = 'fini';
+    for (let i = 0; i < 6; i++) { const a = Math.random() * TAU, v = 40 + Math.random() * 90; G.eclats.push({ x: VX(p.x), y: VY(p.y), vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, rot: 0, vr: 6, t0: now, col: '#ffd76a', taille: 2 }); }
+  }
+  for (const f of G.frappes) if (f.proj) f.pare = true;
+}
+function suivreOndeRefrain(now) {
+  const O = G.ondeRefrain; if (!O) return;
+  const u = (now - O.t0) / ONDE_REFRAIN.dur, rx = O.rmax * u, ry = rx * 0.7, cx = L.bardeX, cy = L.bardeY - 40;
+  for (const s of G.sbires) {
+    if (s.mort) continue;
+    const dx = VX(drawX(s, now)) - cx, dy = VY(drawY(s, now)) - cy;
+    if ((dx / rx) ** 2 + (dy / ry) ** 2 > 1) continue;
+    s.pv = 0; s.tFlash = now;
+    // (le son de la mort pour les trois premiers seulement : quinze à la fois feraient trop pour le son du téléphone)
+    tuer(s, ac.currentTime + Math.min(0.2, O.k * 0.03), Musique.tonsChant(ac.currentTime)[0] + 12, O.k++ >= 3);
+  }
+  if (u >= 1) G.ondeRefrain = null;
 }
 function finMega() { G.enMega = false; G.ferveur = Math.min(G.ferveur, FER.APRES); Musique.M.niveau = niveauDe(G.ferveur); }
 function vivantsVisibles(now) { return G.sbires.filter(o => !o.mort && now - o.tNe > 0.15); }
@@ -566,6 +597,7 @@ function blesser(deg, src) {
   if (G.coeurs <= 0) defaite();
 }
 function logiqueCombat(now) {
+  suivreOndeRefrain(now);
   for (let i = G.frappes.length - 1; i >= 0; i--) {
     const f = G.frappes[i];
     if (now < f.t + R.BIEN + 0.02) continue;
@@ -608,7 +640,7 @@ function coupure() {
   if (G.mode !== 'combat') return;
   G.mode = 'silence'; G.enMega = false; G.megaDemande = false; Musique.couper(ac.currentTime); I.scratch(ac.currentTime);
   Gros.jouer('silence', entendu()); G.tGesteG = entendu() + 0.6; I.grosVoix(ac.currentTime + 0.12, 'cri', 1.25); I.grosMetal(ac.currentTime + 0.3, 0.9, true);
-  G.frappes = []; G.proj = []; G.grosLance = null; G.temps = [];
+  G.frappes = []; G.proj = []; G.grosLance = null; G.temps = []; G.ondeRefrain = null;
   G.textes = []; G.finAstuce = 0; // un conseil encore à l'écran ne doit pas se mêler aux textes de la relance
   setTimeout(() => Son.vider(), 900); // la chanson est coupée : on rend la mémoire de ses cordes pincées
   G.secoue = 1.2; G.tPointe = entendu();
@@ -885,7 +917,7 @@ function ecranFin(gagne) {
 function texte(txt, x, y, col, taille, dur, retard = 0) {
   txt = txt.replace(/ ([!?:;»…])/g, '\u202f$1').replace(/« /g, '«\u202f');
   G.textes.push({ txt, x, y, col, taille, dur, t0: (ac ? entendu() : 0) + retard }); }
-function onde(x, y, col, rmax, dur) { if (G.ondes.length > 24) G.ondes.shift(); G.ondes.push({ x, y, col, rmax, dur, t0: entendu() }); }
+function onde(x, y, col, rmax, dur, retard = 0, epais = 0) { if (G.ondes.length > 24) G.ondes.shift(); G.ondes.push({ x, y, col, rmax, dur, t0: entendu() + retard, epais }); }
 
 // ---------------- le robot (pour tester) ----------------
 function robot(now) {
@@ -1058,7 +1090,7 @@ function dessiner(now) {
   }
   g.globalAlpha = 1;
   G.ondes = G.ondes.filter(o => now - o.t0 < o.dur);
-  for (const o of G.ondes) { const u = Math.max(0.001, (now - o.t0) / o.dur); g.strokeStyle = o.col; g.globalAlpha = 1 - u; g.lineWidth = 4 * (1 - u) + 1; g.beginPath(); g.ellipse(o.x, o.y, o.rmax * u, o.rmax * u * 0.7, 0, 0, TAU); g.stroke(); }
+  for (const o of G.ondes) { if (now < o.t0) continue; const u = Math.max(0.001, (now - o.t0) / o.dur); g.strokeStyle = o.col; g.globalAlpha = 1 - u * (o.epais ? 0.6 : 1); g.lineWidth = (o.epais || 4) * (1 - u) + 1; g.beginPath(); g.ellipse(o.x, o.y, o.rmax * u, o.rmax * u * 0.7, 0, 0, TAU); g.stroke(); }
   g.globalAlpha = 1;
   Decor.faisceaux(g, G.feteF, Q.n);
   confettis(now);

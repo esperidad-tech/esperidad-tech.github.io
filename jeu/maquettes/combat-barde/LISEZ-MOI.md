@@ -291,3 +291,30 @@ iPhone d'ici.)
   2 et 3 au plus 30 % au lieu de 44 %. Rien ne s'accumule, aucune erreur ; l'horloge du son a suivi la vraie tout du long (100 %) : ici, la garde n'a rien eu à faire.
 - Les planches des golems sont **décodées d'avance** (`Image.decode`, pendant la relance de l'acte précédent) : plus d'à-coup à la
   première apparition d'un nouveau golem.
+
+## Le refrain qui balaie, le ménage des sons (8 décembre, 17 h 37 – 18 h 40 ; version 13, `1796749325-b526`)
+
+Romain : « Ça continue de bugger quand on appuie souvent sur la note. Quand on bat vraiment toute la mesure avec la note, au bout
+d'un moment, ça finit par ralentir de plus en plus, puis ça finit par bugger. Je pensais que c'était réparé… que tu avais tout
+vérifié. » Et : « Dès qu'un refrain se lance, tu envoies des ondes sonores et ça tue tous les ennemis. Comme ça, le refrain, il sert
+à quelque chose. »
+
+**Le ralentissement.** Ici (Chrome), la note tapée 8 fois par seconde pendant plus de 3 minutes ne ralentit rien (60 images par
+seconde, le fil du son à 8 % d'un cœur, rien ne s'accumule). « De plus en plus » sur l'iPhone, c'est donc quelque chose que Chrome
+range tout seul et pas Safari. Deux suspects, corrigés tous les deux (sans pouvoir le prouver ici : pas de Safari) :
+- **Le ménage des sons** (`son.js`, `suivre`, `noter`) : chaque son du jeu fabrique une dizaine de petits éléments (oscillateurs,
+  filtres, volumes) — plus de 300 par seconde au plus fort. Chrome les jette une fois le son fini ; si Safari en garde de branchés,
+  ils restent dans le circuit et coûtent à chaque instant, de plus en plus. Maintenant, chaque élément créé pendant un son est
+  noté, et débranché à la main une demi-seconde après la fin de ce son (un son en boucle sans fin n'est pas touché).
+- **La pompe de la grosse caisse** (`pomper`) : la musique qui « respire » à chaque grosse caisse ajoutait 2 ou 3 ordres par temps
+  au volume du bus de musique, un élément qui vit toute la partie : des milliers au bout de dix minutes, une liste qu'un navigateur
+  peut relire à chaque instant. Maintenant : un petit élément par coup (−0,55 qui remonte à 0), ajouté au volume, puis jeté.
+- (Déjà là depuis la version 12 : le son à 32 000 Hz, la garde du son qui l'allège s'il prend du retard.)
+
+**Le refrain qui balaie** (`jeu.js`, `ondeRefrain`, `suivreOndeRefrain`) : au début du méga refrain, trois ondes d'or épaisses partent
+du Barde ; la première traverse la salle en une seconde et chaque golem qu'elle touche vole en morceaux (le son de la mort pour les
+trois premiers seulement) ; les pierres et les plumes en vol sont balayées tout de suite. Les golems qui arrivent ensuite par les
+portails se battent comme d'habitude. Texte : « Onde de choc ! » puis « Notes ×2 » (les notes cognent toujours deux fois plus fort
+pendant le refrain). Essai : 9 golems à l'écran → 9 détruits, aucune erreur.
+- Vérifié après : une partie entière (robot) sans erreur, le fil du son au plus 22 % d'un cœur ; la partie est un peu plus courte
+  (530 s au lieu de 560) puisque chaque méga refrain vide la salle ; la note tapée 8 fois par seconde : rien ne s'accumule.

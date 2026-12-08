@@ -182,6 +182,29 @@ const Son = (() => {
   const N = {};
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
   const ksCache = new Map();
+  // le ménage des sons (voir `construire`) : les éléments créés pendant un son, et l'heure où il finit
+  let SUIVI = null;
+  function noter(n, S) {
+    S.n.push(n);
+    if (!n.start) return;                       // (pas une source : un volume, un filtre…)
+    S.sources.push(n); n._fin = Infinity;
+    const st = n.start.bind(n), sp = n.stop.bind(n);
+    n.start = (t = 0, off, dur) => { if (n.buffer && !n.loop) n._fin = t + (dur != null ? dur : n.buffer.duration - (off || 0)) / Math.max(0.05, n.playbackRate.value); return st(t, off, dur); };
+    n.stop = (t = 0) => { n._fin = Math.min(n._fin, t); return sp(t); };
+  }
+  function suivre(f) {
+    return function (...a) {
+      if (SUIVI || !ac) return f.apply(this, a);          // (un son dans un son — l'accord gratté, le chœur — : c'est le premier qui suit)
+      const S = SUIVI = { n: [], sources: [] };
+      try { return f.apply(this, a); }
+      finally {
+        SUIVI = null;
+        const fin = S.sources.reduce((m, x) => Math.max(m, x._fin), 0);
+        if (S.n.length && S.sources.length && isFinite(fin))   // (un son qui tourne en boucle sans fin : on n'y touche pas)
+          setTimeout(() => { for (const x of S.n) try { x.disconnect(); } catch (e) {} }, Math.max(0, fin - ac.currentTime + 0.5) * 1000);
+      }
+    };
+  }
   // LE SON LÉGER (6 déc. au soir) : 0 = tout ; 1 = sans l'écho de la salle, les doublures plus fines ; 2 = en plus, la musique
   // sans ses doublures (Musique le lit). Monté tout seul par le jeu quand l'horloge du son prend du retard (`garderSon`).
   let LEGER = 0;
@@ -245,6 +268,16 @@ const Son = (() => {
     const cbf = c.createBiquadFilter.bind(c), cos = c.createOscillator.bind(c);
     c.createBiquadFilter = () => { const b = cbf(); kr(b.frequency, b.Q, b.gain, b.detune); return b; };
     c.createOscillator = () => { const o = cos(); kr(o.frequency, o.detune); return o; };
+    // LE MÉNAGE (8 déc., 17 h 37 : « quand on bat toute la mesure avec la note… au bout d'un moment ça ralentit de plus en plus,
+    // puis ça finit par bugger ») : chaque son du jeu fabrique une dizaine de petits éléments (oscillateurs, filtres, volumes),
+    // plus de 300 par seconde au plus fort. Ici (Chrome), une fois le son fini, ils disparaissent tout seuls ; sur iPhone, ceux qui
+    // restent branchés peuvent rester dans le circuit et coûter à chaque instant, de plus en plus. Donc chaque élément créé pendant
+    // un son est noté, et débranché à la main une demi-seconde après la fin de ce son.
+    for (const nom of ['createGain', 'createBiquadFilter', 'createOscillator', 'createBufferSource', 'createStereoPanner', 'createWaveShaper', 'createDelay', 'createConstantSource']) {
+      const f = c[nom]; if (!f) continue;
+      const cree = f.bind(c);
+      c[nom] = (...a) => { const n = cree(...a); if (SUIVI) noter(n, SUIVI); return n; };
+    }
     // la chaîne finale : un compresseur doux qui « colle » le mélange, puis un limiteur qui empêche de saturer
     N.comp = c.createDynamicsCompressor();
     N.comp.threshold.value = -16; N.comp.knee.value = 8; N.comp.ratio.value = 3;
@@ -300,8 +333,15 @@ const Son = (() => {
   function tempo(bpm) { if (ac) N.dly.delayTime.setValueAtTime(60 / bpm * 0.75, ac.currentTime); }
 
   function pomper(t, sp) {
-    const p = N.pompe.gain;
-    p.cancelScheduledValues(t); p.setValueAtTime(0.45, t); p.setTargetAtTime(1, t + 0.015, sp * 0.13);
+    // (8 déc., « ça ralentit de plus en plus ») : la musique qui « pompe » à chaque grosse caisse était réglée en ajoutant des
+    // ordres au volume du bus, un élément qui vit toute la partie : deux ou trois ordres par temps, des milliers au bout de dix
+    // minutes — une liste qu'un navigateur peut relire à chaque instant, de plus en plus longue. Maintenant : un petit élément par
+    // coup (−0,55 qui remonte à 0), ajouté au volume (qui reste à 1), et qui disparaît ensuite ; le précédent s'arrête net.
+    if (!ac.createConstantSource) { const p = N.pompe.gain; p.cancelScheduledValues(t); p.setValueAtTime(0.45, t); p.setTargetAtTime(1, t + 0.015, sp * 0.13); return; }
+    const c = ac.createConstantSource(); c.offset.setValueAtTime(-0.55, t); c.offset.setTargetAtTime(0, t + 0.015, sp * 0.13);
+    c.connect(N.pompe.gain); c.start(t); c.stop(t + 0.015 + sp * 0.13 * 7);
+    if (N.pompeEnCours) try { N.pompeEnCours.stop(t); } catch (e) {}
+    N.pompeEnCours = c;
   }
 
   // corde pincée (Karplus-Strong) pour le luth
@@ -1038,6 +1078,7 @@ const Son = (() => {
   };
 
   const vider = () => ksCache.clear(); // (les cordes pincées déjà calculées : on les oublie entre deux chansons, pour la mémoire du téléphone)
+  for (const k of Object.keys(I)) if (typeof I[k] === 'function') I[k] = suivre(I[k]);   // (le ménage : chaque son est suivi)
   return { construire, tempo, volume, couper, retablir, salle, vider, I, mtof, leger, get ac() { return ac; }, get N() { return N; } };
 })();
 
@@ -6985,8 +7026,39 @@ function debutMega(b) {
   G.enMega = true; G.megaDemande = false; G.tMega = entendu(); G.st.megas++; G.secoue = 0.8;
   texte('MÉGA REFRAIN !', W / 2, L.placeY0 + 120, '#ffd23f', 42, 2.4);
   if (G.coeurs < R.COEURS) { G.coeurs++; texte('+1 cœur', L.bardeX, L.bardeY - 120, '#ff9fb0', 20, 1.4); }
-  texte('Tes notes cognent deux fois plus fort', W / 2, L.placeY0 + 156, '#ffffff', 15, 2.4);
-  onde(L.bardeX, L.bardeY - 40, 'rgba(255,210,63,.95)', H, 1);
+  texte('Onde de choc !', W / 2, L.placeY0 + 156, '#ffffff', 17, 1.6);
+  texte('Notes ×2', W / 2, L.placeY0 + 156, '#ffffff', 16, 1.4, 1.6);
+  ondeRefrain(entendu());
+}
+// LE REFRAIN QUI BALAIE (Romain, 8 déc., 17 h 37 : « dès qu'un refrain se lance, tu envoies des ondes sonores et ça tue tous
+// les ennemis. Comme ça, le refrain, il sert à quelque chose ») : au début du méga refrain, trois ondes d'or partent du Barde ;
+// la première balaie la salle en une seconde et chaque golem qu'elle touche vole en morceaux ; les pierres et les plumes en vol
+// sont balayées tout de suite. (Les golems qui arrivent ensuite par les portails se battent comme d'habitude.)
+const ONDE_REFRAIN = { r: 1.25, dur: 1.0 };   // (le rayon, en hauteurs d'écran ; le temps pour l'atteindre)
+function ondeRefrain(now) {
+  const rmax = H * ONDE_REFRAIN.r;
+  onde(L.bardeX, L.bardeY - 40, 'rgba(255,214,80,.98)', rmax, ONDE_REFRAIN.dur, 0, 16);   // (épaisses : on doit les voir passer)
+  onde(L.bardeX, L.bardeY - 40, 'rgba(255,240,170,.85)', rmax, ONDE_REFRAIN.dur, 0.13, 10);
+  onde(L.bardeX, L.bardeY - 40, 'rgba(255,190,60,.75)', rmax, ONDE_REFRAIN.dur, 0.26, 7);
+  G.ondeRefrain = { t0: now, rmax, k: 0 };
+  for (const p of G.proj) if (p.etat === 'aller') {
+    p.etat = 'fini';
+    for (let i = 0; i < 6; i++) { const a = Math.random() * TAU, v = 40 + Math.random() * 90; G.eclats.push({ x: VX(p.x), y: VY(p.y), vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, rot: 0, vr: 6, t0: now, col: '#ffd76a', taille: 2 }); }
+  }
+  for (const f of G.frappes) if (f.proj) f.pare = true;
+}
+function suivreOndeRefrain(now) {
+  const O = G.ondeRefrain; if (!O) return;
+  const u = (now - O.t0) / ONDE_REFRAIN.dur, rx = O.rmax * u, ry = rx * 0.7, cx = L.bardeX, cy = L.bardeY - 40;
+  for (const s of G.sbires) {
+    if (s.mort) continue;
+    const dx = VX(drawX(s, now)) - cx, dy = VY(drawY(s, now)) - cy;
+    if ((dx / rx) ** 2 + (dy / ry) ** 2 > 1) continue;
+    s.pv = 0; s.tFlash = now;
+    // (le son de la mort pour les trois premiers seulement : quinze à la fois feraient trop pour le son du téléphone)
+    tuer(s, ac.currentTime + Math.min(0.2, O.k * 0.03), Musique.tonsChant(ac.currentTime)[0] + 12, O.k++ >= 3);
+  }
+  if (u >= 1) G.ondeRefrain = null;
 }
 function finMega() { G.enMega = false; G.ferveur = Math.min(G.ferveur, FER.APRES); Musique.M.niveau = niveauDe(G.ferveur); }
 function vivantsVisibles(now) { return G.sbires.filter(o => !o.mort && now - o.tNe > 0.15); }
@@ -7095,6 +7167,7 @@ function blesser(deg, src) {
   if (G.coeurs <= 0) defaite();
 }
 function logiqueCombat(now) {
+  suivreOndeRefrain(now);
   for (let i = G.frappes.length - 1; i >= 0; i--) {
     const f = G.frappes[i];
     if (now < f.t + R.BIEN + 0.02) continue;
@@ -7137,7 +7210,7 @@ function coupure() {
   if (G.mode !== 'combat') return;
   G.mode = 'silence'; G.enMega = false; G.megaDemande = false; Musique.couper(ac.currentTime); I.scratch(ac.currentTime);
   Gros.jouer('silence', entendu()); G.tGesteG = entendu() + 0.6; I.grosVoix(ac.currentTime + 0.12, 'cri', 1.25); I.grosMetal(ac.currentTime + 0.3, 0.9, true);
-  G.frappes = []; G.proj = []; G.grosLance = null; G.temps = [];
+  G.frappes = []; G.proj = []; G.grosLance = null; G.temps = []; G.ondeRefrain = null;
   G.textes = []; G.finAstuce = 0; // un conseil encore à l'écran ne doit pas se mêler aux textes de la relance
   setTimeout(() => Son.vider(), 900); // la chanson est coupée : on rend la mémoire de ses cordes pincées
   G.secoue = 1.2; G.tPointe = entendu();
@@ -7414,7 +7487,7 @@ function ecranFin(gagne) {
 function texte(txt, x, y, col, taille, dur, retard = 0) {
   txt = txt.replace(/ ([!?:;»…])/g, '\u202f$1').replace(/« /g, '«\u202f');
   G.textes.push({ txt, x, y, col, taille, dur, t0: (ac ? entendu() : 0) + retard }); }
-function onde(x, y, col, rmax, dur) { if (G.ondes.length > 24) G.ondes.shift(); G.ondes.push({ x, y, col, rmax, dur, t0: entendu() }); }
+function onde(x, y, col, rmax, dur, retard = 0, epais = 0) { if (G.ondes.length > 24) G.ondes.shift(); G.ondes.push({ x, y, col, rmax, dur, t0: entendu() + retard, epais }); }
 
 // ---------------- le robot (pour tester) ----------------
 function robot(now) {
@@ -7587,7 +7660,7 @@ function dessiner(now) {
   }
   g.globalAlpha = 1;
   G.ondes = G.ondes.filter(o => now - o.t0 < o.dur);
-  for (const o of G.ondes) { const u = Math.max(0.001, (now - o.t0) / o.dur); g.strokeStyle = o.col; g.globalAlpha = 1 - u; g.lineWidth = 4 * (1 - u) + 1; g.beginPath(); g.ellipse(o.x, o.y, o.rmax * u, o.rmax * u * 0.7, 0, 0, TAU); g.stroke(); }
+  for (const o of G.ondes) { if (now < o.t0) continue; const u = Math.max(0.001, (now - o.t0) / o.dur); g.strokeStyle = o.col; g.globalAlpha = 1 - u * (o.epais ? 0.6 : 1); g.lineWidth = (o.epais || 4) * (1 - u) + 1; g.beginPath(); g.ellipse(o.x, o.y, o.rmax * u, o.rmax * u * 0.7, 0, 0, TAU); g.stroke(); }
   g.globalAlpha = 1;
   Decor.faisceaux(g, G.feteF, Q.n);
   confettis(now);
