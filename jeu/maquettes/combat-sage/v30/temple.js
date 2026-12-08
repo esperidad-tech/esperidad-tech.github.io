@@ -59,7 +59,7 @@ const Temple = (() => {
   // voit — le parvis et l'escalier, à la finesse de l'image entière (build30_part.py le découpe ; COUPE : sa place dans l'image entière)
   const COUPE = { x: 1290, y: 520, w: 1242, h: 1570 }, I = {};
   function image(nom) {
-    let q = I[nom]; if (!q) { q = I[nom] = { img: new Image(), ok: false }; q.img.onload = () => { q.ok = true; if (bg && bg.getContext) bg.width = bg.height = 0; bg = null; }; q.img.src = 'images/' + nom + '.jpg?v=31'; }
+    let q = I[nom]; if (!q) { q = I[nom] = { img: new Image(), ok: false }; q.img.onload = () => { q.ok = true; if (bg && bg.getContext) bg.width = bg.height = 0; bg = null; }; q.img.src = adr('images/' + nom + '.jpg'); }
     return q;
   }
   const pour = V => !V.col && V.cw / (R8.dpr || 1) < 620 ? 'temple-parvis' : 'temple-grand';
@@ -162,7 +162,7 @@ const Films = (() => {
   const P = {};
   function planche(nom) {
     const D = SFILMS[nom]; if (!D) return null;
-    let p = P[nom]; if (!p) { p = P[nom] = { img: new Image(), ok: false }; p.img.onload = () => { p.ok = true; R8.cuit = 2; }; p.img.src = 'images/golems/' + D.img + '?v=31'; }
+    let p = P[nom]; if (!p) { p = P[nom] = { img: new Image(), ok: false }; p.img.onload = () => { p.ok = true; R8.cuit = 2; }; p.img.src = adr('images/golems/' + D.img); }
     return p.ok ? p.img : null;
   }
   // poser l'image n° i d'un film : (0, 0) = ses pieds ; H : sa hauteur ; mir : 1 tourné vers la gauche (comme l'image), -1 vers la droite
@@ -273,7 +273,7 @@ function drawCorps(c, t) {
 const HEROS = { H: 116, noms: { S: 'sage', B: 'barde', A: 'alchimiste' }, etat: {} };     // H : leur hauteur dans la salle (des semelles au haut du crâne)
 const Heros = (() => {
   const I = {};
-  function planche(q) { let p = I[q]; if (!p) { p = I[q] = { img: new Image(), ok: false }; p.img.onload = () => { p.ok = true; }; p.img.src = 'images/heros/' + HFILMS[q].img + '?v=32'; } return p.ok ? p.img : null; }
+  function planche(q) { let p = I[q]; if (!p) { p = I[q] = { img: new Image(), ok: false }; p.img.onload = () => { p.ok = true; }; p.img.src = adr('images/heros/' + HFILMS[q].img); } return p.ok ? p.img : null; }
   for (const q in HFILMS) planche(q);
   // poser l'image i d'un film, ses pieds en (0, 0) ; rend ses mesures (ou null tant que la planche n'est pas là)
   function poser(q, film, i) {
@@ -331,11 +331,11 @@ function drawHero(f, t) {
 // GBDATA : { attente: sa planche d'attente et ses mesures, gestes: les mesures de chaque geste }.
 const GB = { g: null, flash: 0, rage: 0, mots: null, fini: false, img: null, ok: false, gestes: {} };
 const GB_DUR = { attente: 4.0, appel: 1.7, salve: 2.4, colere: 2.0, cri: 2.0, garde: 1.5, touche: 1.1 };
-function gbCharger() { if (GB.img) return; GB.img = new Image(); GB.img.onload = () => { GB.ok = true; R8.cuit = 2; }; GB.img.src = 'images/' + GBDATA.attente.img + '?v=31'; }
+function gbCharger() { if (GB.img) return; GB.img = new Image(); GB.img.onload = () => { GB.ok = true; R8.cuit = 2; }; GB.img.src = adr('images/' + GBDATA.attente.img); }
 // la planche d'un geste (chargée la première fois qu'on en a besoin, et d'avance pour ceux de ce combat) ; null tant qu'elle n'est pas là
 function gbPlanche(nom) {
   if (!GBDATA.gestes.films[nom]) return null;
-  let q = GB.gestes[nom]; if (!q) { q = GB.gestes[nom] = { img: new Image(), ok: false }; q.img.onload = () => { q.ok = true; R8.cuit = 2; }; q.img.src = 'images/gb-' + nom + '.webp?v=31'; }
+  let q = GB.gestes[nom]; if (!q) { q = GB.gestes[nom] = { img: new Image(), ok: false }; q.img.onload = () => { q.ok = true; R8.cuit = 2; }; q.img.src = adr('images/gb-' + nom + '.webp'); }
   return q.ok ? q.img : null;
 }
 gbCharger(); for (const n of ['appel', 'salve', 'colere', 'cri']) gbPlanche(n);

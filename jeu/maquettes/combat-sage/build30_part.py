@@ -290,11 +290,7 @@ GB_GESTES = ['appel', 'salve', 'colere', 'cri']      # ceux dont ce combat se se
 gestes['films'] = {n: gestes['films'][n] for n in GB_GESTES}
 donnees = (open(D + '/v30/films-sage.js', encoding='utf8').read() + '\n' + open(D + '/v32/heros-sage.js', encoding='utf8').read() + '\n' + open(D + '/v33/textes-courts.js', encoding='utf8').read().replace("if (typeof module !== 'undefined') module.exports = COURT;\n", '') + "\n// (Grosbec filmé : les mesures de ses planches — combat-alchimiste/films-alchimiste.js et outils/films/grosbec/sortie/grosbec-gestes.json)\n"
            + 'const GBDATA = ' + json.dumps({'attente': attente, 'gestes': gestes}, separators=(',', ':')) + ';\n')
-page = h.replace('/*LOGIC*/', logic30 + '\n' + SON19 + '\n' + donnees)
-for mot in ['Golems.', 'Gros.', 'Ou.', 'gbCuire', 'GB.im[', 'GB.im)', 'GB.kc && ', 'makeBgAncien', 'GBDATA.face', 'T30.SPR', 'T30.GV', 'T30.HER', 'A.face', 'R8.spr.dos[']:
-    if mot in page and mot not in ('GB.kc && ',): print('  ATTENTION, il reste :', mot, page.count(mot))
 os.makedirs(D + '/temple/images/golems', exist_ok=True)
-open(D + '/temple/index.html', 'w', encoding='utf8').write(page)
 # les images : le temple — l'image entière (tablette, ordinateur) et, pour un téléphone debout, le morceau qu'on y voit (le parvis et
 # l'escalier), découpé ici dans l'image entière, à la même finesse (Temple.COUPE, v30/temple.js) ; Grosbec filmé
 shutil.copyfile(D + '/../combat-barde/images/temple.jpg', D + '/temple/images/temple-grand.jpg')
@@ -304,4 +300,27 @@ assert 'COUPE = { x: 1290, y: 520, w: 1242, h: 1570 }' in T
 if os.path.exists(D + '/temple/images/temple.jpg'): os.remove(D + '/temple/images/temple.jpg')                    # (l'image allégée de la version 30)
 for n in [attente['img']] + ['gb-' + g + '.webp' for g in GB_GESTES]: shutil.copyfile(A + '/images/golems/' + n, D + '/temple/images/' + n)
 if os.path.exists(D + '/temple/images/grosbec-face.webp'): os.remove(D + '/temple/images/grosbec-face.webp')     # (le Grosbec de la version 30)
+
+# VERSION 34 bis (8 décembre) : L'ADRESSE DE CHAQUE IMAGE PORTE SON EMPREINTE. Une image qui change (les planches de Grosbec et des golems
+# sont recopiées d'autres dossiers à chaque construction) change d'adresse : l'appareil ne peut pas garder l'ancienne.
+import hashlib
+EMPREINTES = {}
+for dossier, _, noms in os.walk(D + '/temple/images'):
+    for nom in sorted(noms):
+        chemin = os.path.join(dossier, nom); EMPREINTES[os.path.relpath(chemin, D + '/temple').replace(os.sep, '/')] = hashlib.sha256(open(chemin, 'rb').read()).hexdigest()
+donnees = "// les empreintes des images (fabriqué par build30_part.py) : adr() les met au bout de chaque adresse\nconst EMPREINTES = " + json.dumps({k: v[:10] for k, v in sorted(EMPREINTES.items())}, separators=(',', ':')) + ";\nconst adr = chemin => chemin + '?e=' + (EMPREINTES[chemin] || '0');\n" + donnees
+page = h.replace('/*LOGIC*/', logic30 + '\n' + SON19 + '\n' + donnees)
+for mot in ['Golems.', 'Gros.', 'Ou.', 'gbCuire', 'GB.im[', 'GB.im)', 'GB.kc && ', 'makeBgAncien', 'GBDATA.face', 'T30.SPR', 'T30.GV', 'T30.HER', 'A.face', 'R8.spr.dos[']:
+    if mot in page and mot not in ('GB.kc && ',): print('  ATTENTION, il reste :', mot, page.count(mot))
+open(D + '/temple/index.html', 'w', encoding='utf8').write(page)
+# ⚠️ CE QU'IL FAUT REMETTRE EN LIGNE : tout fichier dont l'empreinte n'est pas celle de la dernière mise en ligne (v30/en-ligne.json,
+# à tenir à jour après chaque mise en ligne : python3 v30/note-en-ligne.py). Le 8 décembre, la version 34 est partie avec la page seule
+# alors que les planches de Grosbec avaient changé chez l'Alchimiste : Grosbec « buggé » chez Romain.
+EMPREINTES['index.html'] = hashlib.sha256(page.encode('utf8')).hexdigest()
+json.dump(EMPREINTES, open(D + '/temple/empreintes.json', 'w'), indent=0, sort_keys=True)
+try: en_ligne = json.load(open(D + '/v30/en-ligne.json'))
+except Exception: en_ligne = {}
+a_publier = sorted(k for k, v in EMPREINTES.items() if en_ligne.get(k) != v); en_trop = sorted(k for k in en_ligne if k not in EMPREINTES)
+print('  ⚠️ À METTRE EN LIGNE (%d fichier(s) changé(s) depuis la dernière mise en ligne) : %s' % (len(a_publier), ', '.join(a_publier)) if a_publier else '  (rien à mettre en ligne : tout est comme la dernière mise en ligne)')
+if en_trop: print('  ⚠️ À ENLEVER de l’artefact :', ', '.join(en_trop))
 print('version 34 (le temple) : temple/index.html', len(page) // 1024, 'Ko')

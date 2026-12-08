@@ -1,6 +1,8 @@
 # Combat final — le Sage contre Grosbec (jusqu'à la version 15 : « contre le cœur de l'armure ») : maquettes de test
 
-**⚠️ 8 décembre, 17 h 37 — VERSION 34 (même adresse, version `1796747866-7aea`) : LE V N'EST PLUS PRIS POUR UN TRIANGLE (Romain, 17 h 26 : « À chaque fois que j'essaie de faire un V, il me dit que je fais un triangle »). Voir « La version 34 », juste en dessous. Pas encore rejouée par Romain. ⚠️ La version 29 de la salle des jeux du site a toujours ce défaut.**
+**⚠️⚠️ 8 décembre, 17 h 52 — VERSION 34 RÉPARÉE (version `1796748742-6d45`) : à 17 h 37 elle était partie en ligne avec la page SEULE, alors que les planches de Grosbec avaient changé chez l'Alchimiste → Grosbec « buggé » chez Romain (17 h 47). RÈGLE : après `construire.py`, mettre en ligne TOUS les fichiers qu'il signale (« À METTRE EN LIGNE »), puis `python3 v30/note-en-ligne.py`. Voir « L'accident du 8 décembre », dans « La version 34 ».**
+
+**8 décembre, 17 h 37 — VERSION 34 (même adresse, version `1796747866-7aea`, remplacée à 17 h 52) : LE V N'EST PLUS PRIS POUR UN TRIANGLE (Romain, 17 h 26 : « À chaque fois que j'essaie de faire un V, il me dit que je fais un triangle »). Voir « La version 34 », juste en dessous. Pas encore rejouée par Romain. ⚠️ La version 29 de la salle des jeux du site a toujours ce défaut.**
 
 **6 décembre, 10 h 07 — VERSION 33 (même adresse, version `1796548057-7b14`) : les textes des cartes au plus court (Romain, 10 h 01 : « réduire au maximum […] on doit pouvoir lire vite »). ROMAIN A VALIDÉ À 10 H 01 : LA VERSION 31 (« elle est bonne ») ET LA TAILLE DES HÉROS (« c'est bon »). Voir « La version 33 », juste en dessous. Pas encore relue par Romain.**
 
@@ -26,10 +28,10 @@ Maquette jouable (pas le vrai jeu) : https://claude.ai/artifact/S3UzmZhUvPFUscZe
 - Avec `#rapide` au bout de l'adresse, les codes arrivent après 10 et 20 secondes ; avec `#plein`, la page s'ouvre en plein écran (`#rapide-plein` pour les deux). Ces raccourcis d'adresse n'ont pas été vérifiés dans la page Claude.
 - Les anciens fichiers de travail (versions 1 à 14) ne servent plus : tout ce qu'il faut est sur GitHub (voir « Où est le code »). La partition de la musique est écrite en notes dans `sound14.js`, partie par partie.
 
-## La version 34 (8 décembre, 17 h 37) — le V n'est plus pris pour un triangle — EN LIGNE (même page), PAS ENCORE REJOUÉE PAR ROMAIN
+## La version 34 (8 décembre, 17 h 37 ; réparée à 17 h 52) — le V n'est plus pris pour un triangle — EN LIGNE (même page), PAS ENCORE REJOUÉE PAR ROMAIN DEPUIS LA RÉPARATION
 **Romain (8 décembre, 17 h 26)** : « À chaque fois que j'essaie de faire un V, il me dit que je fais un triangle. C'est un peu chiant. Règle-moi le souci. »
 
-**La page** : la même, https://claude.ai/artifact/P4QZRCMtnNvHLgPeGrZkny (version `1796747866-7aea` ; seul `index.html` a changé).
+**La page** : la même, https://claude.ai/artifact/P4QZRCMtnNvHLgPeGrZkny (version `1796748742-6d45` depuis 17 h 52 ; `index.html` et les cinq planches de Grosbec ont changé — voir « L'accident du 8 décembre »).
 
 ### Ce qui n'allait pas (un défaut de la version 28, celle des runes dorées « lues sur de vrais dessins »)
 - **Un V assez fermé a ses deux bouts proches l'un de l'autre.** La lecture des formes dorées prenait alors le tracé pour une forme fermée et **reliait ses deux bouts d'un trait imaginaire** : un V refermé, ça fait bien un triangle (ou une lune, si les branches sont un peu courbes).
@@ -56,6 +58,15 @@ Maquette jouable (pas le vrai jeu) : https://claude.ai/artifact/S3UzmZhUvPFUscZe
 - **Rien d'autre ne bouge** : sur 500 formes à la main de chaque sorte (étoile croisée, étoile en contour, triangle, lune, cercle, carré) et 400 arcs de chaque taille, escargots et traits un peu courbes, **le jeu lit exactement la même chose qu'avant** (comparé à `logic28.js`, forme par forme).
 - **Au doigt, dans la page** (téléphone imité 402 × 720, touchers envoyés un à un) : 24 V de 15° à 70°, branches inégales, dans tous les sens : 24 lus « V », le triangle d'or toujours disponible à la fin. La partie rapide (trait, V de 90°, cercle, étoile d'or) : comme avant.
 - `node test-regles30.js` : **86 vérifications** (3 nouvelles : 800 V à la main sans un seul triangle ; un V de 10° part comme un V sans gaspiller le triangle d'or ; un vrai triangle reste le triangle d'or).
+
+### L'accident du 8 décembre (17 h 37 → 17 h 52) : Grosbec « buggé » — la faute de Claude
+- **Romain (17 h 47)** : « Tu m'as fait bugger Grosbec. Fais attention, j'ai l'impression que tu as créé des nouveaux bugs. »
+- **Ce qui s'est passé** : `build30_part.py` recopie à chaque construction les planches de Grosbec depuis `combat-alchimiste/`. Entre le 6 et le 8 décembre, la conversation de l'Alchimiste les a refaites (sa version 19 : Grosbec à 360 points au lieu de 270, autres découpes). La construction de la version 34 a donc mis **les nouvelles mesures dans la page** et les nouvelles images dans `temple/images/`… mais Claude n'a remis en ligne **que `index.html`**. En ligne : les anciennes images découpées avec les nouvelles mesures → Grosbec en morceaux. Les golems, les héros et le temple n'avaient pas changé.
+- **Réparé à 17 h 52** (version `1796748742-6d45`) : les cinq planches de Grosbec mises en ligne ; **l'artefact comparé à `temple/` fichier par fichier, par empreinte : 17 sur 17 identiques** ; Grosbec regardé image par image (attente, appel, colère, salve, cri) sur téléphone et tablette imités : entier, à sa place. Le nouveau Grosbec est plus net, et plus lourd (3,9 Mo de planches au lieu de 1,9).
+- **Pour que ça n'arrive plus** :
+  1. **L'adresse de chaque image porte son empreinte** (`adr()`, `EMPREINTES` : `images/a-grosbec.webp?e=1fbd86f4e4`) : une image qui change change d'adresse, l'appareil ne peut pas garder l'ancienne.
+  2. **`construire.py` dit quoi mettre en ligne** : « ⚠️ À METTRE EN LIGNE (n fichiers changés depuis la dernière mise en ligne) : … », en comparant `temple/` à `v30/en-ligne.json`. **Après chaque mise en ligne : `python3 v30/note-en-ligne.py`** (avec en argument le fichier JSON de la liste des fichiers de l'artefact, il vérifie d'abord que l'artefact a bien les mêmes fichiers).
+- **Règle** : ne jamais mettre en ligne « la page seule » par habitude. Cette page dépend de trois autres dossiers (`combat-alchimiste/` pour Grosbec, `combat-barde/` pour les golems et le temple, `jeu/heros-vues/` pour les héros) : un `git pull` peut changer ses images sans qu'on y touche.
 
 ### Pas fait / à savoir
 - **Un V tracé à 90° pile ressort parfois « trop ouvert »** (la main tremble : 96° à 102° pour une limite à 95°) : c'est la règle de Romain (90° au plus), pas touchée. S'il s'en plaint : monter `vMax`.
@@ -203,6 +214,7 @@ Maquette jouable (pas le vrai jeu) : https://claude.ai/artifact/S3UzmZhUvPFUscZe
 - La salle des jeux du site : toujours la version 29.
 
 ## Ce que Romain a dit (23-26 novembre)
+- **8 décembre, 17 h 47** : « **Tu m'as fait bugger Grosbec. Fais attention, j'ai l'impression que tu as créé des nouveaux bugs.** » → la version 34 était partie sans les nouvelles images de Grosbec ; réparée à 17 h 52.
 - **8 décembre, 17 h 26** : « **À chaque fois que j'essaie de faire un V, il me dit que je fais un triangle. C'est un peu chiant. Règle-moi le souci.** » → version 34.
 - **6 décembre, 10 h 01** : « **Essaie de réduire au maximum que tu peux, vraiment au maximum, le texte des cartes. Parce qu'on doit pouvoir lire vite. Après, la version d'hier soir, elle est bonne. La taille des héros, c'est bon.** » → version 33 ; la version 31 et la taille des héros sont validées.
 - **6 décembre, 9 h 30** : « pour le mini-jeu du sage, déjà tu peux refaire les 3 petits personnages avec les bons skins. Ensuite […] quand on va chercher un parchemin et qu'il y a les 3 [cartes] qui s'affichent, si tu arrives à faire en sorte que ça soit plus simple, il y a aussi un bug avec les petites icônes images qui prennent trop de place et ça met le texte sur le côté. Donc fais en sorte que ça soit plus clair, plus lisible facilement. Peut-être avec des couleurs, je sais pas. » → version 32.
