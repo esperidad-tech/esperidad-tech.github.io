@@ -9013,8 +9013,9 @@ construit sans son go.** Étiquettes : [Romain] = son idée ou son choix ; [Prop
 - **L'image** : sur chaque tablette, **des images différentes**, où Raban se promène.
 - **Le son** : « **c'est interconnecté plus avec le son** » ; « **s'ils ont tous mis le son, ça fait une harmonie** » : les sons des quatre
   tablettes vont ensemble.
-- **Ce que Claude a dit franchement** [Proposé, pas tranché] : le « 3, 2, 1 » cale les tablettes à **environ une demi-seconde près** (0,65 s au
-  plus sur la maquette de la phase 3), et chaque appareil a son propre petit retard de son. **Une musique coupée en morceaux, ou des notes et un
+- **Décidé (Romain, 12 h 22 : « oui, ça me va »)** [Proposé, accepté] : **des voix qui circulent d'une tablette à l'autre, et un fond grave sans
+  rythme sur chacune**, plutôt qu'une vraie musique répartie sur les quatre. La raison : le « 3, 2, 1 » cale les tablettes à **environ une
+  demi-seconde près** (0,65 s au plus sur la maquette de la phase 3), et chaque appareil a son propre petit retard de son. **Une musique coupée en morceaux, ou des notes et un
   rythme partagés entre tablettes, sonneraient faux** (comme un écho qui tape à côté). **Ce qui supporte ce décalage** : des voix et des
   chuchotements qui passent d'une tablette à l'autre (Raban qui commence une phrase ici et la finit là-bas, les bribes de son histoire), et sur
   chaque tablette une nappe grave, sans rythme, qui se mélange bien avec celles des autres.
