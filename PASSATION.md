@@ -1,6 +1,13 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 13 h ; essai en vraie 3D : 8 décembre, 12 h 14)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 13 h 10 ; essai en vraie 3D : 8 décembre, 12 h 14)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**8 décembre, 13 h 10 — PHASE 2 TOUJOURS LA MÊME : EN LIGNE, PAS ENCORE JOUÉE (BIBLE § 18.43, « Ce qui est fait »)** — essai en vraie 3D
+`1796731728-3631` (https://claude.ai/artifact/4HpT1KZxu5ZvcuDkELP7rP) et phase 2 du Pisteur `1796731730-15a7` (https://claude.ai/artifact/AWFxFMk7sDBrSiY3Ehipfy),
+mis en ligne à 13 h 08 avec `partition.js` v2. Corrigé pendant l'essai : au tiers 3, les horloges du rayon et de la coque s'arrêtent pendant
+la danse (`reel()` dans `attaquesDe`) au lieu de tout repousser à sa fin (deux rayons à la même seconde). `essai_ecrites.py [site] [tiers]` :
+les trois tiers OK (le joueur de l'essai ôte orbes et réparateurs toutes les 8 s, sinon ils s'entassent et les suivants passent, comme
+dans le jeu). ⚠ Construire l'essai 3D : `NODE_PATH=$(pwd)/node_modules npx esbuild …` depuis `essai-3d/outils` (sinon « three » introuvable).
 
 **8 décembre, 13 h 05 — PHASE 3 CONTRE RABAN, VERSION 17 : EN LIGNE, PAS ENCORE JOUÉE** (version `1796731075-144a`, même adresse ; faite PAR-DESSUS la
 version 16 de l'autre conversation, la suite 408 gardée) — Romain (12 h 52) : dans le cristal, **un piqué toutes les 6,8 s** (avant 8,8), **six piqués**,
@@ -8,7 +15,7 @@ version 16 de l'autre conversation, la suite 408 gardée) — Romain (12 h 52) :
 `calibrer.js` refait : la 408 tient. 12/12, ~4 min. Bible **§ 18.44**. ⚠️ Deux conversations ont touché la phase 3 ce matin : toujours `git pull` avant.
 
 **8 décembre, 13 h — TOUJOURS LE MÊME COMBAT (BIBLE § 18.43), GO DE ROMAIN À 12 H 40 : PHASE 3 EN LIGNE ; PHASE 2 FAITE, ESSAI EN COURS, PAS
-ENCORE EN LIGNE** — **Phase 3 contre Raban, version 16** (`1796730705-f350`, https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q) : toujours la
+ENCORE EN LIGNE (⚠ en ligne depuis 13 h 08 : voir plus haut)** — **Phase 3 contre Raban, version 16** (`1796730705-f350`, https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q) : toujours la
 suite 408 (`regles.js` : `PARTIE_FIXE`, choisie par `tests/calibrer.js` parmi 1 000) ; plus de numéro de partie ; « Recommencer » = le même
 combat (`S.rnd` repart du même point dans `allerC2`) ; `tests/regles.js` : `partieEssai` pour les anciens essais. **Phase 2** : `essai-3d/src/partition.js`
 v2 (plus de date du jour ; `attaquesDe` : toutes les attaques de ceux de devant écrites à la seconde, avec leurs détails et leur graine) ;

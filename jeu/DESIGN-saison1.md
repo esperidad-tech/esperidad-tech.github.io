@@ -2,7 +2,7 @@
 
 ## La Bible du jeu : elle fait foi
 
-> **Nouveau (8 décembre, 13 h) : les combats à quatre tablettes (phases 2 et 3) toujours identiques, les attaques écrites d'avance (§ 18.43)** — go de Romain à 12 h 40 ; fait et en ligne : la phase 3 contre Raban, version 16 (toujours la suite 408, plus de numéro de partie) ; la phase 2 (la partition sans date du jour, toutes les attaques de ceux de devant écrites à la seconde). Pas encore joué par Romain.
+> **Nouveau (8 décembre, 13 h) : les combats à quatre tablettes (phases 2 et 3) toujours identiques, les attaques écrites d'avance (§ 18.43)** — go de Romain à 12 h 40 ; fait et en ligne : la phase 3 contre Raban, version 16 (toujours la suite 408, plus de numéro de partie) ; la phase 2 (la partition sans date du jour, toutes les attaques de ceux de devant écrites à la seconde), en ligne à 13 h 08 (essai 3D `1796731728-3631`, phase 2 du Pisteur `1796731730-15a7`). Pas encore joué par Romain.
 >
 > **Nouveau (8 décembre, 12 h 30) : la toute fin de la phase 3 en discussion (§ 18.42) — RIEN DE CONSTRUIT, PAS DE GO** : après la cinématique, « 3, 2, 1 », Raban entre dans la tête des héros (écran rouge brouillé, son visage dans une fumée rouge sur une tablette à la fois, sa voix qui résonne) ; une cinématique un peu interactive : il pose des questions, on peut répondre ou pas, il y a toujours « C'est moi » parmi les choix, et quoi qu'il arrive il sème le doute (il aurait tout manipulé depuis son cristal). Deux règles cassées exprès, pour la fin seulement : sa voix pose les questions toute seule ; il parle dans les têtes. Puis le choix, tous ensemble : le tuer (un code, tous d'accord : la fin sans Raban) ou l'épargner (une autre fin, à trouver). Et un feu d'artifice.
 >
@@ -9182,6 +9182,15 @@ tirer, où il faut bouger, qui doit être protégé par le bouclier ».
   fini, à terre) a 3 s pour le faire, puis la laisse passer ; les autres ne changent pas. **Sous la bulle**, rien ne part (comme avant).
   Chez le Pisteur : la nappe, la danse et les codes viennent de la même partition ; le poste du mortier et chaque orbe viennent d'une graine
   fixe ; l'arrivée des escouades l'était déjà.
+  **En ligne à 13 h 08** : essai en vraie 3D (ceux de devant) https://claude.ai/artifact/4HpT1KZxu5ZvcuDkELP7rP, version `1796731728-3631` ;
+  phase 2 du Pisteur https://claude.ai/artifact/AWFxFMk7sDBrSiY3Ehipfy, version `1796731730-15a7`. **Corrigé pendant l'essai** : au tiers 3, ce
+  qui tombait pendant la danse était repoussé juste après, et deux rayons pouvaient tomber à la même seconde ; maintenant, comme avant, les
+  horloges du rayon et de la coque **s'arrêtent pendant la danse et repartent après**, là où elles en étaient. **Essai** (`essai-3d/outils/essai_ecrites.py`,
+  75 s par tiers, un joueur qui s'occupe des orbes et des réparateurs) : tiers 1, 2 et 3, chaque attaque écrite part à son heure (au plus 1,75 s
+  de retard, le temps qu'un coup ou des cristaux finissent), aucune ne passe, aucune n'est tirée au hasard, aucune erreur ; une deuxième partie
+  donne exactement les mêmes attaques et les cristaux aux mêmes secondes. La page du Pisteur se charge sans erreur (`tests/p2fixe.py`).
+  **Bon à savoir** : une orbe ou un réparateur ne part pas si le joueur en a déjà trop devant lui (deux orbes au plus ; les réparateurs pas
+  cassés) : il passe, comme avant. Sur ce point, une tablette peut donc avoir une orbe de moins qu'une autre ; tout le reste est identique.
 - **Ce qui reste au hasard, exprès** : ce qui vise le héros lui-même (les rochers qui le visent, où il est quand ils tombent), les étincelles
   et les sons, et **les réactions des golems du Pisteur** (elles répondent à ce qu'il fait).
 - **[C, à valider en jouant]** : 3 s pour rattraper une attaque en retard ; le temps que dure un coup de poing (6 s) et une main (glace 14 s,

@@ -28,6 +28,9 @@ règles) puis `python3 voir_csp.py`.
 
 ## ⚠ Toujours le même combat : les attaques écrites dans la partition (8 décembre, 13 h ; Bible § 18.43) — fait par la conversation de la toute fin
 
+**En ligne à 13 h 08, version `1796731728-3631`** (même adresse). Essai : `python3 outils/essai_ecrites.py site [tiers, ex. 23]` (les trois tiers OK).
+Construire : `cd outils && NODE_PATH=$(pwd)/node_modules npx esbuild ../src/main.js --bundle --format=iife --minify --outfile=../site/essai3d.js`.
+
 Romain (12 h 36 → 12 h 40, à la voix) : « que ça soit toujours le même combat, avec les mêmes attaques qui s'enchaînent, avec un ordre défini » ;
 « le côté hasard, c'est calculé à l'avance » ; « go pour faire en sorte que les combats soient toujours les mêmes pour les phases 2 et 3, que tout
 soit calibré et que ça soit exactement les mêmes ».
@@ -35,7 +38,8 @@ soit calibré et que ça soit exactement les mêmes ».
   les attaques de ceux de devant à la seconde depuis le GO, avec les règles de l'ancien tirage (une toutes les 4 s, jamais trois fois la même,
   rien de 5 s avant les cristaux à la fin de la vague, pas de coup de poing avant le bris, réparateurs à 12 s puis tous les 25 s au moins, orbes
   tous les 10 s au moins, une main attend la fin de la précédente : `R.occupe`) ; tiers 3 : les doigts toutes les 4 s hors des danses, le rayon
-  (13 s puis 13 à 17 s) et la coque (17 s puis 15 à 20 s), décalés après une danse. Chaque attaque a ses détails (`p` : le côté du coup, une ou
+  (13 s puis 13 à 17 s) et la coque (17 s puis 15 à 20 s), dont les horloges s'arrêtent pendant une danse (`reel()`, de 0,5 s avant à 3,5 s
+  après ses 20 s) et repartent là où elles en étaient (13 h 05 : avant, tout était repoussé à la fin de la danse, deux rayons à la même seconde). Chaque attaque a ses détails (`p` : le côté du coup, une ou
   deux réparateurs, glace ou feu, la couleur de l'orbe ou du rayon, le tour de l'éventail) et sa graine (`g`). `alea` et `FIXE` exportés ;
   `module.exports` (pour node).
 - **`src/main.js`** : `p2Ecrites` remplace le tirage (`p2Tirer` ne sert plus qu'aux anciens essais : `window.__p2Force`, `window.__p2Tirage`) et
