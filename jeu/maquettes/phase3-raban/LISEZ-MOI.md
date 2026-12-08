@@ -1,7 +1,28 @@
-# La phase 3 contre Raban — LE JEU EN 3D, VERSION 23 : LE FOND FERMÉ, LE CORBEAU QUI VISE L'ENDROIT LE PLUS SÛR (8 décembre 2026, en ligne à 16 h 35 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
+# La phase 3 contre Raban — LE JEU EN 3D, VERSION 24 : LA FIN DU PREMIER COMBAT REFAITE (8 décembre 2026, en ligne à 20 h 50 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796742554-3a70`**, 8 déc. 16 h 35).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796759448-31f8`**, 8 déc. 20 h 50) ; et dans l'enquête 10 en vrai (`jeu/enquete10/`).
+
+**8 déc. 20 h 50 — VERSION 24 (faite par la conversation de l'enquête 10 en vrai) : LES RÉPLIQUES DE RABAN, LE PREMIER COMBAT EN 30 S, LA
+TEMPÊTE D'ÉCLAIRS, L'ŒIL QUI SE FERME, LA RUNE D'ODETTE, LE DEUXIÈME COMBAT QUI PART TOUT SEUL** — Romain, 19 h 52 (Bible § 18.50, « Puis, 19 h 52 »).
+- `src/regles.js` : `REG.combat1 = {tenir: 30, puissance: 2.8, tempete: 2.4, eclairTempete: 0.06}` (avant : 60 s puis 10 s de « tambour ») ;
+  `REG.film` 9. Après 30 s : événement `puissance` (plus d'éclairs 2,8 s) ; puis `tempete` : un éclair toutes les 0,06 s, la vie qui fond
+  jusqu'à zéro en 2,4 s (pas de « −10 » par éclair, le soin n'y peut rien) ; `mourir(S, 'tempete')`, les amis aussi ; le film 1,6 s après.
+  (Le commentaire de `film` dit encore « avant le bouton jaune » : il n'y a plus de bouton, voir `ecrans.js`.)
+- `src/monde.js` : Raban tend la main et se concentre (`charge`), puis la pose `eclair` tenue pendant la tempête ; les héros projetés en arrière
+  au sol (0,35 s) ; la rune bleue sur chacun pendant le film.
+- `src/dessin3d-corps.js` : les ondes à sa main, les éclairs blancs de l'écran pendant la tempête, `vibrer(1600)` ; pas de compte à rebours
+  à terre après la tempête.
+- `src/ecrans.js` : `VOIX.quoi/fragiles/puissance` (« Qu'est-ce que vous voulez ? » à 1,2 s ; « Vous êtes fragiles. Vous ne pouvez rien
+  contre moi. » à 13 s ; « Je vais vous montrer ma réelle puissance. » à 30 s) ; « Méfiez-vous du corbeau… » dès la première image du
+  deuxième combat ; il rit quand la tempête nous jette au sol ; `oeilEtRune()` : deux paupières noires qui se ferment, le noir, on rouvre les
+  yeux en clignant, un cercle de runes bleues autour de mon héros (9 s, CSS) ; **le film fini, `P3.demarrerC2` tout seul, plus de bouton
+  GO** (la fin du film tombe au même instant sur les quatre tablettes) ; les sons des zones, des boules et du cristal ne partent plus qu'au
+  deuxième combat (ils partaient au premier dès 30 s), le « Méfiez-vous du corbeau » au hasard aussi.
+- Les voix : `jeu/sons/voix_c1.py` (prises brutes dans `origine/sons/voix-c1/`, Seed Audio 1.0 de Higgsfield, voix de Raban clonée,
+  vérifiées mot à mot) → `site/son-v-quoi.mp3`, `son-v-fragiles.mp3`, `son-v-puissance.mp3`.
+- Essais : `tests/fin_c1.py` (en vrai temps, de 28 s au deuxième combat, avec le journal des sons) et `tests/fin_c1_images.py` (image par
+  image → `/tmp/g-planche.png`). `construire.py` demande `cd jeu/outils && npm install` la première fois (esbuild).
 
 **8 déc. 16 h 35 — VERSION 23 : LE FOND FERMÉ, LE POTAGER OUVERT, LE CORBEAU QUI VISE L'ENDROIT LE PLUS SÛR** — Bible § 18.49. En ligne : `1796742554-3a70`.
 - `src/regles.js` : `SOL` (le fond à y = 5,8 ; le potager jusqu'en bas), `OBJETS` = [] ; `REG.cristal.paliers` 4/7/9/11, `doubleLarge` 1, `departs` ; `plusSur(p)` (grille du sol

@@ -619,12 +619,16 @@ function piloterHeros(p, S, h, dt, moi) {
   const film = S.etat === 'film';
   p.montrer(true); briller(p, 0);
   // (R, 7 déc. 14 h 14) mort : il tombe et reste à terre (15 s), tout continue autour ; puis il se relève
+  // (R, 8 déc. 19 h 52) la fin du premier combat : la tempête d'éclairs nous PROJETTE au sol — chacun glisse en arrière (1,4 m, loin de
+  // Raban) en tombant ; à quatre aussi, les trois autres tombent (d'habitude, ils ne meurent pas)
+  const c1 = S.combat === 1 && S.finC1 !== undefined && S.vus && S.vus.finC1;
+  const projete = (x, y) => { if (!c1) return [x, y]; const k = lisse(0, 0.35, S.reel - S.finC1) * 1.4, a = Math.atan2(x - RABAN.x, y - RABAN.y); return [x + Math.sin(a) * k, y + Math.cos(a) * k]; };
   if (moi && h.mort > 0 && !film) {
-    p.poser(h.x, h.y, 0);
-    if (p.nom !== 'tombe') p.jouer('tombe', { une: true, fondu: 0.12 });
+    const q = projete(h.x, h.y); p.poser(q[0], q[1], 0);
+    if (p.nom !== 'tombe') p.jouer('tombe', { une: true, fondu: 0.12, vitesse: c1 ? 1.5 : 1 });
     p.releve = true; return;
   }
-  if (!moi && S.seul && h.mort > 0 && !film) { p.poser(h.x, h.y, 0); if (p.nom !== 'tombe') p.jouer('tombe', { une: true, fondu: 0.12 }); return; }
+  if (!moi && (S.seul || c1) && h.mort > 0 && !film) { const q = projete(h.x, h.y); p.poser(q[0], q[1], 0); if (p.nom !== 'tombe') p.jouer('tombe', { une: true, fondu: 0.12, vitesse: c1 ? 1.5 : 1 }); if (c1) p.releve = true; return; }
   // (v9) enfermé dans le cristal : il flotte un peu, figé, au ralenti, face à nous
   const crP = S.combat === 2 && window.P3 ? window.P3.cristalA(S.su, S.T) : null;
   if (crP && !film && crP.prisonnier === p.role && S.T < crP.casse) {
@@ -703,6 +707,7 @@ function sortEnCours(S, T) {
 }
 const ZPREP = 6.5, BPREP = 5.0;   // (R, 7 déc. 15 h 10) il se concentre 6,5 s avant la grosse zone, 5 s avant la boule
 function lisse(a, b, x) { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); }
+const REG_FILM = () => (window.P3 ? window.P3.REG.film : 9);
 function piloterRaban(S, dt) {
   const p = raban; if (!p) return;
   const t = horloge.t, T = S.T, fini = S.etat === 'fini';
@@ -733,8 +738,14 @@ function piloterRaban(S, dt) {
     else { voulu = 'boule'; o = { une: true, vitesse: 1, temps: 1.55 + u, fondu: 0.05 }; charge = Math.max(0, 1 - u); }
   } else if (crR) {   // (v9) il se concentre en disparaissant, et en revenant
     pose = { nom: 'charge', t: 1.35 * lisse(0, 0.6, T - crR.t0 < 2 ? T - crR.t0 : crR.fin - T) }; charge = 1;
+  } else if (S.etat === 'combat' && S.combat === 1 && window.P3 && T >= window.P3.REG.combat1.tenir) {
+    // (R, 8 déc. 19 h 52) « je vais vous montrer ma réelle puissance » : il se concentre (l'énergie monte) ; puis il tend la main et la
+    // tempête d'éclairs part (« comme Palpatine »), la main tendue qui tremble, l'énergie au plus fort ; tout le monde tombe
+    const C1 = window.P3.REG.combat1, u = T - C1.tenir;
+    if (u < C1.puissance) { const k = u / C1.puissance; pose = { nom: 'charge', t: 1.35 * lisse(0, 0.5, k) + 0.12 * Math.sin(t * 11) * lisse(0.4, 1, k) }; charge = 0.4 + 0.6 * lisse(0, 1, k); }
+    else { pose = { nom: 'eclair', t: GESTE.eclair.pic + 0.025 * Math.sin(t * 37) }; charge = u < C1.puissance + C1.tempete + 0.6 ? 1 : 0.5; }
   } else if (S.etat === 'combat' && S.attente <= 0) {   // entre deux gros sorts : l'éclair, sans arrêt (la main droite tendue au moment où il part)
-    const avant = S.prochainEclair - T, tambour = S.combat === 1 && S.vus && S.vus.tambour;
+    const avant = S.prochainEclair - T, tambour = false;
     if (tambour) { voulu = 'colere'; o = { vitesse: 1.25 }; }
     else if (avant <= GESTE.eclair.pic / GESTE.eclair.vit + 0.02 && etat.eclairPour !== S.prochainEclair) {
       etat.eclairPour = S.prochainEclair; p.jouer('eclair', { une: true, relancer: true, vitesse: GESTE.eclair.vit, fondu: 0.15, temps: Math.max(0, GESTE.eclair.pic - avant * GESTE.eclair.vit) });
@@ -920,7 +931,8 @@ function rendre(S, dt, sec) {
       BOUC.cameraQ.copy(cam.quaternion);
       for (const ro of ['pisteur', 'alchimiste', 'barde', 'sage']) {
         const p = persos[ro]; if (!p) continue; const h = ro === S.moi ? S.h : S.amis[ro];
-        BOUC.maj(ro, p.racine.position, 0.5, 0.95, !!h && p.visible && S.combat === 2 && h.bouclierFin > S.T && h.mort <= 0, dt, horloge.t);
+        // (R, 8 déc. 19 h 52 : « on verra les yeux du Pisteur se réouvrir […] on verra qu'il est protégé par la rune d'Odette ») pendant le film, la rune bleue sur chacun
+        BOUC.maj(ro, p.racine.position, 0.5, 0.95, !!h && p.visible && ((S.combat === 2 && h.bouclierFin > S.T && h.mort <= 0) || (S.etat === 'film' && S.attente < REG_FILM() - 2.4)), dt, horloge.t);
       }
     }
     nouveautes(S);

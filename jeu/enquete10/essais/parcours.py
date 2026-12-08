@@ -96,6 +96,23 @@ with sync_playwright() as p:
             note(vu, 'phase 1 : la victoire de la page, puis le bouton jaune ▶')
             pg.screenshot(path='%s/phase1-victoire.jpg' % CAP, quality=70)
             if vu: f.click('#e10suite', force=True)
+        elif n == 2 and HEROS != 'pisteur':   # (8 déc. 19 h 52) la fin de la phase 2 pour de vrai : les explosions de l'armure, et à la grosse, la cinématique tout de suite
+            E("(() => { const c = document.getElementById('cine'); new MutationObserver(() => { if (c.classList.contains('on') && !window.__tCine) window.__tCine = Date.now(); }).observe(c, { attributes: true }); })()")
+            f.evaluate("(() => { const w = () => { if (__essai.P2.coupe) { top.__tCoupe = Date.now(); return; } requestAnimationFrame(w); }; w(); })()")
+            f.evaluate("(() => { const P2 = __essai.P2; P2.tiers = 3; P2.phase = 'explose'; P2.transfoT = 0; })()")
+            time.sleep(0.6); pg.screenshot(path='%s/phase2-explosions.jpg' % CAP, quality=70)
+            # (le navigateur d'essai fait 3 images/s : les 1,5 s d'explosions y durent bien plus ; on mesure ce qui compte, le temps entre la
+            # grosse explosion de la page — P2.coupe — et la cinématique de l'interface)
+            t = time.time(); tc = None
+            while time.time() - t < 40 and not E("document.getElementById('cine').classList.contains('on')"):
+                if tc is None:
+                    try:
+                        if f.evaluate('!!(window.__essai && __essai.P2.coupe)'): tc = time.time()
+                    except Exception: pass
+                time.sleep(0.05)
+            vu = E("document.getElementById('cine').classList.contains('on')")
+            dms = E('window.__tCine && window.__tCoupe ? __tCine - __tCoupe : null')   # (mesuré dans le navigateur : la grosse explosion → la cinématique)
+            note(vu and dms is not None and dms < 600, 'phase 2 : les explosions, puis la cinématique tout de suite', 'coupe → cinématique : %s ms (vu d\'ici : %s)' % (dms, '%.2f s' % (time.time() - tc) if tc else '?'))
         else: pg.click('#passer')
         time.sleep(0.8)
         for k, s in enumerate((1.5, 3.5, 5.5, 7.5)):

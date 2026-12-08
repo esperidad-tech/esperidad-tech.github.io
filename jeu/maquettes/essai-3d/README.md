@@ -41,6 +41,16 @@ L'essai est la phase 2 du Barde, du Sage et de l'Alchimiste sur https://esperida
 toucher, montre son propre « Attends tes amis » + GO et part par `lancerDepart()`. **Après un changement ici : relancer
 `jeu/enquete10/assembler.py` et remettre le dossier en ligne** (LISEZ-MOI de `jeu/enquete10/`).
 
+**20 h 50 (Romain, 19 h 52 ; en ligne ici en `1796759458-e0c6`, et dans l'enquête 10)** — fait par la conversation de l'enquête 10 en vrai :
+- « même après le go […] il y a eu quand même un ralentissement » : au GO, le pont appelle maintenant `demarrerCombat` directement (plus
+  l'attente de 4 s de l'écran de départ) ; et **la finesse de l'écran est gardée** d'une partie sur l'autre (`localStorage`
+  `essai3d_qualite` : `QUAL.pr` et les ombres ; `finesse()` et `ombresPetites()` l'écrivent ; posée à la première image dans `regler()`).
+  Sans souvenir, une tablette (`pointer: coarse`) part prudente : finesse 1,5, ombres 512. (Avant, elle partait fine et baissait pendant
+  les premières secondes du combat : c'était la saccade.)
+- « à la fin quand on a réussi la phase 2 […] des explosions de l'armure » : dans `P2.phase === 'explose'`, quatre explosions (0,3 /
+  0,75 / 1,15 / 1,5 s : étincelles feu et or, une lumière, `coupBoum`, l'écran qui bouge) ; à la grosse, `P2.coupe = true` (et
+  `p2Note('coupe')`) : l'interface finale passe aussitôt à sa cinématique. Seule ici, la page continue comme avant (l'armure tombe à 1,7 s).
+
 ## ⚠ Toujours le même combat : les attaques écrites dans la partition (8 décembre, 13 h ; Bible § 18.43) — fait par la conversation de la toute fin
 
 **En ligne à 13 h 08, version `1796731728-3631`** (même adresse). Essai : `python3 outils/essai_ecrites.py site [tiers, ex. 23]` (les trois tiers OK).

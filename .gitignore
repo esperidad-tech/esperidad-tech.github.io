@@ -74,3 +74,6 @@ jeu/test/amis/
 jeu/maquettes/combat-barde/tests/captures10/
 jeu/maquettes/combat-barde/tests/vues/
 jeu/maquettes/essai-3d/outils/node_modules/
+# la phase 3 (Raban) : ses outils (npm install) et sa construction intermédiaire (construire.py)
+jeu/maquettes/phase3-raban/jeu/outils/node_modules/
+jeu/maquettes/phase3-raban/jeu/build/

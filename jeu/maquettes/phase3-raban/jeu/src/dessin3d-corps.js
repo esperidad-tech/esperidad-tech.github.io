@@ -393,7 +393,7 @@ function nouveautes(S) {
     else if (e.type === 'relais') Eff.onde(hp[0], hp[1] - T * 0.4, T * 0.3, T * 2.2, 0.5, '255,214,90', 3);
     else if (e.type === 'symbole') { Eff.gerbe(V.W / 2, 60, 40, {rgb: '255,214,90', vit: 260, vie: 0.9, r: 3, sorte: 't'}); }
     else if (e.type === 'victoire') { var cc = Monde.centrePartie(1); Eff.gerbe(cc[0], cc[1], 120, {rgb: '255,220,160', vit: 420, vie: 1.4, r: 4, sorte: 't'}); Eff.onde(cc[0], cc[1], 10, V.W * 0.8, 1.4, '255,230,200', 8); Eff.secouer(16); }
-    else if (e.type === 'tambour') Eff.secouer(8);
+    else if (e.type === 'tempete') vibrer(1600);
   });
   Monde.signaux().forEach(function (q) { if (q.q === 'poing') vibrer(20); });   // (R, 19 h 46 : plus de tremblement d'écran sur les grosses zones)
   S.eclairs.forEach(function (e) {
@@ -402,7 +402,13 @@ function nouveautes(S) {
     if (e.vers === 'moi') { if (!P3.vivant(S)) return; cible = piedsHeros(S); } else { if (!S.amis[e.vers]) return; cible = pointAmi(e.vers); }
     Eff.gerbe(cible[0], cible[1], 10, {rgb: '255,220,220', vit: 180, vie: 0.3, r: 2, sorte: 't'});
   });
-  if (S.combat === 1 && S.T >= REG.combat1.tenir && S.etat === 'combat') { var ph = (S.T - REG.combat1.tenir) * 3.2; if (ph % 1 < 0.08) { Eff.secouer(6); var pn = Monde.rabanMain(Math.floor(ph) % 2 ? 1 : -1); Eff.onde(pn[0], pn[1], 4, V.T * 3, 0.4, '255,90,60', 4, K); } }
+  // (R, 8 déc. 19 h 52) sa « réelle puissance » : l'énergie monte dans sa main tendue (des ondes de plus en plus grandes) ; puis la tempête
+  // d'éclairs : l'écran rougit par vagues (pas de tremblement : R, 7 déc.), le téléphone vibre (événement 'tempete')
+  if (S.combat === 1 && S.T >= REG.combat1.tenir && S.etat === 'combat') {
+    var C1 = REG.combat1, uP = S.T - C1.tenir, pn = Monde.rabanMain(-1);
+    if (uP < C1.puissance) { var ph = uP * 2.2; if (ph % 1 < 0.07) Eff.onde(pn[0], pn[1], 4, V.T * (2 + 2.5 * uP / C1.puissance), 0.5, '255,90,60', 4, K); }
+    else if (uP < C1.puissance + C1.tempete && P3.vivant(S)) { var pt = (uP - C1.puissance) * 4; if (pt % 1 < 0.1) { FLASH.k = 0.9; FLASH.t = S.reel; } }
+  }
 }
 
 /* ---------- tout ---------- */
@@ -432,7 +438,7 @@ function tout(c, S, vue, W, H, joy, ctx) {
   attaquesAmis(c, S);
   mesAttaques(c, S);
   Eff.dessiner(c);   // (v10) plus de corbeau dessiné (R) : le piqué est une vidéo (monde.js)
-  if (!mort) bulle(c, S, ctx); else if (S.combat !== 2) aTerre(c, S);   // (v15) au deuxième combat : plus de compte à rebours, les trois cœurs (ecrans.js)
+  if (!mort) bulle(c, S, ctx); else if (S.combat !== 2 && !S.vus.tempete) aTerre(c, S);   // (8 déc.) après la tempête d'éclairs, pas de compte à rebours : on ne se relève pas, c'est le film   // (v15) au deuxième combat : plus de compte à rebours, les trois cœurs (ecrans.js)
   // (v12) la vue à travers le cristal est dessinée en 3D (monde.js : passerCristal) ; facettes() ne sert plus
   degats(c, S, W, H);   // (v13) les dégâts reçus : le chiffre, le flash rouge
   haut(c, S, W, H);

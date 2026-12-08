@@ -58,8 +58,13 @@ var REG = {
   // Les robots (mode seul) se relèvent seuls au bout de 2,5 s (le temps d'un enfant qui touche « Revivre »).
   mort: {attente: 20, intouchable: 3, coeurs: 3, revivre: 1.0, robot: 2.5},        // (R, 8 déc. 11 h 19 : « un timer de 20 secondes ») on revient tout seul après 20 s (avant : 15, et 10 encore avant) ; (C) 3 s intouchable — (R, 7 déc. 14 h 14) 15 s        // (R) on revient tout seul après 10 s ; (C) 3 s intouchable
   eclair: {tous: 2, montre: 0.55, tambour: 0.45},   // (R) des éclairs en permanence ; (C) un toutes les 2 s, 0,45 s pendant le tambour
-  combat1: {tenir: 60, tambour: 10},          // (R) une minute, puis 10 s de tambour, et tout le monde tombe
-  film: 8,                                    // (C) le film d'Odette, avant le bouton jaune
+  // (R, 8 déc. 19 h 52, pour l'enquête 10 en vrai : « le début du combat […] il faut qu'il soit beaucoup plus court parce que on s'ennuie […]
+  //  il faut que ça dure juste 30 secondes. Et après, juste avant de s'énerver contre nous et de nous tuer, il faut qu'il dise je vais vous
+  //  montrer ma réelle puissance […] il tende sa main […] comme Palpatine, 1 million d'éclairs qui partent vers nous. Et il y a notre vie qui
+  //  fond. Et là […] on se fait projeter au sol ») : 30 s d'éclairs ; sa réplique (2,8 s, il se concentre, pas d'éclair) ; la tempête
+  //  d'éclairs (2,4 s, la vie fond jusqu'à zéro) ; projetés au sol. (Avant : 60 s, puis 10 s de « tambour ».)
+  combat1: {tenir: 30, puissance: 2.8, tempete: 2.4, eclairTempete: 0.06},
+  film: 9,                                    // (C) l'œil qui se ferme, puis on rouvre les yeux sous la rune d'Odette (ecrans.js : oeilEtRune), avant le bouton jaune
   lancement: 2,                               // (C) après le bouton jaune : deux secondes de calme
   // les trois endroits sûrs (R : la fontaine, la lanterne, la statue cassée) ; (C) leur place et leur taille
   lieux: [{n: 'lanterne', x: 7.05, y: 6.24, r: 0.25, sur: 1.7}, {n: 'statue', x: 15.94, y: 9.17, r: 0.8, sur: 2.1}, {n: 'fontaine', x: 17.49, y: 14.27, r: 1.75, sur: 3.3}],
@@ -867,27 +872,30 @@ function pas(S, dt, entree) {
   });
   if (neufs.length) S.tirs = S.tirs.concat(neufs);
   // les éclairs : en permanence, de sa main jusqu'au héros, impossibles à éviter (le bouclier les arrête)
-  var tambour = S.combat === 1 && T >= REG.combat1.tenir;
-  if (T >= S.prochainEclair && enPreparation(S, T)) S.prochainEclair = T + 0.25;   // (R, 7 déc.) il prépare une grosse attaque : pas d'éclairs, on souffle
+  var C1 = REG.combat1, puissance = S.combat === 1 && T >= C1.tenir, tempete = puissance && T >= C1.tenir + C1.puissance;
+  if (T >= S.prochainEclair && (enPreparation(S, T) || (puissance && !tempete))) S.prochainEclair = T + 0.25;   // (R, 7 déc.) il prépare une grosse attaque (ou sa « réelle puissance ») : pas d'éclairs, on souffle
   if (T >= S.prochainEclair) {
-    S.prochainEclair = T + (tambour ? REG.eclair.tambour : REG.eclair.tous);
+    S.prochainEclair = T + (tempete ? C1.eclairTempete : REG.eclair.tous);
     if (vivant(S)) {
       var deg = S.combat === 1 ? S.reg.eclairs1 : S.reg.eclairs2;
-      S.eclairs.push({t: S.reel, main: S.rnd() < 0.5 ? -1 : 1, vers: 'moi'});
-      if (deg > 0) blesser(S, tambour ? Math.max(deg, 25) : deg, 'eclair');
+      S.eclairs.push({t: S.reel, main: S.rnd() < 0.5 ? -1 : 1, vers: 'moi', tp: tempete ? 1 : 0});
+      if (deg > 0 && !tempete) blesser(S, deg, 'eclair');   // (la tempête : la vie fond d'un coup continu, plus bas — pas de « −10 » à chaque éclair)
     }
     // et sur les amis, pour l'image
-    var ros = Object.keys(S.amis); S.eclairs.push({t: S.reel + 0.25, main: S.rnd() < 0.5 ? -1 : 1, vers: ros[Math.floor(S.rnd() * ros.length)]});
+    var ros = Object.keys(S.amis); S.eclairs.push({t: S.reel + (tempete ? 0.03 : 0.25), main: S.rnd() < 0.5 ? -1 : 1, vers: ros[Math.floor(S.rnd() * ros.length)], tp: tempete ? 1 : 0});
   }
   S.eclairs = S.eclairs.filter(function (e) { return S.reel - e.t < REG.eclair.montre; });
-  // le premier combat : au bout d'une minute il tambourine, et en 10 s tout le monde tombe ; puis le film d'Odette
+  // le premier combat : 30 s d'éclairs ; « Je vais vous montrer ma réelle puissance ! » ; la tempête d'éclairs, la vie qui fond ; tout le
+  // monde projeté au sol ; puis l'œil qui se ferme et le film d'Odette (ecrans.js)
   if (S.combat === 1) {
-    if (tambour && !S.vus.tambour) { S.vus.tambour = 1; evt(S, 'tambour'); }
-    if (T >= REG.combat1.tenir + REG.combat1.tambour) {
-      if (vivant(S)) mourir(S, 'tambour');
+    if (puissance && !S.vus.puissance) { S.vus.puissance = 1; evt(S, 'puissance'); }
+    if (tempete && !S.vus.tempete) { S.vus.tempete = 1; S.pvTempete = Math.max(1, S.h.pv); S.h.lance = null; evt(S, 'tempete'); }
+    if (tempete && vivant(S)) { S.h.lance = null; S.h.pv = Math.max(0, S.pvTempete * (1 - (T - C1.tenir - C1.puissance) / C1.tempete)); }   // (sa vie fond, le soin n'y peut rien)
+    if (T >= C1.tenir + C1.puissance + C1.tempete) {
+      if (vivant(S)) mourir(S, 'tempete');
       for (var r1 in S.amis) S.amis[r1].mort = 99;
       if (!S.vus.finC1) { S.vus.finC1 = 1; S.finC1 = S.reel; }
-      if (S.reel - S.finC1 > 1.5) { S.etat = 'film'; S.attente = REG.film; evt(S, 'film'); }
+      if (S.reel - S.finC1 > 1.6) { S.etat = 'film'; S.attente = REG.film; evt(S, 'film'); }
     }
     suivre(S, dt);
     return;

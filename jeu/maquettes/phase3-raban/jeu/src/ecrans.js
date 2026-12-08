@@ -68,6 +68,7 @@ var NOMS_SONS = ['zone-lanterne', 'zone-statue', 'zone-fontaine', 'boule', 'expl
   'corbeau-pose', 'cristal-prise', 'cristal-casse'];   // (v12) le corbeau géant qui se pose, le cristal qui se referme, le cristal qui éclate (sons/corbeau_cristal.py)
 var VOIX = {zone: ['v-zone-1', 'v-zone-2', 'v-zone-3', 'v-zone-4'], boule: ['v-boule-1', 'v-boule-2', 'v-boule-3'], touche: ['v-touche-1', 'v-touche-2', 'v-touche-3', 'v-touche-4'],
   rebond: ['v-rebond'], rire: ['v-rire'], corbeau: ['v-corbeau'], defaite: ['v-defaite'],
+  quoi: ['v-quoi'], fragiles: ['v-fragiles'], puissance: ['v-puissance'],   // (R, 8 déc. 19 h 52) le premier combat : sons/voix_c1.py
   aie: ['v-aie-1', 'v-aie-2', 'v-aie-3', 'v-aie-4', 'v-aie-5', 'v-aie-6', 'v-aie-7', 'v-aie-8', 'v-aie-9', 'v-aie-10', 'v-aie-11', 'v-aie-12']};   // (v10) ses cris de douleur, sans paroles (sons/cris.py)
 function creerAC() {
   if (AC) return AC;
@@ -141,27 +142,37 @@ function majSons(S) {
   if (!AC || !S || !S.su || AC.state !== 'running') return;
   var T = S.T, enCombat = S.etat === 'combat', k, z, m, cle;
   if (enCombat && !ambiance) ambiance = jouer('ambiance', {bus: 'ambiance', boucle: true, fondu: 4});
+  var c2 = enCombat && S.combat === 2;   // (8 déc.) les gros sorts n'existent qu'au deuxième combat (avant, leurs sons partaient aussi au premier, dès 30 s)
   for (k = 0; k < S.su.zones.length; k++) {
     z = S.su.zones[k]; if (z.tA > T + 1) break; cle = 'z' + z.id;
     var dansZ = T >= z.tA && T < z.tA + 11;
-    if (dansZ && !cues[cle] && enCombat) { cues[cle] = jouer('zone-' + LIEUX_SON[z.lieu], {bus: 'sorts', offset: T - z.tA}) || {fin: true}; if (T - z.tA < 0.6) parler('zone', true); }
+    if (dansZ && !cues[cle] && c2) { cues[cle] = jouer('zone-' + LIEUX_SON[z.lieu], {bus: 'sorts', offset: T - z.tA}) || {fin: true}; if (T - z.tA < 0.6) parler('zone', true); }
     else if (!dansZ && cues[cle] && T < z.tA) { if (cues[cle].arreter) cues[cle].arreter(0.4); delete cues[cle]; }
   }
   for (k = 0; k < S.su.megas.length; k++) {
     m = S.su.megas[k]; if (m.tP > T + 1) break; cle = 'm' + m.id;
     var dansM = T >= m.tP && T < m.tI + 0.4;
-    if (dansM && !cues[cle] && enCombat) { cues[cle] = jouer('boule', {bus: 'sorts', offset: T - m.tP}) || {fin: true}; if (T - m.tP < 0.6) parler('boule', true); }
+    if (dansM && !cues[cle] && c2) { cues[cle] = jouer('boule', {bus: 'sorts', offset: T - m.tP}) || {fin: true}; if (T - m.tP < 0.6) parler('boule', true); }
     else if (!dansM && cues[cle] && T < m.tP) { if (cues[cle].arreter) cues[cle].arreter(0.4); delete cues[cle]; }
   }
+  // (R, 8 déc. 19 h 52) ce qu'il dit au premier combat : « Qu'est-ce que vous voulez ? », puis « Vous êtes fragiles. Vous ne pouvez rien contre
+  // moi. », puis, avant sa tempête d'éclairs, « Je vais vous montrer ma réelle puissance. » ; au deuxième combat, il commence par
+  // « Méfiez-vous du corbeau… »
+  if (enCombat && S.combat === 1) {
+    if (T >= 1.2 && !S.vus.vQuoi) { S.vus.vQuoi = 1; parler('quoi', true); }
+    if (T >= 13 && !S.vus.vFragiles) { S.vus.vFragiles = 1; parler('fragiles', true); }
+  }
+  if (enCombat && S.combat === 2 && !S.vus.vCorbeau2) { S.vus.vCorbeau2 = 1; parler('corbeau', true); }   // (dès la première image du combat, pendant ses deux secondes de calme)
   (S.eclairs || []).forEach(function (e) {   // un éclair toutes les 2 s : courts, variés, plus doux quand il vise un ami
     if (e._s || e.t > S.reel) return; e._s = 1;
+    if (e.tp) { if (AC.currentTime - (majSons.tp || 0) < 0.16) return; majSons.tp = AC.currentTime; }   // (la tempête : un éclair sur trois s'entend, sinon c'est une bouillie)
     var moi = e.vers === 'moi'; if (moi && !P3.vivant(S)) return;
     jouer('eclair-' + (1 + Math.floor(Math.random() * 4)), {bus: 'sorts', gain: moi ? 0.5 : 0.25, loin: !moi, vitesse: 0.93 + Math.random() * 0.14});
   });
   // (v9) le cristal : l'enlèvement (le cri du corbeau géant, le cristal qui se lève ; « Méfiez-vous du corbeau… »), chaque piqué (la puissance
   // qui monte 4 s — la même partout : le son ne dit pas où —, le coup, le cri et les ailes), le cristal qui éclate, Raban qui revient
   (S.su.cristaux || []).forEach(function (c) {
-    if (T < c.t0 - 1 || T > c.fin + 2 || !enCombat) return;
+    if (T < c.t0 - 1 || T > c.fin + 2 || !c2) return;
     var pose = function (cle, debut, fin, nom, o) {
       var dedans = T >= debut && T < fin;
       if (dedans && !cues[cle]) { o = o || {}; o.offset = (o.offset || 0) + (T - debut); o.bus = o.bus || 'sorts'; var h = jouer(nom, o) || {fin: true}; h.finCue = fin; cues[cle] = h; }
@@ -186,7 +197,7 @@ function majSons(S) {
   var crA = P3.cristalA ? P3.cristalA(S.su, T) : null, sourd = !!(crA && crA.prisonnier === S.moi && T >= crA.t0 + 1.6 && T < crA.casse && enCombat);
   if (sourd !== !!BUS.estSourd) { BUS.estSourd = sourd; BUS.sourd.frequency.cancelScheduledValues(AC.currentTime); BUS.sourd.frequency.setTargetAtTime(sourd ? 650 : 20000, AC.currentTime, sourd ? 0.25 : 0.04); }
   // un long silence de Raban, hors des gros sorts : il nargue (« Méfiez-vous du corbeau… »)
-  if (enCombat && AC.currentTime - derniereVoix > 32 && Math.random() < 0.004 && !Object.keys(cues).some(function (c) { return cues[c] && !cues[c].fin; })) parler('corbeau');
+  if (c2 && AC.currentTime - derniereVoix > 32 && Math.random() < 0.004 && !Object.keys(cues).some(function (c) { return cues[c] && !cues[c].fin; })) parler('corbeau');
 }
 function couperSons(d) { for (var c in cues) if (cues[c] && cues[c].arreter) cues[c].arreter(d || 0.5); cues = {}; if (sortEnCours) sortEnCours.arreter(0.2); if (bouclierSon) bouclierSon.arreter(0.3); }
 function sonsPause(p) {
@@ -209,10 +220,13 @@ function surEvt(e) {
     if (e.moi && e.ok && bouclierSon) { var bs = bouclierSon; setTimeout(function () { bs.arreter(0.25); }, 1400); }   // il éclate à 1,45 s
   }
   else if (t === 'zone' && !e.ok) jouer('zone-touche', {bus: 'sorts', gain: 0.9});
-  else if (t === 'mort') { if (sortEnCours) sortEnCours.arreter(0.1); jouer('mort', {gain: 0.9}); if (AC.currentTime - derniereVoix > 3) setTimeout(function () { parler(Math.random() < 0.7 ? 'rire' : 'corbeau'); }, 900); }
+  else if (t === 'mort') { if (sortEnCours) sortEnCours.arreter(0.1); jouer('mort', {gain: 0.9}); if (AC.currentTime - derniereVoix > 3) setTimeout(function () { parler(e.source === 'tempete' || Math.random() < 0.7 ? 'rire' : 'corbeau'); }, 900); }   // (la tempête : il rit ; « Méfiez-vous du corbeau » est gardé pour le début du deuxième combat)
   else if (t === 'robotMort' && Math.random() < 0.25 && AC.currentTime - derniereVoix > 12) parler('rire');
   else if (t === 'releve') jouer('releve', {gain: 0.8});
   else if (t === 'reprise' || t === 'recommence') couperSons(0.6);
+  else if (t === 'puissance') parler('puissance', true);   // (R, 8 déc. 19 h 52) « Je vais vous montrer ma réelle puissance. »
+  else if (t === 'tempete') { jouer('zone-touche', {bus: 'sorts', gain: 0.85}); jouer('explosion', {bus: 'sorts', gain: 0.5, vitesse: 0.8}); }
+  else if (t === 'film') couperSons(1.2);
   else if (t === 'victoire') { couperSons(1.2); niveau('ambiance', 0.0001, 3); parler('defaite', true); setTimeout(function () { jouer('victoire', {gain: 0.9}); }, 1900); }
 }
 
@@ -415,7 +429,7 @@ function majInterface() {
   $('bSaut').style.setProperty('--r', h.sautT > 0 ? (h.sautT / REG.saut.recharge).toFixed(3) : 0);
   var bq = $('bBouclier'), att = Math.max(0, h.bouclierPret - S.T);
   cls(bq, 'leve', h.bouclierFin > S.T); bq.style.setProperty('--r', h.bouclierFin > S.T ? 0 : (att / P3.rechargeBouclier(S)).toFixed(3));   // (v20) la recharge de mon héros
-  cls($('bSoin'), 'appel', h.pv <= 40 && !h.lance);
+  cls($('bSoin'), 'appel', h.pv <= 40 && !h.lance && !(c1 && S.vus.tempete));   // (8 déc.) pendant la tempête, le soin n'y peut rien : pas d'appel
   // le groupe
   var mc = cadres[S.moi];
   if (mc) { var pv = Math.max(0, Math.round(h.pv)), vi = mc.querySelector('.vie i'); vi.style.width = pv + '%'; vi.style.background = pv > 70 ? '#5fe07a' : pv > 40 ? '#ffa23a' : '#ff4a3a'; mc.querySelector('.vie span').textContent = pv;
@@ -489,6 +503,50 @@ majDebut();
 $('bGo').addEventListener('click', function () { if (!$('bGo').disabled) demarrer(); });
 $('bReglages').addEventListener('click', function () { $('debut').classList.remove('on'); $('pause').classList.add('on'); majMenu(); });
 
+/* ---------- (R, 8 déc. 19 h 52) la fin du premier combat : l'œil qui se ferme, puis on rouvre les yeux sous la rune d'Odette ----------
+   « il faudrait […] que l'écran […] se ferme comme si on était en vue […] comme s'il y avait un œil qui se fermait et ça devient tout noir […]
+   Et là, tout de suite, cinématique. Et en fait, dans la cinématique, on verra les yeux du Pisteur se réouvrir […] on verra qu'il est protégé
+   par la rune d'Odette. » Deux paupières (de grandes formes noires au bord en arc) se ferment sur le combat ; le noir ; elles se rouvrent en
+   clignant, la vue encore trouble, sur la salle où chacun se relève sous sa rune bleue (monde.js : la rune pendant le film) pendant que le
+   village accourt ; un grand cercle de runes bleues tourne devant nos yeux, puis s'efface ; le bouton jaune GO. Rien de lourd : des animations
+   CSS sur cinq éléments. Durée : REG.film (9 s). */
+var oeil = {partie: null, el: null, fin: 0};
+function oeilEtRune() {
+  if (!oeil.el) {
+    var st = document.createElement('style');
+    st.textContent = '#oeil{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;display:none}#oeil.on{display:block}' +
+      '#oeil>div{position:absolute}#oeil .p{left:-15%;width:130%;height:62%;background:#000}' +
+      '#oeil .h{top:0;border-radius:0 0 50% 50%/0 0 100% 100%;animation:oeilH 9s linear both}' +
+      '#oeil .b{bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0;animation:oeilB 9s linear both}' +
+      '#oeil .n{inset:0;background:#000;animation:oeilN 9s linear both}' +
+      '#oeil .v{inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(210,230,255,.55),rgba(20,30,60,.5) 70%);animation:oeilV 9s linear both}' +
+      '#oeil .c{left:50%;top:62%;width:0;height:0;transition:left 1.2s ease,top 1.2s ease}#oeil .c>div{position:absolute}' +
+      '#oeil .g{width:90vmin;height:90vmin;margin:-45vmin 0 0 -45vmin;border-radius:50%;background:radial-gradient(circle,rgba(90,170,255,.38),rgba(60,120,255,.12) 45%,rgba(0,0,0,0) 68%);animation:oeilR 9s linear both}' +
+      '#oeil .r{width:60vmin;height:60vmin;margin:-30vmin 0 0 -30vmin;border-radius:50%;border:.5vmin solid rgba(140,210,255,.85);animation:oeilR 9s linear both}' +
+      '#oeil .r>div{position:absolute;inset:2.4vmin;border-radius:50%;border:.3vmin solid rgba(140,210,255,.6);animation:oeilTourne 14s linear infinite}' +
+      '#oeil .r span{position:absolute;left:50%;top:50%;width:6vmin;margin:-3vmin 0 0 -3vmin;text-align:center;font:700 4.6vmin/6vmin serif;color:#bfe6ff;text-shadow:0 0 1.5vmin #4aa8ff}' +
+      '@keyframes oeilH{0%{transform:translateY(-101%)}11%{transform:translateY(0)}26.7%{transform:translateY(0)}32%{transform:translateY(-45%)}35.5%{transform:translateY(-4%)}38.9%{transform:translateY(-4%)}48.9%{transform:translateY(-101%)}100%{transform:translateY(-101%)}}' +
+      '@keyframes oeilB{0%{transform:translateY(101%)}11%{transform:translateY(0)}26.7%{transform:translateY(0)}32%{transform:translateY(45%)}35.5%{transform:translateY(4%)}38.9%{transform:translateY(4%)}48.9%{transform:translateY(101%)}100%{transform:translateY(101%)}}' +
+      '@keyframes oeilN{0%,9.5%{opacity:0}11%,26%{opacity:1}27.5%,100%{opacity:0}}' +
+      '@keyframes oeilV{0%,26%{opacity:0}29%{opacity:1}45%{opacity:.8}62%,100%{opacity:0}}' +
+      '@keyframes oeilR{0%,38%{opacity:0;transform:scale(.7)}52%{opacity:1;transform:scale(1)}84%{opacity:.9;transform:scale(1.04)}96%,100%{opacity:0;transform:scale(1.1)}}' +
+      '@keyframes oeilTourne{to{transform:rotate(360deg)}}';
+    document.head.appendChild(st);
+    var e = document.createElement('div'); e.id = 'oeil';
+    var runes = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃ'.split('').map(function (c, i) { return '<span style="transform:rotate(' + (i * 30) + 'deg) translateY(-25vmin)">' + c + '</span>'; }).join('');
+    e.innerHTML = '<div class="v"></div><div class="c"><div class="g"></div><div class="r"><div>' + runes + '</div></div></div><div class="n"></div><div class="p h"></div><div class="p b"></div>';
+    document.body.appendChild(e); oeil.el = e;
+  }
+  var el = oeil.el; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');   // (les animations repartent de zéro)
+  // le cercle de runes : autour de mon héros (là où il se relève), suivi doucement
+  var c = el.querySelector('.c'), suivre = function () {
+    var p = window.Monde && S && Monde.persoPoint(S.moi, 'Spine02'), r = el.getBoundingClientRect();
+    if (p && r.width) { c.style.left = Math.max(15, Math.min(85, p[0] / r.width * 100)).toFixed(1) + '%'; c.style.top = Math.max(25, Math.min(80, p[1] / r.height * 100)).toFixed(1) + '%'; }
+  };
+  suivre(); clearInterval(oeil.suit); oeil.suit = setInterval(suivre, 500);
+  clearTimeout(oeil.fin); oeil.fin = setTimeout(function () { el.classList.remove('on'); clearInterval(oeil.suit); }, REG.film * 1000 + 200);
+}
+
 /* ---------- la fin : sans un mot ---------- */
 function mmss(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
 function montrerFin() {
@@ -520,8 +578,11 @@ function boucle(maintenant) {
       var dt = Math.min(0.05, cible - S.reel), kb = entreeClavier(), e = kb || {mx: joy.mx, my: joy.my};
       if (window.__pilote) e = window.__pilote(S, dt) || e;   // pour les essais : un robot peut tenir la manette
       P3.pas(S, dt, pause ? null : e);
+      // (R, 8 déc. 19 h 52 : « le vrai combat […] il démarre sur sa phrase directe : Méfiez-vous du corbeau ») le film fini, le deuxième combat
+      // part tout seul, sans bouton : la fin du film tombe au même instant sur les quatre tablettes, elles restent calées
+      if (S.etat === 'go') P3.demarrerC2(S);
     }
-    if (S.etat === 'go' && !$('jaune').classList.contains('on')) montrerJaune('GO', false, function () { P3.demarrerC2(S); caler(); });
+    if (S.etat === 'film' && oeil.partie !== S.partie + '|' + S.finC1) { oeil.partie = S.partie + '|' + S.finC1; oeilEtRune(); }   // (R, 8 déc. 19 h 52) l'œil qui se ferme, puis la rune d'Odette
     if (S.etat === 'fini' && !finMontree) { var ev = P3.dernier(S, 'victoire', 99); if (!ev || S.reel - ev.t > 2.2) montrerFin(); }   // (v4) d'abord, il tombe
   }
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);

@@ -2,7 +2,7 @@
 import sys, time
 from playwright.sync_api import sync_playwright
 from PIL import Image
-T = {1: [0.6, 1.0, 1.6, 2.4, 3.4, 4.4, 5.15, 6.2, 7.6], 2: [0.6, 1.6, 2.4, 3.2, 4.4, 5.5, 6.1, 7.0, 8.4], 3: [0.8, 2.0, 3.0, 4.2, 4.95, 5.4, 6.0, 7.4, 9.0]}
+T = {1: [0.6, 1.0, 1.6, 2.4, 3.4, 4.4, 5.15, 6.2, 7.6], 2: [0.05, 0.3, 0.8, 1.5, 2.4, 3.4, 4.6, 5.6, 7.0], 3: [0.8, 2.0, 3.0, 4.2, 4.95, 5.4, 6.0, 7.4, 9.0]}
 W, H = (int(sys.argv[1]), int(sys.argv[2])) if len(sys.argv) > 2 else (900, 420)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])

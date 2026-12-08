@@ -3295,9 +3295,19 @@ let avant = performance.now(), ips = 60, nImg = 0, t0 = avant;
      touche plus pendant une minute ;
    - il remonte dès que le compte tient 3 secondes près du rythme (plus longtemps s'il a déjà dû redescendre). */
 const QUAL = { max: Math.min(devicePixelRatio || 1, 2), pr: Math.min(devicePixelRatio || 1, 2), bas: 0, haut: 0, ombres: 1024, depuis: 0, rythme: 30, essai: null, repos: 0, attente: 3 };
-function finesse(pr) { QUAL.pr = pr; rendu.setPixelRatio(pr); }
+/* (Romain, 8 déc., 19 h 52 : « même après le go […] il y a eu quand même un ralentissement ») La finesse se réglait PENDANT le combat :
+   au GO, l'image la plus fine ; le téléphone peinait ; 2 s plus tard on baissait les ombres (refaites d'un coup), puis la finesse, par
+   à-coups. Maintenant : on repart de la finesse que cet appareil a trouvée la dernière fois (gardée) ; la toute première fois, un écran
+   tactile (téléphone, tablette) commence déjà raisonnable (finesse 1,5, ombres 512). */
+try { const q = JSON.parse(localStorage.getItem('essai3d_qualite') || 'null'); const tactile = matchMedia('(pointer: coarse)').matches;
+  if (q && q.pr > 0) { QUAL.pr = Math.min(QUAL.max, q.pr); QUAL.ombres = q.ombres === 512 ? 512 : 1024; }
+  else if (tactile) { QUAL.pr = Math.min(QUAL.max, 1.5); QUAL.ombres = 512; } } catch (_) {}
+const garderQualite = () => { try { localStorage.setItem('essai3d_qualite', JSON.stringify({ pr: QUAL.pr, ombres: QUAL.ombres })); } catch (_) {} };
+function finesse(pr) { QUAL.pr = pr; rendu.setPixelRatio(pr); garderQualite(); }
+function ombresPetites() { QUAL.ombres = 512; scene.traverse(o => { if (o.isLight && o.castShadow && o.shadow) { o.shadow.mapSize.set(512, 512); if (o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; } } }); garderQualite(); }
 function regler() {
   if (window.__pilote || !demarre || document.visibilityState !== 'visible') return;
+  if (!QUAL.pose) { QUAL.pose = true; if (Math.abs(rendu.getPixelRatio() - QUAL.pr) > 0.001) rendu.setPixelRatio(QUAL.pr); if (QUAL.ombres === 512) ombresPetites(); }   // (la finesse gardée, posée dès le début : voir QUAL)
   if (++QUAL.depuis < 4) return;   // (les premières secondes : le chargement fausse le compte)
   QUAL.rythme = clamp(Math.max(QUAL.rythme - 0.02, ips), 30, 120);
   const seuilBas = Math.min(27, QUAL.rythme * 0.8), seuilHaut = QUAL.rythme * 0.87;
@@ -3310,7 +3320,7 @@ function regler() {
   if (ips < seuilBas) { QUAL.bas++; QUAL.haut = 0; } else if (ips >= seuilHaut) { QUAL.haut++; QUAL.bas = 0; } else { QUAL.bas = 0; QUAL.haut = 0; }
   if (QUAL.bas >= 2) {
     QUAL.bas = 0;
-    if (QUAL.ombres > 512) { QUAL.ombres = 512; scene.traverse(o => { if (o.isLight && o.castShadow && o.shadow) { o.shadow.mapSize.set(512, 512); if (o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; } } }); }
+    if (QUAL.ombres > 512) ombresPetites();
     else if (QUAL.pr > 1.001 && !QUAL.repos) { QUAL.essai = { pr: QUAL.pr, avant: ips, mieux: 0, n: 0 }; finesse(Math.max(1, QUAL.pr - 0.25)); }
   } else if (QUAL.haut >= QUAL.attente && QUAL.pr < QUAL.max - 0.001) { QUAL.haut = 0; finesse(Math.min(QUAL.max, QUAL.pr + 0.25)); }
 }
@@ -3716,7 +3726,7 @@ function demarrerCombat(tiers, sansRecharger) {
   p2Go0();   // (le bouton du départ : le GO du premier tiers, en même temps sur les quatre tablettes)
   if (DEP.goT && performance.now() - DEP.goT < 15000) P2.go = DEP.goT; DEP.goT = 0;   // (8 déc. : si les films ont pris un instant après GO, l'heure commune part quand même du toucher)
   if (window.__pilote) P2.aQuatre = !!window.__aQuatre;   // (les essais pilotés (outils/essai_*.py) jouent en essai seul, avec le faux Pisteur, sauf window.__aQuatre)
-  Object.assign(P2, { actif: true, pause: false, fini: false, tiers: tiers - 1, phase: 'combat', t: 0, derniers: [], cotes: [], reserve: 0, bulleT: 0, symbole: null, cri: null,
+  Object.assign(P2, { actif: true, pause: false, fini: false, coupe: false, tiers: tiers - 1, phase: 'combat', t: 0, derniers: [], cotes: [], reserve: 0, bulleT: 0, symbole: null, cri: null,
     code: { ouvert: false, saisie: [], ralenti: 0 }, debutTiers: 0, stats: { tiers: [], morts: 0 }, journal: [] });
   h.vie = h.vieMax; h.terre = 0; h.protege = 0; OR.bonus = 0; OR.tDerniere = -99;
   if (tiers >= 2) OR.voulu = 1;   // (la lanterne de droite est rouge depuis les orbes)
@@ -4281,6 +4291,16 @@ function avancerCombat(dt, t) {
     const av = P2.transfoT; P2.transfoT += dt; const T = P2.transfoT; if (av === 0) sonVoix('fin');
     fen.bouge = Math.max(fen.bouge, 0.35 + 0.5 * Math.min(1, T / 1.6));
     if (Math.random() < dt * 14) { const sp = sprite(T_LUEUR[Math.random() < 0.5 ? 'feu' : 'or'], 0.4, true); sp.material.depthTest = false; sp.renderOrder = 8; sp.position.copy(G(ARM.x + (Math.random() - 0.5) * 2, ARM.y + 0.4, ARM.z + 0.6 + Math.random() * 3)); monde.add(sp); eclats.push({ sp, vx: (Math.random() - 0.5) * 3, vy: 0, vz: 1 + Math.random() * 3, vie: 0.5 + Math.random() * 0.4, t: 0, s0: 0.5 }); }
+    /* (Romain, 8 déc., 19 h 52 : « à la fin quand on a réussi la phase 2, il faut rajouter à Grosbec […] des explosions de l'armure. Et là,
+       au moment où il y a les explosions de l'armure, paf, on passe à la cinématique instantanément ») Trois explosions sur l'armure
+       (0,3 s, 0,75 s, 1,15 s : une gerbe de feu et d'or, une lumière, un grand boum, l'écran qui bouge), puis la grosse (1,5 s) : là,
+       P2.coupe — l'interface finale de l'enquête 10 passe aussitôt à sa cinématique, qui commence elle aussi sur des explosions. */
+    for (const [k, tk] of [[0, 0.3], [1, 0.75], [2, 1.15], [3, 1.5]]) if (av < tk && T >= tk) {
+      const grosse = k === 3, ex = ARM.x + (k === 3 ? 0 : (k - 1) * 0.9), ey = ARM.y + 0.3, ez = ARM.z + (grosse ? 2.2 : 1.4 + k * 0.6);
+      for (let i = 0; i < (grosse ? 90 : 40); i++) { const a = Math.random() * 6.283, v = (grosse ? 4 : 2.5) + Math.random() * 5; etinc(ex, ey, ez, Math.cos(a) * v, Math.sin(a) * v * 0.6, (Math.random() - 0.2) * v, 0.5 + Math.random() * 0.6, grosse ? 0.2 : 0.15, Math.random() < 0.5 ? C_FEU : C_OR, 4); }
+      const l = prendre(0xffa040, grosse ? 120 : 70, grosse ? 30 : 16); if (l) { l.position.copy(G(ex, ey, ez)); eclats.push({ lum: l, t: 0, vie: grosse ? 0.9 : 0.5, I: grosse ? 120 : 70 }); }
+      son('coupBoum', { pan: (ex - ARM.x) * 0.2 }); fen.bouge = Math.max(fen.bouge, grosse ? 1 : 0.7); if (grosse) { p2Eclair(0.8); P2.coupe = true; p2Note('coupe'); }
+    }
     if (av < 1.7 && T >= 1.7) { p2Eclair(1); son('fin'); sonArmureTombe(true); armure.m.visible = false; const l = prendre(0xffd080, 90, 30); if (l) { l.position.copy(G(ARM.x, ARM.y + 1, ARM.z + 2)); eclats.push({ lum: l, t: 0, vie: 1.2, I: 90 }); } }
     if (T >= P2R.explose) { P2.phase = 'fin'; P2.fini = true; P2.stats.total = P2.t; son('victoire'); p2Note('fini'); p2Ecrans(); }
   }
