@@ -9,8 +9,9 @@ résonne ; **une cinématique un peu interactive, plus de points de vie** : il p
 lecture automatique »), on touche une réponse ou pas (ça avance tout seul), **« C'est moi » toujours parmi les choix**, quoi qu'il arrive il sème le
 doute (il aurait tout manipulé depuis son cristal : **règle « personne ne parle dans la tête » cassée exprès, pour la fin seulement**) ; puis un feu
 d'artifice. **Puis le choix final (12 h 18)** : Raban affaibli ne se bat plus, les villageois crient « Ne l'écoutez pas ! » ; un bouton de sorts de
-runes ; **le tuer** = un code, tous d'accord → la fin sans Raban ; **l'épargner** (tous d'accord) → **une autre fin, à trouver**. À trancher : les
-quatre tablettes doivent finir pareil (proposé : deux codes, pas de fin qui part seule au minuteur). **Les tablettes reliées par le son (12 h 21, remplace l'idée de 12 h 20 des écrans côte à côte)** : chacun garde sa tablette, pas d'ordre
+runes ; **le tuer** → la fin sans Raban ; **l'épargner** → **une autre fin, à trouver**. **12 h 24** : deux boutons par enfant (« L'épargner »,
+« Le tuer »), un code, pas de retour en arrière ; **les quatre doivent être d'accord** (pas de majorité) ; proposé : un symbole par choix, dit à
+voix haute, chacun tape ceux des autres, donc chaque tablette calcule la même fin. À trancher : si les quatre symboles ne sont pas les mêmes. **Les tablettes reliées par le son (12 h 21, remplace l'idée de 12 h 20 des écrans côte à côte)** : chacun garde sa tablette, pas d'ordre
 imposé ; des images différentes sur chacune ; les sons des quatre font une harmonie (attention : calage à ~0,5 s, donc des voix qui passent d'une
 tablette à l'autre et des nappes sans rythme, pas une musique partagée : accepté par Romain à 12 h 22). Pas de micro ; pas d'image pour chaque réponse. **Ouvert** (fin du § 18.42) : combien de questions, quelques « ce n'était pas moi »
 (proposé), un temps fixe par question pour rester calé, comment ça s'accorde avec le § 18.2 (la potion, la flèche, l'explosion). **Ne rien construire

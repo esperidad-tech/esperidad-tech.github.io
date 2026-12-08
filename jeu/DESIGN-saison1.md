@@ -9019,26 +9019,30 @@ construit sans son go.** Étiquettes : [Romain] = son idée ou son choix ; [Prop
   rythme partagés entre tablettes, sonneraient faux** (comme un écho qui tape à côté). **Ce qui supporte ce décalage** : des voix et des
   chuchotements qui passent d'une tablette à l'autre (Raban qui commence une phrase ici et la finit là-bas, les bribes de son histoire), et sur
   chaque tablette une nappe grave, sans rythme, qui se mélange bien avec celles des autres.
-- [Proposé] Le code du choix final : celui des quatre portraits en haut à gauche, que les enfants connaissent déjà (chacun tape les symboles
-  des trois autres) ; Raban ne meurt que si les quatre l'ont fait.
 
 **Le choix final : le tuer ou l'épargner** [Romain, à la voix, 12 h 17 → 12 h 18] :
 - Une fois qu'il a fini de semer le doute, **on ne sait plus trop s'il faut le laisser faire ou le tuer**. **Raban ne se bat plus** : il a été
   battu, il est affaibli, **il se laisse faire**.
 - **Les villageois crient : « Ne l'écoutez pas ! »**
 - **Un bouton** permet de lui envoyer **des sorts de runes** et de le « massacrer ». **On a le choix : appuyer ou pas.** Si on n'appuie pas,
-  **un minuteur passe**.
+  **un minuteur passe**. (Remplacé à 12 h 24 par les deux boutons, plus bas.)
 - **Le choix se fait tous ensemble** : « ils se mettent d'accord », « avec une transmission de code ». **Pour le tuer, ils tapent un code, tous
   d'accord** : **Raban meurt, et on a la cinématique de fin sans Raban.** **S'ils sont tous d'accord pour ne pas appuyer : une autre fin** (« il
   faut trouver une cinématique avec une autre fin »).
 - **Ce que Claude a dit franchement** [Proposé, pas tranché] : avec quatre tablettes, **si un seul appui suffisait, il y aurait presque toujours
   un enfant qui appuie** et l'autre fin n'arriverait jamais : d'où l'accord de tous (réglé par Romain : le code). **Une deuxième fin, c'est deux
   films de fin à faire**, et **Raban qui survit change toute la suite** (la saison 2, la statue d'Elyra, les yeux de Mimi, § 18.2).
-- **À trancher** : les tablettes ne se parlent pas, donc **les quatre doivent finir sur la même fin**. [Proposé] **Deux codes, un par choix** (le
-  tuer : les quatre symboles, comme le code de victoire ; l'épargner : un autre code), **et pas de fin qui part toute seule au bout du
-  minuteur** : sinon une tablette où le code est tapé une seconde trop tard part sur l'autre fin. Le minuteur ne servirait qu'à la tension.
-  **Et si le groupe n'arrive pas à se mettre d'accord ?** (avec un code d'accord pour le tuer, un seul enfant qui refuse de donner son symbole
-  l'empêche : c'est lui qui décide pour tous.)
+- **Deux boutons, sans retour en arrière** [Romain, 12 h 22 → 12 h 24 ; remplace le bouton unique et le minuteur] : chaque enfant a **deux
+  boutons, « L'épargner » et « Le tuer »**. **Quand on appuie sur l'un, on reçoit un code, et on ne peut plus revenir en arrière.** Le souci de
+  Romain : « **il ne faudrait pas qu'un enfant puisse choisir une fin différente des autres** ».
+- **Les quatre doivent être d'accord** [Romain, 12 h 24] : « **ils doivent se mettre d'accord. Tant pis, ils se mettent d'accord entre eux.** »
+  Pas de majorité, pas de deux contre deux.
+- **Comment les tablettes finissent pareil** [Proposé, à la voix, pas contredit] : chaque bouton donne **un symbole différent** (un pour
+  « tuer », un pour « épargner ») ; chacun **dit son symbole à voix haute** et **tape ceux des trois autres** (comme le code des quatre portraits) :
+  **chaque tablette connaît les quatre choix et calcule la même fin**. Personne ne triche en cachette : tout le monde entend le choix des
+  autres. Plus de fin qui part toute seule au bout d'un minuteur.
+- **À trancher** : **si, malgré tout, les quatre symboles ne sont pas les mêmes** (un enfant a appuyé sur l'autre bouton), que se passe-t-il ?
+  [Proposé] Raban rit (« Vous n'êtes même pas d'accord… ») et le choix revient une seule fois ; ou une troisième fin.
 - **La fin où on l'épargne** : tout est à trouver (que devient Raban ? que fait-il ensuite ? est-ce lui qui disait vrai ?).
 
 **L'ambiance : un peu flippante** [Romain] :
