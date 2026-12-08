@@ -9408,3 +9408,35 @@ moyen 8 min en comptant les « Recommencer »).
 
 **Fichiers** : `regles.js` (`SOL` rogné, `largeur(p)`, `degatsCorbeau`, `REG.cristal.doubleLarge` 1,3, la règle des quatre quarts dans le tirage, `REFUGES`) ;
 `pilote.js` (`COINS`) ; `monde.js` (les ronds du prisonnier × `uCorb.w`).
+
+### 18.49 La phase 3 contre Raban, version 23 : le fond fermé, le potager ouvert, des zones plus grandes, le corbeau qui vise l'endroit le plus sûr (8 décembre, 16 h 05 → 16 h 35) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796742554-3a70`) ; PAS ENCORE JOUÉE PAR ROMAIN
+
+**Romain (à la voix, 16 h 00 → 16 h 06)** : « il faudrait pas qu'on puisse se prendre 2 fois 75 » ; puis, précisé : « **quand on se prend un 100, c'est qu'on n'a pas fait
+d'effort. Quand on se prend un 75, on n'était pas bien placé. Quand on se prend un 50, ça peut arriver** » ; « **on va annuler le fait qu'on puisse aller au fond de la
+salle […] juste derrière la lanterne, après, on peut plus y aller** » ; « **tout le fond des deux côtés** » ; « si entre deux corbeaux on peut faire deux soins, ça sert à
+rien […] on peut se caler dans un coin, se prendre des 75, on s'en fout, tant qu'on n'est pas dans la zone de sang » ; « **j'aime pas le soin limité** » ; « **tu fais pas
+d'aléatoire, et tu fais en sorte que si on reste au même emplacement, on est sûr de mourir […] les corbeaux, à chaque fois, ils se mettent là où étaient les héros. Donc
+les héros sont obligés de bouger** » ; (Claude : les tablettes ne se parlent pas, le corbeau ne peut pas viser les héros ; à la place, chaque piqué tombe sur l'endroit
+le plus sûr du piqué d'avant) « **augmenter un petit peu la zone à 100 et la zone à 75. Et faire en sorte qu'il faille vraiment bouger beaucoup pour se prendre le 25
+et 50** » ; « chaque combat, c'est le même pour les quatre tablettes » — « **voilà, tu fais ça** » ; « **est-ce que tu peux aussi ouvrir la zone du potager ?** »
+
+**RÈGLES (R, elles font foi)** :
+1. **Le fond de la salle fermé, des deux côtés** : le sol s'arrête juste derrière la lanterne (y = 5,8), de la gauche à la droite (remplace les coins rognés de la v22).
+2. **Le potager ouvert** : devant à gauche, jusqu'au bas de l'image ; plus d'obstacle au coin du potager.
+3. **Des zones plus grandes** : 100 à moins de 4 m (avant 3), 75 à moins de 7 m (avant 5,5), 50 à moins de 9 m (avant 8), 25 à moins de 11 m (avant 10,5). **(C)** les doubles ne
+   s'élargissent plus (v22 : × 1,3) : tout a grandi.
+4. **Plus de hasard dans les piqués** : chaque piqué tombe **le plus près possible de l'endroit le plus sûr du piqué d'avant** (là où l'on avait fui : `plusSur`). Le premier
+   piqué de chaque cristal vise un endroit différent (devant le cristal, le fond à gauche, devant à droite, le fond à droite : `departs`). Les deux derniers restent des
+   doubles ; jamais une des deux vidéos d'avant, ni celle du même rang au cristal d'avant ; jamais trois fois de suite le même quart si on peut l'éviter. Le combat reste
+   écrit d'avance et le même sur les quatre tablettes.
+5. **Pas de limite au soin** (R : « j'aime pas le soin limité »).
+
+**Ce que ça donne (C, calculé)** : un héros qui reste au même endroit pendant tout un cristal prend **au moins 100, 300 en général** ; le coin du fond à droite (21,5 ; 6,5)
+reste le moins touché (aucune vidéo ne s'y pose : 75 au pire). Aux robots (combat 586, inchangé) : pilote « bon » 8/8 sans « Recommencer » (4 min 30) ; dégâts du
+corbeau reçus : 0 (48 %), 25 (26 %), 50 (5 %), 75 (6 %), 100 (8 %). Pilote « moyen » : **13 « Recommencer » sur 8 parties**, autant à cause des grosses zones que du
+corbeau : le combat est dur pour qui rate des infos.
+
+**Mesures** : `tests/regles.js verif` : 9 425, aucun souci ; `parties=12` : 12/12 (4 min 46). `calibrer.js` pas refait (la 586 gardée : ses zones et ses boules n'ont pas changé).
+**Pas vérifié** : un vrai appareil ; marcher dans le potager à l'œil.
+
+**Fichiers** : `regles.js` (`SOL`, `OBJETS` vide, `REG.cristal.paliers`/`doubleLarge`/`departs`, `plusSur`, le choix des piqués, `REFUGES`) ; `pilote.js` (`COINS`) ; `tests/regles.js`.

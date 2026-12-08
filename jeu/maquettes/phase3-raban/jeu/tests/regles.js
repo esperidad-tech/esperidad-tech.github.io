@@ -225,14 +225,15 @@ function verif() {
     S.h.x = p.x; S.h.y = p.y; while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null);
     non(!P3.vivant(S) && S.h.pv === 0, '(v19, R) sous le corbeau : 100, on tombe (' + S.h.pv + ')');
     // (v19, R) plus on s'éloigne de là où il se pose, moins ça fait mal : 100, 75, 50, 25, rien
-    var loin = null, mi = null;
-    for (var gx = 3; gx < 22 && !loin; gx += 0.5) for (var gy = 1; gy < 18; gy += 0.5) if (P3.dansSol(gx, gy) && Math.hypot(gx - p.x, gy - p.y) > 11) { loin = [gx, gy]; break; }
-    for (gx = 3; gx < 22 && !mi; gx += 0.25) for (gy = 1; gy < 18; gy += 0.25) { var dd = Math.hypot(gx - p.x, gy - p.y); if (P3.dansSol(gx, gy) && dd > 6 && dd < 7.5) { mi = [gx, gy]; break; } }
-    non(P3.degatsCorbeau(p.x + 1, p.y, p) === 100 && P3.degatsCorbeau(p.x + 4, p.y, p) === 75 && P3.degatsCorbeau(p.x, p.y + 6.5, p) === 50 && P3.degatsCorbeau(p.x - 9, p.y, p) === 25 && P3.degatsCorbeau(p.x + 12, p.y, p) === 0, '(v19) les paliers : 100, 75, 50, 25, 0');
-    S = vers(S0({role: moi, eclairs2: 0}), p.tA - 0.1); S.h.x = loin[0]; S.h.y = loin[1];
-    while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null); non(S.h.pv === 100, '(v19) loin (plus de 10,5 m) : rien');
+    // (v23) les paliers de REG (4 / 7 / 9 / 11 m) ; l'endroit le plus sûr (plusSur) ; à mi-chemin du rond de 50 : 50
+    var PL = P3.REG.cristal.paliers, mil = function (i) { return i ? (PL[i - 1][0] + PL[i][0]) / 2 : PL[0][0] / 2; };
+    non(P3.degatsCorbeau(p.x + mil(0), p.y, p) === 100 && P3.degatsCorbeau(p.x + mil(1), p.y, p) === 75 && P3.degatsCorbeau(p.x, p.y + mil(2), p) === 50 && P3.degatsCorbeau(p.x - mil(3), p.y, p) === 25 && P3.degatsCorbeau(p.x + PL[3][0] + 1, p.y, p) === 0, '(v23) les paliers : 100, 75, 50, 25, 0');
+    var sur = P3.plusSur(p), dSur = P3.degatsCorbeau(sur[0], sur[1], p), mi = null;
+    for (var gx = 3; gx < 23 && !mi; gx += 0.25) for (var gy = 4; gy < 18; gy += 0.25) { var dd = Math.hypot(gx - p.x, gy - p.y); if (P3.dansSol(gx, gy) && dd > mil(2) - 0.4 && dd < mil(2) + 0.4) { mi = [gx, gy]; break; } }
+    S = vers(S0({role: moi, eclairs2: 0}), p.tA - 0.1); S.h.x = sur[0]; S.h.y = sur[1];
+    while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null); non(S.h.pv === 100 - dSur && dSur <= 25, '(v23) à l\'endroit le plus sûr : ' + dSur + ' (' + S.h.pv + ')');
     S = vers(S0({role: moi, eclairs2: 0}), p.tA - 0.1); S.h.x = mi[0]; S.h.y = mi[1];
-    while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null); non(S.h.pv === 50 && P3.vivant(S), '(v19) à 6 ou 7 m : 50 (' + S.h.pv + ')');
+    while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null); non(S.h.pv === 50 && P3.vivant(S), '(v23) dans le rond de 50 : 50 (' + S.h.pv + ')');
     S = vers(S0({role: moi, eclairs2: 0}), p.tA - 0.1); S.h.x = p.x; S.h.y = p.y;
     while (S.T < p.tI - 1) P3.pas(S, 0.05, null); non(P3.bouclier(S), '(v20) le bouclier se lève (mais ne sert à rien contre le corbeau)'); while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null); non(!P3.vivant(S), '(v13, R) le corbeau tue d\'un coup : le bouclier ne sert que contre la boule');
     // un sort qui touche le cristal compte, quelle que soit la partie visée

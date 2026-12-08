@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 var P3 = window.P3, REG = P3.REG, Dessin = window.Dessin;
-var VERSION = 'contre Raban, version 22 : plus de coin où se cacher (8 décembre)';
+var VERSION = 'contre Raban, version 23 : le fond fermé, le potager ouvert, le corbeau qui vise l’endroit le plus sûr (8 décembre)';
 var $ = function (id) { return document.getElementById(id); };
 var cv = $('c'), ctx = cv.getContext('2d');
 var S = null, pause = false, finMontree = false, fige = false, enJeu = false;

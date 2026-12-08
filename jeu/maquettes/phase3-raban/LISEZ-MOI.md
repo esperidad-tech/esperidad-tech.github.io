@@ -1,7 +1,12 @@
-# La phase 3 contre Raban — LE JEU EN 3D, VERSION 22 : PLUS DE COIN OÙ SE CACHER (8 décembre 2026, en ligne à 16 h 05 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
+# La phase 3 contre Raban — LE JEU EN 3D, VERSION 23 : LE FOND FERMÉ, LE CORBEAU QUI VISE L'ENDROIT LE PLUS SÛR (8 décembre 2026, en ligne à 16 h 35 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796740854-0f86`**, 8 déc. 16 h 05).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796742554-3a70`**, 8 déc. 16 h 35).
+
+**8 déc. 16 h 35 — VERSION 23 : LE FOND FERMÉ, LE POTAGER OUVERT, LE CORBEAU QUI VISE L'ENDROIT LE PLUS SÛR** — Bible § 18.49. En ligne : `1796742554-3a70`.
+- `src/regles.js` : `SOL` (le fond à y = 5,8 ; le potager jusqu'en bas), `OBJETS` = [] ; `REG.cristal.paliers` 4/7/9/11, `doubleLarge` 1, `departs` ; `plusSur(p)` (grille du sol
+  0,5 m) ; dans `suite()`, les piqués choisis sans hasard : la vidéo la plus proche de `plusSur` du piqué d'avant (sauf les 2 d'avant, celle du même rang au cristal d'avant,
+  et trois fois le même quart) ; `REFUGES`. `src/pilote.js` : `COINS`. `tests/regles.js` : les paliers lus dans `REG`, l'endroit le plus sûr.
 
 **8 déc. 16 h 05 — VERSION 22 : PLUS DE COIN OÙ SE CACHER** — Bible § 18.48. En ligne : `1796740854-0f86`.
 - `src/regles.js` : `SOL` rogné aux deux coins du fond ; `largeur(p)` (1,3 pour un double, `REG.cristal.doubleLarge`) dans `degatsCorbeau` (sauf la zone mortelle) ;

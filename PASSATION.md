@@ -2,6 +2,11 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**8 décembre, 16 h 35 — PHASE 3 CONTRE RABAN, VERSION 23 : EN LIGNE, PAS ENCORE JOUÉE** (même adresse, `1796742554-3a70`) — Romain (16 h 05, à la voix, le go) :
+**le fond fermé** juste derrière la lanterne, des deux côtés ; **le potager ouvert** ; **zones plus grandes** (100 < 4 m, 75 < 7, 50 < 9, 25 < 11) ; **plus de hasard** : chaque
+piqué tombe sur l'endroit le plus sûr du précédent (`plusSur`, `departs`) ; pas de soin limité (R). Rester immobile pendant un cristal : 100 au moins, 300 en général.
+⚠️ Plus dur : le pilote « moyen » recommence souvent. `PARTIE_FIXE` 586 gardée. Bible **§ 18.49**.
+
 **8 décembre, 16 h 05 — PHASE 3 CONTRE RABAN, VERSION 22 : PLUS DE COIN OÙ SE CACHER — EN LIGNE, PAS ENCORE JOUÉE** (même adresse, `1796740854-0f86`) —
 Romain (15 h 06) : on survit sans rien faire dans les coins du fond. Seedance ne sait pas y poser le corbeau (7 essais ratés, aucun gardé). Son choix : **les doubles
 frappent plus large** (75/50/25 × 1,3 ; la zone mortelle garde 3 m) et **les coins du fond moins profonds** (`SOL` rogné) ; plus (C) chaque cristal touche les 4 quarts.
