@@ -8,7 +8,9 @@ from playwright.sync_api import sync_playwright
 
 SITE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'site')
 H = functools.partial(http.server.SimpleHTTPRequestHandler, directory=SITE)
-H.log_message = lambda *a: None
+class Silencieux(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+H = functools.partial(Silencieux, directory=SITE)
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = 'http://127.0.0.1:%d/index.html' % srv.server_address[1]
@@ -56,8 +58,12 @@ with sync_playwright() as p:
         regle('chaque attaque écrite part (ou passe) à son heure, à moins de %s s' % 3, all(0 <= j['retard'] <= 3.01 for j in lancees), max([j['retard'] for j in lancees] or [0]))
         regle('elles partent presque toutes (au plus une sur dix passe)', len(lancees) >= 0.9 * len(attendues) and len(lancees) + len(passees) >= len(attendues), (len(lancees), len(passees), len(attendues)))
         regle('dans l\'ordre de la partition, avec ses détails', all(part['attaques'][j['ecrite']]['q'] == j['q'] for j in lancees))
-        hasard = [j for j in J if j['quoi'] == 'attaque' and 'ecrite' not in j and j['q'] not in ('cristaux', 'vague')]
+        # (le rayon et la coque se notent aussi eux-mêmes ; la danse, les cristaux et la vague viennent de la partition, comme avant)
+        hasard = [j for j in J if j['quoi'] == 'attaque' and 'ecrite' not in j and j['q'] not in ('cristaux', 'vague', 'danse', 'rayon', 'coque')]
         regle('plus rien n\'est tiré au hasard (pas d\'attaque hors de la partition)', not hasard, [j['q'] for j in hasard][:6])
+        for q in ('rayon', 'coque'):
+            n1 = len([j for j in J if j['quoi'] == 'attaque' and j['q'] == q and 'ecrite' not in j]); n2 = len([j for j in lancees if j['q'] == q])
+            regle('autant de %s que la partition en a lancé' % q, n1 == n2, (n1, n2))
         regle('aucune erreur dans la page', not err, err[:3])
         if tiers == 1:
             J2, part2, etat2, err2 = partie(b, tiers, duree)

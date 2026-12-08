@@ -91,8 +91,8 @@
         t += R.rythme;
       }
     } else if (tiers === 3) {
-      const D = R.t3, dansLaDanse = t => danses.some(d => t >= d - 0.5 && t < d + D.danse + 1.5);
-      const sauter = t => { for (const d of danses) if (t >= d - 0.5 && t < d + D.danse + 1.5) return d + D.danse + 1.5; return t; };
+      const D = R.t3, dansLaDanse = t => danses.some(d => t >= d - 0.5 && t < d + D.danse + 3.5);   // (la danse finit un peu après ses 20 s : 3,5 s de marge)
+      const sauter = t => { for (const d of danses) if (t >= d - 0.5 && t < d + D.danse + 3.5) return d + D.danse + 3.5; return t; };
       const ev = [];
       for (let t = D.rayon[0]; t < R.duree; t += D.rayon[1] + r() * (D.rayon[2] - D.rayon[1])) ev.push([sauter(t), 'rayon', { q: r() < 0.5 ? 'or' : 'rouge' }]);
       for (let t = D.coque[0]; t < R.duree; t += D.coque[1] + r() * (D.coque[2] - D.coque[1])) ev.push([sauter(t), 'coque', {}]);
