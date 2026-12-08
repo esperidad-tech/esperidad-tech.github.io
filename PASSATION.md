@@ -2,6 +2,11 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**8 décembre, 15 h 10 — PHASE 3 CONTRE RABAN, VERSION 21 : EN LIGNE, PAS ENCORE JOUÉE** (même adresse, `1796737853-3647`) — Romain (14 h 38) : **le bord**
+(plus de tremblement : `deplacer`/`libre` ; on ne « court » que si on avance vraiment) ; **le corbeau devant la cage** (détourage image par image autour du cristal,
+rangé sous l'image, `v19/devant.py` → calque `DEVANT` dans `monde.js`) ; **40 coups** ; **premier cristal à 1 min, puis 50 s après la fin de chacun** ; **5 piqués**.
+`PARTIE_FIXE` = **586**. ⚠️ Le combat dure ~5 min et il est plus dur (5 à 6 boules et zones de nouveau). Bible **§ 18.47**.
+
 **8 décembre, 14 h 35 — PHASE 3 CONTRE RABAN, VERSION 20 : EN LIGNE, PAS ENCORE JOUÉE** (même adresse, `1796735636-bf55`) — Romain (13 h 57, 14 h 04) :
 **le bouclier** se lève quand on veut, ne protège que de la boule, **recharge** 20 à 60 s selon le héros (`rechargesBouclier`) ; **le corbeau arrive en ~1 s**
 (début de vidéo accéléré ×2 à ×3,5) ; **vidéos opaques telles quelles** (découpes statue/fontaine/lanterne cachées pendant la vidéo) ; **ronds du prisonnier

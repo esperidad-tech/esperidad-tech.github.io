@@ -9340,3 +9340,37 @@ vidéos) ; un vrai appareil ; le poids des 17 vidéos (~72 Mo).
 `rechargesBouclier`, `rechargeBouclier`, `bouclier`, `protege`/`sousBouclier`, `PARTIE_FIXE` 817) ; `monde.js` (la vidéo opaque, `OCC` cachés, `videoA(v, t,
 vitesse)`, `viteQ`, `tempsQ`, `ARRIVEE_Q`) ; `ecrans.js` (bouclier : secousse, recharge) ; `dessin3d-corps.js` (« Loin du centre ! ») ; `pilote.js` ;
 `v19/vers_regles.py` (`quarts` à la main) ; `origine/videos/v20/` (les 8 vidéos d'origine).
+
+### 18.47 La phase 3 contre Raban, version 21 : le bord, le corbeau devant la cage, 40 coups, 50 s entre deux cristaux, cinq piqués (8 décembre, 14 h 38 → 15 h 10) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796737853-3647`) ; PAS ENCORE JOUÉE PAR ROMAIN
+
+**Romain (14 h 38)** : « **quand on s'approche du bord, le personnage, il fait un bug comme s'il tremblait, comme s'il revenait en arrière sur place sur une
+image. Quand on longe le bord, on peut même plus appuyer sur les sorts parce qu'il est comme bloqué** » ; « **la cage de cristal qui passe devant le
+corbeau. Quand le corbeau il est devant la cage, elle est censée être derrière** […] sur toutes les vidéos où le corbeau il passe devant le cristal […] un
+petit rotoscopage avec les bords en fondu » ; « **mets plutôt 40 coups** » (on peut le taper pendant les cristaux) ; « la phase du cristal […] toutes les
+minutes. Mais […] au moment où le cristal il explose et qu'il revient […] **50 secondes** du moment où la phase du cristal est finie […] il faut le cibler avec
+les parties du corps. Et après, hop, tu remets un corbeau » ; « **au lieu d'en mettre 6, t'en mets 5** ».
+
+**RÈGLES (R, elles font foi)** :
+1. **Le bord** : le héros ne quitte plus jamais le sol (avant : il en sortait, puis était renvoyé dedans à chaque image : le tremblement) ; contre un bord, il
+   glisse le long ; il ne « court » (ce qui empêche ou coupe un sort) que s'il avance vraiment : le pouce poussé contre un mur ne bloque plus les sorts.
+2. **Le corbeau devant la cage** : pour les vidéos où il se pose devant le cristal (plus près de nous que lui : y > 8,5), un détourage image par image autour du
+   cristal (le corbeau, plus sombre que la peinture, et son feu, bien plus clair ; sans les simples lueurs ; bouché, élargi, bords fondus, lissé dans le
+   temps), rangé sous l'image dans la même vidéo ; le jeu redessine la vidéo par-dessus le cristal à travers ce détourage. Les vidéos où il se pose au fond
+   (derrière le cristal) gardent le cristal devant.
+3. **Raban : 40 coups** (court 20, long 57).
+4. **Les cristaux** : le premier à **1 min** ; puis chacun **50 s après la fin du précédent** (le temps de retaper les parties du corps de Raban) ; un cristal dure
+   ~41,5 s (`premierCristal` 60, `apres` 50, `tenu` 37,9).
+5. **Cinq piqués** par cristal (les deux derniers doublés).
+
+**Ce que ça entraîne (C)** : avec 50 s entre deux cristaux, **il y a de nouveau 5 à 6 grosses boules et 5 à 6 zones sur 5 min** : le bouclier compte. **Le
+combat dure ~5 min** aux robots (40 coups). **Il est plus dur** : le pilote « moyen » doit parfois recommencer (jusqu'à 8 fois sur une partie, surtout à cause des
+grosses zones) ; sur 1 000 combats possibles, 67 bien mêlés, 32 seulement toujours gagnés par les deux pilotes. **Combat écrit d'avance : la 586** (pilote bon
+5 min 35, moyen 7 min 28 en comptant les « Recommencer »). Recharges du bouclier dans la 586 : Pisteur 60 s, Alchimiste 26, Barde 20, Sage 60.
+
+**Mesures** : `tests/regles.js verif` : 9 425, aucun souci ; `parties=12` : 12/12 (4 min 55) ; pilote moyen : 12/12 (5 min ; 5 parties sur 12 avec « Recommencer »).
+Le bord (essai) : en longeant, aucun aller-retour ; bloqué contre le bord, le sort se lance. **Pas vérifié** : le détourage à l'œil dans le jeu (le
+navigateur des essais n'affiche pas les images des vidéos ; vérifié sur les images seules : `v19/verif/devant-*.jpg`).
+
+**Fichiers** : `regles.js` (`bordProche`, `libre`, `deplacer`, `h.bouge` selon le vrai déplacement ; `REG.coups` ; `REG.cristal` premierCristal/apres/nombre/piques/tenu ;
+`PARTIE_FIXE` 586) ; `monde.js` (`uQh`, `DEVANT` : le calque du corbeau devant la cage) ; `v19/devant.py` (les détourages, rangés sous l'image ; les vidéos
+d'avant dans `v19/avant-devant/`, pas sur GitHub) ; `v19/videos.json` (`devant`, `devantBoite`) ; `tests/regles.js`.

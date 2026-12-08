@@ -126,7 +126,7 @@ function verif() {
     for (i3 = 2; i3 < pq.length; i3++) pq[i3].forEach(function (q) { non(!(pq[i3 - 1].indexOf(q) >= 0 && pq[i3 - 2].indexOf(q) >= 0), 'trois piqués de suite sur le même quart (partie ' + pt + ')'); });
   }
   // « On reprend » : le dernier point de reprise, la vie de Grosbec gardée
-  S = S0(); S.T = 65; S.boss = 7; S.h.mort = 5; P3.reprendre(S); non(S.T === 60 && S.boss === 7 && P3.vivant(S) && S.h.pv === 100, 'On reprend : 60 s, Grosbec gardé, vivant');   // (v9 : 90 s tombe dans le premier cristal)
+  S = S0(); S.T = 45; S.boss = 7; S.h.mort = 5; P3.reprendre(S); non(S.T === 30 && S.boss === 7 && P3.vivant(S) && S.h.pv === 100, 'On reprend : 30 s, Grosbec gardé, vivant');   // (v21 : à 60 s, le premier cristal)   // (v9 : 90 s tombe dans le premier cristal)
   non(P3.pointDeReprise(29.9) === 0 && P3.pointDeReprise(30) === 30, 'les points de reprise');
   // le code : le mien se met tout seul ; trois à taper ; un faux ne passe pas
   S = S0(); S.boss = 0;

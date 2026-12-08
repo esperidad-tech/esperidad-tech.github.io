@@ -1,7 +1,14 @@
-# La phase 3 contre Raban — LE JEU EN 3D, VERSION 20 : LE BOUCLIER QUI RECHARGE, LE CORBEAU QUI ARRIVE VITE (8 décembre 2026, en ligne à 14 h 35 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
+# La phase 3 contre Raban — LE JEU EN 3D, VERSION 21 : LE BORD, LE CORBEAU DEVANT LA CAGE, 40 COUPS (8 décembre 2026, en ligne à 15 h 10 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796735636-bf55`**, 8 déc. 14 h 35).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796737853-3647`**, 8 déc. 15 h 10).
+
+**8 déc. 15 h 10 — VERSION 21 : LE BORD, LE CORBEAU DEVANT LA CAGE, 40 COUPS, 50 S ENTRE DEUX CRISTAUX, CINQ PIQUÉS** — Bible § 18.47. En ligne : `1796737853-3647`.
+- `src/regles.js` : `bordProche`, `libre`, `deplacer` (le héros ne sort plus du sol, glisse le long du bord) ; `h.bouge` = il avance vraiment ; `REG.coups` 20/40/57 ;
+  `REG.cristal` : `premierCristal` 60, `apres` 50, `nombre` 4, `jeu` 0, `piques` 5, `tenu` 37,9 (plus de `debuts`) ; `PARTIE_FIXE` 586.
+- `v19/devant.py` : pour les vidéos qui se posent devant le cristal (y > 8,5), le détourage autour du cristal (boîte x 776–1120, y 48–352 de l'image 1920 × 824),
+  rangé dessous (la vidéo fait 1920 × 1128) ; `v19/videos.json` : `devant[nom]`, `devantBoite`. Les vidéos d'avant : `v19/avant-devant/` (pas sur GitHub).
+- `src/monde.js` : `uQh` (la part image d'une vidéo empilée) ; `DEVANT` (un calque plein écran après le cristal, `renderOrder` 10 : la vidéo à travers son détourage).
 
 **8 déc. 14 h 35 — VERSION 20 : LE BOUCLIER QUI RECHARGE, LE CORBEAU QUI ARRIVE VITE, LES VIDÉOS TELLES QUELLES** — Bible § 18.46. En ligne : `1796735636-bf55`.
 - `src/regles.js` : `REG.bouclier` {dure, recharge [20, 60], marge 6, fenetre 480} ; `rechargesBouclier(su)` (dans `suite()`), `rechargeBouclier(S)`, `bouclier()`

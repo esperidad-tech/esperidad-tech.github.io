@@ -275,5 +275,25 @@
    1,
    2
   ]
- }
+ },
+ "devant": {
+  "statue": 1,
+  "fontaine": 1,
+  "fontaine2": 1,
+  "devantdroite": 1,
+  "v20basdroite": 1,
+  "arbre": 1,
+  "devantgauche": 1,
+  "lanterne": 1,
+  "v20bascentre": 1,
+  "v20gauche": 1
+ },
+ "devantBoite": [
+  776,
+  1120,
+  48,
+  352,
+  824,
+  304
+ ]
 }

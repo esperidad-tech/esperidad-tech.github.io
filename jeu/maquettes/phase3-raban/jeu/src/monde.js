@@ -111,13 +111,14 @@ const fondU = {
   uVeines: { value: 0 }, uFrappe: { value: 0 }, uVid: { value: null }, uVidOn: { value: 0 }, uVidA: { value: new THREE.Vector4(0.3456743, 0.0019105, -12.8444619, -1.2971751) },
   uVidT: { value: new THREE.Vector2(2206, 946) }, uRef: { value: null }, uLueur: { value: new THREE.Vector4(0, 0, 1, 0) }, uEcran: { value: new THREE.Vector2(1, 1) }, uSur: { value: new THREE.Vector4(0, 0, 0, 0) }, uGris: { value: 0 }, uFlash: { value: 0 }, uRouge: { value: 0 },
   uCorb: { value: new THREE.Vector4(-1, -1, 0, 0) },   // (v9) le corbeau : les quarts visés (deux au plus), l'avertissement (chez le prisonnier), la frappe (partout)
+  uQh: { value: 1 },   // (v21) la part de la vidéo du piqué qui est l'image (1 ; ou moins quand son détourage est rangé dessous)
   uQa: { value: null }, uQaR: { value: null }, uQb: { value: null }, uQbR: { value: null }, uQv: { value: new THREE.Vector4(0, 0, -1, -1) }   // (v10) les vidéos du piqué : A et B (dédoublé), leur force, leur quart
 };
 const fondMat = new THREE.ShaderMaterial({
   uniforms: fondU, depthTest: false, depthWrite: false, toneMapped: false,
   vertexShader: 'varying vec2 vE; void main(){ vE = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }',
   fragmentShader: `
-    uniform sampler2D uFond, uVid, uRef, uQa, uQaR, uQb, uQbR; uniform vec4 uQv; uniform vec3 uPlace; uniform vec2 uRes, uVidT; uniform float uDpr, uT, uVeines, uFrappe, uVidOn, uGris, uFlash, uRouge;
+    uniform sampler2D uFond, uVid, uRef, uQa, uQaR, uQb, uQbR; uniform vec4 uQv; uniform float uQh; uniform vec3 uPlace; uniform vec2 uRes, uVidT; uniform float uDpr, uT, uVeines, uFrappe, uVidOn, uGris, uFlash, uRouge;
     uniform vec4 uVidA, uSur, uLueur, uCorb; uniform vec2 uEcran; varying vec2 vE;
     const float IW = ${IW}.0, IH = ${IH}.0, HAUT = ${HAUT}.0, F = ${F}.0, CX = ${CX}.0, CY = ${CY}.0, HC = ${HC}, CP = ${Math.cos(PITCH).toFixed(6)}, SP = ${Math.sin(PITCH).toFixed(6)};
     float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -218,7 +219,7 @@ const fondMat = new THREE.ShaderMaterial({
         // (v20, R 8 déc. 13 h 57 : « ne fais pas d'effet sur les vidéos, mets-les telles quelles […] mets-les par-dessus l'image […] on voit qu'il y a des fois, il y a
         // la statue qui apparaît par-dessus le corbeau ») : la vidéo entière, opaque, par-dessus la peinture (plus de « ce qui change seulement ») ; seuls ses
         // bords se fondent dans la peinture (v10, R : « sur grand écran, on voit les bordures »)
-        if (uQv.x > 0.0) col = mix(col, lin(texture2D(uQa, uq).rgb), uQv.x * dq0);
+        if (uQv.x > 0.0) col = mix(col, lin(texture2D(uQa, vec2(uq.x, 1.0 - (1.0 - uq.y) * uQh)).rgb), uQv.x * dq0);
       }
       // (v12, R 8 déc. 9 h 43) LE CORBEAU, chez le prisonnier seulement : le rond visé, en pointillés (rien d'autre : plus d'aplat, plus de veines) ;
       // la frappe, chez tout le monde, c'est la vidéo du corbeau qui se pose
@@ -1024,6 +1025,30 @@ function majCristal(S, dt) {
     break;
   }
 }
+// (v21, R 8 déc. 14 h 38 : « la cage de cristal […] passe devant le corbeau. Quand le corbeau il est devant la cage, elle est censée être derrière […] un petit
+// rotoscopage avec les bords en fondu ») : pour les vidéos où il se pose devant le cristal (v19/devant.py), le détourage image par image du corbeau autour du
+// cristal est rangé sous l'image ; ce calque redessine la vidéo par-dessus le cristal, à travers lui (rien ailleurs)
+const DB = CT.devantBoite || [776, 1120, 48, 352, 824, 304];
+const DEVANT = new THREE.Mesh(tri, new THREE.ShaderMaterial({
+  uniforms: { uQa: { value: null }, uF: { value: 0 }, uVidA: fondU.uVidA, uVidT: fondU.uVidT, uPlace: fondU.uPlace, uEcran: fondU.uEcran },
+  vertexShader: 'varying vec2 vE; void main(){ vE = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+  fragmentShader: `
+    uniform sampler2D uQa; uniform float uF; uniform vec4 uVidA; uniform vec2 uVidT, uEcran; uniform vec3 uPlace; varying vec2 vE;
+    vec3 lin(vec3 c){ return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
+    void main(){
+      vec2 css = vec2(vE.x, 1.0 - vE.y) * uEcran, p = (css - uPlace.xy) / uPlace.z;
+      vec2 vq = vec2(uVidA.x * p.x + uVidA.y * p.y + uVidA.z, -uVidA.y * p.x + uVidA.x * p.y + uVidA.w);
+      vec2 n = vq / uVidT, px = n * vec2(1920.0, ${DB[4]}.0);
+      if (px.x < ${DB[0]}.0 || px.x > ${DB[1]}.0 || px.y < ${DB[2]}.0 || px.y > ${DB[3]}.0) discard;
+      float tot = ${DB[4] + DB[5]}.0;
+      vec3 c = lin(texture2D(uQa, vec2(n.x, 1.0 - px.y / tot)).rgb);
+      float a = texture2D(uQa, vec2(n.x, 1.0 - (${DB[4]}.0 + px.y - ${DB[2]}.0) / tot)).r * uF;
+      if (a < 0.004) discard;
+      gl_FragColor = vec4(c, a);
+      #include <colorspace_fragment>
+    }`,
+  transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+DEVANT.frustumCulled = false; DEVANT.renderOrder = 10; DEVANT.visible = false; scene.add(DEVANT);
 // (v10) les vidéos du piqué, calées sur l'horloge du jeu (l'impact de la vidéo tombe pile sur celui des règles)
 // (v15, R 8 déc. 11 h 53 : « qu'on voie la vidéo en entier ») : toute la vidéo, de sa première image (le corbeau arrive du ciel, 2 à 2,7 s
 // avant l'impact) à sa dernière (8 s) ; sa première image est la référence : elle entre sans coupure ; à la fin, un long fondu (1 s)
@@ -1049,9 +1074,11 @@ function videosPique(S, cr) {
   for (const n in QV) if ((!o || o.n !== n) && !QV[n].v.paused) QV[n].v.pause();
   fondU.uQv.value.set(0, 0, -1, -1);
   // (v20) les découpes de la statue, de la fontaine, de la lanterne (posées devant les héros) se cachent pendant la vidéo : elles passaient devant le corbeau
-  const montre = !!(o && QV[o.n] && QV[o.n].ref);
+  const montre = !!(o && QV[o.n] && QV[o.n].ref), empile = montre && !!(CT.devant && CT.devant[o.n]);
   if (montre) { const qv = QV[o.n]; videoA(qv.v, o.tv, o.vite); fondU.uQa.value = qv.tex; fondU.uQaR.value = qv.ref;
     fondU.uQv.value.x = Math.max(0, Math.min(1, o.tv / 0.12, (o.t.duree - 0.04 - o.tv) / FONDU_Q, o.passe)); }
+  fondU.uQh.value = empile ? DB[4] / (DB[4] + DB[5]) : 1;
+  DEVANT.visible = empile && fondU.uQv.value.x > 0; if (DEVANT.visible) { DEVANT.material.uniforms.uQa.value = QV[o.n].tex; DEVANT.material.uniforms.uF.value = fondU.uQv.value.x; }
   const cacheOcc = fondU.uQv.value.x > 0.5;
   for (const m of OCC) if (m.userData.occ !== undefined) m.visible = !cacheOcc;
 }

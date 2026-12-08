@@ -21,7 +21,7 @@
 var ROLES = ['pisteur', 'alchimiste', 'barde', 'sage'];
 // (v16, R) le combat écrit d'avance : toujours cette suite-là, partie, « Recommencer » et nouvelle partie (le « hasard » est calculé à
 // l'avance). Choisie parmi 1000 par tests/calibrer.js (durée au milieu des autres, chacun crie autant, boules et endroits sûrs bien mêlés).
-var PARTIE_FIXE = 817;   // (v16) 408 ; (v19) 743 ; (v20, 8 déc. 14 h 30 : les ronds tout de suite, la paire de quarts tirée d'abord, le bouclier qui recharge) tests/calibrer.js refait : 162 suites bien mêlées, 160 toujours gagnées ; la 817 est la plus au milieu (pilote bon 3 min 54, moyen 3 min 59)
+var PARTIE_FIXE = 586;   // (v16) 408 ; (v19) 743 ; (v20) 817 ; (v21, 8 déc. 15 h : 40 coups, 50 s entre deux cristaux, cinq piqués, le bouclier qui recharge) tests/calibrer.js refait : 67 suites bien mêlées, 32 toujours gagnées ; la 586 est la plus au milieu (pilote bon 5 min 35, moyen 7 min 28 en comptant les « Recommencer »)
 // (v19) les vidéos du corbeau et là où il se pose (v19/preparer.py → v19/videos.json ; recopié ici à la main)
 var CORBEAUX = [
   {n: 'lanterne2', x: 6.66, y: 4.75, q: [0]},
@@ -77,7 +77,7 @@ var REG = {
     sorts: {de: [9, 12], a: [3.5, 5.5], mini: 2.5},   // (R, 7 déc. 15 h 10 : un gros sort préparé à la fois, des éclairs entre) (C) le temps d'éclairs entre deux gros sorts
     apres: 0.065, plancher: 0.6},             // (C) ensuite, 6,5 % plus serré chaque minute, jusqu'à 60 %
   reprise: 30,                                // (R) un point de reprise toutes les 30 s environ
-  coups: {court: 15, normal: 30, long: 43},   // (v15, R 8 déc. 11 h 50 : « on va mettre Raban à 30 coups ») 25/50/72 → 15/30/43 (le court et le long dans les mêmes proportions)   // (C, v4) la vie de Grosbec, en attaques justes (environ 6 min pour « normal », d'après les robots) — (v9) 22/45/65 → 25/50/72 : les coups sur le cristal comptent ; sans ça, on gagnait en 5 min 30 avant le quatrième cristal
+  coups: {court: 20, normal: 40, long: 57},   // (v15) 15/30/43 ; (v21, R 8 déc. 14 h 38 : « je pense que tu vas pouvoir mettre 40 coups. Parce que quand il y a les phases du cristal, on peut le taper ») 20/40/57
   // (v9, R 8 déc. 0 h 24 : « le cristal ») Raban enferme un héros dans un cristal, au centre (là où il était) ; une fois par héros, quatre fois
   // en tout, sans qu'on puisse l'éviter. Pendant ce temps tout le reste s'arrête : Raban vole en corbeau et pique sur un quart de la salle
   // (parfois deux d'un coup : il se dédouble) ; seul le prisonnier voit où, et le crie. Les tablettes ne se parlent pas : le cristal dure
@@ -85,13 +85,16 @@ var REG = {
   // (v15, R 8 déc. 11 h 51 : « on va mettre un cristal toutes les 2 minutes » ; « c'est pas grave s'il y a pas tout le monde dans les cristaux »)
   //   à 2, 4, 6 et 8 min : avec 30 coups, le combat dure 3 min 30 à 4 min 30, donc un ou deux cristaux
   // (v18, R 8 déc. 12 h 59 : « 2 minutes c'était un peu long. Donc mets-moi toutes les 1 minute 15 ») : à 1 min 15, 2 min 30, 3 min 45, 5 min
-  cristal: {debuts: [75, 150, 225, 300], jeu: 5,    // (C) le début des quatre cristaux (± 5 s, le même hasard partout), toutes les 75 s : le premier une fois toutes les attaques connues ; le quatrième avant 6 min (d'après les robots)
-    prise: 1.6, tenu: 44.7, retour: 2.0,            // (v20) 44,7 s : le dernier piqué 4,2 s avant que le cristal éclate            // (v15) 36 s (avant : 25) ; (v16) 43,6 s : six piqués, le dernier 4,2 s avant que le cristal éclate              // (R) environ 25 s dans le cristal ; (C) 1,6 s pour l'enfermer, 2 s pour que Raban revienne
+  // (v21, R 8 déc. 14 h 38 : « la phase du cristal, elle arrive toutes les minutes. Mais […] au moment où le cristal il explose et qu'il revient, là ça dure
+  // […] 50 secondes […] du moment où la phase du cristal est finie […] il faut le cibler avec les parties du corps. Et après, hop, tu remets un corbeau ») :
+  // le premier cristal à 1 min, puis chacun 50 s après la fin du précédent (avant, v18 : toutes les 1 min 15 depuis le début de chacun)
+  cristal: {premierCristal: 60, apres: 50, nombre: 4, jeu: 0,
+    prise: 1.6, tenu: 37.9, retour: 2.0,            // (v21) 37,9 s : cinq piqués (avant 44,7 pour six) ; le dernier 4,2 s avant que le cristal éclate            // (v20) 44,7 s : le dernier piqué 4,2 s avant que le cristal éclate            // (v15) 36 s (avant : 25) ; (v16) 43,6 s : six piqués, le dernier 4,2 s avant que le cristal éclate              // (R) environ 25 s dans le cristal ; (C) 1,6 s pour l'enfermer, 2 s pour que Raban revienne
     // (v20, R 8 déc. 13 h 57 : « les zones en pointillé, elles s'affichent vraiment encore plus en avance, qu'elles s'affichent tout de suite ») : le rond
     // du piqué suivant se montre 0,3 s après la frappe du précédent (le premier : dès que le cristal est fermé) ; toujours un piqué toutes les 6,8 s
     premier: 1.6, annonce: 6.5, entre: 0.3,         // (avant, v16 : 3 ; 4 ; 2,8)         // (v15) 4,8 s de calme entre deux (avant : 1,2) ; (v16, R 8 déc. 12 h 52 : « les attaques, elles mettent trop
                                                     // de temps entre chaque attaque […] réduis de 2 secondes ») 2,8 s : un piqué toutes les 6,8 s (avant 8,8)         // (C) le premier piqué annoncé 3 s après le début ; 4 s entre ce que voit le prisonnier et le piqué ; 1,2 s de calme entre deux
-    piques: 6, doubles: [2, 2, 2, 2],               // (R) quatre piqués par cristal ; « de temps en temps il se dédouble » : (C) aucun au premier cristal, puis 1, 1, 2
+    piques: 5, doubles: [2, 2, 2, 2],               // (v21, R 8 déc. 14 h 38 : « au lieu d'en mettre 6, t'en mets 5 ») : cinq, les deux derniers doublés               // (R) quatre piqués par cristal ; « de temps en temps il se dédouble » : (C) aucun au premier cristal, puis 1, 1, 2
                                                     // (v16, R 8 déc. 12 h 52 : « fais en sorte qu'il y ait 6 attaques. Et à la fin, les 2 dernières, tu fais des doubles zones ») : 6, les 2 dernières doublées
     degats: 60, marge: 0.8,                         // (v13, R 8 déc. 11 h 18 : « je préfère qu'on one-shot plutôt que 60 dégâts ») : le piqué TUE d'un coup (degats ne sert plus) ; (R) le rond dépasse un peu du quart
     // (v12, R 8 déc. 9 h 43 : « je veux qu'elles soient rondes […] tout le quart soit rempli […] c'est pas grave si ça déborde ») un ROND par quart :
@@ -176,8 +179,9 @@ function suite(partie) {
   (function () {
     var K = REG.cristal, rc = rngDe('cristaux|' + partie), ordre = ROLES.slice(), hq = [], dernierV = -1;   // hq : les quarts des derniers piqués (d'un cristal à l'autre aussi)
     for (var i = ordre.length - 1; i > 0; i--) { var j = entier(rc, i + 1), x = ordre[i]; ordre[i] = ordre[j]; ordre[j] = x; }
-    K.debuts.forEach(function (d, n) {
-      var t0 = arr(d + (rc() * 2 - 1) * K.jeu), c = {k: 'cristal', id: ++id, n: n, t0: t0, prisonnier: ordre[n], piques: []};
+    var finAvant = null;
+    for (var n = 0; n < K.nombre; n++) {
+      var t0 = arr((finAvant === null ? K.premierCristal : finAvant + K.apres) + (rc() * 2 - 1) * K.jeu), c = {k: 'cristal', id: ++id, n: n, t0: t0, prisonnier: ordre[n], piques: []};
       c.tenu = arr(t0 + K.prise); c.casse = arr(c.tenu + K.tenu); c.fin = arr(c.casse + K.retour);
       var tA = c.t0 + K.premier, nd = K.doubles[n] || 0;
       // (v19) les six vidéos tirées d'un bloc (et retirées tant que la suite fait trois fois de suite le même quart, ce cristal et le précédent
@@ -205,8 +209,8 @@ function suite(partie) {
         c.piques.push({id: ++id, tA: arr(tA), tI: arr(tA + K.annonce), quarts: V.q.slice(), v: V.n, x: V.x, y: V.y});
         tA += K.annonce + K.entre;
       });
-      cristaux.push(c);
-    });
+      cristaux.push(c); finAvant = c.fin;
+    }
   })();
   function fenetre(t, avant, apres) { for (var i = 0; i < cristaux.length; i++) { var c = cristaux[i]; if (t >= c.t0 - avant && t < c.fin + apres) return c; } return null; }
   // (R, v4) la faiblesse : UNE partie de Grosbec, la même pour toute l'équipe ; elle change toutes les 15 à 20 s (22 à 27 au début)
@@ -396,6 +400,34 @@ function versSol(o, r) {   // le point du bord le plus proche, un peu à l'inté
   var n = Math.hypot(best[2], best[3]) || 1, nx = best[2] / n, ny = best[3] / n;
   if (!dansSol(best[0] + nx * 0.01, best[1] + ny * 0.01)) { nx = -nx; ny = -ny; }
   o.x = best[0] + nx * (r + 0.02); o.y = best[1] + ny * (r + 0.02);
+}
+// (v21) le bord le plus proche : sa distance, et la normale vers l'intérieur
+function bordProche(x, y) {
+  var best = null, bd = 1e9;
+  for (var i = 0, j = SOL.length - 1; i < SOL.length; j = i++) {
+    var a = SOL[j], b = SOL[i], ex = b[0] - a[0], ey = b[1] - a[1], L2 = ex * ex + ey * ey || 1;
+    var k = cl(((x - a[0]) * ex + (y - a[1]) * ey) / L2, 0, 1), px = a[0] + ex * k, py = a[1] + ey * k, d = Math.hypot(x - px, y - py);
+    if (d < bd) { bd = d; best = [px, py, -ey, ex]; }
+  }
+  var n = Math.hypot(best[2], best[3]) || 1, nx = best[2] / n, ny = best[3] / n;
+  if (!dansSol(best[0] + nx * 0.01, best[1] + ny * 0.01)) { nx = -nx; ny = -ny; }
+  return {d: dansSol(x, y) ? bd : -bd, nx: nx, ny: ny};
+}
+function libre(x, y, r) {
+  if (bordProche(x, y).d < r) return false;
+  return ronds(r).every(function (c) { return Math.hypot(x - c.x, y - c.y) >= c.m; });
+}
+// (v21) avancer de (ddx, ddy) sans jamais quitter le sol : sinon glisser le long de ce qui bloque, sinon sur un seul axe, sinon rester
+function deplacer(o, ddx, ddy, r) {
+  var x1 = o.x + ddx, y1 = o.y + ddy;
+  if (libre(x1, y1, r)) { o.x = x1; o.y = y1; return; }
+  var nx = 0, ny = 0, bp = bordProche(x1, y1);
+  if (bp.d < r) { nx = bp.nx; ny = bp.ny; }
+  else ronds(r).forEach(function (c) { var dx = x1 - c.x, dy = y1 - c.y, d = Math.hypot(dx, dy); if (d < c.m && d > 1e-6) { nx = dx / d; ny = dy / d; } });
+  var pn = ddx * nx + ddy * ny;
+  if (pn < 0) { var tx = ddx - pn * nx, ty = ddy - pn * ny; if (libre(o.x + tx, o.y + ty, r)) { o.x += tx; o.y += ty; return; } }
+  if (libre(o.x + ddx, o.y, r)) { o.x += ddx; return; }
+  if (libre(o.x, o.y + ddy, r)) { o.y += ddy; return; }
 }
 function ronds(r) {
   var B = REG.grosbec;
@@ -757,21 +789,25 @@ function pas(S, dt, entree) {
   if (h.intouchable > 0) h.intouchable = Math.max(0, h.intouchable - dt);
   if (h.sautT > 0) h.sautT = Math.max(0, h.sautT - dt);
   // se déplacer
-  var mx = entree ? entree.mx || 0 : 0, my = entree ? entree.my || 0 : 0, m = Math.hypot(mx, my);
-  h.bouge = vivant(S) && !h.prison && m > REG.bouge;
+  // (v21, R 8 déc. 14 h 38 : « quand on s'approche du bord […] il tremblait, comme s'il revenait en arrière sur place […] quand on longe le bord, on peut
+  // même plus appuyer sur les sorts parce qu'il est comme bloqué ») : il ne sort plus jamais du sol (avant : il sortait, puis était renvoyé dedans à chaque
+  // image) ; contre un bord, il glisse le long ; et il ne « court » que s'il avance vraiment (le pouce poussé contre un mur ne coupe plus les sorts)
+  var mx = entree ? entree.mx || 0 : 0, my = entree ? entree.my || 0 : 0, m = Math.hypot(mx, my), veut = vivant(S) && !h.prison && m > REG.bouge;
+  var x0 = h.x, y0 = h.y;
   if (h.prison) { var KC = REG.cristal.centre; h.x = KC.x; h.y = KC.y; h.lance = null; h.saut = null; }   // (v9) enfermé : il ne bouge plus
   else if (vivant(S)) {
     if (h.saut) {
       var v = REG.saut.L / REG.saut.dur;
-      h.x += h.saut.dx * v * dt; h.y += h.saut.dy * v * dt; h.saut.t += dt;
+      deplacer(h, h.saut.dx * v * dt, h.saut.dy * v * dt, REG.heros.r); h.saut.t += dt;
       if (h.saut.t >= REG.saut.dur) h.saut = null;
-    } else if (h.bouge) {
+    } else if (veut) {
       var k = Math.min(1, m);
-      h.x += mx / m * k * REG.heros.vit * dt; h.y += my / m * k * REG.heros.vit * dt; h.dx = mx / m; h.dy = my / m;
-      if (h.lance) { h.lance = null; evt(S, 'sortCoupe', {par: 'bouge'}); }   // (R) seul le fait de bouger coupe un sort ou un soin
+      deplacer(h, mx / m * k * REG.heros.vit * dt, my / m * k * REG.heros.vit * dt, REG.heros.r); h.dx = mx / m; h.dy = my / m;
     }
     pousser(h, REG.heros.r);
   }
+  h.bouge = veut && Math.hypot(h.x - x0, h.y - y0) > REG.heros.vit * dt * 0.25;   // il avance vraiment (au moins un quart de sa course)
+  if (h.bouge && h.lance) { h.lance = null; evt(S, 'sortCoupe', {par: 'bouge'}); }   // (R) seul le fait de bouger coupe un sort ou un soin
   // lancer
   if (h.lance && vivant(S)) {
     h.lance.t += dt;
