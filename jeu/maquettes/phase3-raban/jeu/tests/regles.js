@@ -204,11 +204,11 @@ function verif() {
     S.h.x = C[ailleurs][0]; S.h.y = C[ailleurs][1]; var pv0 = S.h.pv;
     while (S.T < p.tA) P3.pas(S, 0.05, null); non(S.h.pv === pv0, 'pas d\'éclairs pendant le cristal (' + pv0 + ' → ' + S.h.pv + ')');
     S.h.x = C[q][0]; S.h.y = C[q][1]; while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null);
-    non(S.h.pv === pv0 - 60, 'dans le quart visé : 60 (' + S.h.pv + ')');
+    non(!P3.vivant(S) && S.h.pv === 0, '(v13, R) dans le rond visé : mort d\'un coup (' + S.h.pv + ')');
     S = vers(S0({role: moi, eclairs2: 0}), p.tA - 0.1); S.h.x = C[ailleurs][0]; S.h.y = C[ailleurs][1];
     while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null); non(S.h.pv === 100, 'ailleurs : rien');
     S = vers(S0({role: moi, eclairs2: 0}), p.tA - 0.1); S.h.x = C[q][0]; S.h.y = C[q][1];
-    while (S.T < p.tI - 1) P3.pas(S, 0.05, null); non(!P3.bouclier(S), '(v13) pas de bouclier contre le corbeau'); while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null); non(S.h.pv === 40, 'le corbeau touche (60) : le bouclier ne sert que contre la boule');
+    while (S.T < p.tI - 1) P3.pas(S, 0.05, null); non(!P3.bouclier(S), '(v13) pas de bouclier contre le corbeau'); while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null); non(!P3.vivant(S), '(v13, R) le corbeau tue d\'un coup : le bouclier ne sert que contre la boule');
     // un sort qui touche le cristal compte, quelle que soit la partie visée
     S = vers(S0({role: moi, eclairs2: 0}), c.tenu + 0.2); S.h.x = C[ailleurs][0]; S.h.y = C[ailleurs][1];
     var b0 = S.boss; P3.viser(S, 0); non(P3.lancer(S, 'sort'), 'on tire sur le cristal'); for (var k = 0; k < 75; k++) P3.pas(S, 0.05, null);

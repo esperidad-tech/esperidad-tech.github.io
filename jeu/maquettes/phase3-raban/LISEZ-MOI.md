@@ -1,7 +1,10 @@
-# La phase 3 contre Raban — LE JEU EN 3D, VERSION 13 : LES DÉGÂTS AFFICHÉS, JAMAIS TROIS FOIS, LE BOUCLIER CONTRE LA BOULE (8 décembre 2026, en ligne à 10 h 30 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
+# La phase 3 contre Raban — LE JEU EN 3D, VERSION 14 : LE CORBEAU TUE D'UN COUP (8 décembre 2026, en ligne à 11 h 25 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796722254-96d3`**, 8 déc. 10 h 30).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796725150-918b`**, 8 déc. 11 h 25).
+
+**8 déc. 11 h 25 — VERSION 14** (R, 11 h 18 : « je préfère qu'on one-shot plutôt que 60 dégâts ») : `regles.js`, le piqué → `mourir(S, 'corbeau')` ;
+`robotCorbeau` : mort, sauf un tiers de chance ; `tests/regles.js` mis à jour.
 
 **8 déc. 10 h 30 — VERSION 13** (R, 10 h 23) — Bible § 18.40.
 - `src/regles.js` : `troisFois(h, x)` (jamais trois de suite) dans `suite()` pour les zones (`hz`), les boules (`hm`, remplace « jamais deux »),

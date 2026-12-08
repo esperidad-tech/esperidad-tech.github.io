@@ -55,7 +55,7 @@ var REG = {
     prise: 1.6, tenu: 25, retour: 2.0,              // (R) environ 25 s dans le cristal ; (C) 1,6 s pour l'enfermer, 2 s pour que Raban revienne
     premier: 3.0, annonce: 4.0, entre: 1.2,         // (C) le premier piqué annoncé 3 s après le début ; 4 s entre ce que voit le prisonnier et le piqué ; 1,2 s de calme entre deux
     piques: 4, doubles: [0, 1, 1, 2],               // (R) quatre piqués par cristal ; « de temps en temps il se dédouble » : (C) aucun au premier cristal, puis 1, 1, 2
-    degats: 60, marge: 0.8,                         // (C) 60 points (pas d'un coup : les trois autres ne voient rien) ; (R) le rond dépasse un peu du quart
+    degats: 60, marge: 0.8,                         // (v13, R 8 déc. 11 h 18 : « je préfère qu'on one-shot plutôt que 60 dégâts ») : le piqué TUE d'un coup (degats ne sert plus) ; (R) le rond dépasse un peu du quart
     // (v12, R 8 déc. 9 h 43 : « je veux qu'elles soient rondes […] tout le quart soit rempli […] c'est pas grave si ça déborde ») un ROND par quart :
     // le plus petit rond qui couvre tout le sol marchable du quart (x, y, rayon en m) ; il déborde sur les quarts voisins
     ronds: [[9.1, 5.7, 5.4], [16.15, 5.8, 6.16], [15.95, 13.0, 5.12], [9.15, 13.3, 4.17]],
@@ -573,7 +573,7 @@ function robotMeurt(S, a, source) { a.mort = REG.mort.attente; evt(S, 'robotMort
 
 /* ---------- (v9) le cristal : l'enlèvement, les piqués du corbeau, le cristal qui éclate, Raban qui revient ----------
    Tout suit la suite partagée (les mêmes temps sur les quatre tablettes). Le prisonnier ne craint rien ; il voit où le corbeau va
-   piquer et le crie. Les autres ne voient rien venir : pris dans le quart (ou juste au bord), 60 points. */
+   piquer et le crie. Les autres ne voient rien venir : pris dans le rond, ils tombent d'un coup (v13, R). */
 function cristaux(S, T) {
   var su = S.su, h = S.h, K = REG.cristal;
   S.cristal = cristalA(su, T);
@@ -599,7 +599,7 @@ function cristaux(S, T) {
       if (T >= p.tI && !S.vus['ki' + p.id]) {
         S.vus['ki' + p.id] = 1;
         var dedans = !moi && vivant(S) && dansPique(h.x, h.y, p.quarts), ok = !dedans || protege(S);
-        if (!ok) { S.stats.corbeaux = (S.stats.corbeaux || 0) + 1; blesser(S, K.degats, 'corbeau'); }
+        if (!ok) { S.stats.corbeaux = (S.stats.corbeaux || 0) + 1; mourir(S, 'corbeau'); }   // (v13, R) d'un coup, comme les grosses zones
         evt(S, 'corbeau', {id: p.id, quarts: p.quarts, ok: ok, moi: moi, touche: !ok});
         if (S.seul) for (var ro in S.amis) if (ro !== c.prisonnier) robotCorbeau(S, S.amis[ro], p, c);
       }
@@ -630,7 +630,8 @@ function robotCorbeau(S, a, p, c) {
   else { var tc = S.relais['crie' + p.id]; sait = tc !== undefined && tc <= p.tI - 1.0 && S.rnd() < 0.95; }
   if (sait) return;
   // (v13) plus de joker : le bouclier ne sert que contre la boule
-  if (S.rnd() < 0.45) robotMeurt(S, a, 'corbeau');   // (60 points : pas toujours la mort ; un robot n'a pas de vie, on tire au sort)
+  if (S.rnd() < 1 / 3) return;                       // au bon endroit par chance (les ronds couvrent beaucoup : un tiers)
+  robotMeurt(S, a, 'corbeau');                       // (v13, R) d'un coup
 }
 
 /* ---------- un pas de temps ---------- */
