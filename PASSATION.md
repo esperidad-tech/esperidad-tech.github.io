@@ -1,6 +1,13 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 12 h 30 ; essai en vraie 3D : 8 décembre, 12 h 14)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 12 h 40 ; essai en vraie 3D : 8 décembre, 12 h 14)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**8 décembre, 12 h 40 — ⚠ POUR LES CONVERSATIONS DE LA PHASE 2 ET DE LA PHASE 3 : DÉCIDÉ PAR ROMAIN, PAS ENCORE APPLIQUÉ (BIBLE § 18.43)** —
+« pour éviter tout problème, que ça soit toujours le même combat, avec les mêmes attaques qui s'enchaînent, avec un ordre défini » : dans les
+combats à quatre tablettes, **plus de hasard** : une suite fixe, toujours la même. À remplacer quand il donne le go : la graine du jour de
+`essai-3d/src/partition.js` (`jour()`, et les attaques tirées au hasard entre deux chez ceux de devant) ; le numéro de partie de
+`phase3-raban/jeu/src/regles.js` (`reg.partie`, et sa case sur l'écran de départ). Le numéro d'essai ne reste que pour le choix final (§ 18.42).
+Dit franchement à Romain : un combat toujours identique s'apprend par cœur (les cris peuvent devenir inutiles) : à surveiller en jouant.
 
 **8 décembre, 12 h 30 — RIEN DE CONSTRUIT, PAS DE GO : LA TOUTE FIN DE LA PHASE 3 CONTRE RABAN, IMAGINÉE PAR ROMAIN À LA VOIX (BIBLE § 18.42)** —
 Romain (12 h → 12 h 16), puis « ouais, vas-y, ajoute-le » (à la Bible, comme idée) : après la cinématique (Raban se change en énergie), un « 3, 2, 1 »,

@@ -2,6 +2,8 @@
 
 ## La Bible du jeu : elle fait foi
 
+> **Nouveau (8 décembre, 12 h 40) : les combats à quatre tablettes (phases 2 et 3) toujours identiques, les attaques dans un ordre fixe (§ 18.43)** — décidé par Romain, pas encore appliqué aux maquettes.
+>
 > **Nouveau (8 décembre, 12 h 30) : la toute fin de la phase 3 en discussion (§ 18.42) — RIEN DE CONSTRUIT, PAS DE GO** : après la cinématique, « 3, 2, 1 », Raban entre dans la tête des héros (écran rouge brouillé, son visage dans une fumée rouge sur une tablette à la fois, sa voix qui résonne) ; une cinématique un peu interactive : il pose des questions, on peut répondre ou pas, il y a toujours « C'est moi » parmi les choix, et quoi qu'il arrive il sème le doute (il aurait tout manipulé depuis son cristal). Deux règles cassées exprès, pour la fin seulement : sa voix pose les questions toute seule ; il parle dans les têtes. Puis le choix, tous ensemble : le tuer (un code, tous d'accord : la fin sans Raban) ou l'épargner (une autre fin, à trouver). Et un feu d'artifice.
 >
 > **Nouveau (8 décembre, 0 h 05) : la phase 3 contre Raban, version 8 (§ 18.35) — en ligne, même adresse : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** : les sons du combat (chaque gros sort du début à la fin, les coups, le bouclier, les éclairs, une ambiance) et la voix de Raban (grande voix démoniaque : il annonce ses gros sorts, réagit aux coups, se moque, parle de l'histoire) ; la partie à viser change moins vite à la fin. Pas encore jouée par Romain.
@@ -7172,7 +7174,7 @@ Tout le fil est gardé dans `claude/combat-pisteur-decisions-orales-25-novembre-
 - **Remplacé** (dit plus tôt dans la discussion, puis changé par Romain) : les informations à taper sur l'autre tablette sous peine de mort instantanée ; c'est maintenant la voix, sans code.
 
 **Le hasard partagé, le calage des tablettes** [Proposé, Romain : « exactement »]
-- Comme les tablettes ne se parlent pas, le hasard ne peut pas être tiré au sort sur chacune. **Les quatre tablettes calculent la même suite à partir de la même information** : les quatre héros (chaque tablette les connaît grâce à « Mes amis », §13.97) et **le numéro de l'essai**. À chaque nouvel essai, l'ordre change. **« Essai 3 »** est affiché en petit sur chaque écran : si une tablette n'a pas le même chiffre, on le voit tout de suite.
+- Comme les tablettes ne se parlent pas, le hasard ne peut pas être tiré au sort sur chacune. **Les quatre tablettes calculent la même suite à partir de la même information** : les quatre héros (chaque tablette les connaît grâce à « Mes amis », §13.97) et **le numéro de l'essai**. À chaque nouvel essai, l'ordre change. **⚠ Remplacé le 8 décembre (§ 18.43) : dans les combats, toujours la même suite, dans un ordre fixe.** **« Essai 3 »** est affiché en petit sur chaque écran : si une tablette n'a pas le même chiffre, on le voit tout de suite.
 - **Le bouton « On reprend »** [Proposé, Romain : « ouais »] : le combat est coupé en **cycles courts** ; si quelqu'un meurt, toutes les tablettes reviennent au début du cycle en cours, on refait « 3, 2, 1 » et ça repart ensemble. Des cycles courts empêchent aussi les tablettes de se décaler avec le temps.
 
 **Finir ensemble** [Proposé, Romain : « ok, j'aime bien »]
@@ -8409,7 +8411,7 @@ Sources : `jeu/maquettes/phase2-pisteur/` (`LISEZ-MOI.md` : tous les fichiers, t
 - [Romain] La nappe : « Tu as fait 2 vidéos ; il y en a une qui est super jolie, et **là tu as mélangé les deux** : c'est vraiment pas joli. **Utilise la vidéo où c'est comme de la lave qui passe autour des éléments, une rivière de feu**, quand la vague arrive. Et après, **tu fais disparaître le feu petit à petit, par une transition du haut de l'écran vers le bas** ; pas en fondu, **pas une ligne : une courbe pas droite, toute biscornue**. »
 - [Romain] « **Je veux vraiment que les 4 phases 2 soient reliées.** »
 - **Fait [Claude]** :
-  - **La partition commune** (`jeu/maquettes/essai-3d/src/partition.js`, la même pour les deux pages) : les tablettes ne se parlent pas ; elles partent ensemble (le bouton de départ, puis le GO de chaque tiers) et lisent **à la même seconde, comptée en secondes vraies depuis le GO**, la même chose : tiers 1 et 2, **les cristaux à 8 s, la vague 5 s après** chez ceux de devant, et **la nappe de feu dans le temple 1,03 s après** (quand le feu quitte le palier) ; puis une vague toutes les 21 à 29 s ; tiers 3, **la danse à 44 s, puis toutes les 80 s**, chez les quatre ; **les codes** : le symbole de chacun des trois de devant (ce que la console du Pisteur attend) et le code du Pisteur (ce qu'eux tapent). **Le hasard vient de la date du jour** : le même sur les quatre tablettes, un autre demain. Un rendez-vous manqué de plus de 2,5 s (une tablette en pause) passe ; la tablette retrouve l'heure en repartant.
+  - **La partition commune** (`jeu/maquettes/essai-3d/src/partition.js`, la même pour les deux pages) : les tablettes ne se parlent pas ; elles partent ensemble (le bouton de départ, puis le GO de chaque tiers) et lisent **à la même seconde, comptée en secondes vraies depuis le GO**, la même chose : tiers 1 et 2, **les cristaux à 8 s, la vague 5 s après** chez ceux de devant, et **la nappe de feu dans le temple 1,03 s après** (quand le feu quitte le palier) ; puis une vague toutes les 21 à 29 s ; tiers 3, **la danse à 44 s, puis toutes les 80 s**, chez les quatre ; **les codes** : le symbole de chacun des trois de devant (ce que la console du Pisteur attend) et le code du Pisteur (ce qu'eux tapent). **Le hasard vient de la date du jour** : le même sur les quatre tablettes, un autre demain. **⚠ Remplacé le 8 décembre (§ 18.43) : toujours la même suite, plus de hasard du jour.** Un rendez-vous manqué de plus de 2,5 s (une tablette en pause) passe ; la tablette retrouve l'heure en repartant.
   - **Chez ceux de devant** (l'essai) : les cristaux et la vague ne sont plus tirés au hasard (les autres attaques, si, entre deux) ; la danse à son heure ; le symbole et le code du Pisteur de la partition (§ 18.21, fin).
   - **Le départ, sur chaque tablette** : **« 👥 À quatre »** (personne ne crie à la place des autres) ou **« 🧍 Essai tout seul »** (un faux partenaire, comme avant).
   - **Chez le Pisteur** : la console attend toujours (à quatre : on lui dit les symboles) ; le rai de lumière et le rond au bord de l'écran montrent la console. **L'armure cassée : tout se fige** ; au milieu, « 📣 Crie ton code à tes amis ! », ses trois symboles (ils restent là : pas de menu), « Quand ils l'ont tous tapé : « 3, 2, 1… GO ! » », un 🔊 et **le bouton jaune GO** ; GO : Grosbec se relève (2,2 s, comme devant) et le tiers suivant part, à la même heure partout.
@@ -9120,3 +9122,33 @@ construit sans son go.** Étiquettes : [Romain] = son idée ou son choix ; [Prop
   l'explosion (Raban tué par les runes, tous d'accord), ou l'explosion devient-elle la fin « on le tue » ?
 - Ce que Raban dit est-il vrai ? (Romain veut le doute ; jamais confirmé ni démenti, ou confirmé plus tard ?)
 - Le nombre de questions, qui en reçoit combien, les bouts d'histoire de Raban à écrire.
+
+### 18.43 Les combats à quatre tablettes : toujours le même combat, les attaques dans un ordre fixe (8 décembre, 12 h 36, à la voix) — DÉCIDÉ PAR ROMAIN, PAS ENCORE APPLIQUÉ AUX MAQUETTES
+
+**Romain (12 h 33 → 12 h 36)** : le « 3, 2, 1 » de la phase 2, « **le principe, c'est qu'ils aient exactement le même combat sur toutes les
+tablettes, et que ce soit synchro sur les attaques** » ; « **ce que je préférerais, pour éviter tout problème, c'est que ça soit toujours le même
+combat, avec les mêmes attaques qui s'enchaînent, avec un ordre défini, et que ça soit toujours pareil.** »
+
+**La règle** [Romain] : dans les combats où les quatre tablettes doivent vivre la même chose en même temps (**la phase 2** et **la phase 3**),
+**plus de hasard du tout** : **une seule suite d'attaques, écrite d'avance, toujours la même**, partie, reprise et nouvelle partie. Les
+tablettes partent ensemble au « 3, 2, 1 » et lisent la même suite à la même seconde.
+
+**Ce que ça remplace** :
+- **§ 18.5** : « à chaque nouvel essai, l'ordre change » (le hasard partagé, héros + numéro de l'essai) : **plus pour les combats**.
+- **La phase 2** (§ 18.26, fin, « la partition commune ») : **le hasard de la date du jour** (un autre combat demain) et, chez ceux de devant,
+  les autres attaques tirées au hasard entre deux grands moments : **tout devient une suite fixe**. (Ça règle au passage un défaut : deux
+  tablettes qui n'ont pas la même date, autour de minuit, n'avaient pas le même combat.)
+- **La phase 3 contre Raban** (`regles.js`, « le hasard partagé ») : **plus de numéro de partie à taper** ; la suite, les cristaux et « qui montre
+  quoi » sont toujours les mêmes.
+- **Ce qui reste** : le numéro de l'essai sert **seulement au choix final** (§ 18.42 : les symboles « tuer » et « épargner » changent à chaque
+  essai, pour qu'un papier noté ne serve à rien). Les petits détails qui ne touchent qu'une tablette (l'éclat d'une étincelle, les robots du mode
+  seul) peuvent rester au hasard. **Les combats de la phase 1** (chacun joue seul sur sa tablette) ne sont pas concernés.
+
+**Ce que Claude a dit franchement** [à surveiller en jouant] : **un combat toujours identique s'apprend par cœur.** Comme « Recommencer »
+renvoie au début du combat, les enfants vont rejouer le début plusieurs fois ; au bout de quelques essais, ils sauront où tombe la prochaine
+grosse zone **sans écouter celui qui la crie**, alors que tout le combat repose sur ces cris. C'est comme les boss de World of Warcraft (des
+temps fixes), et sur un combat de 4 à 6 minutes, retenir toute la suite est difficile : à voir en jouant si ça casse les cris.
+
+**Pour les conversations de la phase 2 et de la phase 3** : ne rien changer sans le go de Romain ; quand il le donne, remplacer la graine
+(`partition.js` : `jour()` ; `phase3-raban/jeu/src/regles.js` : `reg.partie`) par une suite fixe, et retirer le numéro de partie de l'écran de
+départ de la phase 3.
