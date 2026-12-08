@@ -8,7 +8,9 @@ puis Raban **entre dans la tête des héros** : écran rouge brouillé, son visa
 résonne ; **une cinématique un peu interactive, plus de points de vie** : il pose des questions (sa voix les lit : **exception voulue** à « jamais de
 lecture automatique »), on touche une réponse ou pas (ça avance tout seul), **« C'est moi » toujours parmi les choix**, quoi qu'il arrive il sème le
 doute (il aurait tout manipulé depuis son cristal : **règle « personne ne parle dans la tête » cassée exprès, pour la fin seulement**) ; puis un feu
-d'artifice. Pas de micro ; pas d'image pour chaque réponse. **Ouvert** (fin du § 18.42) : combien de questions, quelques « ce n'était pas moi »
+d'artifice. **Puis le choix final (12 h 18)** : Raban affaibli ne se bat plus, les villageois crient « Ne l'écoutez pas ! » ; un bouton de sorts de
+runes ; **le tuer** = un code, tous d'accord → la fin sans Raban ; **l'épargner** (tous d'accord) → **une autre fin, à trouver**. À trancher : les
+quatre tablettes doivent finir pareil (proposé : deux codes, pas de fin qui part seule au minuteur). Pas de micro ; pas d'image pour chaque réponse. **Ouvert** (fin du § 18.42) : combien de questions, quelques « ce n'était pas moi »
 (proposé), un temps fixe par question pour rester calé, comment ça s'accorde avec le § 18.2 (la potion, la flèche, l'explosion). **Ne rien construire
 sans son go.**
 

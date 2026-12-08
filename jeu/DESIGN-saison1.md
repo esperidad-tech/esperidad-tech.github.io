@@ -2,7 +2,7 @@
 
 ## La Bible du jeu : elle fait foi
 
-> **Nouveau (8 décembre, 12 h 30) : la toute fin de la phase 3 en discussion (§ 18.42) — RIEN DE CONSTRUIT, PAS DE GO** : après la cinématique, « 3, 2, 1 », Raban entre dans la tête des héros (écran rouge brouillé, son visage dans une fumée rouge sur une tablette à la fois, sa voix qui résonne) ; une cinématique un peu interactive : il pose des questions, on peut répondre ou pas, il y a toujours « C'est moi » parmi les choix, et quoi qu'il arrive il sème le doute (il aurait tout manipulé depuis son cristal). Deux règles cassées exprès, pour la fin seulement : sa voix pose les questions toute seule ; il parle dans les têtes. Puis un feu d'artifice.
+> **Nouveau (8 décembre, 12 h 30) : la toute fin de la phase 3 en discussion (§ 18.42) — RIEN DE CONSTRUIT, PAS DE GO** : après la cinématique, « 3, 2, 1 », Raban entre dans la tête des héros (écran rouge brouillé, son visage dans une fumée rouge sur une tablette à la fois, sa voix qui résonne) ; une cinématique un peu interactive : il pose des questions, on peut répondre ou pas, il y a toujours « C'est moi » parmi les choix, et quoi qu'il arrive il sème le doute (il aurait tout manipulé depuis son cristal). Deux règles cassées exprès, pour la fin seulement : sa voix pose les questions toute seule ; il parle dans les têtes. Puis le choix, tous ensemble : le tuer (un code, tous d'accord : la fin sans Raban) ou l'épargner (une autre fin, à trouver). Et un feu d'artifice.
 >
 > **Nouveau (8 décembre, 0 h 05) : la phase 3 contre Raban, version 8 (§ 18.35) — en ligne, même adresse : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** : les sons du combat (chaque gros sort du début à la fin, les coups, le bouclier, les éclairs, une ambiance) et la voix de Raban (grande voix démoniaque : il annonce ses gros sorts, réagit aux coups, se moque, parle de l'histoire) ; la partie à viser change moins vite à la fin. Pas encore jouée par Romain.
 >
@@ -8984,7 +8984,7 @@ traînent), seulement le calcul des temps.
 compte à rebours au deuxième combat) ; `monde.js` (`videosPique` : toute la vidéo) ; `v9/preparer_v12.py` (plus de coupe) → les quatre
 `corbeau-*.mp4` refaits (8 s) ; `tests/regles.js`, `tests/coeurs.py`.
 
-### 18.42 La toute fin de la phase 3 : Raban dans la tête des héros, une cinématique un peu interactive qui sème le doute (8 décembre, 12 h → 12 h 16, à la voix) — IDÉE EN DISCUSSION, RIEN DE CONSTRUIT, PAS DE GO
+### 18.42 La toute fin de la phase 3 : Raban dans la tête des héros, une cinématique un peu interactive qui sème le doute, puis le choix de le tuer ou de l'épargner (deux fins) (8 décembre, 12 h → 12 h 18, à la voix) — IDÉE EN DISCUSSION, RIEN DE CONSTRUIT, PAS DE GO
 
 C'est la suite du « bouquet final » laissé ouvert au § 18.36 (fin) : le code des quatre symboles ne finit plus le combat, il lance une dernière
 phase. Romain l'a imaginée à la voix ce midi, et a dit à 12 h 15 : « **ouais, vas-y, ajoute-le** » (à la Bible, comme idée). **Rien ne se
@@ -8997,14 +8997,34 @@ construit sans son go.** Étiquettes : [Romain] = son idée ou son choix ; [Prop
 3. **On le voit entrer dans la tête** : sur chaque tablette, **un écran rouge un peu bizarre, comme s'il brouillait la vue**.
 4. **Il pose des questions.** « On peut y répondre ou pas : **quoi qu'il arrive, il sème le doute**. » **Il se balade sur les écrans de tout
    le monde** et pose des questions à tout le monde.
-5. **Pour finir, un feu d'artifice explosif** (son idée de départ, 12 h). [Proposé, pas de réponse] : le garder pour le film de victoire,
-   pas comme une phase de jeu.
+5. **Le choix final, tous ensemble : le tuer ou l'épargner** (12 h 17 → 12 h 18 ; voir plus bas). Deux fins.
+6. **Un feu d'artifice explosif** (son idée de départ, 12 h). [À voir] dans quelle fin, et où. [Proposé, pas de réponse] : dans le film de
+   victoire, pas comme une phase de jeu.
 
 **Ce n'est plus un combat : une cinématique un peu interactive** [Romain, remplace sa première version] :
 - **Plus de points de vie.** On peut toucher les réponses ; **si on ne touche rien, ça avance tout seul** : « Tu ne sais pas ? Eh bien,
   c'était moi. » Selon la réponse : « Oui, c'était bien moi » ; ou « Non, ce n'était pas lui, c'était moi ».
 - **Remplacé** (sa première version, même midi) : un héros à la fois, une question avec un temps donné ; bonne réponse à temps = la vie de
   Raban descend ; mauvaise réponse ou trop tard = rien ; puis au suivant ; « la bonne réponse le fait ressortir du corps ».
+
+**Le choix final : le tuer ou l'épargner** [Romain, à la voix, 12 h 17 → 12 h 18] :
+- Une fois qu'il a fini de semer le doute, **on ne sait plus trop s'il faut le laisser faire ou le tuer**. **Raban ne se bat plus** : il a été
+  battu, il est affaibli, **il se laisse faire**.
+- **Les villageois crient : « Ne l'écoutez pas ! »**
+- **Un bouton** permet de lui envoyer **des sorts de runes** et de le « massacrer ». **On a le choix : appuyer ou pas.** Si on n'appuie pas,
+  **un minuteur passe**.
+- **Le choix se fait tous ensemble** : « ils se mettent d'accord », « avec une transmission de code ». **Pour le tuer, ils tapent un code, tous
+  d'accord** : **Raban meurt, et on a la cinématique de fin sans Raban.** **S'ils sont tous d'accord pour ne pas appuyer : une autre fin** (« il
+  faut trouver une cinématique avec une autre fin »).
+- **Ce que Claude a dit franchement** [Proposé, pas tranché] : avec quatre tablettes, **si un seul appui suffisait, il y aurait presque toujours
+  un enfant qui appuie** et l'autre fin n'arriverait jamais : d'où l'accord de tous (réglé par Romain : le code). **Une deuxième fin, c'est deux
+  films de fin à faire**, et **Raban qui survit change toute la suite** (la saison 2, la statue d'Elyra, les yeux de Mimi, § 18.2).
+- **À trancher** : les tablettes ne se parlent pas, donc **les quatre doivent finir sur la même fin**. [Proposé] **Deux codes, un par choix** (le
+  tuer : les quatre symboles, comme le code de victoire ; l'épargner : un autre code), **et pas de fin qui part toute seule au bout du
+  minuteur** : sinon une tablette où le code est tapé une seconde trop tard part sur l'autre fin. Le minuteur ne servirait qu'à la tension.
+  **Et si le groupe n'arrive pas à se mettre d'accord ?** (avec un code d'accord pour le tuer, un seul enfant qui refuse de donner son symbole
+  l'empêche : c'est lui qui décide pour tous.)
+- **La fin où on l'épargne** : tout est à trouver (que devient Raban ? que fait-il ensuite ? est-ce lui qui disait vrai ?).
 
 **L'ambiance : un peu flippante** [Romain] :
 - **La tête de Raban apparaît sur un écran et pas sur un autre**, **en fondu, dans une fumée rouge** (« sa tête, elle fait un peu flipper ») ;
@@ -9059,7 +9079,7 @@ construit sans son go.** Étiquettes : [Romain] = son idée ou son choix ; [Prop
   de Raban, pas la durée) [Proposé].
 - **« Il se balade sur les écrans de tout le monde »** : lu comme une tablette à la fois (celle qui doit répondre), les autres gardent l'écran
   rouge et voient parfois son visage passer en chuchotant [à confirmer avec Romain].
-- **Comment ça finit** : il ressort des têtes ? le feu d'artifice ? et **comment ça s'accorde avec le § 18.2** (la potion d'Odette, la flèche
-  du Pisteur, Raban qui explose) : cette phase vient-elle avant l'explosion, ou à sa place ?
+- **Comment ça s'accorde avec le § 18.2** (la potion d'Odette, la flèche du Pisteur, Raban qui explose) : le choix final remplace-t-il
+  l'explosion (Raban tué par les runes, tous d'accord), ou l'explosion devient-elle la fin « on le tue » ?
 - Ce que Raban dit est-il vrai ? (Romain veut le doute ; jamais confirmé ni démenti, ou confirmé plus tard ?)
 - Le nombre de questions, qui en reçoit combien, les bouts d'histoire de Raban à écrire.
