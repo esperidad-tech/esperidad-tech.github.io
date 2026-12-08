@@ -1,7 +1,15 @@
-# La phase 3 contre Raban — LE JEU EN 3D, VERSION 12 : DANS LE CRISTAL, LES RONDS, LE CORBEAU GÉANT (8 décembre 2026, en ligne à 10 h 02 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
+# La phase 3 contre Raban — LE JEU EN 3D, VERSION 13 : LES DÉGÂTS AFFICHÉS, JAMAIS TROIS FOIS, LE BOUCLIER CONTRE LA BOULE (8 décembre 2026, en ligne à 10 h 30 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796720526-13e3`**, 8 déc. 10 h 02).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796722254-96d3`**, 8 déc. 10 h 30).
+
+**8 déc. 10 h 30 — VERSION 13** (R, 10 h 23) — Bible § 18.40.
+- `src/regles.js` : `troisFois(h, x)` (jamais trois de suite) dans `suite()` pour les zones (`hz`), les boules (`hm`, remplace « jamais deux »),
+  les piqués (`hq`, d'un cristal à l'autre) ; `bouleSurMoi(S)` et `bouclier()` (seulement si la boule me vise, de `tP` à `tI` ; plus de recharge) ;
+  robots : plus de joker du bouclier contre les zones et le corbeau ; `mourir()` envoie aussi « aie » (ce qu'on perd d'un coup).
+- `src/dessin3d-corps.js` : `degats()` (le « −n » qui monte, le flash rouge des bords), branché sur l'événement « aie » ; le corbeau : éclats rouges.
+- `src/ecrans.js` : le bouclier hors de la boule ne fait rien (pas de secousse) ; `src/page.html` : plus de réglage de recharge.
+- `tests/regles.js` : les nouvelles règles (bouclier, trois fois de suite sur 40 parties).
 
 **8 déc. 10 h 02 — VERSION 12 : DANS LE CRISTAL, LES RONDS, LE CORBEAU GÉANT** (R, 9 h 43) — Bible § 18.39.
 - **Règles** (`src/regles.js`) : `REG.cristal.ronds` ([x, y, rayon] par quart : le plus petit rond qui couvre tout le sol du quart, calculé sur

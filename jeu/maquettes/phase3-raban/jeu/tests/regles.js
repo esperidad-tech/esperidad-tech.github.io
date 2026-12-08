@@ -49,7 +49,7 @@ function verif() {
     var sorts = su.zones.map(function (z) { return {d: z.tA, f: z.tI + P3.PREPA.zone[1], z: z}; }).concat(su.megas.map(function (m) { return {d: m.tP, f: m.tI + P3.PREPA.mega[1], m: m}; })).sort(function (a, b) { return a.d - b.d; });
     for (var i = 1; i < sorts.length; i++) non(sorts[i].d >= sorts[i - 1].f + 2.4, 'deux gros sorts qui se chevauchent ' + sorts[i - 1].d + ' ' + sorts[i].d);
     su.zones.forEach(function (z) { non(Math.abs(z.tI - z.tA - P3.REG.zone.annonce) < 0.02, 'annonce de la zone'); });
-    for (i = 1; i < su.megas.length; i++) non(su.megas[i].cible !== su.megas[i - 1].cible, 'deux boules de suite sur le même');
+    for (i = 2; i < su.megas.length; i++) non(!(su.megas[i].cible === su.megas[i - 1].cible && su.megas[i].cible === su.megas[i - 2].cible), '(v13) trois boules de suite sur le même');
     su.megas.forEach(function (m) { non(m.tI - m.tA < P3.REG.bouclier.dure - 0.1, 'le bouclier crié trop tôt : levé au cri, il ne tiendrait pas jusqu\'à l\'impact'); non(m.tI - m.tA > 4.5, 'le bouclier crié au moins 4,5 s avant (v7 : R veut 2 s de plus)'); non(Math.abs(m.tI - m.tP - P3.REG.mega.prepa) < 0.02, 'la boule se forme 5 s'); });
     var s10 = sorts.filter(function (q) { return q.d > 570 && q.d < 630; });
     non(s10.length >= 5, 'vers 10 minutes, au moins 5 gros sorts par minute (' + s10.length + ')');
@@ -75,14 +75,13 @@ function verif() {
   for (k = 0; k < 14; k++) P3.pas(S, 0.05, null);
   non(S.h.pv === 85, 'le rebond revient sur moi : 15 (' + S.h.pv + ')');
   S = S0(); for (k = 0; k < 160; k++) P3.pas(S, 0.05, null); f = S.faible;
-  P3.viser(S, (f.part + 2) % 6); P3.lancer(S, 'sort'); for (k = 0; k < 73; k++) P3.pas(S, 0.05, null); P3.bouclier(S); for (k = 0; k < 20; k++) P3.pas(S, 0.05, null);
-  non(S.stats.rebonds === 1 && S.h.pv === 100, 'le bouclier arrête le rebond');
+  P3.viser(S, (f.part + 2) % 6); P3.lancer(S, 'sort'); for (k = 0; k < 73; k++) P3.pas(S, 0.05, null); non(!P3.bouclier(S), '(v13) pas de bouclier contre le rebond : seulement contre la boule'); for (k = 0; k < 20; k++) P3.pas(S, 0.05, null);
+  non(S.stats.rebonds === 1 && S.h.pv === 85, 'le rebond revient (le bouclier ne s\'est pas levé)');
   // une zone : à l'abri on vit, ailleurs on tombe, sous le bouclier on vit
   var z = P3.suite(47).zones[0];
   S = S0(); var L = P3.REG.lieux[z.lieu]; S.h.x = L.x; S.h.y = L.y + 1; while (S.T < z.tI + 0.1) P3.pas(S, 0.05, null); non(P3.vivant(S), 'à l\'abri, la zone ne fait rien');
   S = S0(); L = P3.REG.lieux[(z.lieu + 1) % 3]; S.h.x = L.x; S.h.y = L.y + 1; while (S.T < z.tI + 0.1) P3.pas(S, 0.05, null); non(!P3.vivant(S) && S.h.mort > 9, 'ailleurs, la zone tue d\'un coup');
-  S = S0(); S.h.x = L.x; S.h.y = L.y + 1; while (S.T < z.tI - 1) P3.pas(S, 0.05, null); non(P3.bouclier(S), 'le bouclier se lève'); while (S.T < z.tI + 0.1) P3.pas(S, 0.05, null); non(P3.vivant(S), 'le bouclier sauve d\'une zone (le joker)');
-  non(!P3.bouclier(S), 'le bouclier se recharge'); while (S.T < z.tI - 1 + 10.05) P3.pas(S, 0.05, null); non(P3.bouclier(S), 'au bout de 10 s il revient');
+  S = S0(); S.h.x = L.x; S.h.y = L.y + 1; while (S.T < z.tI - 1) P3.pas(S, 0.05, null); non(!P3.bouclier(S), '(v13) le bouclier ne se lève pas contre une zone'); while (S.T < z.tI + 0.1) P3.pas(S, 0.05, null); non(!P3.vivant(S), 'la zone tue (plus de joker)');
   // la mort dure 15 s (R, 7 déc.) ; on ne tape pas le code mort
   S = S0(); S.h.x = L.x; S.h.y = L.y + 1; while (S.T < z.tI + 0.1) P3.pas(S, 0.05, null);
   non(!P3.taper(S, 'barde', S.symboles.barde), 'on ne tape pas le code quand on est mort');
@@ -94,6 +93,19 @@ function verif() {
   var zs = P3.suite(47).zones; // place-toi toujours à l'abri des zones pour ce test
   while (S.T < m.tI + 0.1) { zs.forEach(function (zz) { if (zz.tA <= S.T && S.T < zz.tI) { var l = P3.REG.lieux[zz.lieu]; S.h.x = l.x; S.h.y = l.y + 1; } }); P3.pas(S, 0.05, null); }
   non(!P3.vivant(S), 'la méga attaque sans bouclier tue');
+  // (v13) le bouclier : seulement quand la boule me vise (de sa préparation à son impact), sans recharge ; il me sauve
+  S = S0(); P3.allerC2(S, m.tP - 1); non(P3.vivant(S) && !P3.bouclier(S), 'pas de bouclier avant que la boule me vise');
+  S = S0(); P3.allerC2(S, m.tP + 0.1); S.h.x = P3.REG.lieux[0].x; S.h.y = P3.REG.lieux[0].y + 1;
+  non(P3.bouclier(S), 'le bouclier se lève quand la boule me vise');
+  while (S.T < m.tI + 0.1) { zs.forEach(function (zz) { if (zz.tA <= S.T && S.T < zz.tI) { var l = P3.REG.lieux[zz.lieu]; S.h.x = l.x; S.h.y = l.y + 1; } }); P3.pas(S, 0.05, null); }
+  non(P3.vivant(S), 'le bouclier sauve de la boule');
+  // (v13, R) jamais trois fois de suite au même endroit : zones, boules, piqués
+  for (var pt = 1; pt <= 40; pt++) { var su3 = P3.suite(pt);
+    for (var i3 = 2; i3 < su3.zones.length; i3++) non(!(su3.zones[i3].lieu === su3.zones[i3 - 1].lieu && su3.zones[i3].lieu === su3.zones[i3 - 2].lieu), 'trois zones de suite au même endroit (partie ' + pt + ')');
+    for (i3 = 2; i3 < su3.megas.length; i3++) non(!(su3.megas[i3].cible === su3.megas[i3 - 1].cible && su3.megas[i3].cible === su3.megas[i3 - 2].cible), 'trois boules de suite sur le même (partie ' + pt + ')');
+    var pq = []; su3.cristaux.forEach(function (c) { c.piques.forEach(function (p) { pq.push(p.quarts); }); });
+    for (i3 = 2; i3 < pq.length; i3++) pq[i3].forEach(function (q) { non(!(pq[i3 - 1].indexOf(q) >= 0 && pq[i3 - 2].indexOf(q) >= 0), 'trois piqués de suite sur le même quart (partie ' + pt + ')'); });
+  }
   // « On reprend » : le dernier point de reprise, la vie de Grosbec gardée
   S = S0(); S.T = 65; S.boss = 7; S.h.mort = 5; P3.reprendre(S); non(S.T === 60 && S.boss === 7 && P3.vivant(S) && S.h.pv === 100, 'On reprend : 60 s, Grosbec gardé, vivant');   // (v9 : 90 s tombe dans le premier cristal)
   non(P3.pointDeReprise(29.9) === 0 && P3.pointDeReprise(30) === 30, 'les points de reprise');
@@ -196,7 +208,7 @@ function verif() {
     S = vers(S0({role: moi, eclairs2: 0}), p.tA - 0.1); S.h.x = C[ailleurs][0]; S.h.y = C[ailleurs][1];
     while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null); non(S.h.pv === 100, 'ailleurs : rien');
     S = vers(S0({role: moi, eclairs2: 0}), p.tA - 0.1); S.h.x = C[q][0]; S.h.y = C[q][1];
-    while (S.T < p.tI - 1) P3.pas(S, 0.05, null); P3.bouclier(S); while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null); non(S.h.pv === 100, 'le bouclier protège du corbeau');
+    while (S.T < p.tI - 1) P3.pas(S, 0.05, null); non(!P3.bouclier(S), '(v13) pas de bouclier contre le corbeau'); while (S.T < p.tI + 0.1) P3.pas(S, 0.05, null); non(S.h.pv === 40, 'le corbeau touche (60) : le bouclier ne sert que contre la boule');
     // un sort qui touche le cristal compte, quelle que soit la partie visée
     S = vers(S0({role: moi, eclairs2: 0}), c.tenu + 0.2); S.h.x = C[ailleurs][0]; S.h.y = C[ailleurs][1];
     var b0 = S.boss; P3.viser(S, 0); non(P3.lancer(S, 'sort'), 'on tire sur le cristal'); for (var k = 0; k < 75; k++) P3.pas(S, 0.05, null);

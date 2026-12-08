@@ -8831,7 +8831,7 @@ sol, pas d'ombre, pas de brume), ou directement **sur fond transparent** pour un
 **À demander à Romain** : si l'avertissement du prisonnier (le quart visé qui rougit, avec ses veines) fait aussi partie de ce qu'il trouve moche ;
 si l'aura derrière Raban doit changer.
 
-### 18.39 La phase 3 contre Raban, version 12 : dans le cristal, les ronds, le corbeau géant (8 décembre, 9 h 43 → 10 h 02) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796720526-13e3`) ; PAS ENCORE JOUÉE PAR ROMAIN
+### 18.39 La phase 3 contre Raban, version 12 : dans le cristal, les ronds, le corbeau géant (8 décembre, 9 h 43 → 10 h 02) — JOUÉE PAR ROMAIN ; SUITE EN VERSION 13 (§ 18.40)
 
 **Romain (9 h 43, à la voix)** : « je veux pas juste tes petits cristaux sur le bord de l'écran. Je veux vraiment que tout l'écran soit à l'intérieur
 d'un cristal. Et que les sons, ils deviennent tous sourds […] un petit filtre rouge pas trop fort » ; « les zones où il attaque, elles sont très
@@ -8868,3 +8868,26 @@ payé par le remboursement Seedance (presque épuisé : 13).
 
 **Pas vérifié** : un vrai téléphone (la recopie de l'image à chaque image coûte un peu chez le prisonnier) ; les sons à l'oreille.
 **À demander à Romain** : la force des facettes et du filtre rouge ; la taille des ronds (ils débordent beaucoup) ; les sons.
+
+### 18.40 La phase 3 contre Raban, version 13 : les dégâts affichés, jamais trois fois au même endroit, le bouclier contre la boule seulement (8 décembre, 10 h 23 → 10 h 30) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796722254-96d3`) ; PAS ENCORE JOUÉE PAR ROMAIN
+
+**Romain (10 h 23, à la voix)** : « il faut mettre les dégâts sur les zones » (précisé par sa réponse : **les ronds du corbeau** et **afficher les
+dégâts** — un chiffre et un flash rouge à chaque coup reçu) ; « **Raban, il attaque jamais 3 fois au même endroit. 2 fois, ok, mais pas 3. Et c'est
+valable pour toutes ces attaques […] et même pour le bouclier** » ; « **le bouclier, il doit être disponible uniquement pour la grosse attaque. Pour
+les autres attaques, quand on clique dessus, ça fait rien. Mais dès qu'il est ciblé par la grosse attaque, on peut cliquer dessus.** »
+
+**RÈGLES (R, elles font foi)** :
+1. **Jamais trois fois de suite au même endroit** : les grosses zones (leur endroit), les piqués du corbeau (leur quart, d'un cristal à l'autre aussi,
+   et chaque quart d'un piqué dédoublé), la boule (sa cible : deux fois de suite sur le même, d'accord ; trois, jamais — avant : jamais deux).
+   `troisFois()` dans `regles.js`. Les éclairs (toutes les 2 s, impossibles à éviter) ne sont pas concernés.
+2. **Le bouclier ne sert que contre la boule** : il ne se lève que si la boule me vise (de sa préparation, 5 s avant, à son impact) ; le reste du
+   temps, toucher le bouton ne fait rien (pas même la petite secousse de refus). **Plus de recharge** (le réglage « le bouclier revient après » est
+   enlevé). **Choix de Claude (C)** : le bouton ne change pas d'allure quand la boule me vise — sinon il dirait tout seul qui est visé, et l'ami qui
+   voit la cible n'aurait plus rien à crier. Les robots ne lèvent plus le bouclier contre les zones ni le corbeau.
+3. **Les dégâts se voient** : à chaque coup reçu, **« −60 » (le nombre perdu) monte au-dessus de mon héros** (rouge vif s'il est gros), et **un flash
+   rouge sur les bords de l'écran** (plus fort si le coup est gros) ; ce qu'on perd d'un coup (zone, boule) se montre aussi. Le corbeau, en plus :
+   des éclats rouges sur moi et une longue vibration. Pas de tremblement d'écran (R, 7 déc.).
+
+**Vérifié** : `node tests/regles.js verif` (9 411 vérifications, aucun souci ; dont : trois fois de suite, jamais, sur 40 parties ; le bouclier ni
+contre une zone, ni contre le corbeau, ni contre un rebond ; contre la boule qui me vise, oui) ; `parties=6` : 6 gagnées. **Pas vérifié** : un vrai
+téléphone.

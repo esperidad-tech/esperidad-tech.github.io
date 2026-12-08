@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 var P3 = window.P3, REG = P3.REG, Dessin = window.Dessin;
-var VERSION = 'contre Raban, version 12 : dans le cristal, les ronds, le corbeau géant (8 décembre)';
+var VERSION = 'contre Raban, version 13 : les dégâts affichés, jamais trois fois au même endroit, le bouclier contre la boule seulement (8 décembre)';
 var $ = function (id) { return document.getElementById(id); };
 var cv = $('c'), ctx = cv.getContext('2d');
 var S = null, pause = false, finMontree = false, fige = false, enJeu = false;
@@ -291,7 +291,8 @@ function geste(id) {
   else if (id === 'bSoin') ok = P3.lancer(S, 'soin');
   else if (id === 'bSaut') { var kb = entreeClavier(); ok = P3.sauter(S, kb ? kb.mx : joy.mx, kb ? kb.my : joy.my); }
   else if (id === 'bBouclier') ok = P3.bouclier(S);
-  if (!ok) refus(el); else { el.classList.add('appui'); setTimeout(function () { el.classList.remove('appui'); }, 120); }
+  if (!ok) { if (id !== 'bBouclier') refus(el); }   // (v13, R : le bouclier hors de la boule, « quand on clique dessus, ça fait rien »)
+  else { el.classList.add('appui'); setTimeout(function () { el.classList.remove('appui'); }, 120); }
 }
 BOUTONS.forEach(function (id) { $(id).addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); audio(); geste(id); }); });
 

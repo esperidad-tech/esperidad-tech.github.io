@@ -114,6 +114,9 @@ function ecart(r, sorte, T) {
    infos : {k:'info', quoi:'part'|'zone'|'mega', donneur, cible (null pour la partie et la zone : c'est pour tous), tA, tFin, val, ref}
    coups : {k:'faible', t, part, id} (v4 : la même pour toute l'équipe) ; {k:'zone', id, tA, tI, lieu, donneur} ; {k:'mega', id, cible, tA, tI, donneur} */
 var CACHE = {};
+// (v13, R 8 déc. 10 h 23 : « Raban, il attaque jamais 3 fois au même endroit. 2 fois, ok, mais pas 3. Et c'est valable pour toutes ces attaques […]
+// et même pour le bouclier ») : x ne peut pas venir une troisième fois si les deux dernières attaques l'avaient déjà (h : les dernières, la plus récente d'abord)
+function troisFois(h, x) { var dans = function (v) { return v === x || (v && v.indexOf && v.indexOf(x) >= 0); }; return h.length >= 2 && dans(h[0]) && dans(h[1]); }
 function suite(partie) {
   if (CACHE[partie]) return CACHE[partie];
   var r = rngDe('phase3-v4|' + partie), FIN = 20 * 60, id = 0;
@@ -121,16 +124,17 @@ function suite(partie) {
   // (v9) les quatre cristaux, d'abord (un hasard à part) : qui est enfermé (chacun une fois), et les piqués du corbeau
   var cristaux = [];
   (function () {
-    var K = REG.cristal, rc = rngDe('cristaux|' + partie), ordre = ROLES.slice();
+    var K = REG.cristal, rc = rngDe('cristaux|' + partie), ordre = ROLES.slice(), hq = [];   // hq : les quarts des derniers piqués (d'un cristal à l'autre aussi)
     for (var i = ordre.length - 1; i > 0; i--) { var j = entier(rc, i + 1), x = ordre[i]; ordre[i] = ordre[j]; ordre[j] = x; }
     K.debuts.forEach(function (d, n) {
       var t0 = arr(d + (rc() * 2 - 1) * K.jeu), c = {k: 'cristal', id: ++id, n: n, t0: t0, prisonnier: ordre[n], piques: []};
       c.tenu = arr(t0 + K.prise); c.casse = arr(c.tenu + K.tenu); c.fin = arr(c.casse + K.retour);
-      var tA = c.t0 + K.premier, av = -1, nd = K.doubles[n] || 0;
+      var tA = c.t0 + K.premier, nd = K.doubles[n] || 0;
       for (var p = 0; p < K.piques; p++) {
-        var double = p >= K.piques - nd, q;
-        if (double) { var a = entier(rc, 4), b; do { b = entier(rc, 4); } while (b === a); q = [a, b]; }
-        else { do { a = entier(rc, 4); } while (a === av); q = [a]; av = a; }
+        var double = p >= K.piques - nd, q, a, b;
+        if (double) { do { a = entier(rc, 4); } while (troisFois(hq, a)); do { b = entier(rc, 4); } while (b === a || troisFois(hq, b)); q = [a, b]; }
+        else { do { a = entier(rc, 4); } while (troisFois(hq, a)); q = [a]; }
+        hq.unshift(q);
         c.piques.push({id: ++id, tA: arr(tA), tI: arr(tA + K.annonce), quarts: q});
         tA += K.annonce + K.entre;
       }
@@ -154,17 +158,18 @@ function suite(partie) {
   //  la grosse zone (il se concentre 6,5 s : c'est l'annonce ; la vague dure 3 s) — un seul endroit sûr pour toute l'équipe ;
   //  la boule d'énergie (il la forme 5 s ; le bouclier se crie 2,8 s avant) — jamais deux fois de suite sur le même.
   //  Avant 60 s, seulement des zones (le deuxième combat ajoute une chose à la fois) ; ensuite, zones et boules mêlées (C : jamais trois pareils de suite).
-  var t = REG.montee.ajoutZones, avant = null, der = [];
+  var t = REG.montee.ajoutZones, der = [], hz = [], hm = [];   // (v13) hz : les derniers endroits des zones, hm : les dernières cibles des boules
   while (t < FIN) {
     // (v9) rien de gros pendant un cristal (ni sa préparation qui déborderait dessus) : il reprend 3 s après le retour de Raban
     var cz = null; for (var ic = 0; ic < cristaux.length; ic++) { var cc = cristaux[ic]; if (t - 1 < cc.fin && t + REG.zone.annonce + PREPA.zone[1] + 2 > cc.t0) { cz = cc; break; } }
     if (cz) { t = cz.fin + 3; continue; }
     var sorte =t < REG.montee.ajoutMega ? 'zone' : (der.length >= 2 && der[0] === der[1] ? (der[0] === 'zone' ? 'mega' : 'zone') : (r() < 0.5 ? 'zone' : 'mega'));
     var fin;
-    if (sorte === 'zone') { var tIz = t + REG.zone.annonce; zones.push({k: 'zone', id: ++id, tA: arr(t), tI: arr(tIz), lieu: entier(r, 3)}); fin = tIz + PREPA.zone[1]; }
-    else {
-      var tIm = t + REG.mega.prepa, cand = ROLES.filter(function (x) { return x !== avant; }), c = cand[entier(r, cand.length)];
-      megas.push({k: 'mega', id: ++id, tA: arr(tIm - REG.mega.annonce), tI: arr(tIm), cible: c, tP: arr(t)}); avant = c; fin = tIm + PREPA.mega[1];
+    if (sorte === 'zone') { var tIz = t + REG.zone.annonce, lz; do { lz = entier(r, 3); } while (troisFois(hz, lz)); hz.unshift(lz);
+      zones.push({k: 'zone', id: ++id, tA: arr(t), tI: arr(tIz), lieu: lz}); fin = tIz + PREPA.zone[1]; }
+    else {   // (v13, R) la boule : deux fois de suite sur le même, d'accord ; jamais trois (avant : jamais deux)
+      var tIm = t + REG.mega.prepa, cand = ROLES.filter(function (x) { return !troisFois(hm, x); }), c = cand[entier(r, cand.length)]; hm.unshift(c);
+      megas.push({k: 'mega', id: ++id, tA: arr(tIm - REG.mega.annonce), tI: arr(tIm), cible: c, tP: arr(t)}); fin = tIm + PREPA.mega[1];
     }
     der.unshift(sorte); der.length = Math.min(der.length, 2);
     t = fin + ecart(r, 'sorts', t);
@@ -289,6 +294,7 @@ function blesser(S, n, source) {
 function mourir(S, source) {
   var h = S.h;
   if (h.mort > 0) return;
+  if (h.pv > 0) evt(S, 'aie', {n: h.pv, source: source, tue: true});   // (v13) ce qu'on perd d'un coup (zone, boule) se voit aussi
   h.pv = 0; h.mort = REG.mort.attente; h.lance = null; h.saut = null; S.bulle = null;
   S.stats.morts++;
   evt(S, 'mort', {source: source, x: h.x, y: h.y});
@@ -370,10 +376,14 @@ function sauter(S, mx, my) {
   evt(S, 'saut');
   return true;
 }
+// (v13, R 8 déc. 10 h 23 : « le bouclier, il doit être disponible uniquement pour la grosse attaque. Pour les autres attaques, quand on clique dessus,
+// ça fait rien. Mais dès qu'il est ciblé par la grosse attaque, on peut cliquer dessus ») : il ne se lève que si la boule me vise (de sa
+// préparation à son impact) ; plus de recharge. Le bouton ne change pas d'allure : c'est toujours aux amis de crier « bouclier ! »
+function bouleSurMoi(S) { var T = S.T; return (S.su.megas || []).some(function (m) { return m.cible === S.moi && T >= m.tP - 0.05 && T < m.tI + 0.05; }); }
 function bouclier(S) {
   var h = S.h;
-  if (S.etat !== 'combat' || S.combat !== 2 || !vivant(S) || S.T < h.bouclierPret || h.prison) return false;
-  h.bouclierFin = S.T + REG.bouclier.dure; h.bouclierPret = S.T + S.reg.recharge;   // (R) 3 s, puis la recharge (10 s) — (v7) 5 s
+  if (S.etat !== 'combat' || S.combat !== 2 || !vivant(S) || h.prison || !bouleSurMoi(S) || h.bouclierFin > S.T) return false;
+  h.bouclierFin = S.T + REG.bouclier.dure; h.bouclierPret = 0;   // (R) 3 s — (v7) 5 s ; (v13) plus de recharge
   evt(S, 'bouclier');
   return true;
 }
@@ -548,7 +558,7 @@ function robotZone(S, a, z) {
   if (a.bouclierFin > z.tI) return;                                  // déjà sous le bouclier
   var su = a.sait[z.id + 'zone'], course = 1.4 + 0.8 * S.rnd();
   if (su !== undefined && su <= z.tI - course) return;               // il a su à temps : il court à l'abri
-  if (z.tI >= a.bouclierPret && S.rnd() < 0.8) { a.bouclierFin = z.tI + 1; a.bouclierPret = z.tI + S.reg.recharge; return; }   // le joker
+  // (v13) plus de joker : le bouclier ne sert que contre la boule
   if (S.rnd() < 1 / 3) return;                                       // au bon endroit par chance
   robotMeurt(S, a, 'zone');
 }
@@ -556,7 +566,7 @@ function robotMega(S, a, m) {
   if (a.mort > 0) return;
   if (a.bouclierFin > m.tI) return;
   var su = a.sait[m.id + 'mega'];
-  if (su !== undefined && su <= m.tI - 0.25 && su >= a.bouclierPret) { a.bouclierFin = su + REG.bouclier.dure; a.bouclierPret = su + S.reg.recharge; return; }
+  if (su !== undefined && su <= m.tI - 0.25) { a.bouclierFin = su + REG.bouclier.dure; return; }   // (v13) plus de recharge
   robotMeurt(S, a, 'mega');
 }
 function robotMeurt(S, a, source) { a.mort = REG.mort.attente; evt(S, 'robotMort', {ami: a.role, source: source}); }
@@ -619,7 +629,7 @@ function robotCorbeau(S, a, p, c) {
   if (c.prisonnier === S.moi) sait = p.quarts.every(function (q) { var t = S.relais['kq' + p.id + '_' + q]; return t !== undefined && t <= p.tI - 1.0; });
   else { var tc = S.relais['crie' + p.id]; sait = tc !== undefined && tc <= p.tI - 1.0 && S.rnd() < 0.95; }
   if (sait) return;
-  if (p.tI >= a.bouclierPret && S.rnd() < 0.5) { a.bouclierFin = p.tI + 1; a.bouclierPret = p.tI + S.reg.recharge; return; }   // le joker
+  // (v13) plus de joker : le bouclier ne sert que contre la boule
   if (S.rnd() < 0.45) robotMeurt(S, a, 'corbeau');   // (60 points : pas toujours la mort ; un robot n'a pas de vie, on tire au sort)
 }
 
@@ -798,7 +808,7 @@ G.P3 = {REG: REG, DEFAUT: DEFAUT, ROLES: ROLES, PARTIES: PARTIES, MOTS: MOTS, SY
   hash: hash, rngDe: rngDe, suite: suite, faibleA: faibleA, symboles: symboles, ecart: ecart,
   nouvelle: nouvelle, pas: pas, lancer: lancer, sauter: sauter, bouclier: bouclier, viser: viser, taper: taper, victoire: victoire,
   reprendre: reprendre, pointDeReprise: pointDeReprise, mesInfos: mesInfos, choisirBulle: choisirBulle, candidatsBulle: candidatsBulle, relayer: relayer, relayerZone: relayerZone, aRelayer: aRelayer, relayerPart: relayerPart, partMontree: partMontree,
-  QUARTS: QUARTS, quartDe: quartDe, horsQuart: horsQuart, dansRond: dansRond, dansPique: dansPique, cristalA: cristalA, fenetreCristal: fenetreCristal, piqueVu: piqueVu, enPrison: enPrison, crierCorbeau: crierCorbeau,
+  QUARTS: QUARTS, troisFois: troisFois, bouleSurMoi: bouleSurMoi, quartDe: quartDe, horsQuart: horsQuart, dansRond: dansRond, dansPique: dansPique, cristalA: cristalA, fenetreCristal: fenetreCristal, piqueVu: piqueVu, enPrison: enPrison, crierCorbeau: crierCorbeau,
   allerC2: allerC2, SOL: SOL, dansSol: dansSol, enPreparation: enPreparation, PREPA: PREPA, demarrerC2: demarrerC2, dernier: dernier, vivant: vivant, protege: protege, aLAbri: aLAbri, libreEn: libreEn};
 if (typeof module !== 'undefined') module.exports = G.P3;
 })(typeof window !== 'undefined' ? window : globalThis);

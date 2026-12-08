@@ -314,6 +314,28 @@ function film(c, S, W, H) {
   }
 }
 
+/* ---------- (v13, R 8 déc. 10 h 23 : afficher les dégâts) chaque coup reçu : « −60 » qui monte au-dessus de mon héros, et un flash rouge sur
+   les bords de l'écran (plus fort si le coup est gros) ; le corbeau, en plus, fait vibrer longtemps. (Pas de tremblement d'écran : R, 7 déc.) ---------- */
+var DEG = [], FLASH = {k: 0, t: -9};
+function degats(c, S, W, H) {
+  var t = S.reel, p = piedsHeros(S), T = V.T;
+  if (FLASH.k > 0) {
+    var a = FLASH.k * Math.max(0, 1 - (t - FLASH.t) / 0.75);
+    if (a > 0.01) { var g = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.22, W / 2, H / 2, Math.max(W, H) * 0.7);
+      g.addColorStop(0, 'rgba(255,0,0,0)'); g.addColorStop(0.55, 'rgba(225,8,8,' + (0.25 * a).toFixed(3) + ')'); g.addColorStop(1, 'rgba(225,8,8,' + (0.8 * a).toFixed(3) + ')'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+    else FLASH.k = 0;
+  }
+  DEG = DEG.filter(function (d) { return t - d.t < 1.25 && t >= d.t - 0.01; });
+  DEG.forEach(function (d, i) {
+    var u = t - d.t, al = 1 - Math.max(0, (u - 0.8) / 0.45), pop = u < 0.12 ? 1.45 - 0.45 * u / 0.12 : 1, gros = d.n >= 40;
+    var x = p[0] + (i % 2 ? 1 : -1) * T * 0.25 * (i > 0 ? 1 : 0), y = p[1] - T * 0.75 - u * Math.max(22, H * 0.05);
+    var fs = Math.round(Math.max(gros ? 26 : 19, H * (gros ? 0.075 : 0.05)) * pop), txt = '−' + d.n;
+    c.save(); c.globalAlpha = Math.max(0, al); c.font = '900 ' + fs + 'px system-ui, -apple-system, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.lineJoin = 'round'; c.lineWidth = Math.max(4, fs * 0.16); c.strokeStyle = 'rgba(35,0,0,.92)'; c.strokeText(txt, x, y);
+    c.fillStyle = gros ? '#ff3b30' : '#ff8a7a'; c.fillText(txt, x, y); c.restore();
+  });
+}
+
 /* ---------- les nouveautés de la partie : les étincelles qui vont avec ---------- */
 function nouveautes(S) {
   var T = V.T;
@@ -329,8 +351,10 @@ function nouveautes(S) {
       if (e.moi) vibrer(300);
     } else if (e.type === 'cristalCasse') {   // (v10) l'éclat : la vidéo (monde.js)
       if (e.moi) vibrer(120);
-    } else if (e.type === 'corbeau') {   // (v10) la frappe : la vidéo du piqué sur le quart (monde.js) ; ici, la vibration
-      if (e.touche) vibrer(1000); else vibrer(15);
+    } else if (e.type === 'corbeau') {   // (v10) la frappe : la vidéo du piqué sur le quart (monde.js) ; ici, la vibration ; (v13) touché : le « −60 » et le flash (événement « aie »), des éclats rouges sur moi
+      if (e.touche) { vibrer(1000); Eff.gerbe(hp[0], hp[1], 34, {rgb: '255,50,40', vit: 300, vie: 0.6, r: 3.5, sorte: 't'}); Eff.onde(hp[0], hp[1], 4, T * 1.8, 0.45, '255,90,70', 4, K); } else vibrer(15);
+    } else if (e.type === 'aie') {   // (v13) tout coup reçu : le chiffre et le flash rouge
+      DEG.push({n: Math.round(e.n), t: S.reel}); FLASH.k = Math.min(1, 0.4 + e.n / 110); FLASH.t = S.reel;
     } else if (e.type === 'touche') {
       var q = Monde.centrePartie(e.part);
       Eff.gerbe(q[0], q[1], 26, {rgb: R.rgb, vit: 320, vie: 0.5, r: 3, sorte: 't', blanc: 0.8});
@@ -408,6 +432,7 @@ function tout(c, S, vue, W, H, joy, ctx) {
   Eff.dessiner(c);   // (v10) plus de corbeau dessiné (R) : le piqué est une vidéo (monde.js)
   if (!mort) bulle(c, S, ctx); else aTerre(c, S);
   // (v12) la vue à travers le cristal est dessinée en 3D (monde.js : passerCristal) ; facettes() ne sert plus
+  degats(c, S, W, H);   // (v13) les dégâts reçus : le chiffre, le flash rouge
   haut(c, S, W, H);
   c.restore();
   if (joy && joy.id === null && !mort && !prison && joy.rx) {

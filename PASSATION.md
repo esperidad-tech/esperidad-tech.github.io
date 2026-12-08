@@ -1,6 +1,11 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 10 h 22 ; essai en vraie 3D : 8 décembre, 10 h 19)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 10 h 32 ; essai en vraie 3D : 8 décembre, 10 h 19)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**8 décembre, 10 h 30 — PHASE 3 CONTRE RABAN, VERSION 13 : EN LIGNE, PAS ENCORE JOUÉE** — même adresse (version `1796722254-96d3`). Romain (10 h 23) :
+**jamais trois fois de suite au même endroit** (zones, piqués, boule) ; **le bouclier seulement contre la boule** (quand elle me vise ; sinon le bouton ne
+fait rien ; plus de recharge ; le bouton ne change pas d'allure : c'est aux amis de crier) ; **les dégâts affichés** (« −60 » au-dessus du héros, flash
+rouge sur les bords). `regles.js` : `troisFois`, `bouleSurMoi`, `bouclier`, robots ; `dessin3d-corps.js` : `degats()`. Bible **§ 18.40**.
 
 **8 décembre, 10 h 02 — PHASE 3 CONTRE RABAN, VERSION 12 : DANS LE CRISTAL, LES RONDS, LE CORBEAU GÉANT : EN LIGNE, PAS ENCORE JOUÉE** — même adresse
 (version `1796720526-13e3`). Romain (9 h 43) : tout l'écran du prisonnier dans un cristal, sons sourds, léger filtre rouge ; des zones RONDES qui couvrent tout le
