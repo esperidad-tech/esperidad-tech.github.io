@@ -8800,7 +8800,7 @@ cris 2 fois sur 3. **Les cris n'ont pas été écoutés** (Claude n'entend pas) 
 
 **Toujours en discussion, RIEN DE CONSTRUIT** : le bouquet final (§ 18.36, fin).
 
-### 18.38 La phase 3 contre Raban, version 11 : le cristal détouré (8 décembre, 9 h 08 → 9 h 20) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796718082-cec9`) ; PAS ENCORE JOUÉE PAR ROMAIN
+### 18.38 La phase 3 contre Raban, version 11 : le cristal détouré (8 décembre, 9 h 08 → 9 h 20) — JOUÉE PAR ROMAIN ; LA RÈGLE DU DÉTOURAGE TIENT ; LA VUE DU PRISONNIER ET LES PIQUÉS REFAITS EN VERSION 12 (§ 18.39)
 
 **Romain (9 h 08, à la voix, après la version 10)** : « c'est vraiment moche. Là, ce que t'as fait, c'est que t'as tout mis en surbrillance […]
 T'as enlevé le fond, et du coup, tout est à moitié transparent […] fais juste des détourages et pas des incrustations en luminance […] un peu comme
@@ -8828,3 +8828,41 @@ sol, pas d'ombre, pas de brume), ou directement **sur fond transparent** pour un
 
 **À demander à Romain** : si l'avertissement du prisonnier (le quart visé qui rougit, avec ses veines) fait aussi partie de ce qu'il trouve moche ;
 si l'aura derrière Raban doit changer.
+
+### 18.39 La phase 3 contre Raban, version 12 : dans le cristal, les ronds, le corbeau géant (8 décembre, 9 h 43 → 10 h 02) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796720526-13e3`) ; PAS ENCORE JOUÉE PAR ROMAIN
+
+**Romain (9 h 43, à la voix)** : « je veux pas juste tes petits cristaux sur le bord de l'écran. Je veux vraiment que tout l'écran soit à l'intérieur
+d'un cristal. Et que les sons, ils deviennent tous sourds […] un petit filtre rouge pas trop fort » ; « les zones où il attaque, elles sont très
+très moches […] il faut les refaire […] des zones rondes […] je veux pas des tiers […] tu fais en sorte que tout le quart soit rempli […] pas de zone
+safe au milieu […] c'est pas grave si ça déborde » ; pour le prisonnier : « un joli cercle en pointillé, avec une transition jolie […] et pas plus » ;
+pour les autres : « la vue normale. Et des fois, on voit un énorme corbeau qui se pose dans la zone et qui défonce tout, avec un magnifique effet » ;
+« des sons […] dignes d'Hollywood à chaque fois qu'il se pose » ; « un énorme bruit de cristal quand il se fait prendre ».
+
+**Ce qui est construit** (détail : `jeu/maquettes/phase3-raban/LISEZ-MOI.md`, en tête) :
+1. **Les zones sont des RONDS** (`REG.cristal.ronds`, règle changée) : un rond par quart, **le plus petit rond qui couvre tout le sol du quart**
+   (lanterne : centre 9,1 / 5,7, rayon 5,4 m ; statue : 16,15 / 5,8, 6,16 m ; fontaine : 15,95 / 13,0, 5,12 m ; arbre : 9,15 / 13,3, 4,17 m) ; il
+   déborde sur les quarts voisins ; le milieu n'est jamais sûr. Touché = dans le rond (la marge de 0,8 m ne sert plus). Robots : 6 parties sur 6.
+2. **Le prisonnier voit tout à travers le cristal** : l'image finie redessinée à travers des facettes (chacune décale un peu l'image, plus au bord
+   qu'au milieu : la salle reste lisible), leurs arêtes qui accrochent la lumière, des reflets, un **léger filtre rouge**, les bords plus sombres ;
+   **le cristal gagne depuis les bords** en 1,5 s, en même temps qu'une **vidéo de cristaux qui poussent sur les bords de l'écran** (Seedance sur fond
+   vert, détourée, elle finit sur le cadre détouré de la v11) ; à l'éclat, les facettes et les cristaux s'envolent vers les bords. Il voit son héros
+   dans la cage, au centre. **Tous les sons deviennent sourds** (un filtre sur tout le son, fermé dès que le cristal est fermé, rouvert d'un coup
+   quand il éclate).
+3. **Ce que voit le prisonnier d'un piqué** : **seulement un rond en pointillés** sur le sol, qui se dessine en faisant le tour (0,3 s), se pose à
+   sa taille, ses traits tournent de plus en plus vite et il bat jusqu'au piqué, puis s'éteint ; deux ronds quand il se dédouble. Plus d'aplat
+   rouge, plus de veines.
+4. **Chez tout le monde, le piqué** : **quatre nouvelles vidéos Seedance faites sur la peinture : un corbeau géant d'énergie rouge se pose sur le
+   rond et défonce tout** (flash, onde de choc ronde, fissures, débris, plumes d'énergie) ; on n'en montre que ce qui change, dans le rond et
+   jusqu'à 3,6 m autour (le ciel en entier : c'est là que vole le corbeau) ; elle commence **1,05 s avant l'impact** (on le voit se poser, trop tard
+   pour fuir : le prisonnier sert toujours). La caméra de Seedance tremblait un peu à l'impact : chaque image est recalée sur la peinture.
+   La vidéo de la fontaine a été refaite (la première se posait sur la terrasse).
+5. **Les sons** (sons Epidemic Sound pris par Higgsfield, montés dans `jeu/sons/corbeau_cristal.py`) : **le corbeau qui se pose** (le souffle du
+   piqué, son cri, deux énormes boums, les débris, une basse profonde) ; **le cristal qui se referme** (la glace qui monte, l'impact de cristal
+   sombre, l'impact de glace, un boum sourd ; plus fort chez le prisonnier) ; **le cristal qui éclate** (la boule de cristal qui se brise, la pluie de
+   verre). La puissance qui monte avant le piqué reste (la même partout : le son ne dit pas où).
+
+**Coût** : 5 vidéos + 2 pour refaire la fontaine (une seule gardée) ; environ 260 crédits sur le compte (de 2 039 à 1 779, avec la v11), le reste
+payé par le remboursement Seedance (presque épuisé : 13).
+
+**Pas vérifié** : un vrai téléphone (la recopie de l'image à chaque image coûte un peu chez le prisonnier) ; les sons à l'oreille.
+**À demander à Romain** : la force des facettes et du filtre rouge ; la taille des ronds (ils débordent beaucoup) ; les sons.

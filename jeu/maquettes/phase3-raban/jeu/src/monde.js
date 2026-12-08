@@ -19,6 +19,9 @@ import { Cristal } from './cristal3d.js';
 import CT from '../v9/videos.json';   // (v10) les temps des vidéos du corbeau et du cristal (v9/preparer.py)
 
 const MARGE_Q = (window.P3 && window.P3.REG.cristal ? window.P3.REG.cristal.marge : 0.8).toFixed(2);
+// (v12, R 8 déc. 9 h 43 : « je veux qu'elles soient rondes ») les quatre ronds des piqués (regles.js), dans le repère du sol du dessin (X = x − 12, Z = y − 24)
+const RONDS_GL = (window.P3 ? window.P3.REG.cristal.ronds : [[9.1, 5.7, 5.4], [16.15, 5.8, 6.16], [15.95, 13.0, 5.12], [9.15, 13.3, 4.17]])
+  .map((r, i) => `if (q < ${i}.5) return vec3(${(r[0] - 12).toFixed(3)}, ${(r[1] - 24).toFixed(3)}, ${r[2].toFixed(3)});`).join(' ');
 const IW = 6348, IH = 2688, HAUT = 883, F = 4800,   // HAUT : le ciel ajouté au-dessus de la peinture (Nano Banana, pour que Raban tienne dans l'écran)
       CX = IW / 2, CY = IH / 2, PITCH = 26 * Math.PI / 180, HC = 6.8;
 const OXP = 12, OYP = 24;
@@ -124,8 +127,20 @@ const fondMat = new THREE.ShaderMaterial({
     // (v9) la distance (en mètres) entre un point du sol et un quart de la salle (0 dedans) : coupée par la bande d'or (X = 0) et le bord du temple (Z = -13,7)
     // (v10) le masque d'une vidéo de piqué : son quart (et un peu autour) ; devant, ce qui monte (le corbeau, le dôme) se projette vers le fond :
     // on y est plus large ; le ciel (pas de sol) est gardé
-    float masqueQ(vec2 G, float sol, float q){ if (sol < 0.5) return 1.0; float dx = (q > 0.5 && q < 2.5) ? max(0.0, -G.x) : max(0.0, G.x);
-      float dy = q < 1.5 ? max(0.0, G.y + 13.7) : max(0.0, -13.7 - G.y) * 0.35; float d = length(vec2(dx, dy)); return 1.0 - smoothstep(${MARGE_Q} + 0.2, ${MARGE_Q} + 1.6, d); }
+    vec3 rond(float q){ ${RONDS_GL} return vec3(0.0, -99.0, 0.0); }
+    // (v12) la vidéo du corbeau : tout ce qui change, dans son rond et un peu autour (le ciel : tout, c'est là que vole le corbeau)
+    float masqueQ(vec2 G, float sol, float q){ if (sol < 0.5) return 1.0; vec3 c = rond(q); return 1.0 - smoothstep(c.z + 0.8, c.z + 3.6, length(G - c.xy)); }
+    // (v12, R : « un joli cercle en pointillé, avec une transition jolie […] pas plus ») ce que voit le prisonnier : le rond visé, en pointillés ;
+    // il se dessine en faisant le tour, se pose à sa taille, ses traits tournent de plus en plus vite jusqu'au piqué
+    float anneau(vec2 G, float q, float k){
+      vec3 c = rond(q); vec2 v = G - c.xy; float d = length(v); float tour = atan(v.y, v.x) / 6.28318 + 0.5;
+      float r = c.z * (0.9 + 0.1 * smoothstep(0.0, 0.35, k));
+      float n = floor(c.z * 6.28318 / 0.85);
+      float trait = smoothstep(0.30, 0.22, abs(fract(tour * n - uT * (0.25 + 1.4 * k)) - 0.5));
+      float dessine = step(tour, smoothstep(0.0, 0.3, k) * 1.001);
+      float w = 0.07 + 0.05 * k, ligne = 1.0 - smoothstep(w * 0.5, w, abs(d - r));
+      float lueur = exp(-pow((d - r) / (0.3 + 0.2 * k), 2.0));
+      return (ligne * trait + lueur * 0.18) * dessine * smoothstep(0.0, 0.12, k); }
     vec3 videoQ(sampler2D V, sampler2D R, vec2 uv, float force, vec3 col, float m0){
       vec3 v = lin(texture2D(V, uv).rgb), r0 = texture2D(R, uv).rgb; float dd = max(abs(v.r - r0.r), max(abs(v.g - r0.g), abs(v.b - r0.b)));
       return mix(col, v, smoothstep(0.035, 0.11, dd) * m0 * force); }
@@ -192,27 +207,13 @@ const fondMat = new THREE.ShaderMaterial({
         if (uQv.x > 0.0) col = videoQ(uQa, uQaR, uq, uQv.x, col, dq0 * masqueQ(G, sol, uQv.z));
         if (uQv.y > 0.0) col = videoQ(uQb, uQbR, uq, uQv.y, col, dq0 * masqueQ(G, sol, uQv.w));
       }
-      // (v9, R) LE CORBEAU : chez le prisonnier, le quart visé rougit et palpite (lui seul le voit) ; partout, la frappe : l'énergie rouge couvre le quart
-      // (et un peu autour : « le rond dépasse un peu »), bouillonne, puis s'éteint
-      if (uCorb.z > 0.0 || uCorb.w > 0.0) {
-        float salleC = sol * smoothstep(-7.3, -6.4, G.x) * (1.0 - smoothstep(9.6, 10.5, G.x)) * smoothstep(-23.4, -22.7, G.y) * (1.0 - smoothstep(-7.6, -6.9, G.y));
-        float dq = 99.0; if (uCorb.x >= 0.0) dq = horsQ(G, uCorb.x); if (uCorb.y >= 0.0) dq = min(dq, horsQ(G, uCorb.y));
-        float nz = fbm(G * 1.3 + vec2(uT * 0.7, -uT * 0.5)), M = ${MARGE_Q} + (nz - 0.5) * 0.55;
-        float dedans = (1.0 - smoothstep(M - 0.15, M + 0.15, dq)) * salleC;
-        if (uCorb.z > 0.0) {
-          float k = uCorb.z, puls = 0.55 + 0.45 * sin(uT * (5.0 + 9.0 * k));
-          float bord = exp(-pow((dq - M) / 0.18, 2.0)) * salleC * (0.7 + 0.6 * bruit(G * 4.0 + vec2(uT * 2.0, -uT * 3.0)));
-          // (v10, R : « les effets… pas jolis ») plus d'aplat : le sol assombri en rouge, et des veines d'énergie qui courent dedans (le prisonnier le voit tout de suite)
-          float veine = smoothstep(0.035, 0.0, abs(fbm(G * 0.9 + vec2(uT * 0.25, -uT * 0.4)) - 0.5)) * (0.6 + 0.4 * bruit(G * 3.0 - vec2(0.0, uT * 5.0)));
-          col = mix(col, col * vec3(0.95, 0.25, 0.25), dedans * (0.45 + 0.3 * k));
-          col += vec3(1.0, 0.1, 0.06) * dedans * (0.12 + 0.25 * k) * puls + vec3(1.0, 0.35, 0.25) * veine * dedans * (0.8 + 1.4 * k) + vec3(1.0, 0.15, 0.1) * bord * (1.3 + 1.0 * k) * puls;
-        }
-        if (uCorb.w > 0.0) {
-          float f = uCorb.w, flam = fbm(G * 2.2 + vec2(0.0, -uT * 3.0)), coeur = fbm(G * 0.8 - vec2(uT, 0.0));
-          vec3 e = vec3(1.0, 0.1, 0.06) * (0.9 + 1.4 * flam) + vec3(1.0, 0.65, 0.45) * pow(flam, 3.0) * 2.5;
-          col = mix(col, e, dedans * min(1.0, f * (0.75 + 0.5 * coeur)));
-          col += vec3(1.0, 0.35, 0.2) * exp(-pow((dq - M) / 0.25, 2.0)) * salleC * f * 1.5;
-        }
+      // (v12, R 8 déc. 9 h 43) LE CORBEAU, chez le prisonnier seulement : le rond visé, en pointillés (rien d'autre : plus d'aplat, plus de veines) ;
+      // la frappe, chez tout le monde, c'est la vidéo du corbeau qui se pose
+      if (uCorb.z > 0.0 && sol > 0.5) {
+        float k = uCorb.z, a = 0.0;
+        if (uCorb.x >= 0.0) a = max(a, anneau(G, uCorb.x, k)); if (uCorb.y >= 0.0) a = max(a, anneau(G, uCorb.y, k));
+        float puls = 0.75 + 0.25 * sin(uT * (4.0 + 10.0 * k));
+        col = mix(col, vec3(1.0, 0.82, 0.78), clamp(a * 0.55, 0.0, 1.0)) + vec3(1.0, 0.12, 0.08) * a * (0.9 + 0.8 * k) * puls;
       }
       col += vec3(0.9, 0.08, 0.06) * uRouge * (0.25 + 0.75 * fis);
       col = mix(col, vec3(dot(col, vec3(0.299, 0.587, 0.114))) * 0.8, uGris);
@@ -261,7 +262,7 @@ function charger(nom) {
   }));
   return cache[nom];
 }
-const NB_VIDEOS = 13;   // (v10) + les quatre piqués du corbeau ; (v11) le cristal qui se forme, le cristal qui éclate (détourés)
+const NB_VIDEOS = 14;   // (v10) + les quatre piqués du corbeau ; (v11) le cristal qui se forme, le cristal qui éclate (détourés)
 function video(src, boucle, compter = true, quand = null) {
   const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.loop = !!boucle; v.preload = 'auto';
   lire(src).then(b => {   // la vidéo entière est dans la tablette (un « blob ») : rien à attendre du réseau pendant le combat
@@ -316,7 +317,7 @@ function zonesNiv(n, compter) {
 // (v10) les quatre piqués (0 la lanterne, 1 la statue, 2 la fontaine, 3 l'arbre) : la vidéo et sa première image (pour ne montrer que ce qui change)
 const NOMS_Q = ['lanterne', 'statue', 'fontaine', 'arbre'];
 const QV = NOMS_Q.map(n => { const o = { v: video('corbeau-' + n + '.mp4', false), ref: null }; o.tex = texVideo(o.v); image('corbeau-' + n + '-ref.jpg', t => { o.ref = t; }); return o; });
-const VID = { cforme: video('cristal-forme.mp4', false), ccasse: video('cristal-casse.mp4', false), get zone() { return ZN[nivZ].v; }, boule: video('boule.mp4', false), explosion: video('explosion.mp4', false), bouclier: video('impact-bouclier.mp4', false),
+const VID = { cforme: video('cristal-forme.mp4', false), ccasse: video('cristal-casse.mp4', false), cecran: video('cristal-ecran.mp4', false), get zone() { return ZN[nivZ].v; }, boule: video('boule.mp4', false), explosion: video('explosion.mp4', false), bouclier: video('impact-bouclier.mp4', false),
   colonne: video('colonne.mp4', true) };
 const TEXC = {};   // (v11) les images du cristal détouré (creerEffets)
 const ZONES_T = [{ eruption: 2.17, frappe: 3.95, fin: 6.9, duree: 8.0 }, { eruption: 2.25, frappe: 3.95, fin: 7.0, duree: 8.0 }, { eruption: 2.04, frappe: 3.75, fin: 6.7, duree: 8.0 }];
@@ -569,7 +570,8 @@ function creerEffets() {
   FX.onde.rotation.x = -Math.PI / 2;
   // (v11) le cristal DÉTOURÉ (fond vert retiré : opaque, ses vraies couleurs) : il jaillit (vidéo), il tient (une image : la dernière de la vidéo),
   // il se fend puis vole en éclats (vidéo qui part de cette image) ; deux plaques : derrière le héros (pleine), devant lui (la vitre, à moitié)
-  TEXC.forme = texVideo(VID.cforme); TEXC.casse = texVideo(VID.ccasse);
+  TEXC.forme = texVideo(VID.cforme); TEXC.casse = texVideo(VID.ccasse); TEXC.ecran = texVideo(VID.cecran);   // (v12) + les cristaux qui poussent sur les bords de l'écran du prisonnier
+  TEXC.cadre = new THREE.TextureLoader().load('cristal-cadre.png'); TEXC.cadre.colorSpace = THREE.NoColorSpace; TEXC.cadre.generateMipmaps = false; TEXC.cadre.minFilter = THREE.LinearFilter;
   TEXC.tenu = new THREE.TextureLoader().load('cristal-tenu.png'); TEXC.tenu.colorSpace = THREE.NoColorSpace; TEXC.tenu.generateMipmaps = false; TEXC.tenu.minFilter = THREE.LinearFilter;
   FX.cDos = plan(matDetoure(TEXC.tenu, false), 5); FX.cFace = plan(matDetoure(TEXC.tenu, false), 9);
   { const I = CT.cristal.image, u = FX.cFace.material.uniforms;   // (la vitre : autour du héros, qui flotte au centre, de 0,2 à 1,5 m)
@@ -909,7 +911,7 @@ function rendre(S, dt, sec) {
     for (const r in persos) persos[r].montrer(false); for (const n in village) village[n].montrer(false);
     if (raban) { raban.montrer(true); raban.poser(RABAN.x, RABAN.y, 0); raban.jouer('attente'); raban.ecart = 1; raban.brasDroitLibre = true; piloterRabanEnergie(dt); }
     for (const k in FX) FX[k].visible = false;
-    BOUC.cacher(); fondU.uLueur.value.w = 0; etat.charge = 0;
+    BOUC.cacher(); fondU.uLueur.value.w = 0; etat.charge = 0; POST.U.uK.value = 0; POST.U.uCOn.value = 0;
   }
   for (const r in persos) if (persos[r].visible) persos[r].mix.update(dt);
   for (const n in village) if (village[n].visible) village[n].mix.update(dt);
@@ -925,6 +927,55 @@ function rendre(S, dt, sec) {
   R.render(fondScene, fondCam);
   R.clearDepth();
   R.render(scene, cam);
+  passerCristal();   // (v12) chez le prisonnier : tout à travers le cristal
+}
+// (v12, R 8 déc. 9 h 43 : « je veux pas juste tes petits cristaux sur le bord de l'écran. Je veux vraiment que tout l'écran soit à l'intérieur
+// d'un cristal […] un petit filtre rouge pas trop fort ») LE PRISONNIER VOIT TOUT À TRAVERS LE CRISTAL : l'image finie est recopiée, puis redessinée
+// à travers des facettes (chacune décale un peu l'image, plus au bord qu'au milieu : on lit toujours la salle), leurs arêtes qui accrochent la
+// lumière, un léger filtre rouge ; le cristal gagne depuis les bords (en même temps que la vidéo des cristaux qui poussent sur les bords de l'écran,
+// détourée sur fond vert, puis son image fixe), et à l'éclat tout s'envole vers les bords
+const POST = (() => {
+  const U = { uS: { value: null }, uC: { value: null }, uCPile: { value: 1 }, uCOn: { value: 0 }, uK: { value: 0 }, uSort: { value: 0 }, uT: { value: 0 }, uAsp: { value: 1 } };
+  const mat = new THREE.ShaderMaterial({ uniforms: U, depthTest: false, depthWrite: false, toneMapped: false,
+    vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: `uniform sampler2D uS, uC; uniform float uCPile, uCOn, uK, uSort, uT, uAsp; varying vec2 vU;
+      vec2 h22(vec2 p){ p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
+      void main(){
+        float N = 5.5; vec2 q = vec2(vU.x * uAsp, vU.y) * N, i = floor(q), f = fract(q); float d1 = 9.0, d2 = 9.0; vec2 id = vec2(0.0), oc = vec2(0.0);
+        for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)), o = h22(i + g) * 0.85 + 0.075, r = g + o - f; float d = dot(r, r);
+          if (d < d1) { d2 = d1; d1 = d; id = i + g; oc = o; } else if (d < d2) d2 = d; }
+        float bord = sqrt(d2) - sqrt(d1); vec2 rnd = h22(id * 1.7 + 3.1);
+        vec2 cf = (id + oc) / N; cf.x /= uAsp; vec2 c = cf - 0.5;
+        float ef = 1.0 - max(abs(c.x), abs(c.y)) * 2.0;              // 0 au bord de l'écran, 1 au milieu (la facette entière gagne d'un coup)
+        float kf = smoothstep(ef - 0.02, ef + 0.06, uK * 1.12 - 0.04) * (1.0 - uSort);
+        vec2 dep = (rnd - 0.5) * (0.004 + 0.012 * (1.0 - ef)) * kf + normalize(c + 1e-4) * uSort * uSort * 0.25 * (0.6 + rnd.x);
+        vec3 col = texture2D(uS, clamp(vU + dep, 0.001, 0.999)).rgb;
+        col *= 1.0 + (rnd.y - 0.5) * 0.16 * kf;
+        col = mix(col, vec3(1.0, 0.78, 0.82), smoothstep(0.03, 0.0, bord) * kf * 0.38);
+        col *= 1.0 - smoothstep(0.1, 0.0, bord) * 0.12 * kf;
+        col += vec3(1.0, 0.85, 0.9) * pow(max(0.0, sin(dot(id, vec2(1.3, 2.1)) + uT * 0.7)), 40.0) * kf * 0.12;
+        float tout = uK * (1.0 - uSort);
+        col = mix(col, col * vec3(1.0, 0.62, 0.64) + vec3(0.035, 0.0, 0.008), 0.42 * tout);   // (le filtre rouge, pas trop fort)
+        vec2 vc = vU - 0.5; col *= 1.0 - 0.3 * tout * smoothstep(0.25, 0.75, length(vc * vec2(1.0, 1.3)));
+        if (uCOn > 0.0) {   // les cristaux sur les bords (détourés) ; à l'éclat, ils partent vers les bords
+          vec2 u = 0.5 + vc / (1.0 + uSort * 0.7); vec4 t; float a;
+          if (uCPile > 0.5) { t = texture2D(uC, vec2(u.x, clamp(0.5 + 0.5 * u.y, 0.502, 0.999))); a = smoothstep(0.06, 0.94, texture2D(uC, vec2(u.x, clamp(0.5 * u.y, 0.001, 0.498))).r); }
+          else { t = texture2D(uC, u); a = t.a; }
+          col = mix(col, t.rgb, a * uCOn * (1.0 - uSort));
+        }
+        gl_FragColor = vec4(col, 1.0);
+      }` });
+  const sc = new THREE.Scene(); const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); m.frustumCulled = false; sc.add(m);
+  return { U, sc, tex: null, w: 0, h: 0, k: 0 };
+})();
+const TAILLE_T = new THREE.Vector2();
+function passerCristal() {   // (après le rendu) : seulement chez le prisonnier, pendant son cristal
+  if (POST.U.uK.value <= 0.001 && POST.U.uCOn.value <= 0.001) return;
+  R.getDrawingBufferSize(TAILLE_T); const w = TAILLE_T.x | 0, h = TAILLE_T.y | 0;
+  if (!POST.tex || POST.w !== w || POST.h !== h) { if (POST.tex) POST.tex.dispose(); POST.tex = new THREE.FramebufferTexture(w, h); POST.tex.minFilter = POST.tex.magFilter = THREE.LinearFilter; POST.w = w; POST.h = h; POST.U.uS.value = POST.tex; }
+  R.copyFramebufferToTexture(POST.tex);
+  POST.U.uAsp.value = w / h; POST.U.uT.value = horloge.t;
+  R.render(POST.sc, fondCam);
 }
 // (v9) le cristal (sa pousse, ses fissures), et sur le sol : le quart que le corbeau vise (chez le prisonnier) et sa frappe (partout)
 function majCristal(S, dt) {
@@ -938,11 +989,17 @@ function majCristal(S, dt) {
     const k = lisse(0, F.ferme - F.debut, T - cr.t0), fente = Math.max(0, Math.min(1, (T - cr.tenu) / (cr.casse - cr.tenu)));
     CRIS.maj(true, monde(KC.x, KC.y, 0).clone(), k, fente, horloge.t, 1 - lisse(cr.casse - 0.12, cr.casse + 0.05, T), true);
   }
+  // (v12) le prisonnier : le cristal gagne tout l'écran (0,3 → 1,8 s), les cristaux des bords poussent (vidéo, puis image), tout s'envole à l'éclat
+  { const moiPris = cr && cr.prisonnier === S.moi && T >= cr.t0 && T < cr.casse + 0.6, U = POST.U, E = CT.ecran;
+    U.uK.value = moiPris ? lisse(cr.t0 + 0.3, cr.t0 + 1.8, T) : 0; U.uSort.value = moiPris && T >= cr.casse ? Math.min(1, (T - cr.casse) / 0.5) : 0;
+    const te = moiPris ? T - cr.t0 - 0.2 + E.debut : -1;
+    if (moiPris && te >= 0 && te < E.duree - 0.06) { videoA(VID.cecran, te); U.uC.value = TEXC.ecran; U.uCPile.value = 1; U.uCOn.value = 1; }
+    else { if (!VID.cecran.paused) VID.cecran.pause(); if (moiPris && te >= 0) { U.uC.value = TEXC.cadre; U.uCPile.value = 0; U.uCOn.value = 1; } else U.uCOn.value = 0; } }
   if (!cr) return;
   const prison = P3.enPrison(S);
   for (const p of cr.piques) {
     if (T < p.tA - 0.01 || T >= p.tI + 1.8) continue;
-    const avert = prison && T < p.tI ? 0.2 + 0.8 * lisse(p.tA, p.tI, T) : 0;
+    const avert = prison && T < p.tI + 0.25 ? Math.max(0.001, lisse(p.tA, p.tI, T)) * (T > p.tI ? 1 - (T - p.tI) / 0.25 : 1) : 0;   // (v12) le rond en pointillés
     const frappe = T >= p.tI - 0.08 ? (T < p.tI ? 1 : Math.max(0, 1 - (T - p.tI) / 1.7)) : 0;
     fondU.uCorb.value.set(p.quarts[0], p.quarts.length > 1 ? p.quarts[1] : -1, avert, 0);   // (v10) la frappe n'est plus dessinée : c'est la vidéo
     if (frappe > 0) {   // la lumière de la frappe éclaire les héros qui sont dedans
@@ -952,7 +1009,7 @@ function majCristal(S, dt) {
   }
 }
 // (v10) les vidéos du piqué : chacune prise un peu avant son impact (AVANT : on ne voit pas le corbeau arriver de loin), calée sur l'horloge du jeu
-const AVANT_Q = 0.55;
+const AVANT_Q = 1.05;   // (v12) on voit le corbeau géant se poser (un peu plus d'une seconde avant l'impact : trop tard pour fuir)
 function videosPique(S, cr) {
   const T = S.T, slots = [];
   if (cr) for (const p of cr.piques) {

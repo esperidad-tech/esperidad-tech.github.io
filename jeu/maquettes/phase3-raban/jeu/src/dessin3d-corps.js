@@ -407,7 +407,7 @@ function tout(c, S, vue, W, H, joy, ctx) {
   mesAttaques(c, S);
   Eff.dessiner(c);   // (v10) plus de corbeau dessiné (R) : le piqué est une vidéo (monde.js)
   if (!mort) bulle(c, S, ctx); else aTerre(c, S);
-  facettes(c, S, W, H);   // (v9) la vue à travers le cristal, chez le prisonnier
+  // (v12) la vue à travers le cristal est dessinée en 3D (monde.js : passerCristal) ; facettes() ne sert plus
   haut(c, S, W, H);
   c.restore();
   if (joy && joy.id === null && !mort && !prison && joy.rx) {

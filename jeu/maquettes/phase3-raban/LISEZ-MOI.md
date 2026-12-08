@@ -1,7 +1,23 @@
-# La phase 3 contre Raban — LE JEU EN 3D, VERSION 11 : LE CRISTAL DÉTOURÉ (8 décembre 2026, en ligne à 9 h 20 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
+# La phase 3 contre Raban — LE JEU EN 3D, VERSION 12 : DANS LE CRISTAL, LES RONDS, LE CORBEAU GÉANT (8 décembre 2026, en ligne à 10 h 02 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796718082-cec9`**, 8 déc. 9 h 20).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796720526-13e3`**, 8 déc. 10 h 02).
+
+**8 déc. 10 h 02 — VERSION 12 : DANS LE CRISTAL, LES RONDS, LE CORBEAU GÉANT** (R, 9 h 43) — Bible § 18.39.
+- **Règles** (`src/regles.js`) : `REG.cristal.ronds` ([x, y, rayon] par quart : le plus petit rond qui couvre tout le sol du quart, calculé sur
+  `SOL`) ; `dansRond(x, y, q)` ; `dansPique` = dans un des ronds (`marge` ne sert plus) ; essai : `tests/regles.js` (les ronds couvrent tout leur quart).
+- **Le prisonnier** (`src/monde.js`) : `POST` + `passerCristal()` après le rendu (l'image finie recopiée : `copyFramebufferToTexture`, puis
+  redessinée : facettes de Voronoï qui décalent l'image, arêtes, reflets, filtre rouge, bords sombres ; `uK` = le cristal qui gagne depuis les bords,
+  `uSort` = l'éclat ; `uC` = les cristaux des bords : `cristal-ecran.mp4` détourée (couleur en haut, transparence en bas) puis `cristal-cadre.png`) ;
+  réglé dans `majCristal`. `dessin3d-corps.js` : `facettes()` n'est plus appelé.
+- **Le rond en pointillés** (le fond) : `rond(q)` (les ronds écrits dans le « shader » depuis `REG`), `anneau(G, q, k)` ; `uCorb.z` = sa progression.
+- **Le piqué** : `origine/videos/v12/corbeau-<n>.mp4` (n° 2 = `fontaine-b.mp4` ; la première fontaine ratée : `corbeau-2-rate-terrasse.mp4`,
+  l'autre essai : `fontaine-a.mp4`) → `jeu/v9/preparer_v12.py` (chaque image recalée sur la peinture par ECC sur ce qui n'a pas changé ; coupées
+  1,2 s avant la frappe ; leurs temps dans `v9/videos.json`) ; `masqueQ` = le rond + 0,8 → 3,6 m ; `AVANT_Q` = 1,05 s.
+- **Sons** : `origine/sons/v12/*.mp3` (Epidemic Sound par Higgsfield) → `jeu/sons/corbeau_cristal.py` → `site/son-corbeau-pose.mp3`,
+  `son-cristal-prise.mp3`, `son-cristal-casse.mp3` ; `ecrans.js` : ils remplacent `bouclier` / `bouclier-impact` ; `BUS.sourd` (passe-bas sur tout :
+  650 Hz dans le cristal, 20 kHz sinon).
+- **Essais** : `tests/regles.js verif` et `parties=6` (6 sur 6) ; `tests/cristal.py prisonnier|autre` ; `tests/webkit_cristal.py prisonnier` (0 erreur).
 
 **8 déc. 9 h 20 — VERSION 11 : LE CRISTAL DÉTOURÉ** (R, 9 h 08 : « tout est à moitié transparent, c'est moche… fais juste des détourages et pas
 des incrustations en luminance ») — Bible § 18.38 (avec la règle pour tout le jeu).

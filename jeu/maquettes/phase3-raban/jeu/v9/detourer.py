@@ -33,17 +33,17 @@ print('cristal fermé', CT['cristal']['image'])
 im = cv2.imread(os.path.join(O, 'cadre-transparent.png'), cv2.IMREAD_UNCHANGED); im = cv2.resize(im, (1344, 576), interpolation=cv2.INTER_AREA)
 cv2.imwrite(os.path.join(SITE, 'cristal-cadre.png'), im, [cv2.IMWRITE_PNG_COMPRESSION, 9])
 # 3. les vidéos (si elles sont là)
-def video(nom):
-    src = os.path.join(O, nom + '.mp4')
+def video(nom, dossier=None, taille=(720, 720)):
+    src = os.path.join(dossier or O, nom + '.mp4')
     if not os.path.exists(src): return None
-    cap = cv2.VideoCapture(src); fps = cap.get(cv2.CAP_PROP_FPS) or 24; S = 720; images = []; cov = []
-    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{S}x{2 * S}', '-r', str(fps), '-i', '-', '-c:v', 'libx264', '-preset', 'slow',
+    cap = cv2.VideoCapture(src); fps = cap.get(cv2.CAP_PROP_FPS) or 24; SW, SH = taille; images = []; cov = []
+    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{SW}x{2 * SH}', '-r', str(fps), '-i', '-', '-c:v', 'libx264', '-preset', 'slow',
                           '-crf', '22', '-g', '24', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', os.path.join(SITE, nom + '.mp4')], stdin=subprocess.PIPE)
     gfv = None
     while True:
         ok, f = cap.read()
         if not ok: break
-        f = cv2.resize(f, (S, S), interpolation=cv2.INTER_AREA); c, a, g = detourer(f, None)
+        f = cv2.resize(f, (SW, SH), interpolation=cv2.INTER_AREA); c, a, g = detourer(f, None)
         gfv = g if gfv is None else gfv
         cov.append(float((a > 128).mean()))
         p.stdin.write(np.vstack([c, cv2.cvtColor(a, cv2.COLOR_GRAY2BGR)]).tobytes())
@@ -61,4 +61,10 @@ if r is not None:
     ec = int(np.argmax(np.abs(cov - c0) > 0.15 * c0)); fin = int(np.argmax((np.arange(len(cov)) > ec) & (cov < 0.01)))
     CT['cristal']['casse'] = {'eclat': round(ec / fps, 3), 'vide': round((fin or len(cov)) / fps, 3), 'duree': round(len(cov) / fps, 3)}
     print('casse', CT['cristal']['casse'], [round(x, 3) for x in cov[::6]])
+# (v12, R 8 déc. 9 h 43 : « une vidéo avec un cristal qui apparaît […] que tout l'écran soit à l'intérieur d'un cristal ») les cristaux qui poussent sur les
+# bords de l'écran du prisonnier (Seedance sur fond vert, 21:9, il finit sur le cadre : origine/videos/v12/cristal-ecran.mp4) → site/cristal-ecran.mp4
+r = video('cristal-ecran', os.path.join(ICI, '..', '..', 'origine', 'videos', 'v12'), (1280, 548))
+if r is not None:
+    cov, fps = r; CT['ecran'] = {'debut': round(int(np.argmax(cov > 0.002)) / fps, 3), 'duree': round(len(cov) / fps, 3)}
+    print('écran', CT['ecran'], [round(x, 3) for x in cov[::6]])
 json.dump(CT, open(os.path.join(ICI, 'videos.json'), 'w'), indent=1)

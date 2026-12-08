@@ -56,6 +56,9 @@ var REG = {
     premier: 3.0, annonce: 4.0, entre: 1.2,         // (C) le premier piqué annoncé 3 s après le début ; 4 s entre ce que voit le prisonnier et le piqué ; 1,2 s de calme entre deux
     piques: 4, doubles: [0, 1, 1, 2],               // (R) quatre piqués par cristal ; « de temps en temps il se dédouble » : (C) aucun au premier cristal, puis 1, 1, 2
     degats: 60, marge: 0.8,                         // (C) 60 points (pas d'un coup : les trois autres ne voient rien) ; (R) le rond dépasse un peu du quart
+    // (v12, R 8 déc. 9 h 43 : « je veux qu'elles soient rondes […] tout le quart soit rempli […] c'est pas grave si ça déborde ») un ROND par quart :
+    // le plus petit rond qui couvre tout le sol marchable du quart (x, y, rayon en m) ; il déborde sur les quarts voisins
+    ronds: [[9.1, 5.7, 5.4], [16.15, 5.8, 6.16], [15.95, 13.0, 5.12], [9.15, 13.3, 4.17]],
     centre: {x: 12, y: 7.5}, sortie: {x: 12, y: 9.6},
     coupe: {x: 12, y: 10.3}}                        // (R) la salle coupée en quatre : la bande d'or du milieu (x = 12) et le bord du temple (y = 10,3)
 };
@@ -67,7 +70,8 @@ function horsQuart(x, y, q) {   // la distance (en mètres) entre ce point et le
   var dx = droite ? Math.max(0, C.x - x) : Math.max(0, x - C.x), dy = fond ? Math.max(0, y - C.y) : Math.max(0, C.y - y);
   return Math.hypot(dx, dy);
 }
-function dansPique(x, y, quarts) { for (var i = 0; i < quarts.length; i++) if (horsQuart(x, y, quarts[i]) <= REG.cristal.marge) return true; return false; }
+function dansRond(x, y, q) { var R = REG.cristal.ronds[q]; return Math.hypot(x - R[0], y - R[1]) <= R[2]; }
+function dansPique(x, y, quarts) { for (var i = 0; i < quarts.length; i++) if (dansRond(x, y, quarts[i])) return true; return false; }   // (v12) les ronds
 var DEFAUT = {
   mode: 'seul',       // 'seul' (trois robots) | 'quatre' (quatre tablettes)
   eclairs2: 10,       // (R : à régler en jouant) dégâts d'un éclair, deuxième combat : 0 | 5 | 10 | 15 | 20
@@ -794,7 +798,7 @@ G.P3 = {REG: REG, DEFAUT: DEFAUT, ROLES: ROLES, PARTIES: PARTIES, MOTS: MOTS, SY
   hash: hash, rngDe: rngDe, suite: suite, faibleA: faibleA, symboles: symboles, ecart: ecart,
   nouvelle: nouvelle, pas: pas, lancer: lancer, sauter: sauter, bouclier: bouclier, viser: viser, taper: taper, victoire: victoire,
   reprendre: reprendre, pointDeReprise: pointDeReprise, mesInfos: mesInfos, choisirBulle: choisirBulle, candidatsBulle: candidatsBulle, relayer: relayer, relayerZone: relayerZone, aRelayer: aRelayer, relayerPart: relayerPart, partMontree: partMontree,
-  QUARTS: QUARTS, quartDe: quartDe, horsQuart: horsQuart, dansPique: dansPique, cristalA: cristalA, fenetreCristal: fenetreCristal, piqueVu: piqueVu, enPrison: enPrison, crierCorbeau: crierCorbeau,
+  QUARTS: QUARTS, quartDe: quartDe, horsQuart: horsQuart, dansRond: dansRond, dansPique: dansPique, cristalA: cristalA, fenetreCristal: fenetreCristal, piqueVu: piqueVu, enPrison: enPrison, crierCorbeau: crierCorbeau,
   allerC2: allerC2, SOL: SOL, dansSol: dansSol, enPreparation: enPreparation, PREPA: PREPA, demarrerC2: demarrerC2, dernier: dernier, vivant: vivant, protege: protege, aLAbri: aLAbri, libreEn: libreEn};
 if (typeof module !== 'undefined') module.exports = G.P3;
 })(typeof window !== 'undefined' ? window : globalThis);

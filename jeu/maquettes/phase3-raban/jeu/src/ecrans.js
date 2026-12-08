@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 var P3 = window.P3, REG = P3.REG, Dessin = window.Dessin;
-var VERSION = 'contre Raban, version 11 : le cristal détouré (8 décembre)';
+var VERSION = 'contre Raban, version 12 : dans le cristal, les ronds, le corbeau géant (8 décembre)';
 var $ = function (id) { return document.getElementById(id); };
 var cv = $('c'), ctx = cv.getContext('2d');
 var S = null, pause = false, finMontree = false, fige = false, enJeu = false;
@@ -64,7 +64,8 @@ if (window.visualViewport) visualViewport.addEventListener('resize', function ()
    événements. Tout passe par des fondus ; la voix de Raban (R, 23 h 42) baisse un peu le reste pendant qu'il parle. */
 var AC = null, SONS = {}, BUS = {};
 var NOMS_SONS = ['zone-lanterne', 'zone-statue', 'zone-fontaine', 'boule', 'explosion', 'bouclier-impact', 'eclair-1', 'eclair-2', 'eclair-3', 'eclair-4',
-  'sort', 'touche-1', 'touche-2', 'touche-3', 'rebond-1', 'rebond-2', 'aie', 'soin', 'bouclier', 'mort', 'releve', 'zone-touche', 'victoire', 'ambiance'];
+  'sort', 'touche-1', 'touche-2', 'touche-3', 'rebond-1', 'rebond-2', 'aie', 'soin', 'bouclier', 'mort', 'releve', 'zone-touche', 'victoire', 'ambiance',
+  'corbeau-pose', 'cristal-prise', 'cristal-casse'];   // (v12) le corbeau géant qui se pose, le cristal qui se referme, le cristal qui éclate (sons/corbeau_cristal.py)
 var VOIX = {zone: ['v-zone-1', 'v-zone-2', 'v-zone-3', 'v-zone-4'], boule: ['v-boule-1', 'v-boule-2', 'v-boule-3'], touche: ['v-touche-1', 'v-touche-2', 'v-touche-3', 'v-touche-4'],
   rebond: ['v-rebond'], rire: ['v-rire'], corbeau: ['v-corbeau'], defaite: ['v-defaite'],
   aie: ['v-aie-1', 'v-aie-2', 'v-aie-3', 'v-aie-4', 'v-aie-5', 'v-aie-6', 'v-aie-7', 'v-aie-8', 'v-aie-9', 'v-aie-10', 'v-aie-11', 'v-aie-12']};   // (v10) ses cris de douleur, sans paroles (sons/cris.py)
@@ -72,7 +73,9 @@ function creerAC() {
   if (AC) return AC;
   try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; return null; }
   var comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 3; comp.attack.value = 0.004; comp.release.value = 0.25;
-  BUS.maitre = AC.createGain(); BUS.maitre.connect(comp); comp.connect(AC.destination);
+  // (v12, R 8 déc. 9 h 43 : « que les sons, ils deviennent tous sourds » dans le cristal) : un filtre sur tout, grand ouvert d'habitude
+  BUS.sourd = AC.createBiquadFilter(); BUS.sourd.type = 'lowpass'; BUS.sourd.frequency.value = 20000; BUS.sourd.Q.value = 0.8;
+  BUS.maitre = AC.createGain(); BUS.maitre.connect(BUS.sourd); BUS.sourd.connect(comp); comp.connect(AC.destination);
   [['sorts', 0.9], ['actions', 0.75], ['voix', 1.0], ['ambiance', 0.3]].forEach(function (b) { BUS[b[0]] = AC.createGain(); BUS[b[0]].gain.value = b[1]; BUS[b[0]].connect(BUS.maitre); BUS[b[0]].base = b[1]; });
   var tous = NOMS_SONS.slice(); for (var k in VOIX) tous = tous.concat(VOIX[k]);
   tous.forEach(function (n) {   // tout est décodé d'avance (le contexte peut rester en veille jusqu'au bouton jaune)
@@ -165,13 +168,23 @@ function majSons(S) {
       else if (cues[cle] && !cues[cle].fin && T >= cues[cle].finCue && cues[cle].arreter) cues[cle].arreter(0.4);
       else if (!dedans && cues[cle] && T < debut) { if (cues[cle].arreter) cues[cle].arreter(0.3); delete cues[cle]; }
     };
-    pose('kc1' + c.id, c.t0, c.t0 + 2.6, 'zone-lanterne', {offset: 4.85, gain: 0.85});
-    pose('kc2' + c.id, c.t0 + 0.25, c.t0 + 1.7, 'bouclier', {gain: 0.6, fondu: 0.05});
+    // (v12, R 8 déc. 9 h 43 : « des sons […] dignes d'Hollywood […] à chaque fois qu'il se pose, ça fait un énorme bruit […] un énorme bruit de
+    // cristal quand il se fait prendre ») : le cristal qui se referme (son impact à 1,6 s = quand le cristal est fermé), le corbeau géant qui se
+    // pose (son impact pile sur le piqué ; avant, la puissance qui monte, la même partout), le cristal qui éclate
+    var pris = c.prisonnier === S.moi;
+    pose('kc1' + c.id, c.t0, c.t0 + 2.6, 'zone-lanterne', {offset: 4.85, gain: 0.55});
+    pose('kc2' + c.id, c.t0, c.t0 + 6.5, 'cristal-prise', {gain: pris ? 1.0 : 0.75});
     if (T >= c.t0 + 0.9 && T < c.t0 + 2 && !cues['kv' + c.id]) { cues['kv' + c.id] = {fin: true}; parler('corbeau', true); }
-    c.piques.forEach(function (p) { pose('kp' + p.id, p.tA, p.tI + 1.15, 'zone-lanterne', {offset: 4.72 - P3.REG.cristal.annonce, gain: 0.9}); });
-    pose('kx' + c.id, c.casse, c.casse + 1.6, 'bouclier-impact', {offset: 1.3, gain: 1});
+    c.piques.forEach(function (p) {
+      pose('kp' + p.id, p.tA, p.tI - 0.35, 'zone-lanterne', {offset: 4.72 - P3.REG.cristal.annonce, gain: 0.6});
+      pose('kq' + p.id, p.tI - 1.5, p.tI + 6, 'corbeau-pose', {gain: 1.0});
+    });
+    pose('kx' + c.id, c.casse - 0.1, c.casse + 4.9, 'cristal-casse', {gain: 1.0});
     pose('kr' + c.id, c.fin - 1.2, c.fin + 0.6, 'zone-lanterne', {offset: 4.9, gain: 0.55});
   });
+  // (v12) dans le cristal : tous les sons deviennent sourds (le filtre se ferme quand le cristal est fermé ; il se rouvre d'un coup quand il éclate)
+  var crA = P3.cristalA ? P3.cristalA(S.su, T) : null, sourd = !!(crA && crA.prisonnier === S.moi && T >= crA.t0 + 1.6 && T < crA.casse && enCombat);
+  if (sourd !== !!BUS.estSourd) { BUS.estSourd = sourd; BUS.sourd.frequency.cancelScheduledValues(AC.currentTime); BUS.sourd.frequency.setTargetAtTime(sourd ? 650 : 20000, AC.currentTime, sourd ? 0.25 : 0.04); }
   // un long silence de Raban, hors des gros sorts : il nargue (« Méfiez-vous du corbeau… »)
   if (enCombat && AC.currentTime - derniereVoix > 32 && Math.random() < 0.004 && !Object.keys(cues).some(function (c) { return cues[c] && !cues[c].fin; })) parler('corbeau');
 }

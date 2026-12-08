@@ -1,6 +1,14 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 9 h 55 ; essai en vraie 3D : 8 décembre, 9 h 51)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 10 h 05 ; essai en vraie 3D : 8 décembre, 9 h 51)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**8 décembre, 10 h 02 — PHASE 3 CONTRE RABAN, VERSION 12 : DANS LE CRISTAL, LES RONDS, LE CORBEAU GÉANT : EN LIGNE, PAS ENCORE JOUÉE** — même adresse
+(version `1796720526-13e3`). Romain (9 h 43) : tout l'écran du prisonnier dans un cristal, sons sourds, léger filtre rouge ; des zones RONDES qui couvrent tout le
+quart (débordent) ; chez le prisonnier seulement un joli rond en pointillés ; chez les autres un énorme corbeau qui se pose et défonce tout ; des sons
+« dignes d'Hollywood ». Fait : **règle changée** (`REG.cristal.ronds`, `dansRond`) ; **`POST` / `passerCristal`** dans `monde.js` (l'image finie
+recopiée et redessinée à travers des facettes, filtre rouge, cristaux des bords en vidéo détourée `cristal-ecran.mp4`) ; **`anneau()`** dans le fond
+(le rond en pointillés) ; **4 vidéos du corbeau** refaites (`v9/preparer_v12.py` : recalage image par image) ; **3 sons** (`sons/corbeau_cristal.py`) ;
+**filtre sourd** sur tout le son (`BUS.sourd`, `ecrans.js`). Bible **§ 18.39**. **À demander** : force des facettes et du rouge, taille des ronds, sons.
 
 **8 décembre, 9 h 20 — PHASE 3 CONTRE RABAN, VERSION 11 : LE CRISTAL DÉTOURÉ : EN LIGNE, PAS ENCORE JOUÉE** — même adresse (version `1796718082-cec9`).
 Romain (9 h 08) sur la v10 : « c'est vraiment moche… tout est à moitié transparent… fais juste des détourages et pas des incrustations en

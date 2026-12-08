@@ -169,7 +169,11 @@ function verif() {
     non(!P3.fenetreCristal(su, P3.pointDeReprise(cr[1].t0 + 10, su), 1, 0), 'la reprise ne tombe jamais au milieu d\'un cristal');
   });
   non(P3.quartDe(8, 5) === 0 && P3.quartDe(16, 5) === 1 && P3.quartDe(16, 13) === 2 && P3.quartDe(9, 13) === 3, 'les quatre quarts');
-  non(P3.dansPique(12.5, 5, [0]) && !P3.dansPique(13.2, 5, [0]) && P3.dansPique(8, 10.9, [0]) && !P3.dansPique(8, 11.3, [0]), 'le rond dépasse un peu (0,8 m)');
+  non(P3.dansPique(14.4, 5.7, [0]) && !P3.dansPique(14.6, 5.7, [0]) && P3.dansPique(6, 1.3, [0]) && P3.dansPique(12, 10.2, [0]) && !P3.dansPique(17, 14, [0]), 'le rond de la lanterne : tout le quart, et il déborde');
+  (function () {   // (v12) chaque rond couvre tout le sol de son quart
+    var trou = 0; for (var x = 5; x < 22; x += 0.25) for (var y = 1; y < 17; y += 0.25) { if (!P3.dansSol || !P3.dansSol(x, y)) continue; if (!P3.dansRond(x, y, P3.quartDe(x, y))) trou++; }
+    non(trou === 0, 'les ronds couvrent tout leur quart (' + trou + ' trous)');
+  })();
   (function () {
     var su = P3.suite(47), c = su.cristaux[0], p = c.piques[0], q = p.quarts[0];
     var moi = P3.ROLES.filter(function (r) { return r !== c.prisonnier; })[0];
