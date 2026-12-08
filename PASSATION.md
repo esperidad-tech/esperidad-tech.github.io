@@ -1,4 +1,4 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 12 h 25 ; essai en vraie 3D : 8 décembre, 10 h 50)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 12 h 18 ; essai en vraie 3D : 8 décembre, 12 h 14)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
@@ -79,6 +79,11 @@ GitHub : commit `c5e1a6d`. **Attendu de Romain** : les sons et la voix lui plais
 **Droits des sons (Romain, 8 déc. 0 h 20)** : on garde les sons Epidemic Sound tant que le jeu reste familial ; **avant toute vente**, ils ne
 sont très probablement pas couverts (abonnement Business d'Epidemic Sound, ou les refaire avec des banques pour jeux comme Sonniss) —
 Bible § 18.35.
+
+**8 décembre, 12 h 14 — ESSAI EN VRAIE 3D : LES CRISTAUX NE DISPARAISSENT PLUS SANS CASSER (EN LIGNE, version `1796728439-62a7`)** — un
+cristal dont le film de bris tarde reste entier et attend (`brisFilms`, `ATTENTE_FILM` 1,2 s, film relancé), puis éclate en morceaux s'il ne
+vient pas (`eclaterSansFilm`) ; avant, il s'effaçait. Essai : `essai_bris_sans_film.py`. Seul `essai3d.js` remis en ligne (la page `index.html`
+en ligne, mise par la conversation de la phase 2 du Pisteur, n'est pas celle de GitHub : pas touchée). README de l'essai et Bible § 18.21.
 
 **8 décembre, 10 h 19 — ESSAI EN VRAIE 3D : LE SON DE RÉPARATION (EN LIGNE, version `1796721586-0823`)** — `soinArmure` à 0,275 au lieu de
 0,55 ; sous la bulle, `son('repare')` tire au hasard `repare`, `repare2`, `repare3` (Mirelo, `choix.json` : 8). README de l'essai et Bible § 18.21.

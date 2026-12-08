@@ -2297,7 +2297,7 @@ function briseDes() {
 }
 function lancerVague() {
   if (!peutVague()) return;
-  vg.t = 0; vg.tw = -1; vg.pris = 0; vg.coup30 = false; vg.passe = false; vg.secours = false; vg.tv = -1; vg.tvT = 0; vg.frappe = false; vg.lance = false; vg.sb = [0, 0]; vg.eteint = false;
+  vg.t = 0; vg.tw = -1; vg.pris = 0; vg.coup30 = false; vg.passe = false; vg.secours = false; vg.tv = -1; vg.tvT = 0; vg.frappe = false; vg.lance = false; vg.sb = [0, 0]; vg.attB = [0, 0]; vg.sansFilm = [false, false]; vg.eteint = false;
   sonVoix('brulez'); son('vagueAnnonce');   // (7 déc., Romain : « il prévienne le sort […] Il crie brûlez. Et après, il tape du pied, et là, il y a la flamme qui arrive »)
   for (const c of vg.actifs) { c.ta = Infinity; c.mesh.material.uniforms.tPied.value = Math.min(254, arriveFeu(c.x, c.y - 0.6) * 24); }
   vg.briseT0 = briseDes();
@@ -2530,15 +2530,50 @@ function sonsBris(tbG) {   // (7 déc., 15 h 29 : chaque cristal le sien — « 
     if (c.sb === 0 && tb >= c.dsb) { c.sb = 1; son('cristalCraque', { pan, g: 0.8 }); }
     if (c.sb === 1 && tb >= BRISE_CASSE - 0.05 + c.dsb * 0.3) { c.sb = 2; son('cristalBrise', { pan, g: 0.8 }); } }
 }
-function briserCristaux() { if (vg.t >= 0 || vg.tc >= 0 || !vg.actifs.length || vg.casseT >= 0) return false; vg.casseT = 0; vg.sb = [0, 0]; for (const V of VID.brise) arreter(V); return true; }
+/* (Romain, 8 déc., 11 h 57 : « quand les cristaux sont censés se casser et tomber, il y en a certains qui disparaissent ») Le cristal qui casse
+   montre le film de son bris ; tant que ce film n'avait pas d'image, le cristal s'effaçait — sur une tablette qui joue déjà la vague et la
+   fournaise, le film d'un groupe peut tarder à partir : ses cristaux disparaissaient sans casser. Maintenant : il reste entier et ATTEND son
+   film (son horloge de bris s'arrête, le son aussi), on relance le film ; s'il n'est toujours pas là au bout d'ATTENTE_FILM, le cristal ÉCLATE
+   quand même — un éclat de lumière, des morceaux qui volent et retombent, le bruit du verre — au lieu de s'effacer en silence. */
+const ATTENTE_FILM = 1.2;
+function relancerV(V, dt) { if (window.__pilote) return; V.relance = (V.relance || 0) - dt; if (V.relance > 0) return; V.relance = 0.4; try { V.el.play().catch(() => {}); } catch (_) {} }
+function brisFilms(base, dt) {   // base : l'heure de bris de chaque groupe ; rend l'heure tenue (après l'attente) et si son film a une image
+  if (!vg.attB) vg.attB = [0, 0]; if (!vg.sansFilm) vg.sansFilm = [false, false]; if (!vg.eclatTb) vg.eclatTb = [0, 0];
+  const tbG = base.map((b, g) => b - vg.attB[g]), okB = [false, false];
+  for (let g = 0; g < 2; g++) {
+    const tb = tbG[g]; if (tb < 0 || tb >= BRISE_FIN + 0.1 || vg.sansFilm[g]) continue;
+    okB[g] = !(window.__filmMuet && window.__filmMuet[g]) && jouerV(VID.brise[g], tb, true);   // (__filmMuet : pour les essais, un film qui ne part pas)
+    if (okB[g] || !vg.actifs.some(c => c.grp === g && (c.etat === 'plante' || c.etat === 'brise'))) continue;
+    if (vg.attB[g] < ATTENTE_FILM) { vg.attB[g] += dt; tbG[g] = base[g] - vg.attB[g]; relancerV(VID.brise[g], dt); }
+    else { vg.sansFilm[g] = true; vg.eclatTb[g] = tbG[g]; eclaterSansFilm(g); }
+  }
+  return { tbG, okB };
+}
+function eclaterSansFilm(g) {
+  vg.statB = (vg.statB || 0) + 1;
+  for (const c of vg.actifs) {
+    if (c.grp !== g || (c.etat !== 'plante' && c.etat !== 'brise')) continue;
+    c.etat = 'brise'; c.casse = true; c.sb = 2; c.dsb = c.dsb ?? 0;
+    const pan = clamp((c.x - 10.6) / 12, -0.75, 0.75); son('cristalBrise', { pan, g: 0.8 });
+    const l = prendre(LUM_CR[c.cl || 0], 30, 6); if (l) { l.position.copy(G(c.x, c.y + 0.5, 1.0)); eclats.push({ lum: l, t: 0, vie: 0.4, I: 30 }); }
+    const k = new THREE.Color(LUM_CR[c.cl || 0]), col = [k.r, k.g, k.b];
+    for (let i = 0; i < 34; i++) { const a = Math.random() * 6.283, v = 0.8 + Math.random() * 2.6; etinc(c.x + (Math.random() - 0.5) * 0.5, c.y, 0.3 + Math.random() * 2.0, Math.cos(a) * v, Math.sin(a) * v * 0.5, 0.5 + Math.random() * 2.4, 0.6 + Math.random() * 0.7, 0.14 + Math.random() * 0.1, i % 4 ? col : C_BLANC, 9); }
+  }
+}
+function peindreBris(c, m, okB) {   // (le cristal qui casse : son film ; en attendant son film, entier ; sans film, il s'efface en éclatant)
+  if (okB[c.grp]) { m.t.value = VID.brise[c.grp].tex; m.op.value = 1; }
+  else if (vg.sansFilm && vg.sansFilm[c.grp]) { m.t.value = texPlante; m.op.value = Math.max(0, 1 - (c.tb - vg.eclatTb[c.grp]) / 0.25); }
+  else { m.t.value = texPlante; m.op.value = 1; }
+}
+function briserCristaux() { if (vg.t >= 0 || vg.tc >= 0 || !vg.actifs.length || vg.casseT >= 0) return false; vg.casseT = 0; vg.sb = [0, 0]; vg.attB = [0, 0]; vg.sansFilm = [false, false]; for (const V of VID.brise) arreter(V); return true; }
 function avancerBris(dt) {
   if (!(vg.casseT >= 0) || vg.t >= 0) return; vg.casseT += dt;
-  const tbG = [0, 1].map(g => vg.casseT - g * 0.35); sonsBris(tbG); const okB = tbG.map((tb, g) => tb >= 0 && tb < BRISE_FIN + 0.1 ? jouerV(VID.brise[g], tb, true) : false);
+  const { tbG, okB } = brisFilms([0, 1].map(g => vg.casseT - g * 0.35), dt); sonsBris(tbG);
   vg.actifs.forEach(c => {
     const m = c.mesh.material.uniforms, cra = fondMat.uniforms.cra.value[c.k]; c.tb = tbG[c.grp];
     if (c.etat === 'plante' && c.tb >= 0) c.etat = 'brise';
     if (c.etat === 'brise') {
-      if (okB[c.grp]) { m.t.value = VID.brise[c.grp].tex; m.op.value = 1; } else { m.t.value = texPlante; m.op.value = Math.max(0, 1 - Math.max(0, c.tb - 0.6) / 0.5); }
+      peindreBris(c, m, okB);
       cra.w = 1 - doux((c.tb - (BRISE_FIN - 0.55)) / 0.55);
       if (!c.casse && c.tb >= BRISE_CASSE - 0.35) { c.casse = true; const l = prendre(LUM_CR[c.cl || 0], 25, 6); if (l) { l.position.copy(G(c.x, c.y + 0.5, 1.0)); eclats.push({ lum: l, t: 0, vie: 0.35, I: 25 }); } }
       if (c.tb >= BRISE_FIN) { c.etat = 'fini'; nettoyer(c); }
@@ -2762,7 +2797,7 @@ function avancerVague(dt, t) {
   /* 4. les cristaux : les braises au bord de l'abri ; la vague passée, ils se brisent (vg.briseT0 : briseDes) — à l'heure du film de la vague,
      comme les dégâts : si le film prend du retard sur le téléphone, l'abri attend le feu */
   // (twv : l'heure des dégâts ; un abri ne tombe qu'après le feu sur lui)
-  const tB = twv, tbG = [0, 1].map(g => tB - (vg.briseT0 + g * 0.35)); sonsBris(tbG); const okB = tbG.map((tb, g) => tb >= 0 && tb < BRISE_FIN + 0.1 ? jouerV(VID.brise[g], tb, true) : false);
+  const tB = twv, { tbG, okB } = brisFilms([0, 1].map(g => tB - (vg.briseT0 + g * 0.35)), dt); sonsBris(tbG);
   vg.actifs.forEach(c => {
     const m = c.mesh.material.uniforms, cra = fondMat.uniforms.cra.value[c.k]; c.tb = tbG[c.grp];
     if (c.etat === 'plante' || c.etat === 'brise') {
@@ -2771,13 +2806,13 @@ function avancerVague(dt, t) {
     }
     if (c.etat === 'plante' && c.tb >= 0) c.etat = 'brise';
     if (c.etat === 'brise') {   // il se brise : ses morceaux tombent, restent un instant, disparaissent ; le cratère s'efface avec eux
-      if (okB[c.grp]) { m.t.value = VID.brise[c.grp].tex; m.op.value = 1; } else { m.t.value = texPlante; m.op.value = Math.max(0, 1 - Math.max(0, c.tb - 0.6) / 0.5); }   // (en attendant la première image du film, il reste là, entier ; sans film du tout, il s'efface)
+      peindreBris(c, m, okB);   // (en attendant la première image du film, il reste là, entier ; sans film au bout d'ATTENTE_FILM, il éclate quand même)
       cra.w = 1 - doux((c.tb - (BRISE_FIN - 0.55)) / 0.55);
       if (!c.casse && c.tb >= BRISE_CASSE - 0.35) { c.casse = true; const l = prendre(LUM_CR[c.cl || 0], 25, 6); if (l) { l.position.copy(G(c.x, c.y + 0.5, 1.0)); eclats.push({ lum: l, t: 0, vie: 0.35, I: 25 }); } }
       if (c.tb >= BRISE_FIN) { c.etat = 'fini'; nettoyer(c); }
     }
   });
-  if (tB > vg.briseT0 + 0.35 + BRISE_FIN + 0.05 && tw > FIN + ETEINT && vg.actifs.every(c => c.etat === 'fini')) {   // fini : plus de cristaux, le feu éteint
+  if (tB > vg.briseT0 + 0.35 + BRISE_FIN + 0.05 + Math.max(...(vg.attB || [0])) && tw > FIN + ETEINT && vg.actifs.every(c => c.etat === 'fini')) {   // fini : plus de cristaux, le feu éteint
     vg.t = -1; vg.lance = false; fondMat.uniforms.vague.value = 0; vg.actifs = []; fondMat.uniforms.cri.value.forEach(v => v.set(0, 0, 0, 0)); fondMat.uniforms.cratN.value = 0; vg.feuL.intensity = 0;
     for (const V2 of [...VID.impact, ...VID.brise, VID.four]) arreter(V2);
     if (videoEl) videoEl.pause();

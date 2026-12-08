@@ -1263,6 +1263,24 @@ Romain, par écrit, 16 h 14, après avoir rejoué la version de 15 h 49 : « La 
   préparé en cours de jeu) ; photos : `captures/retours-6dec/2-*.jpg`, `7-*.jpg`. **Pas vérifié** : sur un vrai téléphone ; la
   difficulté du deuxième tiers avec deux orbes (personne n'y a joué).
 
+### Les cristaux ne disparaissent plus sans casser (8 décembre ; en ligne à 12 h 14, version 1796728439-62a7)
+
+Romain, 11 h 57 : « Quand les cristaux sont censés se casser et tomber, il y en a certains qui disparaissent. T'as dû faire une erreur. »
+- **La cause** : un cristal qui casse montre le film de son bris (deux lecteurs, un par groupe de trois cristaux). Tant que ce film n'avait
+  pas encore d'image, le cristal s'effaçait en 0,5 s — prévu pour un appareil sans film. Depuis le 7 déc. à 22 h 47, les cristaux cassent
+  pendant la vague (et plus après) : la tablette joue alors en même temps la vague, la fournaise et les deux films de bris ; le film d'un
+  groupe peut tarder à partir, et ses trois cristaux disparaissaient sans casser. (Pas reproduit ici : sur l'ordinateur les films partent
+  toujours ; `essai_bris_reel.py` le confirme.)
+- **Le correctif** (`brisFilms`, `eclaterSansFilm`, `peindreBris`, `relancerV` ; dans la vague et sans vague) : tant que le film de son groupe
+  n'a pas d'image, le cristal reste entier et attend — son horloge de bris (et ses sons) s'arrête, le film est relancé toutes les 0,4 s ;
+  au bout de 1,2 s (`ATTENTE_FILM`) sans film, il éclate quand même : un éclat de lumière de sa couleur, 34 morceaux qui volent et
+  retombent, le bruit du verre, et il s'efface en 0,25 s. Plus jamais un cristal qui s'efface en silence.
+- **Vérifié** : `outils/essai_bris_sans_film.py` (un film qui ne part pas, `window.__filmMuet` : ses cristaux attendent 1,2 s puis éclatent,
+  l'autre groupe casse avec son film ; pareil sans vague ; sans souci de film, aucune attente ; aucun cristal ne s'efface sans casser),
+  `essai_bris_vague.py` et `essai_bris_reel.py 2 sans` (inchangés) ; photos `captures/bris-8dec/`. **Pas vérifié** sur la tablette de Romain.
+- ⚠ La page en ligne (`index.html`, mise par la conversation de la phase 2 du Pisteur) n'est pas exactement celle de GitHub : pas touchée,
+  seul `essai3d.js` a été remis en ligne.
+
 ### Le son de la réparation : moitié moins fort, trois sons différents (8 décembre ; en ligne à 10 h 19, version 1796721586-0823)
 
 Romain, 10 h 13 : « Le son de réparation, baisse-le de 50 %. » « Mets 2 ou 3 sons différents. »
