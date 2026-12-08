@@ -7,6 +7,15 @@ fin de la phase 2, les explosions de l'armure et la cinématique dès la grosse 
 30 s, la tempête d'éclairs, l'œil qui se ferme, la rune d'Odette, le deuxième combat qui part seul sur « Méfiez-vous du corbeau »). Détail
 ci-dessous (points 3 à 5) et Bible § 18.50. **Les sons de la phase 2 (Barde, Sage, Alchimiste) : Romain donnera la liste.**
 
+**9 déc., 0 h 30 (Romain, 8 déc., 23 h 45 : en paysage, « les jeux […] comme en 16/9. Et les boutons, ils sont pas bien sur les côtés du
+téléphone ») — en ligne en 1e6922d** : `#scene iframe` prend tout l'écran (avant : posé dans la zone sûre → deux bandes noires en paysage).
+Dans un cadre, `env(safe-area-inset-*)` vaut 0 : la coquille mesure les bords (`#sondeBords`, `window.E10_marges()`), et `pont.js`
+(`P.bords()`) remplace chaque `env(safe-area-inset-…)` de la page par sa valeur en pixels — règles des feuilles de style (`cssText`, l'original
+gardé dans une `WeakMap`), attributs `style` (oubliés si la page les change elle-même ensuite), ce qui est ajouté plus tard (`MutationObserver`,
+coupé 6 s après le GO) ; refait à chaque `resize` (le téléphone tourne ; la coquille rappelle aussi `P.bords()`), puis un `resize` envoyé à la
+page quand les bords ont changé (`P.recalage` évite la boucle). Essai : `essais/bords.py [héros…]` (une fausse encoche 47/47/21 px) →
+`/tmp/e10-bords/`.
+
 **23 h 20 (Romain, 22 h 35) — en ligne en 65b2cc8** :
 - **Un seul GO** : plus d'écran « Je suis prêt ! » (`ponts/essai.js` : `etat` = 'pret' dès l'armure, les sons et le moteur prêts ; le toucher
   du GO débloque les films). C'était lui, « le mini chargement et on revient sur la page de Go ». `parcours.py` vérifie « un seul bouton ».

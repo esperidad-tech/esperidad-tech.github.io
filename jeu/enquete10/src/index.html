@@ -16,8 +16,9 @@
 html,body{margin:0;height:100%;background:#05050b;color:#f4ecd8;font-family:Nunito,system-ui,sans-serif;overflow:hidden;
   -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #scene{position:fixed;inset:0;background:#000}
-#scene iframe{position:absolute;border:0;left:env(safe-area-inset-left);right:env(safe-area-inset-right);top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);
-  width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));background:#000}
+#scene iframe{position:absolute;border:0;left:0;top:0;width:100%;height:100%;background:#000}   /* (23 h 45 : tout l'écran ; les bords du téléphone sont donnés à la page par le pont) */
+#sondeBords{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .ecran{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px;box-sizing:border-box;
   background:radial-gradient(ellipse at 50% 40%,#1e1834,#05050b 75%);transition:opacity .45s}
 .ecran.on{display:flex}.ecran.part{opacity:0;pointer-events:none}
@@ -115,7 +116,7 @@ p{margin:0;max-width:600px;font-size:clamp(16px,3.4vw,21px);line-height:1.35;opa
 </style>
 </head>
 <body>
-<div id="scene"></div>
+<div id="scene"></div><div id="sondeBords"></div>
 <div id="cine"></div>
 
 <section class="ecran on" id="accueil">
@@ -360,6 +361,15 @@ setInterval(function () {
   if (P.fini && !c.fini) { c.fini = true; finPhase(c); }
 }, 200);
 $('passer').onclick = function () { var P = pontDe(E.cadre); if (P && !E.cadre.fini) P.passer(); };
+/* (Romain, 23 h 45 : en paysage, les jeux « comme en 16/9 », les boutons pas contre les bords) les bords du téléphone (l'encoche, les coins
+   ronds, la barre du bas), mesurés ici et donnés aux pages par leur pont : dans un cadre, le téléphone ne les leur dit pas */
+window.E10_marges = function () {
+  var s = getComputedStyle($('sondeBords'));
+  return { top: parseFloat(s.paddingTop) || 0, right: parseFloat(s.paddingRight) || 0, bottom: parseFloat(s.paddingBottom) || 0, left: parseFloat(s.paddingLeft) || 0 };
+};
+addEventListener('resize', function () {   // (on tourne le téléphone : la page du combat replace ses boutons)
+  setTimeout(function () { var P = pontDe(E.cadre); try { if (P && P.bords) P.bords(); } catch (x) {} }, 350);
+});
 window.E10_finPage = function () {   // (appelé par le pont dès la fin d'une page : la coupe sur la cinématique tombe sans attendre)
   var c = E.cadre, P = pontDe(c); if (!c || c.fini || !c.go || !P || !P.fini) return;
   c.fini = true; setTimeout(function () { finPhase(c); }, 0);
