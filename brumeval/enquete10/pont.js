@@ -85,6 +85,68 @@
   P.garder = function (cle, maj) { try { var o = JSON.parse(localStorage.getItem(cle) || '{}'); for (var k in maj) o[k] = maj[k]; localStorage.setItem(cle, JSON.stringify(o)); } catch (e) {} };
   P.progres = function () { try { return P.adaptateur ? Math.max(0, Math.min(1, +P.adaptateur.progres() || 0)) : 0; } catch (e) { return 0; } };
   P.etat = function () { try { return P.adaptateur ? P.adaptateur.etat() : 'charge'; } catch (e) { return 'charge'; } };
+  /* ---- (Romain, 8 déc., 23 h 45 : « quand je mets sur plein écran et que je tourne l'écran en mode paysage […] j'ai pas le jeu en plein
+     écran […] Ils sont comme en 16/9. Et les boutons, ils sont pas bien sur les côtés du téléphone ») les bords du téléphone ----
+     Avant, la coquille posait la page DANS la zone sûre (sans l'encoche, les coins ronds, la barre du bas) : en paysage, deux bandes noires
+     sur les côtés. Maintenant la page prend tout l'écran ; mais dans un cadre, le téléphone ne lui dit pas où sont ses bords
+     (env(safe-area-inset-*) y vaut 0). Alors on recopie ceux de la coquille (E10_marges, mesurés chez elle) : chaque
+     env(safe-area-inset-…) des styles de la page devient sa vraie valeur en pixels — ses feuilles de style, les styles posés sur ses
+     éléments, ceux qu'elle ajoute plus tard ; et de nouveau quand on tourne le téléphone. Ses boutons se placent donc comme s'ils
+     étaient seuls, contre les bords, sans passer sous l'encoche. */
+  var ORIG = typeof WeakMap === 'function' ? new WeakMap() : null, M0 = null;
+  function marges() { try { return window.parent !== window && window.parent.E10_marges ? window.parent.E10_marges() : null; } catch (e) { return null; } }
+  function remplacer(t, m) { return t.replace(/env\(\s*safe-area-inset-(top|right|bottom|left)\s*(,[^()]*(\([^()]*\))*[^()]*)?\)/g, function (_, c) { return (m[c] || 0) + 'px'; }); }
+  function regles(liste, m) {
+    for (var i = 0; i < liste.length; i++) {
+      var r = liste[i];
+      if (r.cssRules && !r.style) { try { regles(r.cssRules, m); } catch (e) {} continue; }
+      if (!r.style) continue;
+      var o = ORIG.get(r); if (o === undefined) { o = r.style.cssText.indexOf('safe-area-inset') >= 0 ? r.style.cssText : null; ORIG.set(r, o); }
+      if (o) r.style.cssText = remplacer(o, m);
+    }
+  }
+  function element(el, m) {
+    if (!el.getAttribute) return;
+    var s = el.getAttribute('style') || '', o = ORIG.get(el);
+    if (s.indexOf('safe-area-inset') >= 0) { o = { orig: s, ecrit: null }; ORIG.set(el, o); }   // (un style neuf, posé par la page)
+    else if (o && s !== o.ecrit) { ORIG.delete(el); return; }   // (la page a changé ce style elle-même depuis : on la laisse faire)
+    if (o) { var n = remplacer(o.orig, m); o.ecrit = n; if (n !== s) el.setAttribute('style', n); }
+  }
+  var cleBords = '';
+  P.bords = function () {
+    if (!ORIG) return; var m = marges(); if (!m) return; M0 = m;
+    var f = document.styleSheets;
+    for (var i = 0; i < f.length; i++) { try { regles(f[i].cssRules, m); } catch (e) {} }   // (une feuille d'ailleurs : illisible, on passe)
+    var els = document.querySelectorAll('[style]'); for (var j = 0; j < els.length; j++) element(els[j], m);
+    // les bords ont changé : la page se remet en place (certaines mesurent les bords en JavaScript, à chaque « resize »)
+    var cle = [m.top, m.right, m.bottom, m.left].join(',');
+    if (cle !== cleBords) { cleBords = cle; P.recalage = true; try { window.dispatchEvent(new Event('resize')); } catch (e) {} P.recalage = false; }
+  };
+  (function () {
+    if (!ORIG || window.parent === window) return;
+    var prevu = 0, plusTard = function () { if (!prevu) prevu = setTimeout(function () { prevu = 0; P.bords(); }, 60); };
+    try {
+      // (le combat parti depuis 6 s, on ne regarde plus : rien ne doit coûter pendant qu'on joue ; tourner le téléphone recale quand même, plus bas)
+      var guet = setInterval(function () { if (P.parti && performance.now() - (P.goT || 0) > 6000) { clearInterval(guet); try { obs.disconnect(); } catch (e) {} } }, 1000);
+      var obs = new MutationObserver(function (l) {
+        for (var i = 0; i < l.length; i++) {
+          var x = l[i];
+          if (x.type === 'attributes') { var s = x.target.getAttribute && x.target.getAttribute('style'); if (s && s.indexOf('safe-area-inset') >= 0) { if (M0) element(x.target, M0); else plusTard(); } }
+          else for (var k = 0; k < x.addedNodes.length; k++) {   // (seulement ce qui compte : une feuille de style, ou un élément qui parle des bords)
+            var n = x.addedNodes[k]; if (n.nodeType !== 1) continue;
+            if (n.tagName === 'STYLE' || n.tagName === 'LINK') { plusTard(); continue; }
+            if (!M0) continue;
+            element(n, M0);
+            if (n.firstElementChild) { var d = n.querySelectorAll('[style*="safe-area-inset"]'); for (var z = 0; z < d.length; z++) element(d[z], M0); }
+          }
+        }
+      }); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'], childList: true, subtree: true });
+    } catch (e) {}
+    P.quand(P.bords); addEventListener('load', P.bords);
+    [400, 1500, 4000].forEach(function (t) { setTimeout(P.bords, t); });
+    addEventListener('resize', function () { if (P.recalage) return; setTimeout(P.bords, 50); setTimeout(P.bords, 400); });   // (on a tourné le téléphone : les bords changent)
+  })();
+
   /* (8 déc., 21 h 08) ce qui manque encore, en une ligne (montré par la coquille quand le chargement ne bouge plus) */
   P.diag = function () { try { return P.adaptateur && P.adaptateur.diag ? String(P.adaptateur.diag() || '') : ''; } catch (e) { return 'diag : ' + e; } };
 
