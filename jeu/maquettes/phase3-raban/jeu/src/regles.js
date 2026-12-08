@@ -25,7 +25,7 @@ var REG = {
   saut: {L: 3, dur: 0.32, recharge: 1.5},     // (R) le saut de la phase 2
   bouclier: {dure: 5},                        // (R) 3 s ; la recharge est dans les réglages (10 s de base) — (v7) 5 s : la boule est criée 2 s plus tôt, le bouclier levé au cri doit encore tenir à l'impact
   bouge: 0.25,                                // (C) au-delà de ce petit coup de pouce, on bouge (et le sort est coupé)
-  mort: {attente: 15, intouchable: 3},        // (R, 7 déc. 14 h 14) on revient tout seul après 15 s (avant : 10) ; (C) 3 s intouchable        // (R) on revient tout seul après 10 s ; (C) 3 s intouchable
+  mort: {attente: 20, intouchable: 3},        // (R, 8 déc. 11 h 19 : « un timer de 20 secondes ») on revient tout seul après 20 s (avant : 15, et 10 encore avant) ; (C) 3 s intouchable — (R, 7 déc. 14 h 14) 15 s        // (R) on revient tout seul après 10 s ; (C) 3 s intouchable
   eclair: {tous: 2, montre: 0.55, tambour: 0.45},   // (R) des éclairs en permanence ; (C) un toutes les 2 s, 0,45 s pendant le tambour
   combat1: {tenir: 60, tambour: 10},          // (R) une minute, puis 10 s de tambour, et tout le monde tombe
   film: 8,                                    // (C) le film d'Odette, avant le bouton jaune

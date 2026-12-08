@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 var P3 = window.P3, REG = P3.REG, Dessin = window.Dessin;
-var VERSION = 'contre Raban, version 14 : le corbeau tue d\'un coup (8 décembre)';
+var VERSION = 'contre Raban, version 14 : le corbeau tue d\'un coup, 20 s à terre, « Recommencer » (8 décembre)';
 var $ = function (id) { return document.getElementById(id); };
 var cv = $('c'), ctx = cv.getContext('2d');
 var S = null, pause = false, finMontree = false, fige = false, enJeu = false;
@@ -341,6 +341,11 @@ function montrerJaune(txt, ferme, fn) { $('bJaune').textContent = txt; $('bJaune
 function cacherJaune() { $('jaune').classList.remove('on'); apresJaune = null; }
 $('bJaune').addEventListener('pointerdown', function (e) { e.preventDefault(); audio(); var fn = apresJaune; cacherJaune(); fige = false; if (fn) fn(); });
 $('bJauneFerme').addEventListener('pointerdown', function (e) { e.preventDefault(); var depart = fige; cacherJaune(); if (depart && S && S.T === 0 && !S.seul) { enJeu = false; fige = false; $('debut').classList.add('on'); } });
+// (v14, R) à terre : « Recommencer » = reprendre au dernier point de reprise (toutes les 30 s), comme ↺ ; à quatre tablettes, tout le monde ensemble au bouton jaune
+$('bRecomMort').addEventListener('pointerdown', function (e) {
+  e.preventDefault(); audio(); if (!S || S.combat !== 2 || S.etat !== 'combat') return;
+  montrerJaune('GO', true, function () { P3.reprendre(S); caler(); });
+});
 $('bReprise').addEventListener('pointerdown', function (e) {
   e.preventDefault(); if (!S || S.combat !== 2 || S.etat !== 'combat') { refus($('bReprise')); return; }
   // (R) quand les quatre sont à terre : chacun touche ↺, puis tous ensemble le gros bouton jaune ; la tablette revient toute seule au dernier point de reprise
@@ -379,6 +384,7 @@ function majInterface() {
     cls(cd, 'crie', S.seul && P3.aRelayer(S, ro));   // mode seul : il y a quelque chose à lui crier
   }
   cls($('bReprise'), 'appel', !viv && S.seul && Object.keys(S.amis).every(function (r) { return S.amis[r].mort > 0; }));
+  cls($('bRecomMort'), 'on', !viv && enJeu && !finMontree && S.combat === 2 && S.etat === 'combat' && !$('jaune').classList.contains('on'));   // (v14) à terre : « Recommencer »
 }
 
 /* ---------- la pause, les réglages ---------- */

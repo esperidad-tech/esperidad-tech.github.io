@@ -65,6 +65,10 @@ button{font-family:inherit;cursor:pointer;touch-action:none;color:inherit}
 #bPause{right:calc(1.2vh + env(safe-area-inset-right))}
 #bReprise{right:calc(1.2vh + 3.1rem + env(safe-area-inset-right))}
 #bReprise.appel{background:#ffd23a;color:#111}
+/* (v14, R 8 déc. 11 h 19 : « quand on meurt, il faut aussi un bouton un peu plus en bas, un bouton recommencer ») : sous le compte à rebours */
+#bRecomMort{position:fixed;left:50%;bottom:calc(14vh + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;display:none}
+#bRecomMort.on{display:block}
+#bRecomMort:active{transform:translateX(-50%) translateY(.15em)}
 /* les écrans */
 .voile{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,6,14,.94);padding:max(.8em,env(safe-area-inset-top)) 1em max(.8em,env(safe-area-inset-bottom));overflow-y:auto;z-index:8}
 .voile.on{display:flex}
@@ -116,6 +120,7 @@ button{font-family:inherit;cursor:pointer;touch-action:none;color:inherit}
 <div id="groupe"></div>
 <div id="symboles"></div>
 <button class="coin" id="bReprise" aria-label="On reprend">↺</button>
+<button class="jaune" id="bRecomMort">Recommencer</button>
 <button class="coin" id="bPause" aria-label="Pause"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="3" y="2" width="4" height="14" rx="1.5" fill="#fff"/><rect x="11" y="2" width="4" height="14" rx="1.5" fill="#fff"/></svg></button>
 <!-- le gros bouton jaune pour repartir tous ensemble (« 3, 2, 1 ») : au départ, après le film d'Odette, et pour « On reprend » -->
 <div id="jaune"><button class="jaune go" id="bJaune">GO</button><button class="gris ferme" id="bJauneFerme" aria-label="Fermer">✕</button></div>
@@ -185,7 +190,7 @@ var REG = {
   saut: {L: 3, dur: 0.32, recharge: 1.5},     // (R) le saut de la phase 2
   bouclier: {dure: 5},                        // (R) 3 s ; la recharge est dans les réglages (10 s de base) — (v7) 5 s : la boule est criée 2 s plus tôt, le bouclier levé au cri doit encore tenir à l'impact
   bouge: 0.25,                                // (C) au-delà de ce petit coup de pouce, on bouge (et le sort est coupé)
-  mort: {attente: 15, intouchable: 3},        // (R, 7 déc. 14 h 14) on revient tout seul après 15 s (avant : 10) ; (C) 3 s intouchable        // (R) on revient tout seul après 10 s ; (C) 3 s intouchable
+  mort: {attente: 20, intouchable: 3},        // (R, 8 déc. 11 h 19 : « un timer de 20 secondes ») on revient tout seul après 20 s (avant : 15, et 10 encore avant) ; (C) 3 s intouchable — (R, 7 déc. 14 h 14) 15 s        // (R) on revient tout seul après 10 s ; (C) 3 s intouchable
   eclair: {tous: 2, montre: 0.55, tambour: 0.45},   // (R) des éclairs en permanence ; (C) un toutes les 2 s, 0,45 s pendant le tambour
   combat1: {tenir: 60, tambour: 10},          // (R) une minute, puis 10 s de tambour, et tout le monde tombe
   film: 8,                                    // (C) le film d'Odette, avant le bouton jaune
@@ -5752,7 +5757,7 @@ G.Dessin = {tout: tout, ROLES: ROLES, VILLAGEOIS: VILLAGEOIS, K: K, DESSUS: DESS
 (function () {
 'use strict';
 var P3 = window.P3, REG = P3.REG, Dessin = window.Dessin;
-var VERSION = 'contre Raban, version 14 : le corbeau tue d\'un coup (8 décembre)';
+var VERSION = 'contre Raban, version 14 : le corbeau tue d\'un coup, 20 s à terre, « Recommencer » (8 décembre)';
 var $ = function (id) { return document.getElementById(id); };
 var cv = $('c'), ctx = cv.getContext('2d');
 var S = null, pause = false, finMontree = false, fige = false, enJeu = false;
@@ -6090,6 +6095,11 @@ function montrerJaune(txt, ferme, fn) { $('bJaune').textContent = txt; $('bJaune
 function cacherJaune() { $('jaune').classList.remove('on'); apresJaune = null; }
 $('bJaune').addEventListener('pointerdown', function (e) { e.preventDefault(); audio(); var fn = apresJaune; cacherJaune(); fige = false; if (fn) fn(); });
 $('bJauneFerme').addEventListener('pointerdown', function (e) { e.preventDefault(); var depart = fige; cacherJaune(); if (depart && S && S.T === 0 && !S.seul) { enJeu = false; fige = false; $('debut').classList.add('on'); } });
+// (v14, R) à terre : « Recommencer » = reprendre au dernier point de reprise (toutes les 30 s), comme ↺ ; à quatre tablettes, tout le monde ensemble au bouton jaune
+$('bRecomMort').addEventListener('pointerdown', function (e) {
+  e.preventDefault(); audio(); if (!S || S.combat !== 2 || S.etat !== 'combat') return;
+  montrerJaune('GO', true, function () { P3.reprendre(S); caler(); });
+});
 $('bReprise').addEventListener('pointerdown', function (e) {
   e.preventDefault(); if (!S || S.combat !== 2 || S.etat !== 'combat') { refus($('bReprise')); return; }
   // (R) quand les quatre sont à terre : chacun touche ↺, puis tous ensemble le gros bouton jaune ; la tablette revient toute seule au dernier point de reprise
@@ -6128,6 +6138,7 @@ function majInterface() {
     cls(cd, 'crie', S.seul && P3.aRelayer(S, ro));   // mode seul : il y a quelque chose à lui crier
   }
   cls($('bReprise'), 'appel', !viv && S.seul && Object.keys(S.amis).every(function (r) { return S.amis[r].mort > 0; }));
+  cls($('bRecomMort'), 'on', !viv && enJeu && !finMontree && S.combat === 2 && S.etat === 'combat' && !$('jaune').classList.contains('on'));   // (v14) à terre : « Recommencer »
 }
 
 /* ---------- la pause, les réglages ---------- */

@@ -8911,6 +8911,11 @@ les autres attaques, quand on clique dessus, ça fait rien. Mais dès qu'il est 
 contre une zone, ni contre le corbeau, ni contre un rebond ; contre la boule qui me vise, oui) ; `parties=6` : 6 gagnées. **Pas vérifié** : un vrai
 téléphone.
 
-**Version 14 (8 décembre, 11 h 18 → 11 h 25 ; en ligne, version `1796725150-918b`)** — Romain : « **je préfère qu'on one-shot plutôt que 60 dégâts** ».
+**Version 14 (8 décembre, 11 h 18 → 11 h 30 ; en ligne, version `1796725247-ab65`)** — Romain : « **je préfère qu'on one-shot plutôt que 60 dégâts** ».
 **RÈGLE (R)** : **le piqué du corbeau tue d'un coup**, comme les grosses zones (on voit « −100 » ou ce qui restait). Les robots pris dans un rond
 tombent aussi (un tiers s'en sortent par chance, comme pour les zones). Aux robots : 6 parties gagnées sur 6 (5 min 40 à 8 min 15).
+Puis (R, 11 h 19 : « un timer de 20 secondes. Et quand on meurt, il faut aussi un bouton un peu plus en bas, un bouton recommencer ») :
+**à terre, on revient tout seul au bout de 20 s** (avant 15) ; **sous le compte à rebours, un bouton jaune « Recommencer »** : il reprend au dernier
+point de reprise (toutes les 30 s ; le même que ↺ en haut à droite ; à quatre tablettes, tout le monde ensemble au gros bouton jaune).
+**Choix de Claude (C)** : « Recommencer » reprend au dernier point de reprise, pas au début du combat (le « Recommencer » du menu pause, lui,
+refait tout le combat) ; à changer si Romain voulait tout reprendre du début.

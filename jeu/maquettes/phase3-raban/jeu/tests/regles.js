@@ -85,7 +85,8 @@ function verif() {
   // la mort dure 15 s (R, 7 déc.) ; on ne tape pas le code mort
   S = S0(); S.h.x = L.x; S.h.y = L.y + 1; while (S.T < z.tI + 0.1) P3.pas(S, 0.05, null);
   non(!P3.taper(S, 'barde', S.symboles.barde), 'on ne tape pas le code quand on est mort');
-  for (k = 0; k < 301; k++) P3.pas(S, 0.05, null); non(P3.vivant(S), 'on revient au bout de 15 s');
+  for (k = 0; k < 301; k++) P3.pas(S, 0.05, null); non(!P3.vivant(S), '(v14) toujours à terre au bout de 15 s');
+  for (k = 0; k < 100; k++) P3.pas(S, 0.05, null); non(P3.vivant(S), '(v14, R) on revient au bout de 20 s');
   // une méga attaque sur moi : sans bouclier je tombe ; avec, non
   var m = P3.suite(47).megas.filter(function (x) { return x.cible === 'sage'; })[0];
   S = S0(); S.T = m.tA - 0.5; S.vus = {}; P3.pas(S, 0.01, null);

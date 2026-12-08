@@ -65,6 +65,10 @@ button{font-family:inherit;cursor:pointer;touch-action:none;color:inherit}
 #bPause{right:calc(1.2vh + env(safe-area-inset-right))}
 #bReprise{right:calc(1.2vh + 3.1rem + env(safe-area-inset-right))}
 #bReprise.appel{background:#ffd23a;color:#111}
+/* (v14, R 8 déc. 11 h 19 : « quand on meurt, il faut aussi un bouton un peu plus en bas, un bouton recommencer ») : sous le compte à rebours */
+#bRecomMort{position:fixed;left:50%;bottom:calc(14vh + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;display:none}
+#bRecomMort.on{display:block}
+#bRecomMort:active{transform:translateX(-50%) translateY(.15em)}
 /* les écrans */
 .voile{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,6,14,.94);padding:max(.8em,env(safe-area-inset-top)) 1em max(.8em,env(safe-area-inset-bottom));overflow-y:auto;z-index:8}
 .voile.on{display:flex}
@@ -116,6 +120,7 @@ button{font-family:inherit;cursor:pointer;touch-action:none;color:inherit}
 <div id="groupe"></div>
 <div id="symboles"></div>
 <button class="coin" id="bReprise" aria-label="On reprend">↺</button>
+<button class="jaune" id="bRecomMort">Recommencer</button>
 <button class="coin" id="bPause" aria-label="Pause"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="3" y="2" width="4" height="14" rx="1.5" fill="#fff"/><rect x="11" y="2" width="4" height="14" rx="1.5" fill="#fff"/></svg></button>
 <!-- le gros bouton jaune pour repartir tous ensemble (« 3, 2, 1 ») : au départ, après le film d'Odette, et pour « On reprend » -->
 <div id="jaune"><button class="jaune go" id="bJaune">GO</button><button class="gris ferme" id="bJauneFerme" aria-label="Fermer">✕</button></div>

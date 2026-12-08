@@ -8,8 +8,8 @@ Romain, à la voix, 9 h 55 : « je veux vraiment que les 4 phases 2 soient reli�
 - **Côté Pisteur** : la nappe et la danse à l'heure de la partition (l'heure vraie, pas le temps du jeu) ; la console attend leurs symboles ; armure cassée → `PH2.etat = 'amis'` (tout figé : `pasDeJeu` ne fait rien) + panneau `#p2code` (code, 🔊, GO) → `p2Go` → transfo 2,2 s ; départ « 👥 À quatre / 🧍 Essai tout seul » (`#p2mode`) ; la vidéo de lave telle quelle + rideau (`feu.json` : `T0`, `S1`, `K`, `rideau` ; `src/fond-p2.py` : `p2onde`, `p2rid`) ; Grosbec abîmé (`armure2/3.json`, `A.peaux`). `construire.py` remplace `sons.js` de l'essai par un module vide (le Pisteur a ses sons). Essais : `tests/p2regles.py` (40/40), `tests/p2synchro.py` (les deux pages pas à pas).
 - **⚠ À juger par Romain** : une vague toutes les 21 à 29 s ; le hasard du jour (rejouer le même jour : mêmes codes) ; à quatre / essai seul sur chaque tablette. **Ne rien construire de plus sans son go.**
 
-**8 décembre, 11 h 25 — PHASE 3 CONTRE RABAN, VERSION 14 : EN LIGNE** (version `1796725150-918b`) — Romain (11 h 18) : « je préfère qu'on one-shot plutôt que
-60 dégâts » → **le piqué du corbeau tue d'un coup** (`regles.js` : `mourir(S, 'corbeau')` ; robots : mort sauf un tiers de chance). Bible § 18.40 (fin).
+**8 décembre, 11 h 30 — PHASE 3 CONTRE RABAN, VERSION 14 : EN LIGNE** (version `1796725247-ab65`) — Romain (11 h 18) : « je préfère qu'on one-shot plutôt que
+60 dégâts » → **le piqué du corbeau tue d'un coup** (`regles.js` : `mourir(S, 'corbeau')` ; robots : mort sauf un tiers de chance). ; puis (11 h 19) **20 s à terre** (`REG.mort.attente`) et **un bouton jaune « Recommencer » sous le compte à rebours** (`#bRecomMort` : reprend au dernier point de reprise, comme ↺). Bible § 18.40 (fin).
 
 **8 décembre, 10 h 30 — PHASE 3 CONTRE RABAN, VERSION 13 : EN LIGNE, PAS ENCORE JOUÉE** — même adresse (version `1796722254-96d3`). Romain (10 h 23) :
 **jamais trois fois de suite au même endroit** (zones, piqués, boule) ; **le bouclier seulement contre la boule** (quand elle me vise ; sinon le bouton ne
