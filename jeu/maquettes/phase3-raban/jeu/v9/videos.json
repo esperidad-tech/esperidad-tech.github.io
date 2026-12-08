@@ -1,0 +1,53 @@
+{
+ "piques": {
+  "lanterne": {
+   "frappe": 1.0,
+   "duree": 6.017,
+   "coupe": 1.042
+  },
+  "statue": {
+   "frappe": 1.0,
+   "duree": 5.058,
+   "coupe": 1.458
+  },
+  "fontaine": {
+   "frappe": 1.0,
+   "duree": 4.558,
+   "coupe": 2.083
+  },
+  "arbre": {
+   "frappe": 1.0,
+   "duree": 4.85,
+   "coupe": 1.333
+  }
+ },
+ "cristal": {
+  "forme": {
+   "debut": 0.583,
+   "ferme": 3.25,
+   "bascule": 4.9,
+   "taille": 2.412,
+   "y": 0.936,
+   "centre": [
+    0.505,
+    0.545
+   ],
+   "duree": 5.042
+  },
+  "tenu": {
+   "de": 3.6,
+   "entree": 1.3
+  },
+  "casse": {
+   "eclat": 2.833,
+   "avant": 0.12,
+   "duree": 5.042,
+   "taille": 2.628,
+   "y": 0.992,
+   "centre": [
+    0.5,
+    0.5
+   ]
+  }
+ }
+}

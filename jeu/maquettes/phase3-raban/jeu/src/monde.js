@@ -16,6 +16,7 @@ import { Boucliers } from './bouclier3d.js';
 import { AuraRaban } from './raban-aura.js';
 import { marquerParties, dorerCorps, eteindreRouge, coucheOr, Paillettes, majOr } from './raban-or.js';
 import { Cristal } from './cristal3d.js';
+import CT from '../v9/videos.json';   // (v10) les temps des vidéos du corbeau et du cristal (v9/preparer.py)
 
 const MARGE_Q = (window.P3 && window.P3.REG.cristal ? window.P3.REG.cristal.marge : 0.8).toFixed(2);
 const IW = 6348, IH = 2688, HAUT = 883, F = 4800,   // HAUT : le ciel ajouté au-dessus de la peinture (Nano Banana, pour que Raban tienne dans l'écran)
@@ -105,13 +106,14 @@ const fondU = {
   uFond: { value: null }, uPlace: { value: new THREE.Vector3() }, uRes: { value: new THREE.Vector2(1, 1) }, uDpr: { value: 1 }, uT: { value: 0 },
   uVeines: { value: 0 }, uFrappe: { value: 0 }, uVid: { value: null }, uVidOn: { value: 0 }, uVidA: { value: new THREE.Vector4(0.3456743, 0.0019105, -12.8444619, -1.2971751) },
   uVidT: { value: new THREE.Vector2(2206, 946) }, uRef: { value: null }, uLueur: { value: new THREE.Vector4(0, 0, 1, 0) }, uEcran: { value: new THREE.Vector2(1, 1) }, uSur: { value: new THREE.Vector4(0, 0, 0, 0) }, uGris: { value: 0 }, uFlash: { value: 0 }, uRouge: { value: 0 },
-  uCorb: { value: new THREE.Vector4(-1, -1, 0, 0) }   // (v9) le corbeau : les quarts visés (deux au plus), l'avertissement (chez le prisonnier), la frappe (partout)
+  uCorb: { value: new THREE.Vector4(-1, -1, 0, 0) },   // (v9) le corbeau : les quarts visés (deux au plus), l'avertissement (chez le prisonnier), la frappe (partout)
+  uQa: { value: null }, uQaR: { value: null }, uQb: { value: null }, uQbR: { value: null }, uQv: { value: new THREE.Vector4(0, 0, -1, -1) }   // (v10) les vidéos du piqué : A et B (dédoublé), leur force, leur quart
 };
 const fondMat = new THREE.ShaderMaterial({
   uniforms: fondU, depthTest: false, depthWrite: false, toneMapped: false,
   vertexShader: 'varying vec2 vE; void main(){ vE = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }',
   fragmentShader: `
-    uniform sampler2D uFond, uVid, uRef; uniform vec3 uPlace; uniform vec2 uRes, uVidT; uniform float uDpr, uT, uVeines, uFrappe, uVidOn, uGris, uFlash, uRouge;
+    uniform sampler2D uFond, uVid, uRef, uQa, uQaR, uQb, uQbR; uniform vec4 uQv; uniform vec3 uPlace; uniform vec2 uRes, uVidT; uniform float uDpr, uT, uVeines, uFrappe, uVidOn, uGris, uFlash, uRouge;
     uniform vec4 uVidA, uSur, uLueur, uCorb; uniform vec2 uEcran; varying vec2 vE;
     const float IW = ${IW}.0, IH = ${IH}.0, HAUT = ${HAUT}.0, F = ${F}.0, CX = ${CX}.0, CY = ${CY}.0, HC = ${HC}, CP = ${Math.cos(PITCH).toFixed(6)}, SP = ${Math.sin(PITCH).toFixed(6)};
     float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -120,6 +122,13 @@ const fondMat = new THREE.ShaderMaterial({
     float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * bruit(p); p *= 2.03; a *= 0.5; } return s; }
     vec3 lin(vec3 c){ return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
     // (v9) la distance (en mètres) entre un point du sol et un quart de la salle (0 dedans) : coupée par la bande d'or (X = 0) et le bord du temple (Z = -13,7)
+    // (v10) le masque d'une vidéo de piqué : son quart (et un peu autour) ; devant, ce qui monte (le corbeau, le dôme) se projette vers le fond :
+    // on y est plus large ; le ciel (pas de sol) est gardé
+    float masqueQ(vec2 G, float sol, float q){ if (sol < 0.5) return 1.0; float dx = (q > 0.5 && q < 2.5) ? max(0.0, -G.x) : max(0.0, G.x);
+      float dy = q < 1.5 ? max(0.0, G.y + 13.7) : max(0.0, -13.7 - G.y) * 0.35; float d = length(vec2(dx, dy)); return 1.0 - smoothstep(${MARGE_Q} + 0.2, ${MARGE_Q} + 1.6, d); }
+    vec3 videoQ(sampler2D V, sampler2D R, vec2 uv, float force, vec3 col, float m0){
+      vec3 v = lin(texture2D(V, uv).rgb), r0 = texture2D(R, uv).rgb; float dd = max(abs(v.r - r0.r), max(abs(v.g - r0.g), abs(v.b - r0.b)));
+      return mix(col, v, smoothstep(0.035, 0.11, dd) * m0 * force); }
     float horsQ(vec2 G, float q){ float dx = (q > 0.5 && q < 2.5) ? max(0.0, -G.x) : max(0.0, G.x); float dy = q < 1.5 ? max(0.0, G.y + 13.7) : max(0.0, -13.7 - G.y); return length(vec2(dx, dy)); }
     void main(){
       vec2 css = vec2(vE.x, 1.0 - vE.y) * uEcran;
@@ -158,7 +167,8 @@ const fondMat = new THREE.ShaderMaterial({
         vec2 vp = vec2(uVidA.x * p.x + uVidA.y * p.y + uVidA.z, -uVidA.y * p.x + uVidA.x * p.y + uVidA.w);
         vec2 uvv = vec2(vp.x / uVidT.x, 1.0 - vp.y / uVidT.y);
         float dedans = step(0.0, uvv.x) * step(uvv.x, 1.0) * step(0.0, uvv.y) * step(uvv.y, 1.0)
-                     * smoothstep(0.0, 0.1, vp.y / uVidT.y);   // (v5) le haut de la vidéo s'efface doucement dans le ciel : les tornades et les ailes du corbeau ne sont jamais coupées net
+                     * smoothstep(0.0, 0.1, vp.y / uVidT.y)   // (v5) le haut de la vidéo s'efface doucement dans le ciel : les tornades et les ailes du corbeau ne sont jamais coupées net
+                     * smoothstep(0.0, 0.05, uvv.x) * smoothstep(1.0, 0.95, uvv.x) * smoothstep(0.0, 0.05, uvv.y);   // (v10, R : « sur grand écran, on voit les bordures ») les côtés et le bas aussi
         uvv = clamp(uvv, 0.0, 1.0);
         vec3 v = lin(texture2D(uVid, uvv).rgb), r0 = texture2D(uRef, uvv).rgb;   // (la vidéo : à décoder nous-mêmes ; la première image l'est déjà)
         float dd = max(abs(v.r - r0.r), max(abs(v.g - r0.g), abs(v.b - r0.b)));
@@ -172,6 +182,16 @@ const fondMat = new THREE.ShaderMaterial({
         }
         col = mix(col, v, m * hors);   // (R, 7 déc. 19 h 08 : la vidéo telle quelle ; le rouge « repeint » de la v4 était moche — et lourd)
       }
+      // (v10, R 8 déc. 1 h 07 : « digne d'Hollywood… générer des vidéos ») LE PIQUÉ : la vidéo de ce quart (Seedance, faite sur la peinture), calée au pixel
+      // comme les grosses zones ; on n'en montre que ce qui change, et seulement sur son quart (et un peu autour)
+      if (uQv.x > 0.0 || uQv.y > 0.0) {
+        vec2 vq = vec2(uVidA.x * p.x + uVidA.y * p.y + uVidA.z, -uVidA.y * p.x + uVidA.x * p.y + uVidA.w);
+        vec2 uq = vec2(vq.x / uVidT.x, 1.0 - vq.y / uVidT.y);
+        float dq0 = step(0.0, uq.x) * step(uq.x, 1.0) * step(0.0, uq.y) * step(uq.y, 1.0) * smoothstep(0.0, 0.1, vq.y / uVidT.y)
+                  * smoothstep(0.0, 0.05, uq.x) * smoothstep(1.0, 0.95, uq.x) * smoothstep(0.0, 0.05, uq.y); uq = clamp(uq, 0.0, 1.0);
+        if (uQv.x > 0.0) col = videoQ(uQa, uQaR, uq, uQv.x, col, dq0 * masqueQ(G, sol, uQv.z));
+        if (uQv.y > 0.0) col = videoQ(uQb, uQbR, uq, uQv.y, col, dq0 * masqueQ(G, sol, uQv.w));
+      }
       // (v9, R) LE CORBEAU : chez le prisonnier, le quart visé rougit et palpite (lui seul le voit) ; partout, la frappe : l'énergie rouge couvre le quart
       // (et un peu autour : « le rond dépasse un peu »), bouillonne, puis s'éteint
       if (uCorb.z > 0.0 || uCorb.w > 0.0) {
@@ -181,10 +201,11 @@ const fondMat = new THREE.ShaderMaterial({
         float dedans = (1.0 - smoothstep(M - 0.15, M + 0.15, dq)) * salleC;
         if (uCorb.z > 0.0) {
           float k = uCorb.z, puls = 0.55 + 0.45 * sin(uT * (5.0 + 9.0 * k));
-          float bord = exp(-pow((dq - M) / 0.18, 2.0)) * salleC;
-          float rayures = smoothstep(0.55, 0.95, sin((G.x + G.y) * 3.2 - uT * 6.0)) * dedans;
-          col = mix(col, col * vec3(1.0, 0.32, 0.3), dedans * (0.5 + 0.3 * k));   // (le prisonnier doit le voir tout de suite : bien rouge, et de plus en plus)
-          col += vec3(1.0, 0.12, 0.08) * (dedans * (0.25 + 0.45 * k) * puls + bord * (1.5 + 1.0 * k) * puls + rayures * 0.15 * k);
+          float bord = exp(-pow((dq - M) / 0.18, 2.0)) * salleC * (0.7 + 0.6 * bruit(G * 4.0 + vec2(uT * 2.0, -uT * 3.0)));
+          // (v10, R : « les effets… pas jolis ») plus d'aplat : le sol assombri en rouge, et des veines d'énergie qui courent dedans (le prisonnier le voit tout de suite)
+          float veine = smoothstep(0.035, 0.0, abs(fbm(G * 0.9 + vec2(uT * 0.25, -uT * 0.4)) - 0.5)) * (0.6 + 0.4 * bruit(G * 3.0 - vec2(0.0, uT * 5.0)));
+          col = mix(col, col * vec3(0.95, 0.25, 0.25), dedans * (0.45 + 0.3 * k));
+          col += vec3(1.0, 0.1, 0.06) * dedans * (0.12 + 0.25 * k) * puls + vec3(1.0, 0.35, 0.25) * veine * dedans * (0.8 + 1.4 * k) + vec3(1.0, 0.15, 0.1) * bord * (1.3 + 1.0 * k) * puls;
         }
         if (uCorb.w > 0.0) {
           float f = uCorb.w, flam = fbm(G * 2.2 + vec2(0.0, -uT * 3.0)), coeur = fbm(G * 0.8 - vec2(uT, 0.0));
@@ -240,7 +261,7 @@ function charger(nom) {
   }));
   return cache[nom];
 }
-const NB_VIDEOS = 7;
+const NB_VIDEOS = 14;   // (v10) + les quatre piqués du corbeau, le cristal qui se forme, le cristal tenu (en boucle), le cristal qui éclate
 function video(src, boucle, compter = true, quand = null) {
   const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.loop = !!boucle; v.preload = 'auto';
   lire(src).then(b => {   // la vidéo entière est dans la tablette (un « blob ») : rien à attendre du réseau pendant le combat
@@ -292,7 +313,10 @@ function zonesNiv(n, compter) {
   });
   return z;
 }
-const VID = { get zone() { return ZN[nivZ].v; }, boule: video('boule.mp4', false), explosion: video('explosion.mp4', false), bouclier: video('impact-bouclier.mp4', false),
+// (v10) les quatre piqués (0 la lanterne, 1 la statue, 2 la fontaine, 3 l'arbre) : la vidéo et sa première image (pour ne montrer que ce qui change)
+const NOMS_Q = ['lanterne', 'statue', 'fontaine', 'arbre'];
+const QV = NOMS_Q.map(n => { const o = { v: video('corbeau-' + n + '.mp4', false), ref: null }; o.tex = texVideo(o.v); image('corbeau-' + n + '-ref.jpg', t => { o.ref = t; }); return o; });
+const VID = { cforme: video('cristal-forme.mp4', false), ctenu: (() => { const v = video('cristal-tenu.mp4', false); v.loop = true; return v; })(), ccasse: video('cristal-casse.mp4', false), get zone() { return ZN[nivZ].v; }, boule: video('boule.mp4', false), explosion: video('explosion.mp4', false), bouclier: video('impact-bouclier.mp4', false),
   colonne: video('colonne.mp4', true) };
 const ZONES_T = [{ eruption: 2.17, frappe: 3.95, fin: 6.9, duree: 8.0 }, { eruption: 2.25, frappe: 3.95, fin: 7.0, duree: 8.0 }, { eruption: 2.04, frappe: 3.75, fin: 6.7, duree: 8.0 }];
 let ZONE_T = ZONES_T[0];
@@ -333,15 +357,17 @@ let essaiLance = false;
 function lancerEssai() { if (!essaiLance && !ESSAI.fait && ZN[1].n >= 6 && pret.videos >= NB_VIDEOS) { essaiLance = true; fileAmorce = fileAmorce.then(() => essaiAppareil()); } }
 image('fond.jpg', t => { fondU.uFond.value = t; pret.fond = true; });
 // un effet filmé sur fond noir, posé dans la 3D : le noir retiré (ses noirs ne sont pas tout à fait noirs), un bord rond et très doux
-// (rien n'est jamais coupé net) ; teinte : la fumée grise devient rouge sombre
-function matEffet(tex, centre, force, rayon, teinte, energie) {
+// (rien n'est jamais coupé net) ; teinte : la fumée grise devient rouge sombre ; bords : [bas, haut, côtés] (la part de l'image qui s'efface)
+function matEffet(tex, centre, force, rayon, teinte, energie, bords) {
+  const B = bords || [0.08, 0.14, 0.08];
   return new THREE.ShaderMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: true, toneMapped: false,
-    uniforms: { uV: { value: tex }, uF: { value: force || 1 }, uC: { value: new THREE.Vector2(centre ? centre[0] : 0.5, centre ? centre[1] : 0.5) }, uR: { value: rayon || 0.5 }, uTe: { value: teinte ? 1 : 0 }, uEn: { value: energie ? 1 : 0 } },
+    uniforms: { uV: { value: tex }, uF: { value: force || 1 }, uC: { value: new THREE.Vector2(centre ? centre[0] : 0.5, centre ? centre[1] : 0.5) }, uR: { value: rayon || 0.5 }, uTe: { value: teinte ? 1 : 0 }, uEn: { value: energie ? 1 : 0 },
+      uB: { value: new THREE.Vector3(B[0], B[1], B[2]) } },
     vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform sampler2D uV; uniform float uF, uR, uTe, uEn; uniform vec2 uC; varying vec2 vU; vec3 lin(vec3 c){ return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); } void main(){ vec3 c = texture2D(uV, vU).rgb; c = lin(max(c - 0.05, 0.0) * 1.08);' +
+    fragmentShader: 'uniform sampler2D uV; uniform float uF, uR, uTe, uEn; uniform vec2 uC; uniform vec3 uB; varying vec2 vU; vec3 lin(vec3 c){ return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); } void main(){ vec3 c = texture2D(uV, vU).rgb; c = lin(max(c - 0.05, 0.0) * 1.08);' +
       ' if (uTe > 0.5) c = vec3(c.r, min(c.g, c.r * 0.45), min(c.b, c.r * 0.4));' +
       ' if (uEn > 0.5) { float m = smoothstep(0.02, 0.14, c.r - max(c.g, c.b)); c = (vec3(1.0, 0.08, 0.04) * c.r * 5.0 + vec3(1.0, 0.45, 0.3) * pow(c.r, 2.0) * 4.0) * m; }' +
-      ' float r = 1.0 - smoothstep(uR * 0.45, uR, length(vU - uC)); r *= smoothstep(0.0, 0.08, vU.y) * smoothstep(1.0, 0.86, vU.y) * smoothstep(0.0, 0.08, vU.x) * smoothstep(1.0, 0.92, vU.x);' +
+      ' float r = 1.0 - smoothstep(uR * 0.45, uR, length(vU - uC)); r *= smoothstep(0.0, uB.x, vU.y) * smoothstep(1.0, 1.0 - uB.y, vU.y) * smoothstep(0.0, uB.z, vU.x) * smoothstep(1.0, 1.0 - uB.z, vU.x);' +
       ' gl_FragColor = vec4(c * r * uF, 1.0);\n#include <colorspace_fragment>\n }' });
 }
 /* ---------- les objets qui passent devant : posés à la profondeur de leur pied ---------- */
@@ -462,9 +488,11 @@ async function chargerRaban() {
     fragmentShader: 'uniform sampler2D uTex; varying float vA; void main(){ float a = texture2D(uTex, gl_PointCoord).a * vA; gl_FragColor = vec4(vec3(1.0, 0.22, 0.12) * a + vec3(1.0, 0.8, 0.7) * pow(a, 3.0), a); }' });
   volutes = new THREE.Points(gv, mv); volutes.frustumCulled = false; volutes.renderOrder = 4; scene.add(volutes);
   volutes.userData.os = ['LeftHand', 'RightHand', 'LeftFoot', 'RightFoot', 'Head', 'Spine01', 'LeftForeArm'];
-  // la colonne d'énergie (vidéo Higgsfield sur fond noir, en boucle), derrière lui
+  // la colonne d'énergie (vidéo Higgsfield sur fond noir, en boucle), derrière lui — (v10, R 8 déc. 1 h 12 : « sur grand écran… on voit les côtés
+  // de la vidéo de l'aura… fais une petite transition ») son noir retiré (il n'était pas tout à fait noir : le rectangle se voyait) et ses quatre
+  // bords en fondu
   const tc = texVideo(VID.colonne);
-  colonne = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 4.6), new THREE.MeshBasicMaterial({ map: tc, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: 0.7 }));
+  colonne = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 4.6), matEffet(tc, [0.5, 0.5], 0.7, 3.0, false, false, [0.16, 0.2, 0.22]));
   colonne.renderOrder = 0; scene.add(colonne);
   mesurerPieds(p);
   p.jouer('attente'); raban = p; return p;
@@ -521,6 +549,10 @@ function creerEffets() {
     g.addColorStop(0, 'rgba(255,80,60,0)'); g.addColorStop(0.7, 'rgba(255,140,120,1)'); g.addColorStop(1, 'rgba(255,60,40,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })(),
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }), 6);
   FX.onde.rotation.x = -Math.PI / 2;
+  const CF = CT.cristal.forme;   // (v10) le cristal qui jaillit et se referme, puis tenu (la fin de la même vidéo, en boucle aller-retour), puis qui vole en éclats (vidéos Seedance sur fond noir)
+  FX.cforme = plan(matEffet(texVideo(VID.cforme), CF.centre, 1.2, 0.95, false, false, [0.06, 0.02, 0.06]), 8);
+  FX.ctenu = plan(matEffet(texVideo(VID.ctenu), CF.centre, 1.2, 0.95, false, false, [0.06, 0.02, 0.06]), 8);
+  FX.ccasse = plan(matEffet(texVideo(VID.ccasse), [0.5, 0.5], 1.3, 0.7), 8);
   FX.lum = new THREE.PointLight(0xff3020, 0, 9, 1.4); scene.add(FX.lum);
 }
 creerEffets();
@@ -535,9 +567,17 @@ const etatCristal = { pres: 1 };
 const etat = { vuEvt: -1, rabanGeste: null, rabanGesteFin: 0, vidZone: null, prev: {}, mort: false, charge: 0, signaux: [] };
 function angleVers(x0, y0, x1, y1) { return Math.atan2(x1 - x0, y1 - y0); }
 function vitesseCourse(v) { return Math.max(0.8, Math.min(1.9, v / (3.6 * ECH))); }
+// (v10, R : « on se doute pas qu'un personnage est dans le cristal ») le héros enfermé luit de sa couleur, de l'intérieur
+const COUL_HEROS = { barde: 0xff8fb3, sage: 0x6cb6ff, alchimiste: 0xb48cff, pisteur: 0x5fcf86 };
+function briller(p, k) {
+  if ((p.brille || 0) === k) return; p.brille = k;
+  p.m.traverse(o => { if (!o.isMesh || !o.material || !o.material.emissive) return;
+    if (!o.userData.em0) o.userData.em0 = { c: o.material.emissive.clone(), i: o.material.emissiveIntensity };
+    if (k > 0) { o.material.emissive.setHex(COUL_HEROS[p.role] || 0xffffff); o.material.emissiveIntensity = k; } else { o.material.emissive.copy(o.userData.em0.c); o.material.emissiveIntensity = o.userData.em0.i; } });
+}
 function piloterHeros(p, S, h, dt, moi) {
   const film = S.etat === 'film';
-  p.montrer(true);
+  p.montrer(true); briller(p, 0);
   // (R, 7 déc. 14 h 14) mort : il tombe et reste à terre (15 s), tout continue autour ; puis il se relève
   if (moi && h.mort > 0 && !film) {
     p.poser(h.x, h.y, 0);
@@ -548,7 +588,8 @@ function piloterHeros(p, S, h, dt, moi) {
   // (v9) enfermé dans le cristal : il flotte un peu, figé, au ralenti, face à nous
   const crP = S.combat === 2 && window.P3 ? window.P3.cristalA(S.su, S.T) : null;
   if (crP && !film && crP.prisonnier === p.role && S.T < crP.casse) {
-    const KC = window.P3.REG.cristal.centre; p.poser(KC.x, KC.y, 0.16 + 0.05 * Math.sin(horloge.t * 1.3)); p.jouer('attente', { vitesse: 0.22 }); p.tourner(0, dt, 3);
+    const KC = window.P3.REG.cristal.centre; p.poser(KC.x, KC.y, 0.22 + 0.05 * Math.sin(horloge.t * 1.3)); p.jouer('attente', { vitesse: 0.22 }); p.tourner(0, dt, 3);
+    briller(p, 0.45 + 0.2 * Math.sin(horloge.t * 3));
     etat.prev[p.role] = { x: KC.x, y: KC.y }; p.releve = false; p.lache = null; return;
   }
   let z = 0;
@@ -680,7 +721,7 @@ function energie(fini, S, dt) {
   lumRaban.intensity = (16 + 12 * c) * envU.uFort.value * (0.85 + 0.15 * Math.sin(t * 13) * Math.sin(t * 7.3));
   if (colonne) {
     const q = p.point('Spine01', 1.4); colonne.position.set(q.x, q.y + 0.3, q.z - 0.6); colonne.quaternion.copy(cam.quaternion);
-    colonne.scale.setScalar(RABAN.taille / 1.3 * (1 + 0.3 * c)); colonne.material.opacity = (0.25 + 0.35 * c) * envU.uFort.value; colonne.visible = p.visible;
+    colonne.scale.setScalar(RABAN.taille / 1.3 * (1 + 0.3 * c)); colonne.material.uniforms.uF.value = 1.1 * (0.25 + 0.35 * c) * envU.uFort.value; colonne.visible = p.visible;
   }
   if (volutes) {
     volutes.visible = p.visible;
@@ -868,10 +909,13 @@ function rendre(S, dt, sec) {
 function majCristal(S, dt) {
   const P3 = window.P3, cr = S.combat === 2 && P3 ? P3.cristalA(S.su, S.T) : null, T = S.T;
   fondU.uCorb.value.set(-1, -1, 0, 0);
+  videosPique(S, cr); videosCristal(S, cr);
   if (!cr || T >= cr.casse) { CRIS.maj(false); }
   else {
-    const KC = P3.REG.cristal.centre, k = lisse(0.25, 1.25, T - cr.t0), fente = Math.max(0, Math.min(1, (T - cr.tenu) / (cr.casse - cr.tenu)));
-    CRIS.maj(true, monde(KC.x, KC.y, 0).clone(), k, fente, horloge.t);
+    // (v10) le cristal 3D prend le relais quand la vidéo l'a refermé ; il s'efface pendant que la vidéo le fait éclater
+    const F = CT.cristal.forme, C = CT.cristal.casse, KC = P3.REG.cristal.centre;
+    const k = lisse(F.ferme - F.debut - 0.5, F.ferme - F.debut + 0.2, T - cr.t0), fente = Math.max(0, Math.min(1, (T - cr.tenu) / (cr.casse - cr.tenu)));
+    CRIS.maj(true, monde(KC.x, KC.y, 0).clone(), k, fente, horloge.t, 1 - lisse(cr.casse - 0.12, cr.casse + 0.05, T), true);
   }
   if (!cr) return;
   const prison = P3.enPrison(S);
@@ -879,12 +923,55 @@ function majCristal(S, dt) {
     if (T < p.tA - 0.01 || T >= p.tI + 1.8) continue;
     const avert = prison && T < p.tI ? 0.2 + 0.8 * lisse(p.tA, p.tI, T) : 0;
     const frappe = T >= p.tI - 0.08 ? (T < p.tI ? 1 : Math.max(0, 1 - (T - p.tI) / 1.7)) : 0;
-    fondU.uCorb.value.set(p.quarts[0], p.quarts.length > 1 ? p.quarts[1] : -1, avert, frappe);
+    fondU.uCorb.value.set(p.quarts[0], p.quarts.length > 1 ? p.quarts[1] : -1, avert, 0);   // (v10) la frappe n'est plus dessinée : c'est la vidéo
     if (frappe > 0) {   // la lumière de la frappe éclaire les héros qui sont dedans
       const c = CENTRES_Q[p.quarts[0]]; FX.lum.visible = true; FX.lum.position.copy(monde(c[0], c[1], 1.0)); FX.lum.intensity = 26 * frappe * frappe;
     }
     break;
   }
+}
+// (v10) les vidéos du piqué : chacune prise un peu avant son impact (AVANT : on ne voit pas le corbeau arriver de loin), calée sur l'horloge du jeu
+const AVANT_Q = 0.55;
+function videosPique(S, cr) {
+  const T = S.T, slots = [];
+  if (cr) for (const p of cr.piques) {
+    for (const q of p.quarts) { const t = CT.piques[NOMS_Q[q]]; const tv = T - p.tI + t.frappe; if (tv >= t.frappe - AVANT_Q && tv < t.duree - 0.08) slots.push({ q, tv, t }); }
+    if (slots.length) break;
+  }
+  const actifs = new Set(slots.map(o => o.q));
+  QV.forEach((o, q) => { if (!actifs.has(q) && !o.v.paused) o.v.pause(); });
+  fondU.uQv.value.set(0, 0, -1, -1);
+  slots.slice(0, 2).forEach((o, i) => {
+    const qv = QV[o.q]; if (!qv.ref) return;
+    videoA(qv.v, o.tv);
+    const force = Math.max(0, Math.min(1, (o.tv - (o.t.frappe - AVANT_Q)) / 0.18, (o.t.duree - 0.08 - o.tv) / 0.7));
+    if (i === 0) { fondU.uQa.value = qv.tex; fondU.uQaR.value = qv.ref; fondU.uQv.value.x = force; fondU.uQv.value.z = o.q; }
+    else { fondU.uQb.value = qv.tex; fondU.uQbR.value = qv.ref; fondU.uQv.value.y = force; fondU.uQv.value.w = o.q; }
+  });
+}
+// (v10) le cristal en vidéo : il jaillit et se referme (cristal-forme), il tient (sa fin, en boucle aller-retour), il vole en éclats (cristal-casse) ;
+// le cristal 3D ne garde que ses fissures (l'horloge) et sa lumière sur le prisonnier
+function videosCristal(S, cr) {
+  FX.cforme.visible = FX.ctenu.visible = FX.ccasse.visible = false;
+  const tenu = cr && S.T < cr.casse + 0.2 && S.T - cr.t0 + CT.cristal.forme.debut >= CT.cristal.forme.bascule;
+  if (!tenu && !VID.ctenu.paused) VID.ctenu.pause();
+  if (!cr) { if (!VID.cforme.paused) VID.cforme.pause(); if (!VID.ccasse.paused) VID.ccasse.pause(); return; }
+  const T = S.T, KC = window.P3.REG.cristal.centre, F = CT.cristal.forme, C = CT.cristal.casse;
+  const tf = T - cr.t0 + F.debut;
+  const poser = (fx, d) => { fx.visible = true; fx.position.copy(monde(KC.x, KC.y, d.y)); fx.quaternion.copy(cam.quaternion); fx.scale.setScalar(d.taille); };
+  const fin = Math.max(0, Math.min(1, (cr.casse + 0.15 - T) / 0.25));   // (il s'éteint pendant qu'il éclate)
+  if (tf >= F.debut && tf < F.bascule + 0.08 && T < cr.casse + 0.15) {
+    videoA(VID.cforme, tf); poser(FX.cforme, F); FX.cforme.material.uniforms.uF.value = 1.2 * fin;
+  } else if (!VID.cforme.paused) VID.cforme.pause();
+  if (tenu) {
+    if (VID.ctenu.paused) { try { VID.ctenu.currentTime = CT.cristal.tenu.entree; } catch (e) {} VID.ctenu.play().catch(() => {}); }
+    poser(FX.ctenu, F); FX.ctenu.material.uniforms.uF.value = 1.2 * fin * (tf < F.bascule + 0.08 ? Math.max(0, (tf - F.bascule) / 0.08) : 1);
+  }
+  const tc = T - cr.casse + C.eclat;
+  if (tc >= C.eclat - C.avant && tc < C.duree - 0.05) {
+    videoA(VID.ccasse, tc); poser(FX.ccasse, C);
+    FX.ccasse.material.uniforms.uF.value = 1.3 * Math.min(1, (tc - (C.eclat - C.avant)) / 0.12, (C.duree - 0.05 - tc) / 0.8);
+  } else if (!VID.ccasse.paused) VID.ccasse.pause();
 }
 function cristalEcran() { const KC = window.P3.REG.cristal.centre; return ecran(KC.x, KC.y, 0.85); }
 function quartEcran(q, z) { const c = CENTRES_Q[q]; return ecran(c[0], c[1], z || 0); }

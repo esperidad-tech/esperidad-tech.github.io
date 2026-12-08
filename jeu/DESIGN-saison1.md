@@ -8694,7 +8694,7 @@ qui couvre les jeux, ou refaire les sons avec des banques prévues pour les jeux
 générations Seedance (à vérifier dans les conditions de Higgsfield). **Romain : « on garde » ces sons tant que le jeu reste familial.**
 **À revoir avant toute vente du jeu.**
 
-### 18.36 La phase 3 contre Raban, version 9 : le cristal (8 décembre, 0 h 06 → 0 h 50) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796687519-1fca`) ; PAS ENCORE JOUÉE PAR ROMAIN
+### 18.36 La phase 3 contre Raban, version 9 : le cristal (8 décembre, 0 h 06 → 0 h 50) — JOUÉE PAR ROMAIN (« pas terrible », « pas jolis ») : REMPLACÉE PAR LA VERSION 10 (§ 18.37) ; les règles restent
 
 **Pourquoi (Romain, à la voix, 8 déc. vers 0 h)** : pour un boss de fin, le combat contre Raban n'a « qu'une seule phase, toujours plus ou moins
 la même ». Parmi quatre idées de rebondissements proposées par Claude (un changement de forme, une pause avec des créatures, la salle qui casse,
@@ -8753,3 +8753,47 @@ de Raban) ; le prisonnier soigné en entrant.
 une dernière phase**, Raban en **boule d'énergie**, une épreuve où il faut communiquer. Écartés par Romain : le « coup ensemble » (les tablettes ne
 peuvent pas vérifier qu'on frappe en même temps) ; des ordres criés (« Baissez-vous ! », « Protégez-vous ! ») : « ça ressemble au début, c'est pas
 terrible ». Dernière idée de Claude, sans réponse : **chacun protège un ami** (sa tablette ne montre que ce qui menace l'ami d'à côté).
+
+### 18.37 La phase 3 contre Raban, version 10 : le corbeau et le cristal en vidéo, ses cris (8 décembre, 1 h 07 → 1 h 40) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796690273-49e6`) ; PAS ENCORE JOUÉE PAR ROMAIN
+
+**Ce que Romain a dit en jouant la version 9 (8 déc., à la voix)** :
+- 1 h 07 : « le cristal, on se doute pas qu'un personnage est dans le cristal, donc c'est pas terrible » ; « les effets […] vraiment pas jolis » ;
+  « dans ce combat, je veux que tout soit magnifique, digne d'Hollywood. Donc n'hésite pas à générer des vidéos » ; « le corbeau […] il est affreux.
+  Donc enlève ce truc » ; « les zones, […] à chaque fois qu'il attaque, je veux que ça soit super classe ».
+- 1 h 12 : « sur grand écran, les effets de Raban, on voit les bordures […] fais des fondus » ; « la vidéo de l'aura qui est derrière […] on voit les
+  côtés de la vidéo. Fais une petite transition ».
+- 1 h 13 : « des cris où il se fait toucher […] tu coupes, tu fais des fondus au son et tu les mets quand il se prend des dégâts. Ça rendra le truc
+  plus vivant. »
+
+**Ce qui est construit** (les règles du § 18.36 ne changent pas ; détail : `jeu/maquettes/phase3-raban/LISEZ-MOI.md`, en tête) :
+1. **Plus de corbeau dessiné.** Chaque piqué est **une vidéo Seedance 2.5 faite sur la peinture de la salle** (21:9, 1080p, 8 s, la salle en
+   première et en dernière image), une par quart : **la lanterne** = une vague d'énergie sur tout le fond, **la statue** = une colonne de lumière et
+   un cercle d'énergie, **la fontaine** = le corbeau d'énergie pique et un rayon tombe sur la fontaine, **l'arbre** = un dôme d'énergie rouge avec des
+   éclairs qui se referme en tourbillon. Comme les grosses zones : **calée au pixel**, on ne montre **que ce qui change** (sa différence avec sa
+   première image), **seulement sur son quart** (et un peu autour, en fondu). **Elle ne commence que 0,55 s avant la frappe** (C) : sinon le corbeau
+   qui arrive dirait où il va, et le prisonnier ne servirait plus à rien. Dédoublé : deux vidéos à la fois.
+2. **Le cristal est filmé** (Seedance, sur fond noir) : il **jaillit du sol en éclats et se referme** en cage de cristal à six faces ; **pendant qu'il
+   tient**, la fin de la même vidéo en boucle aller-retour ; **on voit le héros dedans** (lumière blanche sur lui, et il brille de sa couleur) ;
+   les **fissures** du cristal 3D restent par-dessus (c'est toujours l'horloge, sans chiffres) ; il **éclate en mille éclats** (une autre vidéo).
+3. **La vue du prisonnier** : un **cadre de cristaux peint** (Higgsfield) sur les bords, étiré à l'écran, plus grand que lui pour que la salle reste
+   entière ; **le quart visé** n'est plus un aplat rouge : le sol s'assombrit en rouge et **des veines d'énergie courent dedans**, le bord palpite.
+4. **Plus aucun bord de vidéo** : l'aura derrière Raban (son noir n'était pas tout à fait noir : le rectangle se voyait sur grand écran) passe par le
+   même filtre que les autres effets (le noir retiré, les quatre bords en fondu) ; les grosses zones et les piqués s'effacent aussi sur les côtés
+   et en bas.
+5. **Ses cris** : les vidéos « aïe » vues par Romain sur Higgsfield étaient **celles de Grosbec** (voix de papy, essai en vraie 3D) : pas prises.
+   **Deux vidéos de cris de Raban** ont été faites (Seedance 2.5, 480p, 15 s, seulement le son ; sa propre voix en référence, sans paroles) ;
+   **12 cris** découpés (`sons/cris.py`), un fondu au début et à la fin, rendus « démoniaques » comme ses répliques. **Quand il prend un coup** :
+   parfois une réplique (comme avant), sinon **un cri environ 2 fois sur 3**, jamais pendant une réplique, au plus un toutes les 1,4 s, jamais le même
+   deux fois de suite, un peu plus ou moins grave. Pas sur le cristal (Raban n'est pas là).
+
+**Choix de Claude, à valider (C)** : la vidéo du piqué montrée seulement 0,55 s avant la frappe ; le cristal 3D qui ne garde que ses fissures ; les
+cris 2 fois sur 3. **Les cris n'ont pas été écoutés** (Claude n'entend pas) : Romain dira lesquels enlever.
+
+**Coût** : 6 vidéos et 1 image pour les effets, 2 vidéos pour les cris, presque tout payé par le remboursement Seedance (voir
+`jeu/maquettes/phase3-raban/origine/travaux-higgsfield-3d.txt`).
+
+**Vérifié** : `node tests/regles.js verif` (aucun souci) ; `node tests/regles.js parties=6` (6 gagnées) ; `python3 tests/cristal.py prisonnier|autre`
+(photos) ; un grand écran 1920 × 1080 (l'aura sans bord) ; `python3 tests/webkit_cristal.py` (Safari : aucune erreur) ; les 12 cris se chargent.
+**Pas vérifié** : un vrai téléphone ; quatre tablettes ; les cris à l'oreille.
+
+**Toujours en discussion, RIEN DE CONSTRUIT** : le bouquet final (§ 18.36, fin).

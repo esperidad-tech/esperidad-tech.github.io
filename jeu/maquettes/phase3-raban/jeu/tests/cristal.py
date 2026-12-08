@@ -29,7 +29,7 @@ try:
         c = pg.evaluate(f"() => {{ const S = window.__p3.S; const c = S.su.cristaux[{n}]; P3.allerC2(S, c.t0 - 2.5); S.attente = 0; window.__p3.caler(); return {{partie: S.partie, moi: S.moi, t0: c.t0, tenu: c.tenu, casse: c.casse, fin: c.fin, piques: c.piques, prisonnier: c.prisonnier}}; }}")
         print('partie', c['partie'], 'moi', c['moi'], 'prisonnier', c['prisonnier'])
         p0 = c['piques'][0]; pd = [q for q in c['piques'] if len(q['quarts']) > 1]
-        moments = [('1-enlevement', c['t0'] + 1.0), ('2-tenu', c['tenu'] + 0.8), ('3-annonce', p0['tA'] + 2.5), ('4-pique', p0['tI'] - 0.15), ('5-frappe', p0['tI'] + 0.25)]
+        moments = [('1-enlevement', c['t0'] + 1.0), ('2-tenu', c['tenu'] + 0.8), ('2b-ferme', c['t0'] + 5.0), ('3-annonce', p0['tA'] + 2.5), ('4-pique', p0['tI'] - 0.15), ('5-frappe', p0['tI'] + 0.25)]
         if pd: moments += [('6-double-annonce', pd[0]['tA'] + 2.0), ('7-double-frappe', pd[0]['tI'] + 0.2)]
         moments += [('8-fissures', c['casse'] - 2.5), ('9-eclats', c['casse'] + 0.2), ('10-retour', c['fin'] - 0.5), ('11-apres', c['fin'] + 1.5)]
         pg.evaluate("() => { window.__p3.fige = true; }")   # (on avance le temps à la main : chaque photo au bon moment)

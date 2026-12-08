@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 var P3 = window.P3, REG = P3.REG, Dessin = window.Dessin;
-var VERSION = 'contre Raban, version 9 : le cristal (8 décembre)';
+var VERSION = 'contre Raban, version 10 : le cristal et le corbeau en vidéo, ses cris (8 décembre)';
 var $ = function (id) { return document.getElementById(id); };
 var cv = $('c'), ctx = cv.getContext('2d');
 var S = null, pause = false, finMontree = false, fige = false, enJeu = false;
@@ -66,7 +66,8 @@ var AC = null, SONS = {}, BUS = {};
 var NOMS_SONS = ['zone-lanterne', 'zone-statue', 'zone-fontaine', 'boule', 'explosion', 'bouclier-impact', 'eclair-1', 'eclair-2', 'eclair-3', 'eclair-4',
   'sort', 'touche-1', 'touche-2', 'touche-3', 'rebond-1', 'rebond-2', 'aie', 'soin', 'bouclier', 'mort', 'releve', 'zone-touche', 'victoire', 'ambiance'];
 var VOIX = {zone: ['v-zone-1', 'v-zone-2', 'v-zone-3', 'v-zone-4'], boule: ['v-boule-1', 'v-boule-2', 'v-boule-3'], touche: ['v-touche-1', 'v-touche-2', 'v-touche-3', 'v-touche-4'],
-  rebond: ['v-rebond'], rire: ['v-rire'], corbeau: ['v-corbeau'], defaite: ['v-defaite']};
+  rebond: ['v-rebond'], rire: ['v-rire'], corbeau: ['v-corbeau'], defaite: ['v-defaite'],
+  aie: ['v-aie-1', 'v-aie-2', 'v-aie-3', 'v-aie-4', 'v-aie-5', 'v-aie-6', 'v-aie-7', 'v-aie-8', 'v-aie-9', 'v-aie-10', 'v-aie-11', 'v-aie-12']};   // (v10) ses cris de douleur, sans paroles (sons/cris.py)
 function creerAC() {
   if (AC) return AC;
   try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; return null; }
@@ -111,6 +112,7 @@ function parler(sorte, force) {
   if (!AC || !S) return;
   var maintenant = AC.currentTime;
   if (voixEnCours && !voixEnCours.fin && maintenant < voixEnCours.fin_t) { if (!force) return; voixEnCours.arreter(0.15); }
+  if (criEnCours && !criEnCours.fin) criEnCours.arreter(0.12);   // (une réplique passe avant un cri)
   var l = VOIX[sorte].filter(function (n) { return SONS[n] && n !== dernierePhrase[sorte]; }); if (!l.length) l = VOIX[sorte].filter(function (n) { return SONS[n]; }); if (!l.length) return;
   var n = l[Math.floor(Math.random() * l.length)]; dernierePhrase[sorte] = n;
   voixEnCours = jouer(n, {bus: 'voix', retard: 0.05}); if (!voixEnCours) return;
@@ -118,6 +120,16 @@ function parler(sorte, force) {
   var parle = Math.max(1, d - 2.2);   // (la fin du fichier, c'est l'écho de la salle : on remonte le reste dès que les mots sont dits)
   ['sorts', 'ambiance', 'actions'].forEach(function (b) { niveau(b, BUS[b].base * 0.5, 0.2); setTimeout(function () { niveau(b, BUS[b].base, 0.8); }, parle * 1000); });
   voixEnCours.fin_t = maintenant + parle;
+}
+// (v10, R 8 déc. 1 h 13 : « des cris quand il se prend des dégâts… ça rendra le truc plus vivant ») un cri de douleur : jamais pendant une
+// réplique, jamais deux de suite trop près (1,4 s), jamais le même deux fois de suite ; un peu plus ou moins grave à chaque fois
+var criEnCours = null, dernierCri = -99;
+function crier() {
+  if (!AC || !S) return; var maintenant = AC.currentTime;
+  if ((voixEnCours && !voixEnCours.fin && maintenant < voixEnCours.fin_t) || maintenant - dernierCri < 1.4) return;
+  var l = VOIX.aie.filter(function (n) { return SONS[n] && n !== dernierePhrase.aie; }); if (!l.length) return;
+  var n = l[Math.floor(Math.random() * l.length)]; dernierePhrase.aie = n;
+  criEnCours = jouer(n, {bus: 'voix', gain: 0.8, retard: 0.07, vitesse: 0.96 + Math.random() * 0.08}); if (criEnCours) dernierCri = maintenant;
 }
 // ce qui suit l'horloge du combat : les grosses zones (de l'annonce jusqu'à ce que l'énergie reparte), la boule, les éclairs, l'ambiance
 var cues = {}, ambiance = null, sortEnCours = null, bouclierSon = null;
@@ -174,7 +186,7 @@ function surEvt(e) {
   var t = e.type;
   if (t === 'lance') { if (sortEnCours) sortEnCours.arreter(0.1); sortEnCours = jouer(e.quoi === 'soin' ? 'soin' : 'sort', {gain: e.quoi === 'soin' ? 0.9 : 0.85}); }
   else if (t === 'sortCoupe') { if (sortEnCours) sortEnCours.arreter(0.15); sortEnCours = null; }
-  else if (t === 'touche') { jouer('touche-' + (1 + Math.floor(Math.random() * 3)), {gain: 0.9, vitesse: e.cristal ? 1.25 + Math.random() * 0.1 : 0.95 + Math.random() * 0.1}); if (!e.cristal && Math.random() < 0.3 && AC.currentTime - derniereVoix > 7) parler('touche'); }   // (v9) sur le cristal : plus aigu, et Raban (en corbeau) ne parle pas
+  else if (t === 'touche') { jouer('touche-' + (1 + Math.floor(Math.random() * 3)), {gain: 0.9, vitesse: e.cristal ? 1.25 + Math.random() * 0.1 : 0.95 + Math.random() * 0.1}); if (!e.cristal) { if (Math.random() < 0.3 && AC.currentTime - derniereVoix > 7) parler('touche'); else if (Math.random() < 0.65) crier(); } }   // (v9) sur le cristal : plus aigu, et Raban (en corbeau) ne parle pas ni ne crie
   else if (t === 'corbeau' && e.touche) jouer('zone-touche', {bus: 'sorts', gain: 0.8});
   else if (t === 'rebond') { jouer('rebond-' + (1 + Math.floor(Math.random() * 2)), {gain: 0.8}); if (Math.random() < 0.35 && AC.currentTime - derniereVoix > 10) parler('rebond'); }
   else if (t === 'aie') jouer('aie', {gain: 0.7, vitesse: 0.95 + Math.random() * 0.1});

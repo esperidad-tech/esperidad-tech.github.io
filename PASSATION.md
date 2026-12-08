@@ -1,6 +1,16 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 0 h 55 ; essai en vraie 3D : 8 décembre, 0 h 49)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 1 h 40 ; essai en vraie 3D : 8 décembre, 0 h 49)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
+
+**8 décembre, 1 h 40 — PHASE 3 CONTRE RABAN, VERSION 10 : LE CORBEAU ET LE CRISTAL EN VIDÉO, SES CRIS : EN LIGNE, PAS ENCORE JOUÉE** —
+même adresse (version `1796690273-49e6`). Romain a joué la v9 : cristal illisible (« on se doute pas qu'un personnage est dans le cristal »), effets « pas
+jolis », corbeau dessiné « affreux » ; « digne d'Hollywood… n'hésite pas à générer des vidéos » ; sur grand écran on voyait les bords des vidéos
+(l'aura) ; des cris quand Raban prend des coups. Fait : **chaque piqué = une vidéo Seedance faite sur la peinture** (une par quart, montrée
+seulement sur son quart, 0,55 s avant la frappe) ; **le cristal filmé** (il jaillit, tient en boucle, éclate ; le héros visible dedans ; les fissures
+3D restent l'horloge) ; **cadre de cristaux peint** chez le prisonnier, veines d'énergie dans le quart visé ; **plus aucun bord de vidéo** (l'aura
+passe par `matEffet`, les zones en fondu sur les côtés) ; **12 cris de Raban** (2 vidéos Seedance avec sa voix ; `sons/cris.py` → `son-v-aie-*.mp3` ;
+~2 coups sur 3). Préparation des vidéos : `jeu/v9/preparer.py` → `v9/videos.json`. Bible **§ 18.37**. **Attendu de Romain** : son avis en jouant,
+et quels cris enlever (pas écoutés). Toujours **en discussion, pas construit** : le bouquet final.
 
 **8 décembre, 0 h 50 — PHASE 3 CONTRE RABAN, VERSION 9 : LE CRISTAL (GO DE ROMAIN À 0 H 06 ET 0 H 24) : EN LIGNE, PAS ENCORE JOUÉE** —
 https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q (version `1796687519-1fca`). Le rebondissement choisi par Romain : **quatre fois (une par héros),

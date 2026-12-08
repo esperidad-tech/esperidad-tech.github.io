@@ -12,10 +12,10 @@ function prisme(r, h) {   // un prisme à six faces, la pointe en haut, ses face
   const g = new THREE.LatheGeometry(pts, 6).toNonIndexed(); g.computeVertexNormals(); return g;
 }
 export function Cristal(scene) {
-  const U = { uT: { value: 0 }, uFente: { value: 0 }, uFort: { value: 1 }, uPouls: { value: 0 } };
+  const U = { uT: { value: 0 }, uFente: { value: 0 }, uFort: { value: 1 }, uPouls: { value: 0 }, uVoile: { value: 1 } };
   const vs = 'varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ vP = position; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }';
   const fs = (dos) => `
-    uniform float uT, uFente, uFort, uPouls; varying vec3 vN; varying vec3 vV; varying vec3 vP;
+    uniform float uT, uFente, uFort, uPouls, uVoile; varying vec3 vN; varying vec3 vV; varying vec3 vP;
     float h31(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
     void main(){
       vec3 n = normalize(vN), v = normalize(vV);
@@ -29,8 +29,8 @@ export function Cristal(scene) {
       float morceau = step(h31(floor(vP * vec3(2.2, 1.6, 2.2))), uFente * 1.1);
       float fente = trait * morceau;
       vec3 rouge = vec3(0.55, 0.03, 0.08), rose = vec3(1.0, 0.45, 0.55), blanc = vec3(1.0, 0.92, 0.95);
-      vec3 col = mix(rouge, rose, fr) * (${dos ? '0.55' : '1.0'}) + blanc * (scint * 0.8 + bande * 0.3 * fr) + vec3(1.0, 0.85, 0.9) * fente * (1.4 + 1.2 * uPouls);
-      float a = ${dos ? '0.14 + 0.25 * fr' : '0.16 + 0.6 * fr'} + scint * 0.35 + fente * 0.7;
+      vec3 col = (mix(rouge, rose, fr) * (${dos ? '0.55' : '1.0'}) + blanc * (scint * 0.8 + bande * 0.3 * fr)) * uVoile + vec3(1.0, 0.85, 0.9) * fente * (1.4 + 1.2 * uPouls);
+      float a = (${dos ? '0.05 + 0.2 * fr' : '0.05 + 0.65 * pow(fr, 1.4)'} + scint * 0.25) * uVoile + fente * 0.7;   // (v10) presque rien au milieu des faces : on voit le héros dedans
       gl_FragColor = vec4(col * uFort, clamp(a * uFort, 0.0, 1.0));
       #include <colorspace_fragment>
     }`;
@@ -51,6 +51,7 @@ export function Cristal(scene) {
     pousse.add(m);
   });
   const lum = new THREE.PointLight(0xff4a66, 0, 4.5, 1.6); lum.position.set(0, 0.8, 0.25); g.add(lum);
+  const lumH = new THREE.PointLight(0xffe6ee, 0, 2.2, 1.2); lumH.position.set(0, 0.7, 0.55); g.add(lumH);   // (v10) le héros éclairé de face, dans le cristal
   // le halo au sol, sous le cristal
   const halo = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 4, 64, 64, 63);
     gr.addColorStop(0, 'rgba(255,90,120,0.9)'); gr.addColorStop(0.45, 'rgba(255,40,70,0.35)'); gr.addColorStop(1, 'rgba(255,20,40,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
@@ -58,17 +59,20 @@ export function Cristal(scene) {
   sol.rotation.x = -Math.PI / 2; sol.position.y = 0.02; sol.renderOrder = 2; g.add(sol);
   return {
     groupe: g,
-    // k : sa pousse (0 → 1) ; fente : ses fissures (0 → 1) ; t : l'horloge ; pos : là où il est (dans la 3D)
-    maj(visible, pos, k, fente, t) {
-      g.visible = visible; if (!visible) { lum.intensity = 0; return; }
+    // k : sa pousse (0 → 1) ; fente : ses fissures (0 → 1) ; t : l'horloge ; pos : là où il est (dans la 3D) ;
+    // (v10) fissures : le cristal est filmé (monde.js) ; d'ici, on ne garde que ses fissures qui s'étendent (son horloge), à la taille du cristal filmé
+    maj(visible, pos, k, fente, t, fondu, fissures) {
+      g.visible = visible; if (!visible) { lum.intensity = 0; lumH.intensity = 0; return; }
+      const f = fondu === undefined ? 1 : fondu;
       g.position.copy(pos);
       const s = k < 1 ? Math.min(1.08, 1.0 - Math.pow(1 - k, 3) + 0.08 * Math.sin(k * Math.PI)) : 1;
-      pousse.scale.set(0.6 + 0.4 * s, Math.max(0.001, s), 0.6 + 0.4 * s);
-      U.uT.value = t; U.uFente.value = fente; U.uFort.value = 1;
+      const ex = fissures ? 0.92 : 1, ey = fissures ? 1.15 : 1;
+      pousse.scale.set((0.6 + 0.4 * s) * ex, Math.max(0.001, s) * ey, (0.6 + 0.4 * s) * ex); U.uVoile.value = fissures ? 0.1 : 1;
+      U.uT.value = t; U.uFente.value = fente; U.uFort.value = f; g.visible = f > 0.01;
       const pouls = fente > 0.82 ? Math.pow(Math.sin(t * (6 + 10 * (fente - 0.82) / 0.18)) * 0.5 + 0.5, 2) : 0;   // (il bat de plus en plus vite juste avant d'éclater)
-      U.uPouls.value = pouls; matArete.opacity = 0.55 + 0.4 * pouls;
-      lum.intensity = (3 + 3 * fente + 4 * pouls) * Math.min(1, s);
-      sol.material.opacity = 0.55 * Math.min(1, s) * (0.85 + 0.15 * Math.sin(t * 3));
+      U.uPouls.value = pouls; matArete.opacity = (fissures ? 0 : 0.55 + 0.4 * pouls) * f;
+      lum.intensity = (3 + 3 * fente + 4 * pouls) * Math.min(1, s) * f; lumH.intensity = 5 * Math.min(1, s) * f;
+      sol.material.opacity = 0.55 * Math.min(1, s) * (0.85 + 0.15 * Math.sin(t * 3)) * f;
     }
   };
 }

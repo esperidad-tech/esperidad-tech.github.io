@@ -1,7 +1,31 @@
-# La phase 3 contre Raban — LE JEU EN 3D, VERSION 9 : LE CRISTAL (8 décembre 2026, en ligne à 0 h 50 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
+# La phase 3 contre Raban — LE JEU EN 3D, VERSION 10 : LE CORBEAU ET LE CRISTAL EN VIDÉO, SES CRIS (8 décembre 2026, en ligne à 1 h 35 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796687519-1fca`**, 8 déc. 0 h 50).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796690273-49e6`**, 8 déc. 1 h 35).
+
+**8 déc. 1 h 35 — VERSION 10 : LE CORBEAU ET LE CRISTAL EN VIDÉO, SES CRIS** (R, 1 h 07, 1 h 12, 1 h 13 : « digne d'Hollywood… n'hésite pas à générer
+des vidéos », « le corbeau… enlève ce truc », « on voit les côtés de la vidéo [de l'aura]… fais une petite transition », « des cris quand il se prend
+des dégâts ») — Bible § 18.37. Les règles ne changent pas.
+- **Les vidéos** (Seedance 2.5 ; job par job : `origine/travaux-higgsfield-3d.txt` ; brutes : `origine/videos/v10/`) : `jeu/v9/preparer.py` les
+  prépare et écrit leurs temps dans `jeu/v9/videos.json` (lu par `src/monde.js` à la construction) :
+  - les **piqués** `corbeau-<lanterne|statue|fontaine|arbre>.mp4` (1920 × 824, coupés 1 s avant la frappe) et leur image de référence
+    `corbeau-<…>-ref.jpg` (la toute première image : la salle vide) ; calage sur la peinture mesuré (0,2 à 0,4 px : rien à corriger) ;
+    `frappe` = le plus grand saut de la part de l'image qui change, `duree` = quand presque plus rien ne change ;
+  - le **cristal** : `cristal-forme.mp4` (il jaillit, 720²), `cristal-tenu.mp4` (sa fin, de 3,6 s, à l'endroit puis à l'envers : une boucle),
+    `cristal-casse.mp4` ; leur place dans l'image relevée à l'œil (le halo trompe la mesure) → `taille` et hauteur `y` dans la salle ;
+  - le **cadre** du prisonnier `cristal-cadre.png` (une image Higgsfield ; son noir rendu transparent : dessinée par-dessus le jeu, une image
+    noire ne peut pas « s'ajouter en lumière », elle cachait tout).
+- **`src/monde.js`** : `QV` (les quatre piqués), `videosPique` (au plus deux à la fois, 0,55 s avant la frappe : `AVANT_Q`), `masqueQ` et
+  `videoQ` dans le fond (seulement ce qui change, seulement sur le quart, fondu de 0,2 à 1,6 m au-delà de la marge) ; `videosCristal`
+  (forme → tenu → casse) ; `matEffet(…, bords)` : les bords réglables ; **l'aura (`colonne`) passe par `matEffet`** (plus de rectangle) ;
+  les grosses zones et les piqués s'effacent sur les côtés et en bas ; l'avertissement du prisonnier (`uCorb.z`) : veines d'énergie.
+- **`src/cristal3d.js`** : `maj(…, fissures)` : à la taille du cristal filmé, faces presque invisibles, sans arêtes : il ne reste que les fissures.
+- **`src/dessin3d-corps.js`** : le corbeau dessiné n'est plus appelé (`corbeaux`) ; `facettes()` pose `cristal-cadre.png`.
+- **Les cris** : `origine/sons/voix/cris/cris-1.mp3`, `cris-2.mp3` (deux prises de 15 s) → `jeu/sons/cris.py` (trouver chaque cri, écarter ce
+  qui n'est pas une voix, couper avec fondus, rendre démoniaque comme `voix.py`) → `site/son-v-aie-1…12.mp3` et `sons/cris.json` ;
+  `src/ecrans.js` : `crier()` (≈ 2 coups sur 3 quand il ne parle pas, au plus un toutes les 1,4 s).
+- **Essais** : comme la v9 ; plus un grand écran 1920 × 1080.
+- **Pas vérifié** : un vrai téléphone, quatre tablettes, les cris à l'oreille.
 
 **8 déc. 0 h 50 — VERSION 9 : LE CRISTAL** (R, 0 h 06 et 0 h 24 : « fabrique-moi la phase 3 avec le cristal », « Vas-y, go ») — Bible § 18.36.
 - **Les règles** (`src/regles.js`) : `REG.cristal` (tous les chiffres, (R)/(C)) ; `suite()` fabrique d'abord `cristaux` (hasard à part,

@@ -104,7 +104,7 @@ function corbeaux(c, S, crP) {
   }
 }
 // la vue à travers le cristal (le prisonnier) : des facettes sur les bords, le milieu net ; les fissures avancent ; tout vole en éclats
-var FACETTES = null;
+var FACETTES = null, CADRE = new Image(); CADRE.src = 'cristal-cadre.png';   // (v10) le cadre de facettes de cristal, peint (Higgsfield) ; son noir rendu transparent (v9/preparer.py)
 function facettesDe(W, H) {
   if (FACETTES && FACETTES.W === W && FACETTES.H === H) return FACETTES;
   var r = Math.random, l = [], n = 26;   // des triangles plantés le long du bord, pointe vers le milieu
@@ -134,7 +134,10 @@ function facettes(c, S, W, H) {
   var vg = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, Math.max(W, H) * 0.62);
   vg.addColorStop(0, 'rgba(120,10,30,0)'); vg.addColorStop(1, 'rgba(120,10,30,' + (0.35 * entre * (1 - sortie)) + ')'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
   c.globalCompositeOperation = 'lighter';
-  F.l.forEach(function (f) {
+  if (CADRE.complete && CADRE.naturalWidth) {   // (v10) le cadre peint, étiré à la taille de l'écran (sur tous les écrans, les cristaux restent sur les quatre bords) ; le milieu (noir) n'ajoute rien
+    var ex = 1.22 + 0.25 * sortie, ey = 1.08 + 0.25 * sortie;   // (plus grand que l'écran, surtout en largeur : les cristaux restent sur les bords, la salle se voit en entier)
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 0.95 * entre * (1 - sortie); c.drawImage(CADRE, W / 2 - W * ex / 2, H / 2 - H * ey / 2, W * ex, H * ey); c.globalAlpha = 1; c.globalCompositeOperation = 'lighter';
+  } else F.l.forEach(function (f) {
     var dx = f.dir[0] * sortie * W * 0.4, dy = f.dir[1] * sortie * H * 0.4, al = entre * (1 - sortie);
     c.beginPath(); f.p.forEach(function (q, i) { var x = q[0] + dx, y = q[1] + dy; if (i) c.lineTo(x, y); else c.moveTo(x, y); }); c.closePath();
     var reflet = 0.5 + 0.5 * Math.sin(t * 0.9 + f.ph);
@@ -342,27 +345,12 @@ function nouveautes(S) {
       Eff.gerbe(qc[0], qc[1], 22, {rgb: R.rgb, vit: 260, vie: 0.45, r: 3, sorte: 't', blanc: 0.8});
       Eff.gerbe(qc[0], qc[1], 12, {rgb: '255,190,210', vit: 200, vie: 0.7, r: 4, sorte: 'e', g: 300});
       Eff.onde(qc[0], qc[1], T * 0.3, T * 1.6, 0.4, '255,200,215', 3);
-    } else if (e.type === 'cristal') {   // l'enlèvement : un éclair rouge, le héros happé au centre
-      var c0 = Monde.cristalEcran();
-      Eff.gerbe(c0[0], c0[1], 60, {rgb: '255,60,70', vit: 300, vie: 0.8, r: 3.5, sorte: 't', blanc: 0.6});
-      Eff.onde(c0[0], c0[1], T * 0.4, T * 4, 0.7, '255,90,110', 5, K); Eff.onde(c0[0], c0[1], T * 0.2, T * 2.4, 0.5, '255,220,230', 3);
-      if (e.moi) { vibrer(300); Eff.secouer(8); }
-    } else if (e.type === 'cristalCasse') {   // le cristal éclate : les éclats partent dans tous les sens
-      var c1 = Monde.cristalEcran();
-      Eff.gerbe(c1[0], c1[1] - T * 0.4, 70, {rgb: '255,200,215', vit: 420, vie: 1.1, r: 5, sorte: 'e', g: 420});
-      Eff.gerbe(c1[0], c1[1] - T * 0.4, 40, {rgb: '255,90,110', vit: 300, vie: 0.7, r: 3, sorte: 't', blanc: 0.9});
-      Eff.onde(c1[0], c1[1], T * 0.4, T * 3.6, 0.6, '255,230,235', 5, K); Eff.gerbe(c1[0], c1[1] - T * 0.4, 14, {rgb: '255,235,240', vit: 60, vie: 0.5, r: 14});
+    } else if (e.type === 'cristal') {   // (v10) l'enlèvement : la vidéo du cristal qui jaillit (monde.js) ; ici, la vibration seulement
+      if (e.moi) vibrer(300);
+    } else if (e.type === 'cristalCasse') {   // (v10) l'éclat : la vidéo (monde.js)
       if (e.moi) vibrer(120);
-    } else if (e.type === 'corbeau') {   // la frappe : l'énergie rouge sur le quart (le sol : monde.js), des gerbes, des ondes
-      e.quarts.forEach(function (q) {
-        var cq = Monde.quartEcran(q), C = Monde.CENTRES_Q[q];
-        Eff.onde(cq[0], cq[1], T * 0.5, T * 7, 0.8, '255,80,50', 7, K); Eff.onde(cq[0], cq[1], T * 0.3, T * 4.5, 0.6, '255,220,200', 3, K);
-        for (var i = 0; i < 45; i++) { var gx = C[0] + (Math.random() - 0.5) * 6, gy = C[1] + (Math.random() - 0.5) * 5.5; if (!P3.dansSol(gx, gy) || P3.quartDe(gx, gy) !== q) continue;
-          var gp = P(gx, gy, 0); Eff.ajouter({x: gp[0], y: gp[1], vx: (Math.random() - 0.5) * 50, vy: -140 - Math.random() * 200, g: 240, max: 1.0, r: 3.2, rgb: Math.random() < 0.5 ? '255,50,35' : '255,180,150'}); }
-      });
-      if (e.touche) { vibrer(1000); Eff.secouer(10); } else vibrer(15);
-    } else if (e.type === 'rabanRevient') {
-      var rr2 = Monde.rabanMain(-1); Eff.gerbe(rr2[0], rr2[1], 40, {rgb: '255,50,40', vit: 260, vie: 0.7, r: 3, sorte: 't'});
+    } else if (e.type === 'corbeau') {   // (v10) la frappe : la vidéo du piqué sur le quart (monde.js) ; ici, la vibration
+      if (e.touche) vibrer(1000); else vibrer(15);
     } else if (e.type === 'touche') {
       var q = Monde.centrePartie(e.part);
       Eff.gerbe(q[0], q[1], 26, {rgb: R.rgb, vit: 320, vie: 0.5, r: 3, sorte: 't', blanc: 0.8});
@@ -437,8 +425,7 @@ function tout(c, S, vue, W, H, joy, ctx) {
   eclairs(c, S);
   attaquesAmis(c, S);
   mesAttaques(c, S);
-  corbeaux(c, S);
-  Eff.dessiner(c);
+  Eff.dessiner(c);   // (v10) plus de corbeau dessiné (R) : le piqué est une vidéo (monde.js)
   if (!mort) bulle(c, S, ctx); else aTerre(c, S);
   facettes(c, S, W, H);   // (v9) la vue à travers le cristal, chez le prisonnier
   haut(c, S, W, H);
