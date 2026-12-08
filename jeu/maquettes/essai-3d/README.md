@@ -1239,6 +1239,33 @@ Romain, par écrit, 16 h 14, après avoir rejoué la version de 15 h 49 : « La 
   préparé en cours de jeu) ; photos : `captures/retours-6dec/2-*.jpg`, `7-*.jpg`. **Pas vérifié** : sur un vrai téléphone ; la
   difficulté du deuxième tiers avec deux orbes (personne n'y a joué).
 
+### Sous la bulle, Grosbec répare ; « Attends tes amis » et le bouton GO (8 décembre ; en ligne à 9 h 51, version 1796719860-8683)
+
+Romain, à la voix (8 déc. matin) : les tablettes ne sont pas reliées, chacune bat son tiers à son heure ; il faut que les quatre combats
+restent ensemble. Ce qu'il a décidé : « dès qu'il fait "Pause, pause, je répare" et qu'il a son bouclier, il arrête de faire ses attaques » ;
+« il répare vraiment » : 15 % de son armure en une minute, la vie qui monte « au fur et à mesure » (un « +5 » toutes les 2 s, d'accord) ; « si le
+Pisteur il tarde trop », au bout d'une minute il revient : « Hop là ! Tout neuf… enfin, presque ! Hé hé. » et le combat reprend jusqu'à ce que le
+code arrive ; le code tapé : « Attends tes amis », un bouton jaune « GO ! » (avec 🔊), tout le monde touche au « 3, 2, 1… GO ! » du Pisteur.
+
+- **La pause** (`entrerBulle`, `reparer`, `etincellesArmure`, `revenirApresReparation` ; `P2R.repare` : 15 %, 60 s, un pas toutes les 2 s) :
+  sous la bulle, plus aucune attaque (le tirage et les horloges du troisième tiers s'arrêtent ; ce qui était déjà lancé finit) ; toutes les
+  2 s, sa vie monte de 5 (1 000 points : 150 en une minute), un « +5 » vert monte de lui, une gerbe d'étincelles de soudure sur son armure ; la
+  barre montre « 🛡 » et le nombre. Au bout de 60 s sans code (et si la fenêtre du code n'est pas ouverte) : « Hop là ! », le combat reprend
+  sur ce tiers, à 150 ; **le même symbole** (le Pisteur l'a déjà) ; le Pisteur peut crier le code pendant le combat, et on le tape en se
+  battant (au ralenti, comme avant). Battu encore : de nouveau la bulle et la réparation.
+- **Le code bon** (`reussirCode` → phase `amis`, `partirGo`) : tout ce qui menaçait s'arrête (comme avant), la bulle reste ; l'écran
+  « Attends tes amis ! Quand le Pisteur crie « 3, 2, 1… GO ! », tout le monde repart en même temps. », un gros bouton jaune « GO ! », un
+  bouton 🔊 (la voix de l'appareil, seulement au toucher) ; rien ne bouge et rien ne touche le héros jusqu'au GO ; GO : le passage au tiers
+  suivant (ou l'explosion de l'armure après le troisième), comme avant.
+- (C) Un réparateur lancé avant la bulle qui arrive dessous ne met plus 50 points de côté pour le tiers suivant (il se répare lui-même).
+- **La réplique** : une vidéo Seedance 2.5 (son image, sa voix ; 12 s, trois prises ; payée avec le remboursement Seedance, 0 crédit) :
+  `origine/voix-grosbec/neuf/`, `outils/voix_neuf.py` (deux prises gardées, la troisième coupée par la fin de la vidéo) : `voix-neuf1`,
+  `voix-neuf2`. ⚠ La reconnaissance vocale entend « Tout nouveau » plutôt que « Tout neuf ». Dans la feuille des sons (à noter).
+- **Vérifié** : `outils/essai_pause_reparation.py` (aucune attaque en 59 s ; 5, 10, 50, 100, 145 ; il revient à 150 avec « Hop là ! » ; les
+  attaques reprennent ; le même symbole ; le code en plein combat ; « Attends tes amis » 20 s sans rien ; GO ; tiers 2 à 1 000 ; tiers 2 et 3 ;
+  la fin ; aucune erreur) ; `essai_phase2.py tout` mis à jour (les règles d'avant sur la bulle : plus d'accélération, plus de réserve) ;
+  photos `captures/pause-8dec/`. **Pas vérifié** : en jouant à plusieurs, sur de vraies tablettes.
+
 ### Les abris s'effacent en fondu ; « Je vous tiens ! » plus en boucle (8 décembre ; en ligne à 0 h 49, version 1796687325-dddd)
 
 Romain, 0 h 38 : « Les zones de sûreté derrière les cristaux, là, en forme de triangle, ils disparaissent d'un coup et c'est moche. Fais-les

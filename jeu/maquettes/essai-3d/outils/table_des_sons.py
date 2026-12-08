@@ -28,6 +28,11 @@ for groupe, L in R.items():
         e = {'id': n, 'f': n + '.mp3', 't': '« ' + texte + ' »', 'q': jeu[:1].upper() + jeu[1:] + '.', 'd': I[n]['d']}
         if k == 0: e['sous'] = C['voix'].get(groupe, groupe)
         voix.append(e)
+# (8 déc. matin) sa nouvelle réplique, quand il revient après une minute de réparation (outils/voix_neuf.py)
+for j, n in enumerate(k for k in ('voix-neuf1', 'voix-neuf2') if k in I):
+    e = {'id': n, 'f': n + '.mp3', 't': '« Hop là ! Tout neuf… enfin, presque ! Hé hé. » (prise %d)' % (j + 1), 'q': '', 'd': I[n]['d'], 'neuf': True}
+    if j == 0: e['sous'] = 'Il revient après une minute de réparation'
+    voix.append(e)
 groupes.insert(0, {'titre': 'La voix de Grosbec', 'sons': voix})
 # (8 déc.) les cris sans paroles (outils/onomatopees.py) : une famille par sous-titre ; ce qu'on entend (à peu près) en gras
 M = json.load(open(os.path.join(RAC, 'origine/voix-grosbec/onomatopees/morceaux.json')))

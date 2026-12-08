@@ -2822,7 +2822,7 @@ function mot(texte, coul, x, y, z, k) {
 h.vie = 100; h.vieMax = 100; h.terre = 0; h.protege = 0; h.ral = 1;
 function blesser(n, quoi) {   // (quoi : 'tic' = les petits dégâts qui durent, sans « Touché ! »)
   if (!NUIT || h.terre > 0 || h.protege > 0 || n <= 0) return 0;
-  if (P2.actif && (P2.phase === 'transfo' || P2.phase === 'explose' || P2.fini)) return 0;   // (entre deux tiers, et à la fin : plus rien ne le touche)
+  if (P2.actif && (P2.phase === 'transfo' || P2.phase === 'explose' || P2.phase === 'amis' || P2.fini)) return 0;   // (entre deux tiers, en attendant les amis, et à la fin : plus rien ne le touche)
   h.vie = Math.max(0, h.vie - n);
   if (quoi !== 'continu') son(quoi === 'tic' ? 'tic' : 'blesse');
   if (quoi === undefined && h.sort) annulerSort();   // (§ 18.14 : un gros coup reçu interrompt le sort ; les dégâts qui coulent — flammes, pierre brûlante, rayon —, non)
@@ -3375,7 +3375,7 @@ function avancerReparateurs(dt) {
       while (reste > 0 && r.i < r.ch.length) { const c = r.ch[r.i], dx = c[0] - r.x, dy = c[1] - r.y, d = Math.hypot(dx, dy); if (d <= reste) { r.x = c[0]; r.y = c[1]; r.z = c[2]; reste -= d; r.i++; } else { r.x += dx / d * reste; r.y += dy / d * reste; r.z += (c[2] - r.z) * reste / d; reste = 0; } }
       if (r.i < r.ch.length) { const c = r.ch[r.i]; r.a0 = Math.atan2(c[1] - r.y, c[0] - r.x); }
       else { r.etat = 'leve'; r.t = 0; r.a0 = Math.atan2(ARM.y - r.y, ARM.x - r.x); r.act.rayon.reset().play(); r.act.marche.crossFadeTo(r.act.rayon, 0.45, false); }
-    } else if (r.etat === 'leve') { if (r.t > 0.7) { r.etat = 'rayon'; r.tr = 0; son('reparateurRayon'); if (P2.actif && P2.phase === 'bulle') P2.reserve = Math.min(P2R.reserveMax, P2.reserve + 50); } }   // (§ 18.14 : sous la bulle, ses 50 points attendent le tiers suivant)
+    } else if (r.etat === 'leve') { if (r.t > 0.7) { r.etat = 'rayon'; r.tr = 0; son('reparateurRayon'); /* (C, 8 déc. : sous la bulle, il se répare lui-même — 15 % en 1 min ; un robot lancé avant qui arrive sous la bulle ne donne plus rien en plus) */ } }   // (§ 18.14 : sous la bulle, ses 50 points attendent le tiers suivant)
     else if (r.etat === 'rayon') { r.tr += dt; soin += REP.SOIN * dt; }
     else if (r.etat === 'mort') { if (r.t > 2.2) r.op = Math.max(0, r.op - dt / 0.8);
       if (r.t > 3.1) { for (const o of [r.gr, r.ombre, r.cercle, r.rayon, r.lueur, r.tache]) o.visible = false; r.etat = null; REP.reserve.push(r); REP.actifs.splice(k, 1); continue; } }   // (il retourne dans la réserve)
@@ -3399,11 +3399,11 @@ function avancerReparateurs(dt) {
   }
   if (armure.vie !== undefined) {
     if (P2.actif && P2.phase !== 'combat') soin = 0; else soin += armure.soinPlus || 0;   // (soinPlus : le rayon d'une lanterne, au troisième tiers)
-    armure.soinPlus = 0; const v0 = armure.vie; armure.vie = Math.min(armure.vieMax, armure.vie + soin); const b = $('vieArmure'), sousBulle = P2.actif && P2.phase !== 'combat';
+    armure.soinPlus = 0; const v0 = armure.vie; armure.vie = Math.min(armure.vieMax, armure.vie + soin); const b = $('vieArmure'), sousBulle = P2.actif && P2.phase !== 'combat', repare = P2.actif && P2.phase === 'bulle';
     // (Romain, 6 déc., 14 h 05 : « il faut bien qu'on voie que Grosbec se fait soigner […] des signes qui montrent qu'il se fait soigner ») : chaque seconde, un « + » vert monte de lui (réparateurs et lasers)
     const gagne = armure.vie - v0; armure.soigne = gagne > 0;
     if (gagne > 0) { armure.soinVu = (armure.soinVu || 0) + gagne; armure.soinT = (armure.soinT === undefined ? 0.6 : armure.soinT) + dt; if (armure.soinT >= 1) { armure.soinCote = -(armure.soinCote || 1); son('soinArmure'); mot('+' + Math.max(1, Math.round(armure.soinVu)), '#7dff9a', ARM.x + armure.soinCote * (2.3 + Math.random() * 0.5), ARM.y + 0.3, ARM.z + 1.5 + Math.random() * 0.6, 1.7);   /* (à côté de lui, à gauche puis à droite : au-dessus de sa tête, le chiffre sortait de l'écran) */ armure.soinVu = 0; armure.soinT = 0; } } else { armure.soinT = 0.6; armure.soinVu = 0; }
-    if (b) { b.firstElementChild.style.width = (sousBulle ? 0 : 100 * armure.vie / armure.vieMax).toFixed(1) + '%'; b.classList.toggle('soin', soin > 0); b.lastElementChild.textContent = sousBulle ? '🛡' : String(Math.round(armure.vie));
+    if (b) { b.firstElementChild.style.width = (sousBulle && !repare ? 0 : 100 * armure.vie / armure.vieMax).toFixed(1) + '%'; b.classList.toggle('soin', soin > 0 || repare); b.lastElementChild.textContent = repare ? '🛡 ' + Math.round(armure.vie) : sousBulle ? '🛡' : String(Math.round(armure.vie));   // (sous la bulle : on voit sa vie remonter pendant qu'il répare)
       // (Romain, 6 déc., 16 h 14 : « la barre du boss, mets-la plutôt sous le boss en petit. Pas trop petit, mais petit quand même ») : sous ses pieds, elle le suit à l'écran ; les trois points des tiers juste dessous
       const e = versEcran(ARM.x, ARM.y, ARM.z), X = e.x.toFixed(1); b.style.transform = 'translate(' + X + 'px,' + (e.y + 13).toFixed(1) + 'px) translateX(-50%)'; const ti = $('tiers'); if (ti) ti.style.transform = 'translate(' + X + 'px,' + (e.y + 32).toFixed(1) + 'px) translateX(-50%)'; } }
   const bt = $('bRepare'); if (bt) bt.classList.toggle('fait', !peutReparateurs());
@@ -3637,6 +3637,7 @@ function avancerForme(dt, t) {
 const SYMS = ['🌙', '⭐', '☀️', '🔑', '🍄', '🐟', '🌳', '🔔', '🎩', '❤️', '🔥', '🐱'];
 const P2R = {
   rythme: 4, bulle: { de: 4, a: 2 }, mort: { attente: 10, intouchable: 4 }, transfo: 2.2, explose: 3.4, ralenti: 0.3, reserveMax: 300,
+  repare: { part: 0.15, dure: 60, pas: 2 },                                   // (R, 8 déc. matin, à la voix) sous la bulle, il répare : 15 % de sa vie en 1 min, un « +5 » toutes les 2 s ; au bout d'1 min sans code, il revient
   releve: [10.6, 14.2],                                                       // (C) où l'on se relève : au milieu de la place, vers l'arrière
   doigts: { n: 5, ecart: 30, serre: 22, annonce: 2, demi: 0.55, reste: 0.5 },   // (R) cinq lignes, 2 s, 60 points ; (C) 30° entre deux, 1,1 pas de large
   rayon: { tous: 15, grace: 3, dure: 8, brule: 15, soigne: [5, 20], demi: 0.8 },   // (R) 3 s de répit, 15 par seconde dedans ; soigne de plus en plus (27 nov.) ; (C) 8 s ; (R, 6 déc. 14 h 05 : « ils soignent trop ») de 5 à 20 par seconde, deux fois moins : 100 points au lieu de 200
@@ -3721,20 +3722,47 @@ function p2Intervalle() {   // (R) sous la bulle : 4 s au départ, 3 s à mi-che
 }
 
 /* ---------- la bulle, le symbole, le code ---------- */
+/* (Romain, 8 déc. matin, à la voix — les tablettes ne sont pas reliées, il faut que les quatre combats restent ensemble) : « dès qu'il fait
+   "Pause, pause, je répare" et qu'il a son bouclier, il arrête de faire ses attaques » ; « il répare vraiment » : sa vie remonte, 15 % en
+   une minute, un « +5 » qui monte de lui toutes les 2 s ; « si le Pisteur il tarde trop », au bout d'une minute il revient : « Hop là !
+   Tout neuf… enfin, presque ! Hé hé. », et le combat reprend sur ce même tiers jusqu'à ce que le code arrive (on peut le taper en se
+   battant). Le code bon : « Attends tes amis ! », un bouton jaune « GO ! » ; le tiers suivant part quand on le touche, au « 3, 2, 1… GO ! »
+   du Pisteur. Ce qui était déjà lancé finit ; rien de nouveau ne part sous la bulle. */
 function entrerBulle() {
-  P2.phase = 'bulle'; P2.bulleT = 0; P2.symbole = SYMS[Math.floor(Math.random() * SYMS.length)]; P2.cri = null; son('bulle'); sonVoix('bulle');
-  P2.pisteurT = P2.reg.pisteur > 0 ? P2.reg.pisteur : Infinity;
+  const deja = !!P2.symbole;   // (revenu après une minute, puis battu encore : le même symbole, le Pisteur l'a déjà)
+  P2.phase = 'bulle'; P2.bulleT = 0; P2.repareT = 0; if (!deja) { P2.symbole = SYMS[Math.floor(Math.random() * SYMS.length)]; P2.cri = null; } son('bulle'); sonVoix('bulle');
+  if (!deja) P2.pisteurT = P2.reg.pisteur > 0 ? P2.reg.pisteur : Infinity;
   finRayon(); finCoque(false);   // (C) sous la bulle du troisième tiers : ni rayon ni coque (il ne peut plus perdre de vie : ce seraient de fausses menaces)
-  P2.stats.tiers[P2.stats.tiers.length - 1].symbole = P2.t; fen.bouge = Math.max(fen.bouge, 0.6); p2Eclair(0.35);
-  p2Note('bulle', { tiers: P2.tiers }); p2Ecrans();
+  const st = P2.stats.tiers[P2.stats.tiers.length - 1]; if (!deja) st.symbole = P2.t; st.bulles = (st.bulles || 0) + 1; fen.bouge = Math.max(fen.bouge, 0.6); p2Eclair(0.35);
+  p2Note('bulle', { tiers: P2.tiers, fois: st.bulles }); p2Ecrans();
+}
+function reparer(dt) {   // sous la bulle : il bricole son armure ; des étincelles là où il répare, un « +5 » vert
+  const R = P2R.repare, pas = Math.max(1, Math.round(armure.vieMax * R.part * R.pas / R.dure));
+  P2.repareT += dt;
+  while (P2.repareT >= R.pas && armure.vie < armure.vieMax * R.part - 0.01) {
+    P2.repareT -= R.pas; armure.vie = Math.min(armure.vieMax * R.part, armure.vie + pas); P2.repare = (P2.repare || 0) + pas;
+    armure.soinCote = -(armure.soinCote || 1); son('soinArmure');
+    mot('+' + pas, '#7dff9a', ARM.x + armure.soinCote * (2.3 + Math.random() * 0.5), ARM.y + 0.3, ARM.z + 1.5 + Math.random() * 0.6, 1.7);
+    etincellesArmure();
+  }
+}
+function etincellesArmure() {   // (une gerbe de soudure sur un morceau de l'armure)
+  if (!armure.m) return; const L = etincellesArmure.os || (etincellesArmure.os = ['Spine02', 'Spine', 'LeftShoulder', 'RightShoulder', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm'].map(n => armure.m.getObjectByName(n)).filter(Boolean));
+  if (!L.length) return; L[(Math.random() * L.length) | 0].getWorldPosition(_fe); const x = _fe.x, y = -_fe.y, z = _fe.z / ZS;
+  for (let i = 0; i < 14; i++) { const a = Math.random() * 6.283, v = 1.2 + Math.random() * 2.8; etinc(x, y, z, Math.cos(a) * v, Math.sin(a) * v * 0.6, 0.4 + Math.random() * 2.4, 0.3 + Math.random() * 0.45, 0.12, i % 3 ? C_OR : C_BLANC, 7); }
+}
+function revenirApresReparation() {   // (une minute sans code : il revient, rafistolé, et le combat reprend sur ce tiers)
+  P2.phase = 'combat'; P2.prochaine = 2.5; P2.repareT = 0; sonVoix('neuf'); chocArmure(1.2); fen.bouge = Math.max(fen.bouge, 0.4);
+  const st = P2.stats.tiers[P2.stats.tiers.length - 1]; st.retours = (st.retours || 0) + 1;
+  p2Note('revient', { tiers: P2.tiers, vie: Math.round(armure.vie) }); p2Ecrans();
 }
 function pisteurCrie() {
-  if (P2.phase !== 'bulle' || P2.cri) return false;
+  if (!P2.symbole || P2.cri || (P2.phase !== 'bulle' && P2.phase !== 'combat')) return false;
   let c; do { c = [0, 0, 0].map(() => SYMS[Math.floor(Math.random() * SYMS.length)]); } while (c[0] === c[1] && c[1] === c[2]);
   P2.cri = c; son('pisteur'); p2Note('cri'); p2Ecrans(); return true;
 }
 function ouvrirCode() {
-  if (P2.phase !== 'bulle' || !P2.cri || h.terre > 0 || P2.code.ouvert) return false;
+  if ((P2.phase !== 'bulle' && P2.phase !== 'combat') || !P2.symbole || !P2.cri || h.terre > 0 || P2.code.ouvert) return false;
   P2.code.ouvert = true; P2.code.saisie = []; P2.code.ralenti = P2.reg.ralenti; if (h.sort) annulerSort(); p2Ecrans(); return true;
 }
 function fermerCode() { if (!P2.code.ouvert) return false; P2.code.ouvert = false; P2.code.saisie = []; P2.code.ralenti = 0; p2Ecrans(); return true; }
@@ -3754,9 +3782,17 @@ function reussirCode() {
   retirerOrbe(); for (const r of REP.actifs.slice()) casserReparateur(r);
   T3.doigts = null; lacherMainDanse(); T3.danse = null; finRayon(); finCoque(false);
   P2.symbole = null; P2.cri = null; P2.transfoT = 0; P2.transfoPas = 0;
-  P2.phase = P2.tiers >= 3 ? 'explose' : 'transfo'; son('codeBon'); sonReaction('enerve', { fort: true }); sonArret('rayon');
-  p2Eclair(0.7); chocArmure(2.2); fen.bouge = Math.max(fen.bouge, 0.85);
+  P2.phase = 'amis'; son('codeBon'); sonArret('rayon');
   p2Note('codeBon', { tiers: P2.tiers }); p2Ecrans();
+}
+function partirGo() {   // (le bouton « GO ! » : au « 3, 2, 1… GO ! » du Pisteur, tout le monde touche en même temps)
+  if (!P2.actif || P2.phase !== 'amis') return false;
+  P2.phase = P2.tiers >= 3 ? 'explose' : 'transfo'; P2.transfoT = 0; P2.transfoPas = 0; sonReaction('enerve', { fort: true });
+  p2Eclair(0.7); chocArmure(2.2); fen.bouge = Math.max(fen.bouge, 0.85);
+  p2Note('go', { tiers: P2.tiers }); p2Ecrans(); return true;
+}
+function lireAmis() {   // 🔊 (jamais tout seul : seulement au toucher) — la voix de l'appareil
+  try { const t = ['#amis .titre', '#amis p'].map(q => (document.querySelector(q) || {}).textContent || '').join(' '); speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[«»]/g, '')); u.lang = 'fr-FR'; u.rate = 0.95; speechSynthesis.speak(u); } catch (_) {}
 }
 function p2Lent(dtReel) {   // le ralenti pour taper le code (le temps vrai le fait fondre)
   if (!P2.actif || !(P2.code.ralenti > 0)) return 1;
@@ -3995,7 +4031,7 @@ function avancerTiers3(dt, t) {
     U.an.value.z = DZ.motif[Z.k]; U.an.value.w = Z.explose ? Math.max(0.15, 1 - (Z.st - T * DZ.alerte) / (T * (1 - DZ.alerte)) * 0.85) * 0.5 : 0.25 + 0.75 * doux(Z.st / (T * DZ.alerte)); U.anF.value = Z.flash;
     if (Z.st >= T) { Z.k++; Z.st = 0; Z.explose = false; if (Z.k >= DZ.motif.length) { T3.danse = null; T3.danseMain = false; P2.prochaine = 1.5; p2Note('danseFin'); } }   // (sa main redescend d'elle-même : le geste est réglé sur la danse)
   } else if (U.an.value.w + U.anF.value > 0) { U.an.value.w = Math.max(0, U.an.value.w - dt * 3); U.anF.value = Math.max(0, U.anF.value - dt * 4); }
-  T3.niveau += ((P2.actif && P2.tiers === 3 && (P2.phase === 'combat' || P2.phase === 'bulle') ? Math.max(niveau, 0.12) : 0) - T3.niveau) * Math.min(1, dt * 6);   // (sa main d'énergie)
+  T3.niveau += ((P2.actif && P2.tiers === 3 && P2.phase === 'combat' ? Math.max(niveau, 0.12) : 0) - T3.niveau) * Math.min(1, dt * 6);   // (sa main d'énergie)
 }
 
 /* ---------- le chef d'orchestre ---------- */
@@ -4008,12 +4044,13 @@ function avancerCombat(dt, t) {
   P2.t += dt;
   if (P2.phase === 'combat' || P2.phase === 'bulle') {
     if (P2.phase === 'combat' && armure.vie <= 0) entrerBulle();
-    if (P2.phase === 'bulle') { P2.bulleT += dt; if (!P2.cri) { P2.pisteurT -= dt; if (P2.pisteurT <= 0) pisteurCrie(); } }
-    const occupe = vg.t >= 0 || !!T3.danse;   // (la vague et la danse prennent toute la place : le tirage attend)
+    if (P2.symbole && !P2.cri) { P2.pisteurT -= dt; if (P2.pisteurT <= 0) pisteurCrie(); }   // (le Pisteur crie le code quand il l'a : sous la bulle, ou pendant le combat qui a repris)
+    if (P2.phase === 'bulle') { P2.bulleT += dt; reparer(dt); if (P2.bulleT >= P2R.repare.dure && !P2.code.ouvert) revenirApresReparation(); }
+    const combat = P2.phase === 'combat', occupe = vg.t >= 0 || !!T3.danse;   // (la vague et la danse prennent toute la place : le tirage attend)
     if (P2.vagueAvant && vg.t < 0) P2.prochaine = Math.min(P2.prochaine, 0.3);   // (R) à peine les flammes éteintes, la suite arrive
     P2.vagueAvant = vg.t >= 0;
-    if (!occupe) { P2.prochaine -= dt; if (P2.prochaine <= 0) P2.prochaine = p2Tirer() ? p2Intervalle() : 0.25; }
-    if (P2.tiers === 3 && !T3.danse) {   // le troisième tiers : chaque chose à son heure
+    if (combat && !occupe) { P2.prochaine -= dt; if (P2.prochaine <= 0) P2.prochaine = p2Tirer() ? p2Intervalle() : 0.25; }   // (sous la bulle : plus aucune attaque)
+    if (combat && P2.tiers === 3 && !T3.danse) {   // le troisième tiers : chaque chose à son heure (les horloges s'arrêtent sous la bulle)
       T3.tR -= dt; T3.tC -= dt; T3.tD -= dt;
       if (T3.tD <= 0) { lancerDanse(); T3.tD = P2R.danse.tous; }
       else {
@@ -4044,7 +4081,7 @@ const $$ = id => document.getElementById(id);
 function p2Eclair(f) { const v = $$('eclair'); if (!v) return; v.style.transition = 'none'; v.style.opacity = String(f); requestAnimationFrame(() => { v.style.transition = 'opacity .7s'; v.style.opacity = '0'; }); }
 function p2Dessins(dt, t) {
   if (!P2.pretObj) return;
-  const S = P2.sphere, m = S.material.uniforms, veut = P2.actif && P2.phase === 'bulle' ? 1 : 0;
+  const S = P2.sphere, m = S.material.uniforms, veut = P2.actif && (P2.phase === 'bulle' || P2.phase === 'amis') ? 1 : 0;
   P2.ting = Math.max(0, P2.ting - dt * 4); m.coup.value = P2.ting; m.temps.value = t;
   m.force.value += (veut * 0.8 - m.force.value) * Math.min(1, dt * 5); S.visible = m.force.value > 0.01; const k = 3.3 * (1 + 0.015 * Math.sin(t * 2.3)); S.scale.set(k, k, k * 1.15);
   // celui qui se relève : un halo doré tant qu'il est intouchable
@@ -4054,12 +4091,13 @@ function p2Dessins(dt, t) {
 }
 function p2Ecrans() {   // (les écrans ne bougent qu'aux événements)
   const set = (id, vu, disp) => { const e = $$(id); if (e) e.style.display = vu ? (disp || 'flex') : 'none'; return e; };
-  const bulle = P2.actif && P2.phase === 'bulle', code = P2.code.ouvert;
+  const attend = P2.actif && !!P2.symbole && (P2.phase === 'bulle' || P2.phase === 'combat'), bulle = attend, code = P2.code.ouvert;   // (le symbole, le cri du Pisteur, le bouton du code : sous la bulle, et pendant le combat qui a repris)
   const pips = $$('tiers'); if (pips) [...pips.children].forEach((e, i) => { e.className = !P2.actif ? '' : i + 1 < P2.tiers || P2.fini || (i + 1 === P2.tiers && P2.phase !== 'combat' && P2.phase !== 'bulle') ? 'fait' : i + 1 === P2.tiers ? 'la' : ''; });
   const s = set('symb', bulle && !P2.cri && !code); if (s) s.firstElementChild.textContent = P2.symbole || '';
   const c = set('cri', bulle && !!P2.cri && !code); if (c) c.firstElementChild.textContent = P2.cri ? '🗡️ ' + P2.cri.join(' ') : '';
   set('bPisteur', bulle && !P2.cri && !(P2.reg.pisteur > 0), 'block');
   const k = set('code', code); if (k) { k.querySelector('.cri').textContent = P2.cri ? P2.cri.join(' ') : ''; [...k.querySelectorAll('.cases i')].forEach((e, i) => { e.textContent = P2.code.saisie[i] || ''; }); }
+  set('amis', P2.actif && P2.phase === 'amis');
   set('menu', P2.actif && P2.pause);
   const f = set('fin', P2.fini); if (f && P2.fini) { const mn = x => Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0'); $$('finT').textContent = '⏱ ' + mn(P2.stats.total || P2.t) + '   ☠ ' + P2.stats.morts + '   ' + P2.stats.tiers.map((T, i) => '①②③'[3 - P2.stats.tiers.length + i] + ' ' + mn((T.code || P2.t) - T.debut)).join('  '); }
   const so = $$('mSon'); if (so) so.textContent = SONS.actif ? '🔊 Son : oui' : '🔇 Son : non';
@@ -4068,6 +4106,7 @@ function p2Ecrans() {   // (les écrans ne bougent qu'aux événements)
 if (NUIT && !PIST && !COMBAT && $$('bCombat')) {
   const clic = (id, f) => { const e = $$(id); if (e) e.addEventListener('click', ev => { ev.preventDefault(); f(ev); }); };
   clic('bCombat', () => demarrerCombat(1));
+  clic('aGo', () => partirGo()); clic('aLire', () => lireAmis());
   clic('bPause', () => { if (!P2.actif || P2.fini) return; P2.pause = true; p2Ecrans(); });
   clic('mReprendre', () => { P2.pause = false; avant = performance.now(); p2Ecrans(); });
   clic('mArret', () => arreterCombat());
@@ -4169,7 +4208,7 @@ function poser(nom, t) {   // (essai) un seul mouvement, à un instant donné
   for (const n in actions) { actions[n].play(); actions[n].setEffectiveWeight(n === nom ? 1 : 0); actions[n].timeScale = 0; }
   actions[nom].time = t; melangeur.update(0); MOD.updateMatrixWorld(true); const r = piedsModele(); for (const n of ['LeftUpLeg', 'LeftLeg', 'Hips']) { const o = MOD.getObjectByName(n); r[n + '_q'] = o.quaternion.toArray(); r[n + '_p'] = o.position.toArray(); } r.pistes = actions[nom].getClip().tracks.slice(0, 6).map(k => k.name); r.nbPistes = actions[nom].getClip().tracks.length; r.duree = actions[nom].getClip().duration; return r;
 }
-window.__essai = { THREE, rendu, scene, coupDevant, ROC, lancerRochers, etourdir, sonVoix, sonReaction, sonNappe, sonNappeFin, NOMS_VRAIS, etape, QUAL, regler, ETI, etinc, LANCE, cercleSort, ARM, FORME, dansRayon, toucheArmure, SONS, son, sonInit, sonRegler, sonMesure, NOMS_SONS, sonBoucle, sonArret, longueurSaut, SAUT_PLUS, armure, ZN, MAINS, OR, ORBE, HM, T2, RECEP, P2, P2R, T3, SYMS, demarrerCombat, p2Eligibles, p2Tirer, p2Intervalle, entrerBulle, pisteurCrie, ouvrirCode, fermerCode, taperCode, reussirCode, tiersSuivant, lancerDoigts, lancerRayon, lancerCoque, lancerDanse, surDoigt, anneauDe, briserCristaux, p2Calme, blesserArmure, retirerOrbe, finCoque, finRayon, pretAChaud: () => !!(REP.chaud && T2.chaud === 2), garderProgrammes, lancerMain, lancerOrbe, exploserOrbe, impulsionOrbe, oterOrbe, peutMain, peutOrbe, dansZone, distZone, blesser, chocArmure, piliersM: piliers, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, formeAbri, abriEn: (x, y) => abrite(x, y), abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
+window.__essai = { THREE, rendu, scene, coupDevant, ROC, lancerRochers, etourdir, sonVoix, sonReaction, partirGo, sonNappe, sonNappeFin, NOMS_VRAIS, etape, QUAL, regler, ETI, etinc, LANCE, cercleSort, ARM, FORME, dansRayon, toucheArmure, SONS, son, sonInit, sonRegler, sonMesure, NOMS_SONS, sonBoucle, sonArret, longueurSaut, SAUT_PLUS, armure, ZN, MAINS, OR, ORBE, HM, T2, RECEP, P2, P2R, T3, SYMS, demarrerCombat, p2Eligibles, p2Tirer, p2Intervalle, entrerBulle, pisteurCrie, ouvrirCode, fermerCode, taperCode, reussirCode, tiersSuivant, lancerDoigts, lancerRayon, lancerCoque, lancerDanse, surDoigt, anneauDe, briserCristaux, p2Calme, blesserArmure, retirerOrbe, finCoque, finRayon, pretAChaud: () => !!(REP.chaud && T2.chaud === 2), garderProgrammes, lancerMain, lancerOrbe, exploserOrbe, impulsionOrbe, oterOrbe, peutMain, peutOrbe, dansZone, distZone, blesser, chocArmure, piliersM: piliers, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, formeAbri, abriEn: (x, y) => abrite(x, y), abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
 /* le combat du Pisteur en 3D (2 décembre) : ce que combat-pisteur-3d/src/rendu3d.js utilise du moteur de l'essai */
 if (COMBAT) {
   window.V3 = { ecran: window.__essai.ecran,

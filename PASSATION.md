@@ -1,4 +1,4 @@
-# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 9 h 25 ; essai en vraie 3D : 8 décembre, 0 h 49)
+# Passation — « Les Enquêteurs de Brumeval » (5 novembre 2026, mise à jour le 8 décembre, 9 h 55 ; essai en vraie 3D : 8 décembre, 9 h 51)
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
@@ -45,6 +45,13 @@ GitHub : commit `c5e1a6d`. **Attendu de Romain** : les sons et la voix lui plais
 **Droits des sons (Romain, 8 déc. 0 h 20)** : on garde les sons Epidemic Sound tant que le jeu reste familial ; **avant toute vente**, ils ne
 sont très probablement pas couverts (abonnement Business d'Epidemic Sound, ou les refaire avec des banques pour jeux comme Sonniss) —
 Bible § 18.35.
+
+**8 décembre, 9 h 51 — ESSAI EN VRAIE 3D : SOUS LA BULLE, GROSBEC RÉPARE ; « ATTENDS TES AMIS » ET « GO ! » (EN LIGNE, version `1796719860-8683`)** —
+décidé à la voix ce matin (les tablettes ne sont pas reliées) : sous la bulle plus d'attaque, il répare 15 % en 1 min (« +5 » toutes les 2 s),
+au bout d'1 min sans code « Hop là ! Tout neuf… » et le combat reprend sur ce tiers (le code se tape aussi en se battant) ; le code bon : écran
+« Attends tes amis » + bouton jaune « GO ! » (🔊). `P2R.repare`, `reparer`, `revenirApresReparation`, phase `amis`, `partirGo` ; `#amis` dans
+`site/index.html` ; voix `voix-neuf1/2` (`outils/voix_neuf.py`, `origine/voix-grosbec/neuf/`). Essais : `essai_pause_reparation.py`,
+`essai_phase2.py` (mis à jour). ⚠ Remplace la règle « les attaques accélèrent sous la bulle » (§ 18.14). README de l'essai et Bible § 18.21.
 
 **8 décembre, 0 h 49 — ESSAI EN VRAIE 3D : ABRIS EN FONDU ; « JE VOUS TIENS » PLUS EN BOUCLE (EN LIGNE, version `1796687325-dddd`)** —
 `ABRI_FONDU` (`avancerCristaux`, `c.abriW`) ; `sonVoix` : `CRI_DE`, `DERNIERE_FOIS` (une phrase par attaque toutes les 30 s / 15 s, sinon un cri
