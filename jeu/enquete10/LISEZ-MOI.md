@@ -7,7 +7,7 @@ fin de la phase 2, les explosions de l'armure et la cinématique dès la grosse 
 30 s, la tempête d'éclairs, l'œil qui se ferme, la rune d'Odette, le deuxième combat qui part seul sur « Méfiez-vous du corbeau »). Détail
 ci-dessous (points 3 à 5) et Bible § 18.50. **Les sons de la phase 2 (Barde, Sage, Alchimiste) : Romain donnera la liste.**
 
-**9 déc., 10 h (Romain, 8 h 38 : « tu as tout rendu sourd […] je veux des sons ASMR, des sons agréables ») : rien de changé ici ;
+**9 déc., 10 h (Romain, 8 h 38 : « tu as tout rendu sourd […] je veux des sons ASMR, des sons agréables ») — en ligne en 4fae8dd (9 h 35) : rien de changé ici ;
 `essai-3d/outils/sons_asmr.py` a REFAIT les 69 bruitages de la phase 2 (souffles, glaçons, gouttes, feu de cheminée, bois, kalimba…) ;
 `assembler.py` les recopie (p2 et p2-pisteur). Voir `essai-3d/README.md`.
 
