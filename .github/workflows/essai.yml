@@ -1,0 +1,7 @@
+name: essai-appli
+on: { push: { branches: [brumeval-appli-essai] } }
+jobs:
+  essai:
+    runs-on: macos-latest
+    steps:
+      - run: sw_vers; xcodebuild -version; ls /Applications | grep -i xcode | head; node --version; python3 --version; df -h / | tail -1
