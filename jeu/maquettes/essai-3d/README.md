@@ -26,6 +26,19 @@ au petit greffon `images_par_img` de `src/main.js`. Les `.glb` sont gardés dans
 Pour vérifier avant de publier : `python3 serveur_csp.py <dossier> 8766` (un serveur qui imite ces
 règles) puis `python3 voir_csp.py`.
 
+## Les sons adoucis, façon ASMR (9 décembre, 2 h ; en ligne, version `1796777626-ab59` ; Bible § 18.50)
+
+Romain (1 h 40) : « tout ce qui est strident, tout ce qui est pas logique […] le saut […] un bruit de machine […] remplace-moi tout ce
+qui est strident par des sons un petit peu ASMR […] des sons agréables à écouter ». `outils/adoucir_sons.py` (tout est expliqué en tête)
+retravaille 45 sons de `site/sons/` à partir des originaux rangés dans `origine/sons-avant-asmr/` (relevé avant/après : `adoucis.json`) :
+- **refaits** (fabriqués, sans banque) : `saut`, `chuteSiffle` 1-3, `tic` (et leurs `d` / `pic` dans `sons.json`) ;
+- **descendus** (`GRAVE` : demi-tons, coupure, dB en moins, baisse du haut) : les carillons et sifflets très aigus ;
+- **adoucis** (`VELOURS` : coupure, dB en moins) : les autres trop brillants ;
+- pas touchés : `atterrir`, les cristaux, le feu, les gros coups, les voix, la musique.
+Pour changer un son : sa ligne dans `GRAVE` / `VELOURS`, puis `python3 outils/adoucir_sons.py` (il repart toujours des originaux).
+Pour revenir en arrière : recopier `origine/sons-avant-asmr/*` dans `site/sons/` (et remettre `sons.json` de git).
+Vérifié : `essai_vrais_sons.py` TOUT EST BON. Mesuré, pas écouté.
+
 ## Le blocage au premier toucher (8 décembre, 16 h 08 ; en ligne, version `1796746079-659d`)
 Romain, 16 h 41 : « ça se lance même plus […] ça tourne, il y a tout qui est bloqué, on peut plus rien faire ». Le premier toucher
 (n'importe où, avant le combat) lançait les 16 films EN MÊME TEMPS et ne les arrêtait qu'une fois partis — plus de 3 s, et ils restaient

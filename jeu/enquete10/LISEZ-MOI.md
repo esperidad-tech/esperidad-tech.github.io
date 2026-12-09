@@ -7,6 +7,10 @@ fin de la phase 2, les explosions de l'armure et la cinématique dès la grosse 
 30 s, la tempête d'éclairs, l'œil qui se ferme, la rune d'Odette, le deuxième combat qui part seul sur « Méfiez-vous du corbeau »). Détail
 ci-dessous (points 3 à 5) et Bible § 18.50. **Les sons de la phase 2 (Barde, Sage, Alchimiste) : Romain donnera la liste.**
 
+**9 déc., 2 h (Romain, 1 h 40 : « tout ce qui est strident […] des sons un petit peu ASMR ») — en ligne en 2f5c2c2** : rien de changé
+ici ; ce sont les sons de l'essai (`essai-3d/site/sons/`, refaits par `essai-3d/outils/adoucir_sons.py`) que `assembler.py` recopie dans
+`p2/` et (pour ceux qu'il reprend) dans `p2-pisteur/`. Voir `essai-3d/README.md` et Bible § 18.50.
+
 **9 déc., 0 h 30 (Romain, 8 déc., 23 h 45 : en paysage, « les jeux […] comme en 16/9. Et les boutons, ils sont pas bien sur les côtés du
 téléphone ») — en ligne en 1e6922d** : `#scene iframe` prend tout l'écran (avant : posé dans la zone sûre → deux bandes noires en paysage).
 Dans un cadre, `env(safe-area-inset-*)` vaut 0 : la coquille mesure les bords (`#sondeBords`, `window.E10_marges()`), et `pont.js`

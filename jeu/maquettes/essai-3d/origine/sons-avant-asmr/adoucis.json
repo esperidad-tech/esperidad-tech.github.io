@@ -1,0 +1,222 @@
+{
+ "soin": {
+  "facon": "grave",
+  "avant_dBA": 23.0,
+  "apres_dBA": 20.0
+ },
+ "sageSoin": {
+  "facon": "grave",
+  "avant_dBA": 35.6,
+  "apres_dBA": 32.6
+ },
+ "releve": {
+  "facon": "grave",
+  "avant_dBA": 38.7,
+  "apres_dBA": 36.7
+ },
+ "orbePrise": {
+  "facon": "grave",
+  "avant_dBA": 34.2,
+  "apres_dBA": 31.2
+ },
+ "repare": {
+  "facon": "grave",
+  "avant_dBA": 34.5,
+  "apres_dBA": 31.5
+ },
+ "repare2": {
+  "facon": "grave",
+  "avant_dBA": 37.0,
+  "apres_dBA": 34.0
+ },
+ "repare3": {
+  "facon": "grave",
+  "avant_dBA": 36.2,
+  "apres_dBA": 33.2
+ },
+ "cristauxAppel": {
+  "facon": "grave",
+  "avant_dBA": 19.2,
+  "apres_dBA": 17.2
+ },
+ "alchChargeGlace": {
+  "facon": "grave",
+  "avant_dBA": 31.6,
+  "apres_dBA": 29.6
+ },
+ "sageChargeGlace": {
+  "facon": "grave",
+  "avant_dBA": 37.9,
+  "apres_dBA": 34.9
+ },
+ "reparateurCasse": {
+  "facon": "grave",
+  "avant_dBA": 36.0,
+  "apres_dBA": 33.0
+ },
+ "rayonCoupe": {
+  "facon": "grave",
+  "avant_dBA": 37.7,
+  "apres_dBA": 34.7
+ },
+ "reparateurRayon": {
+  "facon": "grave",
+  "avant_dBA": 40.8,
+  "apres_dBA": 37.8
+ },
+ "doigts": {
+  "facon": "velours",
+  "avant_dBA": 38.1,
+  "apres_dBA": 35.1
+ },
+ "impactCristal": {
+  "facon": "velours",
+  "avant_dBA": 36.3,
+  "apres_dBA": 33.3
+ },
+ "reparateur": {
+  "facon": "velours",
+  "avant_dBA": 32.7,
+  "apres_dBA": 30.7
+ },
+ "sagePartGlace": {
+  "facon": "velours",
+  "avant_dBA": 32.3,
+  "apres_dBA": 30.3
+ },
+ "impactBulle": {
+  "facon": "velours",
+  "avant_dBA": 37.1,
+  "apres_dBA": 34.8
+ },
+ "partGlace": {
+  "facon": "velours",
+  "avant_dBA": 38.4,
+  "apres_dBA": 36.4
+ },
+ "alchImpactGlace": {
+  "facon": "velours",
+  "avant_dBA": 34.4,
+  "apres_dBA": 32.4
+ },
+ "impactGlace": {
+  "facon": "velours",
+  "avant_dBA": 36.8,
+  "apres_dBA": 34.8
+ },
+ "eclateGlace": {
+  "facon": "velours",
+  "avant_dBA": 32.8,
+  "apres_dBA": 31.8
+ },
+ "tiers2": {
+  "facon": "velours",
+  "avant_dBA": 36.9,
+  "apres_dBA": 34.9
+ },
+ "alchChargeFeu": {
+  "facon": "velours",
+  "avant_dBA": 35.0,
+  "apres_dBA": 33.0
+ },
+ "soinArmure": {
+  "facon": "velours",
+  "avant_dBA": 36.9,
+  "apres_dBA": 34.9
+ },
+ "coupFissures": {
+  "facon": "velours",
+  "avant_dBA": 32.1,
+  "apres_dBA": 31.1
+ },
+ "mainGlace": {
+  "facon": "velours",
+  "avant_dBA": 39.7,
+  "apres_dBA": 38.7
+ },
+ "orbeBonne": {
+  "facon": "velours",
+  "avant_dBA": 37.8,
+  "apres_dBA": 35.8
+ },
+ "impulsion": {
+  "facon": "velours",
+  "avant_dBA": 36.8,
+  "apres_dBA": 33.8
+ },
+ "orbeMauvaise": {
+  "facon": "velours",
+  "avant_dBA": 31.0,
+  "apres_dBA": 28.0
+ },
+ "coqueCasse": {
+  "facon": "velours",
+  "avant_dBA": 32.3,
+  "apres_dBA": 30.3
+ },
+ "coupAnnonce": {
+  "facon": "velours",
+  "avant_dBA": 36.1,
+  "apres_dBA": 34.1
+ },
+ "servo": {
+  "facon": "velours",
+  "avant_dBA": 38.6,
+  "apres_dBA": 36.6
+ },
+ "tiers3": {
+  "facon": "velours",
+  "avant_dBA": 36.1,
+  "apres_dBA": 35.1
+ },
+ "doigtsBoum": {
+  "facon": "velours",
+  "avant_dBA": 32.9,
+  "apres_dBA": 30.9
+ },
+ "alchImpactFeu": {
+  "facon": "velours",
+  "avant_dBA": 38.1,
+  "apres_dBA": 37.1
+ },
+ "givreBoucle": {
+  "facon": "velours",
+  "avant_dBA": 32.7,
+  "apres_dBA": 30.7
+ },
+ "pierreBoucle": {
+  "facon": "velours",
+  "avant_dBA": 33.4,
+  "apres_dBA": 30.3
+ },
+ "rayonBoucle": {
+  "facon": "velours",
+  "avant_dBA": 34.2,
+  "apres_dBA": 31.2
+ },
+ "saut": {
+  "facon": "refait",
+  "avant_dBA": 37.1,
+  "apres_dBA": 35.1
+ },
+ "chuteSiffle": {
+  "facon": "refait",
+  "avant_dBA": 40.4,
+  "apres_dBA": 38.4
+ },
+ "chuteSiffle2": {
+  "facon": "refait",
+  "avant_dBA": 39.7,
+  "apres_dBA": 37.7
+ },
+ "chuteSiffle3": {
+  "facon": "refait",
+  "avant_dBA": 34.6,
+  "apres_dBA": 32.6
+ },
+ "tic": {
+  "facon": "refait",
+  "avant_dBA": 38.8,
+  "apres_dBA": 35.7
+ }
+}
