@@ -301,6 +301,31 @@ if os.path.exists(D + '/temple/images/temple.jpg'): os.remove(D + '/temple/image
 for n in [attente['img']] + ['gb-' + g + '.webp' for g in GB_GESTES]: shutil.copyfile(A + '/images/golems/' + n, D + '/temple/images/' + n)
 if os.path.exists(D + '/temple/images/grosbec-face.webp'): os.remove(D + '/temple/images/grosbec-face.webp')     # (le Grosbec de la version 30)
 
+# VERSION 35 (9 décembre) — Romain, 9 h 09, sur l'ordinateur : « Le sage […] il a un mode tablette, mais l'écran, il est tout petit au
+# milieu, quoi. Moi, j'aimerais bien que tu mettes un écran plus grand et que tu fasses peut-être un mur invisible, pourquoi pas. Et puis
+# qu'il y ait un menu pause, ce serait cool. »
+# 1. Écran couché : plus de deux grands panneaux bleu nuit encadrés d'or de chaque côté (ils faisaient du jeu une petite fenêtre au
+#    milieu) : le temple se voit d'un bord à l'autre, comme chez le Barde et l'Alchimiste ; seule une ombre légère, côté bord de l'écran,
+#    garde les jauges et les pouvoirs lisibles. La salle du jeu ne change pas : ses bords sont le « mur invisible » (le Sage s'y arrête).
+rep30("""    const habille = (x0, x1) => { const g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, 'rgba(8,11,24,.78)'); g.addColorStop(0.5, 'rgba(17,23,46,.66)'); g.addColorStop(1, 'rgba(8,11,24,.78)'); ctx.fillStyle = g; ctx.fillRect(x0, 0, x1 - x0, ch);
+      ctx.strokeStyle = '#8a6a2e'; ctx.lineWidth = 2; ctx.strokeRect(x0 + 5, 5, x1 - x0 - 10, ch - 10); ctx.strokeStyle = 'rgba(201,162,90,.35)'; ctx.lineWidth = 1; ctx.strokeRect(x0 + 10, 10, x1 - x0 - 20, ch - 20);
+      ctx.fillStyle = 'rgba(201,162,90,.55)'; for (let yy = ch * 0.5; yy < ch - 190; yy += 70) { const xx = (x0 + x1) / 2; ctx.beginPath(); ctx.moveTo(xx, yy - 8); ctx.lineTo(xx + 6, yy); ctx.lineTo(xx, yy + 8); ctx.lineTo(xx - 6, yy); ctx.fill(); } };
+    habille(0, M - 1); habille(cw - M + 1, cw);""",
+"""    // (version 35) une ombre légère du bord de l'écran vers la salle : le temple se voit à travers (x0 : le bord de l'écran)
+    const habille = (x0, x1) => { const g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, 'rgba(6,8,20,.62)'); g.addColorStop(0.6, 'rgba(6,8,20,.42)'); g.addColorStop(1, 'rgba(6,8,20,0)'); ctx.fillStyle = g; ctx.fillRect(Math.min(x0, x1), 0, Math.abs(x1 - x0), ch); };
+    habille(0, M - 1); habille(cw, cw - M + 1);""")
+# 2. Un bouton ⏸ avec les autres, en haut à droite (avant : « Pause » n'était que dans l'aide-mémoire, caché en plein écran) ; Échap aussi.
+#    L'écran de pause existait déjà (« Pause », Reprendre). La rangée des boutons reste centrée dans sa marge, quel que soit leur nombre.
+rep30('<div class="tools"><button class="tool" id="bSon"', '<div class="tools"><button class="tool" id="bPause2" aria-label="Pause" title="Pause (Échap)">⏸</button><button class="tool" id="bSon"')
+rep30("body.plein.col .tools{right:calc((var(--col) - 144px) / 2);top:16px}", "body.plein.col .tools{right:calc(var(--col) / 2);transform:translateX(50%);top:16px}")
+rep30("<h2>Pause</h2><p>Grosbec attend, lui aussi.</p>", "<h2>Pause</h2><p>Grosbec attend aussi.</p>")   # (trois mots : pas besoin de 🔊)
+rep30("$('bPause').onclick = () => pause(true);", """$('bPause').onclick = () => pause(true);
+$('bPause2').onclick = () => { if (!$('ovStart').hidden || !$('ovChoix').hidden) return; pause(true); };   // (version 35)
+addEventListener('keydown', e => {   // (version 35) Échap : la pause, et la reprise
+  if (e.key !== 'Escape' || !s || s.over || !$('ovChoix').hidden || !$('ovStart').hidden) return;
+  e.preventDefault(); if (paused) pause(false); else if (!brush) pause(true);
+});""")
+
 # VERSION 34 bis (8 décembre) : L'ADRESSE DE CHAQUE IMAGE PORTE SON EMPREINTE. Une image qui change (les planches de Grosbec et des golems
 # sont recopiées d'autres dossiers à chaque construction) change d'adresse : l'appareil ne peut pas garder l'ancienne.
 import hashlib
@@ -323,4 +348,4 @@ except Exception: en_ligne = {}
 a_publier = sorted(k for k, v in EMPREINTES.items() if en_ligne.get(k) != v); en_trop = sorted(k for k in en_ligne if k not in EMPREINTES)
 print('  ⚠️ À METTRE EN LIGNE (%d fichier(s) changé(s) depuis la dernière mise en ligne) : %s' % (len(a_publier), ', '.join(a_publier)) if a_publier else '  (rien à mettre en ligne : tout est comme la dernière mise en ligne)')
 if en_trop: print('  ⚠️ À ENLEVER de l’artefact :', ', '.join(en_trop))
-print('version 34 (le temple) : temple/index.html', len(page) // 1024, 'Ko')
+print('version 35 (le temple) : temple/index.html', len(page) // 1024, 'Ko')

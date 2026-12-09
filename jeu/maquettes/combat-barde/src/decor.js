@@ -188,8 +188,8 @@ const Decor = (() => {
   }
   // pour la page : où poser la salle large derrière le cadre (paysage) — sa hauteur, en points de la page = celle du dessin
   function fondPage(top, hauteur) {
-    const sw = hauteur / LH;
-    return { url: BASE + 'temple.jpg', taille: `auto ${Math.round(hauteur)}px`, pos: `calc(50% + ${Math.round((LW / 2 - (LX + LL / 2)) * sw)}px) ${Math.round(top)}px` };
+    const sw = hauteur / LH, x = Math.round((LW / 2 - (LX + LL / 2)) * sw), y = Math.round(top);
+    return { url: BASE + 'temple.jpg', taille: `auto ${Math.round(hauteur)}px`, pos: `calc(50% + ${x}px) ${y}px`, x, y };   // (x, y : pour la faire trembler avec le jeu)
   }
   return { construire, lumieres, porte, portailCote, portail, cercle, spots, faisceaux, ech, echV, taille, tailleV, vx, vy, TG, devantGros, ombreGros, COUL, bord, fondPage,
     set base(b) { BASE = b; }, get F() { return F; } };

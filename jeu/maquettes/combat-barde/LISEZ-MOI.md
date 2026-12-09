@@ -1,6 +1,11 @@
 # Maquette « Combat du Barde contre Grosbec » (enquête 10) — les sources
 
 Maquette de test, pas le vrai jeu.
+
+**9 décembre, 10 h 30 — la secousse sur tout l'écran (dans l'enquête 10, en ligne en 8578ed7 de `main` ; l'artefact n'est pas remis
+en ligne).** Romain, 9 h 09, sur l'ordinateur : « il n'y a que l'écran central qui vibre […] fais vibrer tout l'écran […] Sinon, on voit
+bien que c'est juste une extension. » En paysage, la salle large posée derrière le cadre (le fond de la page, `Decor.fondPage`, qui donne
+maintenant aussi `x`, `y`) tremble du même écart que le décor du jeu : `secouerFond()` dans `src/jeu.js` (`FP` : posé par `taille()`).
 - **Version 12 — le temple, en 2D (5 décembre ; version 3 de la page à 13 h 55 : le rôdeur animé)** : https://claude.ai/artifact/AQTR3occCQm8grWZXaPi3t — le combat se joue dans le temple
   de Romain ; Grosbec en 2D (l'image A, découpée) devant la porte blanche ; les sept golems validés le 4 décembre, découpés comme des
   marionnettes et animés en rythme, sortent de portails rouges. **La façon de jouer n'a pas bougé** (les mêmes règles, les mêmes

@@ -1,5 +1,16 @@
 # Le combat de l'Alchimiste (enquête 10, combat final) — maquettes
 
+**9 décembre, 10 h 30 — le mode tablette et la pause (dans l'enquête 10, en ligne en 8578ed7 de `main` ; l'artefact et la salle des
+jeux du site ne sont pas remis en ligne).** Romain, 9 h 09, sur l'ordinateur : « le menu pause il y est mais il marche pas. Et il n'y a
+pas de mode tablette, c'est noir sur les côtés, c'est vraiment fait que pour téléphone. » (1) Quand l'écran est plus large que le jeu :
+la salle large du temple continue derrière lui, de chaque côté, dans son prolongement exact (`#fond-large`, `Decor.fondPage` dans
+`decor-temple.js`), le muret et l'étagère des fioles courent d'un bord à l'autre (`#muret-large`, `#etagere-large`), le cadre arrondi
+disparaît (`body.large`, `majLarge()` appelé par `redim()`). Le jeu ne change pas. (2) Le ⏸ ouvre un petit écran « Pause » (#pause :
+Reprendre, les règles, Recommencer) ; Échap aussi (après avoir vidé les potions choisies, comme avant) ; avant la partie, le ⏸ montre les
+règles comme avant. **⚠️ Construire avec `GARDER_PLANCHES=1 python3 construire-combat.py`** : sans, `outils/golems/planches.py` relit
+les planches du Barde, dont les mesures du rôdeur ont changé depuis la version 19 (sur la même image, −53,8 → −33,8) : les golems
+seraient décalés. À regarder avant de relire ces planches.
+
 **Où on en est (26 novembre, 19 h 40 : version 15, avec les modèles du combat du Barde ; DANS LA SALLE DES JEUX DU SITE).** C'est **une maquette jouable, hors du jeu** : rien n'est branché dans `build.py`. **Depuis le 26 novembre, elle est aussi sur le site, dans la salle des jeux** (Romain, 19 h 22 : « Mets le jeu de l'alchimiste, mets-le en ligne sur GitHub, dans la salle des jeux. ») : **https://esperidad-tech.github.io/brumeval/combat-alchimiste.html** ; dans **https://esperidad-tech.github.io/brumeval/salle.html**, tout en bas, « ⚔️ Combat final (enquête 10) », troisième case ⚗️ « Le combat de l'Alchimiste » (marquée 🟡 : pas encore jouée par Romain). Ouverte depuis la salle (`?depuis=salle`), la pause et l'écran de fin ont un bouton gris « ← La salle des jeux ». **Pour remettre en ligne après un changement** : `python3 construire-combat.py` (il fabrique aussi `combat-alchimiste.html`, la page du site : la même, avec le début de page que le canevas ajoute tout seul), puis copier `combat-alchimiste.html` dans `brumeval/` de la branche `main`. Romain l'essaie par les liens ci-dessous et donne ses retours à la voix. La Bible (`jeu/DESIGN-saison1.md`) n'a pas encore de section sur ce combat : les règles ci-dessous sont celles de la maquette, **validées en jouant**, pas encore écrites dans la Bible.
 
 ## Les liens (canevas claude.ai, privés)

@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id);
 const D = Dessin, I = Son.I, TAU = Math.PI * 2;
 const cadre = $('cadre'), cv = $('c'), g = cv.getContext('2d');
-let W = 420, H = 800, S = 1, DPR = 1, L = {}, fondC = null, ac = null;
+let W = 420, H = 800, S = 1, DPR = 1, L = {}, fondC = null, ac = null, FP = null;
 
 const R = {
   PARFAIT: 0.08, BIEN: 0.18, S_PARFAIT: 0.08, S_BIEN: 0.17,   // version 2.1 : plus de marge (Romain, 24 nov. 13 h 36)
@@ -116,7 +116,7 @@ function taille() {
   fondC = Decor.construire(L, W, H, K).fond; Barde.construire(K);
   L.grosY = Decor.F.grosY; L.gk = L.gs = Decor.F.grosK;   // Grosbec : sur le palier, devant la porte blanche (version 10)
   Golems.regler(K); Gros.construire(K, L.gk);
-  { const fp = Decor.fondPage(Math.round((vh - H * S) / 2), H * S); document.body.style.background = `#07050f url(${fp.url}) no-repeat`; document.body.style.backgroundSize = fp.taille; document.body.style.backgroundPosition = fp.pos; }
+  { const fp = Decor.fondPage(Math.round((vh - H * S) / 2), H * S); document.body.style.background = `#07050f url(${fp.url}) no-repeat`; document.body.style.backgroundSize = fp.taille; document.body.style.backgroundPosition = fp.pos; FP = fp; }
 }
 function baisserQualite() { // l'appareil peine : on allège (moins fin, moins d'effets) et on s'en souvient
   if (Q.n <= 0 || Q.fige) return;
@@ -991,10 +991,20 @@ function majRecharges(now) {
 }
 
 // ---------------- le dessin ----------------
+/* (Romain, 9 déc., 9 h 09 : « des fois, l'écran il vibre. Et il n'y a que l'écran central qui vibre. Sur tablette, il faut que tu fasses
+   vibrer tout l'écran […] Sinon, on voit bien que c'est juste une extension. ») La salle large posée derrière le cadre (le fond de la
+   page, en paysage) tremble du même écart que le décor du jeu. (FP : posé par taille().) */
+function secouerFond(x, y) {
+  if (!FP || (!x && !y && !FP.bouge)) return;
+  FP.bouge = !!(x || y);
+  document.body.style.backgroundPosition = `calc(50% + ${FP.x + x}px) ${FP.y + y}px`;
+}
 function dessiner(now) {
   const sh = G.secoue * 6;
   g.setTransform(1, 0, 0, 1, 0, 0);
-  if (fondC) g.drawImage(fondC, sh > 0.1 ? Math.round((Math.random() - 0.5) * sh * K) : 0, sh > 0.1 ? Math.round((Math.random() - 0.5) * sh * K) : 0); // le décor, recopié tel quel
+  const ox = sh > 0.1 ? Math.round((Math.random() - 0.5) * sh * K) : 0, oy = sh > 0.1 ? Math.round((Math.random() - 0.5) * sh * K) : 0;
+  if (fondC) g.drawImage(fondC, ox, oy); // le décor, recopié tel quel
+  secouerFond(Math.round(ox / DPR), Math.round(oy / DPR));
   g.setTransform(K, 0, 0, K, 0, 0);
   if (sh > 0.1) g.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
   const b = G.beat, joue = G.etat !== 'intro' && (G.mode === 'combat' || G.mode === 'relance' || G.mode === 'victoire');

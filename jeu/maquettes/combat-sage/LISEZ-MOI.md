@@ -8,6 +8,15 @@
 
 **6 décembre, 9 h 55 — VERSION 32 (même adresse, version `1796547331-a799`) : les trois héros sont maintenant les héros du jeu EN VOLUME, en tenue de combat ; la fenêtre des trois cartes est refaite (Romain, 9 h 30). Voir « La version 32 », juste en dessous. PAS ENCORE JOUÉE PAR ROMAIN.**
 
+**9 décembre, 10 h 30 — VERSION 35 (dans l'enquête 10, en ligne en 8578ed7 de `main` ; l'artefact n'est PAS remis en ligne :
+`construire.py` dit « À METTRE EN LIGNE : index.html »).** Romain, 9 h 09, sur l'ordinateur : « l'écran, il est tout petit au milieu,
+quoi. Moi, j'aimerais bien que tu mettes un écran plus grand et que tu fasses peut-être un mur invisible, pourquoi pas. Et puis qu'il y
+ait un menu pause, ce serait cool. » `build30_part.py`, bloc « VERSION 35 » : sur un écran couché, plus de deux grands panneaux bleu nuit
+encadrés d'or (une ombre légère du bord de l'écran vers la salle : le temple se voit d'un bord à l'autre) ; la salle du jeu ne change
+pas, ses bords sont le mur invisible (le Sage s'arrête à x = 22) ; un bouton ⏸ (`bPause2`) avec les autres en haut à droite (la rangée
+reste centrée dans sa marge, quel que soit le nombre de boutons) ; Échap : pause et reprise ; l'écran « Pause » dit « Grosbec attend
+aussi. » (trois mots). La page du site (version 29, `combat-sage.html`) ne change pas.
+
 **6 décembre, 1 h 07 — VERSION 31 (même adresse, version `1796515641-fde9`) : après le premier essai de Romain (0 h 36 : Grosbec « se téléporte », golems « trop petits », « tout le haut sert à rien », perspective « trop prononcée ») → Grosbec recalé, golems plus grands, la salle sur presque tout l'écran, presque plus de perspective. Voir « La version 31 », juste en dessous. PAS ENCORE REJOUÉE PAR ROMAIN.**
 
 **6 décembre, 0 h 20 — VERSION 30 : LE COMBAT DU SAGE REFAIT DANS LE TEMPLE, UNE PAGE À PART : https://claude.ai/artifact/P4QZRCMtnNvHLgPeGrZkny (version `1796512726-f708`).** Romain (5 déc., 23 h 33, à la voix) : « refais le combat du sage avec, comme pour tous les autres, la même salle. Et que tu utilises les mêmes modèles que la discussion qui fait en ce moment le combat de l'alchimiste. Et il faut l'adapter au sage. » → le temple, Grosbec filmé, les golems filmés, des portails ; les règles de la version 29, sauf une : les golems n'arrivent plus par le bas. **Pas encore joué par Romain.** Voir « La version 30 », juste en dessous. **La version 29 ne bouge pas** (son adresse ci-dessous, et la salle des jeux du site).

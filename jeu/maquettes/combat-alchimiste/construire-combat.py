@@ -19,7 +19,10 @@ for f in ['outils', 'decor', 'golems', 'grosbec']:
     if f == 'decor':   # (version 16) le temple de Romain à la place de la grande salle ; et les images du rôdeur animé (combat du Barde)
         # (version 17) tous les golems animés : films-alchimiste.js (GFILMS), fabriqué par outils/golems/planches.py à partir des
         # planches du combat du Barde (relues à chaque construction : elles changent souvent) et des golems animés ici
-        import subprocess; subprocess.run([sys.executable, os.path.join(ici, 'outils', 'golems', 'planches.py')], check=True)
+        # (9 décembre) GARDER_PLANCHES=1 : ne pas relire les planches du Barde (garder films-alchimiste.js tel qu'il est) — pour changer
+        # une autre chose du combat sans emporter ce que la conversation du Barde a changé entre-temps (le 9 déc. : les mesures du rôdeur)
+        import subprocess
+        if not os.environ.get('GARDER_PLANCHES'): subprocess.run([sys.executable, os.path.join(ici, 'outils', 'golems', 'planches.py')], check=True)
         t = open(os.path.join(ici, 'decor-temple.js'), encoding='utf8').read() + '\nconst FILMS = {};\n' + open(os.path.join(ici, 'films-alchimiste.js'), encoding='utf8').read()
         gbj = os.path.join(ici, 'outils', 'films', 'grosbec', 'sortie', 'grosbec-gestes.json')   # (version 18) les gestes de Grosbec filmé (grosbec.py)
         if os.path.exists(gbj): t += '\nFILMS.grosbec = ' + open(gbj, encoding='utf8').read() + ';\n'

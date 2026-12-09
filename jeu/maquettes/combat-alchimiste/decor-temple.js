@@ -75,5 +75,12 @@ const Decor = (() => {
     for (let i = 0; i < 6; i++) { const a = now * 2.6 + i * TAU / 6; poser(g, lueur(6, '255,200,120', 1, 1, 1), X + Math.cos(a) * w * 1.05, cy + Math.sin(a) * ry * 1.02, 0.8 * k, 0.8 * o); }
   }
   function porte() {}   // (l'ancien décor ouvrait ses portes de bronze : ici, c'est le combat qui dessine les portails)
-  return { construire, lumieres, porte, portail, pret, ligne, colonne, versLigne, ech, VH, IH, get F() { return F; }, set BASE(b) { BASE = b; } };
+  // (9 décembre) pour un écran plus large que le jeu : où poser la salle large derrière lui, en points de la page, pour qu'elle continue
+  // exactement le dessin du jeu (left, top : le coin du jeu sur la page ; s : points de la page par unité du jeu)
+  function fondPage(left, top, s) {
+    if (!F) return null;
+    const sw = kk() * IH / LH, cx = (LX + LL / 2) * sw;
+    return { url: BASE + 'temple.jpg', x: left + (F.W / 2 - cx) * s, y: top - T0 * kk() * s, w: LW * sw * s, h: LH * sw * s };
+  }
+  return { construire, lumieres, porte, portail, pret, ligne, colonne, versLigne, ech, VH, IH, fondPage, get F() { return F; }, set BASE(b) { BASE = b; } };
 })();
