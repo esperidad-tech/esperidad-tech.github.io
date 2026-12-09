@@ -65,7 +65,8 @@ const FORCE = { tic: 0.35, saut: 0.4, atterrir: 0.45, orbePrise: 0.6, touche: 0.
   rayonCoupe: 0.7, blesse: 0.75, soin: 0.7, alchPart: 0.75, partGlace: 0.75, sagePartGlace: 0.8, impactGlace: 0.8, alchImpactGlace: 0.85, impactCristal: 0.8, impactBulle: 1.0,
   bardePart: 0.35, cristalChute: 1.0, cristalBrise: 0.85, cristalCraque: 0.7, cristalSiffle: 0.55, chuteSiffle: 0.45, rocheImpact: 0.85, cristauxAppel: 0.85, coupAnnonce: 0.9, coupImpact: 1.05, coupFissures: 1.0, coupBoum: 1.2,
   pasRobot: 1.05, vagueAnnonce: 0.6, vague: 1.1, servo: 0.55, crevasses: 1.15, fin: 1.15, coqueExplose: 1.1, tiers2: 1.05, tiers3: 1.1, combat: 0.9,
-  feuBoucle: 1.0, givreBoucle: 0.9, pierreBoucle: 0.9, ambiance: 0.35, armureRonron: 0.4, rayonBoucle: 1.0 };
+  feuBoucle: 1.0, givreBoucle: 0.9, pierreBoucle: 0.9, ambiance: 0.35, armureRonron: 0.4, rayonBoucle: 1.0,
+  sageFeuCharge: 0.6, sageFeuAllume: 0.85, sageFeuVol: 0.55, sageFeuImpact: 1.1 };   // (9 déc., la rune de feu en morceaux : le vol sous le départ, l'écrasement le plus fort)
 const forceDe = nom => FORCE[nom] ?? FORCE[nom.replace(/[0-9]+$/, '')] ?? (nom.startsWith('voix-') ? 1.0 : 1);
 async function chargerVrais() {
   if (SONS.aCharger || !AC) return; SONS.aCharger = -1;
@@ -136,6 +137,29 @@ function variante(nom) {
   DERNIERE[nom] = k; return k;
 }   // (les sons qu'un autre doit pouvoir éteindre : les fissures, quand l'explosion part)
 const qui = () => window.QUI === 'sage' || window.QUI === 'alchimiste' ? window.QUI : 'barde';
+
+/* UN SORT EN MORCEAUX (9 déc., Romain : « tous les sons que tu me fabriques, ils correspondent pas. Par exemple, quand le sage il balance sa
+   rune de feu, […] un petit bruit de feu et après un bruit de lancement de sort. […] en fonction du trajet, il faut couper le son. Si le
+   trajet est long, le son il est long. Si le trajet est court, le son il est court. Il faut que ce soit un son qu'on puisse couper. Et
+   ensuite, quand il s'écrase sur Grosbec ou sur n'importe quoi, il fait un son de feu qui s'écrase » ; go 10 h 02 : « fais un essai »).
+   Avant : un son pendant qu'il prépare, UN son de durée fixe au départ, rien pendant le vol, un son à l'arrivée. Maintenant, pour les sorts
+   de MORCEAUX : la préparation (charge), le départ (allume), LE VOL (vol : un souffle tenu, en boucle — sonVol le lance quand le sort part,
+   sonVolFin le coupe à l'arrivée, en fondu très court : il dure exactement le trajet), l'écrasement (impact : le même feu sur l'armure, un
+   cristal, la bulle, un réparateur). De vrais sons enregistrés, pris dans une banque (outils/banque_sons.py), plus rien de fabriqué.
+   L'essai : la rune de feu du Sage seulement ; les autres sorts jouent comme avant. Tant que ses quatre sons ne sont pas tous arrivés : comme avant. */
+const MORCEAUX = { 'sage:feu': { charge: 'sageFeuCharge', allume: 'sageFeuAllume', vol: 'sageFeuVol', impact: 'sageFeuImpact' } };
+const morceaux = q => { const M = MORCEAUX[qui() + ':' + q]; return M && ECH[M.charge] && ECH[M.allume] && ECH[M.vol] && ECH[M.impact] ? M : null; };
+export function sonVol(o) {   // (rend la poignée du vol : le jeu la garde avec le sort, et la rend à sonVolFin quand il arrive)
+  SONS.joues.vol = (SONS.joues.vol || 0) + 1; const M = morceaux(o && o.q); if (!M || !A || !SONS.actif) return null;
+  try { const b = ECH[M.vol], t = AC.currentTime + 0.012, H = vrai(t, M.vol, { offset: 0.05 + Math.random() * Math.max(0, b.duration - 0.4), varie: 0.06, rev: 0.2 }); if (!H || !H.s) return null;
+    H.s.loop = true; H.debut = t;   // (en boucle : il tient aussi longtemps que le trajet ; s'il n'arrivait jamais, il s'éteint tout seul au bout de 8 s)
+    H.g.gain.setValueAtTime(H.v, t + 8); H.g.gain.linearRampToValueAtTime(0, t + 8.5); H.s.stop(t + 8.6); return H; } catch (_) { return null; }
+}
+export function sonVolFin(H, fondu) {
+  if (!H || H.fini || !AC) return; const t = AC.currentTime; SONS.joues.volFin = (SONS.joues.volFin || 0) + 1;
+  (SONS.vols || (SONS.vols = [])).push(+(t - H.debut).toFixed(3)); if (SONS.vols.length > 40) SONS.vols.shift();   // (pour les essais : combien de temps chaque vol s'est entendu)
+  finirSon(H, t, fondu ?? 0.09);
+}
 
 /* LES NAPPES (7 déc., Romain : « Et après, le bruit, il reste. Il reste, et le bruit, il s'éteint petit à petit » ; « tant que le sol est en
    train de geler, on fait le bruit […] du sol qui gèle. Et ça, c'est important de le garder jusqu'au bout. Et après, quand ça s'arrête, c'est
@@ -241,7 +265,7 @@ const VRAIS = {
     if (h === 'barde') { const L = GRILLE[o.q] || GRILLE.glace, d = prise(t, { rev: 0.3 }, D + 0.5), n = L.length; charge = { d, fin: t + D };
       for (let i = 0; i < n; i++) { const x = 0.02 + i * (D - 0.25) / n; gratte(t + x, L[i], 0.055 + 0.06 * (i / n), d, i % 2 === 0); if (D > 2.5) gratte(t + x + (D - 0.25) / n / 2, L[i], 0.036 + 0.036 * (i / n), d, false); }
       return true; }
-    const nom = h === 'sage' ? (o.q === 'feu' ? 'sageChargeFeu' : o.q === 'soin' ? 'sageSoin' : 'sageChargeGlace') : (o.q === 'feu' ? 'alchChargeFeu' : o.q === 'soin' ? 'alchSoin' : 'alchChargeGlace');
+    const M = morceaux(o.q), nom = M ? M.charge : h === 'sage' ? (o.q === 'feu' ? 'sageChargeFeu' : o.q === 'soin' ? 'sageSoin' : 'sageChargeGlace') : (o.q === 'feu' ? 'alchChargeFeu' : o.q === 'soin' ? 'alchSoin' : 'alchChargeGlace');   // (un sort en morceaux : sa préparation à lui)
     if (enleve(nom)) return !!vrai(t, nom); const b = ECH[nom]; if (!b) return false; const r = vrai(t, nom, { vit: Math.min(1.15, Math.max(0.85, b.duration / (D + 0.6))), varie: 0 }); charge = r ? { H: r, fin: t + D } : null; return !!r;
   },
   coupe(t) {   // (le sort coupé : le Barde étouffe ses cordes ; les autres, un petit souffle de magie qui retombe — toujours en fondu)
@@ -251,10 +275,12 @@ const VRAIS = {
     const h = qui(); if (charge && charge.H) finirSon(charge.H, t + 0.05, 0.4); charge = null;
     if (h === 'barde') { const d = prise(t, { rev: 0.5, g: 0.8 }, 2.5); gratte(t, FINAL[o.q] || FINAL.glace, 0.12, d, true); cloche(t + 0.05, N((FINAL[o.q] || FINAL.glace)[6]), 1.4, 0.015, d);   /* (9 déc., 2 h : « encore trop de sons aigus » : la cloche du dessus une octave plus bas — 880 Hz au lieu de 1 760 pour la glace) */ if (o.q !== 'soin') vrai(t, 'bardePart', { g: 0.8 }); return true; }
     if (o.q === 'soin') return true;   // (le soin : le son « soin », quand il soigne)
+    const M = morceaux(o.q); if (M) return !!vrai(t, M.allume, { varie: 0.06 });   // (un sort en morceaux : le départ, court — le vol est lancé à part, par sonVol)
     if (h === 'sage') return !!vrai(t, o.q === 'feu' ? 'sagePartFeu' : 'sagePartGlace');
     vrai(t, 'alchPart'); if (o.q === 'feu') vrai(t + 0.02, 'partFeu', { g: 0.45 }); return true;
   },
   impact(t, o) {
+    const M = morceaux(o.q); if (M) return !!vrai(t, M.impact, { varie: 0.08, rev: 0.3, g: o.sur === 'bulle' || o.sur === 'coque' ? 0.8 : 1 });   // (« quand il s'écrase sur Grosbec ou sur n'importe quoi, il fait un son de feu qui s'écrase » ; un peu moins fort sur la bulle, qui l'arrête)
     if (o.sur === 'bulle') return !!vrai(t, 'impactBulle'); if (o.sur === 'coque') return !!vrai(t, 'impactBulle', { vit: 0.8, g: 1.4 }); if (o.sur === 'cristal') return !!vrai(t, 'impactCristal');
     const alch = qui() === 'alchimiste'; return !!vrai(t, o.q === 'feu' ? (alch ? 'alchImpactFeu' : 'impactFeu') : (alch ? 'alchImpactGlace' : 'impactGlace'));
   },

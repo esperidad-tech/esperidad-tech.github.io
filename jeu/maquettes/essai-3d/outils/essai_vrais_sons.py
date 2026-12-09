@@ -37,7 +37,7 @@ with sync_playwright() as p:
             pre = 'alch' if q == 'alchimiste' else 'sage'
             E("__essai.h.x = 10.6; __essai.h.y = 12.5; __essai.avancer(0.5)")
             for s, d in (('glace', 1.6), ('feu', 3.1), ('soin', 2.1)):
-                c = {'glace': pre + 'ChargeGlace', 'feu': pre + 'ChargeFeu', 'soin': pre + 'Soin'}[s]
+                c = {'glace': pre + 'ChargeGlace', 'feu': 'sageFeuCharge' if q == 'sage' else pre + 'ChargeFeu', 'soin': pre + 'Soin'}[s]   # (9 déc. : la rune de feu du Sage en morceaux, de vrais sons de banque — outils/banque_sons.py, essai_vol.py)
                 a0 = E(VRAIS_DE % (c, c)); E("__essai.lancer('%s'); __essai.avancer(%f); __essai.avancer(3)" % (s, d)); a1 = E(VRAIS_DE % (c, c))
                 regle('%s : son propre son pendant le lancement (%s)' % (s, c), a1 == a0 + 1, [a0, a1])
             imp = E("Object.keys(__essai.SONS.vrais).filter(k => /mpact|Part|part/.test(k))")

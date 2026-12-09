@@ -26,6 +26,49 @@ au petit greffon `images_par_img` de `src/main.js`. Les `.glb` sont gardés dans
 Pour vérifier avant de publier : `python3 serveur_csp.py <dossier> 8766` (un serveur qui imite ces
 règles) puis `python3 voir_csp.py`.
 
+## ESSAI : la rune de feu du Sage en morceaux, avec de vrais sons de banque (9 décembre, 9 h 42 – 10 h 45 ; Bible § 18.50)
+
+Romain, 9 h 42 : « il faut refaire ces sons de la phase 2. Et à chaque fois, tu me fais de la merde. Il y a vraiment un problème avec les
+sons. Est-ce qu'on peut aller chercher des sons dans une banque de données gratuite ou alors […] payante mais libre de droit, […] avec de
+la bonne qualité ? » ; 9 h 45 : « tous les sons que tu me fabriques, ils correspondent pas. Par exemple, quand le sage il balance sa rune
+de feu, […] un petit bruit de feu et après un bruit de lancement de sort. Et après, le lancement de sort, […] en fonction du trajet, il
+faut couper le son. Si le trajet est long, le son il est long. Si le trajet est court, le son il est court. Il faut que ce soit un son
+qu'on puisse couper. Et ensuite, quand il s'écrase sur Grosbec ou sur n'importe quoi, il fait un son de feu qui s'écrase […] Et ça,
+t'arrives pas à me le faire. » ; go à 10 h 02 : « Ok, vas-y, fais un essai. »
+
+- **Les deux vrais problèmes** : (1) je fabriquais les sons par calcul, sans pouvoir les écouter ; (2) le jeu jouait UN son de durée fixe
+  au départ, rien pendant le vol, un son à l'arrivée — quel que soit le trajet. (L'ancien son du départ, `sagePartFeu`, durait 2 s ; la
+  rune vole de 0,65 à 1,5 s : il continuait donc après son arrivée, par-dessus l'écrasement.)
+- **Fait, pour la rune de feu du Sage seulement** (les autres sorts jouent comme avant) : quatre morceaux, tous de vrais enregistrements
+  d'un bâton de feu (lot « Fire Staff » de LEGIT Audio, OpenGameArt, **CC0** : `origine/sons-banque/SOURCES.md`), seulement coupés,
+  fondus et mis à la bonne force (`outils/banque_sons.py` : aucun filtre, aucun mélange) :
+  - `sageFeuCharge` — il prépare (3 s) : un feu qui grandit ; fondu quand la rune part ou que le sort est coupé (comme avant) ;
+  - `sageFeuAllume` — elle part : un souffle court ;
+  - `sageFeuVol` — **le vol** : un souffle de feu tenu, en boucle sans couture (WAV) ; `sonVol()` le lance quand la rune part
+    (`partir()` rend maintenant le sort, on y accroche la poignée du son : `tir.vol`), `sonVolFin()` le coupe quand elle arrive
+    (les deux endroits d'`avancerTirs` où un sort disparaît), en fondu de 0,09 s. Il dure donc exactement le trajet : 0,65 s de près,
+    1,07 s de la place, 1,52 s du fond. Sécurité : s'il n'était jamais coupé, il s'éteint seul au bout de 8 s ;
+  - `sageFeuImpact` — elle s'écrase : le même feu sur l'armure, un réparateur, un cristal, la bulle, la coque (un peu moins fort sur
+    la bulle et la coque) ; le coup tombe tout de suite (0,02 s).
+  Dans `src/sons.js` : la table `MORCEAUX` (`'sage:feu'`) ; tant que les quatre sons ne sont pas tous arrivés, le jeu joue comme avant.
+  **Pour passer un autre sort en morceaux : une ligne dans `MORCEAUX`, ses quatre sons dans `banque_sons.py`.**
+- **Les forces** (`FORCE`) : préparation 0,6, départ 0,85, vol 0,55, écrasement 1,1 — choisies sans écouter. Tous les fichiers sont à
+  la même force mesurée au-dessus de 300 Hz (ces feux ont beaucoup de grave, qu'un téléphone ne rend pas).
+- **Romain choisit à l'oreille** : la feuille des sons a un premier groupe « ESSAI — la rune de feu du Sage », avec pour chaque morceau
+  la version A (celle du jeu) et des versions B, C (le même lot) et D, E (Mixkit : « Wizard fire woosh », « Long fire beam », « Fuel
+  explosion », « Big fire magic swoosh »). Celles-là ne sont pas chargées par le jeu : elles sont dans `choix-sons/` (celles de Mixkit
+  dans `choix-sons/mixkit/`, **pas dans git** : leur licence permet le jeu, pas de les redonner seules ni avec des sources). Pour en
+  prendre une : la mettre en tête de son morceau dans `MORCEAUX` de `banque_sons.py`, relancer, reconstruire, refaire la feuille.
+- **Vérifié** : `outils/essai_vol.py` (nouveau : le jeu pas à pas — à chaque pas, autant de vols qui s'entendent que de runes en l'air ;
+  chaque morceau une fois, plus aucun ancien son ; la glace du Sage et l'Alchimiste inchangés) TOUT EST BON ; `essai_vrais_sons.py
+  chrome` TOUT EST BON (174 sons). **Pas écouté** (je n'entends pas) : c'est le but de l'essai.
+- **D'où viennent les sons** : Mixkit refuse les robots (lu dans le Chrome de Romain, avec son accord) ; Freesound demande une clé (pas
+  encore donnée) ; le catalogue de Higgsfield (Epidemic Sound) ne vaut que pour des vidéos : `origine/sons-banque/SOURCES.md`.
+- **En ligne** : page d'essai `1796809160-504e` ; feuille des sons `1796809142-7ce8` ; le site de l'enquête 10 : voir la passation.
+- **À relancer** : `banque_sons.py` après `preparer_sons.py` ou `sons_asmr.py` (ils réécrivent `sons.json`).
+- **S'il valide la méthode** : les autres sorts qui se lancent (la glace du Sage, les fioles de l'Alchimiste, les notes du Barde), puis
+  le reste des 69 bruitages, toujours avec ses oreilles avant le jeu (trois ou quatre versions par son dans la feuille).
+
 ## Les bruitages recomposés façon ASMR (9 décembre, 8 h 38 – 10 h ; Bible § 18.50)
 
 Romain, 8 h 38, après avoir joué le deuxième tour sur le site : « j'ai l'impression que tu as tout rendu sourd. C'est les mêmes sons un

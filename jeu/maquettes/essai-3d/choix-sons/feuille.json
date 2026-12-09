@@ -1,0 +1,153 @@
+{
+ "titre": "ESSAI — la rune de feu du Sage, en quatre morceaux (de vrais sons enregistrés)",
+ "sons": [
+  {
+   "id": "sageFeuCharge@banque",
+   "f": "sageFeuCharge.mp3",
+   "de": "site/sons/sageFeuCharge.mp3",
+   "t": "Préparation A — dans le jeu",
+   "q": "Un vrai feu qui brûle, de plus en plus fort.",
+   "d": 3.6,
+   "neuf": true,
+   "sous": "1. Il prépare la rune (3 secondes)"
+  },
+  {
+   "id": "sageFeuChargeB@banque",
+   "f": "sageFeuChargeB.mp3",
+   "de": "choix-sons/sageFeuChargeB.mp3",
+   "t": "Préparation B",
+   "q": "Un bâton de feu qu’on fait tourner : des souffles qui reviennent, de plus en plus forts.",
+   "d": 3.6,
+   "neuf": true
+  },
+  {
+   "id": "sageFeuChargeC@banque",
+   "f": "sageFeuChargeC.mp3",
+   "de": "choix-sons/sageFeuChargeC.mp3",
+   "t": "Préparation C",
+   "q": "Un feu plus calme, qui s’agite sur la fin.",
+   "d": 3.6,
+   "neuf": true
+  },
+  {
+   "id": "sageFeuAllume@banque",
+   "f": "sageFeuAllume.mp3",
+   "de": "site/sons/sageFeuAllume.mp3",
+   "t": "Départ A — dans le jeu",
+   "q": "Un souffle de feu court.",
+   "d": 0.95,
+   "neuf": true,
+   "sous": "2. La rune part"
+  },
+  {
+   "id": "sageFeuAllumeB@banque",
+   "f": "sageFeuAllumeB.mp3",
+   "de": "choix-sons/sageFeuAllumeB.mp3",
+   "t": "Départ B",
+   "q": "Plus court et plus clair.",
+   "d": 0.6,
+   "neuf": true
+  },
+  {
+   "id": "sageFeuAllumeC@banque",
+   "f": "sageFeuAllumeC.mp3",
+   "de": "choix-sons/sageFeuAllumeC.mp3",
+   "t": "Départ C",
+   "q": "Court et sec.",
+   "d": 0.6,
+   "neuf": true
+  },
+  {
+   "id": "sageFeuAllumeD@banque",
+   "f": "sageFeuAllumeD.mp3",
+   "de": "choix-sons/mixkit/sageFeuAllumeD.mp3",
+   "t": "Départ D",
+   "q": "Mixkit, « Wizard fire woosh ».",
+   "d": 0.7,
+   "neuf": true
+  },
+  {
+   "id": "sageFeuVol@banque",
+   "f": "sageFeuVol.wav",
+   "de": "site/sons/sageFeuVol.wav",
+   "t": "Vol A — dans le jeu",
+   "q": "Un souffle de feu tenu, assez clair. Ici tu l’entends en entier.",
+   "d": 3.2,
+   "neuf": true,
+   "sous": "3. Le vol (dans le jeu, il est coupé quand la rune arrive)"
+  },
+  {
+   "id": "sageFeuVolB@banque",
+   "f": "sageFeuVolB.wav",
+   "de": "choix-sons/sageFeuVolB.wav",
+   "t": "Vol B",
+   "q": "Un souffle de feu tenu, plus grave.",
+   "d": 3.2,
+   "neuf": true
+  },
+  {
+   "id": "sageFeuVolC@banque",
+   "f": "sageFeuVolC.mp3",
+   "de": "choix-sons/sageFeuVolC.mp3",
+   "t": "Vol C",
+   "q": "Un seul long souffle qui retombe tout seul (trop court pour un très long trajet).",
+   "d": 2.1,
+   "neuf": true
+  },
+  {
+   "id": "sageFeuVolD@banque",
+   "f": "sageFeuVolD.wav",
+   "de": "choix-sons/mixkit/sageFeuVolD.wav",
+   "t": "Vol D",
+   "q": "Mixkit, « Long fire beam » : un jet de feu tenu.",
+   "d": 3.2,
+   "neuf": true
+  },
+  {
+   "id": "sageFeuImpact@banque",
+   "f": "sageFeuImpact.mp3",
+   "de": "site/sons/sageFeuImpact.mp3",
+   "t": "Écrasement A — dans le jeu",
+   "q": "Un gros souffle de flammes, d’un coup.",
+   "d": 1.3,
+   "neuf": true,
+   "sous": "4. Elle s’écrase"
+  },
+  {
+   "id": "sageFeuImpactB@banque",
+   "f": "sageFeuImpactB.mp3",
+   "de": "choix-sons/sageFeuImpactB.mp3",
+   "t": "Écrasement B",
+   "q": "Un coup de feu, puis ça brûle encore deux secondes.",
+   "d": 2.4,
+   "neuf": true
+  },
+  {
+   "id": "sageFeuImpactC@banque",
+   "f": "sageFeuImpactC.mp3",
+   "de": "choix-sons/sageFeuImpactC.mp3",
+   "t": "Écrasement C",
+   "q": "Un coup de feu en deux temps.",
+   "d": 1.8,
+   "neuf": true
+  },
+  {
+   "id": "sageFeuImpactD@banque",
+   "f": "sageFeuImpactD.mp3",
+   "de": "choix-sons/mixkit/sageFeuImpactD.mp3",
+   "t": "Écrasement D",
+   "q": "Mixkit, « Fuel explosion » : de l’essence qui s’enflamme d’un coup.",
+   "d": 2.0,
+   "neuf": true
+  },
+  {
+   "id": "sageFeuImpactE@banque",
+   "f": "sageFeuImpactE.mp3",
+   "de": "choix-sons/mixkit/sageFeuImpactE.mp3",
+   "t": "Écrasement E",
+   "q": "Mixkit, « Big fire magic swoosh ».",
+   "d": 1.5,
+   "neuf": true
+  }
+ ]
+}

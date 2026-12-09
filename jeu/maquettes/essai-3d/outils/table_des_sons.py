@@ -22,6 +22,15 @@ def ligne(n, t, q):
     elif n in NEUFS: e['id'] = n + '@8dec'   # (9 déc. : plus marqués « nouveau » ; leur nom reste, pour garder l'avis de Romain)
     return e
 groupes = []
+# (9 déc.) L'ESSAI DES SONS DE BANQUE (outils/banque_sons.py → choix-sons/feuille.json) : en tête de la feuille, chaque morceau de la rune de
+# feu du Sage avec ses versions A (celle du jeu), B, C… — Romain choisit à l'oreille. Les versions de Mixkit ne sont pas dans git : s'il
+# manque leurs fichiers (une autre session), elles ne sont pas listées.
+BANQUE = {}
+try:
+    F = json.load(open(os.path.join(RAC, 'choix-sons/feuille.json'))); B = [s for s in F['sons'] if os.path.exists(os.path.join(RAC, s['de']))]
+    for s in B: BANQUE[s['f']] = os.path.join(RAC, s['de'])
+    groupes.append({'titre': F['titre'], 'sons': [{k: v for k, v in s.items() if k != 'de'} for s in B]})
+except Exception: pass
 for g in C['groupes']:
     groupes.append({'titre': g['titre'], 'sons': [ligne(n, t, q) for n, t, q in g['sons'] if n in I and not I[n].get('enleve')]})
 voix = []
@@ -49,7 +58,7 @@ for fam, (sous, quand) in C['cris'].items():
         cris.append(e)
 groupes.append({'titre': 'Les cris de Grosbec', 'sons': cris})
 for g in groupes:
-    for s in g['sons']: shutil.copy(os.path.join(RAC, 'site/sons', s['f']), os.path.join(out, 'sons', s['f']))
+    for s in g['sons']: shutil.copy(BANQUE.get(s['f']) or os.path.join(RAC, 'site/sons', s['f']), os.path.join(out, 'sons', s['f']))
 html = open(os.path.join(ICI, 'table-des-sons.html')).read().replace('/*DONNEES*/null', json.dumps({'groupes': groupes}, ensure_ascii=False).replace('<', '\\u003c'))
 open(os.path.join(out, 'index.html'), 'w').write(html)
 print(sum(len(g['sons']) for g in groupes), 'sons dans la feuille ;', sum(os.path.getsize(os.path.join(out, 'sons', f)) for f in os.listdir(os.path.join(out, 'sons'))) // 1024, 'ko')

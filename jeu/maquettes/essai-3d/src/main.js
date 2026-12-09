@@ -10,7 +10,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { clone as cloneSquelette } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import './partition.js';   // (8 déc. : la partition commune des quatre phases 2 — window.PARTITION ; elle sert aussi à la page du Pisteur)   // (les réparateurs : plusieurs fois le même modèle articulé)
 import NJ from '../site/nuit/nuit.json';
-import { son, sonBoucle, sonArret, sonInit, sonPrepare, sonRegler, sonMesure, NOMS_SONS, NOMS_VRAIS, SONS, sonNappe, sonNappeNiveau, sonNappeFin, sonVoix, sonReaction, sonArmureTombe, sonsPrets } from './sons.js';   // (les sons du combat contre l'armure : 6 décembre)
+import { son, sonBoucle, sonArret, sonInit, sonPrepare, sonRegler, sonMesure, NOMS_SONS, NOMS_VRAIS, SONS, sonNappe, sonNappeNiveau, sonNappeFin, sonVoix, sonReaction, sonArmureTombe, sonsPrets, sonVol, sonVolFin } from './sons.js';   // (les sons du combat contre l'armure : 6 décembre)
 import SJ from '../site/pisteur/salle.json';   // (la salle du Pisteur peinte par Romain, de nuit : la caméra, les cases, les lumières, les portes ; outils/salle-pisteur/generer.py)   // (les 20 cristaux peints par Romain : leur pied, leur taille, leurs découpes ; outils/salle-nuit/cristaux_peints.py…)   // (la place de nuit : la caméra de la peinture, les cases du sol, les repères ; outils/salle-nuit/generer.py)
 
 const COMBAT = !!window.COMBAT;   // (2 décembre : le combat du Pisteur en 3D, jeu/maquettes/combat-pisteur-3d ; ce sont les règles du jeu qui mènent le héros, voir window.COMBAT.piloter)
@@ -1098,19 +1098,20 @@ function partir(q, d) {
   const l = prendre(S.lum, S.I, S.dist); if (l) l.position.copy(main);
   const sol = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: T_LUEUR[q], transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); monde.add(sol);   // (à plat sur le sol)
   tirs.push({ gr, n, l, sol, feu, q, ruban, hist: [], N, mage: Mg || null, large: Mg ? Mg.large : 0.5, ondule: Mg ? Mg.ondule : 1, x: main.x, y: -main.y, z: d ? d.z : 1.1, t: 0, petite: 0, goutte: 0.05 , cible: NUIT && REP.cible && REP.cible.etat !== 'mort' ? REP.cible : null });
+  return tirs[tirs.length - 1];   // (9 déc. : le sort qui vient de partir — celui qui le lance y accroche le son de son vol, coupé à l'arrivée)
 }
 function avancerTirs(dt) {
   for (let i = tirs.length - 1; i >= 0; i--) {
     const s = tirs[i], S = SORTS[s.q]; s.t += dt; if (s.cible && s.cible.etat === 'mort') s.cible = null;   // (son réparateur est déjà cassé : la note continue vers l'armure)
     const C = s.cible, dx = (C ? C.x : ARM.x) - s.x, dy = (C ? C.y : ARM.y + ARM.dy) - s.y, dd = Math.hypot(dx, dy), v = S.v * (NUIT ? 1.6 : 1), surPlace = NUIT && s.y > 1.5, zc = C ? C.z + 1.0 : surPlace ? 1.5 : ARM.zc;   // (la nuit, l'armure est plus loin : les notes vont plus vite ; elles traversent la place à hauteur d'homme — un cristal les arrête — et ne montent qu'au pied des marches)
-    if (dd < 0.5) { if (C) { son('impact', { q: s.q, sur: 'armure' }); casserReparateur(C); sonReaction('enerve', { fort: true }); } else if (NUIT) toucheArmure(s); rendreL(s.l); boum(s); monde.remove(s.gr); monde.remove(s.sol); scene.remove(s.ruban); s.ruban.geometry.dispose(); s.ruban.material.dispose(); tirs.splice(i, 1); continue; }
+    if (dd < 0.5) { if (C) { son('impact', { q: s.q, sur: 'armure' }); casserReparateur(C); sonReaction('enerve', { fort: true }); } else if (NUIT) toucheArmure(s); rendreL(s.l); boum(s); monde.remove(s.gr); monde.remove(s.sol); scene.remove(s.ruban); s.ruban.geometry.dispose(); s.ruban.material.dispose(); sonVolFin(s.vol); tirs.splice(i, 1); continue; }
     const xa = s.x, ya = s.y, za = s.z; s.x += dx / dd * v * dt; s.y += dy / dd * v * dt; s.z += (zc - s.z) * Math.min(1, dt * (C ? 4 : NUIT && !surPlace ? 3.5 : 2));
     // LES CRISTAUX ARRÊTENT LES SORTS (Romain, 5 déc., 16 h ; comme les colonnes du § 18.14) : la note éclate contre le cristal, y laisse un moment sa
     // lueur de feu ou de givre, et ne touche ni l'armure ni le réparateur caché derrière — il faut se décaler ou s'avancer pour tirer.
     const mur = NUIT ? cristalSurLeChemin(xa, ya, s.x, s.y) : null;
     if (mur) { s.x = mur.x; s.y = mur.y; s.z = Math.min(s.z, CR.haut * 0.8);
       const tache = sprite(T_LUEUR[s.q], 1, true); tache.position.copy(G(s.x, s.y, s.z)); tache.renderOrder = 5; monde.add(tache); eclats.push({ sp: tache, vx: 0, vy: 0, vz: 0, vie: 1.6, t: 0, s0: s.feu ? 1.9 : 1.3 });
-      REP.arretes = (REP.arretes || 0) + 1; son('impact', { q: s.q, sur: 'cristal' }); sonReaction('moque', { chance: 0.5, pause: 6 }); rendreL(s.l); boum(s); monde.remove(s.gr); monde.remove(s.sol); scene.remove(s.ruban); s.ruban.geometry.dispose(); s.ruban.material.dispose(); tirs.splice(i, 1); continue; }
+      REP.arretes = (REP.arretes || 0) + 1; son('impact', { q: s.q, sur: 'cristal' }); sonReaction('moque', { chance: 0.5, pause: 6 }); rendreL(s.l); boum(s); monde.remove(s.gr); monde.remove(s.sol); scene.remove(s.ruban); s.ruban.geometry.dispose(); s.ruban.material.dispose(); sonVolFin(s.vol); tirs.splice(i, 1); continue; }
     s.gr.position.copy(G(s.x, s.y, s.z)); if (s.l) s.l.position.copy(s.gr.position); s.n.material.rotation = s.mage ? (s.mage.file ? angleEcran(xa, ya, za, s.gr.position) : s.t * s.mage.tourne) : Math.sin(s.t * 8) * 0.2;
     ruban(s);
     s.petite -= dt; if (!s.mage && s.petite <= 0 && s.hist.length > 6) { s.petite = 0.06; notePortee(s); }
@@ -4386,7 +4387,7 @@ function etape(dt, t) {
       if (lumCharge) { const d = bouchePosJeu(0.3); lumCharge.position.copy(G(d.x, d.y, d.z)); lumCharge.intensity = 16 * doux(h.sortT / h.sortD); }   // (6 déc. : 9 → 16, « on n'a aucun indicateur »)
     }
     if (MAGE) { const k = doux(h.sortT / h.sortD), d = chargeMage(dt, h.sort, k); if (!lumCharge) lumCharge = prendre(SORTS[h.sort].charge, 0, 2.5); if (lumCharge) { lumCharge.position.copy(G(d.x, d.y, d.z)); lumCharge.intensity = 16 * k; } }
-    if (h.sortT >= h.sortD) { if (MAGE) finChargeMage(); if (h.sort === 'soin') soigner(); else partir(h.sort, LUTH ? bouchePosJeu() : MAGE ? mainPosJeu() : null); LANCE.issue = 'parti'; if (NUIT) son('part', { q: h.sort }); h.dernier = h.sort; h.sort = null; h.garde = 0.9; h.geste = 0; h.eclair = false; rendreL(lumCharge); lumCharge = null; }
+    if (h.sortT >= h.sortD) { if (MAGE) finChargeMage(); if (h.sort === 'soin') soigner(); else { const tir = partir(h.sort, LUTH ? bouchePosJeu() : MAGE ? mainPosJeu() : null); if (NUIT && tir) tir.vol = sonVol({ q: h.sort }); }   /* (9 déc., Romain : « en fonction du trajet, il faut couper le son. Si le trajet est long, le son il est long. Si le trajet est court, le son il est court » : le son du vol part avec le sort, et s'arrête quand il arrive — avancerTirs, sonVolFin) */ LANCE.issue = 'parti'; if (NUIT) son('part', { q: h.sort }); h.dernier = h.sort; h.sort = null; h.garde = 0.9; h.geste = 0; h.eclair = false; rendreL(lumCharge); lumCharge = null; }
   } else {
     if (h.luth === 'main') { h.garde -= dt; if (bouge || h.garde <= 0) { h.luth = 'range'; h.tl = 0; } }
 
