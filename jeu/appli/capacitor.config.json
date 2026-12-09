@@ -1,0 +1,15 @@
+{
+  "appId": "fr.esperidad.brumeval",
+  "appName": "Brumeval",
+  "webDir": "www",
+  "backgroundColor": "#141018",
+  "ios": {
+    "backgroundColor": "#141018",
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false
+  },
+  "android": {
+    "backgroundColor": "#141018"
+  }
+}

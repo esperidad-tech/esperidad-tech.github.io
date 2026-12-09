@@ -1,0 +1,55 @@
+# L'appli iPhone / iPad de Brumeval (jeu/appli — voir jeu/appli/LISEZ-MOI.md).
+# Fabriquée sur un Mac de GitHub à chaque envoi qui touche jeu/appli (Romain n'a pas de Mac). Elle emporte le jeu EN LIGNE
+# (brumeval/enquete10 de la branche main), retouché pour l'appli par jeu/appli/preparer.py.
+# Le résultat : « Brumeval-iPhone » (Brumeval.ipa, NON signé) dans les fichiers de l'exécution, à installer avec Sideloadly
+# et un compte Apple (gratuit : l'appli marche 7 jours, puis on la remet).
+name: Appli iPhone (Brumeval)
+on:
+  push:
+    branches: [brumeval-sources]
+    paths: ['jeu/appli/**', '.github/workflows/appli-ios.yml']
+  workflow_dispatch: {}
+concurrency: { group: appli-ios, cancel-in-progress: true }
+permissions: { contents: read }
+jobs:
+  iphone:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Les sources de l'appli (jeu/appli)
+        uses: actions/checkout@v4
+        with: { path: src, sparse-checkout: jeu/appli, filter: 'blob:none' }
+      - name: Le jeu en ligne (brumeval/enquete10 de main)
+        uses: actions/checkout@v4
+        with: { ref: main, path: site, sparse-checkout: brumeval/enquete10, filter: 'blob:none' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Capacitor
+        working-directory: src/jeu/appli
+        run: npm ci --no-audit --no-fund
+      - name: Le jeu pour l'appli (preparer.py)
+        run: python3 src/jeu/appli/preparer.py site/brumeval/enquete10 src/jeu/appli/www
+      - name: Le jeu dans le projet iPhone
+        working-directory: src/jeu/appli
+        run: npx cap sync ios
+      - name: Fabriquer l'appli (non signée)
+        working-directory: src/jeu/appli/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -list -project App.xcodeproj
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build 2>&1 | tail -80
+      - name: Le fichier Brumeval.ipa
+        run: |
+          APP="$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/App.app"
+          test -f "$APP/App" && file "$APP/App" && du -sh "$APP" && ls "$APP/public" | head -30
+          /usr/libexec/PlistBuddy -c Print "$APP/Info.plist" | head -60
+          mkdir -p "$RUNNER_TEMP/ipa/Payload" && cp -R "$APP" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa" && zip -qry -1 Brumeval.ipa Payload && ls -la Brumeval.ipa && shasum -a 256 Brumeval.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Brumeval-iPhone
+          path: ${{ runner.temp }}/ipa/Brumeval.ipa
+          retention-days: 30
+          compression-level: 0

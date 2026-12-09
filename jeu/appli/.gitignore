@@ -1,0 +1,4 @@
+# fabriqués par preparer.py et npm : jamais dans les sources
+www/
+node_modules/
+android/
