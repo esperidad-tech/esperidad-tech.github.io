@@ -811,6 +811,34 @@ const ALLURE = PIST ? {
   course: { vitesse: 4.0 },                   // Standard_Forward_Charge : 3,95 m/s (on court à 4 pas/s, au rythme du film)
 };
 const LOCO = PIST ? ['garde', 'marche', 'course', 'furtif', 'guet'] : ['garde', 'marche', 'course'];
+const POSES = new Map();
+/* (Romain, 9 déc., 11 h 45 : « il faudrait faire des petits bruits de pas quand il court, tout ça. Faut que ça soit léger et discret » ; puis :
+   les pas calés sur les animations de marche et de course, pas au hasard ; chaque héros a sa vitesse de course, donc ses pas à lui.)
+   posesDe(film) : les moments du film où un pied se pose — on rejoue la jambe (bassin, cuisse, jambe, pied, pointe) image par image, on suit la
+   hauteur de la pointe du pied : elle se pose quand elle repasse sous 20 % de sa course. Calculé une fois par film. */
+function posesDe(clip) {
+  if (POSES.has(clip)) return POSES.get(clip);
+  const T = []; POSES.set(clip, T); if (!MOD) return T;
+  const piste = nom => { const tr = clip.tracks.find(x => x.name === nom); return tr ? tr.createInterpolant() : null; }, D = clip.duration, N = 120, m = new THREE.Matrix4(), m2 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), un = new THREE.Vector3(1, 1, 1);
+  for (const cote of ['Left', 'Right']) {
+    const os = ['Hips', cote + 'UpLeg', cote + 'Leg', cote + 'Foot', cote + 'ToeBase'].map(n => MOD.getObjectByName(n));
+    if (os.some(o => !o)) continue;
+    const rot = os.map(o => piste(o.name + '.quaternion')), pos = piste('Hips.position'), ys = [];
+    for (let i = 0; i < N; i++) {
+      const t = i / N * D;
+      m.identity(); os.forEach((o, k) => {
+        if (rot[k]) { const v = rot[k].evaluate(t); q.set(v[0], v[1], v[2], v[3]); } else q.copy(o.quaternion);
+        if (k === 0 && pos) { const v = pos.evaluate(t); p.set(v[0], v[1], v[2]); } else p.copy(o.position);
+        m.multiply(m2.compose(p, q, un));
+      }); ys.push(m.elements[13]);
+    }
+    const bas = Math.min(...ys), haut = Math.max(...ys), seuil = bas + 0.2 * (haut - bas);
+    for (let i = 0; i < N; i++) if (ys[(i + N - 1) % N] > seuil && ys[i] <= seuil) T.push(i / N * D);
+  }
+  T.sort((a, b) => a - b);
+  for (let i = T.length - 1; i > 0; i--) if (T[i] - T[i - 1] < 0.25) T.splice(i, 1);
+  return T;
+}
 const loco = { garde: 1, marche: 0, course: 0, furtif: 0, guet: 0, v: 0, allure: 'garde', tm: 1.619, tc: 0, tf: 0 };
 /* déplacer le héros et choisir son allure ; mx, my : le pouce (ou le clavier) */
 function avancerHeros(dt, mx, my) {
@@ -863,6 +891,14 @@ function locomotion(dt) {
     if (n === 'marche') a.time = loco.tm % d;
     else if (n === 'course') a.time = loco.tc % d;
     else if (n === 'furtif') a.time = loco.tf % d;
+  }
+  if (NUIT && !PIST) {   // (les pas du héros : un vrai pas chaque fois que le film de marche ou de course pose un pied)
+    const n = loco.allure === 'course' ? 'course' : loco.allure === 'marche' ? 'marche' : null, a = n && actions[n];
+    if (a && loco[n] > 0.5 && loco.v > 0.3 && !h.saut && !h.proj && !(h.terre > 0)) {
+      const d = a.getClip().duration, T = posesDe(a.getClip()), t1 = (n === 'course' ? loco.tc : loco.tm) % d, t0 = loco.pasQ === n ? loco.pasT : t1;
+      if (t0 !== t1) { for (const p of T) if (t0 < t1 ? p > t0 && p <= t1 : p > t0 || p <= t1) { son('pas', { g: n === 'course' ? 1 : 0.7 }); break; } }
+      loco.pasQ = n; loco.pasT = t1;
+    } else loco.pasQ = null;
   }
 }
 /* le geste du Sage ou de l'Alchimiste pendant un sort : le film avance avec la charge, pour que la main lâche le sort au moment où il part ; puis la fin du
@@ -1630,6 +1666,9 @@ if ($('bRepare')) $('bRepare').addEventListener('click', e => { e.preventDefault
 if ($('bMainG')) $('bMainG').addEventListener('click', e => { e.preventDefault(); lancerMain('glace'); });
 if ($('bMainF')) $('bMainF').addEventListener('click', e => { e.preventDefault(); lancerMain('feu'); });
 if ($('bOrbe')) $('bOrbe').addEventListener('click', e => { e.preventDefault(); lancerOrbe(); });
+/* (Romain, 9 déc., 11 h 29 : « j'ai pas les lanternes avec les sorts des lanternes. J'ai pas le bouclier. Il me manque des sorts ») */
+for (const [id, f] of [['bDoigts', () => lancerDoigts()], ['bRayon', () => lancerRayon()], ['bCoque', () => lancerCoque()], ['bDanse', () => { if (!T3.danse) lancerDanse(); }], ['bBulle', () => essaiBulle()]])
+  if ($(id)) $(id).addEventListener('click', e => { e.preventDefault(); if (P2.pretObj && !P2.actif) f(); });
 if (NUIT) addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k === 'g') lancerMain('glace'); if (k === 'b') lancerMain('feu'); if (k === 'o') lancerOrbe(); });
 $('pSaut').addEventListener('pointerdown', e => { e.preventDefault(); sauter(h.mx, h.my); });
 $('pDague').addEventListener('pointerdown', e => { e.preventDefault(); frapper('dague'); });
@@ -2548,14 +2587,14 @@ function sonsBris(tbG) {   // (7 déc., 15 h 29 : chaque cristal le sien — « 
   for (const c of vg.actifs) { if (c.etat === 'fini') continue; const tb = tbG[c.grp], pan = clamp((c.x - 10.6) / 12, -0.75, 0.75);
     if (c.dsb === undefined) { c.dsb = Math.random() * 0.3; c.sb = 0; }
     if (c.sb === 0 && tb >= c.dsb) { c.sb = 1; son('cristalCraque', { pan, g: 0.8 }); }
-    if (c.sb === 1 && tb >= BRISE_CASSE - 0.05 + c.dsb * 0.3) { c.sb = 2; son('cristalBrise', { pan, g: 0.8 }); } }
+    if (c.sb === 1 && tb >= BRISE_SON + c.dsb * 0.25) { c.sb = 2; son('cristalBrise', { pan, g: 0.8 }); } }
 }
 /* (Romain, 8 déc., 11 h 57 : « quand les cristaux sont censés se casser et tomber, il y en a certains qui disparaissent ») Le cristal qui casse
    montre le film de son bris ; tant que ce film n'avait pas d'image, le cristal s'effaçait — sur une tablette qui joue déjà la vague et la
    fournaise, le film d'un groupe peut tarder à partir : ses cristaux disparaissaient sans casser. Maintenant : il reste entier et ATTEND son
    film (son horloge de bris s'arrête, le son aussi), on relance le film ; s'il n'est toujours pas là au bout d'ATTENTE_FILM, le cristal ÉCLATE
    quand même — un éclat de lumière, des morceaux qui volent et retombent, le bruit du verre — au lieu de s'effacer en silence. */
-const ATTENTE_FILM = 1.2;
+const ATTENTE_FILM = 1.2, BRISE_SON = 27 / 24;   // (BRISE_SON, 9 déc., midi : « le bris des cristaux après la vague mal calé » — le son part à l'image 27 du film du bris)
 function relancerV(V, dt) { if (window.__pilote) return; V.relance = (V.relance || 0) - dt; if (V.relance > 0) return; V.relance = 0.4; try { V.el.play().catch(() => {}); } catch (_) {} }
 function brisFilms(base, dt) {   // base : l'heure de bris de chaque groupe ; rend l'heure tenue (après l'attente) et si son film a une image
   if (!vg.attB) vg.attB = [0, 0]; if (!vg.sansFilm) vg.sansFilm = [false, false]; if (!vg.eclatTb) vg.eclatTb = [0, 0];
@@ -3412,7 +3451,7 @@ function lancerReparateurs(combien) {
     for (const o of [r.gr, r.ombre, r.cercle, r.rayon, r.lueur, r.tache]) o.visible = false;   // (il se montre à son premier pas : avancerReparateurs)
     r.m.traverse(o => { if (o.isMesh) o.material.opacity = 0; }); r.ombre.material.opacity = 0; r.cercle.rotation.z = 0;
     r.mix.stopAllAction(); r.act.marche.timeScale = REP.V / (REP.PAS * (REP.HAUT / 0.931) / REP.TOUR); r.act.marche.play();   // (remis à neuf : la pose de départ, puis la marche depuis son début)
-    Object.assign(r, { ch, i: 1, x: ch[0][0], y: ch[0][1], z: ch[0][2], a: Math.atan2(ch[1][1] - ch[0][1], ch[1][0] - ch[0][0]), etat: 'marche', t: -k * 0.9, tr: 0, poste, op: 0 });
+    Object.assign(r, { ch, i: 1, x: ch[0][0], y: ch[0][1], z: ch[0][2], a: Math.atan2(ch[1][1] - ch[0][1], ch[1][0] - ch[0][0]), etat: 'marche', t: -k * 0.9, tr: 0, poste, op: 0, sorti: false });
     r.a0 = r.a; REP.actifs.push(r);
   }
 }
@@ -3435,6 +3474,11 @@ function avancerReparateurs(dt) {
   if (!NUIT) return; let soin = 0;
   for (let k = REP.actifs.length - 1; k >= 0; k--) {
     const r = REP.actifs[k]; r.t += dt; if (r.t < 0) continue;   // (le deuxième part un peu après le premier)
+    /* (Romain, 10 h 57 : « on devrait faire un petit portail pour éviter de le faire apparaître comme ça par magie […] un petit bruit léger d'ouverture
+       de portail […] faire des petits bruits de pattes sur leurs pas » ; midi : un rythme de 4 pattes, 2 fois moins forts) */
+    if (!r.sorti) { r.sorti = true; r.pasT = 0.2; const pan = clamp((r.x - 10.6) / 12, -0.8, 0.8); son('repPortail', { pan });
+      for (const [s0, vie] of [[3.4, 1.3], [1.8, 0.9]]) { const sp = sprite(texVert, 1, true); sp.material.depthTest = false; sp.renderOrder = 6; sp.position.copy(G(r.x, r.y, r.z + 1.1)); monde.add(sp); eclats.push({ sp, vx: 0, vy: 0, vz: 0, vie, t: 0, s0 }); } }
+    if (r.etat === 'marche') { r.pasT -= dt; if (r.pasT <= 0) { r.pasN = (r.pasN || 0) + 1; r.pasT = r.pasN % 2 ? 0.08 : 0.2; son('repPas', { pan: clamp((r.x - 10.6) / 12, -0.8, 0.8) }); } }
     r.mix.update(dt);
     if (r.etat === 'marche') {
       r.op = Math.min(1, r.op + dt / 0.7); let reste = REP.V * dt;
@@ -3955,6 +3999,7 @@ function p2Intervalle() {   // (R) sous la bulle : 4 s au départ, 3 s à mi-che
    Tout neuf… enfin, presque ! Hé hé. », et le combat reprend sur ce même tiers jusqu'à ce que le code arrive (on peut le taper en se
    battant). Le code bon : « Attends tes amis ! », un bouton jaune « GO ! » ; le tiers suivant part quand on le touche, au « 3, 2, 1… GO ! »
    du Pisteur. Ce qui était déjà lancé finit ; rien de nouveau ne part sous la bulle. */
+function essaiBulle() { if (P2.essaiBulle > 0) return; P2.essaiBulle = 6; P2.essaiRep = 1.2; son('bulle'); sonVoix('bulle'); fen.bouge = Math.max(fen.bouge, 0.6); }   // (le bouton d'essai « Bulle » : six secondes de bulle et de réparation, hors du combat)
 function entrerBulle() {
   const deja = !!P2.symbole;   // (revenu après une minute, puis battu encore : le même symbole, le Pisteur l'a déjà)
   P2.phase = 'bulle'; P2.bulleT = 0; P2.repareT = 0; if (!deja) { const S = PART.partition(P2.tiers).symboles; P2.symbole = S[window.QUI] || S.barde; P2.cri = null; } son('bulle'); sonVoix('bulle');   // (le symbole : celui que la console du Pisteur attend de ce héros)
@@ -4123,7 +4168,7 @@ function lancerCoque() {
   p2Note('attaque', { q: 'coque' }); return true;
 }
 function finCoque(cassee) {
-  const C = T3.coque; if (!C || C.fin >= 0) return; C.fin = 0; C.cassee = !!cassee;
+  const C = T3.coque; if (!C || C.fin >= 0) return; C.fin = 0; C.cassee = !!cassee; sonNappeFin('coque', 0.25, true);
   if (cassee) { son('coqueCasse'); p2Note('coqueCassee'); sonReaction('aie', { fort: true }); for (let i = 0; i < 26; i++) { const a = Math.random() * 6.283, b = (Math.random() - 0.3) * 1.6, v = 3 + Math.random() * 4, sp = sprite(T_LUEUR[i % 2 ? 'feu' : 'or'], 0.3, true); sp.material.depthTest = false; sp.renderOrder = 8; sp.position.copy(G(ARM.x, ARM.y, ARM.z + 1.9)); monde.add(sp); eclats.push({ sp, vx: Math.cos(a) * v, vy: 0.4, vz: b * v, vie: 0.5 + Math.random() * 0.5, t: 0, s0: 0.3 }); } }
 }
 /* La danse des anneaux (R) : une fois par minute, pendant 20 s, toute seule. Il libère son énergie dans le sol : la place est découpée en
@@ -4133,6 +4178,9 @@ function lancerDanse() {
   T3.danse = { t: 0, k: 0, st: 0, explose: false, flash: 0 }; T3.doigts = null; if (T3.mainFil) T3.mainFil.visible = false; finRayon(); finCoque(false);   // (R) la danse arrive toute seule
   if (armure.pied && armure.pied.isRunning()) armure.pied.fadeOut(0.3);
   fondMat.uniforms.an.value.set(P2R.danse.r0, P2R.danse.w, 0, 0); son('danse'); sonVoix('dansez');
+  /* (Romain, 12 h 13 – 12 h 37 : la musique seulement pendant le sort de la danse, en rythme avec ses coups, « une sorte de valse, beaucoup plus joyeuse, un peu fun » ;
+     « fais-moi un deuxième morceau au cas où » : une danse sur deux, la fête foraine puis la polka) */
+  T3.danseN = (T3.danseN || 0) + 1; if (T3.danseN % 2) sonNappe('musique', 'musique', { depart: 0.148, montee: 0.25 }); else sonNappe('musique', 'musique2', { depart: 0.889, montee: 0.25 });
   /* (7 déc., 22 h 15, Romain : « Quand il fait le sort de la danse, ce serait cool qu'il laisse sa main en l'air. Avec un sort dessus.
      Histoire de dire qu'il fait quelque chose, parce que là, pendant la danse, il regarde le spectacle, il fait rien. »)
      → il lève sa main d'énergie (la droite, le geste de sa main de feu) et la TIENT en l'air toute la danse ; le sort y brûle, enfle avant
@@ -4215,7 +4263,7 @@ function avancerTiers3(dt, t) {
     const m = S.material.uniforms, K = P2R.coque; m.temps.value = t; Q.coup = Math.max(0, Q.coup - dt * 4);
     if (Q.fin < 0) {
       const avant = Q.t < 0; Q.t += dt; const an = Q.t < 0 ? 1 + Q.t / K.annonce : 1, u = clamp(Q.t / K.dure, 0, 1), bat = Math.sin(t * (4 + 20 * u * u)), tard = clamp((u - 0.75) / 0.25, 0, 1);
-      if (avant && Q.t >= 0) { fen.bouge = Math.max(fen.bouge, 0.6); Q.coup = 1; son('coque');   // (son pied frappe : elle jaillit)
+      if (avant && Q.t >= 0) { fen.bouge = Math.max(fen.bouge, 0.6); Q.coup = 1; son('coque'); sonNappe('coque', 'coqueMonte', { depart: 0, montee: 0.15 });   /* (midi : « un power-up du début jusqu'à la fin ») */   // (son pied frappe : elle jaillit)
         for (let i = 0; i < 30; i++) { const a = Math.random() * 6.283; etinc(ARM.x + Math.cos(a) * 1.6, ARM.y + 0.4, ARM.z + 0.2, Math.cos(a) * 3.5, 0.6, 2 + Math.random() * 4, 0.5 + Math.random() * 0.4, 0.22, i % 2 ? C_OR : C_FEU, 7); } }
       if (Q.t < 0 && Math.random() < dt * 34) { const a = Math.random() * 6.283; etinc(ARM.x + Math.cos(a) * 2.3, ARM.y + 0.4, ARM.z + 0.1, -Math.cos(a) * 2.2, 0, 1.6 + Math.random() * 2, 0.5, 0.18, C_OR, 0); }   // (l'annonce : l'énergie monte de ses pieds)
       S.visible = true; const k = Q.t < 0 ? 0.5 + 0.7 * an * an : (2.4 + 1.7 * u) * Math.min(1, 0.5 + Q.t / 0.36) * (1 + (0.02 + 0.05 * u) * bat); S.scale.set(k, k, k * 1.12);
@@ -4242,6 +4290,7 @@ function avancerTiers3(dt, t) {
   if (!T3.rayon && T3.coteVu) { T3.coteVu = ''; const e = $$('cote'); if (e) e.className = ''; }
   // la danse des anneaux
   const Z = T3.danse, DZ = P2R.danse;
+  if (!Z) sonNappeFin('musique', 1.2, true);
   if (Z) {
     const T = DZ.dure / DZ.motif.length; Z.t += dt; Z.st += dt;
     niveau = Math.max(niveau, 0.85 + 0.3 * (Z.explose ? 0 : doux(Z.st / (T * DZ.alerte))) + 0.3 * Z.flash);   // (le sort dans sa main levée : il enfle avant chaque explosion, éclate avec elle)
@@ -4323,7 +4372,8 @@ const $$ = id => document.getElementById(id);
 function p2Eclair(f) { const v = $$('eclair'); if (!v) return; v.style.transition = 'none'; v.style.opacity = String(f); requestAnimationFrame(() => { v.style.transition = 'opacity .7s'; v.style.opacity = '0'; }); }
 function p2Dessins(dt, t) {
   if (!P2.pretObj) return;
-  const S = P2.sphere, m = S.material.uniforms, veut = P2.actif && (P2.phase === 'bulle' || P2.phase === 'amis') ? 1 : 0;
+  const S = P2.sphere, m = S.material.uniforms, veut = (P2.actif && (P2.phase === 'bulle' || P2.phase === 'amis')) || P2.essaiBulle > 0 ? 1 : 0;
+  if (P2.essaiBulle > 0) { P2.essaiBulle -= dt; P2.essaiRep -= dt; if (P2.essaiRep <= 0 && P2.essaiBulle > 0.8) { P2.essaiRep = 2; armure.soinCote = -(armure.soinCote || 1); son('repare', { pan: armure.soinCote * 0.3 }); } if (P2.essaiBulle <= 0) sonVoix('neuf'); }
   P2.ting = Math.max(0, P2.ting - dt * 4); m.coup.value = P2.ting; m.temps.value = t;
   m.force.value += (veut * 0.8 - m.force.value) * Math.min(1, dt * 5); S.visible = m.force.value > 0.01; const k = 3.3 * (1 + 0.015 * Math.sin(t * 2.3)); S.scale.set(k, k, k * 1.15);
   // celui qui se relève : un halo doré tant qu'il est intouchable
@@ -4457,7 +4507,7 @@ function poser(nom, t) {   // (essai) un seul mouvement, à un instant donné
   for (const n in actions) { actions[n].play(); actions[n].setEffectiveWeight(n === nom ? 1 : 0); actions[n].timeScale = 0; }
   actions[nom].time = t; melangeur.update(0); MOD.updateMatrixWorld(true); const r = piedsModele(); for (const n of ['LeftUpLeg', 'LeftLeg', 'Hips']) { const o = MOD.getObjectByName(n); r[n + '_q'] = o.quaternion.toArray(); r[n + '_p'] = o.position.toArray(); } r.pistes = actions[nom].getClip().tracks.slice(0, 6).map(k => k.name); r.nbPistes = actions[nom].getClip().tracks.length; r.duree = actions[nom].getClip().duration; return r;
 }
-window.__essai = { DEP, ouvrirDepart, lancerDepart, debloquerFilms, dessinerDepart, p2Ecrans, filmsDuCombat, VID, SONS_PRETS: () => sonsPrets(), PART, p2Partition, THREE, rendu, scene, coupDevant, ROC, lancerRochers, etourdir, sonVoix, sonReaction, partirGo, sonNappe, sonNappeFin, NOMS_VRAIS, etape, QUAL, regler, ETI, etinc, LANCE, cercleSort, ARM, FORME, dansRayon, toucheArmure, SONS, son, sonInit, sonRegler, sonMesure, NOMS_SONS, sonBoucle, sonArret, longueurSaut, SAUT_PLUS, armure, ZN, MAINS, OR, ORBE, HM, T2, RECEP, P2, P2R, T3, SYMS, demarrerCombat, p2Eligibles, p2Tirer, p2Intervalle, entrerBulle, pisteurCrie, ouvrirCode, fermerCode, taperCode, reussirCode, tiersSuivant, lancerDoigts, lancerRayon, lancerCoque, lancerDanse, surDoigt, anneauDe, briserCristaux, p2Calme, blesserArmure, retirerOrbe, finCoque, finRayon, pretAChaud: () => !!(REP.chaud && T2.chaud === 2), garderProgrammes, lancerMain, lancerOrbe, exploserOrbe, impulsionOrbe, oterOrbe, peutMain, peutOrbe, dansZone, distZone, blesser, chocArmure, piliersM: piliers, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, formeAbri, abriEn: (x, y) => abrite(x, y), abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
+window.__essai = { posesDe, actionsHeros: () => actions, loco, DEP, ouvrirDepart, lancerDepart, debloquerFilms, dessinerDepart, p2Ecrans, filmsDuCombat, VID, SONS_PRETS: () => sonsPrets(), PART, p2Partition, THREE, rendu, scene, coupDevant, ROC, lancerRochers, etourdir, sonVoix, sonReaction, partirGo, sonNappe, sonNappeFin, NOMS_VRAIS, etape, QUAL, regler, ETI, etinc, LANCE, cercleSort, ARM, FORME, dansRayon, toucheArmure, SONS, son, sonInit, sonRegler, sonMesure, NOMS_SONS, sonBoucle, sonArret, longueurSaut, SAUT_PLUS, armure, ZN, MAINS, OR, ORBE, HM, T2, RECEP, P2, P2R, T3, SYMS, demarrerCombat, p2Eligibles, p2Tirer, p2Intervalle, entrerBulle, pisteurCrie, ouvrirCode, fermerCode, taperCode, reussirCode, tiersSuivant, lancerDoigts, lancerRayon, lancerCoque, lancerDanse, surDoigt, anneauDe, briserCristaux, p2Calme, blesserArmure, retirerOrbe, finCoque, finRayon, pretAChaud: () => !!(REP.chaud && T2.chaud === 2), garderProgrammes, lancerMain, lancerOrbe, exploserOrbe, impulsionOrbe, oterOrbe, peutMain, peutOrbe, dansZone, distZone, blesser, chocArmure, piliersM: piliers, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, formeAbri, abriEn: (x, y) => abrite(x, y), abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
 /* le combat du Pisteur en 3D (2 décembre) : ce que combat-pisteur-3d/src/rendu3d.js utilise du moteur de l'essai */
 if (COMBAT) {
   window.V3 = { ecran: window.__essai.ecran,

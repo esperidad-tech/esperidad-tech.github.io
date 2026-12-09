@@ -26,6 +26,51 @@ au petit greffon `images_par_img` de `src/main.js`. Les `.glb` sont gardés dans
 Pour vérifier avant de publier : `python3 serveur_csp.py <dossier> 8766` (un serveur qui imite ces
 règles) puis `python3 voir_csp.py`.
 
+## LES SONS DE BANQUE : LA SUITE DE MIDI, REPRISE ICI, ET EN LIGNE SUR LE SITE (9 décembre, 11 h 42 – 13 h 30 ; Bible § 18.50)
+
+**En ligne** : la page d'essai (version `1796816318-e42f`) ET le site de l'enquête 10 (`main`, commit `560c6e4`). Romain, 12 h 57 : « ces sons, tu
+peux les appliquer […] sur l'enquête 10 […] tu publies ».
+
+**Ce qui s'est passé (à savoir, pour ne pas se faire piéger)** : après 11 h 37, Romain a continué les sons dans une AUTRE conversation
+(« Sons et animations du jeu »), qui n'avait pas le droit d'écrire sur GitHub : son travail n'a existé que sur la page d'essai et dans son
+dossier à elle. À 12 h 57, il est revenu dans la première conversation pour publier. Les sources ont donc été REFAITES ICI d'après la page
+d'essai : ses 38 fichiers changés repris tels quels (`site/sons/*`, `sons.json`, `index.html`), et les changements du programme réécrits
+dans `src/main.js` et `src/sons.js` en comparant le jeu construit d'avant et celui de la page (sans tenir compte des noms raccourcis).
+**Preuve : `site/essai3d.js` reconstruit d'ici est identique à l'octet près à celui de la page validée** (sha256 `61bd26b77b78…`).
+- **Pas repris (resté dans l'autre conversation)** : ses outils (`outils/musique.py`, `outils/essai_suite_sons.py`, ses lignes dans
+  `outils/banque_sons.py`), ses sons bruts, son texte du README. ⚠ **Ne PAS relancer `banque_sons.py`, `preparer_sons.py` ni `sons_asmr.py`
+  sans regarder** : ils réécrivent `sons.json` et des sons de midi. Ce qui fait foi : `site/sons/` et `site/sons/sons.json` (la clé
+  `banque` de chaque son dit d'où il vient ; `origine/sons-banque/SOURCES.md`, § 5).
+
+**Ce que midi a ajouté** (ses mots : mémoire du projet et Bible § 18.50)
+- Boutons d'essai : Doigts, Lanterne, Coque, Danse, Bulle (`essaiBulle` : six secondes de bulle hors du combat).
+- Réparateurs : plus de son de dessin animé ; un petit portail (deux lueurs vertes) et son bruit (`repPortail`) ; des pattes (`repPas`, six
+  vrais petits bruits, un rythme de quatre pattes, bas) ; le drain des lanternes (`reparateurRayon`) ; un petit bruit d'insecte à leur mort.
+- Cristaux : un grésillement électrique qui monte + un craquement de pierre (`cristauxAppel`) ; leur bris en vraie glace, calé sur le film
+  (`BRISE_SON` = l'image 27).
+- Vague : un coup de pied plus gros (`pasRobot`). Main glacée / main brûlante : `mainGlace`, `givreBoucle` (le gel du Sage en boucle),
+  `eclateGlace` ; `mainFeu`, `pierreBoucle` (de la viande qui frémit), `eclateFeu`.
+- Gant : l'électricité qui monte jusqu'au choc (`coupAnnonce`), un sifflement juste avant (`coupSweep`). Coque : un power-up du début à la
+  fin (`coqueMonte`). Orbe : une étincelle au sol (`orbePose`), une énergie qui monte dans la lanterne (`orbeBonne`).
+- **Pas du héros** (11 h 45 : « des petits bruits de pas quand il court […] léger et discret » ; puis : calés sur les animations, pas au
+  hasard, chaque héros ses pas) : `posesDe(film)` trouve les moments où un pied se pose (la pointe du pied qui redescend sous 20 % de sa
+  course) ; un vrai pas (`pas`, `pas2`…`pas4` : Kenney, CC0) à chacun ; force 0,22 (× 0,7 en marchant).
+- **Musique : seulement pendant la danse des anneaux** (12 h 31 : « la valse, c'est que pendant le sort de la danse […] beaucoup plus
+  joyeux. Un peu fun ») : `musique.wav` (« Carnival Rides » de Buch, OpenGameArt, CC0 ; 1,25 % plus vite, départ 0,148 s) ; 12 h 37 :
+  « un deuxième morceau au cas où » : `musique2.wav` (la polka de « 4 Music Box Tracks », Mjorlaja, CC0 ; départ 0,889 s). **Une danse sur
+  deux** (`T3.danseN`). ⚠ Question restée sans réponse : garder l'alternance ou un seul morceau ?
+- Midi, après avoir joué : « tout me plaît », sauf des points repris ensuite dans l'autre conversation (pattes, chiffres verts du soin,
+  boucle du givre, bris des cristaux, fin du soin du Sage, orbe qui tombe) — **pas réécoutés par Romain depuis**.
+
+**Les pas ailleurs dans l'enquête 10 (12 h 57, fait ici)** — « la phase 3 contre Raban, tu mets les bruits de pas […] le bruit des pas du
+héros, tu le mets au même niveau. Et après, il y a d'autres personnages. Là aussi […] mais extrêmement faible. […] la phase 1 du pisteur,
+la phase 2 du pisteur […] tu lui fabriques ses bruits de pas à lui » :
+- Phase 3 : `phase3-raban/jeu/src/monde.js` (`posesDe`, `ecouterPas`) + `src/ecrans.js` (`window.P3Pas`) ; mon héros au niveau de la
+  phase 2, les autres (amis, villageois) sept fois moins fort et étouffés ; `tests/pas.py`.
+- Pisteur, phases 1 et 2 : `combat-pisteur-3d/src/pas.js` (dans `jeu.js` des deux pages) ; ses quatre pas à lui (`combat-pisteur-3d/sons/`,
+  `outils/pas_pisteur.py` : les pas 04, 09, 06, 00 de Kenney, les plus feutrés) ; à pas de loup, presque rien ; `tests/pas.py`.
+  ⚠ Leur moteur 3D (`combat3d.js`) n'a PAS été reconstruit : il vient d'un `main.js` plus ancien, validé ; seuls `jeu.js` et les sons changent.
+
 ## ESSAI : la rune de feu du Sage en morceaux, avec de vrais sons de banque (9 décembre, 9 h 42 – 10 h 45 ; Bible § 18.50)
 
 Romain, 9 h 42 : « il faut refaire ces sons de la phase 2. Et à chaque fois, tu me fais de la merde. Il y a vraiment un problème avec les

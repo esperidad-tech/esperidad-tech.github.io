@@ -104,8 +104,10 @@ monde2 = rep(monde2, "return [((best%GW)+0.5)*CEL,(((best/GW)|0)+0.5)*CEL];", "r
 monde2 = rep(monde2, "if(bloque[s]){let bd=1e9,bs=s;",
   "if(bloque[s]){const vu=new Uint8Array(GW*GH),fi=[s];vu[s]=1;let tr=-1;for(let q=0;q<fi.length&&tr<0&&q<4000;q++){const n=fi[q],i=n%GW,j=(n/GW)|0;for(const [di,dj] of DIRS){const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=GW||nj>=GH)continue;const m=nj*GW+ni;if(vu[m]||dur[m])continue;vu[m]=1;if(!bloque[m]){tr=m;break;}fi.push(m);}}if(tr>=0)s=tr;}\n  if(bloque[s]){let bd=1e9,bs=s;")
 V = lambda f: lire(os.path.join(ici, 'src', f))
-morceaux = [('base', base), ('son', lire(os.path.join(C2, 'son.js'))), ('monde3d', 'const MONDE_DATA=' + json.dumps(DATA, separators=(',', ':')) + ';\n' + V('monde3d.js')),
-            ('grille3d', V('grille3d.js')), ('monde (le chemin)', monde2), ('pisteur', pisteur), ('golems', golems), ('vagues', vagues), ('vue', V('vue.js')), ('ecrans', ecrans)]
+# (9 déc.) les bruits de pas du Pisteur (src/pas.js) passent par le moteur des sons du combat : il leur prête son contexte et son moteur
+SON_POUR = ("return {initSon,son,sonColere,majSon,musique,couperSon};", "return {initSon,son,sonColere,majSon,musique,couperSon,pour:()=>({AC,A})};   /* (pour : src/pas.js, les bruits de pas) */")
+morceaux = [('base', base), ('son', rep(lire(os.path.join(C2, 'son.js')), *SON_POUR)), ('monde3d', 'const MONDE_DATA=' + json.dumps(DATA, separators=(',', ':')) + ';\n' + V('monde3d.js')),
+            ('grille3d', V('grille3d.js')), ('monde (le chemin)', monde2), ('pisteur', pisteur), ('golems', golems), ('vagues', vagues), ('vue', V('vue.js')), ('ecrans', ecrans), ('les pas du Pisteur', V('pas.js'))]
 jeu = ''.join('/* ===== ' + n + ' ===== */\n' + t + '\n' for n, t in morceaux)
 moteur_sons = lire(os.path.join(MAQ, '..', 'donjon', 'essai', 'sons', 'moteur.js'))
 open(os.path.join(SITE, 'jeu.js'), 'w', encoding='utf8').write('/* Atelier des sons : jeu/donjon/essai/sons/moteur.js */\n' + moteur_sons + '\n{\n' + jeu + '\n}\n')
@@ -141,6 +143,8 @@ def copie(a, b):
         subprocess.run(['node', os.path.join(out, 'alleger-anime.mjs'), a, b, str(n)], check=True); open(fm, 'w').write(marque); return
     if not os.path.exists(b) or os.path.getmtime(b) < os.path.getmtime(a) or os.path.getsize(a) != os.path.getsize(b): shutil.copy2(a, b)
 os.makedirs(os.path.join(SITE, 'pisteur'), exist_ok=True)
+os.makedirs(os.path.join(SITE, 'sons'), exist_ok=True)   # (9 déc.) ses quatre vrais pas (outils/pas_pisteur.py)
+for i in range(1, 5): shutil.copy2(os.path.join(ici, 'sons', 'pas-%d.mp3' % i), os.path.join(SITE, 'sons', 'pas-%d.mp3' % i))
 for f in ['fond.jpg', 'prof.png', 'anim.png', 'portes.png', 'sol.png']: copie(os.path.join(E3, 'site', 'pisteur', f), os.path.join(SITE, 'pisteur', f))
 for f in os.listdir(os.path.join(E3, 'site')):
     if f == 'pisteur.json' or re.match(r'p-.*\.json$', f): copie(os.path.join(E3, 'site', f), os.path.join(SITE, f))

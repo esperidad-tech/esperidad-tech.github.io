@@ -1,9 +1,11 @@
 # L'enquête 10 en vrai — l'interface finale (8 décembre 2026)
 
-**⚠ 9 déc., 11 h 30 — PAS ENCORE EN LIGNE : les vrais sons de banque de la phase 2** (`essai-3d/README.md`, les deux premières sections ;
-rien de changé ici). `assembler.py` a été relancé (26 sons de `p2/` et `p2-pisteur/`, `p2/essai3d.js`, `p2/index.html`, `manifeste.json`),
-mais l'envoi sur `main` a été refusé par la sécurité de l'outil : l'accord de Romain est redemandé. Dès qu'il l'a donné : relancer
-`assembler.py`, recopier, pousser, vérifier la publication.
+**9 déc., 13 h 30 — EN LIGNE (`main`, commit `560c6e4`) : les vrais sons de banque de la phase 2 et des bruits de pas partout** (Romain,
+12 h 57 : « ces sons, tu peux les appliquer […] sur l'enquête 10 […] tu publies »). Changé sur le site : `p2/` (le jeu, la page, 59 sons
+dont les deux musiques de la danse), `p2-pisteur/` (`jeu.js`, ses quatre pas, sept sons de l'essai), `p1-pisteur/` (`jeu.js`, ses quatre
+pas), `p3/` (`index.html`, huit pas), `manifeste.json`. Rien d'autre. Détail : `essai-3d/README.md` (première section). `assembler.py` :
+les empreintes de `jeu.js` des deux pages du Pisteur et ses pas (`PAS_PISTEUR`) ; leur `combat3d.js` n'a pas changé (ne pas le reconstruire
+sans essayer le combat : il vient d'un `main.js` plus ancien). Essais : `essais/parcours.py` Pisteur et Sage, TOUT BON.
 
 **En ligne : https://esperidad-tech.github.io/brumeval/enquete10/** (branche `main`, dossier `brumeval/enquete10/` ; mis en ligne en c19223a, refait en 4992804 à 19 h 20, puis en 7f5a37a à 20 h 50).
 

@@ -58,6 +58,10 @@ body.combat #autre{display:none}   /* (en combat, on sort par ⏸ puis « ✕ Ar
 #bMainF{top:52px;border:1px solid rgba(255,140,60,.8)}
 #bOrbe{top:96px;border:1px solid rgba(255,215,100,.8)}
 #bMainG.fait,#bMainF.fait,#bOrbe.fait{opacity:.35;pointer-events:none}
+/* (9 déc. : les boutons d'essai du troisième tiers et de la bulle, une colonne de plus) */
+#bDoigts,#bRayon,#bCoque,#bDanse,#bBulle{position:fixed;left:calc(300px + env(safe-area-inset-left));z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(255,190,110,.8);border-radius:12px;padding:6px 10px;font-size:.95rem}
+#bDoigts{top:8px}#bRayon{top:52px}#bCoque{top:96px}#bDanse{top:140px}#bBulle{top:184px}
+body:not(.barde) #bDoigts,body:not(.barde) #bRayon,body:not(.barde) #bCoque,body:not(.barde) #bDanse,body:not(.barde) #bBulle,body.combat #bDoigts,body.combat #bRayon,body.combat #bCoque,body.combat #bDanse,body.combat #bBulle{display:none}
 body:not(.barde) #bRepare,body:not(.barde) #vieArmure,body:not(.barde) #vieHeros,body:not(.barde) #bMainG,body:not(.barde) #bMainF,body:not(.barde) #bOrbe{display:none}
 #bCristaux{position:fixed;left:calc(34px + env(safe-area-inset-left));top:52px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(190,140,255,.75);border-radius:12px;padding:6px 10px;font-size:.95rem}
 #bEnchaine{position:fixed;left:calc(34px + env(safe-area-inset-left));top:96px;z-index:6;background:rgba(10,16,30,.55);color:#f3e6c4;border:1px solid rgba(255,255,255,.45);border-radius:12px;padding:6px 10px;font-size:.95rem}
@@ -185,6 +189,11 @@ body:not(.barde) #bMode,body.combat #bMode{display:none}
 <button id="bMainG" class="fait">❄️ Main glacée</button>
 <button id="bMainF" class="fait">🔥 Main brûlante</button>
 <button id="bOrbe" class="fait">🟡 Orbe</button>
+<button id="bDoigts">🖐 Doigts</button>
+<button id="bRayon">🏮 Lanterne</button>
+<button id="bCoque">🛡 Coque</button>
+<button id="bDanse">💃 Danse</button>
+<button id="bBulle">🫧 Bulle</button>
 <div id="vieHeros"><i></i><b>♥ 100</b></div>
 <div id="vieArmure"><i></i><b></b></div>
 <button id="bParle">🗣 Grosbec</button>
@@ -230,3 +239,4 @@ try { var W = JSON.parse(window.name || '{}'); if (W && W.brumeval) { window.nam
 </script>
 </body>
 </html>
+

@@ -27,7 +27,10 @@ P1_PISTEUR = dict(dalle='1c026b89eee3', **{
   'p-dague1': '4ab1e9969750', 'p-dague2': 'cf157e9ca20d', 'p-dague3': '4dc9126dcbe7', 'p-embuscade': 'b19636581a5c', 'p-furtif': 'db22078c5312',
   'p-guet': '5bd9a4a262a3', 'p-marche': '9e0a09e02e1b', 'p-saut': 'f85b8a1f7c04', 'pisteur': '2c9d3221bc62', 'rodeur': '2243118faeb0'})
 P1_PISTEUR = {k + '.json': v for k, v in P1_PISTEUR.items()}
-P1_PISTEUR.update({'combat3d.js': '2c21034e0f1b', 'jeu.js': 'b026846ff620', 'pisteur/anim.png': '3130e86c843e', 'pisteur/fond.jpg': 'b71c88660aa2',
+# (9 déc., 12 h 57 : les bruits de pas du Pisteur — jeu.js refait avec src/pas.js, combat3d.js inchangé ; ses quatre vrais pas : combat-pisteur-3d/sons)
+PAS_PISTEUR = {'sons/pas-1.mp3': '070430163b1b', 'sons/pas-2.mp3': 'f7eb58659726', 'sons/pas-3.mp3': 'a7ce84f22db0', 'sons/pas-4.mp3': 'f4c3d446cbc1'}
+P1_PISTEUR.update(PAS_PISTEUR)
+P1_PISTEUR.update({'combat3d.js': '2c21034e0f1b', 'jeu.js': '5b3ae6b86760', 'pisteur/anim.png': '3130e86c843e', 'pisteur/fond.jpg': 'b71c88660aa2',
   'pisteur/portes.png': '82156f1c8e2a', 'pisteur/prof.png': '8e1a0b6da3f1', 'pisteur/sol.png': '0d95fd2ca04f'})
 
 # (Le Barde, le Sage, l'Alchimiste : toute leur page est dans leur dossier — on le recopie en entier, dans sa dernière version gardée
@@ -38,9 +41,10 @@ P2_PISTEUR.update({'dalle.json': '1c026b89eee3', 'p-coup1.json': '9ca4aa0d8992',
   'p-embuscade.json': 'b19636581a5c', 'p-dague1.json': '4ab1e9969750',
   'armure-coup.json': 'a9498bb92ae6', 'armure-main-d.json': '4f42ede57fba', 'armure-parle.json': '815191802d41', 'armure-pied.json': '7d7290add13f',
   'armure-sort.json': '800081901eae', 'armure.json': '006f5eac92f5', 'armure2.json': '40e576d4aa9f', 'armure3.json': 'f7c4f853886b',
-  'combat3d.js': '103e5f21d917', 'jeu.js': 'f30c1b3d1506',
+  'combat3d.js': '103e5f21d917', 'jeu.js': '61e705210eb2',
   'temple/anim.png': '0fa09e796753', 'temple/feu/feu-ref.jpg': '510765ea0ddf', 'temple/feu/feu.mp4': '990a454ebdf3', 'temple/feu/feu.webm': '7e2e15056b69',
   'temple/fond.jpg': '36fa41096972', 'temple/portes.png': 'f6b8b91241c3', 'temple/prof.png': 'ad1cfa4389bc', 'temple/sol.png': 'e2c6e86e7b8a'})
+P2_PISTEUR.update(PAS_PISTEUR)
 SONS_P2 = ('alchImpactFeu alchImpactGlace bardePart coupBoum coupBoum2 cristalBrise cristalBrise2 cristalChute cristauxAppel doigtsBoum eclateFeu eclateGlace '
            'impactFeu impactGlace partFeu partGlace rocheImpact rocheImpact2 rocheImpact3 sagePartFeu sagePartGlace vague vagueAnnonce voix-aie1 voix-aie2 '
            'voix-aie3 voix-aie4 voix-approchez1 voix-approchez2 voix-approchez3 voix-assez1 voix-brulez1 voix-brulez2 voix-ciel1 voix-dansez1 voix-dansez2 '

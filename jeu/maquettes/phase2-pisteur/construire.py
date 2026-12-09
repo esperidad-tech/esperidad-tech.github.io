@@ -113,9 +113,11 @@ vue = rep(vue, "  window.SOLMAJ=(window.SOLMAJ||0)+1;\n}", "  p2Sol();   /* (pha
 vue = rep(vue, "  dessinerAir();dessinerParts();", "  dessinerAir();dessinerParts();p2Air();")
 phase2 = lire(os.path.join(ici, 'src', 'phase2.js'))
 son_js = rep(lire(os.path.join(C2, 'son.js')), "A=window.Moteur(AC,{volume:sonOn?VOL:0});", "A=window.Moteur(AC,{volume:sonOn?VOL:0});window.P2AC=AC;   /* (phase 2 : la bataille dehors s'en sert aussi — src/phase2.js, DEHORS) */")
+# (9 déc.) les bruits de pas du Pisteur : les mêmes que dans son combat de la phase 1 (combat-pisteur-3d/src/pas.js, sons/pas-1…4.mp3)
+son_js = rep(son_js, "return {initSon,son,sonColere,majSon,musique,couperSon};", "return {initSon,son,sonColere,majSon,musique,couperSon,pour:()=>({AC,A})};   /* (pour : pas.js, les bruits de pas) */")
 morceaux = [('la partition commune des quatre phases 2', lire(os.path.join(E3, 'src', 'partition.js'))), ('base', base), ('son', son_js), ('monde3d', 'const MONDE_DATA=' + json.dumps(DATA, separators=(',', ':')) + ';\n' + monde3d),
             ('grille3d', V3('grille3d.js')), ('monde (le chemin)', monde2), ('pisteur', pisteur), ('golems', golems), ('vagues', vagues), ('vue', vue),
-            ('phase 2', phase2), ('ecrans', ecrans)]
+            ('phase 2', phase2), ('ecrans', ecrans), ('les pas du Pisteur', V3('pas.js'))]
 jeu = ''.join('/* ===== ' + n + ' ===== */\n' + t + '\n' for n, t in morceaux)
 moteur_sons = lire(os.path.join(MAQ, '..', 'donjon', 'essai', 'sons', 'moteur.js'))
 open(os.path.join(SITE, 'jeu.js'), 'w', encoding='utf8').write('/* Atelier des sons : jeu/donjon/essai/sons/moteur.js */\n' + moteur_sons + '\n{\n' + jeu + '\n}\n')
@@ -176,6 +178,8 @@ def copie(a, b):
         subprocess.run(['node', os.path.join(out, 'alleger-anime.mjs'), a, b, str(n)], check=True); open(fm, 'w').write(marque); return
     if not os.path.exists(b) or os.path.getmtime(b) < os.path.getmtime(a) or os.path.getsize(a) != os.path.getsize(b): shutil.copy2(a, b)
 for f in ['fond.jpg', 'prof.png', 'anim.png', 'portes.png', 'sol.png']: copie(os.path.join(SALLE, f), os.path.join(SITE, 'temple', f))
+os.makedirs(os.path.join(SITE, 'sons'), exist_ok=True)   # (9 déc.) les quatre vrais pas du Pisteur
+for i in range(1, 5): shutil.copy2(os.path.join(C3D, 'sons', 'pas-%d.mp3' % i), os.path.join(SITE, 'sons', 'pas-%d.mp3' % i))
 os.makedirs(os.path.join(SITE, 'temple', 'feu'), exist_ok=True)
 for f in ['feu.mp4', 'feu.webm', 'feu-ref.jpg']: copie(os.path.join(SALLE, 'feu', f), os.path.join(SITE, 'temple', 'feu', f))
 # (8 déc.) la bataille dehors : les voix de Grosbec et des sorts de la page de ceux de devant (src/phase2.js, DEHORS : la liste)

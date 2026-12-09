@@ -65,7 +65,8 @@ if (window.visualViewport) visualViewport.addEventListener('resize', function ()
 var AC = null, SONS = {}, BUS = {};
 var NOMS_SONS = ['zone-lanterne', 'zone-statue', 'zone-fontaine', 'boule', 'explosion', 'bouclier-impact', 'eclair-1', 'eclair-2', 'eclair-3', 'eclair-4',
   'sort', 'touche-1', 'touche-2', 'touche-3', 'rebond-1', 'rebond-2', 'aie', 'soin', 'bouclier', 'mort', 'releve', 'zone-touche', 'victoire', 'ambiance',
-  'corbeau-pose', 'cristal-prise', 'cristal-casse'];   // (v12) le corbeau géant qui se pose, le cristal qui se referme, le cristal qui éclate (sons/corbeau_cristal.py)
+  'corbeau-pose', 'cristal-prise', 'cristal-casse',
+  'pas-1', 'pas-2', 'pas-3', 'pas-4', 'pasp-1', 'pasp-2', 'pasp-3', 'pasp-4'];   // (9 déc.) quatre vrais pas (les mêmes que dans la phase 2 : Kenney, CC0) ; pasp : ceux du Pisteur (combat-pisteur-3d/sons)   // (v12) le corbeau géant qui se pose, le cristal qui se referme, le cristal qui éclate (sons/corbeau_cristal.py)
 var VOIX = {zone: ['v-zone-1', 'v-zone-2', 'v-zone-3', 'v-zone-4'], boule: ['v-boule-1', 'v-boule-2', 'v-boule-3'], touche: ['v-touche-1', 'v-touche-2', 'v-touche-3', 'v-touche-4'],
   rebond: ['v-rebond'], rire: ['v-rire'], corbeau: ['v-corbeau'], defaite: ['v-defaite'],
   quoi: ['v-quoi'], fragiles: ['v-fragiles'], puissance: ['v-puissance'],   // (R, 8 déc. 19 h 52) le premier combat : sons/voix_c1.py
@@ -90,7 +91,7 @@ creerAC();
 function jouer(nom, o) {
   o = o || {};
   if (!AC || !SONS[nom] || (S && S.reg && !S.reg.sons)) return null;
-  journalSons.push([S ? +S.T.toFixed(1) : 0, nom, +(o.offset || 0).toFixed(2)]); if (journalSons.length > 200) journalSons.shift();
+  if (!o.sansJournal) { journalSons.push([S ? +S.T.toFixed(1) : 0, nom, +(o.offset || 0).toFixed(2)]); if (journalSons.length > 200) journalSons.shift(); }
   var b = SONS[nom], t = AC.currentTime + (o.retard || 0), off = Math.max(0, o.offset || 0);
   if (!o.boucle && off >= b.duration - 0.1) return null;
   var src = AC.createBufferSource(); src.buffer = b; if (o.vitesse) src.playbackRate.value = o.vitesse;
@@ -108,7 +109,20 @@ function jouer(nom, o) {
   src.onended = function () { h.fin = true; };
   return h;
 }
-var journalSons = []; window.__sons = function () { return {n: Object.keys(SONS).length, voix: Object.keys(SONS).filter(function (k) { return k.indexOf('v-') === 0; }).length, ac: AC && AC.state, cues: Object.keys(cues), journal: journalSons.slice(-60)}; };   // (pour les essais)
+/* (Romain, 9 déc., 12 h 57 : « tu mets les bruits de pas […] le bruit des pas du héros, tu le mets au même niveau. Et après, il y a d'autres
+   personnages. Là aussi, tu mets le bruit de pas, mais extrêmement faible. ») monde.js appelle P3Pas chaque fois qu'un pied se pose.
+   Mon héros : le niveau de la phase 2 (là-bas 1,6 × 0,22 en courant, × 0,7 en marchant, sous un volume général de 0,75 : comme le bus « actions »
+   d'ici). Les autres (les trois amis, les villageois) : sept fois moins fort, étouffés, et jamais deux en moins d'un dixième de seconde. */
+var pasD = {moi: 0, autres: 0, n: -1}, pasJoues = {moi: 0, autres: 0};
+window.P3Pas = function (moi, course, role) {
+  if (!AC || AC.state !== 'running' || !S) return;
+  var t = AC.currentTime, qui = moi ? 'moi' : 'autres'; if (t - pasD[qui] < (moi ? 0.12 : 0.1)) return; pasD[qui] = t;
+  var n; do { n = 1 + Math.floor(Math.random() * 4); } while (n === pasD.n); pasD.n = n;
+  var g = (course ? 0.352 : 0.246) * (moi ? 1 : 0.14);
+  if (jouer((role === 'pisteur' ? 'pasp-' : 'pas-') + n, {bus: 'actions',   // (le Pisteur a ses pas à lui, plus feutrés)
+     gain: g, vitesse: 0.92 + Math.random() * 0.16, loin: !moi, sansJournal: true})) pasJoues[qui]++;
+};
+var journalSons = []; window.__sons = function () { return {n: Object.keys(SONS).length, voix: Object.keys(SONS).filter(function (k) { return k.indexOf('v-') === 0; }).length, ac: AC && AC.state, cues: Object.keys(cues), journal: journalSons.slice(-60), pas: {moi: pasJoues.moi, autres: pasJoues.autres}}; };   // (pour les essais)
 function niveau(bus, x, d) { if (!BUS[bus]) return; var n = AC.currentTime; BUS[bus].gain.cancelScheduledValues(n); BUS[bus].gain.setValueAtTime(BUS[bus].gain.value, n); BUS[bus].gain.linearRampToValueAtTime(x, n + (d || 0.3)); }
 // la voix de Raban : jamais deux répliques l'une sur l'autre, jamais la même deux fois de suite ; le reste baisse un peu pendant qu'il parle
 var voixEnCours = null, derniereVoix = -99, dernierePhrase = {};

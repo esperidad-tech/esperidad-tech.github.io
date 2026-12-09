@@ -1,5 +1,18 @@
 # Le combat du Pisteur en 3D (enquête 10, phase 1) — 2 décembre
 
+**9 déc., 13 h 30 — LES BRUITS DE PAS DU PISTEUR (en ligne dans l'enquête 10, phases 1 et 2)** — Romain, 12 h 57 : « tu mets aussi la phase 1
+du pisteur, la phase 2 du pisteur. Tu mets aussi les bruits de pas pour lui, tu lui fabriques ses bruits de pas à lui. »
+- `src/pas.js` (ajouté à la fin de `jeu.js` par `construire.py`, ici et dans `phase2-pisteur`) : un vrai pas chaque fois qu'un de ses pieds se
+  pose dans le film qu'il joue (marche, course, à pas de loup) ; les moments sont mesurés une fois dans la page d'essai
+  (`__essai.posesDe`) et écrits dans `POSES` ; le moteur 3D dit où en est chaque film (`window.__essai.loco`). Niveau : celui des pas des
+  héros de la phase 2 ; à pas de loup × 0,3. `SON.pour()` (retouche de `son.js` dans `construire.py`) lui prête le contexte et le moteur.
+- `sons/pas-1…4.mp3` : ses pas à lui, les plus feutrés du lot de Kenney (CC0) — `outils/pas_pisteur.py`.
+- ⚠ **`site/combat3d.js` n'a PAS été reconstruit** : `construire.py` le refait avec le `main.js` d'aujourd'hui (bien plus récent que celui du
+  combat validé). Le 9 décembre, après `construire.py`, il a été remis tel qu'il était (`git checkout -- site/combat3d.js`), ici et dans
+  `phase2-pisteur`. Avant de publier un `combat3d.js` neuf : rejouer tout le combat. (`enquete10/assembler.py` garde son empreinte.)
+- Essai : `python3 -m http.server 8795 -d site &` puis `python3 tests/pas.py 8795` (pareil pour `phase2-pisteur/site`). TOUT EST BON.
+
+
 Demande de Romain (28 novembre, puis « Ok attaque la suite », 2 décembre, 0 h 51) : les golems d'Elyra dans la salle peinte du Pisteur,
 avec **toutes les règles du combat du Pisteur** (validé par Romain le 26 novembre : vagues, bandes remplacées, colères, colosse, bandages,
 ombre, cartes dorées…) **et les zones rouges**.

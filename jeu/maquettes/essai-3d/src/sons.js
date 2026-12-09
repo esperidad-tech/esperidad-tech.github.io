@@ -61,12 +61,15 @@ const coup = (t, f, dur, g, d, o) => A.choc(t, Object.assign({ f: f * 1.7, f2: f
    montées sont au plus fort : sons/sons.json) */
 const ECH = {}; let INFOS = {};
 /* leurs forces, les unes par rapport aux autres (ils arrivent tous à la même force : ce que fait Grosbec est le plus fort, les petits gestes les plus doux) */
-const FORCE = { tic: 0.35, saut: 0.4, atterrir: 0.45, orbePrise: 0.6, touche: 0.5, reparateur: 0.9, reparateurRayon: 1.0, soinArmure: 0.275, repare: 0.275,   /* (Romain, 10 h 13 : « mets 2 ou 3 sons différents » : quand il répare sous la bulle, trois sons tirés au hasard — clé, soudure, petit marteau ; à la même force réduite) */   /* (8 déc., 10 h 13, Romain : « le son de réparation, baisse-le de 50 % » : 0,55 → 0,275) */ coqueBat: 0.85, mainGlace: 0.8, mainFeu: 0.8,
+const FORCE = { tic: 0.35, saut: 0.4, atterrir: 0.45, orbePrise: 0.6, touche: 0.5, reparateur: 0.9, reparateurRayon: 0.5, reparateurCasse: 0.5,   /* (9 déc., midi : le drain des lanternes et le petit bruit d'insecte à leur mort, discrets) */ soinArmure: 0.3, repare: 0.275,   /* (Romain, 10 h 13 : « mets 2 ou 3 sons différents » : quand il répare sous la bulle, trois sons tirés au hasard — clé, soudure, petit marteau ; à la même force réduite) */   /* (8 déc., 10 h 13, Romain : « le son de réparation, baisse-le de 50 % » : 0,55 → 0,275) */ coqueBat: 0.85, mainGlace: 0.8, mainFeu: 0.8,
   rayonCoupe: 0.7, blesse: 0.75, soin: 0.7, alchPart: 0.75, partGlace: 0.75, sagePartGlace: 0.8, impactGlace: 0.8, alchImpactGlace: 0.85, impactCristal: 0.8, impactBulle: 1.0,
-  bardePart: 0.35, cristalChute: 1.0, cristalBrise: 0.85, cristalCraque: 0.7, cristalSiffle: 0.55, chuteSiffle: 0.45, rocheImpact: 0.85, cristauxAppel: 0.85, coupAnnonce: 0.9, coupImpact: 0.9, coupFissures: 0.95, coupBoum: 1.0,   /* (9 déc. : les vrais sons du coup de poing ; avant 1,05 / 1,0 / 1,2) */
-  pasRobot: 1.05, vagueAnnonce: 0.6, vague: 1.1, servo: 0.55, crevasses: 1.15, fin: 1.15, coqueExplose: 1.1, tiers2: 1.05, tiers3: 1.1, combat: 0.9,
-  feuBoucle: 1.0, givreBoucle: 0.9, pierreBoucle: 0.9, ambiance: 0.35, armureRonron: 0.4, rayonBoucle: 1.0,
+  bardePart: 0.35, cristalChute: 1.0, cristalCraque: 0.7, cristalSiffle: 0.55, chuteSiffle: 0.45, rocheImpact: 0.85, cristauxAppel: 0.5, coupAnnonce: 0.55,   /* (9 déc., midi : la charge électrique des cristaux et celle du gant, « discret ») */ coupImpact: 0.9, coupFissures: 0.95, coupBoum: 1.0,   /* (9 déc. : les vrais sons du coup de poing ; avant 1,05 / 1,0 / 1,2) */
+  pasRobot: 1.25,   /* (9 déc., midi : le coup de pied de la vague, « plus impressionnant ») */ vagueAnnonce: 0.6, vague: 1.1, servo: 0.55, crevasses: 1.15, fin: 1.15, coqueExplose: 1.1, tiers2: 1.05, tiers3: 1.1, combat: 0.9, musique: 0.45, musique2: 0.45,   /* (9 déc., 12 h 13 – 12 h 37 : les deux musiques de la danse) */ coqueMonte: 0.6,
+  feuBoucle: 1.0, givreBoucle: 0.55, pierreBoucle: 0.45, ambiance: 0.35, armureRonron: 0.4, rayonBoucle: 1.0,
   glaceCharge: 0.4, glaceAllume: 0.5, glaceVol: 0.36, glaceImpact: 0.6, soinRuneCharge: 0.34, soinRune: 0.4, soinEau: 0.45,   /* (11 h 10 : « baisse un peu le son de soin » ; avant 0,4 / 0,6) */ alchFiole: 0.4, alchFioleFeu: 0.4, alchFioleGlace: 0.4, alchFioleSoin: 0.4, alchLance: 0.5, alchVerre: 0.6,
+  /* (9 déc., midi, conversation « Sons et animations du jeu » : la suite des sons de banque — portail et pattes des réparateurs, bris des cristaux, mains,
+     sweep du gant, orbe, pas du héros « légers et discrets ») */
+  repPortail: 0.5, repPas: 0.1, cristalBrise: 0.8, mainGlace: 0.55, mainFeu: 0.55, eclateGlace: 0.9, eclateFeu: 0.85, coupSweep: 0.5, orbePose: 0.4, orbeBonne: 0.6, pas: 0.22,
   icone: 0.3, sageFeuCharge: 0.45, sageFeuAllume: 0.62, sageFeuVol: 0.42, sageFeuImpact: 0.8 };   // (9 déc., la rune de feu en morceaux : le vol sous le départ, l'écrasement le plus fort ; 10 h 43, Romain, après l'avoir jouée : « ce serait cool que tu baisses un peu le son. Je le trouve un peu trop fort […] l'impact, tu baisses aussi un petit peu » : tout baissé d'un quart environ — avant : 0,6 / 0,85 / 0,55 / 1,1)
 const forceDe = nom => FORCE[nom] ?? FORCE[nom.replace(/[0-9]+$/, '')] ?? (nom.startsWith('voix-') ? 1.0 : 1);
 async function chargerVrais() {
@@ -198,7 +201,7 @@ export function sonNappe(cle, nom, o) {
   const t = AC.currentTime + 0.012, b = ECH[nom], g = AC.createGain(), s = AC.createBufferSource(), v = 1.6 * forceDe(nom) * (o.g ?? 1), n = o.niveau ?? 1;
   s.buffer = b; s.loop = true; s.playbackRate.value = o.vit || 1;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * n, t + (o.montee ?? 0.6));
-  s.connect(g); g.connect(bus(o.pan, o.rev)); s.start(t, Math.random() * b.duration * 0.9); s.onended = () => { try { g.disconnect(); } catch (_) {} };
+  s.connect(g); g.connect(bus(o.pan, o.rev)); s.start(t, o.depart !== undefined ? ((o.depart + 0.012) % b.duration + b.duration) % b.duration : Math.random() * b.duration * 0.9);   /* (o.depart : la musique de la danse part d'un endroit précis, pour tomber en rythme) */ s.onended = () => { try { g.disconnect(); } catch (_) {} };
   NAPPES[cle] = { s, g, v, nom, niveau: n }; SONS.vrais[nom] = (SONS.vrais[nom] || 0) + 1;
 }
 export function sonNappeNiveau(cle, n, tau) {
@@ -315,7 +318,8 @@ const VRAIS = {
   chuteSiffle(t, o) { return !!aligne(t, variante('chuteSiffle'), { jusqua: o.jusqua, pan: o.pan || 0, varie: 0.15, g: o.g ?? 1 }); },   // (« un whoosh léger avant qu'il tombe […] et juste après, paf »)
   soin(t) { const M = morceaux('soin'); return !!vrai(t, M && M.soin ? M.soin : 'soin', { varie: M ? 0.1 : 0.04 }); },   // (un héros est soigné : quelques bulles pour le Sage et l'Alchimiste ; le Barde garde sa musique)
   /* les montées : elles tombent pile sur leur moment (o.jusqua) */
-  coupAnnonce(t, o) { vrai(t, 'servo', { g: 0.9, pan: o.pan || 0 }); return !!aligne(t, 'coupAnnonce', { jusqua: o.jusqua, pan: o.pan || 0 }); },
+  /* (Romain, 11 h 23 : « faut vraiment qu'on sente que le son, il monte dans son gant, il monte, et ensuite, tu fais un petit sweep et boum ») */
+  coupAnnonce(t, o) { vrai(t, 'servo', { g: 0.9, pan: o.pan || 0 }); if (o.jusqua > 0.3) vrai(t + o.jusqua - 0.2, 'coupSweep', { pan: o.pan || 0 }); return !!aligne(t, 'coupAnnonce', { jusqua: o.jusqua, pan: o.pan || 0, varie: 0 }); },
   coupFissures(t, o) {   // (les fissures : elles craquent, puis ça MONTE jusqu'à l'explosion — plus fort, plus aigu, et un grondement qui enfle et s'éclaircit ;
     //  Mirelo ne fait pas toujours monter ce qu'on lui demande : la montée est faite ici, pour être sûre)
     finirSon(EN_COURS.fissures, t, 0.2); const D = Math.max(0.4, o.jusqua || 1.4), H = aligne(t, 'coupFissures', { jusqua: D, pan: o.pan || 0, rev: 0.25, varie: 0 });
@@ -332,6 +336,9 @@ const VRAIS = {
     EN_COURS.doigts = H; return !!H; },
   doigtsBoum(t, o) { finirSon(EN_COURS.doigts, t, 0.2); EN_COURS.doigts = null; return !!vrai(t, 'doigtsBoum', { rev: 0.3 }); },
   repare(t, o) { return !!vrai(t, variante('repare'), { pan: o.pan || 0, varie: 0.06 }); },
+  /* (9 déc., midi) les pattes des réparateurs (six vrais petits bruits, tirés au hasard) et les pas du héros (quatre vrais pas) */
+  repPas(t, o) { return !!vrai(t, variante('repPas'), { pan: o.pan || 0, varie: 0.2, g: o.g ?? 1 }); },
+  pas(t, o) { return !!vrai(t, variante('pas'), { varie: 0.16, g: o.g ?? 1, rev: 0.1 }); },
   /* (9 déc., 10 h 46, Romain : « un petit bruit quand on appuie, un petit bruit vraiment léger, un peu ASMR, quand on appuie sur les icônes ») :
      un vrai petit tapotement sur du bois (banque : outils/banque_sons.py), très doux, jamais deux fois tout à fait le même */
   icone(t) { return !!vrai(t, 'icone', { varie: 0.14 }); },
@@ -339,7 +346,7 @@ const VRAIS = {
   cristalBrise(t, o) { return !!vrai(t, variante('cristalBrise'), { pan: o.pan || 0, rev: 0.3, varie: 0.1, g: o.g ?? 1 }); },
 };
 for (const n of ['saut', 'atterrir', 'blesse', 'tic', 'soin', 'mort', 'releve', 'coupImpact', 'vagueAnnonce', 'vague', 'pasRobot', 'servo', 'reparateur', 'reparateurRayon',
-  'reparateurCasse', 'contre', 'orbe', 'orbePose', 'orbePrise', 'impulsion', 'orbeBonne', 'orbeMauvaise', 'bulle', 'tiers2', 'tiers3', 'crevasses', 'rayonCoupe',
+  'reparateurCasse', 'repPortail', 'contre', 'orbe', 'orbePose', 'orbePrise', 'impulsion', 'orbeBonne', 'orbeMauvaise', 'bulle', 'tiers2', 'tiers3', 'crevasses', 'rayonCoupe',
   'soinArmure', 'coqueAnnonce', 'coque', 'coqueCasse', 'coqueExplose', 'danse', 'combat', 'fin', 'victoire'])
   if (!VRAIS[n]) VRAIS[n] = (t, o) => !!vrai(t, n, { pan: o.pan || 0, rev: ['vague', 'crevasses', 'fin', 'coqueExplose', 'coupImpact', 'tiers3', 'combat', 'victoire', 'pasRobot'].includes(n) ? 0.3 : 0.16 });
 
@@ -425,7 +432,7 @@ const TABLE = {
   victoire(t) { const d = prise(t, { rev: 0.5 }, 3); [[62, 0], [66, 0.16], [69, 0.32], [74, 0.48], [78, 0.72], [81, 0.72], [74, 0.72]].forEach(([m, x]) => luth(t + x, m, 0.28, d)); cloche(t + 0.72, N(86), 2, 0.04, d); }
 };
 /* le plus petit écart entre deux fois le même son (plusieurs cristaux, plusieurs coups le même instant : pas de brouillard de bruit) */
-const ECART = { icone: 0.04, cristalChute: 0.07, cristalSiffle: 0.05, chuteSiffle: 0.08,rocheImpact: 0.1, tic: 0.3, blesse: 0.12, impact: 0.05, touche: 0.03, soinArmure: 0.8, repare: 0.8, reparateur: 0.3, coqueBat: 0.12, atterrir: 0.1, anneaux: 0.3, servo: 0.6, cristalCraque: 0.1, cristalBrise: 0.1 };
+const ECART = { repPas: 0.04, pas: 0.12, repPortail: 0.2, icone: 0.04, cristalChute: 0.07, cristalSiffle: 0.05, chuteSiffle: 0.08,rocheImpact: 0.1, tic: 0.3, blesse: 0.12, impact: 0.05, touche: 0.03, soinArmure: 0.8, repare: 0.8, reparateur: 0.3, coqueBat: 0.12, atterrir: 0.1, anneaux: 0.3, servo: 0.6, cristalCraque: 0.1, cristalBrise: 0.1 };
 
 export function son(nom, o) {
   SONS.joues[nom] = (SONS.joues[nom] || 0) + 1; SONS.dernier = nom;

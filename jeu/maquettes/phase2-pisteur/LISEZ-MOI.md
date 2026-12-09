@@ -1,5 +1,10 @@
 # La phase 2 du Pisteur (enquête 10, chantier 6 du § 18.11) — 6 décembre
 
+**9 déc., 13 h 30 — les bruits de pas du Pisteur** : les mêmes que dans son combat de la phase 1 (`combat-pisteur-3d/src/pas.js`,
+`combat-pisteur-3d/sons/pas-1…4.mp3`, voir son LISEZ-MOI) ; `construire.py` les ajoute à `jeu.js` et recopie les sons dans `site/sons/`.
+⚠ `site/combat3d.js` n'a pas été reconstruit (remis de git après `construire.py`) : même mise en garde que pour la phase 1.
+
+
 **8 déc., 13 h — TOUJOURS LE MÊME COMBAT (Bible § 18.43)** : la partition commune (`essai-3d/src/partition.js` v2) n'a plus de date du jour : la
 nappe, la danse, les symboles et le code sont toujours les mêmes ; chez ceux de devant, toutes les attaques sont écrites (voir le README de
 l'essai). Ici, `src/phase2.js` : le poste du mortier d'une escouade et chaque orbe (couleur, place, attente de la suivante) viennent d'une graine

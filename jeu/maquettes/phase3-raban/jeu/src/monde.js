@@ -481,7 +481,7 @@ class Perso {
     this.m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; if (o.material) { o.material.metalness = 0; o.material.envMapIntensity = 0.4; } } });
     this.mix = new THREE.AnimationMixer(this.m); this.act = {}; this.cur = null; this.hy = hanchesY(this.m) || 1;
     if (gltf.animations[0]) this.ajouter('attente', gltf.animations[0], this.hy);
-    this.ombre = ombre(0.9 * (taille || 1)); this.os = {}; this.m.traverse(o => { if (o.isBone) this.os[o.name] = o; });
+    this.ombre = ombre(0.9 * (taille || 1)); this.os = {}; this.m.traverse(o => { if (o.isBone) { this.os[o.name] = o; o.userData.q0 = o.quaternion.clone(); o.userData.p0 = o.position.clone(); } });   // (q0, p0 : la pose de repos, pour posesDe)
     this.a = 0; this.visible = true;
   }
   ajouter(nom, clip, srcHy) {
@@ -501,6 +501,46 @@ class Perso {
   tourner(cible, dt, vit) { let d = cible - this.a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; this.a += d * Math.min(1, dt * (vit || 10)); this.racine.rotation.y = this.a; }
   montrer(v) { this.racine.visible = v; this.ombre.visible = v; this.visible = v; }
   point(nomOs, haut) { const b = this.os[nomOs]; if (!b) { const p = this.racine.position; return new THREE.Vector3(p.x, p.y + (haut || 1.1), p.z); } return b.getWorldPosition(new THREE.Vector3()); }
+}
+
+/* ---------- les bruits de pas ----------
+   (Romain, 9 déc., 12 h 57 : « la phase 3 contre Raban, tu mets les bruits de pas […] le bruit des pas du héros, tu le mets au même niveau. Et
+   après, il y a d'autres personnages. Là aussi, tu mets le bruit de pas, mais extrêmement faible. ») Comme dans la phase 2 (essai-3d, posesDe) :
+   pas au hasard, calés sur le film de marche ou de course de chacun — on rejoue la jambe (bassin, cuisse, jambe, pied, pointe) image par
+   image, le pied se pose quand sa pointe repasse sous 20 % de sa course. Calculé une fois par personnage et par film. Le son : ecrans.js
+   (window.P3Pas). */
+function posesDe(p, nom) {
+  p.poses = p.poses || {}; if (p.poses[nom]) return p.poses[nom];
+  const T = p.poses[nom] = [], a = p.act[nom]; if (!a) return T;
+  const clip = a.getClip(), piste = n => { const tr = clip.tracks.find(x => x.name === n); return tr ? tr.createInterpolant() : null; };
+  const D = clip.duration, N = 120, m = new THREE.Matrix4(), m2 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), un = new THREE.Vector3(1, 1, 1);
+  for (const cote of ['Left', 'Right']) {
+    const os = ['Hips', cote + 'UpLeg', cote + 'Leg', cote + 'Foot', cote + 'ToeBase'].map(n => p.os[n]).filter((o, k) => o || k < 4);   // (sans os de pointe : le pied)
+    if (os.some(o => !o)) continue;
+    const rot = os.map(o => piste(o.name + '.quaternion')), pos = piste('Hips.position'), ys = [];
+    for (let i = 0; i < N; i++) {
+      const t = i / N * D; m.identity();
+      os.forEach((o, k) => {
+        if (rot[k]) { const r = rot[k].evaluate(t); q.set(r[0], r[1], r[2], r[3]); } else q.copy(o.userData.q0 || o.quaternion);   // (un os que le film ne bouge pas : sa pose de repos, pas celle du moment)
+        if (k === 0 && pos) { const r = pos.evaluate(t); v.set(r[0], r[1], r[2]); } else v.copy(o.userData.p0 || o.position);
+        m.multiply(m2.compose(v, q, un));
+      });
+      ys.push(m.elements[13]);
+    }
+    const bas = Math.min(...ys), haut = Math.max(...ys), seuil = bas + 0.2 * (haut - bas);
+    for (let i = 0; i < N; i++) if (ys[(i + N - 1) % N] > seuil && ys[i] <= seuil) T.push(i / N * D);
+  }
+  T.sort((a, b) => a - b);
+  for (let i = T.length - 1; i > 0; i--) if (T[i] - T[i - 1] < 0.25) T.splice(i, 1);
+  return T;
+}
+const PAS = { moi: 0, autres: 0 };   // (pour les essais)
+function ecouterPas(p, moi) {
+  const a = p.cur, n = p.nom;
+  if (!a || (n !== 'course' && n !== 'marche')) { p.pasA = null; return; }
+  const T = posesDe(p, n), d = a.getClip().duration, t1 = ((a.time % d) + d) % d, t0 = p.pasA === a ? p.pasT : t1;
+  if (t0 !== t1) for (const x of T) if (t0 < t1 ? x > t0 && x <= t1 : x > t0 || x <= t1) { PAS[moi ? 'moi' : 'autres']++; if (window.P3Pas) window.P3Pas(moi, n === 'course', p.role); break; }
+  p.pasA = a; p.pasT = t1;
 }
 
 /* ---------- les héros : leurs modèles et leurs gestes (repris de l'essai en vraie 3D) ---------- */
@@ -977,8 +1017,8 @@ function rendre(S, dt, sec) {
     for (const k in FX) FX[k].visible = false;
     BOUC.cacher(); fondU.uLueur.value.w = 0; etat.charge = 0; POST.U.uK.value = 0; POST.U.uCOn.value = 0;
   }
-  for (const r in persos) if (persos[r].visible) persos[r].mix.update(dt);
-  for (const n in village) if (village[n].visible) village[n].mix.update(dt);
+  for (const r in persos) if (persos[r].visible) { persos[r].mix.update(dt); ecouterPas(persos[r], !!S && r === S.moi); } else persos[r].pasA = null;
+  for (const n in village) if (village[n].visible) { village[n].mix.update(dt); ecouterPas(village[n], false); } else village[n].pasA = null;
   if (raban) { raban.racine.scale.setScalar(1); defaire(raban); raban.mix.update(dt); ecarter(raban, raban.ecart || 0); poserPieds(raban);
     const pr = S ? etatCristal.pres : 1; if (pr < 0.999) { raban.racine.position.y += (1 - pr) * 2.4; raban.racine.scale.setScalar(Math.max(0.001, pr)); raban.racine.updateMatrixWorld(true); }
     raban.ombre.material.opacity = 0.55 * pr; }
@@ -1193,4 +1233,4 @@ function signaux() { const l = etat.signaux; etat.signaux = []; return l; }
 function zoneJoue() { const v = etat.vidEl; return !!(v && !v.paused && !v.ended); }
 function infoZones() { return { niv: nivZ, voulu: nivVoulu, essai: ESSAI, derniere: etat.dernZone || null, px: [2880, 1920, 1280][nivZ] }; }
 window.Monde = { cristalEcran, quartEcran, CENTRES_Q, presenceRaban: () => etatCristal.pres, signaux, placer, rendre, peint, ecran, ppm, versSol, centrePartie, partieSous, rabanMain, persoPoint, demarrer, changerRole, pret, VID, progres, chargement, PL: () => PL, PARTS, VILLAGEOIS_DE, ECH, zoneJoue, infoZones,
-  _: { CRIS, BOUC, AURA, PAIL, VID, QV, ZN, CAM, persos, village, get raban() { return raban; }, cam, R, fondU, OCC, FX, etat, RABAN, scene } };
+  _: { posesDe, PAS, CRIS, BOUC, AURA, PAIL, VID, QV, ZN, CAM, persos, village, get raban() { return raban; }, cam, R, fondU, OCC, FX, etat, RABAN, scene } };

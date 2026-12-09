@@ -1,5 +1,18 @@
 # La phase 3 contre Raban — LE JEU EN 3D, VERSION 24 : LA FIN DU PREMIER COMBAT REFAITE (8 décembre 2026, en ligne à 20 h 50 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
+**9 déc., 13 h 30 — LES BRUITS DE PAS (en ligne dans l'enquête 10)** — Romain, 12 h 57 : « la phase 3 contre Raban, tu mets les bruits de pas.
+Les sorts, tu mets pas le bruit des sorts parce qu'il y a déjà le bruit des sorts […] le bruit des pas du héros, tu le mets au même niveau.
+Et après, il y a d'autres personnages. Là aussi, tu mets le bruit de pas, mais extrêmement faible. »
+- `jeu/src/monde.js` : `posesDe(perso, film)` (les moments où un pied se pose dans son film de marche ou de course : la pointe du pied qui
+  redescend ; comme dans la phase 2), `ecouterPas` (après chaque image : un pied vient de se poser → `window.P3Pas(moi, course, role)`),
+  `Monde._.PAS` (compteurs pour les essais). `jeu/src/ecrans.js` : `P3Pas` — mon héros : le niveau de la phase 2 (0,352 en courant, 0,246 en
+  marchant, bus « actions ») ; les autres (les trois amis, les villageois) : × 0,14, étouffés, jamais deux en moins d'un dixième de seconde ;
+  hors du journal des sons. Les sons : `site/son-pas-1…4.mp3` (les pas des héros de la phase 2), `son-pasp-1…4.mp3` (ceux du Pisteur) —
+  de vrais pas, Kenney, CC0. Rien d'autre n'a changé (les sons des sorts non plus).
+- Essai : `python3 jeu/tests/pas.py [role]` (TOUT EST BON pour les quatre héros). Pas écouté par Claude.
+- Pour construire : `jeu/outils/node_modules` n'est pas dans git ; les mêmes paquets que `essai-3d/outils` (un lien vers ce dossier suffit).
+
+
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
 `f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796775251-87df`**, 9 déc. 1 h 15) ; et dans l'enquête 10 en vrai (`jeu/enquete10/`).
 

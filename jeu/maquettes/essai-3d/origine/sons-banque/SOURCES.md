@@ -54,3 +54,21 @@ Les recettes (quel morceau de quel fichier) : `outils/banque_sons.py`.
 - **Le catalogue de sons de Higgsfield (Epidemic Sound)** : chaque téléchargement y vaut pour une piste dans une vidéo — pas pour un jeu.
   Ne pas s'en servir pour le jeu.
 - **Payant** : Soundsnap (sa formule « Pro » couvre les jeux), les lots de sons de jeu (Unity Asset Store, Fab) — prix pas regardés.
+
+## 5. Les sons de midi (9 décembre, 11 h 42 – 12 h 40) et les pas (13 h)
+
+Faits dans une autre conversation (« Sons et animations du jeu »), repris ici depuis la page d'essai : sa liste détaillée (les adresses
+des pages) n'a pas été reprise. Elle a noté : « tous CC0, OpenGameArt, sauf la viande qui frémit (Freesound, CC0, prise sur l'écoute de
+la page, sans compte) ». Le nom du son d'origine est gardé pour chaque fichier dans `site/sons/sons.json` (clé `banque`) :
+- `qubodup-electric-spell` (gant, coque, orbe posée), `artisticdude-swish-09` (le sifflement avant le coup), `wolftech-portal` (portail),
+  `rubberduck-bfh-rock-hit-01`, `rubberduck-rpg-gem-02/03`, `rubberduck-rpg-stones-04`, `rubberduck-sfx100v2-stones-01`,
+  `rubberduck-bfh-hit-05` (pattes des réparateurs), `rubberduck-creature-bug-04` (leur mort), `ogrebane-teleport` (le drain),
+  `rubberduck-bfh-rock-falling-03` (craquement des cristaux), `ignasd-ice-shatter-*` (bris des cristaux : « suite »),
+  `rubberduck-sfx100-explosion`, `tillbehrend-glass-breaking` (explosions des mains), `legit-fire-staff-05`, `sketchman3-wind-woosh-loop`,
+  `lukacafuka-meat-sizzling` (la viande qui frémit), `pfnienow-powerup` (orbe dans la lanterne), `qubodup-mech-stomp` (coup de pied),
+  `starninjas-cave-in` (fêlures), `kodack-soda-fizz` (fin du soin du Sage).
+- **Musique de la danse** : « Carnival Rides » de Buch (OpenGameArt, CC0) → `musique.wav` ; la polka de « 4 Music Box Tracks » de Mjorlaja
+  (OpenGameArt, CC0) → `musique2.wav`.
+- **Les pas** : « RPG sounds » de Kenney Vleugels (CC0, sa licence est dans le lot) — https://opengameart.org/content/50-rpg-sound-effects
+  (`RPGsounds_Kenney.zip`, 0,7 Mo). Les dix pas sont gardés : `brut/kenney-footstep00.flac` … `09`. Héros de devant : 05, 07, 08, 02
+  (`site/sons/pas*.mp3`) ; le Pisteur : 04, 09, 06, 00 (`combat-pisteur-3d/sons/pas-1…4.mp3`, `combat-pisteur-3d/outils/pas_pisteur.py`).
