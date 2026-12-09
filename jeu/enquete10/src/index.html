@@ -7,7 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:,">
 <title>Brumeval — Enquête 10 : le combat final</title>
-<!--POLICES Cinzel:700,900 Nunito:700,800,900--><!-- (9 déc. : assembler.py met ici les polices, gardées dans le site — plus rien n'est demandé à Google) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
 /* L'enquête 10 en vrai (Romain, 8 déc., 16 h 41). La coquille : choisir son héros, tout charger (le pourcentage écrit), chaque phase dans
    un cadre (la page de son combat, avec son pont), les petites cinématiques 2D entre les phases, la fin en noir. Voir jeu/enquete10/LISEZ-MOI.md. */
@@ -110,17 +112,6 @@ p{margin:0;max-width:600px;font-size:clamp(16px,3.4vw,21px);line-height:1.35;opa
   background:rgba(0,0,0,.5);color:#fff;font:800 15px Nunito,sans-serif;padding:8px 12px;opacity:.7;cursor:pointer}
 .essai #passer.on{display:block}
 #tourne{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#05050b;font-size:64px}
-/* (Romain, 9 déc., 18 h 49 : « que tu dises qu'il faut tourner le téléphone en mode paysage avant que le jeu se lance ») pendant le
-   chargement déjà : un petit téléphone qui tourne, et la phrase (avec son 🔊) — le même dessin que l'écran d'avant le jeu (pont.js) */
-#cTourne{display:flex;flex-direction:column;align-items:center;gap:4px}
-#cTourne[hidden]{display:none}
-.tel{width:40px;height:68px;border:4px solid #ffe08a;border-radius:10px;box-shadow:0 0 22px rgba(255,200,90,.35);position:relative;margin:16px 0 14px;animation:telCouche 2.4s ease-in-out infinite}
-.tel:after{content:"";position:absolute;left:50%;bottom:5px;width:12px;height:3px;margin-left:-6px;border-radius:2px;background:#ffe08a}
-.tel.debout{animation-name:telDebout}
-@keyframes telCouche{0%,20%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
-@keyframes telDebout{0%,20%{transform:rotate(-90deg)}55%,100%{transform:rotate(0)}}
-#aSouci{position:fixed;left:8px;right:8px;bottom:max(4px,env(safe-area-inset-bottom));margin:0;max-width:none;font:11px/1.3 ui-monospace,Menlo,monospace;color:rgba(255,255,255,.3);word-break:break-word;pointer-events:none}
-@media (max-height:520px){#chargement .tel{width:30px;height:50px;margin:10px 0 8px;border-width:3px}#chargement p{font-size:15px}}
 </style>
 </head>
 <body>
@@ -135,7 +126,9 @@ p{margin:0;max-width:600px;font-size:clamp(16px,3.4vw,21px);line-height:1.35;opa
   <div id="modes"><button data-m="quatre">👥 À quatre</button><button data-m="seul">🧍 Tout seul</button></div>
   <div id="phases">Phase <button data-p="1">1</button><button data-p="2">2</button><button data-p="3">3</button><button data-p="4">la fin</button></div>
   <button class="jaune" id="bJouer" disabled>▶</button>
-  <p id="aSouci"></p>
+  <!-- (9 déc., 22 h 30) l'outil de mesure de Romain, hors du jeu : mesure.html, ouvert dans un cadre pour rester dans « l'appli » de l'écran d'accueil -->
+  <button id="bMesure" aria-label="Mesure" style="position:absolute;right:calc(8px + env(safe-area-inset-right));bottom:calc(6px + env(safe-area-inset-bottom));background:none;border:0;padding:8px;font-size:18px;line-height:1;opacity:.45"
+    onclick="var f=document.createElement('iframe');f.src='mesure.html?e10dl='+Date.now();f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999;background:#141018';document.body.appendChild(f)">🔧</button>
 </section>
 
 <section class="ecran" id="chargement">
@@ -143,7 +136,6 @@ p{margin:0;max-width:600px;font-size:clamp(16px,3.4vw,21px);line-height:1.35;opa
   <div id="nombre">0 %</div>
   <div class="barre"><i id="cBarre"></i></div>
   <div class="lig" id="cLig"><button class="lire" id="cLire" aria-label="Écouter">🔊</button><p id="cTexte"></p></div>
-  <div id="cTourne" hidden><div class="tel"></div><div class="lig"><button class="lire" id="tLire" aria-label="Écouter">🔊</button><p id="tTexte"></p></div></div>
   <button class="jaune" id="bReessayer" hidden>Réessayer</button>
   <p id="cDiag"></p>
 </section>
@@ -169,37 +161,18 @@ var HEROS = [
   { id: 'barde', nom: 'Le Barde', ic: '🎵', c: '#ff8fb3' },
   { id: 'sage', nom: 'Le Sage', ic: '📜', c: '#6cb6ff' },
   { id: 'alchimiste', nom: "L'Alchimiste", ic: '⚗️', c: '#b48cff' }];
-var E = { heros: null, mode: 'quatre', phase: 1, cadre: null, page: null, man: null, sw: false, gen: 0, enCharge: false, suiviT: 0 };
+var E = { heros: null, mode: 'quatre', phase: 1, cadre: null, page: null, man: null, sw: false };
 try { var m = JSON.parse(localStorage.getItem('e10-choix') || '{}'); if (m.heros) E.heros = m.heros; if (m.mode) E.mode = m.mode; } catch (x) {}
 function pagesDe(h) { return { 1: 'p1-' + h, 2: h === 'pisteur' ? 'p2-pisteur' : 'p2', 3: 'p3', 4: 'p4' }; }   // (22 h 35 : 4, la toute fin, Raban dans vos têtes)
-/* (Romain, 9 déc., 18 h 49 : « que tu dises qu'il faut tourner le téléphone en mode paysage avant que le jeu se lance ») le sens de
-   chaque jeu : couché (en paysage) ou debout ; ceux qui ne sont pas ici se jouent dans les deux sens (le Sage, la toute fin). La page
-   le reçoit dans son adresse (&sens=) : c'est son pont qui montre l'écran « Tourne ton téléphone ! » avant le jeu. */
-var SENS = { 'p1-pisteur': 'couche', 'p1-barde': 'debout', 'p1-alchimiste': 'debout', 'p2': 'couche', 'p2-pisteur': 'couche', 'p3': 'couche' };
-var TACTILE = false, PETIT = false;
-try { TACTILE = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0 || matchMedia('(pointer: coarse)').matches; PETIT = Math.min(screen.width, screen.height) < 600; } catch (x) {}
-function mauvaisSens(page) {   // (le sens qu'il faudrait, si le téléphone n'y est pas ; un jeu « debout » ne le demande qu'à un téléphone : sur tablette, il a son « mode tablette »)
-  var s = SENS[page]; if (!s || !TACTILE || window.__e10sansSens) return null; if (s === 'debout' && !PETIT) return null;
-  return (innerWidth >= innerHeight ? 'couche' : 'debout') !== s ? s : null;
-}
 var TEXTES = {
   telecharge: 'La première fois, tout le combat entre dans la tablette : c’est un peu long.',
   1: 'Les golems se mettent en rang…', 2: 'Grosbec astique son armure… Patience, il est vieux.', 3: 'Raban se réveille…', 4: 'Tout est noir… Quelque chose bouge.',
-  coince: 'Le chargement s’est coincé… On réessaie ?', seul: 'Ça coince un peu… On réessaie tout seul.', reseau: 'Le wifi hésite… On réessaie tout seul.' };
+  coince: 'Le chargement s’est coincé… On réessaie ?' };
 
 /* ---------- la voix (seulement les boutons 🔊) ---------- */
 function lire(t) { try { var s = window.speechSynthesis; if (!s) return; s.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; u.rate = 0.95; s.speak(u); } catch (x) {} }
 $('cLire').onclick = function () { lire($('cTitre').textContent + ' ' + $('cTexte').textContent); };
-$('tLire').onclick = function () { lire($('tTexte').textContent); };
 $('gLire').onclick = function () { lire('Attends tes amis ! ' + $('gTexte').textContent); };
-/* (9 déc.) le dernier souci de chargement, gardé dans la tablette et écrit en tout petit au bas de l'accueil : si ça recoince, une photo
-   de cette ligne dit où (Romain, 18 h 47 : « ça bloque au chargement. Ça arrive assez souvent ») */
-function souci(t) {
-  try { var L = JSON.parse(localStorage.getItem('e10-soucis') || '[]'), d = new Date();
-    L.push(d.getDate() + '/' + (d.getMonth() + 1) + ' ' + d.getHours() + ' h ' + ('0' + d.getMinutes()).slice(-2) + ' — ' + String(t).slice(0, 260)); while (L.length > 3) L.shift();
-    localStorage.setItem('e10-soucis', JSON.stringify(L)); } catch (x) {}
-}
-try { var L0 = JSON.parse(localStorage.getItem('e10-soucis') || '[]'); if (L0.length) $('aSouci').textContent = 'dernier souci : ' + L0[L0.length - 1]; } catch (x) {}
 
 /* ---------- l'accueil ---------- */
 HEROS.forEach(function (h) {
@@ -239,55 +212,13 @@ function chiffre(k, texte) {
   $('nombre').textContent = n + ' %'; $('cBarre').style.width = n + '%';
   if (texte !== undefined && $('cTexte').textContent !== texte) $('cTexte').textContent = texte;
 }
-function majTourne() {   // (pendant un chargement : si le téléphone n'est pas dans le sens du prochain jeu, on le dit déjà)
-  var page = E.heros ? pagesDe(E.heros)[E.phase] : null, s = page && $('chargement').classList.contains('on') && !Cine.enCours ? mauvaisSens(page) : null, el = $('cTourne');
-  if ((s || '') === (el.dataset.s || '')) return;
-  el.dataset.s = s || ''; el.hidden = !s; if (!s) return;
-  el.querySelector('.tel').className = 'tel' + (s === 'debout' ? ' debout' : '');
-  $('tTexte').textContent = 'Tourne ' + (PETIT ? 'ton téléphone' : 'ta tablette') + ' : le prochain jeu se joue ' + (s === 'couche' ? (PETIT ? 'couché.' : 'couchée.') : 'debout.');
-}
 
-/* ---------- la boîte : le « service worker » de ce dossier ----------
-   (9 déc., 18 h 47, Romain : « j'ai des problèmes dans le chargement. Ça bloque au chargement. Ça arrive assez souvent […] il faut que
-   tu règles vraiment ce souci […] prends le temps de faire en sorte que les chargements ne bloquent pas ») Ce qui pouvait attendre pour
-   toujours, et ne le peut plus :
-   - la boîte qui ne s'ouvre pas (son service qui ne s'installe pas) : 12 s, puis on continue sans son service ;
-   - le manifeste : 8 s, trois essais, puis celui gardé dans la boîte ;
-   - un fichier qui se télécharge et dont plus rien ne vient pendant 12 s : abandonné, redemandé (cinq essais) ; sa taille est vérifiée ;
-   - tout le téléchargement immobile 40 s : il repart de lui-même (ce qui est déjà dans la boîte y reste) ; une erreur : trois reprises
-     toutes seules, 5 s après, avant de laisser le bouton « Réessayer » ;
-   - une page de combat qui ne bouge plus (voir coince) : rechargée une fois toute seule avant de demander.
-   Et ce qui pesait : pour savoir ce que la boîte contient déjà, on lisait CHAQUE fichier gardé (400 lectures d'un coup, 300 Mo qui
-   passaient par la mémoire de la tablette à chaque lancement, juste avant de charger le combat — mesuré dans le moteur de Safari :
-   + 350 Mo). Maintenant : la liste des noms (keys) et un petit index des empreintes gardé dans la boîte — plus aucun fichier relu. */
-var BOITE = 'e10-fichiers';
+/* ---------- la boîte : le « service worker » de ce dossier ---------- */
 function attendre(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
-/* Le temps « vivant » : celui où la page a pu travailler. Pendant qu'un combat se charge, la tablette reste parfois plusieurs secondes sur
-   une seule tâche (un gros modèle à déplier) : une montre ordinaire dirait « plus rien depuis 20 s » alors que rien n'attendait — et l'on
-   relancerait pour rien un chargement qui marchait. Cette montre-ci n'avance que par petits pas (0,3 s au plus par battement) : elle
-   compte le temps passé à ATTENDRE, pas celui passé à travailler. Toutes les gardes de ce fichier la lisent. */
-var VIE = { t: 0, d: performance.now() };
-setInterval(function () { var m = performance.now(); VIE.t += Math.min(m - VIE.d, 300); VIE.d = m; }, 100);
-function vivant() { return VIE.t; }
-function limite(p, ms, quoi) {
-  return new Promise(function (ok, ko) {
-    var v0 = vivant(), iv = setInterval(function () { if (vivant() - v0 >= ms) { clearInterval(iv); ko(new Error((quoi || 'attente') + ' : rien depuis ' + Math.round(ms / 1000) + ' s')); } }, 250);
-    p.then(function (v) { clearInterval(iv); ok(v); }, function (e) { clearInterval(iv); ko(e); });
-  });
-}
-function abs(rel) { return new URL(rel, location.href).href; }
-function estNotre() { try { var c = navigator.serviceWorker.controller; return !!(c && /\/enquete10\/sw\.js$/.test(new URL(c.scriptURL).pathname)); } catch (x) { return false; } }
 function preparerBoite() {
   if (!('serviceWorker' in navigator) || !window.caches) return Promise.resolve(false);
-  return limite(preparerBoite0(), 12000, 'la boîte').catch(function (e) {
-    souci('la boîte de la tablette ne s’ouvre pas (' + (e && e.message) + ')');
-    E.fetch = window.fetch.bind(window);
-    return !!window.caches && (!navigator.serviceWorker.controller || estNotre());   // (sans son service : on range quand même dans la boîte — les pages s'y servent elles-mêmes, par leur pont)
-  });
-}
-function preparerBoite0() {
   return navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function () {
-    var nous = estNotre;
+    var nous = function () { var c = navigator.serviceWorker.controller; return !!(c && /\/enquete10\/sw\.js$/.test(new URL(c.scriptURL).pathname)); };
     if (nous()) { E.fetch = window.fetch.bind(window); return true; }
     /* La toute première fois, cette page-ci est peut-être encore servie par la boîte du JEU (/brumeval/sw.js, si la tablette a déjà
        joué) : elle recopierait chaque fichier téléchargé dans sa propre boîte (300 Mo en double). On télécharge donc par un petit cadre
@@ -302,108 +233,59 @@ function preparerBoite0() {
   }).catch(function () { return false; });
 }
 
-/* ---------- tout télécharger d'avance (les pages du héros choisi, le pont, les polices, les images des cinématiques) ---------- */
-var CLE_INDEX = abs('__index.json');   // (dans la boîte : { fichier: empreinte } — ce qu'elle contient, sans avoir à relire les fichiers)
-function lireIndex(boite) { return limite(boite.match(CLE_INDEX), 6000, 'l’index').then(function (r) { return r ? r.json() : null; }).catch(function () { return null; }); }
-function ecrireIndex(boite, idx) { return boite.put(CLE_INDEX, new Response(JSON.stringify(idx), { headers: { 'Content-Type': 'application/json' } })).catch(function () {}); }
-/* (une seule fois, la première fois avec cette version) l'empreinte de ce qui est déjà dans la boîte : lue fichier par fichier, deux à la
-   fois (avant : tous d'un coup, à chaque lancement) */
-function reconstruireIndex(boite, man, la) {
-  var idx = {}, L = [], i = 0;
-  Object.keys(man.pages).forEach(function (p) { man.pages[p].forEach(function (f) { if (la[abs(f[0])]) L.push(f); }); });
-  function un() {
-    if (i >= L.length) return Promise.resolve(); var f = L[i++]; E.suiviT = vivant();
-    return limite(boite.match(abs(f[0])), 8000, 'lecture').then(function (r) { var h = r && r.headers.get('x-e10-h'); if (h) idx[f[0]] = h; }, function () {}).then(un);
-  }
-  return Promise.all([un(), un()]).then(function () { return ecrireIndex(boite, idx); }).then(function () { return idx; });
-}
-function lireManifeste(charge) {
-  var url = abs('manifeste.json');
-  function un(k) {
-    var ctl = window.AbortController ? new AbortController() : null;
-    var p = charge(url + '?e10dl=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function (r) { if (!r.ok) throw new Error('manifeste ' + r.status); return r.json(); });
-    return limite(p, 8000, 'le manifeste').catch(function (e) { try { if (ctl) ctl.abort(); } catch (x) {} if (k >= 2) throw e; E.suiviT = vivant(); return attendre(700 * (k + 1)).then(function () { return un(k + 1); }); });
-  }
-  return un(0).catch(function (e) {   // (le réseau ne répond pas : le manifeste gardé la dernière fois — on joue avec ce que la boîte contient)
-    if (!window.caches) throw e;
-    return limite(caches.open(BOITE), 5000, 'la boîte').then(function (c) { return c.match(url); }).then(function (r) { if (!r) throw e; souci('manifeste : ' + (e && e.message) + ' → celui de la boîte'); return r.json(); }, function () { throw e; });
-  });
-}
-/* un fichier, par morceaux : s'il ne vient plus rien pendant 12 s, on abandonne (la demande est coupée) — c'est l'appelant qui redemande */
-function lireFichier(charge, url, taille, surOctets) {
-  return new Promise(function (ok, ko) {
-    var ctl = window.AbortController ? new AbortController() : null, vu = vivant(), fini = false, patience = 12000;
-    var garde = setInterval(function () { if (vivant() - vu > patience) { try { if (ctl) ctl.abort(); } catch (x) {} finir(ko, new Error('plus rien ne vient')); } }, 1000);
-    function finir(f, v) { if (fini) return; fini = true; clearInterval(garde); f(v); }
-    charge(url, { cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function (r) {
-      vu = vivant();
-      if (!r.ok) throw new Error('réponse ' + r.status);
-      var type = r.headers.get('Content-Type') || 'application/octet-stream';
-      if (!r.body || !r.body.getReader) { patience = 12000 + taille / 50; return r.arrayBuffer().then(function (b) { return { morceaux: [b], n: b.byteLength, type: type }; }); }   // (un vieux navigateur : d'un bloc, 50 Ko par seconde au moins)
-      var lec = r.body.getReader(), morceaux = [], n = 0;
-      return (function un() {
-        return lec.read().then(function (x) {
-          if (fini) { try { lec.cancel(); } catch (e) {} return null; }
-          if (x.done) return { morceaux: morceaux, n: n, type: type };
-          morceaux.push(x.value); n += x.value.length; vu = vivant(); surOctets(n); return un();
-        });
-      })();
-    }).then(function (v) { finir(ok, v); }, function (e) { finir(ko, e); });
-  });
-}
-function telecharger(pages, surAvance, gen) {
+/* ---------- tout télécharger d'avance (les pages du héros choisi, les images des cinématiques) ---------- */
+function telecharger(pages, surAvance) {
   var charge = E.fetch || window.fetch.bind(window);
-  return lireManifeste(charge).then(function (man) {
-    E.man = man; E.suiviT = vivant();
-    var liste = [], vus = {}; pages.forEach(function (p) { (man.pages[p] || []).forEach(function (f) { if (!vus[f[0]]) { vus[f[0]] = 1; liste.push(f); } }); });
+  return charge(new URL('manifeste.json?e10dl=' + Date.now(), location.href).href, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('manifeste ' + r.status); return r.json(); }).then(function (man) {
+    E.man = man;
+    var liste = []; pages.forEach(function (p) { (man.pages[p] || []).forEach(function (f) { liste.push(f); }); });
     var total = liste.reduce(function (s, f) { return s + f[1]; }, 0) || 1, fait = 0, enCours = {};
-    function avance() { var n = fait; for (var k in enCours) n += enCours[k]; E.suiviT = vivant(); surAvance(n / total); }
+    function avance() { var n = fait; for (var k in enCours) n += enCours[k]; surAvance(n / total); }
+    var abs = function (rel) { return new URL(rel, location.href).href; };
     if (!E.sw) {   // (pas de boîte : on réchauffe au moins le cache du navigateur)
       var i0 = 0;
-      var un0 = function () { if (i0 >= liste.length || gen !== E.gen) return Promise.resolve(); var f = liste[i0++];
-        return lireFichier(window.fetch.bind(window), abs(f[0]), f[1], function () { E.suiviT = vivant(); }).catch(function () {}).then(function () { fait += f[1]; avance(); return un0(); }); };
+      var un0 = function () { if (i0 >= liste.length) return Promise.resolve(); var f = liste[i0++];
+        return fetch(f[0]).then(function (r) { return r.arrayBuffer(); }).catch(function () {}).then(function () { fait += f[1]; avance(); return un0(); }); };
       return Promise.all([un0(), un0(), un0(), un0()]);
     }
-    return limite(caches.open(BOITE), 6000, 'la boîte').then(function (boite) {
-      boite.put(abs('manifeste.json'), new Response(JSON.stringify(man), { headers: { 'Content-Type': 'application/json' } })).catch(function () {});
-      return Promise.all([lireIndex(boite), limite(boite.keys(), 20000, 'la liste de la boîte')]).then(function (x) {
-        var la = {}; x[1].forEach(function (k) { la[k.url] = 1; });
-        return (x[0] ? Promise.resolve(x[0]) : reconstruireIndex(boite, man, la)).then(function (idx) {
-          var aFaire = [];
-          liste.forEach(function (f) { if (idx[f[0]] === f[2] && la[abs(f[0])]) fait += f[1]; else aFaire.push(f); });
-          avance();
-          var i = 0, rates = [], ecrits = 0, quota = null;
-          function un() {
-            if (i >= aFaire.length || gen !== E.gen || quota) return Promise.resolve();
-            var f = aFaire[i++], essai = 0, tailleVue = -1;
-            function tenter() {
-              return lireFichier(charge, abs(f[0]) + '?e10dl=' + f[2] + (essai ? '-' + essai : ''), f[1], function (n) { enCours[f[0]] = Math.min(n, f[1]); avance(); }).then(function (o) {
-                if (!o) throw new Error('abandonné');
-                if (o.n !== f[1] && o.n !== tailleVue) { tailleVue = o.n; throw new Error('taille ' + o.n + ' au lieu de ' + f[1]); }   // (coupé en route ? on le redemande ; deux fois la même taille : c'est bien lui)
-                return boite.put(abs(f[0]), new Response(new Blob(o.morceaux, { type: o.type }), { headers: { 'Content-Type': o.type, 'Content-Length': String(o.n), 'x-e10-h': f[2] } }));
-              }).then(function () { delete enCours[f[0]]; fait += f[1]; idx[f[0]] = f[2]; if (++ecrits % 25 === 0) ecrireIndex(boite, idx); avance(); }, function (err) {
-                delete enCours[f[0]];
-                if (err && err.name === 'QuotaExceededError') { quota = err; return; }
-                if (gen !== E.gen) return;
-                if (++essai >= 5) { rates.push(f[0] + ' (' + (err && err.message) + ')'); return; }
-                return attendre(700 * essai).then(tenter);
-              });
-            }
-            return tenter().then(un);
+    return caches.open('e10-fichiers').then(function (boite) {
+      var aFaire = [];
+      return Promise.all(liste.map(function (f) {
+        return boite.match(abs(f[0])).then(function (r) { if (r && r.headers.get('x-e10-h') === f[2]) fait += f[1]; else aFaire.push(f); });
+      })).then(function () {
+        avance();
+        var i = 0;
+        function un() {
+          if (i >= aFaire.length) return Promise.resolve();
+          var f = aFaire[i++], essai = 0;
+          function tenter() {
+            return charge(abs(f[0]) + '?e10dl=' + f[2], { cache: 'no-store' }).then(function (r) {
+              if (!r.ok) throw new Error(f[0] + ' : ' + r.status);
+              var type = r.headers.get('Content-Type') || 'application/octet-stream';
+              var fin = function (morceaux, n) {
+                return boite.put(abs(f[0]), new Response(new Blob(morceaux, { type: type }), { headers: { 'Content-Type': type, 'Content-Length': String(n), 'x-e10-h': f[2] } }));
+              };
+              if (!r.body || !r.body.getReader) return r.arrayBuffer().then(function (b) { return fin([b], b.byteLength); });
+              var lec = r.body.getReader(), morceaux = [], n = 0;
+              return (function lireUn() {
+                return lec.read().then(function (x) {
+                  if (x.done) return fin(morceaux, n);
+                  morceaux.push(x.value); n += x.value.length; enCours[f[0]] = Math.min(n, f[1]); avance(); return lireUn();
+                });
+              })();
+            }).then(function () { delete enCours[f[0]]; fait += f[1]; avance(); }, function (err) {
+              delete enCours[f[0]];
+              if (err && err.name === 'QuotaExceededError') throw err;
+              if (++essai >= 4) throw err;
+              return attendre(900 * essai).then(tenter);
+            });
           }
-          return Promise.all([un(), un(), un(), un()]).then(function () { return ecrireIndex(boite, idx); }).then(function () {
-            if (quota) throw quota;
-            if (gen !== E.gen) throw new Error('recommencé');
-            if (rates.length) throw new Error(rates.length + ' fichier(s) ne viennent pas : ' + rates.slice(0, 3).join(', '));
-            // (le ménage : ce qui n'est plus dans le manifeste)
-            var garde = {}; [CLE_INDEX, abs('manifeste.json'), abs('index.html'), abs('./')].forEach(function (u) { garde[u] = 1; });
-            Object.keys(man.pages).forEach(function (p) { man.pages[p].forEach(function (f) { garde[abs(f[0])] = 1; }); });
-            boite.keys().then(function (ks) {
-              ks.forEach(function (k) { if (!garde[k.url]) boite.delete(k); });
-              var change = false; Object.keys(idx).forEach(function (r) { if (!garde[abs(r)]) { delete idx[r]; change = true; } }); if (change) ecrireIndex(boite, idx);
-            }).catch(function () {});
-          });
-        });
+          return tenter().then(un);
+        }
+        return Promise.all([un(), un(), un(), un()]);
+      }).then(function () {   // (le ménage : ce qui n'est plus dans le manifeste)
+        var garde = {}; Object.keys(man.pages).forEach(function (p) { man.pages[p].forEach(function (f) { garde[abs(f[0])] = 1; }); });
+        boite.keys().then(function (ks) { ks.forEach(function (k) { if (!garde[k.url]) boite.delete(k); }); }).catch(function () {});
       });
     });
   });
@@ -411,62 +293,47 @@ function telecharger(pages, surAvance, gen) {
 
 /* ---------- le déroulé ---------- */
 function demarrer() {
-  var gen = ++E.gen; E.enCharge = true; E.suiviT = vivant(); E.coince = null;
   $('bReessayer').hidden = true; $('cDiag').textContent = ''; $('cTitre').textContent = 'Chargement…'; chiffre(0, TEXTES.telecharge);
   var pages = [], P = pagesDe(E.heros);
   for (var n = E.phase; n <= 4; n++) pages.push(P[n]);
-  pages.push('cine', 'coquille', 'ponts', 'polices');   // (9 déc. : le pont et les polices aussi — une page de combat ne demande plus rien au réseau)
+  pages.push('cine');
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (x) {}
   preparerBoite().then(function (sw) {
-    if (gen !== E.gen) throw new Error('recommencé');
-    E.sw = sw; E.suiviT = vivant();
-    return telecharger(pages, function (k) { chiffre(0.9 * k); }, gen);
+    E.sw = sw;
+    return telecharger(pages, function (k) { chiffre(0.9 * k); });
   }).then(function () {
-    if (gen !== E.gen) return;
-    E.enCharge = false; E.essaisAuto = 0; E.blocs = 0;
     Cine.charger();
     ouvrirPhase(E.phase, true);
   }).catch(function (err) {
-    if (gen !== E.gen) return;
-    E.enCharge = false; console.error(err);
-    var plein = !!(err && err.name === 'QuotaExceededError'), auto = !plein && (E.essaisAuto = (E.essaisAuto || 0) + 1) <= 3;
-    souci('chargement : ' + (err && err.message || err));
-    $('cTitre').textContent = auto ? 'Chargement…' : 'Oups…';
-    $('cTexte').textContent = plein ? 'La tablette n’a plus assez de place pour le combat.' : auto ? TEXTES.reseau : 'Le chargement n’a pas marché. Vérifie internet, puis réessaie.';
-    $('cDiag').textContent = String(err && err.message || err).slice(0, 220);
+    console.error(err);
+    $('cTitre').textContent = 'Oups…';
+    chiffre(0, err && err.name === 'QuotaExceededError' ? 'La tablette n’a plus assez de place pour le combat.' : 'Le chargement n’a pas marché. Vérifie internet, puis réessaie.');
     $('bReessayer').hidden = false;
-    if (auto) setTimeout(function () { if (gen === E.gen && !E.enCharge && !E.cadre) demarrer(); }, 5000);   // (trois reprises toutes seules : ce qui est déjà dans la boîte y reste)
   });
 }
-$('bReessayer').onclick = function () { if (E.coince) relancerPhase(E.coince); else { E.essaisAuto = 0; E.blocs = 0; demarrer(); } };
+$('bReessayer').onclick = function () { if (E.coince) relancerPhase(E.coince); else demarrer(); };
 /* (8 déc., 21 h 08, Romain avec le Pisteur : « impossible de charger la phase 3. Ça reste bloqué sur le chargement […] ça bloque à 90 % ou
-   92 ou 99 ») — une page dont le chargement ne bouge plus (20 s, ou la patience que demande son adaptateur) : « Le chargement s'est
-   coincé… On réessaie ? », le bouton jaune Réessayer (qui recharge cette phase seule, l'ancienne vidée d'abord), et en petit ce que la
-   page attend encore (pour savoir où ça coince).
-   (9 déc., 18 h 47 : « ça arrive assez souvent ») La première fois, on n'attend pas le doigt : la page est rechargée TOUTE SEULE, et ce
-   qu'elle attendait est noté (souci) ; le bouton ne vient que si elle recoince. */
+   92 ou 99 ») — une page dont le chargement ne bouge plus depuis 20 s : « Le chargement s'est coincé… On réessaie ? », le bouton jaune
+   Réessayer (qui recharge cette phase seule, l'ancienne vidée d'abord), et en petit ce que la page attend encore (pour savoir où ça coince). */
 function coince(c, mtn, P, k) {
-  var patience = P ? (P.patience ? P.patience() : 20000) : 15000;
-  var oui = !Cine.enCours && mtn - c.tVu > patience;
+  var oui = !Cine.enCours && mtn - c.tVu > 20000;
   if (oui) {
-    var diag = 'phase ' + c.n + ' · ' + (P ? Math.floor(k * 100) + ' %' + (P.diag() ? ' · ' + P.diag() : '') : 'la page ne répond pas') + (c.essais ? ' · réessayé ' + c.essais + ' fois' : '');
-    if (!c.auto) { c.auto = 1; souci(diag + ' → rechargée toute seule'); relancerPhase(c); return false; }
-    if (E.coince !== c) souci(diag);
-    E.coince = c; $('bReessayer').hidden = false; $('cDiag').textContent = diag;
+    E.coince = c; $('bReessayer').hidden = false;
+    $('cDiag').textContent = 'phase ' + c.n + ' · ' + (P ? Math.floor(k * 100) + ' %' + (P.diag() ? ' · ' + P.diag() : '') : 'la page ne répond pas') + (c.essais ? ' · réessayé ' + c.essais + ' fois' : '');
   } else if (E.coince === c) { E.coince = null; $('bReessayer').hidden = true; $('cDiag').textContent = ''; }
   return oui;
 }
 function relancerPhase(c) {
   E.coince = null; $('bReessayer').hidden = true; $('cDiag').textContent = '';
   var P = pontDe(c); try { if (P) P.liberer(); } catch (x) {}
-  c.P = null; c.go = false; c.kVu = undefined; c.tVu = vivant(); c.essais = (c.essais || 0) + 1;
+  c.P = null; c.go = false; c.kVu = undefined; c.tVu = performance.now(); c.essais = (c.essais || 0) + 1;
   try { c.el.src = c.el.src.replace(/&r=\d+$/, '') + '&r=' + c.essais; } catch (x) {}
 }
 
 function creerCadre(n) {
   var page = pagesDe(E.heros)[n], f = document.createElement('iframe');
   f.setAttribute('allow', 'autoplay; fullscreen; screen-wake-lock');
-  f.src = page + '/index.html?heros=' + E.heros + '&mode=' + E.mode + '&phase=' + n + (SENS[page] ? '&sens=' + SENS[page] : '') + (ESSAI ? '&essai=1' : '');
+  f.src = page + '/index.html?heros=' + E.heros + '&mode=' + E.mode + '&phase=' + n + (ESSAI ? '&essai=1' : '');
   $('scene').appendChild(f);
   return { n: n, page: page, el: f, t0: performance.now(), go: false, fini: false, P: null };
 }
@@ -478,24 +345,16 @@ function ouvrirPhase(n, depuisLeDebut) {
 }
 /* toutes les 200 ms : où en est la page de la phase */
 setInterval(function () {
-  majTourne();
-  /* (9 déc.) le téléchargement lui-même : plus rien depuis 40 s (ni un octet, ni une étape) → il repart de lui-même, trois fois au plus */
-  if (E.enCharge && vivant() - E.suiviT > 40000) {
-    E.blocs = (E.blocs || 0) + 1; souci('téléchargement immobile depuis 40 s, à ' + $('nombre').textContent + (E.blocs <= 3 ? ' → relancé tout seul' : ''));
-    if (E.blocs <= 3) { demarrer(); $('cTexte').textContent = TEXTES.seul; }
-    else { E.gen++; E.enCharge = false; $('cTitre').textContent = 'Oups…'; $('cTexte').textContent = TEXTES.coince; $('bReessayer').hidden = false; }
-    return;
-  }
   var c = E.cadre; if (!c || c.fini) return;
   var P = pontDe(c);
   if (P !== c.P) { c.P = P; c.go = false; }   // (la page s'est rechargée : on recommence avec elle)
-  var mtn = vivant(); if (c.tVu === undefined) c.tVu = mtn;   // (le temps vivant : une page qui travaille dur n'est pas une page coincée)
+  var mtn = performance.now(); if (c.tVu === undefined) c.tVu = mtn;
   if (!P) { coince(c, mtn, null, 0); return; }
   if (!c.go) {
     var k = P.progres(), et = P.etat();
     if (c.kVu === undefined || Math.abs(k - c.kVu) > 0.0004) { c.kVu = k; c.tVu = mtn; }
     var bloque = coince(c, mtn, P, k);
-    if (!Cine.enCours) { $('cTitre').textContent = 'Chargement…'; chiffre(c.debut ? 0.9 + 0.1 * k : k, bloque ? TEXTES.coince : c.auto && c.essais ? TEXTES.seul : TEXTES[c.n]); }
+    if (!Cine.enCours) { $('cTitre').textContent = 'Chargement…'; chiffre(c.debut ? 0.9 + 0.1 * k : k, bloque ? TEXTES.coince : TEXTES[c.n]); }
     if (et !== 'charge' && !Cine.enCours) {   // (prête : l'écran GO de la page, puis on découvre)
       c.go = true; P.montrerGo(); cacherEcrans(); $('passer').classList.add('on');
     }

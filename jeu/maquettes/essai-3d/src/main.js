@@ -3776,29 +3776,18 @@ function p2Recharger(tiers) {   // (repartir d'une page neuve : rien ne traîne 
   try { window.name = JSON.stringify({ brumeval: { tiers, vie: P2.reg.vie, pisteur: P2.reg.pisteur, qui: window.QUI } }); } catch (_) {}
   location.reload();
 }
-/* (Romain, 9 déc., 18 h 47, dans l'enquête 10 : « quand j'appuie sur Go, c'est pas instantané […] ce que tu peux faire, c'est déjà lancer le
-   jeu et ensuite tu viens coller ce message dessus. Et comme ça, si le jeu est lancé […] quand on appuie, il y ait 0 seconde d'attente »)
-   enAttente : le combat est lancé pour de bon (ses réglages, sa vie, son premier tiers, ses barres à l'écran, la place dessinée à chaque
-   image) mais RETENU — P2.attente : ni son heure ni ses attaques n'avancent, aucun son de début. L'écran « 3, 2, 1… GO ! » de l'enquête 10
-   se pose par-dessus ; au toucher de GO, partirCombat() n'a plus qu'à lâcher : l'heure commune part de ce toucher, avec la musique et
-   « Approchez… ». Sans enAttente, rien ne change (la page d'essai, les essais pilotés). */
-function demarrerCombat(tiers, sansRecharger, enAttente) {
+function demarrerCombat(tiers, sansRecharger) {
   tiers = tiers || 1; if (!NUIT || PIST || !armure.m) return false;
   if (!sansRecharger && !(p2Calme() && !P2.actif && (tiers === 3 || !crev.ouvert))) { p2Recharger(tiers); return false; }
   p2Go0();   // (le bouton du départ : le GO du premier tiers, en même temps sur les quatre tablettes)
   if (DEP.goT && performance.now() - DEP.goT < 15000) P2.go = DEP.goT; DEP.goT = 0;   // (8 déc. : si les films ont pris un instant après GO, l'heure commune part quand même du toucher)
   if (window.__pilote) P2.aQuatre = !!window.__aQuatre;   // (les essais pilotés (outils/essai_*.py) jouent en essai seul, avec le faux Pisteur, sauf window.__aQuatre)
-  Object.assign(P2, { actif: true, pause: false, fini: false, coupe: false, attente: !!enAttente, tiers: tiers - 1, phase: 'combat', t: 0, derniers: [], cotes: [], reserve: 0, bulleT: 0, symbole: null, cri: null,
+  Object.assign(P2, { actif: true, pause: false, fini: false, coupe: false, tiers: tiers - 1, phase: 'combat', t: 0, derniers: [], cotes: [], reserve: 0, bulleT: 0, symbole: null, cri: null,
     code: { ouvert: false, saisie: [], ralenti: 0 }, debutTiers: 0, stats: { tiers: [], morts: 0 }, journal: [] });
   h.vie = h.vieMax; h.terre = 0; h.protege = 0; OR.bonus = 0; OR.tDerniere = -99;
   if (tiers >= 2) OR.voulu = 1;   // (la lanterne de droite est rouge depuis les orbes)
-  document.body.classList.add('combat'); if (!enAttente) { son('combat'); sonVoix('approchez'); sonArmureTombe(false); }
+  document.body.classList.add('combat'); son('combat'); sonVoix('approchez'); sonArmureTombe(false);
   tiersSuivant(); return true;
-}
-function partirCombat() {   // (le toucher de GO : le combat retenu part, à l'heure de ce toucher)
-  if (!P2.actif || !P2.attente) return false;
-  P2.attente = false; p2Go0(); avant = performance.now();
-  son('combat'); sonVoix('approchez'); sonArmureTombe(false); return true;
 }
 /* L'ÉCRAN DE DÉPART (Romain, 8 déc., 14 h 58 : « à chaque fois que je lance le combat, ça marche pas bien. Les vidéos se chargent pas […]
    même la voix de Grosbec, normalement, elle est censée commencer par une voix spéciale de début de combat. Là, j'ai jamais tout ça. Est-ce
@@ -3843,8 +3832,8 @@ function amorcerFilm(V) {   // (le lancer et l'arrêter aussitôt sur sa premiè
   if (window.__pilote || !V.el.src || filmPret(V) || !V.el.__debloque) return;   // (pas encore débloqué par un toucher : inutile d'essayer, la tablette refuserait)
   const el = V.el;
   if (V.tex && V.poser) amorcer(V);
-  else try { const pr = el.play(); if (pr && pr.then) pr.then(() => { if (!P2.actif || P2.attente) { el.pause(); el.currentTime = 0; } }).catch(() => {}); } catch (_) {}
-  setTimeout(() => { if ((!P2.actif || P2.attente) && !V.parti && !el.paused) { el.pause(); try { el.currentTime = 0; } catch (_) {} } }, 1500);   // (8 déc. : jamais un film qui reste à tourner derrière l'écran ; 9 déc. : ni derrière le « 3, 2, 1… GO ! », combat retenu)
+  else try { const pr = el.play(); if (pr && pr.then) pr.then(() => { if (!P2.actif) { el.pause(); el.currentTime = 0; } }).catch(() => {}); } catch (_) {}
+  setTimeout(() => { if (!P2.actif && !V.parti && !el.paused) { el.pause(); try { el.currentTime = 0; } catch (_) {} } }, 1500);   // (8 déc. : jamais un film qui reste à tourner derrière l'écran)
 }
 function ouvrirDepart(tiers, force) {
   tiers = tiers || 1; if (!NUIT || PIST || P2.actif) return false;
@@ -4329,7 +4318,7 @@ function avancerCombat(dt, t) {
   avancerDepart();   // (tiers 0 : la page d'essai du Barde, sans combat — « ✕ Arrêter »)
   if (P2.pretObj) avancerTiers3(dt, t);
   p2Dessins(dt, t);
-  if (!P2.actif || P2.fini || P2.attente) return;   // (attente : lancé derrière l'écran « 3, 2, 1… GO ! », retenu jusqu'au toucher — partirCombat)
+  if (!P2.actif || P2.fini) return;
   P2.t += dt; P2.hor = window.__pilote ? P2.hor + dt : (performance.now() - P2.go) / 1000;   // (l'heure commune ; en essai piloté, elle suit le jeu)
   if (P2.phase === 'combat' || P2.phase === 'bulle') {
     p2Partition();
@@ -4518,7 +4507,7 @@ function poser(nom, t) {   // (essai) un seul mouvement, à un instant donné
   for (const n in actions) { actions[n].play(); actions[n].setEffectiveWeight(n === nom ? 1 : 0); actions[n].timeScale = 0; }
   actions[nom].time = t; melangeur.update(0); MOD.updateMatrixWorld(true); const r = piedsModele(); for (const n of ['LeftUpLeg', 'LeftLeg', 'Hips']) { const o = MOD.getObjectByName(n); r[n + '_q'] = o.quaternion.toArray(); r[n + '_p'] = o.position.toArray(); } r.pistes = actions[nom].getClip().tracks.slice(0, 6).map(k => k.name); r.nbPistes = actions[nom].getClip().tracks.length; r.duree = actions[nom].getClip().duration; return r;
 }
-window.__essai = { posesDe, actionsHeros: () => actions, loco, DEP, ouvrirDepart, lancerDepart, partirCombat, filmPret, debloquerFilms, dessinerDepart, p2Ecrans, filmsDuCombat, VID, SONS_PRETS: () => sonsPrets(), PART, p2Partition, THREE, rendu, scene, coupDevant, ROC, lancerRochers, etourdir, sonVoix, sonReaction, partirGo, sonNappe, sonNappeFin, NOMS_VRAIS, etape, QUAL, regler, ETI, etinc, LANCE, cercleSort, ARM, FORME, dansRayon, toucheArmure, SONS, son, sonInit, sonRegler, sonMesure, NOMS_SONS, sonBoucle, sonArret, longueurSaut, SAUT_PLUS, armure, ZN, MAINS, OR, ORBE, HM, T2, RECEP, P2, P2R, T3, SYMS, demarrerCombat, p2Eligibles, p2Tirer, p2Intervalle, entrerBulle, pisteurCrie, ouvrirCode, fermerCode, taperCode, reussirCode, tiersSuivant, lancerDoigts, lancerRayon, lancerCoque, lancerDanse, surDoigt, anneauDe, briserCristaux, p2Calme, blesserArmure, retirerOrbe, finCoque, finRayon, pretAChaud: () => !!(REP.chaud && T2.chaud === 2), garderProgrammes, lancerMain, lancerOrbe, exploserOrbe, impulsionOrbe, oterOrbe, peutMain, peutOrbe, dansZone, distZone, blesser, chocArmure, piliersM: piliers, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, formeAbri, abriEn: (x, y) => abrite(x, y), abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
+window.__essai = { posesDe, actionsHeros: () => actions, loco, DEP, ouvrirDepart, lancerDepart, debloquerFilms, dessinerDepart, p2Ecrans, filmsDuCombat, VID, SONS_PRETS: () => sonsPrets(), PART, p2Partition, THREE, rendu, scene, coupDevant, ROC, lancerRochers, etourdir, sonVoix, sonReaction, partirGo, sonNappe, sonNappeFin, NOMS_VRAIS, etape, QUAL, regler, ETI, etinc, LANCE, cercleSort, ARM, FORME, dansRayon, toucheArmure, SONS, son, sonInit, sonRegler, sonMesure, NOMS_SONS, sonBoucle, sonArret, longueurSaut, SAUT_PLUS, armure, ZN, MAINS, OR, ORBE, HM, T2, RECEP, P2, P2R, T3, SYMS, demarrerCombat, p2Eligibles, p2Tirer, p2Intervalle, entrerBulle, pisteurCrie, ouvrirCode, fermerCode, taperCode, reussirCode, tiersSuivant, lancerDoigts, lancerRayon, lancerCoque, lancerDanse, surDoigt, anneauDe, briserCristaux, p2Calme, blesserArmure, retirerOrbe, finCoque, finRayon, pretAChaud: () => !!(REP.chaud && T2.chaud === 2), garderProgrammes, lancerMain, lancerOrbe, exploserOrbe, impulsionOrbe, oterOrbe, peutMain, peutOrbe, dansZone, distZone, blesser, chocArmure, piliersM: piliers, parleGrosbec, coupDePoing, projeter, dansZoneCoup, REP, lancerReparateurs, casserReparateur, viserAuDoigt, versEcran, get CP() { return CP; }, cam, get fondU() { return fondMat.uniforms; }, get proj() { return h.proj; }, solOmbre, osM: noms => { const r = {}; for (const n of noms) { const o = MOD.getObjectByName(n); if (!o) continue; o.updateWorldMatrix(true, false); const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); MOD.worldToLocal(v); r[n] = [v.x, v.y, v.z]; } return r; }, frapper, basculerOmbre, mq, MURETS, COUPS, sauter, SAUT, get tirs() { return tirs.map(s => ({ x: s.x, y: s.y, z: s.z, q: s.q })); }, ecran: (x, y, z) => { if (NUIT || PEINT) { cam.updateMatrixWorld(); const v = G(x, y, z).project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; } return { x: (px(x) - camX) * innerWidth / Ws, y: (py(y, z) - camY) * innerHeight / Hs }; }, fissurer, lancerVague, lancerCristaux, peutCoup, peutVague, peutCristaux, renforts, salle, SJ, fondMat, get vague() { return vg; }, video: () => videoEl ? [videoEl.currentSrc.split('/').pop(), videoEl.readyState, videoEl.paused, videoEl.currentTime] : null, cristaux: () => vg.actifs.map(c => ({ x: c.x, y: c.y, etat: c.etat, tb: c.tb })), arriveFeu, formeAbri, abriEn: (x, y) => abrite(x, y), abrite: () => abrite(h.x, h.y), imgDe, solImg, fen, crev, NJ, libre, dansCrevasse, nuit, piliers, poser, piedsModele, pieds, avancer, taille, joy, loco, h, get ips() { return ips; }, lancer, OS: () => OS, LUTH: () => LUTH, get pret() { return demarre; }, get vue() { return { camX, camY, Ws, Hs, hx: px(h.x), hy: py(h.y) }; } };
 /* le combat du Pisteur en 3D (2 décembre) : ce que combat-pisteur-3d/src/rendu3d.js utilise du moteur de l'essai */
 if (COMBAT) {
   window.V3 = { ecran: window.__essai.ecran,
@@ -4530,4 +4519,4 @@ if (COMBAT) {
 
 /* le son : les navigateurs n'en laissent sortir aucun avant le premier toucher — c'est lui qui le réveille (le choix du héros, « ▶ Combat », le pouce…) */
 if (NUIT && !PIST && !COMBAT) { sonPrepare(); for (const ev of ['pointerdown', 'touchend', 'keydown']) addEventListener(ev, sonInit, { capture: true, passive: true });
-  for (const ev of ['touchend', 'click', 'keydown']) addEventListener(ev, () => { if (!P2.actif || P2.attente || DEP.ouvert) debloquerFilms(); }, { capture: true, passive: true }); }   // (8 déc. : les films aussi — un toucher, pas un appui, pour Safari)   // (7 déc. : préparé pendant le chargement ; le premier toucher ne fait que le réveiller)
+  for (const ev of ['touchend', 'click', 'keydown']) addEventListener(ev, () => { if (!P2.actif || DEP.ouvert) debloquerFilms(); }, { capture: true, passive: true }); }   // (8 déc. : les films aussi — un toucher, pas un appui, pour Safari)   // (7 déc. : préparé pendant le chargement ; le premier toucher ne fait que le réveiller)
