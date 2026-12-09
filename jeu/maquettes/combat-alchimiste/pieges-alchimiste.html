@@ -78,6 +78,11 @@ body.large .bande::before, body.large .bande::after { left: 0; right: 0; border-
 .doree.prete .rond { animation: dorPulse .8s ease-in-out infinite; box-shadow: 0 0 0 2px #fff, 0 0 24px rgba(255,236,150,1); }
 @keyframes dorPulse { 50% { transform: scale(1.13); } }
 .doree:disabled { cursor: default; }
+/* (Romain, 9 déc., 10 h 38 : « sur tablette, les 3 potions dorées, tu peux les mettre en dehors de l'écran ») : sur un écran plus large
+   que le jeu, elles sortent du jeu et se posent sur l'étagère, à gauche de lui : en rangée s'il y a la place, sinon en colonne
+   (placerDorees). Elles grandissent comme le jeu. */
+.dorees.dehors { position: fixed; bottom: auto; transform-origin: 0 0; z-index: 4; }
+.dorees.dehors.rangee { flex-direction: row; gap: 8px; }
 .doree:disabled .rond { filter: grayscale(1) brightness(.5); box-shadow: 0 0 0 2px #111; }
 .doree:disabled .nom { opacity: .45; }
 .chaudron .x { position: absolute; top: 4px; right: 0; width: 19px; height: 19px; border-radius: 50%; background: #2b201a; border: 1px solid #8a7560; color: #f1e6d6; font-size: 11px; line-height: 17px; text-align: center; display: none; }
@@ -166,7 +171,7 @@ body.large .bande::before, body.large .bande::after { left: 0; right: 0; border-
 <div class="voile" id="regles">
   <div class="boite">
     <h2>Les Pièges de l'Alchimiste</h2>
-    <p>Version 20. Grosbec reste tout au fond : tes fioles ne vont pas jusqu'à lui. Il envoie ses golems par vagues. <b>Détruis-les</b> : chaque golem détruit l'affaiblit. <b>Renvoie-les-lui à la figure</b> : ça lui fait encore plus mal… et ça l'énerve.</p>
+    <p>Version 21. Grosbec reste tout au fond : tes fioles ne vont pas jusqu'à lui. Il envoie ses golems par vagues. <b>Détruis-les</b> : chaque golem détruit l'affaiblit. <b>Renvoie-les-lui à la figure</b> : ça lui fait encore plus mal… et ça l'énerve.</p>
     <h3>Jouer avec un seul doigt</h3>
     <div class="regle"><span class="tuile" style="--c:#3D2F5C">☝️</span><p>Choisis 1 à 3 potions en bas, puis <b>touche le sol de la salle</b> : tu vois la zone, tu peux glisser, tu lâches. <b>Fais glisser l'Alchimiste</b> pour bouger, <b>touche-le</b> pour boire.</p></div>
     <div class="regle"><span class="tuile">💥</span><p><b>Tes potions projettent, elles ne tuent presque pas.</b> Une explosion souffle toujours en éventail, loin de toi, vers le fond. Un golem projeté vole, retombe, glisse un tout petit peu et met 2 secondes à se relever. S'il percute un ami, les deux restent assommés 5 secondes. S'il percute Grosbec… aïe, pour Grosbec !</p></div>
@@ -7725,7 +7730,17 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
   function redim() {
     var z = zoneVue(), zw = z.x1 - z.x0, zh = z.y1 - z.y0, M = 8;
     var aw = Math.max(200, zw - 2 * M), ah = Math.max(300, zh - 2 * M - ECRAN.bas);
-    var gw = Math.min(aw, ah / 1.5), gh = Math.min(ah, gw * 2.25);          // la forme d'un téléphone
+    var gw = Math.min(aw, ah / 1.5);                                          // la forme d'un téléphone
+    // (9 déc., 10 h 38) un écran plus large que le jeu, mais pas assez pour poser les fioles d'or à côté (une tablette debout) :
+    // le jeu se rétrécit un peu, juste ce qu'il faut pour leur colonne de chaque côté. (Une tablette debout assez étroite pour que le
+    // jeu en prenne toute la largeur — 800 × 1280 — aussi : dès 600 points de large, ce n'est plus un téléphone.)
+    if (zw - gw > 48 || zw >= 600) {
+      var place = 2 * (DOR_W + 16), g2 = zw / (1 + place / 460);
+      if (g2 < 460) g2 = zw - place;
+      if (g2 < 320) g2 = zw / (1 + place / 320);
+      gw = Math.min(gw, g2);
+    }
+    var gh = Math.min(ah, gw * 2.25);
     var dw = clamp(gw, 320, 460), ke = gw / dw;                              // sa largeur « de dessin » (points CSS) et son échelle
     box.style.left = (z.x0 + (zw - gw) / 2).toFixed(1) + "px"; box.style.top = (z.y0 + M) + "px";
     box.style.width = dw.toFixed(1) + "px"; box.style.maxWidth = "none"; box.style.height = (gh / ke).toFixed(1) + "px";
@@ -7747,6 +7762,7 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
   function majLarge(z, r, ke) {
     var p = (z.x1 - z.x0) - r.width > 48 && Decor.fondPage ? Decor.fondPage(r.left, r.top, L.s) : null, fl = $("fond-large"), el = $("etagere-large");
     document.body.classList.toggle("large", !!p);
+    placerDorees(p ? z : null, r, ke);
     if (!p || !fl || !el) return;
     fl.style.backgroundImage = "url(" + p.url + ")";
     fl.style.backgroundSize = p.w.toFixed(1) + "px " + p.h.toFixed(1) + "px";
@@ -7754,6 +7770,27 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
     var mu = $("muret-large"); if (mu) { mu.style.top = (r.top + L.bot * L.s).toFixed(1) + "px"; mu.style.setProperty("--s", L.s.toFixed(4)); }
     var bd = document.querySelector(".bande"), q = bd && bd.getBoundingClientRect();
     if (q) { el.style.top = q.top.toFixed(1) + "px"; el.style.height = q.height.toFixed(1) + "px"; el.style.setProperty("--ke", ke.toFixed(4)); }
+  }
+  // (Romain, 9 déc., 10 h 38 : « sur tablette, les 3 potions dorées, tu peux les mettre en dehors de l'écran ») : sur un écran large,
+  // les fioles d'or quittent le jeu et se posent sur l'étagère, à gauche de lui (en rangée près du jeu s'il y a la place, sinon en
+  // colonne au milieu de la marge) ; sinon elles reviennent dans le jeu, en colonne à gauche, comme avant
+  var DOR_W = 46, DOR_H = 54;
+  function placerDorees(z, r, ke) {
+    var d = $("dorees"), bd = document.querySelector(".bande"), po = $("potions");
+    if (!d || !bd || !po) return;
+    if (!z) {
+      if (d.parentNode !== bd) bd.insertBefore(d, po);
+      d.classList.remove("dehors", "rangee"); d.style.left = d.style.top = d.style.transform = "";
+      return;
+    }
+    if (d.parentNode !== document.body) document.body.appendChild(d);
+    var marge = r.left - z.x0, pose = po.getBoundingClientRect().bottom;          // (pose : le dessus de la planche, où tiennent les fioles)
+    var wr = (3 * DOR_W + 2 * 8) * ke, rangee = marge >= wr + 28 * ke;
+    var w = rangee ? wr : DOR_W * ke, h = rangee ? DOR_H * ke : (3 * DOR_H + 2 * 4) * ke;
+    var x = rangee ? r.left - 14 * ke - w : z.x0 + (marge - w) / 2;
+    d.classList.add("dehors"); d.classList.toggle("rangee", rangee);
+    d.style.left = x.toFixed(1) + "px"; d.style.top = (pose - h).toFixed(1) + "px";
+    d.style.transform = "scale(" + ke.toFixed(4) + ")";
   }
   window.addEventListener("resize", redim);
   if (window.visualViewport) window.visualViewport.addEventListener("resize", redim);
