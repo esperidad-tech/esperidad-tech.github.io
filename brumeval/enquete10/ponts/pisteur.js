@@ -6,8 +6,6 @@
   P.adaptateur = {
     progres: function () { var b = $('btnGo'); if (b && !b.disabled) return 1; var c = $('chargement'), i = c && c.firstElementChild; return i ? Math.min(0.99, (parseFloat(i.style.width) || 0) / 100) : 0; },
     etat: function () { var b = $('btnGo'); return b && !b.disabled ? 'pret' : 'charge'; },
-    patience: 30000,
-    diag: function () { var c = $('chargement'), i = c && c.firstElementChild; return 'barre ' + (i ? i.style.width || '0' : '?') + ' · page ' + document.readyState; },
     partir: function () { $('btnGo').click(); },
     finie: function () { var f = $('fin'), c = $('finCarte'); return f && f.classList.contains('on') && c && /miettes/i.test(c.textContent) ? 'bouton' : false; }
   };

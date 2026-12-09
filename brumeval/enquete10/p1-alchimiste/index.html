@@ -8,16 +8,9 @@
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Les Pièges de l'Alchimiste</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<style>/* les polices, gardées dans le site (assembler.py) */
-@font-face{font-family:'Alegreya Sans';font-style:normal;font-weight:400;font-display:swap;src:url(../polices/alegreya-sans-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Alegreya Sans';font-style:normal;font-weight:500;font-display:swap;src:url(../polices/alegreya-sans-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Alegreya Sans';font-style:normal;font-weight:700;font-display:swap;src:url(../polices/alegreya-sans-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Alegreya Sans';font-style:normal;font-weight:800;font-display:swap;src:url(../polices/alegreya-sans-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Cinzel';font-style:normal;font-weight:900;font-display:swap;src:url(../polices/cinzel-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'IM Fell English SC';font-style:normal;font-weight:400;font-display:swap;src:url(../polices/im-fell-english-sc-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Nunito';font-style:normal;font-weight:400;font-display:swap;src:url(../polices/nunito-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Nunito';font-style:normal;font-weight:900;font-display:swap;src:url(../polices/nunito-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700;800&display=swap">
 <style>
 /* Version 15 : les modèles du combat du Barde (Grosbec en volume, les golems de roche et de métal, la grande salle), et huit golems de plus dans la même veine. Version 14 : les quatre gros boss (le Glouton, le Frileux, le Singe, le Sauteur), un, deux, trois puis quatre aux quatre paliers de Grosbec ; plus de monde quand il s'énerve. Version 13 : la méga-potion, le rayon d'eau, les rayons animés, la tornade de feu, la boule de boue, le lancer du marteau, la toupie. Version 12 : le berserker, le soldat en armure, le porte-barricade, le Colosse ; les points faibles ; 10 cœurs ; le bouclier de Grosbec qui lance des vagues sans fin. Version 11 : les sons d'armée et la musique de combat (moteur de l'Atelier des sons). Version 10 : l'étagère des potions, l'aide aux mélanges, des sorts plus beaux. Version 9 : Grosbec mène le combat (salves à thème, colère, bouclier, 8 minutes), la vraie vague. Version 8 : les vrais personnages (Grosbec dans son armure, ses golems, l'Alchimiste du donjon vu de dos). Des corps lourds, pas des balles. La foule arrive sans arrêt. Grosbec est hors de portée : on ne le blesse qu'en lui renvoyant ses golems. Un seul doigt suffit : les potions en bas, on touche la place pour lancer, on fait glisser l'Alchimiste. */
 :root {
@@ -7845,7 +7838,7 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
     // la ligne au-delà de laquelle les fioles ne vont pas
     var yp = sy(portee());
     c.strokeStyle = "rgba(242,194,48,.4)"; c.lineWidth = 1.5; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(0, yp); c.lineTo(W, yp); c.stroke(); c.setLineDash([]);
-    c.font = "700 9px 'Alegreya Sans', sans-serif"; c.fillStyle = "rgba(242,194,48,.7)"; c.textAlign = "right"; if (!window.E10_SANS_TEXTES) c.fillText("tes fioles ne vont pas plus loin", W - 6, yp - 4);
+    c.font = "700 9px 'Alegreya Sans', sans-serif"; c.fillStyle = "rgba(242,194,48,.7)"; c.textAlign = "right"; c.fillText("tes fioles ne vont pas plus loin", W - 6, yp - 4);
     // le muret de l'Alchimiste : de la pierre bleu nuit, un bandeau de bronze, un liseré d'or
     var gm = c.createLinearGradient(0, L.bot, 0, L.bot + 12); gm.addColorStop(0, "#3d5b6c"); gm.addColorStop(0.35, "#1a2c3a"); gm.addColorStop(1, "#0a131b");
     c.fillStyle = gm; c.fillRect(0, L.bot, W, 12);
@@ -8189,7 +8182,7 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
     for (var i = 0; i < 10; i++) { var a = Math.random() * 6.283, v = 70 + Math.random() * 110; part({ x: S.B.x + Math.cos(a) * 20, y: S.B.y + 6, z: 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 160 + Math.random() * 160, g: 700, dur: 1.1, r: 2.6, r1: 2.2, c: "boue", rebond: true, fr: 0.6 }); }
     S.E.forEach(function (e) { if (e.etat === "debout" && e.z < 2 && Math.hypot(e.x - S.B.x, e.y - S.B.y) < 140 * k) { e.z = 0.5; e.vz = 120; e.etat = "vol"; e.volT = 0; e.leger = true; e.vx *= 0.3; e.vy *= 0.3; } });
   }
-  function bulleBoss(liste) { if (window.E10_SANS_TEXTES) return; S.bulle = { txt: liste[Math.floor(Math.random() * liste.length)], t: 1.5 }; }
+  function bulleBoss(liste) { S.bulle = { txt: liste[Math.floor(Math.random() * liste.length)], t: 1.5 }; }
   function grosseColere() {
     S.nColeres++; S.colere = 0; S.coolColere = 30; S.rage = 6;
     var n = Math.min(30, 10 + 4 * S.nColeres);
@@ -10189,7 +10182,7 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
       ctx.rotate(-0.04); ctx.strokeText(S.big.txt, 0, 0);
       var gbig = ctx.createLinearGradient(0, -22, 0, 4); gbig.addColorStop(0, "#FFF2B0"); gbig.addColorStop(0.5, "#F2C230"); gbig.addColorStop(1, "#C9781C");
       ctx.fillStyle = gbig; ctx.fillText(S.big.txt, 0, 0);
-      if (S.big.neuf && !window.E10_SANS_TEXTES) { ctx.font = "800 13px 'Alegreya Sans', sans-serif"; ctx.lineWidth = 3; ctx.strokeText("Nouveau combo dans le carnet !", 0, 22); ctx.fillStyle = "#fff"; ctx.fillText("Nouveau combo dans le carnet !", 0, 22); }
+      if (S.big.neuf) { ctx.font = "800 13px 'Alegreya Sans', sans-serif"; ctx.lineWidth = 3; ctx.strokeText("Nouveau combo dans le carnet !", 0, 22); ctx.fillStyle = "#fff"; ctx.fillText("Nouveau combo dans le carnet !", 0, 22); }
       ctx.restore(); ctx.globalAlpha = 1;
     }
   }
