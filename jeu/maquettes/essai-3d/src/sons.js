@@ -66,8 +66,8 @@ const FORCE = { tic: 0.35, saut: 0.4, atterrir: 0.45, orbePrise: 0.6, touche: 0.
   bardePart: 0.35, cristalChute: 1.0, cristalBrise: 0.85, cristalCraque: 0.7, cristalSiffle: 0.55, chuteSiffle: 0.45, rocheImpact: 0.85, cristauxAppel: 0.85, coupAnnonce: 0.9, coupImpact: 0.9, coupFissures: 0.95, coupBoum: 1.0,   /* (9 déc. : les vrais sons du coup de poing ; avant 1,05 / 1,0 / 1,2) */
   pasRobot: 1.05, vagueAnnonce: 0.6, vague: 1.1, servo: 0.55, crevasses: 1.15, fin: 1.15, coqueExplose: 1.1, tiers2: 1.05, tiers3: 1.1, combat: 0.9,
   feuBoucle: 1.0, givreBoucle: 0.9, pierreBoucle: 0.9, ambiance: 0.35, armureRonron: 0.4, rayonBoucle: 1.0,
-  glaceCharge: 0.4, glaceAllume: 0.5, glaceVol: 0.36, glaceImpact: 0.6, soinRuneCharge: 0.3, soinRune: 0.42, soinEau: 0.45,   /* (11 h 10 : « baisse un peu le son de soin » ; avant 0,4 / 0,6) */ alchFiole: 0.4, alchLance: 0.5, alchVerre: 0.6,
-  icone: 0.35, sageFeuCharge: 0.45, sageFeuAllume: 0.62, sageFeuVol: 0.42, sageFeuImpact: 0.8 };   // (9 déc., la rune de feu en morceaux : le vol sous le départ, l'écrasement le plus fort ; 10 h 43, Romain, après l'avoir jouée : « ce serait cool que tu baisses un peu le son. Je le trouve un peu trop fort […] l'impact, tu baisses aussi un petit peu » : tout baissé d'un quart environ — avant : 0,6 / 0,85 / 0,55 / 1,1)
+  glaceCharge: 0.4, glaceAllume: 0.5, glaceVol: 0.36, glaceImpact: 0.6, soinRuneCharge: 0.34, soinRune: 0.4, soinEau: 0.45,   /* (11 h 10 : « baisse un peu le son de soin » ; avant 0,4 / 0,6) */ alchFiole: 0.4, alchFioleFeu: 0.4, alchFioleGlace: 0.4, alchFioleSoin: 0.4, alchLance: 0.5, alchVerre: 0.6,
+  icone: 0.3, sageFeuCharge: 0.45, sageFeuAllume: 0.62, sageFeuVol: 0.42, sageFeuImpact: 0.8 };   // (9 déc., la rune de feu en morceaux : le vol sous le départ, l'écrasement le plus fort ; 10 h 43, Romain, après l'avoir jouée : « ce serait cool que tu baisses un peu le son. Je le trouve un peu trop fort […] l'impact, tu baisses aussi un petit peu » : tout baissé d'un quart environ — avant : 0,6 / 0,85 / 0,55 / 1,1)
 const forceDe = nom => FORCE[nom] ?? FORCE[nom.replace(/[0-9]+$/, '')] ?? (nom.startsWith('voix-') ? 1.0 : 1);
 async function chargerVrais() {
   if (SONS.aCharger || !AC) return; SONS.aCharger = -1;
@@ -157,10 +157,10 @@ const MORCEAUX = {
   'sage:feu': { charge: 'sageFeuCharge', allume: 'sageFeuAllume', vol: 'sageFeuVol', impact: 'sageFeuImpact' },
   'sage:glace': { charge: 'glaceCharge', allume: 'glaceAllume', vol: 'glaceVol', impact: 'glaceImpact' },
   'sage:soin': { charge: 'soinRuneCharge', soin: 'soinRune' },   // (11 h 13 : « le sage, lui, il fait des runes. C'est plus un peu de la magie » : un souffle d'énergie, plus d'eau)
-  'alchimiste:feu': { charge: 'alchFiole', allume: 'alchLance', vol: 'sageFeuVol', volG: 0.6, impact: 'sageFeuImpact' },
-  'alchimiste:glace': { charge: 'alchFiole', allume: 'alchLance', impact: 'alchVerre' },
+  'alchimiste:feu': { charge: 'alchFioleFeu', allume: 'alchLance', vol: 'sageFeuVol', volG: 0.6, impact: 'sageFeuImpact' },
+  'alchimiste:glace': { charge: 'alchFioleGlace', allume: 'alchLance', impact: 'alchVerre' },
   'alchimiste:acide': { charge: 'alchFiole', allume: 'alchLance', impact: 'alchVerre' },
-  'alchimiste:soin': { charge: 'alchFiole', soin: 'soinEau' },
+  'alchimiste:soin': { charge: 'alchFioleSoin', soin: 'soinEau' },   // (11 h 18 : « des sons un petit peu différents » : trois bouillonnements — feu, glace, soin)
 };
 const morceaux = q => { const M = MORCEAUX[qui() + ':' + q]; return M && ['charge', 'allume', 'vol', 'impact', 'soin'].every(k => !M[k] || ECH[M[k]]) ? M : null; };
 export function sonVol(o) {   // (rend la poignée du vol : le jeu la garde avec le sort, et la rend à sonVolFin quand il arrive)

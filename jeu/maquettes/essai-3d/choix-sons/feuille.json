@@ -6,8 +6,8 @@
    "f": "icone.mp3",
    "de": "site/sons/icone.mp3",
    "t": "Toucher A — dans le jeu",
-   "q": "Une petite bulle, ronde et douce.",
-   "d": 0.26,
+   "q": "Un petit « tic » net.",
+   "d": 0.09,
    "neuf": true,
    "sous": "Quand on touche une icône de sort (très doux dans le jeu)"
   },
@@ -16,8 +16,8 @@
    "f": "iconeB.mp3",
    "de": "choix-sons/iconeB.mp3",
    "t": "Toucher B",
-   "q": "Une autre bulle, plus grave.",
-   "d": 0.25,
+   "q": "Un « tic » plus doux, plus rond.",
+   "d": 0.09,
    "neuf": true
   },
   {
@@ -25,8 +25,8 @@
    "f": "iconeC.mp3",
    "de": "choix-sons/iconeC.mp3",
    "t": "Toucher C",
-   "q": "Un « toc » grave et feutré, sur du bois.",
-   "d": 0.24,
+   "q": "Un « tic » encore plus court.",
+   "d": 0.09,
    "neuf": true
   },
   {
@@ -34,8 +34,17 @@
    "f": "iconeD.mp3",
    "de": "choix-sons/iconeD.mp3",
    "t": "Toucher D",
-   "q": "Le « toc » sur du bois d’avant (pas aimé).",
-   "d": 0.22,
+   "q": "Un « clic » un peu plus marqué.",
+   "d": 0.09,
+   "neuf": true
+  },
+  {
+   "id": "iconeE@banque",
+   "f": "iconeE.mp3",
+   "de": "choix-sons/iconeE.mp3",
+   "t": "Toucher E",
+   "q": "La bulle d’avant (pas aimée).",
+   "d": 0.26,
    "neuf": true
   },
   {
@@ -267,7 +276,7 @@
    "f": "soinRuneCharge.mp3",
    "de": "site/sons/soinRuneCharge.mp3",
    "t": "Soin du Sage, préparation A — dans le jeu",
-   "q": "Un souffle d’énergie qui monte.",
+   "q": "Un souffle d’énergie, tout bas au début, qui monte petit à petit.",
    "d": 2.6,
    "neuf": true,
    "sous": "Soin du Sage — il trace sa rune (2 secondes)"
@@ -295,8 +304,8 @@
    "f": "soinRune.mp3",
    "de": "site/sons/soinRune.mp3",
    "t": "Soin du Sage A — dans le jeu",
-   "q": "Une vague d’énergie douce, qui retombe.",
-   "d": 1.7,
+   "q": "Un souffle doux, qui enfle et retombe.",
+   "d": 1.3,
    "neuf": true,
    "sous": "Soin du Sage — le soin arrive"
   },
@@ -307,6 +316,15 @@
    "t": "Soin du Sage B",
    "q": "Un souffle de magie plus grave.",
    "d": 1.373,
+   "neuf": true
+  },
+  {
+   "id": "soinRuneC@banque",
+   "f": "soinRuneC.mp3",
+   "de": "choix-sons/soinRuneC.mp3",
+   "t": "Soin du Sage C",
+   "q": "La vague d’énergie d’avant (« un bruit bizarre »).",
+   "d": 1.7,
    "neuf": true
   },
   {
@@ -338,14 +356,62 @@
    "neuf": true
   },
   {
+   "id": "alchFioleFeu@banque",
+   "f": "alchFioleFeu.mp3",
+   "de": "site/sons/alchFioleFeu.mp3",
+   "t": "Fiole de feu A — dans le jeu",
+   "q": "De l’eau qui bout, avec le feu qui grandit.",
+   "d": 3.6,
+   "neuf": true,
+   "sous": "Alchimiste — sa fiole de feu (3 secondes)"
+  },
+  {
+   "id": "alchFioleFeuB@banque",
+   "f": "alchFioleFeuB.mp3",
+   "de": "choix-sons/alchFioleFeuB.mp3",
+   "t": "Fiole de feu B",
+   "q": "L’eau qui bout, seule (la version d’avant).",
+   "d": 3.6,
+   "neuf": true
+  },
+  {
+   "id": "alchFioleGlace@banque",
+   "f": "alchFioleGlace.mp3",
+   "de": "site/sons/alchFioleGlace.mp3",
+   "t": "Fiole de glace A — dans le jeu",
+   "q": "Des bulles, avec la glace qui se forme.",
+   "d": 2.1,
+   "neuf": true,
+   "sous": "Alchimiste — sa fiole de glace (1,5 seconde)"
+  },
+  {
    "id": "alchFiole@banque",
    "f": "alchFiole.mp3",
    "de": "site/sons/alchFiole.mp3",
-   "t": "Fiole A — dans le jeu",
-   "q": "Une potion qui bouillonne.",
-   "d": 3.6,
+   "t": "Fiole d’acide A — dans le jeu",
+   "q": "Une potion qui bouillonne, serré.",
+   "d": 2.1,
    "neuf": true,
-   "sous": "Alchimiste — il prépare sa fiole (ou boit sa potion)"
+   "sous": "Alchimiste — sa fiole d’acide (1,5 seconde)"
+  },
+  {
+   "id": "alchFioleSoin@banque",
+   "f": "alchFioleSoin.mp3",
+   "de": "site/sons/alchFioleSoin.mp3",
+   "t": "Potion de soin A — dans le jeu",
+   "q": "De grosses bulles calmes, avec un souffle doux.",
+   "d": 2.6,
+   "neuf": true,
+   "sous": "Alchimiste — il boit sa potion de soin (2 secondes)"
+  },
+  {
+   "id": "alchFioleSoinB@banque",
+   "f": "alchFioleSoinB.mp3",
+   "de": "choix-sons/alchFioleSoinB.mp3",
+   "t": "Potion de soin B",
+   "q": "Les bulles seules (la version d’avant).",
+   "d": 2.6,
+   "neuf": true
   },
   {
    "id": "alchLance@banque",
@@ -418,7 +484,7 @@
    "f": "coupFissures.mp3",
    "de": "site/sons/coupFissures.mp3",
    "t": "Fêlures A — dans le jeu",
-   "q": "Des craquements de pierre, de plus en plus serrés, jusqu’à l’explosion.",
+   "q": "Un craquement sourd : la terre qui tremble, la roche qui craque dessous.",
    "d": 2.0,
    "neuf": true,
    "sous": "Coup de poing — les fêlures (le son finit pile à l’explosion)"
@@ -428,17 +494,45 @@
    "f": "coupFissuresB.mp3",
    "de": "choix-sons/coupFissuresB.mp3",
    "t": "Fêlures B",
-   "q": "De la roche qui s’éboule, en continu (la version d’avant).",
+   "q": "De la roche qui s’éboule, en continu.",
    "d": 2.6,
+   "neuf": true
+  },
+  {
+   "id": "coupFissuresD@banque",
+   "f": "coupFissuresD.mp3",
+   "de": "choix-sons/coupFissuresD.mp3",
+   "t": "Fêlures C",
+   "q": "Des craquements secs, de plus en plus serrés (pas aimé : « pas terrible »).",
+   "d": 2.0,
    "neuf": true
   },
   {
    "id": "coupFissuresC@banque",
    "f": "coupFissuresC.mp3",
    "de": "choix-sons/coupFissuresC.mp3",
-   "t": "Fêlures C",
+   "t": "Fêlures D",
    "q": "Des débris qui tombent.",
    "d": 1.2,
+   "neuf": true
+  },
+  {
+   "id": "crevasses@banque",
+   "f": "crevasses.mp3",
+   "de": "site/sons/crevasses.mp3",
+   "t": "Crevasses A — dans le jeu",
+   "q": "Un gros tremblement de terre, avec la roche qui s’éboule.",
+   "d": 3.6,
+   "neuf": true,
+   "sous": "Les crevasses s’ouvrent sur la place"
+  },
+  {
+   "id": "crevassesB@banque",
+   "f": "crevassesB.mp3",
+   "de": "choix-sons/crevassesB.mp3",
+   "t": "Crevasses B",
+   "q": "Le tremblement de terre seul.",
+   "d": 3.6,
    "neuf": true
   },
   {

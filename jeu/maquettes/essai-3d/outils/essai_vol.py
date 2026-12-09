@@ -15,7 +15,7 @@ ok = True; err = []
 def regle(nom, vrai, detail=''):
     global ok
     ok = ok and bool(vrai); print(('   OK  ' if vrai else '  ***  ') + nom + (' — ' + str(detail) if detail != '' else ''), flush=True)
-NOMS = ['soinRuneCharge', 'soinRune', 'glaceCharge', 'glaceAllume', 'glaceVol', 'glaceImpact', 'soinCharge', 'soinEau', 'soin', 'sageSoin', 'alchSoin', 'alchFiole', 'alchLance', 'alchVerre', 'alchChargeGlace', 'alchImpactGlace', 'sageFeuCharge', 'sageFeuAllume', 'sageFeuVol', 'sageFeuImpact', 'sageChargeFeu', 'sagePartFeu', 'impactFeu', 'impactBulle', 'impactCristal', 'alchChargeFeu', 'alchPart', 'partFeu', 'alchImpactFeu', 'sageChargeGlace', 'sagePartGlace', 'impactGlace']
+NOMS = ['soinRuneCharge', 'soinRune', 'glaceCharge', 'glaceAllume', 'glaceVol', 'glaceImpact', 'soinCharge', 'soinEau', 'soin', 'sageSoin', 'alchSoin', 'alchFiole', 'alchFioleFeu', 'alchFioleGlace', 'alchFioleSoin', 'alchLance', 'alchVerre', 'alchChargeGlace', 'alchImpactGlace', 'sageFeuCharge', 'sageFeuAllume', 'sageFeuVol', 'sageFeuImpact', 'sageChargeFeu', 'sagePartFeu', 'impactFeu', 'impactBulle', 'impactCristal', 'alchChargeFeu', 'alchPart', 'partFeu', 'alchImpactFeu', 'sageChargeGlace', 'sagePartGlace', 'impactGlace']
 # lance un sort et avance jusqu'à ce qu'il soit arrivé ; rend les sons joués, le pas du départ, le pas de l'arrivée, et le nombre de pas où « vols qui s'entendent ≠ runes en l'air »
 SUIVRE = """([sort, noms]) => { const S = __essai.SONS, V = n => S.vrais[n] || 0, a = {}; for (const n of noms) a[n] = V(n);
   const fab0 = JSON.stringify(S.fabriques);
@@ -51,7 +51,7 @@ with sync_playwright() as p:
                 regle('%s (y = %.1f) : la préparation, le départ, le vol et l\'écrasement, une fois chacun, et aucun ancien son' % (lieu, r['y']), r['d'] == {'sageFeuCharge': 1, 'sageFeuAllume': 1, 'sageFeuVol': 1, 'sageFeuImpact': 1}, r['d'])
                 regle('%s : le vol s\'entend exactement tant que la rune est en l\'air (%d pas, soit %.2f s)' % (lieu, r['pas'], r['pas'] / 60), r['faux'] == 0 and r['pas'] > 3, 'pas où ça ne colle pas : %d' % r['faux'])
             else:
-                regle('%s : la fiole de feu de l\'Alchimiste — la potion qui bouillonne, le lancer, le vol du feu coupé à l\'arrivée, le feu qui s\'écrase ; plus aucun ancien son' % lieu, r['d'] == {'alchFiole': 1, 'alchLance': 1, 'sageFeuVol': 1, 'sageFeuImpact': 1} and r['faux'] == 0, [r['d'], r['faux']])
+                regle('%s : la fiole de feu de l\'Alchimiste — la potion qui bouillonne, le lancer, le vol du feu coupé à l\'arrivée, le feu qui s\'écrase ; plus aucun ancien son' % lieu, r['d'] == {'alchFioleFeu': 1, 'alchLance': 1, 'sageFeuVol': 1, 'sageFeuImpact': 1} and r['faux'] == 0, [r['d'], r['faux']])
         if q == 'sage':
             regle('plus la rune s\'éloigne, plus son vol baisse (le niveau à l\'arrivée : de près, de la place, du fond)', bas[0] > bas[1] > bas[2] and 0.55 < bas[0] < 0.8 and bas[2] <= 0.25, ['%.2f' % x for x in bas])
             regle('trajet court → son court, trajet long → son long', pas[0] < pas[1] < pas[2] and pas[2] > 1.5 * pas[0], ['%.2f s' % (x / 60) for x in pas])
@@ -66,9 +66,9 @@ with sync_playwright() as p:
                 regle('la rune de feu sur « %s » : le feu qui s\'écrase, et lui seul' % sur, [z[i] - a[i] for i in range(4)] == [1, 0, 0, 0], [z[i] - a[i] for i in range(4)])
         if q == 'alchimiste':
             time.sleep(0.25); r = suivre('glace')
-            regle('la fiole de glace de l\'Alchimiste : la potion, le lancer, le verre qui se brise ; pas de vol', r['d'] == {'alchFiole': 1, 'alchLance': 1, 'alchVerre': 1}, r['d'])
+            regle('la fiole de glace de l\'Alchimiste : la potion, le lancer, le verre qui se brise ; pas de vol', r['d'] == {'alchFioleGlace': 1, 'alchLance': 1, 'alchVerre': 1}, r['d'])
             time.sleep(0.25); E("__essai.h.vie = Math.max(1, __essai.h.vie - 30)"); r = suivre('soin', False)
-            regle('le soin de l\'Alchimiste : la potion, puis des bulles — plus de musique', r['d'].get('alchFiole') == 1 and r['d'].get('soinEau') == 1 and not any(k in r['d'] for k in ('soin', 'alchSoin')), r['d'])
+            regle('le soin de l\'Alchimiste : la potion, puis des bulles — plus de musique', r['d'].get('alchFioleSoin') == 1 and r['d'].get('soinEau') == 1 and not any(k in r['d'] for k in ('soin', 'alchSoin', 'alchFiole')), r['d'])
         if q == 'sage':   # (10 h 46) le sort en attente, comme dans World of Warcraft : un seul, le dernier touché ; il part quand l'autre est parti
             time.sleep(0.25); E("__essai.h.y = 6; __essai.avancer(0.3)")
             r = E("""(() => { const e = __essai, B = id => document.getElementById(id).classList.contains('suivant'), o = {};
