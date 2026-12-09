@@ -126,6 +126,9 @@ p{margin:0;max-width:600px;font-size:clamp(16px,3.4vw,21px);line-height:1.35;opa
   <div id="modes"><button data-m="quatre">👥 À quatre</button><button data-m="seul">🧍 Tout seul</button></div>
   <div id="phases">Phase <button data-p="1">1</button><button data-p="2">2</button><button data-p="3">3</button><button data-p="4">la fin</button></div>
   <button class="jaune" id="bJouer" disabled>▶</button>
+  <!-- (9 déc., 22 h 30) l'outil de mesure de Romain, hors du jeu : mesure.html, ouvert dans un cadre pour rester dans « l'appli » de l'écran d'accueil -->
+  <button id="bMesure" aria-label="Mesure" style="position:absolute;right:calc(8px + env(safe-area-inset-right));bottom:calc(6px + env(safe-area-inset-bottom));background:none;border:0;padding:8px;font-size:18px;line-height:1;opacity:.45"
+    onclick="var f=document.createElement('iframe');f.src='mesure.html?e10dl='+Date.now();f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999;background:#141018';document.body.appendChild(f)">🔧</button>
 </section>
 
 <section class="ecran" id="chargement">

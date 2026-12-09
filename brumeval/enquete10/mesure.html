@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mesure — enquête 10</title>
+<!-- mesure.html — une page d'OUTIL pour Romain, hors du jeu (9 décembre, 22 h : la réparation des chargements faite à l'aveugle a cassé
+     les phases 2 et 3 sur son iPhone ; il n'y a pas d'iPhone dans les sessions, et il a un PC : pas d'inspecteur Safari).
+     Elle mesure, sur le téléphone lui-même, ce que le jeu fait pour se charger : la boîte « e10-fichiers », le « service worker », le réseau,
+     les films et le son sans toucher puis avec, 33 films gardés en mémoire comme la phase 3, et ce qui marche encore au retour d'une pause.
+     Le résultat est un texte à copier et à coller à Claude. Elle ne change rien au jeu, sauf le bouton « Tout effacer » (remise à zéro).
+     Ouverte par le petit 🔧 de l'accueil (dans un cadre, pour rester dans « l'appli » de l'écran d'accueil), ou seule : mesure.html?e10dl=1 -->
+<style>
+html,body{margin:0;background:#141018;color:#f3ead6}
+body{font:16px/1.4 system-ui,-apple-system,sans-serif;padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 48px calc(14px + env(safe-area-inset-left));-webkit-text-size-adjust:100%}
+h1{font-size:22px;margin:0 0 6px}
+#etat{font-weight:800;color:#ffe08a;font-size:19px;min-height:1.4em;margin:8px 0 10px}
+.jaune{background:#ffd23a;color:#111;border:3px solid #1a1404;border-radius:16px;font:800 20px system-ui,-apple-system,sans-serif;padding:14px 20px;margin:8px 0;display:block;width:100%;box-shadow:0 5px 0 #8a6b00}
+.jaune:disabled{opacity:.45}
+.gris{background:#3a3040;color:#fff;border:2px solid #6a5a78;border-radius:12px;font:700 16px system-ui,-apple-system,sans-serif;padding:10px 16px;margin:8px 0}
+pre{white-space:pre-wrap;word-break:break-word;background:#0c0a10;border:1px solid #3a3040;border-radius:10px;padding:10px;font:11.5px/1.4 ui-monospace,Menlo,Consolas,monospace;-webkit-user-select:text;user-select:text}
+a{color:#9fd0ff}
+details{margin-top:22px;color:#cbbfd6}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1>🔧 Mesure</h1>
+<p id="etat">Un instant…</p>
+<button class="jaune" id="bGo" disabled>▶ Lancer</button>
+<button class="jaune" id="bEncore" hidden>▶ Encore un toucher</button>
+<button class="jaune" id="bCopier" hidden>📋 Copier</button>
+<p><a href="./" id="aRetour">← Retour au jeu</a></p>
+<pre id="j"></pre>
+<details><summary>Remise à zéro</summary>
+<p>Efface tout ce que ce téléphone a gardé de l’enquête 10. Le jeu retéléchargera tout.</p>
+<button class="gris" id="bZero">Tout effacer</button>
+</details>
+<script>
+(function () {
+'use strict';
+var VERSION = 'm1';
+var $ = function (i) { return document.getElementById(i); };
+var J = $('j'), ETAT = $('etat'), BGO = $('bGo'), BENCORE = $('bEncore'), BCOP = $('bCopier');
+var L = [];
+function note(s) { L.push(s); J.textContent = L.join('\n'); try { localStorage.setItem('e10-mesure', L.join('\n')); } catch (x) {} }
+function dit(s) { ETAT.textContent = s; }
+function etape(n) { try { if (n) localStorage.setItem('e10-mesure-etape', n); else localStorage.removeItem('e10-mesure-etape'); } catch (x) {} }
+function maint() { return performance.now(); }
+function d(t) { return Math.round(maint() - t) + ' ms'; }
+function mo(n) { return (n / 1048576).toFixed(1) + ' Mo'; }
+function pause(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+function abs(rel) { return new URL(rel, location.href.split('?')[0]).href; }
+/* une promesse avec une limite : { v } | { err } | { bloque } — rien ici ne peut attendre pour toujours */
+function borne(p, ms) {
+  return new Promise(function (ok) {
+    var fini = false, k = setTimeout(function () { if (!fini) { fini = true; ok({ bloque: true }); } }, ms);
+    Promise.resolve(p).then(function (v) { if (!fini) { fini = true; clearTimeout(k); ok({ v: v }); } },
+      function (e) { if (!fini) { fini = true; clearTimeout(k); ok({ err: ((e && e.name) || 'Erreur') + (e && e.message ? ' : ' + String(e.message).slice(0, 60) : '') }); } });
+  });
+}
+function mot(r) { return r.bloque ? 'SANS RÉPONSE' : r.err ? 'ERREUR (' + r.err + ')' : 'ok'; }
+/* lire un corps en entier, morceau par morceau (comme la coquille) */
+function lireTout(resp, attente) {
+  var t = maint(), n = 0, premier = null;
+  if (!resp.body || !resp.body.getReader) return borne(resp.arrayBuffer(), 60000).then(function (r) { return r.v ? { n: r.v.byteLength, ms: maint() - t } : { n: 0, ms: maint() - t, bloque: r.bloque, err: r.err }; });
+  var lec = resp.body.getReader();
+  return (function un() {
+    return borne(lec.read(), attente || 15000).then(function (x) {
+      if (x.bloque) { try { lec.cancel(); } catch (e) {} return { n: n, ms: maint() - t, bloque: true }; }
+      if (x.err) return { n: n, ms: maint() - t, err: x.err };
+      if (x.v.done) return { n: n, ms: maint() - t, premier: premier };
+      if (premier === null) premier = maint() - t;
+      n += x.v.value.length; return un();
+    });
+  })();
+}
+function debit(o) {
+  if (o.bloque) return 'BLOQUÉ après ' + mo(o.n) + ' (' + Math.round(o.ms) + ' ms)';
+  if (o.err) return 'ERREUR ' + o.err + ' après ' + mo(o.n);
+  return mo(o.n) + ' en ' + Math.round(o.ms) + ' ms' + (o.ms > 0 && o.n > 200000 ? ' (' + (o.n / 1048576 / (o.ms / 1000)).toFixed(1) + ' Mo/s)' : '');
+}
+
+/* ---------- le téléphone ---------- */
+var HAUT = window; try { if (window.top && window.top.location.origin === location.origin) HAUT = window.top; } catch (x) {}
+function contexte() {
+  var ua = navigator.userAgent, m = /OS (\d+[_\d]*) like Mac/.exec(ua), v = /Version\/([\d.]+)/.exec(ua);
+  var appli = HAUT.navigator.standalone === true || (HAUT.matchMedia && HAUT.matchMedia('(display-mode: standalone)').matches);
+  var quoi = /iPhone/.test(ua) ? 'iPhone' : (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) ? 'iPad' : /Android/.test(ua) ? 'Android' : 'autre';
+  note('MESURE ' + VERSION + ' — ' + new Date().toLocaleString('fr-FR'));
+  note('appareil : ' + quoi + (m ? ' iOS ' + m[1].replace(/_/g, '.') : '') + (v ? ' Safari ' + v[1] : '') + ' · écran ' + screen.width + '×' + screen.height + ' ×' + (window.devicePixelRatio || 1));
+  note('ouvert : ' + (appli ? 'depuis l’icône (appli)' : 'dans le navigateur') + (HAUT !== window ? ' · dans le jeu' : ' · seule') + ' · réseau ' + (navigator.onLine ? 'oui' : 'NON') + (navigator.connection && navigator.connection.effectiveType ? ' ' + navigator.connection.effectiveType : ''));
+  note('ua : ' + ua.slice(0, 150));
+  var c = navigator.serviceWorker && navigator.serviceWorker.controller;
+  note('service qui tient la page : ' + (c ? c.scriptURL.replace(location.origin, '') + ' (' + c.state + ')' : 'aucun'));
+}
+
+/* ---------- les films ---------- */
+function lancerFilm(url, lire) {   // (à appeler DANS le toucher quand on veut que le toucher compte)
+  var v = document.createElement('video'), ev = [];
+  v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.playsInline = true; v.preload = 'auto'; v.loop = true;
+  ['loadedmetadata', 'loadeddata', 'canplay', 'canplaythrough', 'playing', 'stalled', 'suspend', 'waiting', 'pause', 'error'].forEach(function (n) { v.addEventListener(n, function () { if (ev.indexOf(n) < 0) ev.push(n); }); });
+  v.style.cssText = 'position:fixed;right:4px;bottom:4px;width:64px;height:36px;opacity:.7;pointer-events:none;z-index:3';
+  document.body.appendChild(v);
+  v.src = url;
+  var o = { v: v, ev: ev, p: null };
+  if (lire) { try { o.p = v.play(); } catch (e) { o.p = Promise.reject(e); } }
+  return o;
+}
+function avance(v) { var t = v.currentTime; return pause(700).then(function () { return v.currentTime !== t; }); }
+function bilanFilm(nom, o, sansToucher) {
+  var debut = sansToucher ? pause(3000).then(function () { var s = 'sans rien demander, après 3 s : état ' + o.v.readyState + ' [' + o.ev.join(',') + '] · '; try { o.p = o.v.play(); } catch (e) { o.p = Promise.reject(e); } return s; }) : Promise.resolve('');
+  return debut.then(function (s) {
+    return borne(o.p, 4000).then(function (r) {
+      return pause(500).then(function () { return avance(o.v); }).then(function (a) {
+        note(nom + ' : ' + s + 'lecture ' + (r.bloque ? 'SANS RÉPONSE' : r.err ? 'REFUSÉE (' + r.err + ')' : 'acceptée') + ' · état ' + o.v.readyState + (a ? ' · le film avance' : ' · LE FILM N’AVANCE PAS') + ' [' + o.ev.join(',') + ']' + (o.v.error ? ' · erreur ' + o.v.error.code : ''));
+        return a;
+      });
+    });
+  });
+}
+
+/* ---------- le son ---------- */
+var AC = window.AudioContext || window.webkitAudioContext;
+function bip(c) { try { var o = c.createOscillator(), g = c.createGain(); g.gain.value = 0; o.connect(g); g.connect(c.destination); o.start(); } catch (e) {} }
+
+/* ---------- avant tout toucher ---------- */
+var FILM_PETIT = 'p3/impact-bouclier.mp4';
+var filmA = null;
+function avantToucher() {
+  var plante = null; try { plante = localStorage.getItem('e10-mesure-etape'); } catch (x) {}
+  contexte();
+  if (plante) note('⚠ la mesure d’avant s’est arrêtée pendant « ' + plante + ' » (page fermée ou plantée) : cette étape est sautée cette fois');
+  SAUTE = plante;
+  note('— avant tout toucher —');
+  filmA = lancerFilm(abs(FILM_PETIT), false);
+  var son = Promise.resolve();
+  if (AC) {
+    var c = new AC(), e0 = c.state;
+    son = borne(c.resume(), 1500).then(function (r) { note('son : état au départ « ' + e0 + ' » · reprise ' + (r.bloque ? 'sans réponse' : r.err ? 'refusée' : 'acceptée') + ' · état « ' + c.state + ' »'); try { c.close(); } catch (e) {} });
+  } else note('son : pas de moteur de son');
+  return son.then(function () { return bilanFilm('film', filmA, true); }).then(function () {
+    try { filmA.v.pause(); filmA.v.remove(); } catch (e) {}
+    dit('Prêt.'); BGO.disabled = false;
+  });
+}
+var SAUTE = null;
+
+/* ---------- après le toucher ---------- */
+var ctx = null, filmT = null, filmB = null, MAN = null, BOITE = null, CLES = null;
+function fichiers(page, ext) { return ((MAN && MAN.pages[page]) || []).filter(function (f) { return !ext || f[0].slice(-ext.length) === ext; }); }
+function mesurer() {
+  BGO.disabled = true; BGO.hidden = true; dit('Je mesure… ne touche à rien.');
+  /* (dans le toucher) */
+  var pSon = null;
+  if (AC) { ctx = new AC(); try { pSon = ctx.resume(); } catch (e) { pSon = Promise.reject(e); } bip(ctx); }
+  filmT = lancerFilm(abs(FILM_PETIT), true);
+  note('— avec un toucher —');
+  var suite = Promise.resolve();
+  if (ctx) suite = borne(pSon, 1500).then(function (r) { return pause(300).then(function () { note('son : reprise ' + mot(r) + ' · état « ' + ctx.state + ' »'); }); });
+  return suite.then(function () { return bilanFilm('film', filmT, false); })
+    .then(sonFerme).then(manifeste).then(boite).then(parService).then(reseau).then(verification).then(memoire).then(retourDePause)
+    .then(function () { etape(null); dit('Fini ! Copie le résultat et colle-le à Claude.'); BCOP.hidden = false; })
+    .catch(function (e) { note('ARRÊT : ' + (e && e.stack ? String(e.stack).slice(0, 300) : e)); dit('Arrêté. Copie quand même le résultat.'); BCOP.hidden = false; });
+}
+/* ce que la version de 20 h 45 faisait : un moteur de son fermé d'avance, des sons décodés dedans, rouvert plus tard */
+function sonFerme() {
+  if (!AC) return;
+  var c = new AC();
+  return borne(c.suspend(), 1500).then(function (r1) {
+    var e1 = c.state;
+    return borne(fetch(abs('p2/sons/alchChargeFeu.mp3') + '?e10dl=' + VERSION).then(function (r) { return r.arrayBuffer(); }), 8000).then(function (f) {
+      if (!f.v) return 'son introuvable (' + mot(f) + ')';
+      return borne(new Promise(function (ok, non) { var p = c.decodeAudioData(f.v, ok, non); if (p && p.then) p.then(ok, non); }), 4000).then(function (dd) { return 'décodage dans un moteur fermé ' + mot(dd); });
+    }).then(function (dec) {
+      return borne(c.resume(), 1500).then(function (r2) {
+        note('son fermé d’avance : fermeture ' + mot(r1) + ' (« ' + e1 + ' ») · ' + dec + ' · réouverture sans toucher ' + mot(r2) + ' (« ' + c.state + ' »)');
+        try { c.close(); } catch (e) {}
+      });
+    });
+  });
+}
+function manifeste() {
+  var t = maint();
+  return borne(fetch(abs('manifeste.json') + '?e10dl=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }), 12000).then(function (r) {
+    if (!r.v) { note('manifeste : ' + mot(r) + ' (' + d(t) + ')'); return; }
+    MAN = r.v; var n = 0, o = 0; Object.keys(MAN.pages).forEach(function (p) { MAN.pages[p].forEach(function (f) { n++; o += f[1]; }); });
+    note('manifeste : version ' + MAN.version + ' · ' + n + ' fichiers · ' + mo(o) + ' · reçu en ' + d(t));
+  });
+}
+function boite() {
+  note('— la boîte du téléphone —');
+  if (!window.caches) { note('pas de boîte (caches absent)'); return; }
+  var t = maint(), place = Promise.resolve();
+  if (navigator.storage && navigator.storage.estimate) place = borne(navigator.storage.estimate(), 5000).then(function (e) { if (e.v) note('place : ' + mo(e.v.usage || 0) + ' pris sur ' + mo(e.v.quota || 0)); else note('place : ' + mot(e)); });
+  return place.then(function () { t = maint(); return borne(caches.keys(), 8000); }).then(function (r) {
+    note('boîtes : ' + (r.v ? '[' + r.v.join(', ') + ']' : mot(r)) + ' (' + d(t) + ')');
+    t = maint(); return borne(caches.open('e10-fichiers'), 8000);
+  }).then(function (r) {
+    if (!r.v) { note('ouvrir la boîte : ' + mot(r) + ' (' + d(t) + ')'); return; }
+    BOITE = r.v; var t1 = maint();
+    return borne(BOITE.keys(), 15000).then(function (k) {
+      if (!k.v) { note('ouvrir : ' + d(t) + ' · liste des noms : ' + mot(k)); return; }
+      CLES = {}; k.v.forEach(function (q) { CLES[q.url] = 1; });
+      var parPage = [];
+      if (MAN) Object.keys(MAN.pages).sort().forEach(function (p) { var la = MAN.pages[p].filter(function (f) { return CLES[abs(f[0])]; }).length; parPage.push(p + ' ' + la + '/' + MAN.pages[p].length); });
+      note('ouvrir : ' + Math.round(t1 - t) + ' ms · ' + k.v.length + ' fichiers dedans (liste en ' + d(t1) + ')');
+      if (parPage.length) note('dedans : ' + parPage.join(' · '));
+      var restes = ['pont.js', '__index.json', 'index.html', 'polices/nunito-latin-900-normal.woff2'].filter(function (f) { return CLES[abs(f)]; });
+      note('restes de la version de 20 h 45 : ' + (restes.length ? restes.join(', ') : 'aucun'));
+      return lireDansBoite('un film moyen', choisir(4.3e6)).then(function () { return lireDansBoite('le plus gros film', choisir(1e9)); });
+    });
+  });
+}
+function choisir(vise) {   // (un film de la phase 3 présent dans la boîte, le plus près de la taille visée)
+  var l = fichiers('p3', '.mp4').filter(function (f) { return !CLES || CLES[abs(f[0])]; });
+  if (!l.length) l = fichiers('p3', '.mp4');
+  l.sort(function (a, b) { return Math.abs(a[1] - vise) - Math.abs(b[1] - vise); });
+  return l[0] || null;
+}
+function lireDansBoite(nom, f) {
+  if (!f || !BOITE) return Promise.resolve();
+  if (CLES && !CLES[abs(f[0])]) { note(nom + ' (' + f[0] + ') : pas dans la boîte'); return Promise.resolve(); }
+  var t = maint();
+  return borne(BOITE.match(abs(f[0])), 10000).then(function (r) {
+    if (!r.v) { note(nom + ' : trouver ' + (r.bloque || r.err ? mot(r) : 'ABSENT') + ' (' + d(t) + ')'); return; }
+    var t1 = Math.round(maint() - t), h = r.v.headers.get('x-e10-h');
+    return lireTout(r.v, 10000).then(function (o) {
+      var t2 = maint();
+      return borne(BOITE.match(abs(f[0])).then(function (r2) { return r2.blob(); }), 20000).then(function (b) {
+        note(nom + ' (' + f[0] + ') : trouvé en ' + t1 + ' ms · empreinte ' + (h === f[2] ? 'bonne' : h ? 'AUTRE' : 'absente') + ' · lu ' + debit(o) + ' · d’un bloc ' + (b.v ? mo(b.v.size) + ' en ' + d(t2) : mot(b)));
+      });
+    });
+  });
+}
+function parService() {
+  note('— par le service (le chemin du jeu) —');
+  if (!(navigator.serviceWorker && navigator.serviceWorker.controller)) { note('aucun service ne tient cette page'); return; }
+  var f = choisir(4.3e6); if (!f) { note('pas de film à demander'); return; }
+  if (CLES && !CLES[abs(f[0])]) { note(f[0] + ' n’est pas dans la boîte : pas demandé (il serait téléchargé)'); return; }
+  var t = maint();
+  return borne(fetch(abs(f[0])), 15000).then(function (r) {
+    if (!r.v) { note('film entier : ' + mot(r) + ' (' + d(t) + ')'); return; }
+    var t1 = Math.round(maint() - t);
+    return lireTout(r.v, 10000).then(function (o) { note('film entier (' + f[0] + ') : réponse en ' + t1 + ' ms (' + r.v.status + ') · lu ' + debit(o)); });
+  }).then(function () {
+    t = maint();
+    return borne(fetch(abs(f[0]), { headers: { Range: 'bytes=0-1' } }).then(function (r) { return r.arrayBuffer().then(function (b) { return r.status + ', ' + b.byteLength + ' octets'; }); }), 15000);
+  }).then(function (r) {
+    note('un petit morceau (comme un film lu par Safari) : ' + (r.v || mot(r)) + ' en ' + d(t));
+    t = maint();
+    return borne(fetch(abs(f[0]), { headers: { Range: 'bytes=1000000-1999999' } }).then(function (r) { return r.arrayBuffer().then(function (b) { return r.status + ', ' + b.byteLength + ' octets'; }); }), 15000);
+  }).then(function (r) { note('un morceau d’1 Mo au milieu : ' + (r.v || mot(r)) + ' en ' + d(t)); });
+}
+function reseau() {
+  note('— le réseau (sans la boîte) —');
+  var f = choisir(4.3e6); if (!f) { note('pas de film à demander'); return; }
+  var t = maint();
+  return borne(fetch(abs(f[0]) + '?e10dl=m' + Date.now(), { cache: 'no-store' }), 20000).then(function (r) {
+    if (!r.v) { note('film de ' + mo(f[1]) + ' : ' + mot(r) + ' (' + d(t) + ')'); return; }
+    var t1 = Math.round(maint() - t);
+    return lireTout(r.v, 15000).then(function (o) { note('film de ' + mo(f[1]) + ' : réponse en ' + t1 + ' ms · reçu ' + debit(o)); });
+  });
+}
+/* ce que le jeu en ligne fait à CHAQUE lancement : il demande à la boîte tous les fichiers du héros d'un coup, pour lire leur empreinte */
+function verification() {
+  note('— la vérification du lancement (tous les fichiers demandés d’un coup) —');
+  if (!BOITE || !MAN || !CLES) { note('sautée (pas de boîte ou pas de manifeste)'); return; }
+  if (SAUTE === 'vérification') { note('sautée : c’est là que la mesure d’avant s’est arrêtée'); return; }
+  var l = []; ['p1-pisteur', 'p2', 'p2-pisteur', 'p3', 'p4', 'cine'].forEach(function (p) { fichiers(p).forEach(function (f) { if (CLES[abs(f[0])]) l.push(f); }); });
+  if (!l.length) { note('sautée : la boîte est vide'); return; }
+  etape('vérification');
+  var t = maint(), bons = 0;
+  return borne(Promise.all(l.map(function (f) { return BOITE.match(abs(f[0])).then(function (r) { if (r && r.headers.get('x-e10-h') === f[2]) bons++; }); })), 60000).then(function (r) {
+    etape(null);
+    note(l.length + ' fichiers (' + mo(l.reduce(function (s, f) { return s + f[1]; }, 0)) + ') : ' + (r.bloque ? 'SANS RÉPONSE après 60 s (' + bons + ' vus)' : r.err ? 'ERREUR ' + r.err : bons + ' bons en ' + d(t)));
+  });
+}
+/* ce que la phase 3 fait : ses films gardés tous ensemble en mémoire, trois lus à la fois */
+function memoire() {
+  note('— les films de la phase 3 gardés en mémoire (comme le jeu) —');
+  var l = fichiers('p3', '.mp4').filter(function (f) { return CLES && CLES[abs(f[0])]; });
+  if (!l.length) { note('sauté : aucun film de la phase 3 dans la boîte'); return; }
+  if (SAUTE === 'films en mémoire') { note('sauté : c’est là que la mesure d’avant s’est arrêtée'); return; }
+  var parLeService = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+  etape('films en mémoire');
+  var t = maint(), i = 0, blobs = [], adr = [], total = 0, rate = 0, jalon = 40e6, lents = [];
+  function un() {
+    if (i >= l.length) return Promise.resolve();
+    var f = l[i++], t0 = maint();
+    var p = parLeService ? fetch(abs(f[0])).then(function (r) { return r.blob(); }) : BOITE.match(abs(f[0])).then(function (r) { return r.blob(); });
+    return borne(p, 30000).then(function (r) {
+      if (r.v) { blobs.push(r.v); adr.push(URL.createObjectURL(r.v)); total += r.v.size; if (maint() - t0 > 3000) lents.push(f[0].replace('p3/', '') + ' ' + Math.round((maint() - t0) / 100) / 10 + ' s'); }
+      else { rate++; note('  ' + f[0] + ' : ' + mot(r)); }
+      if (total >= jalon) { note('  ' + mo(total) + ' en mémoire après ' + d(t)); jalon += 40e6; etape('films en mémoire'); }
+      return un();
+    });
+  }
+  return Promise.all([un(), un(), un()]).then(function () {
+    note(blobs.length + ' films sur ' + l.length + ' · ' + mo(total) + ' en ' + d(t) + (parLeService ? ' (par le service)' : ' (boîte lue directement)') + (rate ? ' · ' + rate + ' RATÉS' : '') + (lents.length ? ' · lents : ' + lents.slice(0, 5).join(', ') : ''));
+    if (!adr.length) return;
+    filmB = lancerFilm(adr[adr.length - 1], true);
+    return bilanFilm('un film pris dans cette mémoire', filmB, false);
+  }).then(function () {
+    etape(null);
+    adr.forEach(function (u, k) { if (!filmB || filmB.v.src !== u) { try { URL.revokeObjectURL(u); } catch (e) {} } });
+    blobs = null;
+  });
+}
+/* le retour d'une pause : qu'est-ce qui marche encore ? */
+function retourDePause() {
+  note('— le retour d’une pause —');
+  dit('Quitte le jeu 5 secondes, puis reviens.');
+  var avant = {};
+  return new Promise(function (ok) {
+    var t0 = 0, lim = setTimeout(function () { document.removeEventListener('visibilitychange', f); ok(null); }, 120000);
+    function f() {
+      if (document.hidden) { if (!t0) { t0 = Date.now(); avant.son = ctx && ctx.state; avant.film = filmT && !filmT.v.paused; avant.filmB = filmB && !filmB.v.paused; } }
+      else if (t0) { clearTimeout(lim); document.removeEventListener('visibilitychange', f); ok(Date.now() - t0); }
+    }
+    document.addEventListener('visibilitychange', f);
+  }).then(function (duree) {
+    if (duree === null) { note('pas de pause faite (2 minutes d’attente)'); return; }
+    dit('Je mesure… ne touche à rien.');
+    var tout = 'pause de ' + Math.round(duree / 100) / 10 + ' s · juste au retour : son « ' + (ctx ? ctx.state : '—') + ' » (avant « ' + avant.son + ' ») · film ' + (filmT.v.paused ? 'ARRÊTÉ' : 'en lecture') + (filmB ? ' · film en mémoire ' + (filmB.v.paused ? 'ARRÊTÉ' : 'en lecture') : '');
+    return pause(1200).then(function () { return avance(filmT.v); }).then(function (a) {
+      note(tout); note('1 s après, sans rien faire : son « ' + (ctx ? ctx.state : '—') + ' » · film ' + (a ? 'avance' : 'N’AVANCE PAS'));
+      return ctx ? borne(ctx.resume(), 2000) : { v: 1 };
+    }).then(function (r) {
+      var s = 'relancés sans toucher : son ' + mot(r) + ' (« ' + (ctx ? ctx.state : '—') + ' »)';
+      var p; try { p = filmT.v.play(); } catch (e) { p = Promise.reject(e); }
+      return borne(p, 3000).then(function (r2) { return avance(filmT.v).then(function (a) { note(s + ' · film ' + mot(r2) + (a ? ', il avance' : ', IL N’AVANCE PAS')); }); });
+    }).then(function () {
+      var t = maint(); if (!(navigator.serviceWorker && navigator.serviceWorker.controller)) return note('par le service : aucun service');
+      return borne(fetch(abs('p2/sons/alchChargeFeu.mp3')).then(function (r) { return r.arrayBuffer(); }), 8000).then(function (r) { note('un fichier par le service : ' + mot(r) + ' en ' + d(t)); });
+    }).then(function () {
+      var t = maint(); return borne(fetch(abs('p2/sons/alchChargeFeu.mp3') + '?e10dl=r' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.arrayBuffer(); }), 8000).then(function (r) { note('un fichier par le réseau : ' + mot(r) + ' en ' + d(t)); });
+    }).then(function () {
+      if (!window.caches) return;
+      var t = maint(); return borne(caches.open('e10-fichiers').then(function (c) { return c.match(abs('p2/sons/alchChargeFeu.mp3')); }).then(function (r) { return r ? r.arrayBuffer() : null; }), 8000).then(function (r) { note('un fichier dans la boîte : ' + (r.v === null ? 'absent' : mot(r)) + ' en ' + d(t)); });
+    }).then(function () {
+      var o = lancerFilm(abs(FILM_PETIT) + '?v=' + Date.now(), true);
+      return bilanFilm('un film neuf, sans toucher', o, false).then(function () { try { o.v.pause(); o.v.remove(); } catch (e) {} });
+    }).then(function () {
+      dit('Encore un toucher, pour finir.');
+      BENCORE.hidden = false;
+      return new Promise(function (ok) {
+        var lim = setTimeout(function () { BENCORE.hidden = true; note('dernier toucher : pas fait'); ok(); }, 60000);
+        BENCORE.onclick = function () {
+          clearTimeout(lim); BENCORE.hidden = true;
+          var pS = null, pF; if (ctx) { try { pS = ctx.resume(); } catch (e) { pS = Promise.reject(e); } }
+          try { pF = filmT.v.play(); } catch (e) { pF = Promise.reject(e); }
+          borne(pS, 2000).then(function (r) {
+            return borne(pF, 3000).then(function (r2) { return pause(300).then(function () { return avance(filmT.v); }).then(function (a) {
+              note('relancés avec un toucher : son ' + mot(r) + ' (« ' + (ctx ? ctx.state : '—') + ' ») · film ' + mot(r2) + (a ? ', il avance' : ', IL N’AVANCE PAS'));
+            }); });
+          }).then(ok);
+        };
+      });
+    });
+  });
+}
+
+/* ---------- copier, revenir, remettre à zéro ---------- */
+BCOP.onclick = function () {
+  var t = L.join('\n');
+  function vieux() { var z = document.createElement('textarea'); z.value = t; z.style.cssText = 'position:fixed;left:0;top:0;width:10px;height:10px;opacity:.01'; document.body.appendChild(z); z.focus(); z.select(); try { z.setSelectionRange(0, t.length); } catch (e) {} var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} z.remove(); return ok; }
+  var fin = function (ok) { BCOP.textContent = ok ? '✔ Copié' : 'Pas copié : fais une photo'; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { fin(true); }, function () { fin(vieux()); });
+  else fin(vieux());
+};
+$('aRetour').onclick = function (e) { if (HAUT !== window) { e.preventDefault(); HAUT.location.reload(); } };
+var sur = false;
+$('bZero').onclick = function () {
+  if (!sur) { sur = true; this.textContent = 'Sûr ? Oui, tout effacer'; return; }
+  var b = this; b.disabled = true; note('— remise à zéro —');
+  var p = Promise.resolve();
+  if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) p = borne(navigator.serviceWorker.getRegistrations(), 6000).then(function (r) {
+    return Promise.all((r.v || []).filter(function (g) { return /\/enquete10\/$/.test(new URL(g.scope).pathname); }).map(function (g) { return borne(g.unregister(), 6000).then(function (x) { note('service retiré : ' + mot(x)); }); }));
+  });
+  p.then(function () { return window.caches ? borne(caches.delete('e10-fichiers'), 20000) : { v: false }; }).then(function (r) {
+    note('boîte effacée : ' + (r.v === true ? 'oui' : r.v === false ? 'elle était vide' : mot(r)));
+    try { Object.keys(localStorage).filter(function (k) { return /^e10-/.test(k) && k !== 'e10-mesure'; }).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+    dit('Effacé. Retourne au jeu.'); b.textContent = '✔ Effacé';
+  });
+};
+BGO.onclick = mesurer;
+avantToucher().catch(function (e) { note('ARRÊT (avant le toucher) : ' + e); dit('Prêt.'); BGO.disabled = false; });
+})();
+</script>
+</body>
+</html>
