@@ -31,6 +31,7 @@ details{margin-top:22px;color:#cbbfd6}
 <button class="jaune" id="bEncore" hidden>▶ Encore un toucher</button>
 <button class="jaune" id="bCopier" hidden>📋 Copier</button>
 <button class="gris" id="bReparer" hidden>🩹 Réparer les fichiers abîmés</button>
+<button class="gris" id="bReprise"></button>
 <p><a href="./" id="aRetour">← Retour au jeu</a></p>
 <pre id="j"></pre>
 <details><summary>Remise à zéro</summary>
@@ -40,7 +41,7 @@ details{margin-top:22px;color:#cbbfd6}
 <script>
 (function () {
 'use strict';
-var VERSION = 'm2';
+var VERSION = 'm3';
 var $ = function (i) { return document.getElementById(i); };
 var J = $('j'), ETAT = $('etat'), BGO = $('bGo'), BENCORE = $('bEncore'), BCOP = $('bCopier');
 var L = [];
@@ -94,6 +95,7 @@ function contexte() {
   note('ua : ' + ua.slice(0, 150));
   var c = navigator.serviceWorker && navigator.serviceWorker.controller;
   note('service qui tient la page : ' + (c ? c.scriptURL.replace(location.origin, '') + ' (' + c.state + ')' : 'aucun'));
+  note('essai « retour de pause » (🧪) : ' + (repriseAllumee() ? 'ALLUMÉ' : 'éteint'));
 }
 
 /* ---------- les films ---------- */
@@ -451,6 +453,20 @@ $('bReparer').onclick = function () {
     b.textContent = '✔ ' + ok + ' enlevés'; 
   });
 };
+/* (10 déc., 0 h 17 — Romain : « Ok, vas-y, lance ») l'essai du retour de pause, seulement sur CE téléphone : « e10-reprise » = 1.
+   La coquille (index.html) et le pont de chaque page (pont.js) relancent alors le son et les films quand on revient dans le jeu.
+   Toucher allume ou éteint, puis le jeu se recharge (pour que tout le prenne). */
+function repriseAllumee() { try { return localStorage.getItem('e10-reprise') === '1'; } catch (x) { return false; } }
+function majReprise() {
+  $('bReprise').textContent = repriseAllumee() ? '🧪 Essai « retour de pause » : ALLUMÉ — toucher pour l’éteindre' : '🧪 Essai « retour de pause » : éteint — toucher pour l’allumer';
+}
+$('bReprise').onclick = function () {
+  var b = this; b.disabled = true;
+  try { if (repriseAllumee()) localStorage.removeItem('e10-reprise'); else localStorage.setItem('e10-reprise', '1'); } catch (x) {}
+  majReprise(); dit(repriseAllumee() ? 'Essai allumé. Le jeu redémarre…' : 'Essai éteint. Le jeu redémarre…');
+  setTimeout(function () { try { HAUT.location.reload(); } catch (x) { location.reload(); } }, 900);
+};
+majReprise();
 BGO.onclick = mesurer;
 avantToucher().catch(function (e) { note('ARRÊT (avant le toucher) : ' + e); dit('Prêt.'); BGO.disabled = false; });
 })();

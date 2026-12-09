@@ -1,5 +1,29 @@
 # L'enquête 10 en vrai — l'interface finale (8 décembre 2026)
 
+**10 déc., 0 h 50 — EN LIGNE (`main` `da195a0`), ÉTEINT SAUF SUR L'IPHONE DE ROMAIN : l'essai « retour de pause ».** La mesure de Romain
+(0 h 11, `claude/mesure-iphone-10-decembre.md` du projet) a prouvé que, quand on quitte le jeu quelques secondes, l'iPhone met le son en
+« interrupted » et arrête les films, que rien ne repart seul, et qu'une relance par le code (même sans toucher) fait tout repartir.
+Romain, 0 h 17 : « Ok, vas-y, lance » (puis « Et après, tu publies »). Ce qui change (trois fichiers de la coquille, **hors du manifeste :
+rien à retélécharger**, la version reste `e41c11bdbf7a`) :
+- `src/pont.js` (bloc « LE RETOUR D'UNE PAUSE ») : seulement si `localStorage['e10-reprise'] === '1'`. Il note ce que la page décide
+  elle-même (`suspend` / `resume` / `close` de ses moteurs de son, `play` / `pause` de ses films) ; au retour (`visibilitychange`,
+  `pageshow`, puis 0,4 / 1,2 / 2,5 / 5 s après, et au premier toucher en secours), il relance chaque moteur de son « interrupted » ou
+  « suspended » qui avait tourné et que la page n'a pas mis en pause, et chaque film arrêté PAR LE TÉLÉPHONE (il jouait au départ, ou
+  son arrêt n'est pas venu de la page et date du départ, ± 2 s). Rien n'attend la réponse. Les pages qui se mettent en pause d'elles-mêmes
+  (le Barde, le Sage, Raban tout seul) gardent leur pause et leur bouton « Reprendre ». Journal : `E10P.journal` (« reprise (…) : sons n · films n »).
+- `src/index.html` : avec l'essai allumé, la clé devient 🧪🔧 ; au retour, le son des cinématiques est relancé et le pont de la page prévenu.
+- `src/mesure.html` (m3) : le bouton gris « 🧪 Essai « retour de pause » » allume ou éteint l'essai sur CE téléphone, puis recharge le jeu ;
+  la mesure dit s'il est allumé. « Tout effacer » l'éteint aussi (clé `e10-`).
+- Essai : `essais/reprise.py [heros] [quatre|seul] [phase] [eteint]` (le téléphone imité : la page cachée, ses films arrêtés et son son
+  coupé par les vraies fonctions d'un autre cadre, puis le retour, deux fois — coupé après puis avant que la page se sache cachée).
+  TOUT BON : Barde seul phase 2, Barde à quatre phase 3 (Raban), « eteint » (le défaut est toujours là, rien de branché) ; phase 1 du
+  Barde : sa propre pause garde son son arrêté (voulu), seul son petit son muet en boucle repart.
+- **Ce qui reste** : l'essai de Romain sur son iPhone ; s'il est bon, allumer pour tout le monde (enlever la condition `e10-reprise` dans
+  `pont.js` et `index.html`). Le point (b) de la passation (« ne jamais attendre le son avant un toucher ») : rien à changer dans la version
+  en ligne (aucun adaptateur n'attend `resume()` ; `ponts/essai.js` a sa porte de sortie à 40 s) — à tenir le jour où la branche
+  `brumeval-e10-chargement` revient. Les fichiers de la phase 1 absents de la boîte de Romain : normal, il partait de la phase 2
+  (`demarrer()` ne télécharge que les phases à partir de celle choisie).
+
 **9 déc., 22 h 30 — ⚠ À LIRE D'ABORD : le chargement n'a PAS été refait.** Une réparation mise en ligne à 20 h 45 (index de la boîte, `pont.js`
 qui lisait la boîte lui-même, polices dans le site, GO lancé derrière l'écran, textes enlevés, « Tourne ton téléphone ») a bloqué les phases
 2 et 3 sur l'iPhone de Romain : elle est retirée (`main` `10eae7d`), et ce dossier est revenu à son état de 20 h 10 (`61351b5`). Tout ce

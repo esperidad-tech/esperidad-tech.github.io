@@ -437,7 +437,11 @@ var Son = (function () {
     o.type = 'sawtooth'; o.frequency.value = 42; f.type = 'lowpass'; f.frequency.value = 150; o.connect(f); f.connect(g); g.connect(maitre);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.3, t + d * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.start(t); o.stop(t + d + 0.1); }
   function eclat(v) { if (!ac) return; var t = ac.currentTime; [523, 784, 1046].forEach(function (fr, i) { var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = fr; o.connect(g); g.connect(maitre); env(g, t + i * 0.04, 0.02, (v || 0.25) / 3, 1.4); o.start(t + i * 0.04); o.stop(t + 1.7); }); }
-  return { ouvrir: ouvrir, boum: boum, choc: choc, souffle: souffle, grondement: grondement, eclat: eclat };
+  function relancer() {   // (10 déc. : au retour d'une pause, sans jamais attendre la réponse ; ne crée rien s'il n'y a pas encore de son)
+    if (!ac || ac.state === 'running' || ac.state === 'closed') return;
+    try { var r = ac.resume(); if (r && r.catch) r.catch(function () {}); } catch (x) {}
+  }
+  return { ouvrir: ouvrir, relancer: relancer, boum: boum, choc: choc, souffle: souffle, grondement: grondement, eclat: eclat };
 })();
 
 /* ---------- les cinématiques 2D, LÉGÈRES (« vite fait en 2D, un truc un peu pourri » ; 18 h 47 : « légère, qui prend pas de place ») ----------
@@ -546,7 +550,23 @@ var Cine = (function () {
   }
   return { jouer: jouer, cacher: cacher, rideau: rideau, charger: charger, voir: voir, get enCours() { return enCours; } };
 })();
-window.E10 = { E: E, Cine: Cine, pontDe: pontDe };
+/* ---------- (10 déc., la mesure de Romain) le retour d'une pause — ESSAI ----------
+   Seulement sur un téléphone où « e10-reprise » vaut 1 (le 🔧 → 🧪 : la clé devient 🧪🔧). Au retour : le son des cinématiques est
+   relancé, et la page du combat est prévenue (son pont relance ses sons et ses films : voir pont.js). Rien n'attend la réponse. */
+var REPRISE = false; try { REPRISE = localStorage.getItem('e10-reprise') === '1'; } catch (x) {}
+if (REPRISE) {
+  $('bMesure').textContent = '🧪🔧';
+  var tReprise = [];
+  var revenir = function (pourquoi) {
+    if (document.hidden) return;
+    tReprise.forEach(clearTimeout); tReprise = [];
+    Son.relancer(); [400, 1200, 2500].forEach(function (t) { tReprise.push(setTimeout(Son.relancer, t)); });
+    var P = pontDe(E.cadre); try { if (P && P.reprise && P.reprise.retour) P.reprise.retour('coquille ' + pourquoi); } catch (x) {}
+  };
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) revenir('retour'); });
+  addEventListener('pageshow', function (e) { if (e.persisted) revenir('pageshow'); });
+}
+window.E10 = { E: E, Cine: Cine, pontDe: pontDe, revenir: REPRISE ? revenir : null };
 })();
 </script>
 </body>
