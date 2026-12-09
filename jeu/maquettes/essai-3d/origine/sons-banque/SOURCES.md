@@ -72,3 +72,15 @@ la page, sans compte) ». Le nom du son d'origine est gardé pour chaque fichier
 - **Les pas** : « RPG sounds » de Kenney Vleugels (CC0, sa licence est dans le lot) — https://opengameart.org/content/50-rpg-sound-effects
   (`RPGsounds_Kenney.zip`, 0,7 Mo). Les dix pas sont gardés : `brut/kenney-footstep00.flac` … `09`. Héros de devant : 05, 07, 08, 02
   (`site/sons/pas*.mp3`) ; le Pisteur : 04, 09, 06, 00 (`combat-pisteur-3d/sons/pas-1…4.mp3`, `combat-pisteur-3d/outils/pas_pisteur.py`).
+
+## 6. Pris le 9 décembre à 20 h (le sort et le soin de chaque héros contre Raban ; les pas du Pisteur) — tous CC0
+
+| Fichier dans `brut/` | Page | Sert à |
+|---|---|---|
+| `paveroux-bow-drawn` | https://freesound.org/people/Paveroux/sounds/490556/ (Freesound, CC0, l'écoute de la page) | le Pisteur bande son arc |
+| `saturdaysoundguy-longbow-release` | https://freesound.org/people/saturdaysoundguy/sounds/394179/ (Freesound, CC0) | la corde qui claque |
+| `ali6868-bow-release` | https://freesound.org/people/Ali_6868/sounds/384917/ (Freesound, CC0) | en réserve |
+| `theshuggie-footsteps-carpet` | https://freesound.org/people/theshuggie/sounds/371017/ (Freesound, CC0) | les pas du Pisteur sur le tapis |
+| `bart-step-cloth-1…4` | https://opengameart.org/content/footsteps-leather-cloth-armor (CC0 ou OGA-BY 3.0 au choix : CC0 pris) | ses chaussons (furtif) |
+| `kenney-cloth1…4` | https://opengameart.org/content/50-rpg-sound-effects (Kenney, CC0) | ses bandages |
+| `jeanliu-*` (flèche, carquois, fiole qu'on remplit, bouchon, whoosh) | https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx (Jean Liu, CC0) | l'arc, l'Alchimiste |

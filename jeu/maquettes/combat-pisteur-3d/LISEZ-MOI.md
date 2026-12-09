@@ -1,5 +1,16 @@
 # Le combat du Pisteur en 3D (enquête 10, phase 1) — 2 décembre
 
+**9 déc., 20 h 30 — SES PAS : LE TAPIS, LES CHAUSSONS, MOITIÉ MOINS FORT (en ligne dans l'enquête 10, phases 1 et 2 ; PAS ENCORE ÉCOUTÉ)** —
+Romain, 19 h 53 : « en fonction de là où il marche […] soit c'est de la pierre, soit c'est un tapis […] ils changent de bruit quand ils marchent
+sur le tapis […] quand il est en mode furtif, qu'il ait un bruit de chaussons […] vraiment tout étouffé, un tout petit bruit. Et […] réduire par
+2 le son de quand il n'est pas en furtif. »
+- `src/pas.js` : trois lots (`pas-` la pierre, `pas-t` le tapis, `pas-c` les chaussons ; `outils/pas_pisteur.py`) ; `FORCE` course 0,5 et marche
+  0,35 (la moitié) ; furtif : les chaussons, × 0,3, coupés au-dessus de 900 Hz ; `surTapis(x, y)` : le long tapis rouge et le tapis rond de la
+  salle de la phase 1, **repérés à l'œil sur la peinture** (`TAPIS`, en parts de l'image ; la caméra de `pisteur/salle.json`) — les bords sont
+  à un demi-pas près. La phase 2 (le temple) n'a AUCUN tapis (tout en marbre) : `typeof PH2` → toujours la pierre (dit à Romain).
+- `site/jeu.js` refait ici et dans `phase2-pisteur` ; `site/combat3d.js` remis de git (toujours le moteur validé). `enquete10/assembler.py` :
+  les nouvelles empreintes. Essais : `tests/pas.py` (TOUT EST BON), `enquete10/essais/parcours.py pisteur seul 1` (TOUT BON).
+
 **9 déc., 13 h 30 — LES BRUITS DE PAS DU PISTEUR (en ligne dans l'enquête 10, phases 1 et 2)** — Romain, 12 h 57 : « tu mets aussi la phase 1
 du pisteur, la phase 2 du pisteur. Tu mets aussi les bruits de pas pour lui, tu lui fabriques ses bruits de pas à lui. »
 - `src/pas.js` (ajouté à la fin de `jeu.js` par `construire.py`, ici et dans `phase2-pisteur`) : un vrai pas chaque fois qu'un de ses pieds se

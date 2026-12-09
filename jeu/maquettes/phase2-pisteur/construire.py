@@ -179,7 +179,8 @@ def copie(a, b):
     if not os.path.exists(b) or os.path.getmtime(b) < os.path.getmtime(a) or os.path.getsize(a) != os.path.getsize(b): shutil.copy2(a, b)
 for f in ['fond.jpg', 'prof.png', 'anim.png', 'portes.png', 'sol.png']: copie(os.path.join(SALLE, f), os.path.join(SITE, 'temple', f))
 os.makedirs(os.path.join(SITE, 'sons'), exist_ok=True)   # (9 déc.) les quatre vrais pas du Pisteur
-for i in range(1, 5): shutil.copy2(os.path.join(C3D, 'sons', 'pas-%d.mp3' % i), os.path.join(SITE, 'sons', 'pas-%d.mp3' % i))
+for p in ('pas-', 'pas-t', 'pas-c'):   # (pierre, tapis — pas de tapis dans le temple, gardé pour que la page ne cherche rien en vain —, chaussons)
+    for i in range(1, 5): shutil.copy2(os.path.join(C3D, 'sons', '%s%d.mp3' % (p, i)), os.path.join(SITE, 'sons', '%s%d.mp3' % (p, i)))
 os.makedirs(os.path.join(SITE, 'temple', 'feu'), exist_ok=True)
 for f in ['feu.mp4', 'feu.webm', 'feu-ref.jpg']: copie(os.path.join(SALLE, 'feu', f), os.path.join(SITE, 'temple', 'feu', f))
 # (8 déc.) la bataille dehors : les voix de Grosbec et des sorts de la page de ceux de devant (src/phase2.js, DEHORS : la liste)

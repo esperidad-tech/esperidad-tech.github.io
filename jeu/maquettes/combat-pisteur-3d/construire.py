@@ -144,7 +144,8 @@ def copie(a, b):
     if not os.path.exists(b) or os.path.getmtime(b) < os.path.getmtime(a) or os.path.getsize(a) != os.path.getsize(b): shutil.copy2(a, b)
 os.makedirs(os.path.join(SITE, 'pisteur'), exist_ok=True)
 os.makedirs(os.path.join(SITE, 'sons'), exist_ok=True)   # (9 déc.) ses quatre vrais pas (outils/pas_pisteur.py)
-for i in range(1, 5): shutil.copy2(os.path.join(ici, 'sons', 'pas-%d.mp3' % i), os.path.join(SITE, 'sons', 'pas-%d.mp3' % i))
+for p in ('pas-', 'pas-t', 'pas-c'):   # (les pas sur la pierre, sur le tapis, et les chaussons du mode furtif)
+    for i in range(1, 5): shutil.copy2(os.path.join(ici, 'sons', '%s%d.mp3' % (p, i)), os.path.join(SITE, 'sons', '%s%d.mp3' % (p, i)))
 for f in ['fond.jpg', 'prof.png', 'anim.png', 'portes.png', 'sol.png']: copie(os.path.join(E3, 'site', 'pisteur', f), os.path.join(SITE, 'pisteur', f))
 for f in os.listdir(os.path.join(E3, 'site')):
     if f == 'pisteur.json' or re.match(r'p-.*\.json$', f): copie(os.path.join(E3, 'site', f), os.path.join(SITE, f))
