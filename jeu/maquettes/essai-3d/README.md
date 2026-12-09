@@ -1,5 +1,15 @@
 # Essai en vraie 3D — le Barde sur la place de nuit, le Pisteur dans sa salle de la phase 1 (27-28 novembre)
 
+**⚠ 9 déc., 21 h — UN PETIT AJOUT VENU DE L'ENQUÊTE 10 (`src/main.js`, `site/essai3d.js` reconstruit : `abb9469d0ad6…`)** — Romain,
+18 h 47 : « quand j'appuie sur Go, c'est pas instantané […] ce que tu peux faire, c'est déjà lancer le jeu et ensuite tu viens coller ce
+message dessus ». Dans `main.js` : `demarrerCombat(tiers, sansRecharger, enAttente)` — avec `enAttente`, le combat est lancé pour de bon
+(ses réglages, sa vie, son premier tiers, ses barres) mais RETENU (`P2.attente` : `avancerCombat` ne fait rien, pas de son de début) ;
+`partirCombat()` le lâche (l'heure commune part de là, la musique, « Approchez… ») ; `amorcerFilm` et l'écoute des touchers tiennent
+compte de `P2.attente` ; `partirCombat` et `filmPret` sont donnés dans `window.__essai`. **Rien ne change quand on joue la page seule**
+(personne n'y passe `enAttente`) ; c'est l'adaptateur de l'enquête 10 (`jeu/enquete10/src/ponts/essai.js`) qui s'en sert : le combat
+est lancé derrière l'écran « 3, 2, 1… GO ! », et GO ne fait plus que le lâcher. La page Claude de l'essai n'a pas été republiée (pas
+besoin) : à sa prochaine publication, elle aura cet ajout. Avant de toucher au départ du combat : lire `jeu/enquete10/LISEZ-MOI.md`.
+
 Pourquoi : Romain trouve les combats « bricolés » sur grand écran (fond flou, héros en image
 plate qui ne prend pas la lumière, trop peu de poses). Cet essai teste une autre façon de faire,
 à la manière des vieux Resident Evil / Final Fantasy VII :

@@ -1,5 +1,101 @@
 # L'enquête 10 en vrai — l'interface finale (8 décembre 2026)
 
+**9 déc., 21 h — LES CHARGEMENTS QUI NE COINCENT PLUS, LE GO INSTANTANÉ (LE JEU LANCÉ DERRIÈRE L'ÉCRAN), PLUS DE TEXTES D'EXPLICATION,
+« TOURNE TON TÉLÉPHONE » — EN LIGNE (`main`, commit `@@MAIN@@`) — PAS ENCORE REJOUÉ PAR ROMAIN**
+Romain, 18 h 47, à la voix : « j'ai des problèmes dans le chargement. Ça bloque au chargement. Ça arrive assez souvent […] il faut que tu
+règles vraiment ce souci » ; « Quand on fait le Go ensemble […] pour lancer la phase 2 […] quand j'appuie sur Go, c'est pas instantané
+[…] ce que tu peux faire, c'est déjà lancer le jeu et ensuite tu viens coller ce message dessus […] dès qu'on appuie, au moins, il y ait
+0 seconde d'attente » ; « j'aimerais qu'on enlève tout ce qui est écriture de tutoriel dans tous les jeux. Je pense surtout à la phase 1,
+au jeu du Barde […] Dans le jeu de l'alchimiste […] Enlève-moi aussi tous les textes écrits de Gros bec. Comme ça fera un peu de place.
+Pour le sage aussi […] Sauf pour les sorts […] à chaque fois qu'on prend un parchemin. Ça, c'était bien […] à l'enquête 10, ils
+connaissent tous les jeux ». 18 h 49 : « j'aimerais bien que tu dises qu'il faut tourner le téléphone en mode paysage avant que le jeu se
+lance. Que ça soit dans un menu pour prévenir que le prochain jeu sera en paysage. »
+
+### 1. Les chargements
+**La cause n'est pas prouvée** (ça ne coince pas sur la machine, et Romain n'a pas dit à quelle phase ni sur quel appareil). Ce qui a été
+trouvé en cherchant, et corrigé — tout ce qui pouvait attendre pour toujours a maintenant une limite et se relance SEUL :
+- **400 lectures d'un coup à chaque lancement** : pour savoir ce que la boîte de la tablette contenait déjà, la coquille relisait CHAQUE
+  fichier gardé (les 300 Mo passaient par la mémoire, juste avant de charger le combat). Mesuré dans le moteur de Safari (Playwright
+  WebKit) : + 350 Mo, puis 960 Mo au moment du GO de la phase 1. Maintenant : la liste des noms (`keys()`) et un petit index des empreintes
+  gardé dans la boîte (`__index.json`) — plus aucun fichier relu (700 Mo au même moment). La première fois avec cette version, l'index
+  est refait une fois, deux fichiers à la fois (`reconstruireIndex`).
+- **Le pont redemandé au réseau à chaque phase** : `pont.js` et `ponts/*.js` étaient « toujours redemandés au serveur », en tête de chaque
+  page de combat — un wifi qui hésite à ce moment-là, et la page restait blanche. Ils sont maintenant dans le manifeste (groupes
+  `coquille` et `ponts`), donc dans la boîte. Seuls `index.html` et `manifeste.json` vont au réseau (5 s au plus dans `sw.js`, puis la
+  copie de la boîte).
+- **Les polices demandées à Google** par six pages sur huit et par la coquille (une feuille de style en tête : tant qu'elle ne répond
+  pas, la page n'affiche rien et ses programmes attendent). Elles sont dans le site (`src/polices/`, 17 fichiers, 0,35 Mo, licence OFL,
+  prises dans les paquets `@fontsource/*`) ; `assembler.py` remplace les liens par des `@font-face` écrits dans la page
+  (`polices_locales`, et la marque `<!--POLICES …-->` de la coquille). **Plus aucune demande hors du site.**
+- **Le téléchargement** (`telecharger`, `lireFichier`) : un fichier dont plus rien ne vient pendant 12 s est abandonné et redemandé (cinq
+  essais ; avant : attente sans fin) ; sa taille est vérifiée ; le manifeste : 8 s, trois essais, puis celui de la boîte ; la boîte qui ne
+  s'ouvre pas (son service qui ne s'installe pas) : 12 s, puis on continue sans son service ; tout immobile 40 s : il repart de lui-même
+  (trois fois) ; une erreur : trois reprises toutes seules avant de laisser « Réessayer ».
+- **Dans chaque page** (`pont.js`) : chaque `fetch` de la page lit droit dans la boîte (sans passer par le « service worker ») et le
+  fichier est lu en entier avant d'être donné à la page ; 8 s sans un octet : relu, une fois par la boîte puis par le réseau, quatre
+  essais (`lireSolide`) ; une image qui ne vient pas en 10 s est redemandée (`suivreImage`).
+- **Une page qui ne bouge plus** (`coince`) : rechargée UNE fois toute seule (« Ça coince un peu… On réessaie tout seul. »), et le bouton
+  « Réessayer » seulement si elle recoince. Chaque adaptateur dit sa patience (`patience` : 20 s par défaut, 45 s pour la phase 2, 30 s
+  pour le Pisteur et la phase 3) et ce qu'il attend (`diag`).
+- **Le temps « vivant »** (`VIE`, dans la coquille et le pont) : toutes ces gardes comptent le temps passé à ATTENDRE, pas celui où la
+  tablette travaille (une page qui déplie un gros modèle pendant 6 s n'est pas coincée). Sans ça, dans le moteur de Safari, 23 fichiers
+  étaient relus pour rien pendant le chargement de la phase 2.
+- **Le dernier souci est gardé** (`souci`, `localStorage` « e10-soucis ») et écrit en tout petit, gris, au bas de l'accueil
+  (« dernier souci : 9/12 20 h 12 — phase 2 · 98 % · base 111111 · films 15/16 · … »). **Si Romain dit que ça recoince : lui demander
+  une photo de cette ligne** (et de l'écran figé) — c'est ce qui dira enfin où.
+- Au passage : la phase 2 arrive à son écran GO en 13 s sur la machine (40 s avant).
+
+### 2. Le GO instantané : le jeu est lancé derrière l'écran
+Avant, TOUT se faisait dans le toucher de GO : les films débloqués (une vingtaine, lancés et arrêtés d'un coup), le son réveillé — pour
+le Pisteur, son moteur de son fabriqué à ce moment-là —, le combat créé. Maintenant (`pont.js` : `suivre`, `go` ; `adaptateur.armer`,
+`arme`, `partir`) :
+- quand la page est prête, **son combat est lancé derrière l'écran « 3, 2, 1… GO ! », retenu** ; l'écran est un voile (on voit le jeu
+  derrière) ; pendant la demi-seconde où il se lance, le bouton GO tourne ;
+- **le son reste fermé jusqu'au GO** (phases 2, 3, 4) : le moteur de son de la page est arrêté dès sa création et ses réveils sont
+  retenus (`sonFerme`, `P.ouvrirSon`) — la musique et la voix demandées par le jeu lancé d'avance attendent, et partent au toucher ;
+- **GO ne fait plus que lâcher** : phase 2 de ceux de devant, `partirCombat()` de l'essai (ajouté dans `essai-3d/src/main.js` :
+  `demarrerCombat(tiers, true, enAttente)`, `P2.attente` — rien ne change pour la page d'essai seule) ; phase 2 du Pisteur, sa propre
+  pause (`enPause`) levée, `p2Go0()` ; phase 3, son GO jaune touché (`jaune()`), et `caler()` en mode tout seul ;
+- **les films** sont essayés SANS toucher pendant le chargement (permis pour un film muet sur la plupart des appareils) ; si l'appareil
+  refuse (iPhone ou iPad en mode économie d'énergie), un premier écran avec un seul bouton jaune ▶ donne ce toucher, puis l'écran GO
+  (`P.debloquer`, `P.refus`, état `toucher`) — c'est le seul cas où l'on touche deux fois, et ce n'est plus le même bouton.
+- La phase 1 n'a pas de GO commun : rien de changé (son ▶). La toute fin (phase 4) est légère : rien à lancer d'avance.
+
+### 3. Plus de textes d'explication (dans l'enquête 10 seulement)
+Les pages des combats ne sont PAS changées dans leurs dossiers (leurs pages d'essai gardent leurs textes) : `assembler.py` retouche la
+copie (`RETOUCHES` : chaque morceau doit s'y trouver exactement une fois, sinon l'assemblage s'arrête) et l'adaptateur décide.
+- **Barde** (`ponts/barde.js`, `E10_TEXTE`) : sa fonction `texte()` ne laisse passer que les petits mots de réaction (Parfait !, Bien,
+  Bong !, En boule !, Figé !, Renvoyé !, Fausse note !, ±1 cœur, Acte II, le titre de la chanson, MÉGA REFRAIN !, ENCORE UNE FOIS !,
+  Ça monte…, le décompte, La musique est relancée !…). Enlevés : les conseils (golems, boutons nouveaux, décharge, relance), ce qui
+  explique un geste raté (Trop loin…, Pas encore, Personne à repousser…), les petites phrases, tout ce que dit Grosbec par écrit.
+- **Sage** (`ponts/sage.js`) : le cadre de texte ne montre plus que le sort choisi sur un parchemin (gardé, comme demandé) et le résultat
+  d'un code ; toucher une carte montre toujours ce qu'elle fait ; plus de mots de Grosbec écrits au-dessus de lui.
+- **Alchimiste** (`ponts/alchimiste.js`) : le bandeau du haut (#msg) est caché ; plus de bulle de Grosbec, plus de « tes fioles ne vont
+  pas plus loin », plus de « Nouveau combo dans le carnet ! ». Restent : le nom de la vague, les gros mots de réaction, les chiffres.
+- **Pisteur, phases 2 et 3** : rien à enlever (pas de texte d'explication ; les mots de Raban ne sont pas ceux de Grosbec).
+- **[choix de Claude, à confirmer par Romain]** ce qui est gardé (les mots de réaction, le nom de la vague de l'Alchimiste, « une page
+  t'attend ! » du Sage, les textes des écrans de chargement).
+
+### 4. « Tourne ton téléphone ! »
+`SENS` (dans `src/index.html`) : Pisteur phase 1, phase 2, phase 3 = couché ; Barde et Alchimiste phase 1 = debout (demandé seulement à
+un téléphone : sur tablette ils ont leur mode large) ; Sage et toute fin : les deux sens. La page le reçoit (`&sens=`).
+- Pendant le chargement déjà : un petit téléphone qui tourne et « Tourne ton téléphone : le prochain jeu se joue couché. » + 🔊.
+- Avant le jeu (`pont.js`, vue « tourne ») : un écran plein, le téléphone qui tourne, « Tourne ton téléphone ! », « Le prochain jeu se
+  joue téléphone couché. » + 🔊, un bouton jaune ▶. **Il s'en va tout seul dès qu'on a tourné** ; le bouton sert si l'écran est
+  verrouillé (on ne le redemande plus ensuite). Sur un ordinateur, rien.
+
+### Essais (tous sur la machine)
+- `essais/parcours.py` (Barde seul, Pisteur à quatre « ipad », Sage seul, Alchimiste à quatre, de la phase 1 à la toute fin) : il
+  vérifie maintenant « le jeu est déjà lancé derrière l'écran GO » et « aucun fichier relu ».
+- `essais/coince.py` (nouveau) : le chargement saboté de cinq façons (deux fichiers muets, le manifeste muet, le service de la boîte qui
+  ne s'installe jamais, la page figée à 50 %, un fichier coupé) : le jeu arrive seul à son écran, en 9 à 28 s.
+- `essais/duree_go.py` (nouveau) : le temps passé d'un bloc dans le toucher de GO ; `essais/voir.py` (nouveau) : des photos d'une phase
+  sur un écran de téléphone debout ou couché.
+- Dans le moteur de Safari (Playwright WebKit, installé pour l'occasion : `python3 -m playwright install webkit`) : phases 1, 2 et 3
+  jusqu'à l'écran GO, avec une boîte de l'ancienne version puis de la nouvelle.
+- **Pas vérifié : un vrai iPhone, un vrai iPad, le vrai wifi, quatre tablettes ensemble.** Le gain du GO ne se mesure pas ici (Chrome
+  sans écran fait tout ça en 4 ms) : c'est sur le téléphone de Romain qu'on verra.
+
 **9 déc., 13 h 30 — EN LIGNE (`main`, commit `560c6e4`) : les vrais sons de banque de la phase 2 et des bruits de pas partout** (Romain,
 12 h 57 : « ces sons, tu peux les appliquer […] sur l'enquête 10 […] tu publies »). Changé sur le site : `p2/` (le jeu, la page, 59 sons
 dont les deux musiques de la danse), `p2-pisteur/` (`jeu.js`, ses quatre pas, sept sons de l'essai), `p1-pisteur/` (`jeu.js`, ses quatre

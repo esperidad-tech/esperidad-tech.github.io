@@ -61,7 +61,7 @@ with sync_playwright() as p:
                 except Exception: v = None
                 if v and v != dernier:
                     dernier = v
-                if v and v[0] in ('go', 'toucher'): return f, v, time.time() - t
+                if v and v[0] in ('go', 'tourne'): return f, v, time.time() - t
             pct = E("document.getElementById('nombre').textContent")
             if pct not in vus: vus.append(pct)
             time.sleep(0.25)
@@ -72,23 +72,38 @@ with sync_playwright() as p:
         if n == DEPART: note(len(vus) > 3, 'le pourcentage avance pendant le chargement', ' '.join(vus[:6]) + ' … ' + ' '.join(vus[-3:]))
         if not f: break
         pg.screenshot(path='%s/phase%d-go.jpg' % (CAP, n), quality=70)
-        note(v[0] == 'go', 'phase %d : un seul bouton, GO (plus de « Je suis prêt ! » : Romain, 22 h 35)' % n, v[0])   # (8 déc. 22 h 35)
-        if v[0] == 'toucher':
+        # (9 déc.) un seul bouton, GO — sauf sur un appareil qui refuse de préparer ses films sans toucher (« ipad » : un premier ▶ jaune, puis GO)
+        note(v[0] == 'go' or (IPAD and n > 1), 'phase %d : un seul bouton, GO%s' % (n, ' (ici : d\'abord le ▶ qui débloque les films)' if v[0] == 'tourne' else ''), v[0])
+        if v[0] == 'tourne':
             f.click('#e10gobt'); t = time.time()
-            while time.time() - t < 60 and f.evaluate('E10P.vue') != 'go': time.sleep(0.2)
+            while n > 1 and time.time() - t < 60 and f.evaluate('E10P.vue') != 'go': time.sleep(0.2)
         time.sleep(1)
-        tgo = time.time(); f.click('#e10gobt')
-        time.sleep(8)
+        # (9 déc., Romain : « dès qu'on appuie, il y ait 0 seconde d'attente ») le jeu est-il déjà lancé derrière l'écran GO ? et combien de
+        # temps le toucher de GO occupe-t-il la page (tout ce qui se fait d'un bloc dans ce toucher, avant qu'elle puisse redessiner) ?
+        if v[0] != 'tourne' or n > 1:
+            avant = f.evaluate("""(() => { const P = E10P; window.__goMs = null;
+              const b = document.getElementById('e10gobt'); let t0 = 0;
+              addEventListener('click', e => { if (e.target === b) { t0 = performance.now(); setTimeout(() => { window.__goMs = Math.round(performance.now() - t0); }, 0); } }, true);
+              return { lance: !!P.arme, journal: P.journal.slice(-4) }; })()""")
+            if n > 1 and n < 4: note(avant['lance'], 'phase %d : le jeu est déjà lancé derrière l\'écran GO' % n, avant['journal'])
+            relus = f.evaluate("[E10P.relus || 0, E10P.journal.filter(l => /relu|redemand/.test(l)).slice(0, 4)]")
+            note(relus[0] == 0, 'phase %d : aucun fichier relu pendant son chargement (rien n\'a traîné)' % n, relus if relus[0] else '')
+            tgo = time.time(); f.click('#e10gobt')
+            time.sleep(0.5)
+            try: print('      le toucher de GO a occupé la page %s ms' % f.evaluate('window.__goMs'), flush=True)
+            except Exception: pass
+        else: tgo = time.time()
+        time.sleep(7.5)
         etat = f.evaluate("""(() => { try {
-          if (window.PH2) return { p2: PH2.etat, go: !!PH2.go };
-          if (window.__essai && __essai.DEP) return { actif: __essai.P2.actif, phase: __essai.P2.phase, dep: __essai.DEP.ouvert };
-          if (window.__p3) return { etat: __p3.S && __p3.S.etat, combat: __p3.S && __p3.S.combat };
+          if (window.PH2) return { p2: PH2.etat, go: !!PH2.go, pause: enPause, heure: +(PH2.hor || 0).toFixed(1) };
+          if (window.__essai && __essai.DEP) return { actif: __essai.P2.actif, phase: __essai.P2.phase, dep: __essai.DEP.ouvert, attente: !!__essai.P2.attente, heure: +(__essai.P2.hor || 0).toFixed(1) };
+          if (window.__p3) return { etat: __p3.S && __p3.S.etat, combat: __p3.S && __p3.S.combat, reel: +(__p3.S && __p3.S.reel || 0).toFixed(1) };
           if (typeof G !== 'undefined' && G.etat) return { barde: G.etat };
           var b = document.getElementById('btnGo'); if (b) return { regles: document.getElementById('regles').className };
           return { autre: document.title }; } catch (e) { return { erreur: String(e) }; } })()""")
         bon = True
-        if n == 2 and HEROS != 'pisteur': bon = bool(etat.get('actif')) and not etat.get('dep')   # (un seul GO : le combat est parti, l'écran de départ ne revient pas)
-        if n == 2 and HEROS == 'pisteur': bon = etat.get('p2') not in (None, '', 'attente')
+        if n == 2 and HEROS != 'pisteur': bon = bool(etat.get('actif')) and not etat.get('dep') and not etat.get('attente')   # (un seul GO : le combat est parti, l'écran de départ ne revient pas)
+        if n == 2 and HEROS == 'pisteur': bon = etat.get('p2') not in (None, '', 'attente') and not etat.get('pause')
         if n == 3: bon = etat.get('etat') == 'combat'
         note(bon, 'phase %d : la page après GO (le combat est parti)' % n, etat)
         apres = [x for x in demandes_depuis(tgo) if not x.startswith('/brumeval/enquete10/sw.js')]   # (sauf la petite vérification du navigateur : sw.js a-t-il changé ?)

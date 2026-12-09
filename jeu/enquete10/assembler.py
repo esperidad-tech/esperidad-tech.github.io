@@ -109,6 +109,83 @@ def alleger():
         subprocess.run(['node', 'alleger-anime.mjs', os.path.join(MAQ, src), d, str(n)], cwd=outils, check=True)
 
 
+# ---------- (9 déc., 18 h 47, Romain : « ça bloque au chargement […] il faut que tu règles vraiment ce souci ») les polices ----------
+# Chaque page (et la coquille) demandait ses polices à Google, par une feuille de style posée en tête : tant qu'elle n'a pas répondu, la
+# page n'affiche rien et ses programmes attendent — un wifi qui hésite, et le chargement reste figé. Elles sont maintenant DANS le site
+# (src/polices/ : les mêmes familles, licence libre OFL, prises dans les paquets « @fontsource »), gardées dans la boîte de la tablette
+# comme le reste, et déclarées dans la page même (aucune feuille à attendre).
+POLICES = os.path.join(ICI, 'src', 'polices')
+LATIN = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD'
+ECRAN_GO = {'Cinzel': {900}, 'Nunito': {400, 900}}   # (ce qu'écrit l'écran « Attends tes amis ! » du pont, dans chaque page)
+def style_polices(familles, prefixe):
+    r = []
+    for fam in sorted(familles):
+        for poids in sorted(familles[fam]):
+            f = '%s-latin-%d-normal.woff2' % (fam.lower().replace(' ', '-'), poids)
+            if not os.path.isfile(os.path.join(POLICES, f)): raise SystemExit('POLICE MANQUANTE : %s (src/polices/)' % f)
+            r.append("@font-face{font-family:'%s';font-style:normal;font-weight:%d;font-display:swap;src:url(%s%s) format('woff2');unicode-range:%s}" % (fam, poids, prefixe, f, LATIN))
+    return '<style>/* les polices, gardées dans le site (assembler.py) */\n' + '\n'.join(r) + '\n</style>'
+def familles_google(href):
+    """« …css2?family=Cinzel:wght@700&family=Nunito:wght@600;800;900&display=swap » → {'Cinzel': {700}, 'Nunito': {600, 800, 900}}"""
+    F = {}
+    for m in re.finditer(r'family=([^&:"\']+)(?::wght@([0-9;]+))?', href.replace('&amp;', '&')):
+        F.setdefault(m.group(1).replace('+', ' '), set()).update(int(x) for x in (m.group(2) or '400').split(';'))
+    return F
+def polices_locales(html, prefixe):
+    """les feuilles de Google de la page → les mêmes polices, déclarées dans la page et servies par le site"""
+    F = {k: set(v) for k, v in ECRAN_GO.items()}
+    liens = list(re.finditer(r'<link\b[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*', html))
+    for m in liens:
+        if 'stylesheet' in m.group(0):
+            for fam, poids in familles_google(m.group(0)).items(): F.setdefault(fam, set()).update(poids)
+    style = style_polices(F, prefixe)
+    if not liens:   # (une page sans police de Google : celles de l'écran GO, après le pont)
+        m = re.search(r'<script src="\.\./ponts/[^"]+"></script>', html)
+        return html[:m.end()] + style + html[m.end():] if m else html
+    for k, m in enumerate(reversed(liens)): html = html[:m.start()] + (style + '\n' if k == len(liens) - 1 else '') + html[m.end():]
+    assert 'fonts.googleapis.com' not in html and 'fonts.gstatic.com' not in html
+    return html
+
+# ---------- (9 déc., 18 h 47, Romain : « j'aimerais qu'on enlève tout ce qui est écriture de tutoriel dans tous les jeux […] tous les
+# messages explicatifs […] tous les textes écrits de Gros bec […] Sauf pour les sorts […] à chaque fois qu'on prend un parchemin […] à
+# l'enquête 10, ils connaissent tous les jeux ») les retouches de l'enquête 10 ----------
+# Les pages des combats ne sont pas changées dans leurs dossiers (leurs conversations y travaillent, et leurs pages d'essai gardent leurs
+# textes) : c'est la COPIE mise dans l'enquête 10 qui est retouchée ici, à quelques endroits précis — chaque morceau « avant » doit s'y
+# trouver exactement une fois, sinon on s'arrête (la page a changé : revoir la retouche). Ce que chaque retouche laisse passer est décidé
+# par l'adaptateur de la page (src/ponts/<page>.js : E10_TEXTE, E10_SANS_TEXTES), où tout est expliqué.
+RETOUCHES = {
+  'p1-barde': [
+    # tout ce qui s'écrit au-dessus du jeu passe par texte() : l'adaptateur ne garde que les petits mots de réaction
+    ('function texte(txt, x, y, col, taille, dur, retard = 0) {',
+     'function texte(txt, x, y, col, taille, dur, retard = 0) { if (window.E10_TEXTE && !window.E10_TEXTE(txt)) return;'),
+  ],
+  'p1-sage': [
+    # le cadre de texte du haut : seulement le sort choisi sur un parchemin (marqué juste avant) et le résultat d'un code
+    ('function say(s, m, d = 1.8) { s.msg = m; s.msgT = d; }',
+     'function say(s, m, d = 1.8) { if (window.E10_TEXTE && !window.E10_TEXTE(m)) return; s.msg = m; s.msgT = d; }'),
+    ("    say(s, C.fam === 'combo' ? ", "    window.__e10carte = 1; say(s, C.fam === 'combo' ? "),
+    ("s.msg = (rune.why || 'Rune pas reconnue.') + ' L’encre n’est pas perdue : essaie encore.'; s.msgT = 1.8;",
+     "if (!window.E10_SANS_TEXTES) { s.msg = (rune.why || 'Rune pas reconnue.') + ' L’encre n’est pas perdue : essaie encore.'; s.msgT = 1.8; }"),
+    ("{ s.msg = 'Plus d’encre : ramasse des éclats.'; s.msgT = 1.6; return; }",
+     "{ if (!window.E10_SANS_TEXTES) { s.msg = 'Plus d’encre : ramasse des éclats.'; s.msgT = 1.6; } return; }"),
+    # les mots de Grosbec écrits au-dessus de lui
+    ('  if (!GB.mots) return; const u = t - GB.mots.t0;', '  if (!GB.mots || window.E10_SANS_TEXTES) return; const u = t - GB.mots.t0;'),
+  ],
+  'p1-alchimiste': [
+    # la bulle de Grosbec, la phrase sur le muret, « Nouveau combo dans le carnet ! » (le bandeau #msg est caché par l'adaptateur)
+    ('function bulleBoss(liste) { S.bulle = {', 'function bulleBoss(liste) { if (window.E10_SANS_TEXTES) return; S.bulle = {'),
+    ('c.fillText("tes fioles ne vont pas plus loin", W - 6, yp - 4);', 'if (!window.E10_SANS_TEXTES) c.fillText("tes fioles ne vont pas plus loin", W - 6, yp - 4);'),
+    ('if (S.big.neuf) {', 'if (S.big.neuf && !window.E10_SANS_TEXTES) {'),
+  ],
+}
+def retoucher(html, nom):
+    for avant, apres in RETOUCHES.get(nom, []):
+        n = html.count(avant)
+        if n != 1: raise SystemExit('RETOUCHE IMPOSSIBLE dans %s : « %s » s\'y trouve %d fois (il en faut une) — la page a changé, revoir RETOUCHES' % (nom, avant[:70], n))
+        html = html.replace(avant, apres)
+    return html
+
+
 def injecter(html, page, adapt):
     tete = '<script src="../pont.js"></script><script src="../ponts/%s.js"></script>' % adapt
     m = re.search(r'<head[^>]*>', html, re.I)
@@ -153,7 +230,16 @@ def assembler():
                 if not os.path.isfile(f): manque.append(nom + '/sons/' + s + '.mp3'); continue
                 os.makedirs(os.path.join(dest, 'sons'), exist_ok=True); shutil.copy2(f, os.path.join(dest, 'sons', s + '.mp3'))
         html = open(os.path.join(MAQ, idx), encoding='utf8').read()
-        open(os.path.join(dest, 'index.html'), 'w', encoding='utf8').write(injecter(html, nom, adapt))
+        html = polices_locales(injecter(retoucher(html, nom), nom, adapt), '../polices/')
+        open(os.path.join(dest, 'index.html'), 'w', encoding='utf8').write(html)
+    # la coquille : ses polices aussi (la marque <!--POLICES …--> de src/index.html)
+    p = os.path.join(SITE, 'index.html'); html = open(p, encoding='utf8').read()
+    m = re.search(r'<!--POLICES ([^>]*?)-->', html)
+    if not m: raise SystemExit('la coquille n\'a plus sa marque <!--POLICES …-->')
+    F = {}
+    for x in m.group(1).split():
+        fam, poids = x.split(':'); F[fam.replace('+', ' ')] = set(int(v) for v in poids.split(','))
+    open(p, 'w', encoding='utf8').write(html[:m.start()] + style_polices(F, 'polices/') + html[m.end():])
     if manque:
         print('INTROUVABLES :', *manque, sep='\n  '); raise SystemExit(1)
     # le manifeste : chaque fichier, sa taille et son empreinte (la coquille les garde dans la tablette, et sait ce qui a changé)
@@ -162,9 +248,11 @@ def assembler():
     for rac, _, fs in os.walk(SITE):
         for f in sorted(fs):
             p = os.path.join(rac, f); rel = os.path.relpath(p, SITE).replace(os.sep, '/')
-            if '/' not in rel: continue   # (la coquille elle-même : toujours redemandée)
-            haut = rel.split('/')[0]
-            if haut in ('ponts',): continue
+            # (9 déc.) le pont, ses adaptateurs et les polices sont gardés dans la tablette comme les pages (groupes « coquille », « ponts »,
+            # « polices ») : une page de combat ne demande plus rien au réseau. La coquille elle-même (index.html, sw.js, vide.html) est
+            # toujours redemandée au serveur : une mise en ligne arrive tout de suite.
+            if '/' not in rel and rel != 'pont.js': continue
+            haut = rel.split('/')[0] if '/' in rel else 'coquille'
             e = sha(p)[:16]; tout.update((rel + e).encode())
             man['pages'].setdefault(haut, []).append([rel, os.path.getsize(p), e])
     man['version'] = tout.hexdigest()[:12]
