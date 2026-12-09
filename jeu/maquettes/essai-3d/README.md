@@ -26,6 +26,38 @@ au petit greffon `images_par_img` de `src/main.js`. Les `.glb` sont gardés dans
 Pour vérifier avant de publier : `python3 serveur_csp.py <dossier> 8766` (un serveur qui imite ces
 règles) puis `python3 voir_csp.py`.
 
+## Les bruitages recomposés façon ASMR (9 décembre, 8 h 38 – 10 h ; Bible § 18.50)
+
+Romain, 8 h 38, après avoir joué le deuxième tour sur le site : « j'ai l'impression que tu as tout rendu sourd. C'est les mêmes sons un
+peu pourris, mais tu les as rendus sourds. C'est pas ça que je veux. Moi, je veux des sons ASMR, des sons agréables. Va regarder des
+listes de sons ASMR. Et mets-moi ce genre de son […] Gros Bec, quand tu fais ses sorts, c'est toujours un son strident, mais […] t'as
+enlevé la partie aiguë. Les sons, ils sont pas bons. »
+
+- **Ce qui n'allait pas** : les deux tours d'avant gardaient les sons Mirelo et les descendaient / filtraient : un son moche reste moche,
+  en plus étouffé. Mesuré sur les sons qu'il AIME (le saut, les chutes, la vague, les cristaux qui craquent) : rien de sourd — leur
+  « centre » est vers 1,6 à 1,8 kHz (les cristaux bien plus haut), mais c'est du BRUIT doux (souffle, craquements), jamais une NOTE aiguë.
+  Le deuxième tour avait mis presque tout sous 1 kHz.
+- **Fait** : les 69 bruitages sont **refaits de zéro** avec les sons des listes ASMR (souffle, tapotement, froissement, gouttes et bulles,
+  feu de cheminée, ronronnement, tic-tac, battement de cœur, eau versée) — `outils/asmr_kit.py` (les briques, fabriquées : pas de banque,
+  pas de droits) et `outils/sons_asmr.py` (une recette par son, commentée). Par exemple : les sorts de Grosbec = de grosses bouffées rondes
+  (un brûleur à gaz qui s'allume), un feu qui crépite, un « dong » de métal au maillet feutré, des petits cailloux qui retombent ; la
+  glace = des glaçons qui tintent dans un verre, de la neige qui crisse, un souffle froid ; les réparateurs = un ronronnement, des petits
+  pas en bois, un cliquet, un petit marteau sur du bois, deux coups de brosse ; les soins et les orbes = des lames de kalimba, un bol
+  chantant, des bulles, un pétillement de soda ; l'Alchimiste = le bouchon, le liquide versé, l'allumette, les gorgées ; la coque = un
+  « mmm » grave et un battement de cœur.
+- **Règle de timbre** (dans le kit) : aucune note au-dessus d'environ 1 600 Hz ; les harmoniques au-dessus de 3,5 kHz adoucies ; le
+  brillant seulement dans des textures (souffle, crépitement, froissement, pétillement). Attaques de 1 à 12 ms (jamais de claquement).
+- **Le jeu ne change pas** : mêmes noms, mêmes durées ; les montées calées (cristauxAppel, coupAnnonce, coupFissures) ont leur plus fort
+  moment à leur `pic` ; les sons d'un événement frappent tout de suite ; les charges montent jusqu'au bout ; les boucles sans couture.
+  Force : celle de l'original moins 4 dB (comme avant ; `mort` 4 dB en dessous, tenu par sa crête).
+- **Vérifié** : `outils/mesure_asmr.py <dossier>` (mesures + planches de spectres : centre 1,1 à 2,5 kHz pour les bruits ; les sons
+  musicaux — kalimba, bol — restent vers 600 à 900 Hz, c'est leur note) ; `essai_vrais_sons.py chrome` TOUT EST BON (170 sons) ;
+  `parcours.py barde seul 2` TOUT BON. **Pas écouté** (je n'entends pas).
+- **Pour revenir en arrière** : le deuxième tour est dans `origine/sons-adoucis2/`, les originaux Mirelo dans `origine/sons-avant-asmr/`.
+- **Feuille des sons** (https://claude.ai/artifact/KK6zUqbzkZUD1L2yhuonRh, version `1796803420-50fb`) : les 69 marqués « nouveau »
+  (nom `nom@asmr`, pour que les anciens avis ne s'y collent pas), les bruitages d'abord, les voix après. **Page d'essai** : version
+  `1796803499-2138`. **Site du jeu** : assemblé (`assembler.py`, 86 fichiers changés) mais pas encore envoyé (attend le feu vert).
+
 ## Les sons adoucis, deuxième tour (9 décembre, 2 h 01 – 3 h ; Bible § 18.50)
 
 Romain (2 h 01, juste après le premier tour) : « Non, il y a encore trop de sons aigus. Par exemple, les robots qui réparent, le sort
