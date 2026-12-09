@@ -78,6 +78,85 @@
     P.medias = []; P.gains = []; P.gl = []; P.adaptateur = null;
   };
 
+  /* ---- (10 déc., 0 h 11 — la mesure de Romain sur son iPhone) LE RETOUR D'UNE PAUSE ----
+     Quand on quitte le jeu quelques secondes (l'écran d'accueil, un appel, Claude…), l'iPhone met le son en « interrupted » et arrête
+     tous les films, et RIEN NE REPART SEUL ; relancés par le code, même sans toucher, tout repart (le son, les films, l'image dans la
+     3D). Romain, 9 déc., 21 h 49 : « dès qu'on quitte 2 secondes l'application et qu'on revient, il n'y a plus rien qui marche ».
+     Alors, au retour : chaque moteur de son qui tournait (et que la page n'a pas mis en pause elle-même : suspend) est relancé, puis
+     chaque film ou son que la page faisait jouer (et qu'elle n'a pas arrêté elle-même : pause) ; tout de suite, puis 0,4 / 1,2 / 2,5 /
+     5 s après (au tout début du retour, l'iPhone peut encore refuser), et au premier toucher, en secours. Rien n'attend la réponse : une
+     relance qui ne répond jamais ne bloque rien. Les pages qui se mettent en pause d'elles-mêmes (le Barde, le Sage, Raban tout seul)
+     gardent leur pause : leur son, arrêté par elles, n'est pas relancé ; c'est leur bouton « Reprendre » qui le fait.
+     ESSAI (Romain, 10 déc., 0 h 17 : « Ok, vas-y, lance ») : seulement sur un téléphone où « e10-reprise » vaut 1 (le 🔧 de l'accueil
+     → 🧪). Ailleurs, rien de tout ceci n'est branché. */
+  (function () {
+    var oui = false; try { oui = localStorage.getItem('e10-reprise') === '1'; } catch (e) {}
+    if (!oui) return;
+    var R = P.reprise = { n: 0, cache: 0 }, lire, minuteurs = [], secours = false;
+    try {
+      [window.AudioContext, window.webkitAudioContext].forEach(function (A) {
+        var pr = A && A.prototype; if (!pr || pr.__e10r) return; pr.__e10r = true;
+        var susp = pr.suspend, rep = pr.resume, fer = pr.close;   // (ce que la page décide elle-même : pause de son son, ou reprise)
+        if (susp) pr.suspend = function () { this.__e10susp = true; return susp.apply(this, arguments); };
+        if (rep) pr.resume = function () { this.__e10susp = false; return rep.apply(this, arguments); };
+        if (fer) pr.close = function () { this.__e10susp = true; return fer.apply(this, arguments); };
+      });
+      /* Un film n'est relancé que si le TÉLÉPHONE l'a arrêté au moment où on quittait (pas la page, pas un film qui attendait son tour) :
+         chaque arrêt qui ne vient pas de la page (pause) est daté ; au retour, seuls ceux arrêtés autour du départ, ou qui jouaient au
+         moment du départ, repartent. */
+      lire = HTMLMediaElement.prototype.play; var arreter = HTMLMediaElement.prototype.pause;
+      var surArret = function () { if (this.__e10js && Date.now() - this.__e10js < 1500) { this.__e10js = 0; return; } this.__e10sys = Date.now(); };
+      HTMLMediaElement.prototype.play = function () {
+        this.__e10veut = true; if (!this.__e10ecoute) { this.__e10ecoute = true; try { this.addEventListener('pause', surArret); } catch (e) {} }
+        return lire.apply(this, arguments);
+      };
+      HTMLMediaElement.prototype.pause = function () {
+        this.__e10veut = false; if (!this.paused) this.__e10js = Date.now();   // (son évènement « pause » arrive juste après : il vient de la page)
+        return arreter.apply(this, arguments);
+      };
+    } catch (e) { P.note('reprise : ' + e); return; }
+    var liberer = P.liberer; P.liberer = function () { P.libere = true; return liberer.apply(this, arguments); };
+    function horsLigne(c) { return (window.OfflineAudioContext && c instanceof OfflineAudioContext) || (window.webkitOfflineAudioContext && c instanceof webkitOfflineAudioContext); }
+    function sons() { var L = []; P.gains.forEach(function (g) { var c = g.context; if (c && L.indexOf(c) < 0 && !horsLigne(c)) L.push(c); }); return L; }
+    function medias() { var L = P.medias.slice(); [].forEach.call(document.querySelectorAll('video,audio'), function (m) { if (L.indexOf(m) < 0) L.push(m); }); return L; }
+    function vus() { sons().forEach(function (c) { if (c.state === 'running') c.__e10tourne = true; }); }
+    setInterval(vus, 1000);   // (quels moteurs de son ont tourné : quelques-uns, une fois par seconde, rien de plus)
+    function cacher() {   // (on quitte : ce qui joue en ce moment est à relancer au retour)
+      R.cache++; R.cacheT = Date.now(); vus();
+      medias().forEach(function (m) { m.__e10jouait = !m.paused && !m.ended; if (m.__e10jouait) m.__e10veut = true; });
+    }
+    function aRelancer(m) {
+      if (!m.__e10veut || !m.paused || m.ended || !(m.currentSrc || m.src)) return false;
+      return m.__e10jouait || (R.cacheT && m.__e10sys && m.__e10sys >= R.cacheT - 2000);   // (il jouait au départ, ou le téléphone l'a arrêté à ce moment-là)
+    }
+    function relancer(pourquoi) {
+      if (P.libere || document.hidden) return;
+      var s = 0, f = 0;
+      sons().forEach(function (c) {
+        if (c.__e10susp || !(c.state === 'interrupted' || (c.state === 'suspended' && c.__e10tourne))) return;
+        s++; try { var r = c.resume(); if (r && r.catch) r.catch(function () {}); } catch (e) {}
+      });
+      medias().forEach(function (m) {
+        if (!aRelancer(m)) return;
+        f++; try { var r = lire.call(m); if (r && r.catch) r.catch(function () {}); } catch (e) {}
+      });
+      if (s || f) { R.n++; P.note('reprise (' + pourquoi + ') : sons ' + s + ' · films ' + f); }
+    }
+    R.relancer = relancer;
+    R.retour = function (pourquoi) {   // (aussi appelé par la coquille, à son propre retour)
+      minuteurs.forEach(clearTimeout); minuteurs = []; secours = true;
+      relancer(pourquoi);
+      [400, 1200, 2500, 5000].forEach(function (t) { minuteurs.push(setTimeout(function () { relancer(pourquoi + ' +' + t); }, t)); });
+    };
+    document.addEventListener('visibilitychange', function () { if (document.hidden) cacher(); else R.retour('retour'); });
+    addEventListener('pagehide', cacher);
+    addEventListener('pageshow', function (e) { if (e.persisted) R.retour('pageshow'); });
+    ['touchend', 'pointerup', 'click', 'keydown'].forEach(function (ev) {   // (le premier toucher après un retour : en secours, dans le toucher)
+      addEventListener(ev, function () { if (!secours) return; secours = false; relancer('toucher'); }, { capture: true, passive: true });
+    });
+    P.note('reprise : branchée');
+  })();
+
   /* ---- des petites aides pour les adaptateurs ---- */
   P.$ = function (id) { return document.getElementById(id); };
   P.css = function (t) { var s = document.createElement('style'); s.textContent = t; (document.head || document.documentElement).appendChild(s); };
