@@ -14,6 +14,7 @@
   P.adaptateur = {
     progres: function () { var g = $('dernierGo'); if (g && g.classList.contains('on')) return 1; var b = $('cBarre'); return b ? Math.min(0.99, (parseFloat(b.style.width) || 0) / 100) : 0; },
     etat: function () { var g = $('dernierGo'); return g && g.classList.contains('on') ? 'pret' : 'charge'; },
+    diag: function () { var n = $('nombre'); return 'sons ' + (n ? n.textContent : '?'); },
     partir: function () { $('bGo').click(); },
     finie: function () { return false; }
   };

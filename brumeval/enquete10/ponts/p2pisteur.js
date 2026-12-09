@@ -2,7 +2,7 @@
    à quatre ou tout seul (PH2.aQuatre, gardé par la page sous « p2pisteur_aquatre ») ; la victoire : PH2.fini (Grosbec tombe), puis on laisse
    4,5 s à sa chute avant la cinématique. */
 (function () {
-  var P = window.E10P, $ = P.$, finT = 0, rafale = null;
+  var P = window.E10P, $ = P.$, finT = 0, rafale = null, armeT = 0;
   try { localStorage.setItem('p2pisteur_aquatre', P.mode === 'seul' ? '0' : '1'); } catch (e) {}
   P.css('#regles,#p2mode,#p2reg,#pSalle,#pMesures,#fin{display:none!important}');
 
@@ -67,10 +67,34 @@
     return t0;
   }
 
+  /* (Romain, 9 déc., 18 h 47 : « déjà lancer le jeu et ensuite tu viens coller ce message dessus […] dès qu'on appuie, il y ait 0 seconde
+     d'attente ») Avant, le toucher de GO appuyait sur le bouton jaune de la page : le moteur de son fabriqué à ce moment-là (ses cordes,
+     ses échos), le monde remis à neuf, le premier tiers posé — de quoi faire attendre. Maintenant, quand la page est prête, tout cela est
+     fait DERRIÈRE l'écran GO (armer : ce que faisait son bouton jaune), puis la page est retenue par sa propre pause (enPause : elle se
+     dessine à chaque image, rien n'avance, et elle en profite pour préparer ses golems). GO ne fait plus que lâcher la pause : l'heure
+     commune (p2Go0) part de ce toucher, comme chez ceux de devant. Le son, fermé jusque-là par le pont, s'ouvre au même instant. */
   P.adaptateur = {
-    progres: function () { var b = $('btnGo'); if (b && !b.disabled) return 1; var c = $('chargement'), i = c && c.firstElementChild; return i ? Math.min(0.99, (parseFloat(i.style.width) || 0) / 100) : 0; },
-    etat: function () { var b = $('btnGo'); return b && !b.disabled ? 'pret' : 'charge'; },
-    partir: function () { if (window.PH2) PH2.aQuatre = P.mode !== 'seul'; $('btnGo').click(); setTimeout(preparerBoums, 500); setTimeout(preparerBoums, 5000); },
+    patience: 30000,
+    progres: function () { var b = $('btnGo'); if ((b && !b.disabled) || armeT) return 1; var c = $('chargement'), i = c && c.firstElementChild; return i ? Math.min(0.99, (parseFloat(i.style.width) || 0) / 100) : 0; },
+    etat: function () { var b = $('btnGo'); return (b && !b.disabled) || armeT ? 'pret' : 'charge'; },
+    diag: function () { var c = $('chargement'), i = c && c.firstElementChild; return 'barre ' + (i ? i.style.width || '0' : '?') + (window.PH2 ? '' : ' · le jeu ne démarre pas'); },
+    armer: function () {
+      if (window.PH2) PH2.aQuatre = P.mode !== 'seul';
+      try { finExtrait(); } catch (e) {}
+      demarrer(0, false);   // (le bouton jaune de la page : le son préparé, le monde neuf, le tiers 1)
+      enPause = true;       // (retenu jusqu'au GO)
+      armeT = performance.now();
+    },
+    arme: function () { return !!armeT && performance.now() - armeT > 500; },
+    partir: function () {
+      if (armeT) {
+        try { initSon(); } catch (e) {}
+        enPause = false; dernier = performance.now();
+        try { p2Go0(); } catch (e) {}   // (l'heure commune part du GO)
+        try { stats.debut = tReel; if (bandeau) bandeau.t = tReel; } catch (e) {}
+      } else { if (window.PH2) PH2.aQuatre = P.mode !== 'seul'; $('btnGo').click(); }   // (pas lancé d'avance : comme avant)
+      setTimeout(preparerBoums, 500); setTimeout(preparerBoums, 5000);
+    },
     /* (Romain, 19 h 52) Grosbec vaincu : sa page le fait tomber (secousse, éclair) ; (21 h 08) la rafale d'explosions dans son dos ; à sa fin
        (2,75 s), on coupe sur la cinématique, qui commence sur les explosions de l'armure */
     finie: function () {
@@ -79,4 +103,6 @@
       return performance.now() - finT > (rafale ? FIN : 1.2) * 1000 ? 'coupe' : false;
     }
   };
+  /* (tant que le jeu est retenu derrière l'écran GO, le clavier ne doit pas lâcher sa pause : Échap et P la basculent, dans la page) */
+  addEventListener('keydown', function (e) { if (armeT && !P.parti) e.stopImmediatePropagation(); }, true);
 })();

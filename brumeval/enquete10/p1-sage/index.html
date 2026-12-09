@@ -5,8 +5,15 @@
 <script src="../pont.js"></script><script src="../ponts/sage.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le Sage contre Grosbec — dans le temple</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>/* les polices, gardées dans le site (assembler.py) */
+@font-face{font-family:'Cinzel';font-style:normal;font-weight:900;font-display:swap;src:url(../polices/cinzel-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Fredoka';font-style:normal;font-weight:500;font-display:swap;src:url(../polices/fredoka-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Fredoka';font-style:normal;font-weight:600;font-display:swap;src:url(../polices/fredoka-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:400;font-display:swap;src:url(../polices/nunito-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:600;font-display:swap;src:url(../polices/nunito-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:800;font-display:swap;src:url(../polices/nunito-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:900;font-display:swap;src:url(../polices/nunito-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
 <style>
 /* VOICE: une maquette d'arcade nerveuse, lisible par des joueurs de 11 ans
    IDEA: la place de pierre sous la ville ; quand le Sage grave, l'écran devient un parchemin
@@ -445,7 +452,7 @@ const G = (() => {
     if (id === 'solide' || id === 'rempart') c.wallLife = 3 + lv(s, 'solide') + (lv(s, 'rempart') ? 2 : 0);
     s.choice = null; s.pagesTaken++;
     const C = CARDS[id];
-    say(s, C.fam === 'combo' ? `Combo ! ${C.nom}${l > 1 ? ` niveau ${l}` : ''} : ${C.txt(l)}` : `${C.nom}${id === 'soin' ? '' : ` (niveau ${l})`} : ${C.txt(l)}`, 3.5);
+    window.__e10carte = 1; say(s, C.fam === 'combo' ? `Combo ! ${C.nom}${l > 1 ? ` niveau ${l}` : ''} : ${C.txt(l)}` : `${C.nom}${id === 'soin' ? '' : ` (niveau ${l})`} : ${C.txt(l)}`, 3.5);
     return true;
   }
   const TYPES = {
@@ -496,7 +503,7 @@ const G = (() => {
   const fury = s => Math.max(0, (s.rage || 0) - 2);
   const bonusHp = (s, type) => (GROS.includes(type) ? s.cfg.hpGros * Math.floor(s.t / s.cfg.hpGrosEvery) : Math.floor(s.t / s.cfg.hpEvery)) + 3 * fury(s) + s.cfg.hpLate * (GROS.includes(type) ? 3 : 1) * Math.floor(Math.max(0, s.t - s.cfg.lateFrom) / s.cfg.hpLateEvery);
   const sidesNow = s => Math.min(4, 1 + Math.floor(s.t / s.cfg.sideEvery));
-  function say(s, m, d = 1.8) { s.msg = m; s.msgT = d; }
+  function say(s, m, d = 1.8) { if (window.E10_TEXTE && !window.E10_TEXTE(m)) return; s.msg = m; s.msgT = d; }
   const targets = s => s.friends.filter(f => !f.free);
 
   // ----- les soldats -----
@@ -2768,7 +2775,7 @@ function drawGrosbec(t) {
 }
 // ce que Grosbec crie (au-dessus de son casque)
 function drawGbMots(t, dpr) {
-  if (!GB.mots) return; const u = t - GB.mots.t0; if (u > 1.6) { GB.mots = null; return; }
+  if (!GB.mots || window.E10_SANS_TEXTES) return; const u = t - GB.mots.t0; if (u > 1.6) { GB.mots = null; return; }
   const V = R8.vue, X = V.cw / 2, Y = Math.max(30 * dpr, V.gbY - V.gbH * (V.col ? 0.5 : 0.36) - u * 8 * dpr), px = Math.round((V.cw / dpr < 500 ? 19 : 26) * dpr);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = Math.min(1, (1.6 - u) * 3, u * 8);
   ctx.font = `900 ${px}px Nunito, sans-serif`; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(3, px * 0.22); ctx.strokeStyle = 'rgba(11,16,32,.9)';
@@ -3495,7 +3502,7 @@ function endStroke() {
   if (rune.kind) { rune = { ...rune }; for (const c of ['a', 'b', 'tip']) if (rune[c]) rune[c] = sol(rune[c]); for (const c of ['pts', 'poly']) if (rune[c]) rune[c] = rune[c].map(sol);
     if (rune.x !== undefined) rune.y /= fyR; if (rune.dir) { const dx = rune.dir[0], dy = rune.dir[1] / fyR, dl = Math.hypot(dx, dy) || 1; rune.dir = [dx / dl, dy / dl]; } }
   if (rune.kind) { const r = G.cast(s, rune); if (!r.ok) SON.play('fail'); if (r.ok || !s.heart.bare) setBrush(false); if (s.over) setTimeout(finish, 1200); }
-  else { SON.play('fail'); s.msg = (rune.why || 'Rune pas reconnue.') + ' L’encre n’est pas perdue : essaie encore.'; s.msgT = 1.8; }
+  else { SON.play('fail'); if (!window.E10_SANS_TEXTES) { s.msg = (rune.why || 'Rune pas reconnue.') + ' L’encre n’est pas perdue : essaie encore.'; s.msgT = 1.8; } }
 }
 const up = e => {
   if (!s) return;
@@ -3505,7 +3512,7 @@ const up = e => {
 cv.addEventListener('pointerup', up);
 cv.addEventListener('pointercancel', up);
 function setBrush(on) {
-  if (on && s && s.ink < 1 && !s.heart.bare && !(s.dorees && (s.dorees.triangle || s.dorees.lune || s.dorees.etoile))) { s.msg = 'Plus d’encre : ramasse des éclats.'; s.msgT = 1.6; return; }
+  if (on && s && s.ink < 1 && !s.heart.bare && !(s.dorees && (s.dorees.triangle || s.dorees.lune || s.dorees.etoile))) { if (!window.E10_SANS_TEXTES) { s.msg = 'Plus d’encre : ramasse des éclats.'; s.msgT = 1.6; } return; }
   if (s && !s.over && on !== brush) { SON.play(on ? 'brushOn' : 'brushOff'); SON.slow(on); }
   if (!on) SON.slow(false);
   brush = on; stroke = null; strokeLen = 0;
