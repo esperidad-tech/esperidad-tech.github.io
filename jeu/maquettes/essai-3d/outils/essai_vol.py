@@ -15,9 +15,10 @@ ok = True; err = []
 def regle(nom, vrai, detail=''):
     global ok
     ok = ok and bool(vrai); print(('   OK  ' if vrai else '  ***  ') + nom + (' — ' + str(detail) if detail != '' else ''), flush=True)
-NOMS = ['glaceCharge', 'glaceAllume', 'glaceVol', 'glaceImpact', 'soinCharge', 'soinEau', 'soin', 'sageSoin', 'alchSoin', 'alchFiole', 'alchLance', 'alchVerre', 'alchChargeGlace', 'alchImpactGlace', 'sageFeuCharge', 'sageFeuAllume', 'sageFeuVol', 'sageFeuImpact', 'sageChargeFeu', 'sagePartFeu', 'impactFeu', 'impactBulle', 'impactCristal', 'alchChargeFeu', 'alchPart', 'partFeu', 'alchImpactFeu', 'sageChargeGlace', 'sagePartGlace', 'impactGlace']
+NOMS = ['soinRuneCharge', 'soinRune', 'glaceCharge', 'glaceAllume', 'glaceVol', 'glaceImpact', 'soinCharge', 'soinEau', 'soin', 'sageSoin', 'alchSoin', 'alchFiole', 'alchLance', 'alchVerre', 'alchChargeGlace', 'alchImpactGlace', 'sageFeuCharge', 'sageFeuAllume', 'sageFeuVol', 'sageFeuImpact', 'sageChargeFeu', 'sagePartFeu', 'impactFeu', 'impactBulle', 'impactCristal', 'alchChargeFeu', 'alchPart', 'partFeu', 'alchImpactFeu', 'sageChargeGlace', 'sagePartGlace', 'impactGlace']
 # lance un sort et avance jusqu'à ce qu'il soit arrivé ; rend les sons joués, le pas du départ, le pas de l'arrivée, et le nombre de pas où « vols qui s'entendent ≠ runes en l'air »
 SUIVRE = """([sort, noms]) => { const S = __essai.SONS, V = n => S.vrais[n] || 0, a = {}; for (const n of noms) a[n] = V(n);
+  const fab0 = JSON.stringify(S.fabriques);
   const VV = () => V('sageFeuVol') + V('glaceVol'), v0 = VV(), f0 = S.joues.volFin || 0, t0 = __essai.tirs.length; let depart = -1, arrivee = -1, faux = 0;
   S.volBas = 1; __essai.lancer(sort);
   for (let k = 0; k < 900; k++) { __essai.avancer(1 / 60); const n = __essai.tirs.length - t0, vols = (VV() - v0) - ((S.joues.volFin || 0) - f0);
@@ -25,7 +26,7 @@ SUIVRE = """([sort, noms]) => { const S = __essai.SONS, V = n => S.vrais[n] || 0
     if (depart < 0 && n > 0) depart = k; if (depart >= 0 && n <= 0) { arrivee = k; break; } }
   for (let k = 0; k < 20; k++) __essai.avancer(1 / 60);
   const d = {}; for (const n of noms) if (V(n) !== a[n]) d[n] = V(n) - a[n];
-  return { d, depart, arrivee, faux, pas: arrivee - depart, y: __essai.h.y, bas: S.volBas }; }"""
+  return { d, depart, arrivee, faux, pas: arrivee - depart, y: __essai.h.y, bas: S.volBas, fab: JSON.stringify(S.fabriques) !== fab0 ? JSON.stringify(S.fabriques) + ' (avant : ' + fab0 + ')' : '' }; }"""
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'])
     for q in ('sage', 'alchimiste'):
@@ -41,7 +42,8 @@ with sync_playwright() as p:
             time.sleep(0.5)
         regle('tous les sons sont arrivés (aucun raté)', E('__essai.SONS.rates') == 0, E('[__essai.SONS.charges, __essai.SONS.rates, __essai.SONS.aCharger]'))
         E('__essai.rendu.render = function () {}')   # (le dessin débranché : seul le jeu avance)
-        suivre = lambda sort, compte=True: pg.evaluate(SUIVRE % ('true' if compte else 'false'), [sort, NOMS])
+        def suivre(sort, compte=True):   # (et, à chaque sort : AUCUN son fabriqué ne doit s'ajouter — le 9 déc. à 11 h, une ligne mal coupée laissait jouer l'ancienne petite mélodie du luth sous la vraie préparation ; Romain : « enlève-moi la petite musique »)
+            r = pg.evaluate(SUIVRE % ('true' if compte else 'false'), [sort, NOMS]); regle('%s, %s : aucun son fabriqué' % (q, sort), r['fab'] == '', r['fab']); return r
         pas = []; bas = []
         for lieu, y in (('de près', 0.0), ('de la place', 6.0), ('du fond', 12.5)):
             E("__essai.h.x = 10.6; __essai.h.y = %f; __essai.avancer(0.2)" % y); time.sleep(0.25); r = suivre('feu'); pas.append(r['pas']); bas.append(r['bas'])
@@ -56,7 +58,7 @@ with sync_playwright() as p:
             time.sleep(0.25); r = suivre('glace')
             regle('la glace du Sage : la glace qui se forme, le craquement du départ, le vent du vol coupé à l\'arrivée, la glace qui éclate', r['d'] == {'glaceCharge': 1, 'glaceAllume': 1, 'glaceVol': 1, 'glaceImpact': 1} and r['faux'] == 0, [r['d'], r['faux']])
             time.sleep(0.25); E("__essai.h.vie = Math.max(1, __essai.h.vie - 30)"); r = suivre('soin', False)
-            regle('le soin du Sage : de l\'eau qui coule, puis des bulles — plus de musique', r['d'].get('soinCharge') == 1 and r['d'].get('soinEau') == 1 and not any(k in r['d'] for k in ('soin', 'sageSoin')), r['d'])
+            regle('le soin du Sage : un souffle d\'énergie qui monte, puis une vague douce — ni musique ni eau', r['d'].get('soinRuneCharge') == 1 and r['d'].get('soinRune') == 1 and not any(k in r['d'] for k in ('soin', 'sageSoin', 'soinEau')), r['d'])
             # sur la bulle, la coque, un cristal : c'est toujours le feu qui s'écrase (plus les anciens sons de bulle et de cristal)
             for sur in ('bulle', 'coque', 'cristal', 'armure'):
                 time.sleep(0.2); a = E("(n => n.map(k => __essai.SONS.vrais[k] || 0))(['sageFeuImpact', 'impactBulle', 'impactCristal', 'impactFeu'])"); E("__essai.son('impact', { q: 'feu', sur: '%s' })" % sur)

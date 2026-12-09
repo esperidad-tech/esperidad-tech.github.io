@@ -6,8 +6,8 @@
    "f": "icone.mp3",
    "de": "site/sons/icone.mp3",
    "t": "Toucher A — dans le jeu",
-   "q": "Un petit « toc » sur du bois.",
-   "d": 0.22,
+   "q": "Une petite bulle, ronde et douce.",
+   "d": 0.26,
    "neuf": true,
    "sous": "Quand on touche une icône de sort (très doux dans le jeu)"
   },
@@ -16,8 +16,8 @@
    "f": "iconeB.mp3",
    "de": "choix-sons/iconeB.mp3",
    "t": "Toucher B",
-   "q": "Un « toc » plus grave, plus feutré.",
-   "d": 0.24,
+   "q": "Une autre bulle, plus grave.",
+   "d": 0.25,
    "neuf": true
   },
   {
@@ -25,8 +25,17 @@
    "f": "iconeC.mp3",
    "de": "choix-sons/iconeC.mp3",
    "t": "Toucher C",
-   "q": "Un « tic » plus sec.",
-   "d": 0.16,
+   "q": "Un « toc » grave et feutré, sur du bois.",
+   "d": 0.24,
+   "neuf": true
+  },
+  {
+   "id": "iconeD@banque",
+   "f": "iconeD.mp3",
+   "de": "choix-sons/iconeD.mp3",
+   "t": "Toucher D",
+   "q": "Le « toc » sur du bois d’avant (pas aimé).",
+   "d": 0.22,
    "neuf": true
   },
   {
@@ -254,22 +263,50 @@
    "neuf": true
   },
   {
-   "id": "soinCharge@banque",
-   "f": "soinCharge.mp3",
-   "de": "site/sons/soinCharge.mp3",
-   "t": "Soin, préparation A — dans le jeu",
-   "q": "De l’eau qui coule, de plus en plus présente.",
+   "id": "soinRuneCharge@banque",
+   "f": "soinRuneCharge.mp3",
+   "de": "site/sons/soinRuneCharge.mp3",
+   "t": "Soin du Sage, préparation A — dans le jeu",
+   "q": "Un souffle d’énergie qui monte.",
    "d": 2.6,
    "neuf": true,
-   "sous": "Soin du Sage — il le prépare (2 secondes)"
+   "sous": "Soin du Sage — il trace sa rune (2 secondes)"
   },
   {
-   "id": "soinChargeB@banque",
-   "f": "soinChargeB.mp3",
-   "de": "choix-sons/soinChargeB.mp3",
-   "t": "Soin, préparation B",
-   "q": "Des bulles dans l’eau.",
+   "id": "soinRuneChargeB@banque",
+   "f": "soinRuneChargeB.mp3",
+   "de": "choix-sons/soinRuneChargeB.mp3",
+   "t": "Soin du Sage, préparation B",
+   "q": "Une magie plus grave, qui gronde un peu.",
+   "d": 1.886,
+   "neuf": true
+  },
+  {
+   "id": "soinRuneChargeC@banque",
+   "f": "soinRuneChargeC.mp3",
+   "de": "choix-sons/soinRuneChargeC.mp3",
+   "t": "Soin du Sage, préparation C",
+   "q": "De l’eau qui coule (la version d’avant).",
    "d": 2.6,
+   "neuf": true
+  },
+  {
+   "id": "soinRune@banque",
+   "f": "soinRune.mp3",
+   "de": "site/sons/soinRune.mp3",
+   "t": "Soin du Sage A — dans le jeu",
+   "q": "Une vague d’énergie douce, qui retombe.",
+   "d": 1.7,
+   "neuf": true,
+   "sous": "Soin du Sage — le soin arrive"
+  },
+  {
+   "id": "soinRuneB@banque",
+   "f": "soinRuneB.mp3",
+   "de": "choix-sons/soinRuneB.mp3",
+   "t": "Soin du Sage B",
+   "q": "Un souffle de magie plus grave.",
+   "d": 1.373,
    "neuf": true
   },
   {
@@ -280,7 +317,7 @@
    "q": "Quelques bulles douces.",
    "d": 0.6,
    "neuf": true,
-   "sous": "Soin — un héros est soigné (Sage et Alchimiste ; le Barde garde sa musique)"
+   "sous": "Soin — un héros est soigné (Alchimiste ; le Barde garde sa musique)"
   },
   {
    "id": "soinEauB@banque",
@@ -381,8 +418,8 @@
    "f": "coupFissures.mp3",
    "de": "site/sons/coupFissures.mp3",
    "t": "Fêlures A — dans le jeu",
-   "q": "De la roche qui craque et s’éboule.",
-   "d": 2.6,
+   "q": "Des craquements de pierre, de plus en plus serrés, jusqu’à l’explosion.",
+   "d": 2.0,
    "neuf": true,
    "sous": "Coup de poing — les fêlures (le son finit pile à l’explosion)"
   },
@@ -391,6 +428,15 @@
    "f": "coupFissuresB.mp3",
    "de": "choix-sons/coupFissuresB.mp3",
    "t": "Fêlures B",
+   "q": "De la roche qui s’éboule, en continu (la version d’avant).",
+   "d": 2.6,
+   "neuf": true
+  },
+  {
+   "id": "coupFissuresC@banque",
+   "f": "coupFissuresC.mp3",
+   "de": "choix-sons/coupFissuresC.mp3",
+   "t": "Fêlures C",
    "q": "Des débris qui tombent.",
    "d": 1.2,
    "neuf": true

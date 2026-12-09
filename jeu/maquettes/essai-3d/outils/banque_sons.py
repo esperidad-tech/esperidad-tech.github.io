@@ -33,9 +33,12 @@ S = 'brut/legit-fire-staff-%02d'; M = 'brut-mixkit/mixkit-%s'; W = 'brut/rubberd
 MORCEAUX = [   # (le premier de chaque morceau est le titre : celui que le jeu joue)
     # (10 h 46 : « un petit bruit quand on appuie, un petit bruit vraiment léger, un peu ASMR, quand on appuie sur les icônes » : un vrai tapotement sur du bois)
     ('Quand on touche une icône de sort (très doux dans le jeu)', 'Toucher', [
-        ('icone',  W % 5, 0.0, 0.22, 'choc', 'Un petit « toc » sur du bois.'),
-        ('iconeB', W % 3, 0.0, 0.24, 'choc', 'Un « toc » plus grave, plus feutré.'),
-        ('iconeC', W % 2, 0.0, 0.16, 'choc', 'Un « tic » plus sec.')]),
+        # (11 h 14 : « j'aime pas le petit son que t'as mis quand on appuie sur les icônes. Je trouve qu'il est pas agréable. Mets-moi un son un
+        #  peu plus agréable. » — c'était le « toc » sur du bois, maintenant en D ; à la place : une petite bulle)
+        ('icone',  'brut/bmaczero-bubbles-single2', 0.0, 0.26, 'choc', 'Une petite bulle, ronde et douce.'),
+        ('iconeB', 'brut/rubberduck-bubble-02', 0.0, 0.25, 'choc', 'Une autre bulle, plus grave.'),
+        ('iconeC', W % 3, 0.0, 0.24, 'choc', 'Un « toc » grave et feutré, sur du bois.'),
+        ('iconeD', W % 5, 0.0, 0.22, 'choc', 'Le « toc » sur du bois d’avant (pas aimé).')]),
     ('Rune de feu du Sage — il la prépare (3 secondes)', 'Feu, préparation', [
         ('sageFeuCharge',  S % 22, 2.0, 3.6, 'monte',  'Un vrai feu qui brûle, de plus en plus fort.'),
         ('sageFeuChargeB', S % 25, 0.0, 3.6, 'nature', 'Un bâton de feu qu’on fait tourner : des souffles qui reviennent, de plus en plus forts.'),
@@ -70,10 +73,16 @@ MORCEAUX = [   # (le premier de chaque morceau est le titre : celui que le jeu j
         ('glaceImpact',  'brut/ignasd-ice-shatter-33', 0.0, 1.2, 'choc', 'De la glace qui éclate.'),
         ('glaceImpactB', 'brut/tillbehrend-glass-breaking', 0.0, 1.1, 'choc', 'Du verre qui se brise.'),
         ('glaceImpactC', 'brut/ignasd-ice-shatter-4', 0.0, 0.9, 'choc', 'De la glace qui éclate, en deux temps.')]),
-    ('Soin du Sage — il le prépare (2 secondes)', 'Soin, préparation', [
-        ('soinCharge',   'brut/rubberduck-loop-water-01', 0.3, 2.6, 'monte2', 'De l’eau qui coule, de plus en plus présente.'),
-        ('soinChargeB',  'brut/rubberduck-loop-bubbles-02', 0.5, 2.6, 'nature', 'Des bulles dans l’eau.')]),
-    ('Soin — un héros est soigné (Sage et Alchimiste ; le Barde garde sa musique)', 'Soin', [
+    # (11 h 13 : « le son de soin du sage, il est pas terrible parce que là, on sent vraiment que c'est de l'eau. Alors que le sage, lui, il fait
+    #  des runes. C'est plus un peu de la magie. » — pour lui : un souffle d'énergie, sans notes ; l'eau et les bulles restent à l'Alchimiste)
+    ('Soin du Sage — il trace sa rune (2 secondes)', 'Soin du Sage, préparation', [
+        ('soinRuneCharge',  'brut/qubodup-ghost-breath', 0.5, 2.6, 'nature', 'Un souffle d’énergie qui monte.'),
+        ('soinRuneChargeB', 'brut/qubodup-earth-magic-spell', 0.0, 1.89, 'nature', 'Une magie plus grave, qui gronde un peu.'),
+        ('soinRuneChargeC', 'brut/rubberduck-loop-water-01', 0.3, 2.6, 'monte2', 'De l’eau qui coule (la version d’avant).')]),
+    ('Soin du Sage — le soin arrive', 'Soin du Sage', [
+        ('soinRune',     'brut/qubodup-power-drain', 0.0, 1.7, 'choc', 'Une vague d’énergie douce, qui retombe.'),
+        ('soinRuneB',    'brut/ogrebane-teleport', 0.0, 1.4, 'choc', 'Un souffle de magie plus grave.')]),
+    ('Soin — un héros est soigné (Alchimiste ; le Barde garde sa musique)', 'Soin', [
         ('soinEau',      'brut/rubberduck-bubble-01', 0.0, 0.6, 'choc', 'Quelques bulles douces.'),
         ('soinEauB',     'brut/rubberduck-splash-04', 0.0, 0.9, 'choc', 'Un « plouf » rond, feutré.'),
         ('soinEauC',     'brut/bmaczero-bubbles-single2', 0.0, 0.44, 'choc', 'Une seule bulle.')]),
@@ -93,8 +102,12 @@ MORCEAUX = [   # (le premier de chaque morceau est le titre : celui que le jeu j
         ('coupImpactB',  'brut/rubberduck-bang-03', 0.0, 0.9, 'choc', 'Un coup plus grave.'),
         ('coupImpactC',  'brut/themightyglider-boulder-drop', 0.0, 0.65, 'choc', 'Un rocher qui tombe (très grave : peu audible sur un téléphone).')]),
     ('Coup de poing — les fêlures (le son finit pile à l’explosion)', 'Fêlures', [
-        ('coupFissures', 'brut/starninjas-cave-in', 0.3, 2.6, 'versfin', 'De la roche qui craque et s’éboule.'),
-        ('coupFissuresB','brut/rubberduck-bfh-falling-04', 0.0, 1.2, 'versfin', 'Des débris qui tombent.')]),
+        # (11 h 09 : « je veux vraiment des craquelures, des bruits de craquelures […] c'est d'abord des craquelures et après l'explosion. Et les
+        #  craquelures, elles sont importantes. Donc je veux vraiment des bruits de craquelures de terre. ») : un MONTAGE — de vrais craquements
+        #  de pierre mis bout à bout, de plus en plus serrés jusqu'à l'explosion, sur un fond d'éboulement très bas (craquelures(), plus bas)
+        ('coupFissures', 'montage:craquelures', 0.0, 2.0, 'versfin', 'Des craquements de pierre, de plus en plus serrés, jusqu’à l’explosion.'),
+        ('coupFissuresB','brut/starninjas-cave-in', 0.3, 2.6, 'versfin', 'De la roche qui s’éboule, en continu (la version d’avant).'),
+        ('coupFissuresC','brut/rubberduck-bfh-falling-04', 0.0, 1.2, 'versfin', 'Des débris qui tombent.')]),
     ('Coup de poing — l’explosion', 'Explosion', [
         ('coupBoum',     'brut/joth-chunky-explosion', 0.0, 3.2, 'choc', 'Une grosse explosion, qui roule encore après.'),
         ('coupBoumC',    'brut/rubberduck-bang-04', 0.0, 0.9, 'choc', 'Une détonation sèche.')]),
@@ -113,11 +126,21 @@ def force(x):   # (un feu a des claquements secs, bien plus hauts que le reste :
     k = CIBLE / max(fort(sosfilt(HP, x)), 1e-6); k = min(k, 2.2 / max(np.abs(x).max(), 1e-6)); y = x * k; a = np.abs(y); T = 0.6
     return np.where(a > T, np.sign(y) * (T + (0.95 - T) * np.tanh((a - T) / (0.95 - T))), y)
 def source(src):
+    if src.startswith('montage:'): return src
     for ext in ('.flac', '.mp3', '.wav'):
         if os.path.exists(os.path.join(ORI, src + ext)): return os.path.join(ORI, src + ext)
     return None
+def craquelures(duree):   # (un montage : des craquements secs, de vrais sons, de plus en plus rapprochés ; dessous, l'éboulement, quatre fois moins fort)
+    rng = np.random.default_rng(7); n = int(duree * SR); y = np.zeros(n + SR)
+    C = [lire(os.path.join(ORI, 'brut', f + '.flac')) for f in ('themightyglider-rock-break', 'rubberduck-bfh-breaking-03', 'rubberduck-bfh-breaking-02', 'rubberduck-bfh-falling-05', 'rubberduck-bfh-breaking-01')]
+    C = [c[max(0, int(np.argmax(enveloppe(c) > 0.3 * enveloppe(c).max())) - 200):][:int(0.6 * SR)] for c in C]; C = [c / (np.abs(c).max() + 1e-9) for c in C]
+    for k, t in enumerate([0.05, 0.42, 0.72, 0.98, 1.2, 1.38, 1.53, 1.65, 1.75, 1.83, 1.9]):   # (les écarts se resserrent : 0,37 s au début, 0,07 s à la fin)
+        c = C[k % len(C)]; v = rng.uniform(0.9, 1.12); c = np.interp(np.arange(0, len(c) - 1, v), np.arange(len(c)), c)   # (un rien plus aigu ou plus grave à chaque fois)
+        i = int(t * SR); g = (0.55 + 0.45 * t / duree) * rng.uniform(0.85, 1.0); y[i:i + len(c)] += c * g
+    lit = lire(os.path.join(ORI, 'brut', 'starninjas-cave-in.flac'))[int(0.3 * SR):][:n]; y[:len(lit)] += lit / (np.abs(lit).max() + 1e-9) * 0.22
+    return y[:n]
 def preparer(f, debut, duree, genre):
-    x = lire(f); x = x[int(debut * SR):]
+    x = craquelures(duree) if f == 'montage:craquelures' else lire(f); x = x[int(debut * SR):]
     if genre == 'choc':   # (le coup tombe tout de suite : 20 ms avant qu'il soit à moitié de sa force)
         e = enveloppe(x[:int(1.0 * SR)]); x = x[max(0, int(np.argmax(e > 0.5 * e.max())) - int(0.02 * SR)):]
     x = x[:int(duree * SR)].copy(); n = len(x)
