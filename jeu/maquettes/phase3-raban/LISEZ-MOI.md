@@ -1,5 +1,18 @@
 # La phase 3 contre Raban — LE JEU EN 3D, VERSION 24 : LA FIN DU PREMIER COMBAT REFAITE (8 décembre 2026, en ligne à 20 h 50 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
+**9 déc., 20 h 30 — LE SORT ET LE SOIN DE CHAQUE HÉROS (en ligne dans l'enquête 10 ; PAS ENCORE ÉCOUTÉ PAR ROMAIN)** — Romain, 19 h 53 : « dans le
+combat de Rabanne […] est-ce que tu peux mettre le soin de chacun ? Et le pisteur, tu lui fais le son de ses bandages. Ensuite, pour le tir du
+pisteur, tu fais un bruit d'arc avec une corde qui se tend et quand il fait son attaque. […] pour le barde, tu mets toujours son petit banjo
+[…] par rapport à la bonne durée […] pour l'alchimiste, tu mets un glouglou […] puis […] un whoosh. Et pour le sage, tu crées un son de sort. »
+- `jeu/sons/sorts_roles.py` → `site/son-sort-<héros>.mp3` (3 s de préparation puis le départ) et `son-soin-<héros>.mp3` (2 s puis le soin) :
+  Pisteur : un vrai arc qu'on bande, la corde qui claque, la flèche ; des bandages (du tissu, quatre gestes). Barde : son luth du jeu,
+  enregistré dans la page de la phase 2 pour 3 s et 2 s (`sons/roles/*.f32`). Alchimiste : les bulles de ses fioles + une fiole qu'on remplit,
+  puis un whoosh ; le soin : bouchon, glouglou, le souffle et le pétillement. Sage : sa rune de feu de la phase 2 ; son soin de la phase 2.
+  Rien de fabriqué (sauf le luth, qui est celui du jeu).
+- `jeu/src/ecrans.js` : `NOMS_SONS` (huit noms), `surEvt` « lance » : `sort-` ou `soin-` + `S.moi` (le son commun d'avant si pas chargé).
+- **Compris ainsi** (dit à Romain, à confirmer) : le luth, le glouglou, le son de sort = leur ATTAQUE ; « le soin de chacun » = un soin à chacun.
+- Essai : `python3 jeu/tests/sorts_roles.py` (les quatre héros : TOUT EST BON). Pas écouté par Claude.
+
 **9 déc., 13 h 30 — LES BRUITS DE PAS (en ligne dans l'enquête 10)** — Romain, 12 h 57 : « la phase 3 contre Raban, tu mets les bruits de pas.
 Les sorts, tu mets pas le bruit des sorts parce qu'il y a déjà le bruit des sorts […] le bruit des pas du héros, tu le mets au même niveau.
 Et après, il y a d'autres personnages. Là aussi, tu mets le bruit de pas, mais extrêmement faible. »

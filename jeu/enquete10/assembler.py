@@ -29,8 +29,11 @@ P1_PISTEUR = dict(dalle='1c026b89eee3', **{
 P1_PISTEUR = {k + '.json': v for k, v in P1_PISTEUR.items()}
 # (9 déc., 12 h 57 : les bruits de pas du Pisteur — jeu.js refait avec src/pas.js, combat3d.js inchangé ; ses quatre vrais pas : combat-pisteur-3d/sons)
 PAS_PISTEUR = {'sons/pas-1.mp3': '070430163b1b', 'sons/pas-2.mp3': 'f7eb58659726', 'sons/pas-3.mp3': 'a7ce84f22db0', 'sons/pas-4.mp3': 'f4c3d446cbc1'}
+# (9 déc., 19 h 53 : ses pas sur le tapis (pas-t) et ses chaussons du mode furtif (pas-c) ; jeu.js refait avec le nouveau src/pas.js, combat3d.js inchangé)
+PAS_PISTEUR.update({'sons/pas-t1.mp3': 'e1594ad1406d', 'sons/pas-t2.mp3': '23d30a2b94d9', 'sons/pas-t3.mp3': '18636a2c4b27', 'sons/pas-t4.mp3': 'b73a53d31aac',
+  'sons/pas-c1.mp3': 'c74ec2c2d6d9', 'sons/pas-c2.mp3': '6130a80019e3', 'sons/pas-c3.mp3': 'db6668bbbaad', 'sons/pas-c4.mp3': '4a015d4e35b0'})
 P1_PISTEUR.update(PAS_PISTEUR)
-P1_PISTEUR.update({'combat3d.js': '2c21034e0f1b', 'jeu.js': '5b3ae6b86760', 'pisteur/anim.png': '3130e86c843e', 'pisteur/fond.jpg': 'b71c88660aa2',
+P1_PISTEUR.update({'combat3d.js': '2c21034e0f1b', 'jeu.js': '17f55b96cd32', 'pisteur/anim.png': '3130e86c843e', 'pisteur/fond.jpg': 'b71c88660aa2',
   'pisteur/portes.png': '82156f1c8e2a', 'pisteur/prof.png': '8e1a0b6da3f1', 'pisteur/sol.png': '0d95fd2ca04f'})
 
 # (Le Barde, le Sage, l'Alchimiste : toute leur page est dans leur dossier — on le recopie en entier, dans sa dernière version gardée
@@ -41,7 +44,7 @@ P2_PISTEUR.update({'dalle.json': '1c026b89eee3', 'p-coup1.json': '9ca4aa0d8992',
   'p-embuscade.json': 'b19636581a5c', 'p-dague1.json': '4ab1e9969750',
   'armure-coup.json': 'a9498bb92ae6', 'armure-main-d.json': '4f42ede57fba', 'armure-parle.json': '815191802d41', 'armure-pied.json': '7d7290add13f',
   'armure-sort.json': '800081901eae', 'armure.json': '006f5eac92f5', 'armure2.json': '40e576d4aa9f', 'armure3.json': 'f7c4f853886b',
-  'combat3d.js': '103e5f21d917', 'jeu.js': '61e705210eb2',
+  'combat3d.js': '103e5f21d917', 'jeu.js': '8749acae1fda',
   'temple/anim.png': '0fa09e796753', 'temple/feu/feu-ref.jpg': '510765ea0ddf', 'temple/feu/feu.mp4': '990a454ebdf3', 'temple/feu/feu.webm': '7e2e15056b69',
   'temple/fond.jpg': '36fa41096972', 'temple/portes.png': 'f6b8b91241c3', 'temple/prof.png': 'ad1cfa4389bc', 'temple/sol.png': 'e2c6e86e7b8a'})
 P2_PISTEUR.update(PAS_PISTEUR)
