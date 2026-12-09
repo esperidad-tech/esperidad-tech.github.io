@@ -93,6 +93,9 @@ un téléphone : sur tablette ils ont leur mode large) ; Sage et toute fin : les
   sur un écran de téléphone debout ou couché.
 - Dans le moteur de Safari (Playwright WebKit, installé pour l'occasion : `python3 -m playwright install webkit`) : phases 1, 2 et 3
   jusqu'à l'écran GO, avec une boîte de l'ancienne version puis de la nouvelle.
+- **Sur le vrai site, après la mise en ligne** (on peut l'ouvrir d'ici, par `curl` et par Chrome à travers le relais de la session :
+  `essais/en_ligne.py`, nouveau) : 19 fichiers pris au hasard ont la taille et l'empreinte du manifeste ; la toute fin se charge en 3 s ;
+  depuis la phase 2 (313 Mo téléchargés), l'écran GO en 36 s, le combat lancé derrière, aucun fichier relu, aucun souci noté.
 - **Pas vérifié : un vrai iPhone, un vrai iPad, le vrai wifi, quatre tablettes ensemble.** Le gain du GO ne se mesure pas ici (Chrome
   sans écran fait tout ça en 4 ms) : c'est sur le téléphone de Romain qu'on verra.
 
