@@ -26,6 +26,30 @@ au petit greffon `images_par_img` de `src/main.js`. Les `.glb` sont gardés dans
 Pour vérifier avant de publier : `python3 serveur_csp.py <dossier> 8766` (un serveur qui imite ces
 règles) puis `python3 voir_csp.py`.
 
+## Les sons adoucis, deuxième tour (9 décembre, 2 h 01 – 3 h ; Bible § 18.50)
+
+Romain (2 h 01, juste après le premier tour) : « Non, il y a encore trop de sons aigus. Par exemple, les robots qui réparent, le sort
+du Sage, là, avec son sort de glace. Essaie de repérer tous les autres, parce qu'il en manque plein, il y en a plein. Des sorts de
+Grosbec qui sont stridents, aigus. Allez, remplace-moi tout ça. Et tous les autres bruits stridents. Va les chercher. Cherche. »
+`outils/adoucir_sons2.py` (tout est expliqué en tête ; sans librosa) repart des originaux (`origine/sons-avant-asmr/`, complétés) et
+traite **tous les bruitages strident** (mesurés : part de ce que l'oreille entend au-dessus de 3 kHz, pire instant au-dessus de 2,5 kHz,
+note la plus forte) — 62 sons :
+- **descendus** (même durée, même rythme) jusqu'à ce que leur centre soit vers 1 250 Hz (14 demi-tons au plus ; 19 pour ceux qui
+  étaient presque tout en aigu ; une clochette qui chante encore au-dessus de 1 300 Hz descend jusqu'à ~900 Hz, 26 au plus), puis
+  **un vrai filtre** (24 dB par octave au-dessus de 2 400 Hz ; 3 000 Hz pour les gros coups), attaques arrondies, force d'avant
+  moins 4 dB. Les réparateurs (arrivée, rayon, cassé, les trois « répare »), toute la glace (rune et éclat du Sage, fioles, main,
+  givre, éclat de zone, impacts), les sorts de Grosbec (mains, doigts, coup, coque, bulle touchée, rayon, impulsion, anneaux…), le
+  héros touché, le contre, les orbes, l'armure qui se répare…
+- **refaits** (fabriqués ici : lames de kalimba douces et souffle d'air ; même durée, même plus fort moment) : le soin, le soin du Sage,
+  la relève, la prise d'orbe, l'appel des cristaux — ils restaient brillants même descendus de deux octaves ;
+- **la cloche du Barde** au-dessus de son accord final, une octave plus bas (`src/sons.js`, 880 Hz au lieu de 1 760 pour la glace) ;
+- **pas touchés** : ce que Romain aime ou qui a déjà été refait doux (les cristaux qui craquent, tombent, se brisent ; les rochers ;
+  l'atterrissage ; la vague de lave et son feu ; le saut, les chutes, le tic) ; ceux qui ne sont pas stridents (la bulle, la coque et
+  son cœur, son explosion, l'orbe, l'orbe posée, la fiole lancée) ; les voix, la musique.
+Mesuré, pas écouté : au-dessus de 3 kHz, de 0,25-1,00 à 0,00-0,07 pour tous ; relevé avant/après : `adoucis2.json`.
+Vérifié : `essai_vrais_sons.py` TOUT EST BON ; `jeu/enquete10/essais/parcours.py barde seul 2` TOUT BON.
+Pour revenir au premier tour : `python3 outils/adoucir_sons.py` (il lui faut librosa) ; aux originaux : recopier `origine/sons-avant-asmr/`.
+
 ## Les sons adoucis, façon ASMR (9 décembre, 2 h ; en ligne, version `1796777626-ab59` ; Bible § 18.50)
 
 Romain (1 h 40) : « tout ce qui est strident, tout ce qui est pas logique […] le saut […] un bruit de machine […] remplace-moi tout ce

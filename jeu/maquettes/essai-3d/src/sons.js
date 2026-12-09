@@ -249,7 +249,7 @@ const VRAIS = {
     if (qui() === 'barde') { const d = prise(t, { g: 1.6, rev: 0.1 }, 0.4); luth(t, 52, 0.14, d, { lp: 800, d: 0.16 }); return true; } return !!vrai(t, 'contre', { g: 0.4, vit: 1.25 }); },
   part(t, o) {
     const h = qui(); if (charge && charge.H) finirSon(charge.H, t + 0.05, 0.4); charge = null;
-    if (h === 'barde') { const d = prise(t, { rev: 0.5, g: 0.8 }, 2.5); gratte(t, FINAL[o.q] || FINAL.glace, 0.12, d, true); cloche(t + 0.05, N((FINAL[o.q] || FINAL.glace)[6] + 12), 1.4, 0.015, d); if (o.q !== 'soin') vrai(t, 'bardePart', { g: 0.8 }); return true; }
+    if (h === 'barde') { const d = prise(t, { rev: 0.5, g: 0.8 }, 2.5); gratte(t, FINAL[o.q] || FINAL.glace, 0.12, d, true); cloche(t + 0.05, N((FINAL[o.q] || FINAL.glace)[6]), 1.4, 0.015, d);   /* (9 déc., 2 h : « encore trop de sons aigus » : la cloche du dessus une octave plus bas — 880 Hz au lieu de 1 760 pour la glace) */ if (o.q !== 'soin') vrai(t, 'bardePart', { g: 0.8 }); return true; }
     if (o.q === 'soin') return true;   // (le soin : le son « soin », quand il soigne)
     if (h === 'sage') return !!vrai(t, o.q === 'feu' ? 'sagePartFeu' : 'sagePartGlace');
     vrai(t, 'alchPart'); if (o.q === 'feu') vrai(t + 0.02, 'partFeu', { g: 0.45 }); return true;
