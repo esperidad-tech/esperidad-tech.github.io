@@ -8,7 +8,7 @@ fin de la phase 2, les explosions de l'armure et la cinématique dès la grosse 
 ci-dessous (points 3 à 5) et Bible § 18.50. **Les sons de la phase 2 (Barde, Sage, Alchimiste) : Romain donnera la liste.**
 
 **9 déc., 3 h (Romain, 2 h 01 : « encore trop de sons aigus […] les robots qui réparent, le sort de glace du Sage […] les sorts de
-Grosbec […] et tous les autres bruits stridents ») : rien de changé ici ; `essai-3d/outils/adoucir_sons2.py` a refait 62 bruitages de la
+Grosbec […] et tous les autres bruits stridents ») — en ligne en 496b2f0 (9 déc., 8 h 30) : rien de changé ici ; `essai-3d/outils/adoucir_sons2.py` a refait 62 bruitages de la
 phase 2 (et la cloche du Barde) ; `assembler.py` les recopie (p2 et p2-pisteur). Voir `essai-3d/README.md`.
 
 **9 déc., 2 h (Romain, 1 h 40 : « tout ce qui est strident […] des sons un petit peu ASMR ») — en ligne en 2f5c2c2** : rien de changé
