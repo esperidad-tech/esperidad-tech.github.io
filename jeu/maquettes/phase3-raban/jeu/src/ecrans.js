@@ -350,8 +350,12 @@ function fermerSymboles() { symAmi = null; $('symboles').classList.remove('on');
 
 /* ---------- le gros bouton jaune (« 3, 2, 1 », tous ensemble) ---------- */
 var apresJaune = null;
-function montrerJaune(txt, ferme, fn) { $('bJaune').textContent = txt; $('bJauneFerme').hidden = !ferme; $('jaune').classList.add('on'); apresJaune = fn; }
-function cacherJaune() { $('jaune').classList.remove('on'); apresJaune = null; }
+function montrerJaune(txt, ferme, fn, amis) { $('bJaune').textContent = txt; $('bJauneFerme').hidden = !ferme; cls($('jaune'), 'amis', !!amis); $('jaune').classList.add('on'); apresJaune = fn; }   // (amis : l'écran « Attends tes amis ! 3, 2, 1… GO ! »)
+function cacherJaune() { $('jaune').classList.remove('on', 'amis'); apresJaune = null; try { speechSynthesis.cancel(); } catch (e) {} }
+$('bJLire').addEventListener('pointerdown', function (e) {   // 🔊 (jamais tout seul : seulement au toucher)
+  e.preventDefault(); e.stopPropagation();
+  try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance('Attends tes amis ! Quand le Pisteur crie : 3, 2, 1, GO !, touchez GO tous en même temps.'); u.lang = 'fr-FR'; u.rate = 0.95; speechSynthesis.speak(u); } catch (er) {}
+});
 $('bJaune').addEventListener('pointerdown', function (e) { e.preventDefault(); audio(); var fn = apresJaune; cacherJaune(); fige = false; if (fn) fn(); });
 $('bJauneFerme').addEventListener('pointerdown', function (e) { e.preventDefault(); var depart = fige; cacherJaune(); if (depart && S && S.T === 0 && !S.seul) { enJeu = false; fige = false; $('debut').classList.add('on'); } });
 /* ---------- (v15, R 8 déc. 11 h 53) à terre : les trois cœurs, « Revivre », « Recommencer » ----------
@@ -633,7 +637,8 @@ function boucle(maintenant) {
     if (S.etat === 'film' && oeil.partie !== S.partie + '|' + S.finC1) { oeil.partie = S.partie + '|' + S.finC1; cineOdette(); }   // (R, 8 déc. 22 h 35) l'œil qui se ferme, le noir, la cinématique d'Odette
     // (R, 22 h 35 : « à la fin de la cinématique, il y a de nouveau un Go. Et là, on lance le combat contre Raban ») — le bouton jaune GO (tous
     // ensemble, au « 3, 2, 1… GO ! » du Pisteur) ; le deuxième combat commence sur « Méfiez-vous du corbeau… » (majSons)
-    if (S.etat === 'go' && !$('jaune').classList.contains('on')) montrerJaune('GO', false, function () { P3.demarrerC2(S); caler(); });
+    // (R, 9 déc. 1 h 08 : « il faut aussi l'écran avec Attends tes amis ») — le même écran que l'enquête 10 entre ses phases
+    if (S.etat === 'go' && !$('jaune').classList.contains('on')) montrerJaune('GO !', false, function () { P3.demarrerC2(S); caler(); }, true);
     if (S.etat === 'fini' && !finMontree) { var ev = P3.dernier(S, 'victoire', 99); if (!ev || S.reel - ev.t > 2.2) montrerFin(); }   // (v4) d'abord, il tombe
   }
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);

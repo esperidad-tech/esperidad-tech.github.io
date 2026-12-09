@@ -1,7 +1,12 @@
 # La phase 3 contre Raban — LE JEU EN 3D, VERSION 24 : LA FIN DU PREMIER COMBAT REFAITE (8 décembre 2026, en ligne à 20 h 50 ; version 1 le 7 à 11 h 46) ; plus bas, les images (6 et 7 décembre)
 
 **En ligne, page Claude à part (hors du jeu) : https://claude.ai/artifact/WonBqteLomjjBdnZTdTb2q** (identifiant
-`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796768288-ae22`**, 8 déc. 23 h 15) ; et dans l'enquête 10 en vrai (`jeu/enquete10/`).
+`f16114fe-4d35-457b-b881-c1a54c2a5042`, version **`1796775251-87df`**, 9 déc. 1 h 15) ; et dans l'enquête 10 en vrai (`jeu/enquete10/`).
+
+**9 déc. 1 h 15 — VERSION 25 b : « ATTENDS TES AMIS ! » ENTRE LES DEUX COMBATS** (Romain, 1 h 08 : « il faut aussi l'écran avec Attends tes
+amis. Parce que là, il y a juste l'écran avec Go ») — `src/page.html` : dans `#jaune`, le bloc `.jAmis` (titre, « 3, 2, 1… GO ! », 🔊
+`#bJLire` et sa phrase), montré par la classe `amis` (même dessin que l'écran GO de l'enquête 10) ; `src/ecrans.js` :
+`montrerJaune(txt, ferme, fn, amis)`, appelée avec `amis` après la cinématique d'Odette ; `cacherJaune` coupe la voix.
 
 **8 déc. 23 h 15 — VERSION 25 : LA CINÉMATIQUE D'ODETTE, PUIS GO** (Romain, 22 h 35 : « tu m'as fait l'inverse d'un œil […] 2 arcs de cercle,
 mais dans le mauvais sens […] Et là, c'est noir. Et là, il y a une cinématique […] pas de petits personnages qui arrivent à l'écran […] Et
