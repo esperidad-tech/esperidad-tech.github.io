@@ -31,6 +31,26 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
 /* (5 déc. au soir) la place et la taille du jeu sont posées par redim() : la partie de l'écran qu'on voit vraiment, à l'échelle */
 .jeu { position: fixed; left: 8px; top: 8px; width: calc(100% - 16px); max-width: 460px; height: calc(100vh - 16px); height: calc(100dvh - 16px); transform-origin: 0 0; border-radius: 18px; overflow: hidden; background: #1A1F1E; user-select: none; -webkit-user-select: none; }
 .jeu canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+/* (Romain, 9 déc., 9 h 09, sur l'ordinateur : « il n'y a pas de mode tablette, c'est noir sur les côtés, c'est vraiment fait que pour
+   téléphone ») Quand l'écran est plus large que le jeu (tablette, ordinateur, téléphone couché) : la salle large du temple continue
+   derrière le jeu, de chaque côté, exactement dans son prolongement (Decor.fondPage), et l'étagère des fioles court d'un bord à l'autre.
+   Le jeu lui-même ne change pas. (redim() → majLarge()) */
+#fond-large, #muret-large, #etagere-large { display: none; position: fixed; pointer-events: none; z-index: 0; }
+body.large #fond-large, body.large #muret-large, body.large #etagere-large { display: block; }
+#fond-large { inset: 0; background-color: var(--bg); background-repeat: no-repeat; }
+/* le muret de l'Alchimiste, comme dans le jeu (peindreFond) : un liseré d'or, un bandeau de bronze, la pierre bleu nuit ; puis le noir */
+#muret-large { left: 0; right: 0; bottom: 0; background:
+  linear-gradient(rgba(244,210,124,.85), rgba(244,210,124,.85)) 0 0 / 100% max(1px, calc(1px * var(--s, 1))) no-repeat,
+  linear-gradient(#b3925c, #5d4831) 0 0 / 100% calc(4px * var(--s, 1)) no-repeat,
+  linear-gradient(#3d5b6c, #1a2c3a 35%, #0a131b) 0 0 / 100% calc(12px * var(--s, 1)) no-repeat, #05090d; }
+#etagere-large { left: 0; right: 0; background: linear-gradient(180deg, rgba(14,10,8,0) 0, rgba(26,18,13,.96) calc(16px * var(--ke, 1)), #2a1c13 55%, #1b120c 100%); }
+#etagere-large::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(8px * var(--ke, 1)); height: calc(12px * var(--ke, 1));
+  background: linear-gradient(#93613a, #6a4426 55%, #45291a); box-shadow: 0 calc(3px * var(--ke, 1)) 0 #22150c, inset 0 1px 0 rgba(255,220,170,.4); }
+body.large .jeu { border-radius: 0; box-shadow: none; }
+body.large .bande::before, body.large .bande::after { left: 0; right: 0; border-radius: 0; }   /* (la planche du jeu rejoint celle des côtés) */
+/* (9 déc.) la pause : un petit écran, comme celui du Barde (avant : le ⏸ ouvrait les règles, cachées dans l'enquête 10 → rien ne se voyait) */
+.boite-pause { max-width: 340px; justify-items: center; text-align: center; }
+.boite-pause .go { min-width: 200px; }
 .haut { position: absolute; top: 6px; right: 8px; display: flex; gap: 6px; z-index: 3; }
 .rond-btn { width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(0,0,0,.45); color: #fff; display: grid; place-items: center; cursor: pointer; font-size: 15px; padding: 0; }
 /* l'étagère de l'Alchimiste : le chaudron, puis les cinq fioles */
@@ -106,6 +126,7 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
   </defs>
 </svg>
 
+<div id="fond-large"></div><div id="muret-large"></div><div id="etagere-large"></div>
 <div class="jeu" id="jeu">
   <canvas id="cv" aria-label="La grande salle : touche un endroit pour lancer, fais glisser l'Alchimiste pour bouger, touche-le pour boire"></canvas>
   <div class="haut">
@@ -161,6 +182,14 @@ svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wi
     <button type="button" class="go" id="btn-go">Commencer</button>
     <button type="button" class="lien" id="btn-recommencer">Recommencer la partie</button>
     <button type="button" class="salle-btn" id="btn-salle" hidden>← La salle des jeux</button>
+  </div>
+</div>
+<div class="voile" id="pause" hidden>
+  <div class="boite boite-pause">
+    <h2>Pause</h2>
+    <button type="button" class="go" id="btn-reprendre">Reprendre</button>
+    <button type="button" class="lien" id="btn-voir-regles">Les règles et les combos</button>
+    <button type="button" class="lien" id="btn-recommencer-pause">Recommencer la partie</button>
   </div>
 </div>
 
@@ -4429,7 +4458,14 @@ const Decor = (() => {
     for (let i = 0; i < 6; i++) { const a = now * 2.6 + i * TAU / 6; poser(g, lueur(6, '255,200,120', 1, 1, 1), X + Math.cos(a) * w * 1.05, cy + Math.sin(a) * ry * 1.02, 0.8 * k, 0.8 * o); }
   }
   function porte() {}   // (l'ancien décor ouvrait ses portes de bronze : ici, c'est le combat qui dessine les portails)
-  return { construire, lumieres, porte, portail, pret, ligne, colonne, versLigne, ech, VH, IH, get F() { return F; }, set BASE(b) { BASE = b; } };
+  // (9 décembre) pour un écran plus large que le jeu : où poser la salle large derrière lui, en points de la page, pour qu'elle continue
+  // exactement le dessin du jeu (left, top : le coin du jeu sur la page ; s : points de la page par unité du jeu)
+  function fondPage(left, top, s) {
+    if (!F) return null;
+    const sw = kk() * IH / LH, cx = (LX + LL / 2) * sw;
+    return { url: BASE + 'temple.jpg', x: left + (F.W / 2 - cx) * s, y: top - T0 * kk() * s, w: LW * sw * s, h: LH * sw * s };
+  }
+  return { construire, lumieres, porte, portail, pret, ligne, colonne, versLigne, ech, VH, IH, fondPage, get F() { return F; }, set BASE(b) { BASE = b; } };
 })();
 
 const FILMS = {};
@@ -5782,7 +5818,7 @@ function Moteur(ctx, opt){
     cave = grotte = null; retours = [];
   };
   /* (en direct, comme avant : les deux tout de suite — fabriquée en plein jeu, la première ferait un petit à-coup) */
-  if(!horsLigne){ A.besoinCave(); A.besoinGrotte(); }
+  if(!horsLigne){ A.besoinCave(); if(!opt.sansGrotte) A.besoinGrotte(); }   /* (opt.sansGrotte : la grande grotte seulement si un son la demande — l'essai en 3D, 7 déc.) */
 
   /* plus tard (seulement en direct : hors ligne, rien ne traîne) */
   A.plusTard = function(sec, fn){ if(!horsLigne) setTimeout(fn, Math.max(0, sec) * 1000); };
@@ -7691,7 +7727,7 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
     box.style.transform = Math.abs(ke - 1) > 0.004 ? "scale(" + ke.toFixed(4) + ")" : "none";
     box.style.setProperty("--lw", (dw + 16).toFixed(0) + "px");
     // les voiles (règles, fin) : sur la partie qu'on voit, elles aussi (leur bouton jaune ne doit pas passer sous l'écran)
-    ["regles", "fin"].forEach(function (id) { var v = $(id); if (v) { v.style.top = z.y0 + "px"; v.style.bottom = Math.max(0, (window.innerHeight || zh) - z.y1) + "px"; } });
+    ["regles", "fin", "pause"].forEach(function (id) { var v = $(id); if (v) { v.style.top = z.y0 + "px"; v.style.bottom = Math.max(0, (window.innerHeight || zh) - z.y1) + "px"; } });
     var r = box.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1, 1600 / Math.max(1, r.width));
     L.s = r.width / W; L.H = r.height / L.s; L.dpr = dpr;
     cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
@@ -7699,7 +7735,20 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
     var bde = document.querySelector(".bande"), bdh = bde ? bde.getBoundingClientRect().height : BANDE * ke;
     L.top = TOP; L.bot = L.H - bdh / L.s - 12; L.D = Math.max(200, (L.bot - L.top) / FY);
     peindreFond();
+    majLarge(z, r, ke);
     if (S) { S.hero.y = L.D - 30; S.E.forEach(function (e) { e.y = Math.min(e.y, L.D - e.r); }); }
+  }
+  // (9 déc.) un écran plus large que le jeu : la salle large du temple derrière, dans le prolongement exact du dessin ; l'étagère sur toute la largeur
+  function majLarge(z, r, ke) {
+    var p = (z.x1 - z.x0) - r.width > 48 && Decor.fondPage ? Decor.fondPage(r.left, r.top, L.s) : null, fl = $("fond-large"), el = $("etagere-large");
+    document.body.classList.toggle("large", !!p);
+    if (!p || !fl || !el) return;
+    fl.style.backgroundImage = "url(" + p.url + ")";
+    fl.style.backgroundSize = p.w.toFixed(1) + "px " + p.h.toFixed(1) + "px";
+    fl.style.backgroundPosition = p.x.toFixed(1) + "px " + p.y.toFixed(1) + "px";
+    var mu = $("muret-large"); if (mu) { mu.style.top = (r.top + L.bot * L.s).toFixed(1) + "px"; mu.style.setProperty("--s", L.s.toFixed(4)); }
+    var bd = document.querySelector(".bande"), q = bd && bd.getBoundingClientRect();
+    if (q) { el.style.top = q.top.toFixed(1) + "px"; el.style.height = q.height.toFixed(1) + "px"; el.style.setProperty("--ke", ke.toFixed(4)); }
   }
   window.addEventListener("resize", redim);
   if (window.visualViewport) window.visualViewport.addEventListener("resize", redim);
@@ -10870,7 +10919,23 @@ G.MUSIQUES_OUTILS = {Instance:Instance, bourdon:bourdon, souffle:souffle, ruisse
     if (S && S.enCours) { S.pause = false; $("regles").hidden = true; dernierT = performance.now(); }
     else nouvellePartie();
   });
-  $("btn-pause").addEventListener("click", function () { if (S && S.enCours) S.pause = true; carnet(); $("regles").hidden = false; $("btn-go").focus(); });
+  /* (Romain, 9 déc., 9 h 09 : « le menu pause il y est mais il marche pas ») Le ⏸ ouvrait l'écran des règles — que l'enquête 10 cache :
+     le jeu s'arrêtait, et rien ne s'ouvrait. Maintenant, pendant la partie : un petit écran « Pause » (Reprendre ; les règles ; recommencer),
+     comme chez le Barde ; Échap fait pareil au clavier. Avant la partie, le ⏸ montre les règles, comme avant. */
+  function mettrePause() {
+    if (!(S && S.enCours)) { carnet(); $("regles").hidden = false; $("btn-go").focus(); return; }
+    S.pause = true; clavier.g = clavier.d = false; $("pause").hidden = false; $("btn-reprendre").focus();
+  }
+  function reprendre() { $("pause").hidden = true; if (S && S.enCours) { S.pause = false; dernierT = performance.now(); } }
+  $("btn-pause").addEventListener("click", mettrePause);
+  $("btn-reprendre").addEventListener("click", function () { initAudio(); reprendre(); });
+  $("btn-voir-regles").addEventListener("click", function () { carnet(); $("pause").hidden = true; $("btn-go").textContent = "Reprendre"; $("regles").hidden = false; $("btn-go").focus(); });
+  $("btn-recommencer-pause").addEventListener("click", function () { initAudio(); $("pause").hidden = true; if (S) S.enCours = false; nouvellePartie(); });
+  document.addEventListener("keydown", function (ev) {   // (« true » : avant le clavier du jeu, pour qui Échap vide les potions choisies)
+    if (ev.key !== "Escape" || !S || !S.enCours) return;
+    if (!$("pause").hidden) { reprendre(); ev.preventDefault(); ev.stopPropagation(); }
+    else if (!S.pause && !S.slots.length) { mettrePause(); ev.preventDefault(); }   // (des potions choisies : Échap les vide d'abord, comme avant)
+  }, true);
   $("btn-son").addEventListener("click", function () { muet = !muet; if (window.SonsCombat) window.SonsCombat.couper(muet); this.textContent = muet ? "🔇" : "🔊"; this.setAttribute("aria-label", muet ? "Remettre le son" : "Couper le son"); });
   $("btn-rejouer").addEventListener("click", function () { initAudio(); nouvellePartie(); });
   $("btn-recommencer").addEventListener("click", function () { initAudio(); if (S) S.enCours = false; nouvellePartie(); });

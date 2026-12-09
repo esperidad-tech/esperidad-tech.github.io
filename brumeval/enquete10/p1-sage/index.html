@@ -78,7 +78,7 @@ button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 #bAide,.closeaide{display:none}
 body.plein{overflow:hidden}
 body.plein.col .brush{right:calc(var(--col) / 2 - 78px);bottom:5%;width:156px;font-size:25px}
-body.plein.col .tools{right:calc((var(--col) - 144px) / 2);top:16px}
+body.plein.col .tools{right:calc(var(--col) / 2);transform:translateX(50%);top:16px}
 body.plein header,body.plein .panel{display:none}
 body.plein .game{display:block;padding:0}
 body.plein .stage{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;aspect-ratio:auto;border:0;border-radius:0;margin:0;background:#0b0818}
@@ -155,7 +155,7 @@ body.plein.aide .panel{display:grid;position:fixed;top:0;right:0;bottom:0;width:
       <label><span>🎶 Musique</span><input type="range" id="vMus" min="0" max="200" step="5" value="100"><b id="vMusT">100 %</b></label>
       <label><span>🔔 Bruitages</span><input type="range" id="vSfx" min="0" max="200" step="5" value="100"><b id="vSfxT">100 %</b></label>
     </div>
-    <div class="tools"><button class="tool" id="bSon" aria-label="Le volume" title="Le volume">🎚️</button><button class="tool" id="bAide" aria-label="Les runes et les builds" title="Les runes et les builds">📜</button><button class="tool" id="bEcran" hidden aria-label="Remonter le bas du jeu" title="Le bas du jeu est caché ? Remonte-le">⇕</button><button class="tool" id="bPlein" aria-label="Plein écran" title="Plein écran"></button></div>
+    <div class="tools"><button class="tool" id="bPause2" aria-label="Pause" title="Pause (Échap)">⏸</button><button class="tool" id="bSon" aria-label="Le volume" title="Le volume">🎚️</button><button class="tool" id="bAide" aria-label="Les runes et les builds" title="Les runes et les builds">📜</button><button class="tool" id="bEcran" hidden aria-label="Remonter le bas du jeu" title="Le bas du jeu est caché ? Remonte-le">⇕</button><button class="tool" id="bPlein" aria-label="Plein écran" title="Plein écran"></button></div>
   </div>
   <section class="panel" aria-label="Les runes du Sage">
     <div class="row closeaide"><button class="b" id="bAideClose">Fermer et reprendre</button></div>
@@ -252,7 +252,7 @@ body.plein.aide .panel{display:grid;position:fixed;top:0;right:0;bottom:0;width:
   </div>
 </div>
 <div class="ov" id="ovChoix" hidden><div class="card choixcard"><h2>Choisis un pouvoir</h2><div class="cartes" id="cartes"></div></div></div>
-<div class="ov" id="ovPause" hidden><div class="card" style="max-width:420px"><h2>Pause</h2><p>Grosbec attend, lui aussi.</p><div class="row"><button class="b yellow" id="bResume">Reprendre</button></div><p class="mes" id="infoMesures"></p></div></div>
+<div class="ov" id="ovPause" hidden><div class="card" style="max-width:420px"><h2>Pause</h2><p>Grosbec attend aussi.</p><div class="row"><button class="b yellow" id="bResume">Reprendre</button></div><p class="mes" id="infoMesures"></p></div></div>
 <div class="ov" id="ovEnd" hidden>
   <div class="card" style="max-width:520px">
     <h2 id="endTitle">Gagné</h2>
@@ -3191,10 +3191,9 @@ function render(dt = 0) {
   if (R8.col) {   // la colonne de droite : les jauges et les pouvoirs s'y rangent, la salle reste dégagée
     const M = (cw - G.W * k / dpr) / 2, cle = Math.round(M) + '';   // M : la largeur de chaque marge
     if (R8.colCle !== cle) { R8.colCle = cle; document.body.classList.add('col'); document.body.style.setProperty('--col', cle + 'px'); }
-    const habille = (x0, x1) => { const g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, 'rgba(8,11,24,.78)'); g.addColorStop(0.5, 'rgba(17,23,46,.66)'); g.addColorStop(1, 'rgba(8,11,24,.78)'); ctx.fillStyle = g; ctx.fillRect(x0, 0, x1 - x0, ch);
-      ctx.strokeStyle = '#8a6a2e'; ctx.lineWidth = 2; ctx.strokeRect(x0 + 5, 5, x1 - x0 - 10, ch - 10); ctx.strokeStyle = 'rgba(201,162,90,.35)'; ctx.lineWidth = 1; ctx.strokeRect(x0 + 10, 10, x1 - x0 - 20, ch - 20);
-      ctx.fillStyle = 'rgba(201,162,90,.55)'; for (let yy = ch * 0.5; yy < ch - 190; yy += 70) { const xx = (x0 + x1) / 2; ctx.beginPath(); ctx.moveTo(xx, yy - 8); ctx.lineTo(xx + 6, yy); ctx.lineTo(xx, yy + 8); ctx.lineTo(xx - 6, yy); ctx.fill(); } };
-    habille(0, M - 1); habille(cw - M + 1, cw);
+    // (version 35) une ombre légère du bord de l'écran vers la salle : le temple se voit à travers (x0 : le bord de l'écran)
+    const habille = (x0, x1) => { const g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, 'rgba(6,8,20,.62)'); g.addColorStop(0.6, 'rgba(6,8,20,.42)'); g.addColorStop(1, 'rgba(6,8,20,0)'); ctx.fillStyle = g; ctx.fillRect(Math.min(x0, x1), 0, Math.abs(x1 - x0), ch); };
+    habille(0, M - 1); habille(cw, cw - M + 1);
     ctx.translate(4, 0); hud(M - 4, ch); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.translate(4, 0); hudCards(M - 4, ch); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); detailPouvoirs(cw, ch, M); { const S = Math.min(50, (M - 44) / 3); drawDorees((M - 3 * S - 16) / 2, ch * 0.95 - S - 6, S, 8); }
   } else { if (R8.colCle) { R8.colCle = ''; document.body.classList.remove('col'); } hud(cw, ch); hudCards(cw, ch); { const B = bandeBas(cw, ch); drawDorees(10, B.dy, B.S, 6); } }
 }
@@ -3566,6 +3565,11 @@ function showChoice() {
 }
 function pause(on) { if (!s || s.over) return; closeAide(false); paused = on; SON.duck(on); $('ovPause').hidden = !on; last = 0; if (on) $('infoMesures').textContent = mesuresTxt(); }
 $('bPause').onclick = () => pause(true);
+$('bPause2').onclick = () => { if (!$('ovStart').hidden || !$('ovChoix').hidden) return; pause(true); };   // (version 35)
+addEventListener('keydown', e => {   // (version 35) Échap : la pause, et la reprise
+  if (e.key !== 'Escape' || !s || s.over || !$('ovChoix').hidden || !$('ovStart').hidden) return;
+  e.preventDefault(); if (paused) pause(false); else if (!brush) pause(true);
+});
 $('bResume').onclick = () => pause(false);
 document.addEventListener('visibilitychange', () => { if (document.hidden && s && !s.over && !paused) pause(true); });
 const fast = location.hash.includes('rapide');
