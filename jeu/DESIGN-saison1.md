@@ -7213,8 +7213,13 @@ Tout le fil est gardé dans `claude/combat-pisteur-decisions-orales-25-novembre-
 - Plus c'est dur à tracer, plus c'est fort : les enfants le comprendront tout seuls [Claude].
 
 **L'Alchimiste : trois potions dorées** [Romain : « j'aime beaucoup », « j'adore », « excellent »]
-- **Une qui gèle tout le monde** ; **une qui soigne toute l'équipe d'un coup** ; et **la plus rare, une explosion qui détruit tout**.
-- **[Claude, pas validé]** : contre le boss, il est gelé deux secondes ; le soin reste pareil ; l'explosion fait un gros dégât.
+- *(26 novembre, remplacé le 9 décembre)* ~~Une qui gèle tout le monde~~ ; une qui soigne toute l'équipe d'un coup ; et la plus rare, une explosion qui détruit tout.
+- **Le 9 décembre (10 h 10 à 10 h 16), Romain change la première** : « au lieu de la potion qui gèle, je te propose **la potion qui se propage** ». **Les trois potions dorées de l'Alchimiste sont maintenant** :
+  - **la potion qui se propage** (« une sorte de méga potion ») : le mélange suivant s'applique à tout le monde. **Dans le donjon** [Romain] : « on balance un baume avec une méga potion… le baume s'applique sur tout le monde » ; « une potion de feu sur un ennemi, ça s'applique sur tous les ennemis ». **Dans le combat de la phase 1** [Romain] : « la potion se propage à tout l'écran… si on fait une flaque, la flaque grandit jusqu'à prendre tout l'écran » ;
+  - **le soin** : dans le donjon, toute l'équipe d'un coup ; **dans le combat de la phase 1** [Romain] : « ça rend tous les cœurs et en plus ça crée un bouclier invulnérable pendant 10 secondes » ;
+  - **l'explosion** [Romain] : « ça tue tout le monde, **même les boss**, mais **ça touche pas à Grosbec** ».
+- **Le bouton MÉGA du combat de l'Alchimiste est enlevé** [Romain : « il est placé sur les fioles, il est super chiant… je me disais depuis le début qu'il fallait que je l'enlève »] : **trois boutons dorés au-dessus des fioles**, « quand on appuie dessus, il se passe ce qui se passe ».
+- **Fait dans le combat de l'Alchimiste (version 20, 9 décembre)** — détail : `jeu/maquettes/combat-alchimiste/LISEZ-MOI.md` (« La version 20 »). [Claude] : un mélange bu ne prend pas la potion qui se propage (elle attend le prochain lancé) ; elle ne blesse jamais l'Alchimiste ; un golem pulvérisé par l'explosion ne renvoie pas son cœur de lumière à l'armure (sinon elle toucherait Grosbec) ; toucher encore la potion qui se propage avant de lancer la range.
 
 **Le Barde : trois chansons dorées** [Romain]
 - **Repousser** (un énorme accord, une onde de choc qui projette tout le monde jusqu'aux portes [Claude]).
@@ -7278,7 +7283,7 @@ Tout le fil est gardé dans `claude/combat-pisteur-decisions-orales-25-novembre-
 | 5 | La phase 2, les trois de devant, en vrai (**d'après le § 18.14**) | maquette dessinée | 3 (version 2) + avis de Romain | **version 1 faite et en ligne dans la salle des jeux le 27 novembre (§ 18.19) ; attend l'avis de Romain en jouant** |
 | 6 | La phase 2, le jeu du Pisteur (**à lire : § 18.14, points 6, 10 et 11**) | maquette | 3 conseillé | **fait le 6 décembre (§ 18.26) : en ligne, hors du jeu (https://claude.ai/artifact/AWFxFMk7sDBrSiY3Ehipfy) ; depuis 17 h 20, dans la salle peinte par Higgsfield (Romain : « j'ai des crédits, génère la salle ») ; attend l'avis de Romain en jouant** |
 | 7 | La phase 3 complète | maquette dessinée | 4 + essai en famille | à faire |
-| 8 | Les cartes dorées dans les combats de la phase 1 | combats existants | — | **le Sage : fait** (26 nov., 20 h 09, § 15.17 ; lecture des formes refaite le 27 nov., 0 h 01, § 15.18) ; l'Alchimiste et le Barde : à faire |
+| 8 | Les cartes dorées dans les combats de la phase 1 | combats existants | — | **le Sage : fait** (26 nov., 20 h 09, § 15.17 ; lecture des formes refaite le 27 nov., 0 h 01, § 15.18) ; **l'Alchimiste : fait** (9 déc., version 20 : la potion qui se propage, le soin, l'explosion — § 18.6) ; le Barde : à faire |
 | 9 | Les cinématiques de l'enquête 10 | films | 1 | à faire |
 | 10 | Assembler l'enquête 10 dans le jeu | jeu | 5, 6, 7, 8, 9 | à faire |
 | 11 | Les petites versions des combats pour les enquêtes 4 à 9 | jeu | 2 | plus tard |
@@ -7330,7 +7335,7 @@ Tout le fil est gardé dans `claude/combat-pisteur-decisions-orales-25-novembre-
 - Partir de la maquette du 4. Ajouter **la partie perdue** (aucun indicateur, la moitié de la vie par coup, courte), **l'arrivée d'Odette et du village**, la formule d'Odette, les pierres de protection (selon ce que le chantier 1 aura décidé), Grosbec de lumière rouge, les vrais dessins et les sons.
 
 **Chantier 8 — Les cartes dorées dans les combats de la phase 1**
-- **À lire** : § 18.6. Le Sage (§15) : le triangle, la lune, l'étoile, à tracer ; l'Alchimiste (`jeu/maquettes/combat-alchimiste/`) : le gel, le soin de toute l'équipe, l'explosion ; le Barde (§16) : repousser, ensorceler (les lanceurs tirent sur les golems, les autres sautent sur place), l'accord de fou ; le Pisteur (§17) : ses trois cartes existent déjà. Une seule fois par combat ; pour l'essai, toutes offertes (elles seront à trouver dans les enquêtes). **Un combat à la fois, et seulement avec le go de Romain pour chacun** : ces combats sont validés, on n'y change rien d'autre.
+- **À lire** : § 18.6. Le Sage (§15) : le triangle, la lune, l'étoile, à tracer ; l'Alchimiste (`jeu/maquettes/combat-alchimiste/`) : ~~le gel~~ la potion qui se propage (9 déc.), le soin, l'explosion — **fait le 9 décembre** ; le Barde (§16) : repousser, ensorceler (les lanceurs tirent sur les golems, les autres sautent sur place), l'accord de fou ; le Pisteur (§17) : ses trois cartes existent déjà. Une seule fois par combat ; pour l'essai, toutes offertes (elles seront à trouver dans les enquêtes). **Un combat à la fois, et seulement avec le go de Romain pour chacun** : ces combats sont validés, on n'y change rien d'autre.
 
 **Chantier 9 — Les cinématiques de l'enquête 10** (après le 1)
 - **À lire** : § 18.2 (la grande cinématique, en sept moments), § 18.8, §13.69 (comment les films sont faits, `jeu/cine/`). La grande (environ deux minutes), la fin (la ville illuminée, les yeux de Mimi qui deviennent arc-en-ciel), les passages entre les phases ; **un petit bouton pour couper le son** sur toutes les cinématiques du jeu.
