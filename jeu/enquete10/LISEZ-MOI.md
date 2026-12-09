@@ -1,7 +1,7 @@
 # L'enquête 10 en vrai — l'interface finale (8 décembre 2026)
 
 **9 déc., 21 h — LES CHARGEMENTS QUI NE COINCENT PLUS, LE GO INSTANTANÉ (LE JEU LANCÉ DERRIÈRE L'ÉCRAN), PLUS DE TEXTES D'EXPLICATION,
-« TOURNE TON TÉLÉPHONE » — EN LIGNE (`main`, commit `@@MAIN@@`) — PAS ENCORE REJOUÉ PAR ROMAIN**
+« TOURNE TON TÉLÉPHONE » — EN LIGNE (`main`, commit `839a954`) — PAS ENCORE REJOUÉ PAR ROMAIN**
 Romain, 18 h 47, à la voix : « j'ai des problèmes dans le chargement. Ça bloque au chargement. Ça arrive assez souvent […] il faut que tu
 règles vraiment ce souci » ; « Quand on fait le Go ensemble […] pour lancer la phase 2 […] quand j'appuie sur Go, c'est pas instantané
 […] ce que tu peux faire, c'est déjà lancer le jeu et ensuite tu viens coller ce message dessus […] dès qu'on appuie, au moins, il y ait
