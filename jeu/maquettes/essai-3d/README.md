@@ -56,7 +56,7 @@ enlevé la partie aiguë. Les sons, ils sont pas bons. »
 - **Pour revenir en arrière** : le deuxième tour est dans `origine/sons-adoucis2/`, les originaux Mirelo dans `origine/sons-avant-asmr/`.
 - **Feuille des sons** (https://claude.ai/artifact/KK6zUqbzkZUD1L2yhuonRh, version `1796803420-50fb`) : les 69 marqués « nouveau »
   (nom `nom@asmr`, pour que les anciens avis ne s'y collent pas), les bruitages d'abord, les voix après. **Page d'essai** : version
-  `1796803499-2138`. **Site du jeu** : assemblé (`assembler.py`, 86 fichiers changés) mais pas encore envoyé (attend le feu vert).
+  `1796803499-2138`. **Site du jeu** : en ligne le 9 déc. à 9 h 35 (`assembler.py`, 86 fichiers ; commit 4fae8dd de `main`) — Romain : « à chaque fois, publie ».
 
 ## Les sons adoucis, deuxième tour (9 décembre, 2 h 01 – 3 h ; Bible § 18.50)
 
