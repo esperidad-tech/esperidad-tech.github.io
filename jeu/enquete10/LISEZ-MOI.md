@@ -1,5 +1,10 @@
 # L'enquête 10 en vrai — l'interface finale (8 décembre 2026)
 
+**⚠ 9 déc., 11 h 30 — PAS ENCORE EN LIGNE : les vrais sons de banque de la phase 2** (`essai-3d/README.md`, les deux premières sections ;
+rien de changé ici). `assembler.py` a été relancé (26 sons de `p2/` et `p2-pisteur/`, `p2/essai3d.js`, `p2/index.html`, `manifeste.json`),
+mais l'envoi sur `main` a été refusé par la sécurité de l'outil : l'accord de Romain est redemandé. Dès qu'il l'a donné : relancer
+`assembler.py`, recopier, pousser, vérifier la publication.
+
 **En ligne : https://esperidad-tech.github.io/brumeval/enquete10/** (branche `main`, dossier `brumeval/enquete10/` ; mis en ligne en c19223a, refait en 4992804 à 19 h 20, puis en 7f5a37a à 20 h 50).
 
 **Dernier tour (Romain, 19 h 52, après avoir essayé ; en ligne à 20 h 50)** : phase 1 sans GO ; phase 2 qui part tout de suite au GO ; à la

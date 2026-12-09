@@ -69,6 +69,68 @@ t'arrives pas à me le faire. » ; go à 10 h 02 : « Ok, vas-y, fais un essai. 
 - **S'il valide la méthode** : les autres sorts qui se lancent (la glace du Sage, les fioles de l'Alchimiste, les notes du Barde), puis
   le reste des 69 bruitages, toujours avec ses oreilles avant le jeu (trois ou quatre versions par son dans la feuille).
 
+### La suite, le même matin : Romain joue et corrige son par son (10 h 43 – 11 h 29 ; page d'essai `1796812151-4d52`)
+
+Il a joué l'essai (« la qualité du son, elle est pas mal ») puis a tout repris, son par son. **Fait, en ligne sur la page d'essai** :
+- **10 h 43** — « baisses un peu le son […] plus il s'éloigne, plus le son est baissé […] l'impact, tu baisses aussi un petit peu » : forces de
+  la rune de feu baissées d'un quart (`FORCE`) ; `sonVolNiveau()` : à chaque image, le vol baisse avec la distance au héros (`avancerTirs` :
+  `max(0,2 ; 1 − d / 28)`).
+- **10 h 44** — « tu fais le soin et le sort de glace à peu près dans le même style […] Il y a que pour le barde que je veux qu'il y ait des
+  musiques » : `MORCEAUX` porte maintenant le Sage (feu, glace, soin) et l'Alchimiste (feu, glace, acide, soin) ; un morceau peut manquer
+  (pas de vol pour une fiole). Le soin entendu dépend du héros (`VRAIS.soin`). **Règle : pour le Sage et l'Alchimiste, plus aucun son musical.**
+- **10 h 46** — « un petit bruit vraiment léger […] quand on appuie sur les icônes » → `son('icone')` ; **le sort en attente, « comme dans World
+  of Warcraft […] on peut pas enregistrer plus de un sort »** : `sortSuivant` (`lancer`, `annulerSort`, `marquerSuivant` ; bouton `.suivant`,
+  cerclé de jaune). Un sort coupé emporte celui qui attendait (**choix de Claude, question posée**). 10 h 58 : « je veux pas que ça soit
+  grisé » → `.bt.b.attend` ne grise plus.
+- **10 h 48** — le coup de poing : « des sortes de bruits de carillon affreux […] un gros bruit, […] un bruit de craquement […] un bruit
+  d'explosion […] calé sur ce qui se passe sur la vidéo » : `coupImpact`, `coupFissures` (il finit pile à l'explosion : genre `versfin`),
+  `coupBoum`, `coupBoum2` en vrais sons ; `coupAnnonce` enlevé (`ENLEVES`) ; plus de grondement fabriqué ni de changement de hauteur.
+- **11 h 06** — « enlève-moi la petite musique » : **une erreur de Claude dans la version de 11 h** (un commentaire au milieu d'une ligne
+  coupait la fin de `VRAIS.charge` : l'ancien luth fabriqué se jouait sous chaque sort, et la préparation n'était plus fondue au départ —
+  « tu as fait prolonger le son des bulles »). Corrigé ; **`essai_vol.py` vérifie maintenant, à chaque sort, qu'aucun son fabriqué ne s'ajoute.**
+- **11 h 13 – 11 h 21** — le soin du Sage : « on sent vraiment que c'est de l'eau. Alors que le sage, lui, il fait des runes » → un souffle
+  d'énergie (`soinRuneCharge`), puis un souffle doux (`soinRune` ; la vague d'énergie : « un bruit bizarre ») ; « très très bas et petit à
+  petit ça monte […] Pour le feu, c'est pareil » → le genre `monte` part de 3 %. **« Le son du gel, il est absolument parfait » : ne plus y toucher.**
+- **11 h 14 – 11 h 19** — les icônes : le « toc » sur du bois (pas agréable), la bulle (non) → « un son d'icône comme dans World of Warcraft
+  […] un petit tic » : un vrai clic de bouton (Kenney, CC0). (Le jeu ne joue pas un son de moins de 0,05 s : le clic est allongé d'un silence.)
+- **11 h 18 – 11 h 22** — l'Alchimiste : trois bouillonnements différents, puis « des bulles liées un petit peu au sort » → des mélanges
+  bulles + le son du sort (`mix:` dans `banque_sons.py`) : `alchFioleFeu`, `alchFioleGlace`, `alchFioleSoin` ; l'acide : les bulles seules.
+- **11 h 23 – 11 h 25** — les fêlures du coup : le montage de craquements secs « pas terrible […] un son vraiment de craquement sourd » →
+  la terre qui tremble + la roche dessous ; les crevasses : « un gros tremblement de terre assez violent » (`crevasses`).
+- Tous les sons : CC0, OpenGameArt (LEGIT Audio, rubberduck, IgnasD, artisticdude, qubodup, Kenney, SketchMan3, Till Behrend, StarNinjas,
+  mieki256, Joth, TinyWorlds, BMacZero, Ogrebane, themightyglider) — bruts dans `origine/sons-banque/brut/`, recettes dans `banque_sons.py`
+  (**SOURCES.md n'est à jour que pour le feu : à compléter**). Outil pour choisir sans écouter : `outils/mesurer_banque.py`
+  (durée, attaque, grave/aigu, et la part de « notes » — au-dessus de 50 %, c'est un son musical : à écarter).
+- **Vérifié** : `essai_vol.py` et `essai_vrais_sons.py chrome` : TOUT EST BON. Pas écouté.
+
+**PAS ENCORE FAIT — ses demandes, mot pour mot (à faire dans cet ordre, toujours de vrais sons, jamais de notes) :**
+1. **Les boutons d'essai qui manquent** (11 h 29) : « dans l'artefact de test, là, j'ai pas les lanternes avec les sorts des lanternes. J'ai
+   pas le bouclier. Il me manque des sorts. Est-ce que tu peux mettre à jour tous les sorts ? » (la page n'a que Fissures, Cristaux, Vague,
+   Coup, Réparateurs, Mains, Orbe : ajouter les doigts, le rayon des lanternes, la coque, la danse, la bulle — `lancerDoigts`, `lancerRayon`,
+   `lancerCoque`, `lancerDanse`, `entrerBulle` ; attention, `entrerBulle` plante hors du combat).
+2. **Les réparateurs** (10 h 57) : « quand il appelle les réparateurs, déjà il y a un petit son bizarre de cartoon là, c'est affreux » (la
+   voix de Grosbec : bien) ; « on devrait faire un petit portail pour éviter de le faire apparaître comme ça par magie […] un petit bruit
+   léger d'ouverture de portail, […] agréable. Pas un gros bruit » ; « des petits bruits de pattes sur leurs pas » ; « quand ils arrivent
+   devant le boss, ils lèvent leur lanterne et là, […] un son de drain magique, […] discret, agréable » ; « quand on les tue […] ils tombent
+   au sol. Juste […] un petit bruit d'insecte qui meurt. Un petit bruit discret » (puis la voix de Grosbec pas content : bien).
+   Pistes CC0 déjà mesurées : `qubodup-power-drain` (drain), `ogrebane-teleport` (portail), les `creature_*` du lot « 80 CC0 RPG SFX ».
+3. **Les cristaux** (11 h 01) : « il se baisse et on voit qu'il charge des pouvoirs dans sa main. […] un petit bruit de power-up. […] un
+   petit bruit de chargement électrique, mais discret. Et surtout, […] un petit bruit de craquement de pierre […] léger » ; les sifflements
+   (« whoosh ») : « à peu près bien […] tu peux les garder ».
+4. **La vague** (11 h 03) : « accentuer le coup de pied de Grosbec […] un son un peu plus impressionnant » ; la vague : « pas mal » ; le
+   craquement des cristaux : « ça va » ; **le bris** : « pas bien calé […] pas terrible. Il faudrait que ça soit plus des bruits de cristaux
+   qui tombent […] comme des gros glaçons. […] agréable à écouter […] bien calé par rapport à la vidéo ».
+5. **La main glacée** (11 h 04) : « des sortes de bruits de carillon bizarres » → « un petit bruit de power-up. Et après, c'est un bruit de
+   gel. Vraiment du gel. Et après, […] une explosion de glace, pas une explosion de dynamite ».
+6. **Le coup de poing, avant le choc** (11 h 23) : « on n'a pas de son de power-up pour son gant qui charge l'électricité avant de taper.
+   […] il monte dans son gant, il monte, et ensuite, tu fais un petit sweep et boum, il tape au sol ».
+7. **La zone sous les pieds** (11 h 24) : « un bruit comme de la viande qui frémit dans la poêle avec de l'huile. Mais un son agréable.
+   Et quand il fait exploser, c'est un son un peu de vapeur mélangé avec un petit bruit d'explosion ».
+8. **L'orbe** (11 h 29) : « quand elle tombe au sol, […] un bruit un petit peu électrique » ; l'explosion : la laisser ; « quand l'orbe elle
+   se fait aspirer par la lanterne, un petit bruit de power-up ».
+Il manque des sons « électriques » et de friture : pas encore cherchés (OpenGameArt : « electric », « spark », « sizzle », « steam »).
+**La feuille des sons n'a PAS été refaite depuis 10 h 30** (elle ne montre que le premier essai du feu) : `table_des_sons.py` est prêt.
+
 ## Les bruitages recomposés façon ASMR (9 décembre, 8 h 38 – 10 h ; Bible § 18.50)
 
 Romain, 8 h 38, après avoir joué le deuxième tour sur le site : « j'ai l'impression que tu as tout rendu sourd. C'est les mêmes sons un
