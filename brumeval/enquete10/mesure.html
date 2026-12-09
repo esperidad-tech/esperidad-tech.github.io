@@ -30,6 +30,7 @@ details{margin-top:22px;color:#cbbfd6}
 <button class="jaune" id="bGo" disabled>▶ Lancer</button>
 <button class="jaune" id="bEncore" hidden>▶ Encore un toucher</button>
 <button class="jaune" id="bCopier" hidden>📋 Copier</button>
+<button class="gris" id="bReparer" hidden>🩹 Réparer les fichiers abîmés</button>
 <p><a href="./" id="aRetour">← Retour au jeu</a></p>
 <pre id="j"></pre>
 <details><summary>Remise à zéro</summary>
@@ -39,7 +40,7 @@ details{margin-top:22px;color:#cbbfd6}
 <script>
 (function () {
 'use strict';
-var VERSION = 'm1';
+var VERSION = 'm2';
 var $ = function (i) { return document.getElementById(i); };
 var J = $('j'), ETAT = $('etat'), BGO = $('bGo'), BENCORE = $('bEncore'), BCOP = $('bCopier');
 var L = [];
@@ -120,6 +121,31 @@ function bilanFilm(nom, o, sansToucher) {
   });
 }
 
+/* un film envoyé à la carte graphique (c'est ainsi que la phase 3 montre ses films) : est-ce qu'une image arrive ? */
+var GL = null, TEX = null, FB = null;
+function pixelGL(v) {
+  try {
+    if (!GL) { var c = document.createElement('canvas'); c.width = c.height = 16; GL = c.getContext('webgl') || c.getContext('experimental-webgl'); if (!GL) return 'pas de 3D'; TEX = GL.createTexture(); FB = GL.createFramebuffer(); }
+    var g = GL; if (g.isContextLost()) return '3D PERDUE';
+    var w = v.videoWidth, h = v.videoHeight; if (!w || !h) return 'PAS D’IMAGE (film sans taille)';
+    g.bindTexture(g.TEXTURE_2D, TEX);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, v);
+    g.bindFramebuffer(g.FRAMEBUFFER, FB); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, TEX, 0);
+    if (g.checkFramebufferStatus(g.FRAMEBUFFER) !== g.FRAMEBUFFER_COMPLETE) { g.bindFramebuffer(g.FRAMEBUFFER, null); return 'image refusée par la 3D'; }
+    var px = new Uint8Array(4), som = 0;
+    [[.5, .5], [.25, .25], [.75, .25], [.25, .75], [.75, .75], [.5, .2], [.5, .8], [.2, .5], [.8, .5]].forEach(function (q) { g.readPixels(Math.floor(w * q[0]), Math.floor(h * q[1]), 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); som += px[0] + px[1] + px[2]; });
+    g.bindFramebuffer(g.FRAMEBUFFER, null);
+    return som > 0 ? 'image vue' : 'IMAGE NOIRE';
+  } catch (e) { return 'erreur 3D (' + String((e && e.message) || e).slice(0, 50) + ')'; }
+}
+function dansLa3D(v) {   // (trois regards espacés : une image noire un instant ne compte pas)
+  var vus = [];
+  function un() { vus.push(pixelGL(v)); return vus.length < 3 && vus[vus.length - 1] !== 'image vue' ? pause(250).then(un) : vus[vus.length - 1]; }
+  return Promise.resolve(un());
+}
+
 /* ---------- le son ---------- */
 var AC = window.AudioContext || window.webkitAudioContext;
 function bip(c) { try { var o = c.createOscillator(), g = c.createGain(); g.gain.value = 0; o.connect(g); g.connect(c.destination); o.start(); } catch (e) {} }
@@ -145,6 +171,14 @@ function avantToucher() {
   });
 }
 var SAUTE = null;
+/* les fichiers abîmés : rangés dans la boîte avec la bonne empreinte, mais pas la bonne taille (un téléchargement coupé, gardé quand même) */
+var ABIMES = [], dejaDit = 0;
+function abime(f, n) { if (!ABIMES.some(function (a) { return a.f === f; })) ABIMES.push({ f: f, n: n }); }
+function bilanAbimes(comment) {
+  var neufs = ABIMES.slice(dejaDit); dejaDit = ABIMES.length;
+  note('fichiers abîmés (' + comment + ') : ' + (neufs.length ? neufs.length + ' — ' + neufs.slice(0, 8).map(function (a) { return a.f[0] + ' ' + mo(a.n) + ' au lieu de ' + mo(a.f[1]); }).join(' ; ') : 'aucun'));
+  if (ABIMES.length) $('bReparer').hidden = false;
+}
 
 /* ---------- après le toucher ---------- */
 var ctx = null, filmT = null, filmB = null, MAN = null, BOITE = null, CLES = null;
@@ -270,10 +304,16 @@ function verification() {
   var l = []; ['p1-pisteur', 'p2', 'p2-pisteur', 'p3', 'p4', 'cine'].forEach(function (p) { fichiers(p).forEach(function (f) { if (CLES[abs(f[0])]) l.push(f); }); });
   if (!l.length) { note('sautée : la boîte est vide'); return; }
   etape('vérification');
-  var t = maint(), bons = 0;
-  return borne(Promise.all(l.map(function (f) { return BOITE.match(abs(f[0])).then(function (r) { if (r && r.headers.get('x-e10-h') === f[2]) bons++; }); })), 60000).then(function (r) {
+  var t = maint(), bons = 0, vieux = 0;
+  return borne(Promise.all(l.map(function (f) { return BOITE.match(abs(f[0])).then(function (r) {
+    if (!r) return;
+    if (r.headers.get('x-e10-h') !== f[2]) { vieux++; return; }
+    bons++; var n = r.headers.get('Content-Length');
+    if (n !== null && +n !== f[1]) abime(f, +n);   // (la coquille range chaque fichier avec la taille qu'elle a vraiment reçue)
+  }); })), 60000).then(function (r) {
     etape(null);
-    note(l.length + ' fichiers (' + mo(l.reduce(function (s, f) { return s + f[1]; }, 0)) + ') : ' + (r.bloque ? 'SANS RÉPONSE après 60 s (' + bons + ' vus)' : r.err ? 'ERREUR ' + r.err : bons + ' bons en ' + d(t)));
+    note(l.length + ' fichiers (' + mo(l.reduce(function (s, f) { return s + f[1]; }, 0)) + ') : ' + (r.bloque ? 'SANS RÉPONSE après 60 s (' + bons + ' vus)' : r.err ? 'ERREUR ' + r.err : bons + ' bons en ' + d(t)) + (vieux ? ' · ' + vieux + ' d’une autre version' : ''));
+    bilanAbimes('d’après la taille notée');
   });
 }
 /* ce que la phase 3 fait : ses films gardés tous ensemble en mémoire, trois lus à la fois */
@@ -284,13 +324,13 @@ function memoire() {
   if (SAUTE === 'films en mémoire') { note('sauté : c’est là que la mesure d’avant s’est arrêtée'); return; }
   var parLeService = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
   etape('films en mémoire');
-  var t = maint(), i = 0, blobs = [], adr = [], total = 0, rate = 0, jalon = 40e6, lents = [];
+  var t = maint(), i = 0, blobs = [], adr = [], total = 0, rate = 0, jalon = 40e6, lents = [], pourVoir = null;
   function un() {
     if (i >= l.length) return Promise.resolve();
     var f = l[i++], t0 = maint();
     var p = parLeService ? fetch(abs(f[0])).then(function (r) { return r.blob(); }) : BOITE.match(abs(f[0])).then(function (r) { return r.blob(); });
     return borne(p, 30000).then(function (r) {
-      if (r.v) { blobs.push(r.v); adr.push(URL.createObjectURL(r.v)); total += r.v.size; if (maint() - t0 > 3000) lents.push(f[0].replace('p3/', '') + ' ' + Math.round((maint() - t0) / 100) / 10 + ' s'); }
+      if (r.v) { blobs.push(r.v); adr.push(URL.createObjectURL(r.v)); total += r.v.size; if (r.v.size !== f[1]) abime(f, r.v.size); if (/zone-fontaine-l\.mp4$/.test(f[0])) pourVoir = adr[adr.length - 1]; if (maint() - t0 > 3000) lents.push(f[0].replace('p3/', '') + ' ' + Math.round((maint() - t0) / 100) / 10 + ' s'); }
       else { rate++; note('  ' + f[0] + ' : ' + mot(r)); }
       if (total >= jalon) { note('  ' + mo(total) + ' en mémoire après ' + d(t)); jalon += 40e6; etape('films en mémoire'); }
       return un();
@@ -298,9 +338,10 @@ function memoire() {
   }
   return Promise.all([un(), un(), un()]).then(function () {
     note(blobs.length + ' films sur ' + l.length + ' · ' + mo(total) + ' en ' + d(t) + (parLeService ? ' (par le service)' : ' (boîte lue directement)') + (rate ? ' · ' + rate + ' RATÉS' : '') + (lents.length ? ' · lents : ' + lents.slice(0, 5).join(', ') : ''));
+    bilanAbimes('d’après leur vraie taille');
     if (!adr.length) return;
-    filmB = lancerFilm(adr[adr.length - 1], true);
-    return bilanFilm('un film pris dans cette mémoire', filmB, false);
+    filmB = lancerFilm(pourVoir || adr[adr.length - 1], true);
+    return bilanFilm('un film pris dans cette mémoire', filmB, false).then(function () { return dansLa3D(filmB.v); }).then(function (g) { note('ce film envoyé à la 3D (comme dans le combat) : ' + g); });
   }).then(function () {
     etape(null);
     adr.forEach(function (u, k) { if (!filmB || filmB.v.src !== u) { try { URL.revokeObjectURL(u); } catch (e) {} } });
@@ -331,6 +372,18 @@ function retourDePause() {
       var p; try { p = filmT.v.play(); } catch (e) { p = Promise.reject(e); }
       return borne(p, 3000).then(function (r2) { return avance(filmT.v).then(function (a) { note(s + ' · film ' + mot(r2) + (a ? ', il avance' : ', IL N’AVANCE PAS')); }); });
     }).then(function () {
+      if (!filmB) return;
+      var v = filmB.v;
+      return avance(v).then(function (a) {
+        if (a) return 'il avance tout seul';
+        var p; try { p = v.play(); } catch (e) { p = Promise.reject(e); }
+        return borne(p, 3000).then(function (r) { return avance(v).then(function (a2) {
+          if (a2) return 'relancé sans toucher (' + mot(r) + '), il avance';
+          try { v.load(); p = v.play(); } catch (e) { p = Promise.reject(e); }
+          return borne(p, 4000).then(function (r2) { return pause(400).then(function () { return avance(v); }).then(function (a3) { return 'relance ' + mot(r) + ' SANS EFFET ; rechargé puis relancé (' + mot(r2) + ') : ' + (a3 ? 'il avance' : 'IL N’AVANCE TOUJOURS PAS'); }); });
+        }); });
+      }).then(function (s) { return dansLa3D(v).then(function (g) { note('le film gardé en mémoire : ' + s + ' · dans la 3D : ' + g); }); });
+    }).then(function () {
       var t = maint(); if (!(navigator.serviceWorker && navigator.serviceWorker.controller)) return note('par le service : aucun service');
       return borne(fetch(abs('p2/sons/alchChargeFeu.mp3')).then(function (r) { return r.arrayBuffer(); }), 8000).then(function (r) { note('un fichier par le service : ' + mot(r) + ' en ' + d(t)); });
     }).then(function () {
@@ -350,9 +403,14 @@ function retourDePause() {
           clearTimeout(lim); BENCORE.hidden = true;
           var pS = null, pF; if (ctx) { try { pS = ctx.resume(); } catch (e) { pS = Promise.reject(e); } }
           try { pF = filmT.v.play(); } catch (e) { pF = Promise.reject(e); }
+          var pB = null; if (filmB) { try { pB = filmB.v.play(); } catch (e) { pB = Promise.reject(e); } }
           borne(pS, 2000).then(function (r) {
             return borne(pF, 3000).then(function (r2) { return pause(300).then(function () { return avance(filmT.v); }).then(function (a) {
               note('relancés avec un toucher : son ' + mot(r) + ' (« ' + (ctx ? ctx.state : '—') + ' ») · film ' + mot(r2) + (a ? ', il avance' : ', IL N’AVANCE PAS'));
+              if (!filmB) return;
+              return borne(pB, 3000).then(function (r3) { return avance(filmB.v).then(function (a3) { return dansLa3D(filmB.v).then(function (g) {
+                note('le film gardé en mémoire, avec un toucher : ' + mot(r3) + (a3 ? ', il avance' : ', IL N’AVANCE PAS') + ' · dans la 3D : ' + g);
+              }); }); });
             }); });
           }).then(ok);
         };
@@ -382,6 +440,15 @@ $('bZero').onclick = function () {
     note('boîte effacée : ' + (r.v === true ? 'oui' : r.v === false ? 'elle était vide' : mot(r)));
     try { Object.keys(localStorage).filter(function (k) { return /^e10-/.test(k) && k !== 'e10-mesure'; }).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
     dit('Effacé. Retourne au jeu.'); b.textContent = '✔ Effacé';
+  });
+};
+$('bReparer').onclick = function () {
+  var b = this; b.disabled = true;
+  if (!BOITE || !ABIMES.length) return;
+  Promise.all(ABIMES.map(function (a) { return borne(BOITE.delete(abs(a.f[0])), 8000); })).then(function (rs) {
+    var ok = rs.filter(function (r) { return r.v === true; }).length;
+    note('— réparation — ' + ok + ' fichiers abîmés enlevés de la boîte sur ' + ABIMES.length + ' : le jeu les retéléchargera au prochain lancement');
+    b.textContent = '✔ ' + ok + ' enlevés'; 
   });
 };
 BGO.onclick = mesurer;
