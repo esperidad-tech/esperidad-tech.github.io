@@ -6093,6 +6093,7 @@ var AC = null, SONS = {}, BUS = {};
 var NOMS_SONS = ['zone-lanterne', 'zone-statue', 'zone-fontaine', 'boule', 'explosion', 'bouclier-impact', 'eclair-1', 'eclair-2', 'eclair-3', 'eclair-4',
   'sort', 'touche-1', 'touche-2', 'touche-3', 'rebond-1', 'rebond-2', 'aie', 'soin', 'bouclier', 'mort', 'releve', 'zone-touche', 'victoire', 'ambiance',
   'corbeau-pose', 'cristal-prise', 'cristal-casse',
+  'sort-pisteur', 'sort-barde', 'sort-sage', 'sort-alchimiste', 'soin-pisteur', 'soin-barde', 'soin-sage', 'soin-alchimiste',   // (9 déc., 19 h 53) le sort et le soin de chaque héros (sons/sorts_roles.py)
   'pas-1', 'pas-2', 'pas-3', 'pas-4', 'pasp-1', 'pasp-2', 'pasp-3', 'pasp-4'];   // (9 déc.) quatre vrais pas (les mêmes que dans la phase 2 : Kenney, CC0) ; pasp : ceux du Pisteur (combat-pisteur-3d/sons)   // (v12) le corbeau géant qui se pose, le cristal qui se referme, le cristal qui éclate (sons/corbeau_cristal.py)
 var VOIX = {zone: ['v-zone-1', 'v-zone-2', 'v-zone-3', 'v-zone-4'], boule: ['v-boule-1', 'v-boule-2', 'v-boule-3'], touche: ['v-touche-1', 'v-touche-2', 'v-touche-3', 'v-touche-4'],
   rebond: ['v-rebond'], rire: ['v-rire'], corbeau: ['v-corbeau'], defaite: ['v-defaite'],
@@ -6249,7 +6250,11 @@ function sonsPause(p) {
 function surEvt(e) {
   if (!AC) return;
   var t = e.type;
-  if (t === 'lance') { if (sortEnCours) sortEnCours.arreter(0.1); sortEnCours = jouer(e.quoi === 'soin' ? 'soin' : 'sort', {gain: e.quoi === 'soin' ? 0.9 : 0.85}); }
+  /* (Romain, 9 déc., 19 h 53 : « est-ce que tu peux mettre le soin de chacun ? Et le pisteur, tu lui fais le son de ses bandages. […] pour le tir du
+     pisteur, […] un bruit d'arc avec une corde qui se tend […] pour le barde, […] son petit banjo […] pour l'alchimiste, tu mets un glouglou […]
+     puis […] un whoosh. Et pour le sage, tu crées un son de sort ») : chaque héros a son sort et son soin à lui (son-sort-<héros>, son-soin-<héros> :
+     la préparation dure le temps du lancement, le départ ou le soin tombe à la fin) ; pas encore chargé : le son commun d'avant. */
+  if (t === 'lance') { if (sortEnCours) sortEnCours.arreter(0.1); var qs = e.quoi === 'soin' ? 'soin' : 'sort', ns = qs + '-' + (S && S.moi); sortEnCours = jouer(SONS[ns] ? ns : qs, {gain: qs === 'soin' ? 0.9 : 0.85}); }
   else if (t === 'sortCoupe') { if (sortEnCours) sortEnCours.arreter(0.15); sortEnCours = null; }
   else if (t === 'touche') { jouer('touche-' + (1 + Math.floor(Math.random() * 3)), {gain: 0.9, vitesse: e.cristal ? 1.25 + Math.random() * 0.1 : 0.95 + Math.random() * 0.1}); if (!e.cristal) { if (Math.random() < 0.3 && AC.currentTime - derniereVoix > 7) parler('touche'); else if (Math.random() < 0.65) crier(); } }   // (v9) sur le cristal : plus aigu, et Raban (en corbeau) ne parle pas ni ne crie
   else if (t === 'corbeau' && e.touche) jouer('zone-touche', {bus: 'sorts', gain: 0.8});
