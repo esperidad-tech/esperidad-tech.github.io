@@ -1,0 +1,7 @@
+name: essai-appli-linux
+on: { push: { branches: [brumeval-appli-essai] } }
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - run: uname -a; nproc; df -h / | tail -1
