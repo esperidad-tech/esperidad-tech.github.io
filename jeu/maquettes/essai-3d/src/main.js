@@ -10,7 +10,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { clone as cloneSquelette } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import './partition.js';   // (8 déc. : la partition commune des quatre phases 2 — window.PARTITION ; elle sert aussi à la page du Pisteur)   // (les réparateurs : plusieurs fois le même modèle articulé)
 import NJ from '../site/nuit/nuit.json';
-import { son, sonBoucle, sonArret, sonInit, sonPrepare, sonRegler, sonMesure, NOMS_SONS, NOMS_VRAIS, SONS, sonNappe, sonNappeNiveau, sonNappeFin, sonVoix, sonReaction, sonArmureTombe, sonsPrets, sonVol, sonVolFin } from './sons.js';   // (les sons du combat contre l'armure : 6 décembre)
+import { son, sonBoucle, sonArret, sonInit, sonPrepare, sonRegler, sonMesure, NOMS_SONS, NOMS_VRAIS, SONS, sonNappe, sonNappeNiveau, sonNappeFin, sonVoix, sonReaction, sonArmureTombe, sonsPrets, sonVol, sonVolFin, sonVolNiveau } from './sons.js';   // (les sons du combat contre l'armure : 6 décembre)
 import SJ from '../site/pisteur/salle.json';   // (la salle du Pisteur peinte par Romain, de nuit : la caméra, les cases, les lumières, les portes ; outils/salle-pisteur/generer.py)   // (les 20 cristaux peints par Romain : leur pied, leur taille, leurs découpes ; outils/salle-nuit/cristaux_peints.py…)   // (la place de nuit : la caméra de la peinture, les cases du sol, les repères ; outils/salle-nuit/generer.py)
 
 const COMBAT = !!window.COMBAT;   // (2 décembre : le combat du Pisteur en 3D, jeu/maquettes/combat-pisteur-3d ; ce sont les règles du jeu qui mènent le héros, voir window.COMBAT.piloter)
@@ -1059,14 +1059,24 @@ function bouchePosJeu(devant) {   // le trou de la caisse (ou un peu devant), en
 const tirs = [], eclats = [], notes = [];
 let lumCharge = null;
 function annulerSort() {
+  if (sortSuivant) { sortSuivant = null; marquerSuivant(); }   // (le sort coupé emporte celui qui attendait)
   if (h.sort) { LANCE.issue = 'coupe'; if (NUIT) son('coupe'); }
   h.sort = null; h.sortT = 0; rendreL(lumCharge); lumCharge = null; h.garde = 0; h.geste = undefined;
   if (MAGE) { if (h.mg) h.mg.coupe = true; finChargeMage(); }
   if (h.luth === 'main') { h.luth = 'range'; h.tl = 0; }
   else if (h.luth === 'sort') { const k = reglagesLuth().k; h.luth = 'range'; h.tl = clamp(0.15 + 0.4 * (1 - k), 0, 0.55); }
 }
+/* LE SORT EN ATTENTE (9 déc., 10 h 46, Romain : « quand on appuie plein de fois sur un sort, […] comme dans World of Warcraft, ça le lance
+   automatiquement le prochain. […] si par exemple on appuie sur flamme puis soin, bah, ça va lancer la flamme et après ça va lancer le soin.
+   Mais on peut pas enregistrer plus de un sort ») : toucher un sort pendant qu'un autre se lance le met en attente — UN SEUL, le dernier
+   touché ; il part tout seul dès que le premier est parti. Son bouton le montre (cerclé de jaune). Si le sort en cours est coupé (on
+   bouge, on saute, un gros coup), celui qui attendait est oublié aussi. */
+let sortSuivant = null;
+function marquerSuivant() { for (const q in LANCE.bouton) { const b = $(LANCE.bouton[q]); if (b) b.classList.toggle('suivant', q === sortSuivant); } }
 function lancer(q) {
-  if (PIST || h.sort || h.saut || h.proj || h.terre > 0 || h.etourdi > 0 || (P2.actif && (P2.code.ouvert || P2.fini || P2.pause))) return;
+  if (PIST || h.saut || h.proj || h.terre > 0 || h.etourdi > 0 || (P2.actif && (P2.code.ouvert || P2.fini || P2.pause))) return;
+  if (h.sort) { sortSuivant = q; marquerSuivant(); return; }   // (un sort se lance déjà : celui-ci attend son tour)
+  if (sortSuivant) { sortSuivant = null; marquerSuivant(); }
   h.sort = q; h.sortT = 0; h.sortD = DUREE[q];
   if (MAGE) h.mg = { q, w: h.mg && h.mg.q === q ? h.mg.w : 0, apres: 0, coupe: false };   // (son geste commence)
   if (NUIT) son('charge', { q, d: DUREE[q] });
@@ -1112,6 +1122,7 @@ function avancerTirs(dt) {
     if (mur) { s.x = mur.x; s.y = mur.y; s.z = Math.min(s.z, CR.haut * 0.8);
       const tache = sprite(T_LUEUR[s.q], 1, true); tache.position.copy(G(s.x, s.y, s.z)); tache.renderOrder = 5; monde.add(tache); eclats.push({ sp: tache, vx: 0, vy: 0, vz: 0, vie: 1.6, t: 0, s0: s.feu ? 1.9 : 1.3 });
       REP.arretes = (REP.arretes || 0) + 1; son('impact', { q: s.q, sur: 'cristal' }); sonReaction('moque', { chance: 0.5, pause: 6 }); rendreL(s.l); boum(s); monde.remove(s.gr); monde.remove(s.sol); scene.remove(s.ruban); s.ruban.geometry.dispose(); s.ruban.material.dispose(); sonVolFin(s.vol); tirs.splice(i, 1); continue; }
+    if (s.vol) sonVolNiveau(s.vol, Math.max(0.2, 1 - Math.hypot(s.x - h.x, s.y - h.y) / 28));   // (9 déc., 10 h 43, Romain : « plus il s'éloigne, plus le son est baissé » : le son de son vol baisse avec la distance au héros — entier dans sa main, à moitié à 14 m, au cinquième à 22 m et au-delà)
     s.gr.position.copy(G(s.x, s.y, s.z)); if (s.l) s.l.position.copy(s.gr.position); s.n.material.rotation = s.mage ? (s.mage.file ? angleEcran(xa, ya, za, s.gr.position) : s.t * s.mage.tourne) : Math.sin(s.t * 8) * 0.2;
     ruban(s);
     s.petite -= dt; if (!s.mage && s.petite <= 0 && s.hist.length > 6) { s.petite = 0.06; notePortee(s); }
@@ -1607,8 +1618,8 @@ can.addEventListener('pointermove', e => { if (e.pointerId !== joy.id) return; c
 const fin = e => { if (e.pointerId === joy.id) { joy.id = null; joy.mx = joy.my = 0; $('pouce').style.transform = ''; } };
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => can.addEventListener(n, fin));
 const touches = {}; if (!COMBAT) addEventListener('keydown', e => { touches[e.key.toLowerCase()] = 1; const q = { 1: 'glace', 2: 'feu', 3: 'acide', 4: 'soin' }[e.key]; if (q) lancer(q); if (e.key === ' ') sauter(h.mx, h.my); }); addEventListener('keyup', e => { touches[e.key.toLowerCase()] = 0; });
-for (const [id, q] of [['bGlace', 'glace'], ['bFeu', 'feu'], ['bAcide', 'acide'], ['bSoin', 'soin']]) $(id).addEventListener('pointerdown', e => { e.preventDefault(); lancer(q); });
-$('bSaut').addEventListener('pointerdown', e => { e.preventDefault(); sauter(h.mx, h.my); });
+for (const [id, q] of [['bGlace', 'glace'], ['bFeu', 'feu'], ['bAcide', 'acide'], ['bSoin', 'soin']]) $(id).addEventListener('pointerdown', e => { e.preventDefault(); if (NUIT) son('icone'); lancer(q); });   // (9 déc., 10 h 46 : « un petit bruit vraiment léger […] quand on appuie sur les icônes »)
+$('bSaut').addEventListener('pointerdown', e => { e.preventDefault(); if (NUIT) son('icone'); sauter(h.mx, h.my); });
 if ($('bFissure')) $('bFissure').addEventListener('click', e => { e.preventDefault(); fissurer(); });
 if (NUIT) addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') fissurer(); if (e.key === 'v' || e.key === 'V') lancerVague(); if (e.key === 'c' || e.key === 'C') lancerCristaux(); });
 if ($('bCristaux')) $('bCristaux').addEventListener('click', e => { e.preventDefault(); lancerCristaux(); });
@@ -4378,6 +4389,7 @@ function etape(dt, t) {
   h.tl += dt; if (h.geste !== undefined) h.geste += dt;
   if (h.luth === 'sort' && h.tl >= 0.85) { h.luth = 'main'; h.tl = 0; }
   if (h.luth === 'range' && h.tl >= 0.8) { h.luth = 'dos'; h.tl = 0; }
+  if (!h.sort && sortSuivant) { const q = sortSuivant; sortSuivant = null; marquerSuivant(); lancer(q); }   // (le sort qui attendait part dès que l'autre est parti ; s'il ne peut pas partir — en l'air, sonné —, il est oublié)
   if (h.sort) {
     h.sortT += dt; if (h.sort !== 'soin') h.a = window.__face !== undefined && window.__face !== false ? (typeof window.__face === 'number' ? window.__face : Math.PI / 2) : Math.atan2(ARM.y - h.y, ARM.x - h.x);
     const joue = h.luth === 'main' || (h.luth === 'sort' && h.tl > 0.6);

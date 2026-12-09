@@ -63,10 +63,11 @@ const ECH = {}; let INFOS = {};
 /* leurs forces, les unes par rapport aux autres (ils arrivent tous à la même force : ce que fait Grosbec est le plus fort, les petits gestes les plus doux) */
 const FORCE = { tic: 0.35, saut: 0.4, atterrir: 0.45, orbePrise: 0.6, touche: 0.5, reparateur: 0.9, reparateurRayon: 1.0, soinArmure: 0.275, repare: 0.275,   /* (Romain, 10 h 13 : « mets 2 ou 3 sons différents » : quand il répare sous la bulle, trois sons tirés au hasard — clé, soudure, petit marteau ; à la même force réduite) */   /* (8 déc., 10 h 13, Romain : « le son de réparation, baisse-le de 50 % » : 0,55 → 0,275) */ coqueBat: 0.85, mainGlace: 0.8, mainFeu: 0.8,
   rayonCoupe: 0.7, blesse: 0.75, soin: 0.7, alchPart: 0.75, partGlace: 0.75, sagePartGlace: 0.8, impactGlace: 0.8, alchImpactGlace: 0.85, impactCristal: 0.8, impactBulle: 1.0,
-  bardePart: 0.35, cristalChute: 1.0, cristalBrise: 0.85, cristalCraque: 0.7, cristalSiffle: 0.55, chuteSiffle: 0.45, rocheImpact: 0.85, cristauxAppel: 0.85, coupAnnonce: 0.9, coupImpact: 1.05, coupFissures: 1.0, coupBoum: 1.2,
+  bardePart: 0.35, cristalChute: 1.0, cristalBrise: 0.85, cristalCraque: 0.7, cristalSiffle: 0.55, chuteSiffle: 0.45, rocheImpact: 0.85, cristauxAppel: 0.85, coupAnnonce: 0.9, coupImpact: 0.9, coupFissures: 0.7, coupBoum: 1.0,   /* (9 déc. : les vrais sons du coup de poing ; avant 1,05 / 1,0 / 1,2) */
   pasRobot: 1.05, vagueAnnonce: 0.6, vague: 1.1, servo: 0.55, crevasses: 1.15, fin: 1.15, coqueExplose: 1.1, tiers2: 1.05, tiers3: 1.1, combat: 0.9,
   feuBoucle: 1.0, givreBoucle: 0.9, pierreBoucle: 0.9, ambiance: 0.35, armureRonron: 0.4, rayonBoucle: 1.0,
-  sageFeuCharge: 0.6, sageFeuAllume: 0.85, sageFeuVol: 0.55, sageFeuImpact: 1.1 };   // (9 déc., la rune de feu en morceaux : le vol sous le départ, l'écrasement le plus fort)
+  glaceCharge: 0.4, glaceAllume: 0.5, glaceVol: 0.36, glaceImpact: 0.6, soinCharge: 0.4, soinEau: 0.6, alchFiole: 0.4, alchLance: 0.5, alchVerre: 0.6,
+  icone: 0.3, sageFeuCharge: 0.45, sageFeuAllume: 0.62, sageFeuVol: 0.42, sageFeuImpact: 0.8 };   // (9 déc., la rune de feu en morceaux : le vol sous le départ, l'écrasement le plus fort ; 10 h 43, Romain, après l'avoir jouée : « ce serait cool que tu baisses un peu le son. Je le trouve un peu trop fort […] l'impact, tu baisses aussi un petit peu » : tout baissé d'un quart environ — avant : 0,6 / 0,85 / 0,55 / 1,1)
 const forceDe = nom => FORCE[nom] ?? FORCE[nom.replace(/[0-9]+$/, '')] ?? (nom.startsWith('voix-') ? 1.0 : 1);
 async function chargerVrais() {
   if (SONS.aCharger || !AC) return; SONS.aCharger = -1;
@@ -147,13 +148,35 @@ const qui = () => window.QUI === 'sage' || window.QUI === 'alchimiste' ? window.
    sonVolFin le coupe à l'arrivée, en fondu très court : il dure exactement le trajet), l'écrasement (impact : le même feu sur l'armure, un
    cristal, la bulle, un réparateur). De vrais sons enregistrés, pris dans une banque (outils/banque_sons.py), plus rien de fabriqué.
    L'essai : la rune de feu du Sage seulement ; les autres sorts jouent comme avant. Tant que ses quatre sons ne sont pas tous arrivés : comme avant. */
-const MORCEAUX = { 'sage:feu': { charge: 'sageFeuCharge', allume: 'sageFeuAllume', vol: 'sageFeuVol', impact: 'sageFeuImpact' } };
-const morceaux = q => { const M = MORCEAUX[qui() + ':' + q]; return M && ECH[M.charge] && ECH[M.allume] && ECH[M.vol] && ECH[M.impact] ? M : null; };
+/* (10 h 44, après avoir joué la rune de feu : « tu fais le soin et le sort de glace à peu près dans le même style. […] Il y a que pour le barde que
+   je veux qu'il y ait des musiques, mais […] pour les deux autres, je veux pas qu'il y ait des musiques. Je veux que ça soit vraiment des sons. ») :
+   le Sage et l'Alchimiste n'ont plus que de vrais sons — la glace (elle se forme, craque, file dans un souffle de vent, éclate), le soin (de
+   l'eau qui coule, puis quelques bulles), les fioles de l'Alchimiste (la potion qui bouillonne, le lancer, le verre qui se brise ; sa fiole
+   de feu : le feu de la rune). Un morceau peut manquer (pas de vol pour une fiole, pas de départ pour un soin). */
+const MORCEAUX = {
+  'sage:feu': { charge: 'sageFeuCharge', allume: 'sageFeuAllume', vol: 'sageFeuVol', impact: 'sageFeuImpact' },
+  'sage:glace': { charge: 'glaceCharge', allume: 'glaceAllume', vol: 'glaceVol', impact: 'glaceImpact' },
+  'sage:soin': { charge: 'soinCharge', soin: 'soinEau' },
+  'alchimiste:feu': { charge: 'alchFiole', allume: 'alchLance', vol: 'sageFeuVol', volG: 0.6, impact: 'sageFeuImpact' },
+  'alchimiste:glace': { charge: 'alchFiole', allume: 'alchLance', impact: 'alchVerre' },
+  'alchimiste:acide': { charge: 'alchFiole', allume: 'alchLance', impact: 'alchVerre' },
+  'alchimiste:soin': { charge: 'alchFiole', soin: 'soinEau' },
+};
+const morceaux = q => { const M = MORCEAUX[qui() + ':' + q]; return M && ['charge', 'allume', 'vol', 'impact', 'soin'].every(k => !M[k] || ECH[M[k]]) ? M : null; };
 export function sonVol(o) {   // (rend la poignée du vol : le jeu la garde avec le sort, et la rend à sonVolFin quand il arrive)
-  SONS.joues.vol = (SONS.joues.vol || 0) + 1; const M = morceaux(o && o.q); if (!M || !A || !SONS.actif) return null;
-  try { const b = ECH[M.vol], t = AC.currentTime + 0.012, H = vrai(t, M.vol, { offset: 0.05 + Math.random() * Math.max(0, b.duration - 0.4), varie: 0.06, rev: 0.2 }); if (!H || !H.s) return null;
-    H.s.loop = true; H.debut = t;   // (en boucle : il tient aussi longtemps que le trajet ; s'il n'arrivait jamais, il s'éteint tout seul au bout de 8 s)
+  SONS.joues.vol = (SONS.joues.vol || 0) + 1; const M = morceaux(o && o.q); if (!M || !M.vol || !A || !SONS.actif) return null;
+  try { const b = ECH[M.vol], t = AC.currentTime + 0.012, H = vrai(t, M.vol, { offset: 0.05 + Math.random() * Math.max(0, b.duration - 0.4), varie: 0.06, rev: 0.2, g: M.volG || 1 }); if (!H || !H.s) return null;
+    H.s.loop = true; H.debut = t; H.niveau = 1;   // (en boucle : il tient aussi longtemps que le trajet ; s'il n'arrivait jamais, il s'éteint tout seul au bout de 8 s)
     H.g.gain.setValueAtTime(H.v, t + 8); H.g.gain.linearRampToValueAtTime(0, t + 8.5); H.s.stop(t + 8.6); return H; } catch (_) { return null; }
+}
+/* (9 déc., 10 h 43, Romain, après avoir joué l'essai : « quand il y a le projectile qui part, ce serait cool que plus il s'éloigne, plus le
+   son est baissé ») : le jeu donne à chaque image le niveau du vol, de 1 (dans la main du héros) vers 0 (très loin) ; le son le suit en
+   douceur (un vingtième de seconde), sans à-coup. */
+export function sonVolNiveau(H, n) {
+  if (!H || H.fini || !AC) return; const t = AC.currentTime; n = clamp(n, 0, 1);
+  if (t - H.debut > 7.5) { finirSon(H, t, 0.5); return; }   // (la sécurité des 8 s, refaite ici : régler le niveau efface celle qui était programmée)
+  if (Math.abs(n - H.niveau) < 0.015) return; H.niveau = n; SONS.volBas = Math.min(SONS.volBas ?? 1, n);   // (pour les essais : le plus bas niveau entendu)
+  try { tenir(H.g.gain, t); H.g.gain.setTargetAtTime(H.v * n, t, 0.05); } catch (_) {}
 }
 export function sonVolFin(H, fondu) {
   if (!H || H.fini || !AC) return; const t = AC.currentTime; SONS.joues.volFin = (SONS.joues.volFin || 0) + 1;
@@ -266,7 +289,7 @@ const VRAIS = {
       for (let i = 0; i < n; i++) { const x = 0.02 + i * (D - 0.25) / n; gratte(t + x, L[i], 0.055 + 0.06 * (i / n), d, i % 2 === 0); if (D > 2.5) gratte(t + x + (D - 0.25) / n / 2, L[i], 0.036 + 0.036 * (i / n), d, false); }
       return true; }
     const M = morceaux(o.q), nom = M ? M.charge : h === 'sage' ? (o.q === 'feu' ? 'sageChargeFeu' : o.q === 'soin' ? 'sageSoin' : 'sageChargeGlace') : (o.q === 'feu' ? 'alchChargeFeu' : o.q === 'soin' ? 'alchSoin' : 'alchChargeGlace');   // (un sort en morceaux : sa préparation à lui)
-    if (enleve(nom)) return !!vrai(t, nom); const b = ECH[nom]; if (!b) return false; const r = vrai(t, nom, { vit: Math.min(1.15, Math.max(0.85, b.duration / (D + 0.6))), varie: 0 }); charge = r ? { H: r, fin: t + D } : null; return !!r;
+    if (enleve(nom)) return !!vrai(t, nom); const b = ECH[nom]; if (!b) return false; const r = vrai(t, nom, { vit: M ? 1 : Math.min(1.15, Math.max(0.85, b.duration / (D + 0.6))), varie: 0 });   // (un vrai son : à sa vraie vitesse — il est fondu quand le sort part) charge = r ? { H: r, fin: t + D } : null; return !!r;
   },
   coupe(t) {   // (le sort coupé : le Barde étouffe ses cordes ; les autres, un petit souffle de magie qui retombe — toujours en fondu)
     if (charge) { try { if (charge.H) finirSon(charge.H, t, 0.35); else { tenir(charge.d.gain, t); charge.d.gain.linearRampToValueAtTime(0, t + 0.3); } } catch (_) {} charge = null; }
@@ -290,13 +313,14 @@ const VRAIS = {
   cristalChute(t, o) { return !!vrai(t, variante('cristalChute'), { pan: o.pan || 0, varie: 0.1, rev: 0.25 }); },
   rocheImpact(t, o) { return !!vrai(t, variante('rocheImpact'), { pan: o.pan || 0, varie: 0.12, g: o.g ?? 1 }); },
   chuteSiffle(t, o) { return !!aligne(t, variante('chuteSiffle'), { jusqua: o.jusqua, pan: o.pan || 0, varie: 0.15, g: o.g ?? 1 }); },   // (« un whoosh léger avant qu'il tombe […] et juste après, paf »)
+  soin(t) { const M = morceaux('soin'); return !!vrai(t, M && M.soin ? M.soin : 'soin', { varie: M ? 0.1 : 0.04 }); },   // (un héros est soigné : quelques bulles pour le Sage et l'Alchimiste ; le Barde garde sa musique)
   /* les montées : elles tombent pile sur leur moment (o.jusqua) */
   coupAnnonce(t, o) { vrai(t, 'servo', { g: 0.9, pan: o.pan || 0 }); return !!aligne(t, 'coupAnnonce', { jusqua: o.jusqua, pan: o.pan || 0 }); },
   coupFissures(t, o) {   // (les fissures : elles craquent, puis ça MONTE jusqu'à l'explosion — plus fort, plus aigu, et un grondement qui enfle et s'éclaircit ;
     //  Mirelo ne fait pas toujours monter ce qu'on lui demande : la montée est faite ici, pour être sûre)
     finirSon(EN_COURS.fissures, t, 0.2); const D = Math.max(0.4, o.jusqua || 1.4), H = aligne(t, 'coupFissures', { jusqua: D, pan: o.pan || 0, rev: 0.25, varie: 0 });
-    if (H) { try { tenir(H.g.gain, t); H.g.gain.setValueAtTime(H.v * 0.3, t); H.g.gain.exponentialRampToValueAtTime(H.v * 1.15, t + D); H.s.playbackRate.setValueAtTime(0.9, t); H.s.playbackRate.linearRampToValueAtTime(1.12, t + D); } catch (_) {} }
-    try { const d = prise(t, { rev: 0.3, pan: o.pan || 0 }, D + 0.6); br(t, { coul: 'brun', lp: 160, lp2: 1500, lpt: D, env: [[0, 0], [D * 0.6, 0.35], [D, 1], [D + 0.15, 0]], g: 0.55 }, d); } catch (_) {}
+    /* (9 déc., 10 h 48 : « des sortes de bruits de carillon affreux […] un bruit de craquement au sol parce qu'il y a les fêlures […] et après, un bruit d'explosion ») : de la vraie roche qui craque (banque), qui monte en force jusqu'à l'explosion ; plus de grondement fabriqué, ni de son qui monte en hauteur */
+    if (H) { try { tenir(H.g.gain, t); H.g.gain.setValueAtTime(H.v * 0.45, t); H.g.gain.exponentialRampToValueAtTime(H.v * 1.1, t + D); } catch (_) {} }
     EN_COURS.fissures = H; return !!H; },
   coupBoum(t, o) { finirSon(EN_COURS.fissures, t, 0.15); EN_COURS.fissures = null; return !!vrai(t, variante('coupBoum'), { pan: o.pan || 0, rev: 0.3, varie: 0.05 }); },
   anneaux(t, o) { return !!vrai(t, variante('anneaux'), { pan: o.pan || 0, rev: 0.3, varie: 0.08 }); },
@@ -308,6 +332,9 @@ const VRAIS = {
     EN_COURS.doigts = H; return !!H; },
   doigtsBoum(t, o) { finirSon(EN_COURS.doigts, t, 0.2); EN_COURS.doigts = null; return !!vrai(t, 'doigtsBoum', { rev: 0.3 }); },
   repare(t, o) { return !!vrai(t, variante('repare'), { pan: o.pan || 0, varie: 0.06 }); },
+  /* (9 déc., 10 h 46, Romain : « un petit bruit quand on appuie, un petit bruit vraiment léger, un peu ASMR, quand on appuie sur les icônes ») :
+     un vrai petit tapotement sur du bois (banque : outils/banque_sons.py), très doux, jamais deux fois tout à fait le même */
+  icone(t) { return !!vrai(t, 'icone', { varie: 0.14 }); },
   cristalCraque(t, o) { return !!vrai(t, variante('cristalCraque'), { pan: o.pan || 0, varie: 0.12, g: o.g ?? 1 }); },
   cristalBrise(t, o) { return !!vrai(t, variante('cristalBrise'), { pan: o.pan || 0, rev: 0.3, varie: 0.1, g: o.g ?? 1 }); },
 };
@@ -398,7 +425,7 @@ const TABLE = {
   victoire(t) { const d = prise(t, { rev: 0.5 }, 3); [[62, 0], [66, 0.16], [69, 0.32], [74, 0.48], [78, 0.72], [81, 0.72], [74, 0.72]].forEach(([m, x]) => luth(t + x, m, 0.28, d)); cloche(t + 0.72, N(86), 2, 0.04, d); }
 };
 /* le plus petit écart entre deux fois le même son (plusieurs cristaux, plusieurs coups le même instant : pas de brouillard de bruit) */
-const ECART = { cristalChute: 0.07, cristalSiffle: 0.05, chuteSiffle: 0.08, rocheImpact: 0.1, tic: 0.3, blesse: 0.12, impact: 0.05, touche: 0.03, soinArmure: 0.8, repare: 0.8, reparateur: 0.3, coqueBat: 0.12, atterrir: 0.1, anneaux: 0.3, servo: 0.6, cristalCraque: 0.1, cristalBrise: 0.1 };
+const ECART = { icone: 0.04, cristalChute: 0.07, cristalSiffle: 0.05, chuteSiffle: 0.08,rocheImpact: 0.1, tic: 0.3, blesse: 0.12, impact: 0.05, touche: 0.03, soinArmure: 0.8, repare: 0.8, reparateur: 0.3, coqueBat: 0.12, atterrir: 0.1, anneaux: 0.3, servo: 0.6, cristalCraque: 0.1, cristalBrise: 0.1 };
 
 export function son(nom, o) {
   SONS.joues[nom] = (SONS.joues[nom] || 0) + 1; SONS.dernier = nom;

@@ -1,21 +1,49 @@
 {
- "titre": "ESSAI — la rune de feu du Sage, en quatre morceaux (de vrais sons enregistrés)",
+ "titre": "LES VRAIS SONS (enregistrés, pris dans des banques) — à choisir à l’oreille",
  "sons": [
+  {
+   "id": "icone@banque",
+   "f": "icone.mp3",
+   "de": "site/sons/icone.mp3",
+   "t": "Toucher A — dans le jeu",
+   "q": "Un petit « toc » sur du bois.",
+   "d": 0.22,
+   "neuf": true,
+   "sous": "Quand on touche une icône de sort (très doux dans le jeu)"
+  },
+  {
+   "id": "iconeB@banque",
+   "f": "iconeB.mp3",
+   "de": "choix-sons/iconeB.mp3",
+   "t": "Toucher B",
+   "q": "Un « toc » plus grave, plus feutré.",
+   "d": 0.24,
+   "neuf": true
+  },
+  {
+   "id": "iconeC@banque",
+   "f": "iconeC.mp3",
+   "de": "choix-sons/iconeC.mp3",
+   "t": "Toucher C",
+   "q": "Un « tic » plus sec.",
+   "d": 0.16,
+   "neuf": true
+  },
   {
    "id": "sageFeuCharge@banque",
    "f": "sageFeuCharge.mp3",
    "de": "site/sons/sageFeuCharge.mp3",
-   "t": "Préparation A — dans le jeu",
+   "t": "Feu, préparation A — dans le jeu",
    "q": "Un vrai feu qui brûle, de plus en plus fort.",
    "d": 3.6,
    "neuf": true,
-   "sous": "1. Il prépare la rune (3 secondes)"
+   "sous": "Rune de feu du Sage — il la prépare (3 secondes)"
   },
   {
    "id": "sageFeuChargeB@banque",
    "f": "sageFeuChargeB.mp3",
    "de": "choix-sons/sageFeuChargeB.mp3",
-   "t": "Préparation B",
+   "t": "Feu, préparation B",
    "q": "Un bâton de feu qu’on fait tourner : des souffles qui reviennent, de plus en plus forts.",
    "d": 3.6,
    "neuf": true
@@ -24,7 +52,7 @@
    "id": "sageFeuChargeC@banque",
    "f": "sageFeuChargeC.mp3",
    "de": "choix-sons/sageFeuChargeC.mp3",
-   "t": "Préparation C",
+   "t": "Feu, préparation C",
    "q": "Un feu plus calme, qui s’agite sur la fin.",
    "d": 3.6,
    "neuf": true
@@ -33,17 +61,17 @@
    "id": "sageFeuAllume@banque",
    "f": "sageFeuAllume.mp3",
    "de": "site/sons/sageFeuAllume.mp3",
-   "t": "Départ A — dans le jeu",
+   "t": "Feu, départ A — dans le jeu",
    "q": "Un souffle de feu court.",
    "d": 0.95,
    "neuf": true,
-   "sous": "2. La rune part"
+   "sous": "Rune de feu — elle part"
   },
   {
    "id": "sageFeuAllumeB@banque",
    "f": "sageFeuAllumeB.mp3",
    "de": "choix-sons/sageFeuAllumeB.mp3",
-   "t": "Départ B",
+   "t": "Feu, départ B",
    "q": "Plus court et plus clair.",
    "d": 0.6,
    "neuf": true
@@ -52,7 +80,7 @@
    "id": "sageFeuAllumeC@banque",
    "f": "sageFeuAllumeC.mp3",
    "de": "choix-sons/sageFeuAllumeC.mp3",
-   "t": "Départ C",
+   "t": "Feu, départ C",
    "q": "Court et sec.",
    "d": 0.6,
    "neuf": true
@@ -61,7 +89,7 @@
    "id": "sageFeuAllumeD@banque",
    "f": "sageFeuAllumeD.mp3",
    "de": "choix-sons/mixkit/sageFeuAllumeD.mp3",
-   "t": "Départ D",
+   "t": "Feu, départ D",
    "q": "Mixkit, « Wizard fire woosh ».",
    "d": 0.7,
    "neuf": true
@@ -70,17 +98,17 @@
    "id": "sageFeuVol@banque",
    "f": "sageFeuVol.wav",
    "de": "site/sons/sageFeuVol.wav",
-   "t": "Vol A — dans le jeu",
+   "t": "Feu, vol A — dans le jeu",
    "q": "Un souffle de feu tenu, assez clair. Ici tu l’entends en entier.",
    "d": 3.2,
    "neuf": true,
-   "sous": "3. Le vol (dans le jeu, il est coupé quand la rune arrive)"
+   "sous": "Rune de feu — le vol (dans le jeu, il est coupé quand la rune arrive)"
   },
   {
    "id": "sageFeuVolB@banque",
    "f": "sageFeuVolB.wav",
    "de": "choix-sons/sageFeuVolB.wav",
-   "t": "Vol B",
+   "t": "Feu, vol B",
    "q": "Un souffle de feu tenu, plus grave.",
    "d": 3.2,
    "neuf": true
@@ -89,7 +117,7 @@
    "id": "sageFeuVolC@banque",
    "f": "sageFeuVolC.mp3",
    "de": "choix-sons/sageFeuVolC.mp3",
-   "t": "Vol C",
+   "t": "Feu, vol C",
    "q": "Un seul long souffle qui retombe tout seul (trop court pour un très long trajet).",
    "d": 2.1,
    "neuf": true
@@ -98,7 +126,7 @@
    "id": "sageFeuVolD@banque",
    "f": "sageFeuVolD.wav",
    "de": "choix-sons/mixkit/sageFeuVolD.wav",
-   "t": "Vol D",
+   "t": "Feu, vol D",
    "q": "Mixkit, « Long fire beam » : un jet de feu tenu.",
    "d": 3.2,
    "neuf": true
@@ -107,17 +135,17 @@
    "id": "sageFeuImpact@banque",
    "f": "sageFeuImpact.mp3",
    "de": "site/sons/sageFeuImpact.mp3",
-   "t": "Écrasement A — dans le jeu",
+   "t": "Feu, écrasement A — dans le jeu",
    "q": "Un gros souffle de flammes, d’un coup.",
    "d": 1.3,
    "neuf": true,
-   "sous": "4. Elle s’écrase"
+   "sous": "Rune de feu — elle s’écrase"
   },
   {
    "id": "sageFeuImpactB@banque",
    "f": "sageFeuImpactB.mp3",
    "de": "choix-sons/sageFeuImpactB.mp3",
-   "t": "Écrasement B",
+   "t": "Feu, écrasement B",
    "q": "Un coup de feu, puis ça brûle encore deux secondes.",
    "d": 2.4,
    "neuf": true
@@ -126,7 +154,7 @@
    "id": "sageFeuImpactC@banque",
    "f": "sageFeuImpactC.mp3",
    "de": "choix-sons/sageFeuImpactC.mp3",
-   "t": "Écrasement C",
+   "t": "Feu, écrasement C",
    "q": "Un coup de feu en deux temps.",
    "d": 1.8,
    "neuf": true
@@ -135,7 +163,7 @@
    "id": "sageFeuImpactD@banque",
    "f": "sageFeuImpactD.mp3",
    "de": "choix-sons/mixkit/sageFeuImpactD.mp3",
-   "t": "Écrasement D",
+   "t": "Feu, écrasement D",
    "q": "Mixkit, « Fuel explosion » : de l’essence qui s’enflamme d’un coup.",
    "d": 2.0,
    "neuf": true
@@ -144,10 +172,257 @@
    "id": "sageFeuImpactE@banque",
    "f": "sageFeuImpactE.mp3",
    "de": "choix-sons/mixkit/sageFeuImpactE.mp3",
-   "t": "Écrasement E",
+   "t": "Feu, écrasement E",
    "q": "Mixkit, « Big fire magic swoosh ».",
    "d": 1.5,
    "neuf": true
+  },
+  {
+   "id": "glaceCharge@banque",
+   "f": "glaceCharge.mp3",
+   "de": "site/sons/glaceCharge.mp3",
+   "t": "Glace, préparation A — dans le jeu",
+   "q": "De la glace qui se forme, de plus en plus fort.",
+   "d": 2.125,
+   "neuf": true,
+   "sous": "Glace du Sage — il la prépare (1,5 seconde)"
+  },
+  {
+   "id": "glaceChargeB@banque",
+   "f": "glaceChargeB.mp3",
+   "de": "choix-sons/glaceChargeB.mp3",
+   "t": "Glace, préparation B",
+   "q": "Un vent froid qui grandit.",
+   "d": 2.1,
+   "neuf": true
+  },
+  {
+   "id": "glaceAllume@banque",
+   "f": "glaceAllume.mp3",
+   "de": "site/sons/glaceAllume.mp3",
+   "t": "Glace, départ A — dans le jeu",
+   "q": "Un craquement de glace, court.",
+   "d": 0.42,
+   "neuf": true,
+   "sous": "Glace — elle part"
+  },
+  {
+   "id": "glaceAllumeB@banque",
+   "f": "glaceAllumeB.mp3",
+   "de": "choix-sons/glaceAllumeB.mp3",
+   "t": "Glace, départ B",
+   "q": "Un petit sifflement d’air (un bâton qui fend l’air).",
+   "d": 0.12,
+   "neuf": true
+  },
+  {
+   "id": "glaceVol@banque",
+   "f": "glaceVol.wav",
+   "de": "site/sons/glaceVol.wav",
+   "t": "Glace, vol A — dans le jeu",
+   "q": "Un souffle de vent tenu.",
+   "d": 3.2,
+   "neuf": true,
+   "sous": "Glace — le vol (coupé à l’arrivée)"
+  },
+  {
+   "id": "glaceImpact@banque",
+   "f": "glaceImpact.mp3",
+   "de": "site/sons/glaceImpact.mp3",
+   "t": "Glace, écrasement A — dans le jeu",
+   "q": "De la glace qui éclate.",
+   "d": 1.2,
+   "neuf": true,
+   "sous": "Glace — elle s’écrase"
+  },
+  {
+   "id": "glaceImpactB@banque",
+   "f": "glaceImpactB.mp3",
+   "de": "choix-sons/glaceImpactB.mp3",
+   "t": "Glace, écrasement B",
+   "q": "Du verre qui se brise.",
+   "d": 1.1,
+   "neuf": true
+  },
+  {
+   "id": "glaceImpactC@banque",
+   "f": "glaceImpactC.mp3",
+   "de": "choix-sons/glaceImpactC.mp3",
+   "t": "Glace, écrasement C",
+   "q": "De la glace qui éclate, en deux temps.",
+   "d": 0.9,
+   "neuf": true
+  },
+  {
+   "id": "soinCharge@banque",
+   "f": "soinCharge.mp3",
+   "de": "site/sons/soinCharge.mp3",
+   "t": "Soin, préparation A — dans le jeu",
+   "q": "De l’eau qui coule, de plus en plus présente.",
+   "d": 2.6,
+   "neuf": true,
+   "sous": "Soin du Sage — il le prépare (2 secondes)"
+  },
+  {
+   "id": "soinChargeB@banque",
+   "f": "soinChargeB.mp3",
+   "de": "choix-sons/soinChargeB.mp3",
+   "t": "Soin, préparation B",
+   "q": "Des bulles dans l’eau.",
+   "d": 2.6,
+   "neuf": true
+  },
+  {
+   "id": "soinEau@banque",
+   "f": "soinEau.mp3",
+   "de": "site/sons/soinEau.mp3",
+   "t": "Soin A — dans le jeu",
+   "q": "Quelques bulles douces.",
+   "d": 0.6,
+   "neuf": true,
+   "sous": "Soin — un héros est soigné (Sage et Alchimiste ; le Barde garde sa musique)"
+  },
+  {
+   "id": "soinEauB@banque",
+   "f": "soinEauB.mp3",
+   "de": "choix-sons/soinEauB.mp3",
+   "t": "Soin B",
+   "q": "Un « plouf » rond, feutré.",
+   "d": 0.814,
+   "neuf": true
+  },
+  {
+   "id": "soinEauC@banque",
+   "f": "soinEauC.mp3",
+   "de": "choix-sons/soinEauC.mp3",
+   "t": "Soin C",
+   "q": "Une seule bulle.",
+   "d": 0.366,
+   "neuf": true
+  },
+  {
+   "id": "alchFiole@banque",
+   "f": "alchFiole.mp3",
+   "de": "site/sons/alchFiole.mp3",
+   "t": "Fiole A — dans le jeu",
+   "q": "Une potion qui bouillonne.",
+   "d": 3.6,
+   "neuf": true,
+   "sous": "Alchimiste — il prépare sa fiole (ou boit sa potion)"
+  },
+  {
+   "id": "alchLance@banque",
+   "f": "alchLance.mp3",
+   "de": "site/sons/alchLance.mp3",
+   "t": "Lancer A — dans le jeu",
+   "q": "Un sifflement d’air court.",
+   "d": 0.155,
+   "neuf": true,
+   "sous": "Alchimiste — il lance sa fiole"
+  },
+  {
+   "id": "alchLanceB@banque",
+   "f": "alchLanceB.mp3",
+   "de": "choix-sons/alchLanceB.mp3",
+   "t": "Lancer B",
+   "q": "Plus court encore.",
+   "d": 0.12,
+   "neuf": true
+  },
+  {
+   "id": "alchVerre@banque",
+   "f": "alchVerre.mp3",
+   "de": "site/sons/alchVerre.mp3",
+   "t": "Fiole brisée A — dans le jeu",
+   "q": "Du verre qui se brise.",
+   "d": 1.1,
+   "neuf": true,
+   "sous": "Alchimiste — la fiole se brise (glace, acide)"
+  },
+  {
+   "id": "alchVerreB@banque",
+   "f": "alchVerreB.mp3",
+   "de": "choix-sons/alchVerreB.mp3",
+   "t": "Fiole brisée B",
+   "q": "De la glace qui éclate.",
+   "d": 1.2,
+   "neuf": true
+  },
+  {
+   "id": "coupImpact@banque",
+   "f": "coupImpact.mp3",
+   "de": "site/sons/coupImpact.mp3",
+   "t": "Choc A — dans le jeu",
+   "q": "Un gros coup sourd, d’un seul bloc.",
+   "d": 0.9,
+   "neuf": true,
+   "sous": "Coup de poing de Grosbec — sa main touche le sol"
+  },
+  {
+   "id": "coupImpactB@banque",
+   "f": "coupImpactB.mp3",
+   "de": "choix-sons/coupImpactB.mp3",
+   "t": "Choc B",
+   "q": "Un coup plus grave.",
+   "d": 0.9,
+   "neuf": true
+  },
+  {
+   "id": "coupImpactC@banque",
+   "f": "coupImpactC.mp3",
+   "de": "choix-sons/coupImpactC.mp3",
+   "t": "Choc C",
+   "q": "Un rocher qui tombe (très grave : peu audible sur un téléphone).",
+   "d": 0.614,
+   "neuf": true
+  },
+  {
+   "id": "coupFissures@banque",
+   "f": "coupFissures.mp3",
+   "de": "site/sons/coupFissures.mp3",
+   "t": "Fêlures A — dans le jeu",
+   "q": "De la roche qui craque et s’éboule.",
+   "d": 2.6,
+   "neuf": true,
+   "sous": "Coup de poing — les fêlures (le son finit pile à l’explosion)"
+  },
+  {
+   "id": "coupFissuresB@banque",
+   "f": "coupFissuresB.mp3",
+   "de": "choix-sons/coupFissuresB.mp3",
+   "t": "Fêlures B",
+   "q": "Des débris qui tombent.",
+   "d": 1.2,
+   "neuf": true
+  },
+  {
+   "id": "coupBoum@banque",
+   "f": "coupBoum.mp3",
+   "de": "site/sons/coupBoum.mp3",
+   "t": "Explosion A — dans le jeu",
+   "q": "Une grosse explosion, qui roule encore après.",
+   "d": 3.2,
+   "neuf": true,
+   "sous": "Coup de poing — l’explosion"
+  },
+  {
+   "id": "coupBoumC@banque",
+   "f": "coupBoumC.mp3",
+   "de": "choix-sons/coupBoumC.mp3",
+   "t": "Explosion B",
+   "q": "Une détonation sèche.",
+   "d": 0.9,
+   "neuf": true
+  },
+  {
+   "id": "coupBoum2@banque",
+   "f": "coupBoum2.mp3",
+   "de": "site/sons/coupBoum2.mp3",
+   "t": "Explosion 2 A — dans le jeu",
+   "q": "Une explosion plus courte.",
+   "d": 0.98,
+   "neuf": true,
+   "sous": "Coup de poing — l’explosion, l’autre version (le jeu tire l’une ou l’autre)"
   }
  ]
 }

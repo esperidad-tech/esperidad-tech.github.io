@@ -37,11 +37,11 @@ with sync_playwright() as p:
             pre = 'alch' if q == 'alchimiste' else 'sage'
             E("__essai.h.x = 10.6; __essai.h.y = 12.5; __essai.avancer(0.5)")
             for s, d in (('glace', 1.6), ('feu', 3.1), ('soin', 2.1)):
-                c = {'glace': pre + 'ChargeGlace', 'feu': 'sageFeuCharge' if q == 'sage' else pre + 'ChargeFeu', 'soin': pre + 'Soin'}[s]   # (9 déc. : la rune de feu du Sage en morceaux, de vrais sons de banque — outils/banque_sons.py, essai_vol.py)
+                c = ({'glace': 'glaceCharge', 'feu': 'sageFeuCharge', 'soin': 'soinCharge'} if q == 'sage' else {'glace': 'alchFiole', 'feu': 'alchFiole', 'soin': 'alchFiole'})[s]   # (9 déc. : la rune de feu du Sage en morceaux, de vrais sons de banque — outils/banque_sons.py, essai_vol.py)
                 a0 = E(VRAIS_DE % (c, c)); E("__essai.lancer('%s'); __essai.avancer(%f); __essai.avancer(3)" % (s, d)); a1 = E(VRAIS_DE % (c, c))
                 regle('%s : son propre son pendant le lancement (%s)' % (s, c), a1 == a0 + 1, [a0, a1])
-            imp = E("Object.keys(__essai.SONS.vrais).filter(k => /mpact|Part|part/.test(k))")
-            regle('ses sorts partent et touchent avec leurs vrais sons (' + ('fioles' if q == 'alchimiste' else 'runes') + ')', any(pre in k or k.startswith('part') for k in imp) and any('mpact' in k for k in imp), imp)
+            imp = E("Object.keys(__essai.SONS.vrais).filter(k => /mpact|Allume|Lance|Verre/.test(k))")
+            regle('ses sorts partent et touchent avec leurs vrais sons (' + ('fioles' if q == 'alchimiste' else 'runes') + ')', any(('Allume' in k or 'Lance' in k) for k in imp) and any(('mpact' in k or 'Verre' in k) for k in imp), imp)
         pg.close()
     print('aucune erreur dans la page' if not err else 'erreurs : ' + str(err[:4]))
     print('TOUT EST BON' if ok and not err else 'IL Y A DES RATÉS'); b.close()

@@ -92,7 +92,13 @@ body.ombre #voile{opacity:1}
 #lance.coupe{border-color:#ff5a4a}
 #lance.coupe i{background:#e2473a;box-shadow:none}
 .bt.b.lance{background:conic-gradient(var(--c) calc(var(--k,0) * 1turn),rgba(10,16,30,.55) 0);box-shadow:0 0 0 3px rgba(255,255,255,.92),0 0 18px 5px var(--c);border-color:#fff}
-.bt.b.attend{opacity:.38;filter:grayscale(.7)}
+/* (9 déc., 10 h 58, Romain : « je veux pas que ça soit grisé […] sinon on a l'impression qu'on peut plus appuyer dessus » : pendant un lancement, les autres boutons restent comme ils sont — on peut les toucher, le sort attend son tour) */
+.bt.b.attend{opacity:1;filter:none}
+/* LE SORT EN ATTENTE (9 déc., 10 h 46 : « comme dans World of Warcraft […] on peut pas enregistrer plus de un sort ») : son bouton, cerclé de jaune, qui bat doucement */
+.bt.b.suivant{opacity:1;filter:none;border-color:#ffd84a;box-shadow:0 0 0 3px #ffd84a,0 0 14px 4px rgba(255,216,74,.7);animation:suivant .55s ease-in-out infinite alternate}
+.bt.b.lance.suivant{box-shadow:0 0 0 3px #ffd84a,0 0 18px 5px var(--c)}
+@keyframes suivant{from{transform:scale(1)}to{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){.bt.b.suivant{animation:none}}
 /* LE LASER D'UNE LANTERNE (6 déc., 14 h 05 : « on le voit pas forcément vu que c'est sur le côté de l'écran ») : le bord de l'écran s'allume du côté d'où il vient */
 #cote{position:fixed;top:0;bottom:0;width:17vw;pointer-events:none;z-index:2;opacity:0;transition:opacity .25s;--c:#ffc94a}
 #cote.g{left:0;opacity:.4;background:linear-gradient(90deg,var(--c),transparent)}
