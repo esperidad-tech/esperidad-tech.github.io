@@ -126,6 +126,23 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
   **Pour faire propre** : demander à Google, pour chaque calque, la même image **sans ce qui est devant** (le décor continué derrière).
 - La grotte vide (`origine/1-grotte.jpg`) ne sert pas : elle ne ressemble pas à la voûte de la peinture ; le fond est la peinture elle-même.
 
+## Essai 6 — pas peint : le haut de la colline agrandi et corrigé (10 décembre, 18 h 20)
+- `essai6-temple-agrandi-comme-le-combat-blocs.png` (1344 × 756, la vue à peindre : `render_vue.py y1 180 1344 18 <dossier> x=345 y=452 dz=14 plonge=22 focale=20`),
+  `essai6-temple-agrandi-combat-et-maquette.jpg` (à côté de l'image du combat, envoyée à Romain), `essai6-temple-agrandi-de-trois-quarts-blocs.jpg`,
+  `essai6-belvedere-large-de-plus-haut-blocs.jpg` (9 m au-dessus du belvédère : la colline du temple est devenue une acropole aux murs en jardins).
+- Les images des essais 4 et 5 montrent l'ancien haut de colline (parvis de 20 m × 11 m, sans les bâtiments de côté).
+- Le texte `essai5-texte-a-donner.txt` reste bon pour cette vue, à compléter : les deux pavillons tournés à 45°, les deux grands escaliers, les deux rotondes.
+
+## Le relief avec la profondeur calculée sur la peinture elle-même (10 décembre, 18 h 05) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/D1AziMQ5ZpKL366L1DsMZz
+- **Demandé par Romain** (18 h 01 : « oui, vas-y, lance un essai en relief »), après la mise en relief réussie de son iPhone.
+- **Comment** : `fausse-3d/profondeur.py <image> <sortie.png>` calcule la profondeur à partir de l'image peinte, avec le modèle Depth Anything V2
+  « small » (99 Mo, téléchargé depuis Hugging Face `onnx-community/depth-anything-v2-small`, moteur `onnxruntime` ; **licence Apache 2.0 pour le
+  « small » ; les modèles « base » et « large » sont réservés à un usage non commercial : ne pas s'en servir pour un jeu vendu**). 9 secondes par image.
+  La page `fausse-3d/` est la même qu'au premier essai (chaque point glisse selon sa profondeur), avec cette nouvelle carte, un mouvement plus petit
+  et le point fixe à mi-distance. `fausse-3d/profondeur-de-la-maquette-ancien.png` = la carte du premier essai, jugé « dégueulasse ».
+- **Ce que ça pèse** : l'image (380 Ko) + la carte (160 Ko), contre 31,5 Mo pour le fichier de SHARP (ci-dessous).
+- **Vérifié ici** : aux deux bouts du mouvement, rien ne se déchire à l'œil. **L'avis de Romain n'est pas encore connu.**
+
 ## La mise en relief de l'iPhone marche sur l'image du belvédère (Romain, 10 décembre, 17 h 45) — UNE PISTE, RIEN DE FAIT
 - Romain a mis l'essai 2 dans l'appli Photos de son iPhone et a touché le bouton qui met une photo en relief : **« ça marche super bien »,
   « ça fait super joli »**. Donc une image aussi dense peut être mise en relief proprement : le défaut venait de nos méthodes (cartons découpés,
@@ -134,6 +151,8 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
   vérifier** : Apple a publié un modèle de recherche, SHARP, qui fabrique une petite scène en 3D à partir d'une seule photo ; un site d'essai gratuit
   a été donné à Romain (https://anemoias.me/sharp/landing). À vérifier avant tout : le poids du fichier sur une vieille tablette, et la licence
   (modèle de recherche : peut-on s'en servir dans un jeu vendu ?).
+- **Essayé par Romain à 17 h 52** (sa capture) : le site rend un fichier `sharp-model.ply` de **31,5 Mo** pour cette seule vue ; avec un angle de 26°,
+  de grandes zones noires à points apparaissent derrière la tour : comme partout, rien n'existe derrière les objets. Conseillé : 5 ou 6° d'angle.
 
 ## L'essai de fausse 3D (aucun crédit)
 - `fausse-3d/` : la page « Belvédère en relief » (en ligne, hors du jeu : https://claude.ai/artifact/D1AziMQ5ZpKL366L1DsMZz).

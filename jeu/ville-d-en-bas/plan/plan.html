@@ -64,24 +64,24 @@ function vt(x,y){const d=Math.hypot(x-EX_,y-EY_);return .8+.2*Math.max(0,Math.mi
 function vc(t,l,s){return`hsl(${(272-162*t).toFixed(0)},${(s||32)+14*t}%,${l}%)`}
 function hx2(h){return[1,3,5].map(i=>parseInt(h.substr(i,2),16))}
 function mix(a,b,t){const A=hx2(a),B=hx2(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`}
-const ST1=[[330,600],[300,598],[268,590],[238,576],[212,558]],ST2=[[146,214],[182,252],[228,288],[284,312],[340,326]],ST3=[[514,204],[484,214],[440,218],[386,212]];
+const ST1=[[249,581],[234,573],[220,563]],ST2=[[146,214],[182,252],[228,288],[284,312],[340,326]],ST3=[[514,204],[484,214],[440,218],[386,212]];
 const ST4=[[522,374],[480,386],[432,380],[380,368],[336,358]],ST5=[[86,300],[150,326],[236,346],[331,358]],ST6=[[80,606],[130,598],[178,588],[200,582]];
 const STR=[ST1,ST2,ST3,ST4,ST5,ST6];
 const VS=[[335,74],[344,140],[352,205],[357,262],[375,285],[410,330],[436,390],[420,440],[392,486],[374,526],[352,556]];
 
 const SP={b1:[335,62],b2:[348,186],w1:[440,124],b4:[358,262],a:[196,262],o:[458,240],v:[420,332],e:[488,392],c:[262,428],t:[214,488],k:[424,500],y1:[345,552],y2:[345,622],
 n1:[250,108],p1:[62,112],n4:[255,185],a2:[145,215],wl1:[60,318],pk:[146,300],wl2:[120,380],g2:[130,446],g3:[125,540],p3:[110,600],g4:[118,655],
-s1:[258,600],s2:[290,662],s3:[288,505],s4:[422,560],s5:[404,632],s6:[500,592],p4:[578,598],
-e2:[592,290],e3:[615,394],ab:[300,272],fg:[372,146],mk:[366,434],e4:[580,500],ne1:[530,60],lb:[130,500],ne2:[574,128],o2:[592,215],m2:[300,318],v2:[432,430],m4:[362,488]};
+s1:[265,606],s2:[226,588],s3:[262,506],s4:[440,566],s5:[430,668],s6:[500,592],p4:[578,598],
+e2:[592,290],e3:[615,394],ab:[300,272],fg:[372,146],mk:[366,434],e4:[580,500],ne1:[530,60],lb:[130,500],ne2:[574,128],o2:[592,215],m2:[300,318],v2:[432,430],m4:[362,480]};
 const ED=[['b1','b2'],['b2','w1'],['b2','b4'],['b4','ab'],['ab','a'],['b2','fg'],['mk','m4'],['mk','v2'],['b4','o'],['b4','v'],['v','e'],['k','y1'],['y1','y2'],['v','c'],['c','t'],
 ['b1','n1'],['n1','p1'],['b2','n4'],['n4','a2'],['p1','a2'],['a2','a'],['a','pk'],['pk','wl1'],['wl1','wl2'],['wl2','c'],['wl2','g2'],['g2','t'],['g2','lb'],['lb','g3'],['g3','p3'],['p3','g4'],
-['c','s3'],['s3','y1'],['s1','y1'],['s1','s2'],['s4','y1'],['s4','k'],['s4','s6'],['s5','s6'],['s6','p4'],['e4','s6'],['e3','e4'],['e3','e'],['e2','e'],['o2','e2'],['ne2','o2'],['ne1','ne2'],['w1','ne1'],['o','o2'],
+['c','s3'],['s2','s3'],['s1','y1'],['s4','y1'],['s4','k'],['s4','s6'],['s5','s6'],['s6','p4'],['e4','s6'],['e3','e4'],['e3','e'],['e2','e'],['o2','e2'],['ne2','o2'],['ne1','ne2'],['w1','ne1'],['o','o2'],
 ['b4','m2'],['m2','a'],['v','v2'],['v2','k'],['m4','k'],['m4','s3']];
 let SEG=ED.map(([a,b])=>[SP[a],SP[b]]);
 function dNet(x,y){let m=1e9;for(const[[a,b],[c,d]]of SEG){const dx=c-a,dy=d-b,t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy))),ex=a+t*dx-x,ey=b+t*dy-y,dd=ex*ex+ey*ey;if(dd<m)m=dd}return Math.sqrt(m)}
 const PIL=[[612,262,0],[86,620,0],[606,604,1],[62,62,0]];
 const EXC=[[509,184,64],[530,360,46],[140,194,70],[452,500,38],[440,84,32]];
-const REC=[[26,462,96,64],[258,126,76,50],[580,92,74,60],[492,450,78,54],[28,146,48,88],[418,286,24,24],[410,586,24,24],[550,28,106,62],[586,326,58,50],[326,390,80,84],[268,208,64,58],[364,88,48,46],[274,366,46,32],[136,578,40,30],[574,518,50,50],[456,288,52,42],[276,26,118,60],[151,426,84,64],[290,522,110,140]];
+const REC=[[26,462,96,64],[258,126,76,50],[580,92,74,60],[492,450,78,54],[28,146,48,88],[418,286,24,24],[550,28,106,62],[586,326,58,50],[326,390,80,84],[268,208,64,58],[364,88,48,46],[274,366,46,32],[136,578,40,30],[574,518,50,50],[456,288,52,42],[276,26,118,60],[151,426,84,64],[285,507,120,153],[250,530,35,110],[405,540,57,110]];
 const PK=[[34,252],[70,240],[100,250],[130,262],[160,262],[184,266],[204,284],[214,306],[222,332],[204,354],[164,362],[112,356],[70,348],[40,340],[32,316]];
 function inPoly(P,x,y){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[e,f]=P[j];if((b>y)!==(f>y)&&x<(e-a)*(y-b)/(f-b)+a)c=!c}return c}
 function inPark(x,y,m){if(inPoly(PK,x,y))return true;return distP(PK.concat([PK[0]]),x,y)<m}
@@ -133,7 +133,7 @@ for(const line of ROWS)runs(line,R=>{const off=(o)=>R.map(([x,y])=>{const gx=Fs(
  ctx.strokeStyle='#958870';ctx.lineWidth=.9;ctx.beginPath();w3.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke()});
 for(const[x,y]of ALLEY)if(!near(x,y,16))tree(x,y,5,vt(x,y));
 ctx.lineJoin='miter';
-for(const[x,y,a]of placed){const t=clean(x,y),v=vt(x,y),p=r(),chau=Math.hypot((x-195)/125,(y-460)/105)<1;
+for(const[x,y,a]of placed){sd=1+(((Math.round(x)*73856093)^(Math.round(y)*19349663))>>>0)%2147483645;r();const t=clean(x,y),v=vt(x,y),p=r(),chau=Math.hypot((x-195)/125,(y-460)/105)<1;
  ctx.save();ctx.translate(x,y);ctx.rotate(a);
  if(p<0){ctx.restore();rubble(x,y,14);continue}
  if(chau&&p<.7){ctx.fillStyle=vc(v,17,22);ctx.fillRect(-14,-11,28,22);ctx.strokeStyle=vc(v,32,18);ctx.lineWidth=.6;ctx.strokeRect(-14,-11,28,22);
@@ -146,7 +146,7 @@ for(const[x,y,a]of placed){const t=clean(x,y),v=vt(x,y),p=r(),chau=Math.hypot((x
  ctx.fillStyle=mix('#2f2c27','#b3a78c',t);ctx.fillRect(-6,-5,12,10);const q=r();ctx.restore();
  if(q<.62)tree(x,y,4.4,v);else if(q<.84){ctx.fillStyle=mix('#22384a','#3b8ab4',v);ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill()}else if(v<.3)glow(x,y);
  if(r()<.45){ctx.fillStyle=vc(v,42);const c=Math.cos(a),s=Math.sin(a);for(const[u,w]of[[-12,-9],[12,9],[12,-9]])if(r()<.6){ctx.beginPath();ctx.arc(x+u*c-w*s,y+u*s+w*c,2.6,0,7);ctx.fill()}}}
-for(let y=34;y<668;y+=13)for(let x=30;x<652;x+=13){if(blocked(x,y,3))continue;let mn=1e9,mx=-1;for(const[a,b]of[[-4,0],[4,0],[0,-4],[0,4]]){const h=TH(x+a,y+b);mn=Math.min(mn,h);mx=Math.max(mx,h)}const d=mx-mn;if(d>3.5&&d<11&&r()<0&&!placed.some(p=>Math.hypot(p[0]-x,p[1]-y)<22))tree(x,y,4+r()*3,vt(x,y))}
+sd=4242;for(let y=34;y<668;y+=13)for(let x=30;x<652;x+=13){if(blocked(x,y,3))continue;let mn=1e9,mx=-1;for(const[a,b]of[[-4,0],[4,0],[0,-4],[0,4]]){const h=TH(x+a,y+b);mn=Math.min(mn,h);mx=Math.max(mx,h)}const d=mx-mn;if(d>3.5&&d<11&&r()<0&&!placed.some(p=>Math.hypot(p[0]-x,p[1]-y)<22))tree(x,y,4+r()*3,vt(x,y))}
 for(let i=0;i<C.length-1;i++){const[a,b]=C[i],[c,d]=C[i+1],L=Math.hypot(c-a,d-b),ux=(c-a)/L,uy=(d-b)/L;for(let s=0;s<L;s+=18){for(const sg of[-1,1]){const x=a+ux*s-uy*24*sg,y=b+uy*s+ux*24*sg;if(x<28||x>652||y<32||y>668||distP(VS,x,y)<9||r()>.8)continue;tree(x,y,6,vt(x,y))}}}
 for(let k=0;k<70;k++){const x=30+r()*620,y=34+r()*630;if(vt(x,y)>.3||blocked(x,y,4)||placed.some(p=>Math.hypot(p[0]-x,p[1]-y)<7))continue;glow(x,y)}
 for(let k=0;k<70;k++){const a=r()*6.283,q=24+r()*38,x=345+Math.cos(a)*q*1.2,y=592+Math.sin(a)*q;if(TH(x,y)<84||(x>286&&x<404&&y>520&&y<662))continue;tree(x,y,5+r()*3,1)}
@@ -251,13 +251,30 @@ el('rect',{x:34,y:154,width:40,height:78,fill:'#000','fill-opacity':.4});el('rec
 for(const py of[156,192]){el('rect',{x:35,y:py,width:30,height:30,rx:4,fill:'#2f7aa3',stroke:'#cdbb93','stroke-width':.6});el('rect',{x:40,y:py+5,width:20,height:20,rx:3,fill:'#4fa0c8','fill-opacity':.6});for(const[sx,sy]of[[44,py+9],[54,py+16],[47,py+22]])el('circle',{cx:sx,cy:sy,r:3,fill:'#fff','fill-opacity':.18})}
 // citerne
 el('circle',{cx:430,cy:298,r:9,fill:'#6a604e',stroke:'#d8c69c','stroke-width':.7});el('circle',{cx:430,cy:298,r:6,fill:'#0b0b0e'});el('path',{d:'M430 292 A6 6 0 0 1 436 298',fill:'none',stroke:'#8a7d62','stroke-width':1.6,'stroke-dasharray':'1 1'});
-// mémorial
-for(let k=0;k<8;k++){}el('polygon',{points:[0,1,2,3,4,5,6,7].map(k=>{const a=k*.785+.39;return(422+Math.cos(a)*8).toFixed(1)+','+(598+Math.sin(a)*8).toFixed(1)}).join(' '),fill:'#7a6f58',stroke:'#d8c69c','stroke-width':.6});el('rect',{x:419.5,y:593,width:5,height:9,fill:'#c9bfa6',stroke:'#efe6d2','stroke-width':.4});[[415,603],[429,603],[416,593],[428,593]].forEach(([x,y])=>el('circle',{cx:x,cy:y,r:1.1,fill:'#e0a0c0'}));
+// mémorial (sur la terrasse est du temple)
+el('polygon',{points:[0,1,2,3,4,5,6,7].map(k=>{const a=k*.785+.39;return(413+Math.cos(a)*5).toFixed(1)+','+(585+Math.sin(a)*5).toFixed(1)}).join(' '),fill:'#7a6f58',stroke:'#d8c69c','stroke-width':.6});el('rect',{x:411,y:581.5,width:4,height:7,fill:'#c9bfa6',stroke:'#efe6d2','stroke-width':.4});
 GE();GS(452,500,1.7);el('circle',{cx:452,cy:500,r:15,fill:'#121216'});el('circle',{cx:452,cy:500,r:8,fill:'#08080a'});for(let k=0;k<34;k++){const a=r()*6.283,q=14+r()*9,x=452+Math.cos(a)*q,y=500+Math.sin(a)*q,s=1+r()*2;el('rect',{x:x-s,y:y-s,width:s*2,height:s*2,fill:['#4a463f','#3b3833','#57524a'][Math.floor(r()*3)],transform:`rotate(${Math.floor(r()*90)} ${x} ${y})`})}for(let k=0;k<8;k++){const a=k*.785+r()*.3;el('path',{d:`M${452+Math.cos(a)*20} ${500+Math.sin(a)*20} Q${452+Math.cos(a+.4)*12} ${500+Math.sin(a+.4)*12} ${452+Math.cos(a)*4} ${500+Math.sin(a)*4}`,fill:'none',stroke:'#6b5434','stroke-width':1})}
-GE();GS(345,590,1.85);el('rect',{x:321,y:559,width:54,height:30,fill:'#000','fill-opacity':.4});el('rect',{x:318,y:556,width:54,height:30,fill:'#7a6f58',stroke:'#d8c69c','stroke-width':.7});for(let x=324;x<372;x+=6)el('line',{x1:x,y1:556,x2:x,y2:586,stroke:'#6a604c','stroke-width':.4});for(let y=562;y<586;y+=6)el('line',{x1:318,y1:y,x2:372,y2:y,stroke:'#6a604c','stroke-width':.4});[[326,571],[364,571]].forEach(([x,y])=>{el('circle',{cx:x,cy:y,r:3,fill:'#3b8ab4',stroke:'#d8c69c','stroke-width':.6})});
-el('rect',{x:326,y:594,width:46,height:34,fill:'#000','fill-opacity':.45});el('rect',{x:322,y:590,width:46,height:34,fill:'#8a7b60',stroke:'#f0dfb5','stroke-width':.8});for(let x=325;x<=366;x+=4){el('circle',{cx:x,cy:593,r:.8,fill:'#f6e7c0'});el('circle',{cx:x,cy:621,r:.8,fill:'#f6e7c0'})}for(let y=597;y<=618;y+=4){el('circle',{cx:325,cy:y,r:.8,fill:'#f6e7c0'});el('circle',{cx:365,cy:y,r:.8,fill:'#f6e7c0'})}
-el('rect',{x:330,y:597,width:30,height:20,fill:'#5d5444',stroke:'#cdbb93','stroke-width':.4});el('rect',{x:339,y:587,width:12,height:4,fill:'#fff4cf'});el('polygon',{points:'338,603 341,607 338,611 335,607',fill:'#fff'});let rc='';for(let k=0;k<7;k++){const a=k/7*2*Math.PI-Math.PI/2,q=k%2?3.3:5;rc+=(352+Math.cos(a)*q).toFixed(1)+','+(607+Math.sin(a)*q).toFixed(1)+' '}el('polygon',{points:rc,fill:'#b3404a','fill-opacity':.9,stroke:'#f08a8a','stroke-width':.5});
-[[312,566],[380,578],[316,604],[376,612],[346,640],[300,590],[392,596]].forEach(([x,y])=>el('circle',{cx:x,cy:y,r:1.7,fill:'#e8a23a',stroke:'#3a2a10','stroke-width':.4}));
+GE();GS(345,590,1);
+// le temple d'Elyra et le parvis des combats (10 décembre) : le parvis 24 m x 15 m en damier, les deux terrasses de côté et leurs bâtiments, comme dans l'image des combats
+el('rect',{x:253,y:533,width:35,height:110,fill:'#000','fill-opacity':.4});el('rect',{x:408,y:543,width:57,height:110,fill:'#000','fill-opacity':.4});el('rect',{x:288,y:510,width:120,height:146,fill:'#000','fill-opacity':.4});
+el('rect',{x:250,y:530,width:35,height:110,fill:'#8a7b60',stroke:'#d8c69c','stroke-width':.8});el('rect',{x:405,y:540,width:57,height:110,fill:'#8a7b60',stroke:'#d8c69c','stroke-width':.8});el('rect',{x:285,y:601,width:120,height:52,fill:'#8a7b60',stroke:'#d8c69c','stroke-width':.8});
+el('rect',{x:285,y:507,width:120,height:94,fill:'#7a6f58',stroke:'#f0dfb5','stroke-width':1});
+for(let x=285;x<405;x+=10)for(let y=507;y<577;y+=10)if(((x-285)/10+(y-507)/10)%2<1)el('rect',{x,y,width:10,height:10,fill:'#655b48'});
+[[293,535],[397,535]].forEach(([x,y])=>{el('rect',{x:x-3,y:y-3,width:6,height:6,fill:'#cfc4a8',stroke:'#fff6de','stroke-width':.5});el('circle',{cx:x,cy:y,r:1.6,fill:'#ffd76a'})});
+// escaliers : du parvis au temple, et du parvis aux deux terrasses
+el('rect',{x:336,y:583,width:18,height:18,fill:'#cfc4a8',stroke:'#fff6de','stroke-width':.5});for(let y=585;y<601;y+=2.6)el('line',{x1:336,y1:y,x2:354,y2:y,stroke:'#8a7d62','stroke-width':.4});
+[[274,536,10,24],[405,545,24,26]].forEach(([x,y,w,h])=>{el('rect',{x,y,width:w,height:h,fill:'#cfc4a8',stroke:'#fff6de','stroke-width':.5});for(let u=x+2;u<x+w;u+=2.4)el('line',{x1:u,y1:y,x2:u,y2:y+h,stroke:'#8a7d62','stroke-width':.4})});
+[[314,585,20,15],[356,585,20,15]].forEach(([x,y,w,h])=>el('rect',{x,y,width:w,height:h,fill:'#3f6b42',stroke:'#cdbb93','stroke-width':.4}));
+// le temple : socle, façade à quatre colonnes, porte de cristal, Elyra et Raban dedans
+el('rect',{x:319,y:601,width:52,height:52,fill:'#a39780',stroke:'#f0dfb5','stroke-width':.9});el('rect',{x:325,y:611,width:40,height:42,fill:'#5d5444',stroke:'#f6e7c0','stroke-width':.7});
+[327.5,336.5,353.5,362.5].forEach(x=>el('circle',{cx:x,cy:607,r:1.6,fill:'#f6e7c0'}));el('rect',{x:339.5,y:610.5,width:11,height:2.6,fill:'#fff4cf'});
+el('polygon',{points:'337,630 340,634 337,638 334,634',fill:'#fff'});let rc='';for(let k=0;k<7;k++){const a=k/7*2*Math.PI-Math.PI/2,q=k%2?3.3:5;rc+=(353+Math.cos(a)*q).toFixed(1)+','+(634+Math.sin(a)*q).toFixed(1)+' '}el('polygon',{points:rc,fill:'#b3404a','fill-opacity':.9,stroke:'#f08a8a','stroke-width':.5});
+// les bâtiments du combat : à l'est (à gauche sur l'image) pavillon à colonnes, rotonde, bâtiment à arcades, tour ; à l'ouest (à droite) grand portique, rotonde, palais à arcades ; les deux pavillons du temple
+const BAT=[[432,622,24,23],[285,620,33,32],[372,620,26,30],[295,604,22,11],[374,605,11,9]];
+BAT.forEach(([x,y,w,h])=>{el('rect',{x:x+2,y:y+2,width:w,height:h,fill:'#000','fill-opacity':.4});el('rect',{x,y,width:w,height:h,fill:'#b9ad92',stroke:'#f0dfb5','stroke-width':.6})});
+[[414,608,11],[268,579,9]].forEach(([x,y,q])=>{el('circle',{cx:x+2,cy:y+2,r:q,fill:'#000','fill-opacity':.4});el('circle',{cx:x,cy:y,r:q,fill:'#b9ad92',stroke:'#f0dfb5','stroke-width':.6});el('circle',{cx:x,cy:y,r:q*.62,fill:'#2f4a7a',stroke:'#d9b45a','stroke-width':.6})});
+[[446,594,18,14,-135],[262,546,16,13,-45]].forEach(([x,y,w,h,a])=>{el('rect',{x:x-w/2+2,y:y-h/2+2,width:w,height:h,fill:'#000','fill-opacity':.4,transform:`rotate(${a} ${x} ${y})`});el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,fill:'#b9ad92',stroke:'#f0dfb5','stroke-width':.6,transform:`rotate(${a} ${x} ${y})`});el('rect',{x:x+w/2,y:y-h/2,width:2.4,height:h,fill:'#f6e7c0',transform:`rotate(${a} ${x} ${y})`})});
+[[296,522],[394,541],[303,592],[387,592],[265,606],[440,566],[345,664]].forEach(([x,y])=>el('circle',{cx:x,cy:y,r:1.7,fill:'#e8a23a',stroke:'#3a2a10','stroke-width':.4}));
 GE();function pillar(x,y,lit){GS(x,y,2.6);el('line',{x1:x,y1:y,x2:x+13,y2:y+13,stroke:'#000','stroke-opacity':.3,'stroke-width':18,'stroke-linecap':'round'});if(lit)el('circle',{cx:x,cy:y,r:17,fill:'#e8c879','fill-opacity':.14});el('circle',{cx:x,cy:y,r:10,fill:'#2e2f37',stroke:lit?'#d9b45a':'#5b5d6a','stroke-width':1.1});el('circle',{cx:x,cy:y,r:7,fill:'none',stroke:lit?'#a88a46':'#454752','stroke-width':.7,'stroke-dasharray':'2 1.5'});el('polygon',{points:`${x},${y-3.8} ${x+3},${y} ${x},${y+3.8} ${x-3},${y}`,fill:lit?'#fff1b8':'#4e5d6b'});GE()}
 PIL.forEach(p=>pillar(p[0],p[1],p[2]));
 function xsec(a,b,c,d,e,f,g,h){const den=(c-a)*(h-f)-(d-b)*(g-e);if(Math.abs(den)<1e-9)return null;const t=((e-a)*(h-f)-(f-b)*(g-e))/den,u=((e-a)*(d-b)-(f-b)*(c-a))/den;return(t>0&&t<1&&u>=0&&u<=1)?[a+t*(c-a),b+t*(d-b)]:null}
@@ -270,10 +287,10 @@ function lab(x,y,t,a){const e=el('text',{x,y,'text-anchor':a||'middle','dominant
 plate(228,60,'Belvédère','+18 m');
 plate(510,266,"Observatoire · L'Œil",'+21 m, le sommet');
 plate(546,416,"Place de l'Étoile · Pisteur",'+13 m, sur le col');
-plate(500,650,"Temple et cour d'Elyra",'+24 m, le plus haut');
+plate(572,636,"Temple d'Elyra",'parvis des combats, +21 m');
 plate(155,100,'Amphithéâtre · La Lyre','+11 m');
 plate(150,540,'Jardins et serres · Chaudron','+2 m, près du canal');
-lab(468,72,"Chute d'eau",'start');lab(120,250,'Parc de la Lyre');lab(176,318,'kiosque à musique');lab(615,318,'Tour des guetteurs');lab(178,648,'Grand canal · 0 m','start');lab(366,386,'Grand marché');lab(652,19,"Hangar des golems d'Elyra endormis",'end');lab(70,452,'Grand laboratoire');lab(292,121,'Fonderie');lab(617,91,'Atelier des golems');lab(530,466,'Arsenal');lab(50,141,'Thermes');lab(418,298,'Citerne','end');lab(422,580,'Mémorial');lab(300,203,'Auberge');lab(388,84,'Forge');lab(278,364,'Moulin','end');lab(156,574,'Lavoir');lab(600,512,'École des apprentis');lab(482,336,'Maison du conseil');lab(452,540,'Cratère');lab(372,318,'Voie sacrée','start');
+lab(468,72,"Chute d'eau",'start');lab(120,250,'Parc de la Lyre');lab(176,318,'kiosque à musique');lab(615,318,'Tour des guetteurs');lab(178,648,'Grand canal · 0 m','start');lab(366,386,'Grand marché');lab(652,19,"Hangar des golems d'Elyra endormis",'end');lab(70,452,'Grand laboratoire');lab(292,121,'Fonderie');lab(617,91,'Atelier des golems');lab(530,466,'Arsenal');lab(50,141,'Thermes');lab(418,298,'Citerne','end');lab(400,585,'Mémorial','end');lab(300,203,'Auberge');lab(388,84,'Forge');lab(278,364,'Moulin','end');lab(156,574,'Lavoir');lab(600,512,'École des apprentis');lab(482,336,'Maison du conseil');lab(452,540,'Cratère');lab(372,318,'Voie sacrée','start');
 lab(520,686,'au-delà : le reste de la ville, vu au loin');
 el('line',{x1:40,y1:686,x2:140,y2:686,stroke:'#efe6d2','stroke-width':1.2});[40,140].forEach(x=>el('line',{x1:x,y1:681,x2:x,y2:691,stroke:'#efe6d2','stroke-width':1.2}));lab(148,686,'20 m','start');
 document.getElementById('lg').innerHTML='<span style="color:#fff">zone visitée : environ 125 m × 130 m, soit 1,6 hectare</span><span><span class="sw" style="background:#e4dac2"></span>maisons de marbre</span><span><span class="sw" style="background:hsl(118,44%,34%)"></span>jardins : tout est construit</span>'+

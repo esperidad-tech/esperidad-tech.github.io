@@ -30,7 +30,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--texte);outline-
   <div class="note" id="note">Glisse sur l'image</div>
 </div>
 <div class="bas">
-  <label for="force">Relief <input id="force" type="range" min="0" max="100" value="55"></label>
+  <label for="force">Relief <input id="force" type="range" min="0" max="100" value="38"></label>
   <button id="voir" type="button">Profondeur</button>
 </div>
 
@@ -46,7 +46,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--texte);outline-
   // Pour chaque point de l'écran, on cherche de quel point de l'image il vient : plus c'est près, plus ça glisse.
   var FS='precision mediump float;varying vec2 uv;uniform sampler2D img,dep;uniform vec2 dec;uniform float zoom,carte;'+
     'void main(){vec2 q=(uv-.5)/zoom+.5;vec2 s=q;'+
-    'for(int i=0;i<10;i++){float d=texture2D(dep,s).r;s=q-dec*(d-.22);}'+
+    'for(int i=0;i<12;i++){float d=texture2D(dep,s).r;s=q-dec*(d-.42);}'+
     's=clamp(s,vec2(.002),vec2(.998));'+
     'vec3 col=texture2D(img,s).rgb;float d=texture2D(dep,s).r;'+
     'gl_FragColor=vec4(mix(col,vec3(d*1.25),carte),1.);}';

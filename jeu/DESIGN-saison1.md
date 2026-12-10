@@ -9627,7 +9627,7 @@ question ; le visage (il fait peur : un crâne de cristal qui sourit) ; la lente
 - **Le brancher dans l'enquête 10** : à la place de l'écran noir après le dernier GO (`bDernierGo`, `jeu/enquete10/src/index.html`) — pas fait,
   pas de go.
 
-### 18.52 La ville d'en bas à visiter « façon Myst » : les idées de Romain, le plan du quartier, la maquette 3D en blocs, les deux premiers essais de peinture et un essai de fausse 3D (10 décembre, à la voix, jusqu'à 17 h 45) — IDÉES ET PRÉPARATION ; RIEN DANS LE JEU ; LA MÉTHODE MARCHE SUR UNE VUE ; LA MAQUETTE EST DENSIFIÉE, LE TEMPLE Y A LA FORME DU TEMPLE DES COMBATS (AVIS DE ROMAIN PAS ENCORE CONNU) ; IL RESTE 1,8 CRÉDIT HIGGSFIELD AVANT JANVIER ; UNE CLÉ GOOGLE POUR NANO BANANA 3 EN DIRECT (RIEN DÉPENSÉ PAR CLAUDE) ; LA FAUSSE 3D À SEPT CALQUES REFUSÉE (« C'EST AFFREUX »), UNE VERSION À DEUX PLANS EN LIGNE HORS DU JEU ; LA COUR DES COMBATS PEUT-ÊTRE À L'INTÉRIEUR DU TEMPLE (PAS TRANCHÉ)
+### 18.52 La ville d'en bas à visiter « façon Myst » : les idées de Romain, le plan du quartier, la maquette 3D en blocs, les deux premiers essais de peinture et un essai de fausse 3D (10 décembre, à la voix, jusqu'à 18 h 20) — IDÉES ET PRÉPARATION ; RIEN DANS LE JEU ; LA MÉTHODE MARCHE SUR UNE VUE ; LA MAQUETTE EST DENSIFIÉE, LE TEMPLE Y A LA FORME DU TEMPLE DES COMBATS (AVIS DE ROMAIN PAS ENCORE CONNU) ; IL RESTE 1,8 CRÉDIT HIGGSFIELD AVANT JANVIER ; UNE CLÉ GOOGLE POUR NANO BANANA 3 EN DIRECT (RIEN DÉPENSÉ PAR CLAUDE) ; LA FAUSSE 3D À SEPT CALQUES REFUSÉE (« C'EST AFFREUX »), UNE VERSION À DEUX PLANS EN LIGNE HORS DU JEU ; LA COUR DES COMBATS PEUT-ÊTRE À L'INTÉRIEUR DU TEMPLE (PAS TRANCHÉ)
 
 Tout est parti de Nano Banana 3 (sorti le 8 décembre : il découpe une image en calques, détoure, agrandit jusqu'en 8K, retouche une seule zone,
 prend des images de référence) et de HappyWan (vidéo, sur le compte Higgsfield de Romain). Romain veut s'en servir pour **faire visiter la ville
@@ -9764,7 +9764,7 @@ lance tout de suite »]**
 - Romain avait 2,8 crédits le 10 décembre ; **il lui en reste 1,8**. Les suivants en janvier. Il règle les choses ainsi : « d'abord on en parle
   et après tu lances le truc ».
 
-**7. La suite du 10 décembre (16 h 50 → 17 h 45, à la voix) : le temple des combats, la colline remplie, les arbres, la clé Google**
+**7. La suite du 10 décembre (16 h 50 → 18 h 20, à la voix) : le temple des combats, la colline remplie, les arbres, la clé Google**
 - [Romain] **« Souviens-toi que le temple d'Elyra doit avoir la même forme que celle où on fait le combat »** ; « ça veut dire qu'il faut que tu
   modélises ça aussi en 3D ». **Fait dans la maquette** d'après son image des combats (`jeu/maquettes/combat-barde/images/temple.jpg`) : la façade
   haute à quatre colonnes en deux paires, le fronton au médaillon d'or, la porte de cristal en arche, les deux statues, le socle à balustrade,
@@ -9808,6 +9808,18 @@ lance tout de suite »]**
   À refaire si Romain dit « go » : une enceinte avec une grande entrée, et la cour des combats dedans.
   [Romain, 17 h 40] « Je sais pas, fais voir ce que ça donne. Ça se trouve, ça rend bien avec le fait que ce soit à l'extérieur. » → la vue du
   temple dehors est prête en blocs (`essais-peinture/essai5-…`, envoyée) ; **la peindre chez Google attend son « oui »** (quelques centimes).
+- **Le haut de la colline du temple agrandi (17 h 51 → 18 h 20)** : [Romain] « quand on joue dans la phase 2, on voit bien le décor, et là, côté gauche et
+  côté droit, il y a pas la place de mettre tous les bâtiments qu'il y a normalement » ; « on va pas refaire toute la phase 2, donc je pense que ce
+  serait bien » (agrandir la maquette). **Fait** : le parvis passe à 24 m × 15 m, deux terrasses de côté portent les bâtiments de l'image des combats.
+  [Romain, 18 h 06, sur la première version] le temple « est plus en hauteur, il faudrait l'étirer vers le haut » ; « il y a un temple qui est à
+  45 degrés » ; un escalier à gauche, un escalier à droite ; « tu m'as mis une tour devant, alors qu'il n'y a pas de tour » ; « il y a des petites
+  jardinières ». **Corrigé à 18 h 20** : temple plus haut (socle à 3 m, colonnes de 7,4 m), les deux pavillons tournés à 45°, les deux grands escaliers,
+  des jardinières sur le parvis ; la « tour » était une maison ordinaire à cheval sur un mur (enlevée). Détail et ce qui ne colle pas encore :
+  `jeu/ville-d-en-bas/LISEZ-MOI.md`. Image : `essais-peinture/essai6-temple-agrandi-combat-et-maquette.jpg`. **Avis de Romain pas encore connu.**
+- **Le relief avec la profondeur calculée sur la peinture (18 h 05)** : [Romain] « oui, vas-y, lance un essai en relief ». **En ligne, hors du jeu, à
+  l'adresse du premier essai : https://claude.ai/artifact/D1AziMQ5ZpKL366L1DsMZz** — chaque point glisse selon sa profondeur, la carte est calculée
+  sur l'image elle-même (modèle libre de droits pour un jeu vendu), 540 Ko par vue. [Romain, 17 h 52] le site d'essai de SHARP donne un fichier de
+  31,5 Mo par vue et des zones noires dès qu'on tourne de 26°. **Avis de Romain sur le nouvel essai pas encore connu.**
 - **Les sources sont publiques sur GitHub** [Romain] : « on peut me piquer mon travail ». [Claude] oui : mettre les sources dans un dépôt privé (gratuit)
   et ne laisser en public que le jeu à jouer ; le jeu lui-même reste copiable tant qu'il tourne dans un navigateur. [Romain] **« on fera ça plus
   tard… pour l'instant je suis pas assez connu »** : à faire avant la première pub ou la première vente.

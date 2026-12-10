@@ -4,7 +4,7 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 À quoi ça sert : préparer la visite de la ville d'en bas « façon Myst » (des vues à 360° reliées par des chemins), en gardant un quartier logique.
 
 ## Le principe
-1. **Le plan** (`plan/plan.html`) dit où est chaque chose : relief, canal, maisons, grands lieux, 44 arrêts et les 63 chemins entre eux.
+1. **Le plan** (`plan/plan.html`) dit où est chaque chose : relief, canal, maisons, grands lieux, 44 arrêts et les 61 chemins entre eux.
 2. **La maquette 3D en blocs** (`maquette3d/`, faite dans Blender) est construite à partir du plan, toute seule. Une caméra à 360° à chaque arrêt.
    **Règle : tout ce qui doit rester pareil d'une vue à l'autre est DANS la maquette** (bâtiments, dômes, colonnades, balustrades, allées,
    escaliers, ponts, lanternes, piliers de la voûte, cristaux géants, massifs). Rien de sauvage : tout le sol est construit ou planté.
@@ -16,7 +16,7 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 ## Les mesures
 - 1 unité du plan = 0,2 m ; 1 unité de hauteur = 0,25 m. Le quartier visité : 125 m × 130 m (1,6 hectare). Le plan fait 680 × 700 unités.
 - Dans Blender : X vers l'est, Y vers le nord (le haut du plan), Z vers le haut, en mètres. Le centre du plan (340 ; 350) est en (0 ; 0).
-- Le canal est à 0 m ; le parvis du temple d'Elyra à +21 m, le socle du temple à +23,7 m (le plus haut) ; l'observatoire à +21 m, le belvédère à +16 m, la place de l'Étoile à +13 m.
+- Le canal est à 0 m ; le parvis du temple d'Elyra à +21 m, les deux terrasses de côté à +24 m, le socle du temple à +24,3 m (le plus haut) ; l'observatoire à +21 m, le belvédère à +16 m, la place de l'Étoile à +13 m.
 - Une vue à 360° : le milieu de l'image regarde vers le nord (le belvédère), l'œil est à 1,6 m du sol.
 
 ## Les fichiers
@@ -66,8 +66,32 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
   des jardinières accrochées en rangs décalés sur tous les murs du parvis et des terrasses (`wall_garden`), des jardinières dans les vrais murs
   ailleurs, et tout ce qui monte est vert foncé (voir le code des couleurs).
 
+## Le haut de la colline agrandi pour ressembler à l'image des combats (10 décembre, 17 h 51 → 18 h 20)
+- **Pourquoi** (Romain) : « quand on joue dans la phase 2, on voit bien le décor, et là, côté gauche et côté droit, il y a pas la place de mettre tous les
+  bâtiments qu'il y a normalement » ; « on va pas refaire toute la phase 2, donc je pense que ce serait bien » (agrandir). Puis, sur la première version :
+  le temple « est plus en hauteur, il faudrait l'étirer vers le haut » ; « il y a un temple qui est à 45 degrés » ; « sur le côté gauche il y a un escalier,
+  sur le côté droit il y a un escalier » ; « tu m'as mis une tour devant, alors qu'il n'y a pas de tour » ; « il y a des petites jardinières ».
+- **Ce qui est construit** (`build.py`, de « Cour d'Elyra = le parvis des combats » jusqu'aux « murs de la colline du temple ») :
+  le **parvis** 24 m × 15 m (x 285–405, y 507–601), ses deux pylônes à lanterne, ses jardinières (cristaux, buissons taillés, petits arbres, cyprès,
+  grands pots) ; le **temple plus haut** (socle à 3 m, 17 marches, colonnes de 7,4 m : le faîte à 14,7 m au-dessus du parvis) ; **deux terrasses de côté**
+  à +2,8 m : à l'est (à gauche sur l'image) le grand escalier qui monte vers la gauche, le pavillon à colonnes **tourné à 45°**, la rotonde à dôme, le
+  bâtiment à arcades du fond, le mémorial (déplacé là) ; à l'ouest (à droite) l'escalier le long du mur, le pavillon tourné à 45°, la rotonde à deux
+  étages, le bassin et **la cascade du temple** qui tombe vers le canal ; derrière le pavillon aux trois arches, le palais à arcades.
+  Tous les murs portent des rangs de jardinières (le grand mur nord fait de 2 à 16 m).
+- **Dans le plan** (`plan.html`) : les zones réservées et le dessin suivent ; arrêts déplacés : `s1` (terrasse ouest), `s4` (terrasse est), `s3` (rive du
+  canal), `s2` (devient le pied de la cascade, relié à `s3`), `s5` (sous les murs, au sud-est), `m4` ; le lien `s3`–`y1` est enlevé (trop raide) : 61 chemins.
+- **La « tour » que Romain a vue** : une maison ordinaire poussée à cheval sur le mur de la terrasse (elle montait de 5 m à 30 m). `build.py` enlève
+  maintenant les maisons qui touchent les murs du temple (`TEMPLE_REC`).
+- **Le hasard des maisons ne se redistribue plus** : dans `plan.html`, le type d'un terrain (maison, jardin, verger…) ne dépend plus que de sa place.
+  Avant, changer un coin du plan changeait maisons et jardins partout. (Ce changement a redistribué les types une dernière fois.)
+- **Ce qui ne colle pas encore à l'image** : le parvis fait 15 m de profondeur (environ 20 sur l'image) : plus au nord la colline tombe trop vite ;
+  l'escalier de gauche est plus au fond que sur l'image (devant, il y a le cratère) ; l'escalier de droite longe le mur au lieu de partir en biais
+  (la terrasse ouest n'a que 7 m de large, le canal est juste dessous) ; le damier du sol n'est pas dans la maquette (ce sera de la peinture).
+- **La cour à l'intérieur du temple** (idée de Romain, pas tranchée) : pas construite ; il a voulu voir d'abord ce que donne le temple dehors.
+
 ## Ce qui n'est pas fait
-- L'avis de Romain sur la maquette densifiée et sur le temple refait (envoyés le 10 décembre vers 17 h 20).
+- L'avis de Romain sur la version corrigée du haut de la colline (envoyée le 10 décembre à 18 h 20).
+- **Avant de peindre pour de bon : ne plus toucher au plan**, ou alors seulement par endroits (chaque changement déplace des maisons autour).
 - Un essai de peinture sur la nouvelle vue (`essais-peinture/essai4-belvedere-vers-le-temple-blocs.png` est prête ; seulement s'il le demande).
 - Du belvédère, les grands bâtiments des deux côtés prennent les deux tiers de l'image et le temple est loin (105 m) : à voir avec Romain
   (baisser trois ou quatre bâtiments, ou un point de vue plus haut).

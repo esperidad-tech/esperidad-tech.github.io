@@ -76,9 +76,12 @@ LV['obs'] = flatten_disc(509, 184, 60)
 LV['amph'] = flatten_disc(140, 194, 64, level=hz(140, 230))
 LV['marche'] = flatten_rect(332, 396, 400, 468, level=max(hz(366, 432), 1.2))
 LV['etoile'] = flatten_disc(530, 360, 43)
-LV['cour'] = flatten_rect(295, 527, 395, 583, mode='mid')
-flatten_rect(295, 583, 395, 601, level=LV['cour'])                 # les massifs au pied du temple, de chaque côté de l'escalier
-LV['temple'] = flatten_rect(292, 604, 398, 653, level=LV['cour'] + 1.2)   # les terrasses de côté ; le socle du temple est posé dessus
+LV['cour'] = flatten_rect(295, 527, 395, 583, mode='mid')            # le niveau du parvis (calculé sur l'ancienne cour : il ne change pas)
+LV['temple'] = flatten_rect(285, 604, 405, 653, level=LV['cour'] + 1.4)   # les terrasses du temple (le socle est posé dessus)
+flatten_rect(250, 530, 285, 640, level=LV['cour'] + 2.8)             # la terrasse ouest, au-dessus du canal
+flatten_rect(405, 540, 462, 650, level=LV['cour'] + 2.8)             # la terrasse est (elle s'arrête au cratère)
+flatten_rect(285, 507, 405, 601, level=LV['cour'])                   # en dernier : le parvis des combats, 24 m x 15 m, et les massifs au pied du temple
+flatten_rect(273, 530, 285, 560, level=LV['cour'] - 0.4, margin=1); flatten_rect(405, 545, 429, 571, level=LV['cour'] - 0.4, margin=1)      # sous les deux grands escaliers de côté
 LV['hangar'] = flatten_rect(552, 30, 654, 88, mode='mid')
 LV['thermes'] = flatten_rect(30, 150, 70, 228, mode='mid')
 LV['serre'] = flatten_rect(161, 437, 225, 479, mode='mid')
@@ -109,10 +112,12 @@ for key, (x, y) in SP.items():
 STOPS = np.array(list(SPX.values()), dtype=float)
 
 zb = LV['belv']; zo = LV['obs']; za = LV['amph']; zm = LV['marche']; ze = LV['etoile']; zcour = LV['cour']
-zt2 = zcour + 1.95       # le dessus du socle du temple = zt2 + 0.6 = le parvis + 2,4 m (14 marches, comme dans les combats)
+zt2 = zcour + 2.55       # le dessus du socle du temple = zt2 + 0.6 = le parvis + 3 m (17 marches : Romain, 10 décembre, « il est plus en hauteur »)
 zh = LV['hangar']; zt = LV['thermes']; zs = LV['serre']
 zp = max(hz(338, 262), hz(378, 262), 1.2) + 0.1          # la place du pont
-PLAT = [('r', (277, 29, 393, 80), zb + 0.3), ('r', (332, 396, 400, 468), zm + 0.15), ('r', (295, 527, 395, 583), zcour + 0.15), ('r', (319, 601, 371, 653), zt2 + 0.6),
+PLAT = [('r', (277, 29, 393, 80), zb + 0.3), ('r', (332, 396, 400, 468), zm + 0.15), ('r', (285, 507, 405, 580), zcour + 0.15), ('r', (285, 583, 334, 601), zcour + 0.15), ('r', (356, 583, 405, 601), zcour + 0.15), ('r', (319, 601, 371, 653), zt2 + 0.6),
+        ('r', (285, 601, 319, 653), zcour + 1.55), ('r', (371, 601, 405, 653), zcour + 1.55), ('r', (250, 530, 273, 640), zcour + 2.95), ('r', (273, 560, 285, 640), zcour + 2.95),
+        ('r', (429, 540, 462, 650), zcour + 2.95), ('r', (405, 540, 429, 545), zcour + 2.95), ('r', (405, 571, 429, 650), zcour + 2.95),      # les deux encoches des escaliers de côté restent libres
         ('d', (530, 360, 42), ze + 0.12), ('d', (509, 184, 60), zo + 0.3), ('r', (108, 198, 172, 220), za + 1.0), ('l', (358, 262, 24), zp)]
 def plat_top(x, y):
     top = None
@@ -389,13 +394,14 @@ box('Place du pont', 358, 262, 34, 34, zp - 0.6, zp, math.pi / 4, M['pave'], C_C
 
 # ---------- les allées : dalles, marches, ponts, parapets, lanternes ----------
 n_marches = n_ponts = 0
+ESC_A_PART = [(332, 578, 358, 612), (271, 528, 287, 562), (403, 542, 431, 574)]      # l'escalier du temple, celui de la terrasse ouest, celui de la terrasse est
 for path in PATHS:
     pts, h, onc, fixed, W = path['pts'], path['h'], path['onc'], path['fixed'], path['w']
     n = len(pts); seg = []
     for i in range(n - 1):
         if fixed[i] and fixed[i + 1]: continue                       # sur une place : la place fait le sol
         mx, my = (pts[i, 0] + pts[i + 1, 0]) / 2, (pts[i, 1] + pts[i + 1, 1]) / 2
-        if 581 <= my <= 612 and abs(mx - 345) < 13: continue          # l'escalier du temple d'Elyra est construit à part
+        if any(x0 <= mx <= x1 and y0 <= my <= y1 for (x0, y0, x1, y1) in ESC_A_PART): continue      # les escaliers du temple sont construits à part
         q = round(((h[i] + h[i + 1]) / 2) / 0.16) * 0.16
         over_stream = stream_d(mx, my) < 4.5
         if over_stream: q = max(q, hz(mx, my) + 0.8)
@@ -417,7 +423,7 @@ for path in PATHS:
         k = j + 1
     # lanternes de cristal le long de l'allée, une tous les 3 m, un côté puis l'autre
     for i in range(6, n - 6, 10):
-        if fixed[i] or (578 <= pts[i, 1] <= 612 and abs(pts[i, 0] - 345) < 15): continue
+        if fixed[i] or any(x0 - 3 <= pts[i, 0] <= x1 + 3 and y0 - 3 <= pts[i, 1] <= y1 + 3 for (x0, y0, x1, y1) in ESC_A_PART): continue
         ang = math.atan2(pts[i + 1, 1] - pts[i, 1], pts[i + 1, 0] - pts[i, 0]); sgn = 1 if (i // 10) % 2 else -1
         lx, ly = pts[i, 0] - math.sin(ang) * (W / 2 + 1.0) * sgn, pts[i, 1] + math.cos(ang) * (W / 2 + 1.0) * sgn
         z = max(h[i] - 0.2, hz(lx, ly))
@@ -439,13 +445,19 @@ def clear_lot(x, y, a, hw=14.0, hd=11.0, margin=6.0):
         if L < 0.5: ex, ey, L = -s, c, 1.0
         x += ex / L * 2.0; y += ey / L * 2.0
     return None
-moved = dropped = 0; LOTS = []
+moved = dropped = n_rec = n_pente = 0; LOTS = []
+TEMPLE_REC = [(285, 507, 120, 153), (250, 530, 35, 110), (405, 540, 57, 110)]      # le parvis et le temple, la terrasse ouest, la terrasse est : leurs murs sont hauts
 for (x, y, a, kind, t, v) in D['lots']:
     q = clear_lot(x, y, a)
     if q is None: dropped += 1; continue
+    # une maison poussée ne doit pas finir à cheval sur une place ou une terrasse (elle deviendrait une tour posée sur le mur)
+    c_, s_ = math.cos(a), math.sin(a); coins = [(q[0] + u * c_ - w_ * s_, q[1] + u * s_ + w_ * c_) for (u, w_) in ((-14, -11), (14, -11), (14, 11), (-14, 11), (0, 0), (0, -11), (0, 11), (-14, 0), (14, 0))]
+    if any(rx - 3 < px < rx + rw + 3 and ry - 3 < py < ry + rh + 3 for (px, py) in coins for (rx, ry, rw, rh) in TEMPLE_REC): dropped += 1; n_rec += 1; continue
+    lo_, hi_ = ground_minmax(q[0], q[1], 28, 22, a)
+    if hi_ - lo_ > 13.0: dropped += 1; n_pente += 1; continue
     if abs(q[0] - x) + abs(q[1] - y) > 0.1: moved += 1
     LOTS.append((q[0], q[1], a, kind, t, v))
-print('maisons deplacees', moved, 'retirees', dropped, 'gardees', len(LOTS))
+print('maisons deplacees', moved, 'retirees', dropped, '(dont sur les murs du temple', n_rec, ', a cheval sur un mur', n_pente, ') gardees', len(LOTS))
 
 # ---------- maisons : boîte + corniche + balustrade de toit + dôme, étage, tourelle ou jardin de toit + colonnade ----------
 for k, (x, y, a, kind, t, v) in enumerate(LOTS):
@@ -689,7 +701,6 @@ zc = hz(430, 298); cyl('Citerne margelle', 430, 298, 9, zc - 1, zc + 1.0, 16, M[
 for k in range(6):
     a = k * math.pi / 3; B_MARB.cyl(430 + math.cos(a) * 8, 298 + math.sin(a) * 8, 0.6, zc + 1.0, zc + 3.4, 6)
 B_MARB.cyl(430, 298, 9.4, zc + 3.4, zc + 3.8, 12); B_DOME.dome(430, 298, 8.6, zc + 3.8, n=12, m=4, squash=0.8)
-zmm = hz(422, 598); cyl('Memorial socle', 422, 598, 8, zmm - 0.5, zmm + 0.5, 8, M['temple']); box('Memorial stele', 422, 597.5, 5, 2, zmm + 0.5, zmm + 3.2, 0, M['temple'])
 # Cratère : gravats
 for k in range(40):
     a = random.random() * 6.283; q = 27 + random.random() * 14; x, y = 452 + math.cos(a) * q, 500 + math.sin(a) * q; s = 2 + random.random() * 5
@@ -698,26 +709,36 @@ for k in range(40):
 # Cour d'Elyra = le parvis des combats, et le temple d'Elyra : LA MÊME FORME QUE DANS LES COMBATS
 # (l'image de Romain : jeu/maquettes/combat-barde/images/temple.jpg ; debout : jeu/maquettes/essai-3d/origine/salle-barde/temple-romain/).
 # On regarde le temple vers le sud : la droite de l'image = l'ouest du plan (x plus petit). Le temple est agrandi de 13 % par rapport à l'image.
-TX = 345.0; zc = zcour + 0.15; zp = zt2 + 0.6; zsd = zc + 1.2; HT = 6.0   # axe ; dessus du parvis, du socle, des terrasses de côté ; hauteur des colonnes
-rect("Cour d'Elyra (parvis des combats)", 295, 527, 395, 601, zcour - 9, zc, M['pave'])
-balu_line(295, 527, 395, 527, zc)
-for px in (TX - 38, TX + 38):                                             # les deux grands pylônes à lanterne du parvis
-    B_MARB.box(px, 547, 6.4, 6.4, zc, zc + 0.45); B_MARB.box(px, 547, 4.8, 4.8, zc + 0.45, zc + 1.9); B_MARB.box(px, 547, 5.8, 5.8, zc + 1.9, zc + 2.1)
-    B_LANT.box(px, 547, 3.4, 3.4, zc + 2.1, zc + 3.3); B_GOLD.cyl(px, 547, 2.9, zc + 3.3, zc + 4.0, 6, r_top=0.15)
-for sg in (-1, 1):                                                        # sur les côtés du parvis : des massifs à cristaux (pas de colonnade)
-    for k, y0 in enumerate(range(531, 579, 8)):
-        bx = TX + sg * 46.5
-        if near_path(bx, y0 + 3.5, 8.5): continue
-        B_MARB.box(bx, y0 + 3.5, 6, 7.4, zc, zc + 0.45); B_MASS.box(bx, y0 + 3.5, 5, 6.4, zc + 0.45, zc + 0.75)
-        if k % 2 == 0: (B_CX2 if sg < 0 else B_CX1).cyl(bx, y0 + 3.5, 1.3, zc + 0.6, zc + 2.3, 5, r_top=0.08)
-        else: B_BUSH.blob(bx, y0 + 3.5, zc + 1.2, 0.6)
+TX = 345.0; zc = zcour + 0.15; zp = zt2 + 0.6; zsd = zc + 1.4; zs2 = zc + 2.8; HT = 7.4   # axe ; dessus du parvis, du socle, des terrasses de côté ; hauteur des colonnes
+rect("Cour d'Elyra (parvis des combats, 24 m x 15 m)", 285, 507, 405, 601, zcour - 24, zc, M['pave'])
+balu_line(285, 507, 405, 507, zc); balu_line(285, 507, 285, 530, zc); balu_line(405, 507, 405, 540, zc)
+for px in (TX - 52, TX + 52):                                             # les deux grands pylônes à lanterne du parvis
+    B_MARB.box(px, 535, 6.4, 6.4, zc, zc + 0.45); B_MARB.box(px, 535, 4.8, 4.8, zc + 0.45, zc + 1.9); B_MARB.box(px, 535, 5.8, 5.8, zc + 1.9, zc + 2.1)
+    B_LANT.box(px, 535, 3.4, 3.4, zc + 2.1, zc + 3.3); B_GOLD.cyl(px, 535, 2.9, zc + 3.3, zc + 4.0, 6, r_top=0.15)
+def jardiniere(x0, y0, x1, y1, z, quoi):
+    """une jardinière de marbre du parvis : un massif fleuri, avec un cristal, un buisson taillé ou un petit arbre"""
+    if near_path((x0 + x1) / 2, (y0 + y1) / 2, 6.5): return 0
+    mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+    B_MARB.rect(x0, y0, x1, y1, z, z + 0.5); B_MASS.rect(x0 + 0.6, y0 + 0.6, x1 - 0.6, y1 - 0.6, z + 0.5, z + 0.8)
+    if quoi == 'cristal': (B_CX2 if (int(mx) + int(my)) % 2 else B_CX1).cyl(mx, my, 1.4, z + 0.6, z + 2.4, 5, r_top=0.08); B_CX2.cyl(mx + 1.6, my + 1.0, 0.8, z + 0.6, z + 1.5, 5, r_top=0.06)
+    elif quoi == 'buisson': B_BUSH.blob(mx, my, z + 1.25, 0.6)
+    elif quoi == 'arbre': B_TRNK.cyl(mx, my, 0.45, z + 0.5, z + 1.9, 6); B_BUSH.blob(mx, my, z + 2.6, 0.95)
+    elif quoi == 'cypres': B_CYP.cyl(mx, my, 1.8, z + 0.6, z + 3.4, 8, r_top=0.15)
+    return 1
+nj = 0; QUOI = ('cristal', 'buisson', 'arbre', 'cristal', 'cypres', 'buisson')
+for k, y0 in enumerate(range(564, 598, 9)): nj += jardiniere(285.8, y0, 292.5, y0 + 7.5, zc, QUOI[k % 6]) + jardiniere(397.5, y0 + 10, 404.2, y0 + 17.5, zc, QUOI[(k + 2) % 6]) if y0 + 17.5 < 601 else jardiniere(285.8, y0, 292.5, y0 + 7.5, zc, QUOI[k % 6])
+for k, y0 in enumerate(range(511, 538, 9)): nj += jardiniere(397.5, y0, 404.2, y0 + 7.5, zc, QUOI[(k + 1) % 6]) + jardiniere(285.8, y0, 292.5, y0 + 7.5, zc, QUOI[(k + 3) % 6]) * (y0 < 522)
+for k, x0 in enumerate(range(296, 392, 11)): nj += jardiniere(x0, 507.8, x0 + 8.5, 513.5, zc, QUOI[(k + 4) % 6])          # le long de la balustrade du bord nord
+for (px, py) in ((300, 556), (390, 556), (318, 524), (372, 524)):                                                        # de grands pots à arbuste taillé
+    if not near_path(px, py, 6.5): B_BANC.cyl(px, py, 1.5, zc, zc + 0.9, 8, r_top=1.9); B_BUSH.blob(px, py, zc + 1.6, 0.6); nj += 1
+print('jardinieres du parvis :', nj)
 # l'escalier (14 marches, 3,6 m de large) entre deux limons, quatre braseros, les massifs et les deux cyprès, la petite balustrade du pied
-NST = 14
-for k in range(NST): B_WALK.rect(TX - 9, 583 + 18.0 * k / NST, TX + 9, 583 + 18.0 * (k + 1) / NST, zc - 0.3, zc + 2.4 * (k + 1) / NST)
+NST = 17; YE = 601 - NST * 1.2; HP = zp - zc                       # 17 marches de 24 cm de giron, 3 m de haut
+for k in range(NST): B_WALK.rect(TX - 9, YE + (601 - YE) * k / NST, TX + 9, YE + (601 - YE) * (k + 1) / NST, zc - 0.3, zc + HP * (k + 1) / NST)
 for sg in (-1, 1):
     xa, xb = sorted((TX + sg * 9, TX + sg * 11))
-    for k in range(7): B_MARB.rect(xa, 583 + 18.0 * k / 7, xb, 583 + 18.0 * (k + 1) / 7, zc - 0.3, zc + 2.4 * (k + 1) / 7 + 0.45)
-    B_MARB.box(TX + sg * 10, 581.5, 2.8, 2.8, zc, zc + 1.1); B_FEU.blob(TX + sg * 10, 581.5, zc + 1.35, 0.27)
+    for k in range(8): B_MARB.rect(xa, YE + (601 - YE) * k / 8, xb, YE + (601 - YE) * (k + 1) / 8, zc - 0.3, zc + HP * (k + 1) / 8 + 0.45)
+    B_MARB.box(TX + sg * 10, YE - 1.5, 2.8, 2.8, zc, zc + 1.1); B_FEU.blob(TX + sg * 10, YE - 1.5, zc + 1.35, 0.27)
     B_MARB.box(TX + sg * 10, 602.5, 2.6, 2.6, zp, zp + 1.0); B_FEU.blob(TX + sg * 10, 602.5, zp + 1.25, 0.25)
     xa, xb = sorted((TX + sg * 11, TX + sg * 31))
     B_BUSH.rect(xa, 585, xb, 601, zc, zc + 0.35); B_MASS.rect(xa + 1.5, 586.5, xb - 1.5, 590.5, zc + 0.35, zc + 0.6); B_MARB.rect(xa, 583.6, xb, 584.6, zc, zc + 0.8)
@@ -725,37 +746,36 @@ for sg in (-1, 1):
     B_CX2.cyl(TX + sg * 25, 589, 1.6, zc + 0.3, zc + 1.9, 5, r_top=0.08); B_CX2.cyl(TX + sg * 27.5, 590.5, 1.0, zc + 0.3, zc + 1.3, 5, r_top=0.08)
 B_BUSH.rect(384, 586, 394, 600, zc, zc + 0.35); B_MASS.rect(385.5, 594, 392.5, 599, zc + 0.35, zc + 0.6)
 # le socle, sa balustrade, ses deux cristaux violets
-rect("Temple d'Elyra : socle", TX - 26, 601, TX + 26, 653, zcour - 9, zp, M['temple'])
+rect("Temple d'Elyra : socle", TX - 26, 601, TX + 26, 653, zcour - 24, zp, M['temple'])
 for sg in (-1, 1):
     xa, xb = sorted((TX + sg * 11, TX + sg * 26)); B_MARB.rect(xa, 601, xb, 602, zp, zp + 0.95)
     xa, xb = sorted((TX + sg * 25, TX + sg * 26)); B_MARB.rect(xa, 602.05, xb, 611, zp, zp + 0.95)
     B_MARB.box(TX + sg * 25.5, 601.5, 1.8, 1.8, zp + 0.95, zp + 1.25); B_MARB.blob(TX + sg * 25.5, 601.5, zp + 1.42, 0.17)
     B_CX2.cyl(TX + sg * 22, 605.5, 1.2, zp, zp + 1.5, 5, r_top=0.08)
 # la façade : quatre colonnes (deux paires, chapiteaux dorés), la porte de cristal en arche au cadre doré, une statue entre les colonnes de chaque paire
-for (x0, y0, x1, y1, z0, z1) in ((TX - 20, 611, TX - 5.5, 613, 0, HT), (TX + 5.5, 611, TX + 20, 613, 0, HT), (TX - 5.5, 611, TX + 5.5, 613, 5.5, HT),
+for (x0, y0, x1, y1, z0, z1) in ((TX - 20, 611, TX - 5.5, 613, 0, HT), (TX + 5.5, 611, TX + 20, 613, 0, HT), (TX - 5.5, 611, TX + 5.5, 613, 6.4, HT),
                                  (TX - 20, 613, TX - 18, 651, 0, HT), (TX + 18, 613, TX + 20, 651, 0, HT), (TX - 20, 651, TX + 20, 653, 0, HT)):
     rect("Temple d'Elyra : mur", x0, y0, x1, y1, zp + z0, zp + z1, M['temple'])
-rect("Temple d'Elyra : porte de cristal", TX - 5.5, 611.7, TX + 5.5, 612.5, zp, zp + 4.7, M['porte'], C_DIV)
-rect("Temple d'Elyra : porte de cristal (arche)", TX - 3.8, 611.7, TX + 3.8, 612.5, zp + 4.7, zp + 5.25, M['porte'], C_DIV)
-B_GOLD.rect(TX - 6.6, 610.4, TX - 5.5, 611.0, zp, zp + 5.3); B_GOLD.rect(TX + 5.5, 610.4, TX + 6.6, 611.0, zp, zp + 5.3); B_GOLD.rect(TX - 6.6, 610.4, TX + 6.6, 611.0, zp + 5.3, zp + 5.7)
+rect("Temple d'Elyra : porte de cristal", TX - 5.5, 611.7, TX + 5.5, 612.5, zp, zp + 5.6, M['porte'], C_DIV)
+rect("Temple d'Elyra : porte de cristal (arche)", TX - 3.8, 611.7, TX + 3.8, 612.5, zp + 5.6, zp + 6.2, M['porte'], C_DIV)
+B_GOLD.rect(TX - 6.6, 610.4, TX - 5.5, 611.0, zp, zp + 6.2); B_GOLD.rect(TX + 5.5, 610.4, TX + 6.6, 611.0, zp, zp + 6.2); B_GOLD.rect(TX - 6.6, 610.4, TX + 6.6, 611.0, zp + 6.2, zp + 6.6)
 for dx in (-17.5, -8.5, 8.5, 17.5):
     B_MARB.box(TX + dx, 607, 4.4, 4.4, zp, zp + 0.35); B_GOLD.cyl(TX + dx, 607, 2.0, zp + 0.35, zp + 0.55, 10)
-    B_MARB.cyl(TX + dx, 607, 1.7, zp + 0.55, zp + 5.3, 10); B_GOLD.cyl(TX + dx, 607, 1.7, zp + 5.3, zp + HT, 8, r_top=2.4)
+    B_MARB.cyl(TX + dx, 607, 1.7, zp + 0.55, zp + HT - 0.7, 10); B_GOLD.cyl(TX + dx, 607, 1.7, zp + HT - 0.7, zp + HT, 8, r_top=2.4)
 for dx in (-13, 13):
     B_MARB.box(TX + dx, 609.2, 3.2, 3.2, zp, zp + 0.7); B_MARB.cyl(TX + dx, 609.2, 1.3, zp + 0.7, zp + 2.6, 8, r_top=0.85); B_MARB.blob(TX + dx, 609.2, zp + 2.85, 0.2)
 # l'entablement, le fronton au médaillon d'or, la pointe dorée du faîte, les deux urnes des coins
 B_MARB.rect(TX - 21.5, 604.8, TX + 21.5, 653.5, zp + HT, zp + HT + 0.7); B_MARB.rect(TX - 23.5, 603.6, TX + 23.5, 654.2, zp + HT + 0.7, zp + HT + 1.5)
-B_MARB.prism(TX, (603.6 + 654.2) / 2, 654.2 - 603.6, 47, zp + HT + 1.5, 2.3, math.pi / 2)
-B_GOLD.box(TX, 603.4, 4.6, 0.5, zp + HT + 1.85, zp + HT + 3.05); B_GOLD.cyl(TX, 604.6, 1.5, zp + HT + 3.8, zp + HT + 5.0, 6, r_top=0.12)
+B_MARB.prism(TX, (603.6 + 654.2) / 2, 654.2 - 603.6, 47, zp + HT + 1.5, 2.8, math.pi / 2)
+B_GOLD.box(TX, 603.4, 4.6, 0.5, zp + HT + 2.0, zp + HT + 3.3); B_GOLD.cyl(TX, 604.6, 1.5, zp + HT + 4.3, zp + HT + 5.6, 6, r_top=0.12)
 for sg in (-1, 1): B_MARB.cyl(TX + sg * 22.3, 604.8, 1.1, zp + HT + 1.5, zp + HT + 2.2, 8, r_top=0.7); B_GOLD.cyl(TX + sg * 22.3, 604.8, 0.7, zp + HT + 2.2, zp + HT + 2.9, 6, r_top=0.1)
 # les deux tourelles fines à toit sombre, en retrait de chaque côté
 for sg in (-1, 1):
-    B_MARB.box(TX + sg * 30, 624, 6.4, 6.4, zsd - 0.5, zp + 5.4); B_MARB.box(TX + sg * 30, 624, 7.6, 7.6, zp + 5.4, zp + 5.75)
-    B_ARD.cyl(TX + sg * 30, 624, 3.6, zp + 5.75, zp + 7.3, 8, r_top=0.5); B_GOLD.cyl(TX + sg * 30, 624, 0.5, zp + 7.3, zp + 8.7, 6, r_top=0.05)
+    B_MARB.box(TX + sg * 30, 624, 6.4, 6.4, zsd - 0.5, zp + 6.4); B_MARB.box(TX + sg * 30, 624, 7.6, 7.6, zp + 6.4, zp + 6.75)
+    B_ARD.cyl(TX + sg * 30, 624, 3.6, zp + 6.75, zp + 8.3, 8, r_top=0.5); B_GOLD.cyl(TX + sg * 30, 624, 0.5, zp + 8.3, zp + 9.7, 6, r_top=0.05)
 # les deux terrasses de côté (1,2 m sous le socle), leurs balustrades
-rect("Temple d'Elyra : terrasse ouest", 292, 601, TX - 26, 653, zcour - 9, zsd, M['pave']); rect("Temple d'Elyra : terrasse est", TX + 26, 601, 398, 653, zcour - 9, zsd, M['pave'])
-for (x0, y0, x1, y1) in ((292, 601, 299, 602), (313, 601, TX - 26, 602), (TX + 26, 601, 376.5, 602), (382.5, 601, 398, 602), (292, 602.05, 293, 653), (397, 602.05, 398, 653),
-                         (293.05, 652, TX - 26, 653), (TX + 26, 652, 396.95, 653)):
+rect("Temple d'Elyra : terrasse ouest", 285, 601, TX - 26, 653, zcour - 24, zsd, M['pave']); rect("Temple d'Elyra : terrasse est", TX + 26, 601, 405, 653, zcour - 24, zsd, M['pave'])
+for (x0, y0, x1, y1) in ((285, 601, 299, 602), (313, 601, TX - 26, 602), (TX + 26, 601, 376.5, 602), (382.5, 601, 400, 602), (285, 652, TX - 26, 653), (TX + 26, 652, 405, 653), (285, 640, 286, 652), (404, 650, 405, 652)):
     B_MARB.rect(x0, y0, x1, y1, zsd, zsd + 0.95)
 # à l'ouest (à droite sur l'image) : le pavillon aux trois arches éclairées, fronton, toit d'ardoise, ses marches vers le parvis, la grande vasque
 B_MARB.rect(295, 604.5, 317, 615, zsd, zsd + 3.6)
@@ -763,26 +783,96 @@ for x in (296, 302.7, 309.3, 316): B_MARB.cyl(x, 603.2, 0.8, zsd, zsd + 3.6, 8)
 for x in (299.35, 306, 312.65): B_LANT.rect(x - 1.7, 604.1, x + 1.7, 604.5, zsd, zsd + 2.6)
 B_MARB.rect(294, 602, 318, 615.6, zsd + 3.6, zsd + 4.2); B_ARD.prism(306, 608.8, 13.6, 24, zsd + 4.2, 1.6, math.pi / 2)
 B_MARB.cyl(295, 602.8, 0.9, zsd + 4.2, zsd + 4.9, 8, r_top=0.6)
-for k in range(6): B_WALK.rect(299, 595 + k, 313, 596 + k, zc - 0.3, zc + 1.2 * (k + 1) / 6)
+for k in range(6): B_WALK.rect(299, 595 + k, 313, 596 + k, zc - 0.3, zc + (zsd - zc) * (k + 1) / 6)
 B_BANC.cyl(321.5, 597.5, 1.7, zc + 0.35, zc + 1.2, 8, r_top=2.0); B_MASS.blob(321.5, 597.5, zc + 1.35, 0.35)
 # à l'est (à gauche sur l'image) : le petit édicule à quatre colonnes, porte éclairée, fronton, toit d'ardoise, ses marches
 B_MARB.rect(374, 605, 385, 613.5, zsd, zsd + 3.0)
 for x in (374.6, 378, 381, 384.4): B_MARB.cyl(x, 603.6, 0.6, zsd, zsd + 3.0, 8)
 B_LANT.rect(378.3, 604.6, 380.7, 605.0, zsd, zsd + 2.3)
 B_MARB.rect(373, 602.6, 386, 614, zsd + 3.0, zsd + 3.5); B_ARD.prism(379.5, 608.3, 11.4, 13, zsd + 3.5, 1.3, math.pi / 2)
-for k in range(6): B_WALK.rect(376.5, 595 + k, 382.5, 596 + k, zc - 0.3, zc + 1.2 * (k + 1) / 6)
+for k in range(6): B_WALK.rect(376.5, 595 + k, 382.5, 596 + k, zc - 0.3, zc + (zsd - zc) * (k + 1) / 6)
 # derrière, deux ailes basses à toit en terrasse (des arcades à l'ouest), et des massifs sur les terrasses
-rect("Temple d'Elyra : aile ouest (arcades)", 294, 628, TX - 27, 651, zsd, zsd + 6.0); roof_balustrade(294, 628, TX - 27, 651, zsd + 6.0)
+rect("Palais a arcades (a droite sur l'image)", 286, 620, TX - 27, 651, zsd, zsd + 7.0); roof_balustrade(286, 620, TX - 27, 651, zsd + 7.0); B_MARB.rect(285.5, 619.5, TX - 26.5, 651.5, zsd + 3.6, zsd + 3.9)
+B_MARB.rect(297, 631, 307, 639, zsd + 7.0, zsd + 8.8); B_ARD.prism(302, 635, 8.6, 11, zsd + 8.8, 1.1, math.pi / 2)        # le petit pavillon à fronton posé sur son toit
 rect("Temple d'Elyra : aile est", TX + 27, 628, 396, 651, zsd, zsd + 3.6); roof_balustrade(TX + 27, 628, 396, 651, zsd + 3.6)
-for x in (296, 302.5, 309, 315.5): B_MARB.cyl(x, 626.6, 0.7, zsd, zsd + 3.0, 8)
-B_MARB.rect(295, 625.6, 316.5, 628, zsd + 3.0, zsd + 3.4)
-for (x0, y0, x1, y1) in ((295, 617, 316, 624.5), (374, 616, 395, 626), (388, 603.5, 396, 613)):
+for x in (288, 294, 300, 306, 312, 317): B_MARB.cyl(x, 618.6, 0.7, zsd, zsd + 3.6, 8)
+B_MARB.rect(287, 617.6, 318, 620, zsd + 3.6, zsd + 4.0)
+for (x0, y0, x1, y1) in ((374, 616, 396, 626), (388, 603.5, 399, 613)):
     B_MARB.rect(x0, y0, x1, y1, zsd, zsd + 0.35); B_MASS.rect(x0 + 0.8, y0 + 0.8, x1 - 0.8, y1 - 0.8, zsd + 0.35, zsd + 0.65); B_BUSH.blob((x0 + x1) / 2, (y0 + y1) / 2, zsd + 1.1, 0.6)
+# ---------- les deux terrasses de côté et les bâtiments de l'image des combats (10 décembre, 18 h : « côté gauche et côté droit, il y a pas la place
+# de mettre tous les bâtiments qu'il y a normalement » — Romain). À gauche de l'image = l'est du plan ; à droite = l'ouest. ----------
+def rotonde(nom, cx, cy, r, z, etages, h_et=3.6):
+    """une rotonde à dôme : tambour à arcades par étage, balcon à balustrade, dôme bleu nuit, lanterne dorée"""
+    for e in range(etages):
+        z0 = z + e * h_et; cyl(nom + ' tambour', cx, cy, r if e == 0 else r - 1.2, z0, z0 + h_et, 16, M['temple'])
+        B_MARB.cyl(cx, cy, r + 1.2, z0 + h_et - 0.3, z0 + h_et, 16)
+        for k in range(8):
+            a = k * math.pi / 4 + 0.39; rr = (r if e == 0 else r - 1.2) + 0.15
+            B_LANT.box(cx + math.cos(a) * rr, cy + math.sin(a) * rr, 2.4, 0.5, z0 + 0.5, z0 + h_et - 1.0, a + math.pi / 2)      # les arcades éclairées
+    zt_ = z + etages * h_et; rd = r - (1.2 if etages > 1 else 0) - 0.6
+    B_DOME.dome(cx, cy, rd, zt_, squash=1.0); B_MARB.cyl(cx, cy, 1.6, zt_ + rd * SX - 0.1, zt_ + rd * SX + 0.9, 8); B_GOLD.cyl(cx, cy, 1.2, zt_ + rd * SX + 0.9, zt_ + rd * SX + 2.0, 6, r_top=0.08)
+def portique(nom, x0, y0, x1, y1, z, h, face):
+    """un pavillon à colonnes et fronton ; face = 'o' (il regarde vers l'ouest) ou 'e'"""
+    rect(nom, x0, y0, x1, y1, z, z + h, M['temple'])
+    xf = x0 - 2.2 if face == 'o' else x1 + 2.2
+    n = max(4, int((y1 - y0) / 6) + 1)
+    for k in range(n): B_MARB.cyl(xf, y0 + 1.2 + (y1 - y0 - 2.4) * k / (n - 1), 0.9, z, z + h, 8)
+    xa, xb = (x0 - 3.4, x1 + 0.6) if face == 'o' else (x0 - 0.6, x1 + 3.4)
+    B_MARB.rect(xa, y0 - 0.6, xb, y1 + 0.6, z + h, z + h + 0.6); B_ARD.prism((xa + xb) / 2, (y0 + y1) / 2, xb - xa, y1 - y0 + 1.2, z + h + 0.6, (y1 - y0) * SX * 0.42, 0.0)
+    B_GOLD.box(xa - 0.2 if face == 'o' else xb + 0.2, (y0 + y1) / 2, 0.5, 3.0, z + h + 0.9, z + h + 0.9 + (y1 - y0) * SX * 0.22, 0.0)
+    B_LANT.rect(*((x0 - 0.4, (y0 + y1) / 2 - 1.6, x0, (y0 + y1) / 2 + 1.6) if face == 'o' else (x1, (y0 + y1) / 2 - 1.6, x1 + 0.4, (y0 + y1) / 2 + 1.6)), z, z + h * 0.62)
+def portique45(nom, cx, cy, W, D, z, h, ang):
+    """un pavillon à colonnes et fronton, tourné : sa façade regarde dans la direction `ang` (angle du plan). Comme les deux pavillons de l'image, tournés vers le parvis."""
+    c, sn = math.cos(ang), math.sin(ang)
+    box(nom, cx, cy, W, D, z, z + h, ang, M['temple'])
+    n = max(4, int(D / 5) + 1); uf = W / 2 + 1.8
+    for k in range(n):
+        v = -D / 2 + 1.0 + (D - 2.0) * k / (n - 1); B_MARB.cyl(cx + uf * c - v * sn, cy + uf * sn + v * c, 0.8, z, z + h, 8)
+    ex, ey = cx + 1.2 * c, cy + 1.2 * sn
+    B_MARB.box(ex, ey, W + 5.0, D + 1.2, z + h, z + h + 0.55, ang); B_ARD.prism(ex, ey, W + 5.0, D + 1.2, z + h + 0.55, D * SX * 0.4, ang)
+    B_GOLD.box(cx + (W / 2 + 3.75) * c, cy + (W / 2 + 3.75) * sn, 0.5, 2.4, z + h + 0.8, z + h + 0.8 + D * SX * 0.2, ang)
+    B_LANT.box(cx + (W / 2 + 0.2) * c, cy + (W / 2 + 0.2) * sn, 0.4, 3.0, z, z + h * 0.6, ang)
+    for k in range(3):                                                    # trois marches devant
+        u = W / 2 + 3.4 + k * 1.3; B_WALK.box(cx + u * c, cy + u * sn, 1.3, D * 0.8, z - 0.3, z - 0.02 - 0.0 * k, ang)
+def escalier(x0, y0, x1, y1, z0, z1, sens, n=16):
+    """un grand escalier droit entre deux balustrades ; sens = 'e', 'o', 'n' ou 's' : le côté vers lequel il monte"""
+    for k in range(n):
+        t0_, t1_ = k / n, (k + 1) / n; zz = z0 + (z1 - z0) * (k + 1) / n
+        if sens == 'e': a = (x0 + (x1 - x0) * t0_, y0, x0 + (x1 - x0) * t1_, y1)
+        elif sens == 'o': a = (x1 - (x1 - x0) * t1_, y0, x1 - (x1 - x0) * t0_, y1)
+        elif sens == 's': a = (x0, y0 + (y1 - y0) * t0_, x1, y0 + (y1 - y0) * t1_)
+        else: a = (x0, y1 - (y1 - y0) * t1_, x1, y1 - (y1 - y0) * t0_)
+        B_WALK.rect(a[0], a[1], a[2], a[3], z0 - 0.3, zz)
+        if sens in ('e', 'o'): B_MARB.rect(a[0], y0 - 1, a[2], y0, z0 - 0.3, zz + 0.95); B_MARB.rect(a[0], y1, a[2], y1 + 1, z0 - 0.3, zz + 0.95)
+        else: B_MARB.rect(x0 - 1, a[1], x0, a[3], z0 - 0.3, zz + 0.95); B_MARB.rect(x1, a[1], x1 + 1, a[3], z0 - 0.3, zz + 0.95)
+# À L'OUEST (à droite sur l'image) : la terrasse haute au-dessus du canal, son escalier le long du mur, le portique à 45°, la rotonde à deux étages
+for (x0, y0, x1, y1) in ((250, 530, 273, 640), (273, 560, 285, 640)): rect("Terrasse ouest du temple", x0, y0, x1, y1, zcour - 24, zs2, M['pave'])
+escalier(274, 536, 284, 560, zc, zs2, 's', 16)
+for (x0, y0, x1, y1) in ((284, 560, 285, 640), (250, 530, 251, 640), (251.05, 530, 272, 531), (251.05, 639, 284, 640), (272, 531, 273, 560)): B_MARB.rect(x0, y0, x1, y1, zs2, zs2 + 0.95)
+portique45("Pavillon a colonnes tourne (a droite sur l'image)", 262, 546, 16, 13, zs2, 4.6, -math.pi / 4)
+rotonde("Rotonde a deux etages (a droite sur l'image)", 268, 579, 9, zs2, 2, h_et=3.3)
+B_MARB.rect(251.5, 577, 257, 587, zs2, zs2 + 0.5); B_EAU.rect(252.3, 577.8, 256.2, 586.2, zs2 + 0.5, zs2 + 0.56)        # le bassin d'où part la cascade
+B_EAU.rect(248.6, 579, 250, 584, hz(246, 581) - 0.3, zs2 + 0.4)                                            # la cascade du temple, qui tombe vers le canal
+for k, (x0, y0, x1, y1) in enumerate(((252, 596, 261, 606), (252, 612, 261, 636), (268, 616, 283, 636), (274, 592, 283, 602))):
+    B_MARB.rect(x0, y0, x1, y1, zs2, zs2 + 0.4); B_MASS.rect(x0 + 0.7, y0 + 0.7, x1 - 0.7, y1 - 0.7, zs2 + 0.4, zs2 + 0.7)
+    for q in range(max(1, int((y1 - y0) / 9))): B_TRNK.cyl((x0 + x1) / 2, y0 + 5 + q * 9, 0.45, zs2 + 0.4, zs2 + 1.8, 6); B_BUSH.blob((x0 + x1) / 2, y0 + 5 + q * 9, zs2 + 2.5, 0.95)
+# À L'EST (à gauche sur l'image) : la terrasse haute, son grand escalier, le pavillon à 45°, la rotonde, le bâtiment à arcades du fond ; le mémorial
+for (x0, y0, x1, y1) in ((429, 540, 462, 650), (405, 540, 429, 544), (405, 572, 429, 650)): rect("Terrasse est du temple", x0, y0, x1, y1, zcour - 24, zs2, M['pave'])
+escalier(405, 545, 429, 571, zc, zs2, 'e', 16)
+for (x0, y0, x1, y1) in ((405, 573, 406, 650), (461, 540, 462, 650), (406.05, 540, 460.95, 541), (406.05, 649, 460.95, 650)): B_MARB.rect(x0, y0, x1, y1, zs2, zs2 + 0.95)
+portique45("Pavillon a colonnes tourne (a gauche sur l'image)", 446, 594, 18, 14, zs2, 4.8, -3 * math.pi / 4)
+rotonde("Rotonde (a gauche sur l'image)", 414, 608, 11, zs2, 1, h_et=4.4)
+rect("Batiment a arcades du fond (a gauche sur l'image)", 432, 622, 456, 645, zs2, zs2 + 7.5); roof_balustrade(432, 622, 456, 645, zs2 + 7.5); B_MARB.rect(431.5, 621.5, 456.5, 645.5, zs2 + 3.6, zs2 + 3.9)
+for y in (626, 631.5, 637, 642): B_LANT.rect(431.6, y - 1.3, 432, y + 1.3, zs2 + 0.3, zs2 + 2.9); B_LANT.rect(431.6, y - 1.3, 432, y + 1.3, zs2 + 4.3, zs2 + 6.6)
+cyl('Memorial socle', 413, 585, 5, zs2, zs2 + 0.5, 8, M['temple']); box('Memorial stele', 413, 584.5, 4.2, 1.8, zs2 + 0.5, zs2 + 2.8, 0, M['temple'])
+for k, (x0, y0, x1, y1) in enumerate(((408, 624, 427, 646), (440, 544, 459, 556), (452, 562, 460, 578), (408, 576, 418, 579))):
+    B_MARB.rect(x0, y0, x1, y1, zs2, zs2 + 0.4); B_MASS.rect(x0 + 0.7, y0 + 0.7, x1 - 0.7, y1 - 0.7, zs2 + 0.4, zs2 + 0.7)
+    if y1 - y0 > 8: B_TRNK.cyl((x0 + x1) / 2, (y0 + y1) / 2, 0.45, zs2 + 0.4, zs2 + 1.8, 6); B_BUSH.blob((x0 + x1) / 2, (y0 + y1) / 2, zs2 + 2.5, 0.95)
 # les murs de la colline du temple : des petits jardins creusés dans le mur, en rangs décalés (rien de nu)
 def wall_garden(x, y, nx, ny, z_top):
     """(nx, ny) = vers l'extérieur du mur. On descend tant qu'on est au-dessus du sol."""
     ang = math.atan2(ny, nx) + math.pi / 2; g = hz(x + nx * 4.0, y + ny * 4.0); r_ = 0
-    while z_top - 1.0 - 1.5 * r_ - 0.6 > g + 0.4 and r_ < 6:
+    while z_top - 1.0 - 1.5 * r_ - 0.6 > g + 0.4 and r_ < 14:
         zt = z_top - 1.0 - 1.5 * r_; off = 2.0 if r_ % 2 else -2.0
         px, py = x + nx * 0.9 - ny * off, y + ny * 0.9 + nx * off
         B_MARB.box(px, py, 6.0, 2.6, zt - 0.6, zt, ang); B_BUSH.box(px, py, 5.2, 2.0, zt, zt + 0.4, ang)
@@ -790,15 +880,22 @@ def wall_garden(x, y, nx, ny, z_top):
         r_ += 1
     return r_
 nwg = 0
-for x in range(300, 392, 8):
-    if not near_path(x, 526, 7.5): nwg += wall_garden(x, 527, 0, -1, zc)
-for y in range(532, 600, 8):
-    if not near_path(294, y, 7.5): nwg += wall_garden(295, y, -1, 0, zc)
-    if not near_path(396, y, 7.5): nwg += wall_garden(395, y, 1, 0, zc)
-for y in range(606, 652, 8): nwg += wall_garden(292, y, -1, 0, zsd) + wall_garden(398, y, 1, 0, zsd)
-for x in range(297, 396, 8): nwg += wall_garden(x, 653, 0, 1, zsd)
+for x in range(290, 402, 8):
+    if not near_path(x, 506, 7.5): nwg += wall_garden(x, 507, 0, -1, zc)                 # le grand mur nord du parvis
+for y in range(512, 528, 8): nwg += wall_garden(285, y, -1, 0, zc)
+for y in range(512, 538, 8):
+    if not near_path(406, y, 7.5): nwg += wall_garden(405, y, 1, 0, zc)
+for x in range(255, 284, 8): nwg += wall_garden(x, 530, 0, -1, zs2) + wall_garden(x, 640, 0, 1, zs2)      # la terrasse ouest : nord, sud
+for y in range(535, 640, 8):
+    if abs(y - 581) > 5: nwg += wall_garden(250, y, -1, 0, zs2)                           # son mur ouest, au-dessus du canal (la cascade au milieu)
+for x in range(410, 460, 8):
+    if not near_path(x, 539, 7.5): nwg += wall_garden(x, 540, 0, -1, zs2)                 # la terrasse est : nord (côté cratère)
+    nwg += wall_garden(x, 650, 0, 1, zs2)
+for y in range(545, 650, 8):
+    if not near_path(463, y, 7.5): nwg += wall_garden(462, y, 1, 0, zs2)
+for x in range(290, 402, 8): nwg += wall_garden(x, 653, 0, 1, zsd)                        # derrière le temple
 print('petits jardins dans les murs du temple :', nwg)
-for x in range(296, 398, 9):                                              # au pied du mur, derrière le temple
+for x in range(290, 404, 9):                                              # au pied du mur, derrière le temple
     if near_path(x, 658, 9): continue
     z = hz(x, 658); B_MARB.box(x, 658, 7.5, 5, z - 1.5, z + 0.3); B_MASS.box(x, 658, 6.5, 4, z + 0.3, z + 0.65)
     if (x // 9) % 2: B_TRNK.cyl(x, 658, 0.5, z + 0.3, z + 1.9, 6); B_BUSH.blob(x, 658, z + 2.7, 1.1)
@@ -807,8 +904,8 @@ def crystal(name, x, y, z, r, h, material):
     fs = [(0, 1 + (k + 1) % 6, 1 + k) for k in range(6)] + [(7, 1 + k, 1 + (k + 1) % 6) for k in range(6)]
     return add_mesh(name, vs, fs, material, C_DIV)
 crystal('Elyra (cristal)', TX - 8, 634, zp + 0.3, 4.5, 5.0, M['cristal']); crystal('Raban dans son cristal', TX + 8, 634, zp + 0.2, 4.2, 4.4, M['raban'])
-for (ax, ay) in ((312, 566), (380, 578), (316, 604), (376, 612), (346, 640), (300, 590), (392, 596)):
-    x, y = gs(ax, ay, 345, 590, 1.85); z = stand(x, y)
+for (x, y) in ((296, 522), (394, 541), (303, 592), (387, 592), (265, 606), (440, 566), (345, 664)):
+    z = stand(x, y)
     cyl("Petit golem d'Elyra corps", x, y, 1.6, z, z + 1.5, 8, M['golemE'], C_DIV, r_top=1.2); cyl("Petit golem d'Elyra tete", x, y, .9, z + 1.5, z + 2.0, 8, M['golemE'], C_DIV)
 
 # ---------- piliers géants qui portent la voûte (les 4 du plan + d'autres au loin) et cristaux géants ----------
@@ -850,7 +947,7 @@ for k in range(34):
     X, Y = rngc.uniform(-120, 120), rngc.uniform(-120, 120)
     cluster_down('Cristal geant du plafond', X, Y, rngc.uniform(9, 20), C_VOUTE)
 fxb, fyb = gs(336, 52, 335, 55, 1.35)
-for (px, py, z, size) in [(530, 360, ze + 0.8, 5.0), (366, 434, zm + 0.9, 3.6), (fxb, fyb, zb + 0.9, 3.0), (108, 272, pond_level - 0.3, 4.2), (305, 639, zcour + 0.15 + 1.2 + 6.0, 3.0), (385, 639, zcour + 0.15 + 1.2 + 3.6, 2.6),
+for (px, py, z, size) in [(530, 360, ze + 0.8, 5.0), (366, 434, zm + 0.9, 3.6), (fxb, fyb, zb + 0.9, 3.0), (108, 272, pond_level - 0.3, 4.2), (291, 646, zcour + 0.15 + 1.4 + 7.0, 3.0), (385, 639, zcour + 0.15 + 1.4 + 3.6, 2.6),
                           (112, 226, za, 3.0), (168, 226, za, 3.0), (452, 150, zo + 0.3, 3.6), (566, 150, zo + 0.3, 3.6), (452, 218, zo + 0.3, 3.6), (566, 218, zo + 0.3, 3.6),
                           (300, 588, zcour + 0.15, 3.8), (390, 588, zcour + 0.15, 3.8)]:
     cluster_up('Cristal geant', px, py, z, size)
@@ -868,7 +965,7 @@ for (x, y, a, kind, t, v) in LOTS:
     c, s = math.cos(a), math.sin(a); u = (OGX - x) * c + (OGY - y) * s; w_ = -(OGX - x) * s + (OGY - y) * c
     OCC |= (np.abs(u) < 16.5) & (np.abs(w_) < 13.5)
 OCC |= np.hypot((OGX - 108) / 26, (OGY - 272) / 14) < 1; OCC |= np.hypot(OGX - 172, OGY - 298) < 13; OCC |= np.hypot(OGX - 615, OGY - 351) < 26
-OCC |= np.hypot(OGX - 430, OGY - 298) < 12; OCC |= np.hypot(OGX - 422, OGY - 598) < 11
+OCC |= np.hypot(OGX - 430, OGY - 298) < 12; OCC |= np.hypot(OGX - 413, OGY - 585) < 7
 for (x, y, s, t) in D['trees']:
     if s >= 3.2: OCC |= np.hypot(OGX - x, OGY - y) < 3.0
 rs = random.Random(21); cnt = dict(massif=0, buisson=0, arbre=0, lanterne=0, cristal=0, banc=0)
