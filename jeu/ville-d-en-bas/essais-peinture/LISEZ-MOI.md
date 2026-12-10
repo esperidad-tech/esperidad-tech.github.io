@@ -134,7 +134,32 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
 - Les images des essais 4 et 5 montrent l'ancien haut de colline (parvis de 20 m × 11 m, sans les bâtiments de côté).
 - Le texte `essai5-texte-a-donner.txt` reste bon pour cette vue, à compléter : les deux pavillons tournés à 45°, les deux grands escaliers, les deux rotondes.
 
-## ⭐ La caméra de Blender CALÉE sur l'image des combats (10 décembre, 19 h 45) — LA MAQUETTE N'EST PAS ENCORE RETOUCHÉE
+## ⭐ La maquette RETOUCHÉE d'après l'image des combats : parvis de 25 m, temple reculé (10 décembre, 20 h)
+- **Le « go » de Romain** (19 h 42) : « oui, vas-y, avance » (à la question : avancer le parvis de 10 m pour qu'il colle à l'image).
+- **Fait autrement que dit, pour le même résultat** : avancer le parvis de 10 m vers le nord l'aurait fait mordre sur le **Grand marché**, qui est
+  juste au pied (un mur de 19 m au-dessus de la place). À la place, **le temple recule de 10 m vers le sud** : le bord nord du parvis, le marché,
+  la Voie sacrée et les arrêts `m4`, `k`, `s3` ne bougent pas. Le sol existe bien au-delà du bord du plan (jusqu'à y = 940).
+- **Dans `maquette3d/build.py`** : parvis 285–405 × 507–651 (24 m × 25 m jusqu'au pied de l'escalier, qui passe de y = 580,6 à 630,6) ; socle
+  651–726 ; **la façade est en retrait de 5,8 m sur le socle** (colonnes à y = 680 : une vraie terrasse devant la porte, comme sur l'image) ;
+  **colonnes de 6,1 m** (au lieu de 7,4), porte, entablement et fronton abaissés d'autant ; les deux **pylônes à lanterne** à 8,5 m de l'axe et
+  à 3,5 m du bord nord ; plus de jardinières le long du bord nord (nu sur l'image) ; les deux cristaux (Elyra, Raban) remis dans le temple ;
+  les terrasses qui flanquent le temple, le pavillon aux trois arches, l'édicule, le palais et l'aile est reculent de 10 m avec lui ; les
+  grandes terrasses de côté (ouest et est), leurs escaliers, leurs pavillons à 45° et leurs rotondes **ne bougent pas** (mesurés sur l'image :
+  l'escalier et le pavillon de gauche tombaient déjà au bon endroit).
+- **Dans `plan/plan.html`** : la zone réservée du temple va jusqu'à y = 726 ; l'arrêt `y2` passe de (345, 622) à (345, 668), sur la terrasse
+  devant la porte. **⚠ Le DESSIN du temple dans le plan n'est pas refait** (il montre encore l'ancien emplacement) : à faire.
+- **La caméra de l'image des combats est dans le fichier Blender** (« Camera de l image des combats »). Pour refaire la vue :
+  `render_vue.py y1 180 1344 16 <dossier> x=345 y=416.8 dz=10.59 plonge=15.6 focale=28.8 nom=calage` (y = 416,8 depuis que le temple a reculé).
+- **La superposition après retouche** : `calage-combat_traits.jpg`, `calage-combat_traits-zoom-temple.jpg`, `calage-combat-cote-a-cote.jpg`
+  (l'image des combats éclaircie à côté des blocs), `calage-combat-blocs.jpg`. Le parvis, l'escalier, le temple, les pylônes et les deux
+  escaliers de côté tombent maintenant à peu près au bon endroit.
+- **Ce qui ne colle pas encore** : les deux rotondes (sur l'image, celle de gauche est plus loin et plus haut : environ 50 à 60 m de la caméra,
+  sur un sol à +8 m) ; la largeur du parvis (24 m dans la maquette, plutôt 25,3 m sur l'image) ; le dallage en damier (pas dessiné) ; les
+  bâtiments du fond. **Fichier Blender envoyé à Romain à 20 h 05 (il l'a demandé) ; son avis n'est pas connu.**
+- **Corrigé au passage** : les arrêts `s1` et `s4` donnaient une vue noire parce qu'un petit golem d'Elyra était posé pile dessus ; les petits
+  golems sont déplacés (jamais sur un arrêt), celui de derrière le temple aussi.
+
+## ⭐ La caméra de Blender CALÉE sur l'image des combats (10 décembre, 19 h 45) — la retouche de la maquette : section ci-dessus
 - **Demandé par Romain** (19 h 09, à la voix) : « à partir de l'image du combat, tu n'arrives pas à distinguer les formes et à les mettre sur
   Blender ? » ; à la proposition de placer la caméra de Blender au même endroit que son image, de la poser sur les blocs et d'ajuster jusqu'à ce
   que tout se superpose : **« ouais, je veux bien »**. Sa raison : **« sinon on va devoir refaire la scène de combat, et on a tellement travaillé
@@ -169,6 +194,10 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
 - **Dans l'outil** (`relief_decoupe.py`) : un saut de profondeur n'est gardé comme bord que si la peinture montre aussi un contour à cet endroit
   (`CONTOUR`, 90) : plus de coupure au milieu d'un mur uni ; au repos, l'image est exactement la peinture (le fond n'est inventé que là où
   l'objet proche le couvre entièrement).
+- **Les poteaux qui « dansent »** (Romain, 19 h 44 : « sur le relief, ça fait toujours danser les poteaux ») : deux causes corrigées dans
+  `relief_decoupe.py` (19 h 50) : un objet fin restait à moitié transparent (on le voyait en double) et il prenait la profondeur de ce qui est
+  derrière lui. Maintenant l'objet proche est toujours plein et garde sa profondeur sur toute sa largeur. Vérifié ici, relief à 70 : le grand
+  lampadaire de la vue 2 reste droit. **Pas encore confirmé par Romain.**
 - **PAS ENCORE RÉGLÉ : les grands éléments droits du premier plan** (murets, poteaux, plus de 151 points de large) peuvent encore se tordre un
   peu : leur profondeur n'est pas un plan. Piste : découper la profondeur en faces planes (un mur = un plan), alors une ligne droite reste droite.
 - **Le rond jaune de l'essai 7** : Romain, 19 h 27 – 19 h 37 : **« quand tu cliques dans un endroit, il faut que tu arrives à cet endroit-là »** ;
@@ -187,7 +216,7 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
   pour tester quand on clique, l'avancée ».
 - **Les deux vues** : un escalier entre trois arrêts du plan qui se suivent, `b4` → `v` → `e` (18,7 m puis 18,6 m). Vue 1 : de `b4`, on regarde
   vers `v` ; vue 2 : de `v`, on regarde vers `e`. Choisies sur des aperçus rapides de 15 trajets (beaucoup sont bouchés par un mur ou une
-  terrasse ; **`s1` et `s4` donnent une image noire : ces arrêts sont à l'intérieur d'un volume depuis l'agrandissement du temple, à corriger**).
+  terrasse ; `s1` et `s4` donnaient une image noire : un petit golem était posé pile sur l'arrêt, corrigé à 20 h).
 - **Comment** : `maquette3d/render_enchainement.py <largeur> <échantillons> <dossier> A:B [A:B ...]` place la caméra à l'arrêt A, à hauteur d'yeux,
   tournée vers l'arrêt B, rend l'image en blocs et écrit une ligne `POINT` : où tombe l'arrêt B dans l'image (ici x 50 %, y 56 %). **C'est là
   que la page posait le rond jaune** (remonté à 44 % à la demande de Romain, voir plus haut) : l'endroit se calcule dans la maquette. 4 s par aperçu (640, 5 échantillons), 1 min par vue
@@ -204,6 +233,28 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
   → la vue quittée grossit vers le rond et s'efface, la suivante arrive ; bouton jaune « ← Retour » ; chaque vue bouge en relief quand on glisse
   et revient au centre quand on lâche. Essayée ici dans un navigateur (aller, retour, largeur de téléphone) : ça marche. **Pas essayée sur iPhone
   ni tablette. Avis de Romain pas encore connu.** Par endroits, de petits traits clairs au bord d'une découpe (balustrade de droite).
+- **⚠ LA SUITE DU MÊME SOIR (19 h 40 → 20 h) : la vue 2 refaite, et ce que Romain en dit.**
+  - Romain sur la première version : **« c'est pas joli, et quand on appuie sur le bouton jaune, on se retrouve dans un endroit, on est perdu,
+    parce que sur le côté gauche c'est exactement le même décor »** ; **« quand tu cliques sur le bouton jaune, ça veut dire que tu veux aller à
+    cet endroit-là précisément »** ; « ce que j'aimerais bien, c'est pouvoir faire un Google Maps [Street View], mais version ville souterraine ».
+    Il donne son accord pour repeindre la vue 2 (« ça, tu as mon accord ») : « faire comme si on allait au niveau du rond jaune », « tu la fais
+    pas avancer de beaucoup ».
+  - **Fait** : `render_enchainement.py … b4:v@0.5,0.44:e` : on se place à l'endroit qu'on VOIT sous le rond jaune (un rayon lancé dans la
+    maquette : c'est à 9,6 m, en haut de la première volée) et on regarde vers `e`. Repeinte chez Google (une image, environ 4 centimes) avec,
+    comme modèle, seulement un détail de la vue 1 (`essai7-vue1-ce-qui-est-devant.jpg` : ce qui est devant, pas le premier plan) : le côté
+    gauche n'est plus recopié. L'ancienne : `essai7-enchainement-vue2-peint-premier-jet-cote-gauche-recopie.jpg`.
+  - **Romain sur la nouvelle (19 h 51)** : « ton rond est juste en haut du premier escalier, et après il y a une sorte de deuxième escalier un
+    peu plus loin. Donc quand on clique sur le rond, **il faut qu'on voie encore des escaliers devant nous. Il faut que ce soit l'exacte
+    continuité** » ; « le bâtiment à gauche n'est plus dans le bon axe » ; « il y a des escaliers qui redescendent, c'est bizarre » ;
+    **« fais-moi la même chose avec tes vues en 3D de Blender, pour voir si c'est Blender qui foire »** → bouton « Blocs » ajouté à la page.
+  - **Ce qu'on a trouvé** : (1) **la maquette a une bosse à cet endroit** : le chemin monte de 3,35 m à 5,67 m, redescend à 4,41 m (l'arrêt `v`),
+    puis remonte : les marches qui redescendent viennent de là, et l'arrêt `v` était caché derrière la bosse (d'où le premier rond mal placé).
+    **À corriger dans la maquette : entre deux arrêts, un chemin ne doit pas monter puis redescendre.** (2) Dans la vue 1, Google a peint un
+    escalier qui continue de monter tout droit et qui n'existe pas dans la maquette. (3) Le bâtiment de gauche : les blocs n'en montrent qu'un
+    coin, Google l'a réinventé autrement.
+  - **Piste pour l'« exacte continuité », PAS ESSAYÉE** : ne plus faire repeindre la vue suivante à partir des blocs, mais **déplacer la
+    peinture de la vue 1 elle-même** jusqu'au nouveau point de vue (avec sa profondeur), puis demander à Google de ne peindre que les trous.
+  - **Dépensé par Claude sur la clé Google ce jour : 5 images, environ 21 centimes.**
 - **Dit par Romain à la voix le même soir, à garder** : « 360, je pense que c'est trop. Ce serait plus avoir un 180 » ; dans Riven, « si tu
   cliques sur le côté, tu tournes la tête, mais c'est le chargement d'une autre image » ; « modéliser tout ça en 3D, c'est impossible, on est
   d'accord ? ». Proposé à la voix, **pas tranché** : trois images par arrêt (gauche, face, droite) et un bouton retour, soit 132 images.

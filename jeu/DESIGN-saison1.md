@@ -9866,6 +9866,21 @@ lance tout de suite »]**
   de profondeur sur l'image, 15 m dans la maquette), le fronton du temple (trop haut dans la maquette), les pylônes, les bâtiments de côté.**
   La maquette n'est pas encore retouchée : avancer le parvis de 10 m vers le nord change la colline et déplace l'arrêt `m4` — demandé à Romain.
   Détail et images : `essais-peinture/LISEZ-MOI.md`, `essais-peinture/calage-combat_traits.jpg`.
+- **La maquette retouchée d'après l'image des combats (20 h)** : [Romain, 19 h 42] « oui, vas-y, avance ». [Claude] le parvis fait maintenant
+  25 m de profondeur ; **c'est le temple qui a reculé de 10 m** (avancer le parvis aurait mordu sur le Grand marché) ; façade en retrait de 5,8 m
+  sur son socle, colonnes de 6,1 m, pylônes replacés ; la caméra de l'image des combats est dans le fichier Blender, envoyé à Romain. Le parvis,
+  l'escalier, le temple, les pylônes et les escaliers de côté se superposent à peu près ; pas encore : les rotondes, la largeur du parvis (24 m
+  au lieu d'environ 25), le dallage. Le dessin du temple dans `plan.html` n'est pas refait. Détail : `essais-peinture/LISEZ-MOI.md`.
+- **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
+  le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
+  Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit
+  exact du rond (9,6 m plus loin), une image chez Google. [Romain, sur la nouvelle] **« il faut qu'on voie encore des escaliers devant nous, il
+  faut que ce soit l'exacte continuité »** ; « le bâtiment à gauche n'est plus dans le bon axe » ; « des escaliers qui redescendent, c'est
+  bizarre » ; « fais-moi la même chose avec tes vues de Blender, pour voir si c'est Blender qui foire » → bouton « Blocs » sur la page.
+  [Claude, trouvé] la maquette a une bosse à cet endroit (le chemin monte, redescend, remonte) : **règle : entre deux arrêts, un chemin ne
+  monte pas puis redescend** ; et Google réinvente ce que les blocs ne montrent pas (le bâtiment de gauche). Piste pas essayée : déplacer la
+  peinture de la vue 1 jusqu'au nouveau point de vue et ne faire peindre que les trous. Les poteaux qui « dansent » dans le relief : deux causes
+  corrigées, pas encore confirmé par Romain. Dépensé sur la clé Google ce jour : 5 images, environ 21 centimes.
 - **Les sources sont publiques sur GitHub** [Romain] : « on peut me piquer mon travail ». [Claude] oui : mettre les sources dans un dépôt privé (gratuit)
   et ne laisser en public que le jeu à jouer ; le jeu lui-même reste copiable tant qu'il tourne dans un navigateur. [Romain] **« on fera ça plus
   tard… pour l'instant je suis pas assez connu »** : à faire avant la première pub ou la première vente.

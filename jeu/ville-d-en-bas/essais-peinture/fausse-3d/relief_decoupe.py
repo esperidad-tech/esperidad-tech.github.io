@@ -84,16 +84,18 @@ N = ndi.binary_opening(N, iterations=1) | (N & (dist < 3))
 # 5. La découpe au point près : le masque de l'objet proche, recalé sur les contours de la peinture (filtre guidé), dans une bande étroite.
 g = cv2.ximgproc.guidedFilter(O / 255, N.astype(np.float32), 5, 4e-4)
 a = np.clip((g - 0.42) / 0.16, 0, 1)
-sur = ndi.binary_erosion(N, iterations=3); pas = ~ndi.binary_dilation(N, iterations=3)
-a = np.where(sur, 1, np.where(pas, 0, a)).astype(np.float32)
+pas = ~ndi.binary_dilation(N, iterations=2)
+#    L'objet proche lui-même est toujours PLEIN (sinon un objet fin, un poteau, reste à moitié transparent, on le voit en double quand ça bouge
+#    et il « danse ») ; le filtre ne sert qu'à suivre le contour de la peinture sur un ou deux points à l'extérieur.
+a = np.where(N, 1, np.where(pas, 0, a)).astype(np.float32)
 decoupe = a * (dist <= BORD + 21)                              # seulement le bord de l'objet (30 points : plus large que tous les triangles « de bord » de la
                                                                # page, sinon un liseré de fond apparaît à l'intérieur de l'objet) ; son intérieur est dessiné par l'image
 
 # 6. Les trois profondeurs.
-#    vert : près du bord, côté lointain compris, la profondeur de l'objet proche (prise 2 points à l'intérieur) : le bord découpé bouge avec l'objet.
-coeur = ndi.binary_erosion(N, iterations=2)
-dc, (jy, jx) = ndi.distance_transform_edt(~coeur, return_indices=True)
-V = np.where((dc <= BORD + 8) & (dist <= BORD + 8) & vrai & ((loin) | (N & ~coeur)), ds[jy, jx], ds)
+#    vert : près du bord, côté lointain compris, la profondeur de l'objet proche : le bord découpé bouge avec l'objet, d'un bloc.
+D5 = mx(np.where(N, ds, 0).astype(np.float32), 5)                # la profondeur de l'objet proche, prise sur lui-même, à 2 points près
+dn, (ny, nx) = ndi.distance_transform_edt(~N, return_indices=True)
+V = np.where(loin & (dn <= BORD + 8), D5[ny, nx], np.where(N & (dist <= 3), np.maximum(D5, ds), ds))   # un poteau fin garde SA profondeur sur toute sa largeur
 #    bleu : le fond. Sous l'objet proche, la profondeur du lointain, prolongée.
 Bf = np.where(N, np.minimum(lo, ds), ds); Bf = np.where(N, cv2.GaussianBlur(Bf, (0, 0), 2.5), Bf); Bf = np.minimum(Bf, ds)
 #    rouge : l'image ; 0 dans la bande du bord (ces triangles-là ne sont pas dessinés par l'image : c'est la découpe et le fond qui s'en chargent).

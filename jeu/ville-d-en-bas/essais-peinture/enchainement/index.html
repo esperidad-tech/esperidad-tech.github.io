@@ -27,6 +27,8 @@ body{background:var(--fond);color:var(--texte);font-family:var(--f);display:flex
 .bas{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 22px;font-size:15px;min-width:0}
 label{display:flex;align-items:center;gap:10px;color:var(--doux)}
 input[type=range]{width:min(52vw,240px);accent-color:var(--or)}
+.autre{font:600 15px var(--f);color:var(--texte);background:transparent;border:2px solid var(--trait);border-radius:999px;padding:7px 18px;cursor:pointer}
+.autre[aria-pressed=true]{border-color:var(--or);color:var(--or)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.plan{transition:opacity .3s}.plan.devant,.plan.derriere{transform:none}.rond{animation:none}}
 </style>
@@ -36,6 +38,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--texte);outline-
     <!-- l'image plate, dessous : c'est elle qu'on voit tant que le relief n'est pas prêt, ou si l'appareil ne sait pas le faire -->
     <img src="vue1/ville.jpg" alt="Un escalier de marbre bordé de lanternes, qui monte entre des jardins en terrasses">
     <canvas width="1344" height="756" aria-hidden="true"></canvas>
+    <img class="blocs" src="vue1/blocs.jpg" alt="La même vue dans la maquette en blocs" hidden>
     <!-- le rond jaune : Romain, 19 h 27 – 19 h 37 : « quand tu cliques dans un endroit, il faut que tu arrives à cet endroit-là » ; le calcul de la
          maquette donnait 56 % (au milieu des marches) : « ça fait trop près » ; il le veut « juste un petit peu plus haut sur l'escalier, juste
          au-dessus », pas sur l'escalier du fond. D'où 44 % : le haut de cette volée. -->
@@ -44,12 +47,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--texte);outline-
   <div class="plan devant" id="plan2">
     <img src="vue2/ville.jpg" alt="Le même escalier, vu de plus haut : il continue de monter entre les lanternes">
     <canvas width="1344" height="756" aria-hidden="true"></canvas>
+    <img class="blocs" src="vue2/blocs.jpg" alt="La même vue dans la maquette en blocs" hidden>
     <button class="retour" id="retour" type="button">← Retour</button>
   </div>
   <div class="note" id="note">Vue 1 sur 2</div>
 </div>
 <div class="bas">
   <label for="force">Relief <input id="force" type="range" min="0" max="100" value="40"></label>
+  <!-- Romain, 19 h 52 : « fais-moi la même chose avec tes vues en 3D de Blender, pour voir si c'est Blender qui foire » -->
+  <button class="autre" id="blocs" type="button" aria-pressed="false">Blocs</button>
 </div>
 
 <script>
@@ -123,6 +129,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--texte);outline-
     (n===0?document.getElementById('avance'):document.getElementById('retour')).focus({preventScroll:true})}
   document.getElementById('avance').addEventListener('click',function(){aller(1)});
   document.getElementById('retour').addEventListener('click',function(){aller(0)});
+  // les mêmes deux vues dans la maquette en blocs (sans relief), pour comparer avec la peinture
+  var bBlocs=document.getElementById('blocs');
+  bBlocs.addEventListener('click',function(){var oui=bBlocs.getAttribute('aria-pressed')!=='true';bBlocs.setAttribute('aria-pressed',oui);bBlocs.textContent=oui?'Peinture':'Blocs';
+    plans.forEach(function(p){p.querySelector('.blocs').hidden=!oui})});
 
   function tour(t){var f=force.value/100*.06;
     for(var i=0;i<2;i++)if(i===ici||t<enRoute)reliefs[i].dessine(cible,f);   // pendant le passage, les deux vues sont dessinées
