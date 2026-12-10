@@ -155,6 +155,64 @@
       addEventListener(ev, function () { if (!secours) return; secours = false; relancer('toucher'); }, { capture: true, passive: true });
     });
     P.note('reprise : branchée');
+
+    /* ---- (10 déc., 1 h 21 — Romain, photo : en phase 3, pendant une attaque de Raban, toute la place devient NOIRE et le reste, sans
+       qu'il ait quitté le jeu) LES FILMS FIGÉS, ET LA BOÎTE NOIRE ----
+       Les films d'attaque de la phase 3 (les zones, le corbeau) couvrent toute la place, calés sur la peinture : la page les montre tant
+       qu'ils « jouent ». Un film qui dit jouer mais n'avance plus (ou ne montre plus d'image) laisse la place noire. Pas encore prouvé sur
+       l'iPhone (pas d'iPhone ici) : alors (1) chaque film qui joue est surveillé deux fois par seconde ; figé depuis 1,2 s → relancé là où
+       il est ; encore figé → rechargé (le téléphone lui redonne un décodeur) ; encore figé → arrêté : la page remontre la peinture au lieu
+       du noir. (2) La BOÎTE NOIRE : ce que faisaient les films et le journal du pont sont gardés sur le téléphone (« e10-boite-noire ») ;
+       la page de mesure (le 🔧) les recopie dans son texte. Seulement avec l'essai 🧪 allumé, comme le reste. */
+    var NOMS = {};
+    try { var objet = URL.createObjectURL; URL.createObjectURL = function (o) { var u = objet.apply(URL, arguments); try { if (o && o.size) NOMS[u] = o.size; } catch (e) {} return u; }; } catch (e) {}
+    function nomDe(m) {   // (un film de la phase 3 est un « blob » : on le retrouve par sa taille, dans window.TAILLES de la page)
+      var s = m.currentSrc || m.src || '';
+      if (s.indexOf('blob:') === 0) { var n = NOMS[s], T = window.TAILLES; if (n && T) for (var k in T) if (T[k] === n) return k; return 'blob' + (n ? ' ' + Math.round(n / 1024) + ' ko' : ''); }
+      return s.split('/').pop().split('?')[0].slice(0, 40) || '(sans fichier)';
+    }
+    function images(m) {   // (combien d'images ce film a montrées : compté par le téléphone lui-même, à chaque image affichée)
+      if (!m.__e10rv && m.requestVideoFrameCallback && !m.paused) {
+        var gen = m.__e10gen = (m.__e10gen || 0) + 1; m.__e10rv = true;   // (une seule chaîne à la fois : l'ancienne s'arrête d'elle-même)
+        var cb = function () { if (m.__e10gen !== gen) return; m.__e10img = (m.__e10img || 0) + 1; m.__e10imgOk = true; if (!m.paused && !m.ended) m.requestVideoFrameCallback(cb); else m.__e10rv = false; };
+        try { m.requestVideoFrameCallback(cb); } catch (e) { m.__e10rv = false; }
+      }
+      return m.__e10img || 0;
+    }
+    function etatFilm(m) { return nomDe(m) + ' t=' + (Math.round(m.currentTime * 10) / 10) + ' rs=' + m.readyState + ' img=' + (m.__e10img || 0) + (m.error ? ' ERREUR ' + m.error.code : ''); }
+    var BN = P.boiteNoire = { figes: 0 };
+    function garder(force) {
+      if (!force && BN.t && Date.now() - BN.t < 2000) return; BN.t = Date.now();
+      try {
+        var joue = medias().filter(function (m) { return m.tagName === 'VIDEO' && !m.paused && !m.ended; }).slice(0, 8).map(etatFilm);
+        var d = new Date(), h = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2);
+        localStorage.setItem('e10-boite-noire', JSON.stringify({ h: h, page: location.pathname.split('/').slice(-2, -1)[0], heros: P.heros, mode: P.mode,
+          films: medias().filter(function (m) { return m.tagName === 'VIDEO'; }).length, joue: joue, figes: BN.figes, journal: P.journal.slice(-25) }));
+      } catch (e) {}
+    }
+    setInterval(function () {
+      if (document.hidden || P.libere) return;
+      var mtn = Date.now();
+      medias().forEach(function (m) {
+        if (m.tagName !== 'VIDEO') return;
+        if (m.paused || m.ended || !(m.currentSrc || m.src)) { m.__e10f = null; m.__e10rv = false; return; }
+        var t = m.currentTime, i = images(m), f = m.__e10f;
+        // il avance : de nouvelles images montrées (ou, sans compteur d'images, le temps du film qui bouge) — rien à faire
+        // (le compteur d'images ne sert que pour un film où on l'a déjà vu compter : sinon, si le téléphone ne le donnait pas, tous les
+        //  films seraient pris pour figés)
+        var bouge = !f || (m.__e10rv && m.__e10imgOk ? f.i !== i : f.t !== t);
+        // (ce qu'on a déjà tenté sur ce film : oublié seulement s'il avance de nouveau 5 s d'affilée — une relance lui fait souvent montrer
+        //  UNE image, puis il se refige : ce n'est pas reparti)
+        if (bouge) { m.__e10f = { t: t, i: i, d: mtn }; if (m.__e10a && mtn - m.__e10a.d > 5000) m.__e10a = null; return; }
+        if (mtn - f.d < 1200) return;
+        var a = m.__e10a = m.__e10a || { n: 0 }; a.n++; a.d = mtn; f.d = mtn; BN.figes++;
+        if (a.n === 1) { P.note('film figé : ' + etatFilm(m) + ' → relancé'); try { m.currentTime = t; var r = lire.call(m); if (r && r.catch) r.catch(function () {}); } catch (e) {} }
+        else if (a.n === 2) { P.note('film encore figé : ' + etatFilm(m) + ' → rechargé'); try { m.load(); m.__e10rv = false; m.currentTime = t; var r2 = lire.call(m); if (r2 && r2.catch) r2.catch(function () {}); } catch (e) {} }
+        else { P.note('film toujours figé : ' + etatFilm(m) + ' → arrêté (la peinture plutôt que le noir)'); try { m.pause(); } catch (e) {} m.__e10f = null; m.__e10a = null; }
+        garder(true);
+      });
+      garder(false);
+    }, 500);
   })();
 
   /* ---- des petites aides pour les adaptateurs ---- */
