@@ -9795,6 +9795,10 @@ lance tout de suite »]**
   depuis 17 h 40 : une version à deux plans** (seul le grand bâtiment de droite glisse devant la ville ; plus de bande floue ; cristaux, voûte,
   colline et temple ne bougent plus l'un par rapport à l'autre). [Claude, mesuré] Google a bien peint derrière le bâtiment de droite, n'a rien enlevé à
   gauche, et a retouché 14 % du reste de l'image qu'il ne devait pas toucher. **Avis de Romain sur les deux plans pas encore connu.**
+- **⭐ La mise en relief de l'iPhone marche sur cette image** [Romain, 17 h 45] : il a mis l'essai 2 dans Photos sur son iPhone et touché le bouton de
+  mise en relief : « ça marche super bien », « ça fait super joli ». Le défaut venait donc de nos méthodes, pas de l'image. **Piste, rien de fait** :
+  trouver un outil qui fait pareil et donne un fichier que le jeu sait afficher, aussi sur Android (dit à la voix, à vérifier : le modèle de
+  recherche SHARP d'Apple ; son poids sur une vieille tablette ; sa licence pour un jeu vendu). Détail : `essais-peinture/LISEZ-MOI.md`.
 - **Le prix chez Google** [Romain] : 4,48 € restants sur 5 € après douze images en 1K : un peu plus de 4 centimes l'image.
 - **⚠ La cour des combats, peut-être une cour INTÉRIEURE du temple** [Romain, vers 17 h, à la voix ; PAS TRANCHÉ, PAS CONSTRUIT] : « peut-être que cette
   cour-là, c'est une cour intérieure du temple. Du point de vue de l'extérieur, il peut y avoir une grande entrée, et après, quand on rentre, on rentre

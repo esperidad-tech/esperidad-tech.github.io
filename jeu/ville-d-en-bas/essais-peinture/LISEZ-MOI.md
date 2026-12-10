@@ -70,6 +70,11 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
 - `essai5-texte-a-donner.txt` : le texte à donner à Nano Banana 3, avec **trois images dans cet ordre** : la vue en blocs, `reference-style-romain.jpg`,
   `jeu/maquettes/combat-barde/images/temple.jpg`. Il contient les demandes de Romain : le temple exact du combat, les arbres tous différents (sans
   changer leur place ni leur taille), rien de nu, interdit d'ajouter un bâtiment.
+- **D'autres vues en blocs, demandées par Romain à 17 h 45** (« une autre vue… un peu plus large, à la limite d'un point de vue du belvédère ») :
+  `essai5-belvedere-large-blocs.jpg` (du belvédère, à hauteur d'homme, focale 17 : `render_vue.py b1 180 1344 16 <dossier> x=364 y=78.5 plonge=2 focale=17`),
+  `essai5-belvedere-large-de-plus-haut-blocs.jpg` (9 m au-dessus du belvédère : `… b1 181 1344 16 <dossier> x=360 y=70 dz=9 plonge=9 focale=20` ;
+  ce n'est pas un endroit où l'on peut se tenir, mais on y voit toute la vallée et la colline du temple),
+  `essai5-temple-de-trois-quarts-blocs.jpg` et `essai5-temple-du-parvis-blocs.jpg` (le temple vu d'en haut de côté, et du parvis à hauteur d'homme).
 - `peindre_google.py` : envoie tout ça à Google avec la clé de Romain (lue dans un fichier à part, jamais dans le dépôt). **Pas encore essayé** :
   le garde-fou automatique de la conversation a refusé l'appel payant sans un « oui » clair de Romain. Coût attendu : un peu plus de 4 centimes en 1K.
 
@@ -120,6 +125,15 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
   surtout le long du bord gauche du grand bâtiment de droite. Seuls les pieds des piliers sont de la vraie peinture (Google les avait complétés).
   **Pour faire propre** : demander à Google, pour chaque calque, la même image **sans ce qui est devant** (le décor continué derrière).
 - La grotte vide (`origine/1-grotte.jpg`) ne sert pas : elle ne ressemble pas à la voûte de la peinture ; le fond est la peinture elle-même.
+
+## La mise en relief de l'iPhone marche sur l'image du belvédère (Romain, 10 décembre, 17 h 45) — UNE PISTE, RIEN DE FAIT
+- Romain a mis l'essai 2 dans l'appli Photos de son iPhone et a touché le bouton qui met une photo en relief : **« ça marche super bien »,
+  « ça fait super joli »**. Donc une image aussi dense peut être mise en relief proprement : le défaut venait de nos méthodes (cartons découpés,
+  points décalés), pas de l'image.
+- **À chercher** : un outil qui fait la même chose et donne un fichier que le jeu peut afficher, aussi sur les tablettes Android. Dit à la voix, **à
+  vérifier** : Apple a publié un modèle de recherche, SHARP, qui fabrique une petite scène en 3D à partir d'une seule photo ; un site d'essai gratuit
+  a été donné à Romain (https://anemoias.me/sharp/landing). À vérifier avant tout : le poids du fichier sur une vieille tablette, et la licence
+  (modèle de recherche : peut-on s'en servir dans un jeu vendu ?).
 
 ## L'essai de fausse 3D (aucun crédit)
 - `fausse-3d/` : la page « Belvédère en relief » (en ligne, hors du jeu : https://claude.ai/artifact/D1AziMQ5ZpKL366L1DsMZz).
