@@ -89,7 +89,31 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Plus d'arbres ni de petits murets ; une porte et un chemin d'entrée pour chaque bâtiment (10 décembre, 22 h 51 → 23 h 35) — À LIRE EN PREMIER
+## Les maisons rangées, l'observatoire réduit, le cratère refait, plus de cristaux (10 décembre, 23 h 37 → 23 h 59) — À LIRE EN PREMIER
+- **Romain, à la voix, en regardant la maquette dans Blender** : « les maisons, c'est un peu chaotique, est-ce qu'on peut pas ranger un peu plus ? ». Proposé :
+  des rangées le long des chemins — **refusé** : « non, j'aime bien le côté où chaque maison est bien intégrée dans le décor, un décor un peu de montagne ».
+  Ce qu'il veut : « certaines maisons se rentrent l'une dans l'autre » ; « des fois elles sont proches d'une autre, mais sans être collées, ça laisse un petit
+  espace, c'est un peu étrange » ; **« quitte à avoir deux maisons très proches, autant les mettre collées, qu'elles fassent vraiment un tout »** ; « des
+  maisons un peu de travers, on sait pas pourquoi […] un peu plus droites par rapport à l'allée » ; « des maisons très hautes, on sait pas pourquoi » (celles
+  autour de la place de l'Étoile, et un bâtiment presque collé à l'observatoire) ; « l'observatoire est plus grand que la montagne […] le réduire en taille » ;
+  **« enlève-moi aussi tous les cristaux », « sauf celui de l'Étoile, c'est sympa »** ; « le cratère, faut que ça soit plus clair que c'est un cratère ».
+- **Les maisons (`build.py`, « LES MAISONS RANGÉES », dans le bloc des entrées)** : elles restent où elles étaient, mais (1) chacune se met droite par rapport
+  à l'allée la plus proche (grand côté le long de l'allée) ; (2) deux maisons qui se touchent ou presque : la seconde se COLLE à la première (même sens, mur
+  contre mur, 3 au plus par bloc) ; sinon un vrai passage de 2 m au moins (`ECART_MAISONS`) ; (3) chaque maison et chaque grand bâtiment est posé sur une
+  **terrasse** taillée dans la pente, à la hauteur de sa porte (`terrasse()`), et sa hauteur part de sa porte : plus de mur de 15 m du côté bas ; (4) les
+  maisons font de 3,2 à 5,2 m de haut (5 à 8,2 m avant), plus un étage pour certaines. Résultat : 57 maisons redressées, 13 collées (10 blocs de 2 ou 3),
+  18 écartées, 9 retirées faute de place, 5 sans chemin possible, 1 devant l'escalier de l'observatoire : **il reste 43 maisons** (58 avant ce soir).
+- **L'observatoire** : `OBS_R = 45` (parvis de 9 m de rayon au lieu de 12) ; la tour, les colonnes, l'anneau et le dôme réduits d'autant (`OBS_K`), la tour
+  9 m de haut au lieu de 11. Son escalier arrive toujours de l'arrêt `ne2`.
+- **Le cratère** : sa forme est posée à la fin (centre `CRAT` = (456 ; 500)) : une cuvette bien ronde de 4,4 m de rayon, 6 m de creux, à fond plat et brûlé
+  (disque sombre), un bourrelet de 1,4 m tout autour ; les blocs de gravats posés autour sont enlevés.
+- **Les cristaux (`CRISTAUX = False`)** : enlevés partout — petits cristaux au sol, grands cristaux des places, du parvis et du temple, ceux des piliers de
+  la voûte, **ceux qui pendent du plafond**. Restent : le bouquet au centre de la place de l'Étoile, l'œil de l'observatoire, Elyra et Raban dans leur
+  cristal au fond du temple. À dire à Romain : ceux du plafond et ceux du parvis (image des combats) sont partis aussi.
+- **Vérifié** : `mesure_chemins.py` : 59 chemins d'entrée sur 59 dans les règles ; 57 chemins sur 58 et les 48 arrêts comme avant. Images :
+  `essais-peinture/Maisons rangees - vues.jpg` et `- vu de dessus.jpg`. Pas regardé maison par maison. Fichier Blender envoyé à 23 h 59 ; **avis pas connu.**
+
+## Plus d'arbres ni de petits murets ; une porte et un chemin d'entrée pour chaque bâtiment (10 décembre, 22 h 51 → 23 h 35)
 - **Romain, à la voix** : avant 22 h 51 : « Ok, c'est bien pour les escaliers » (les escaliers sont validés). **22 h 51 : « tu vas retirer tous les arbres
   et tous les petits murets bizarres », « et tu vas faire en sorte que chaque bâtiment ait une entrée avec un chemin pour y aller depuis un escalier ».
   22 h 57 : « tu retires tous les petits murets, les petites rambardes autour des chemins », « et fais aussi des entrées pour chaque bâtiment ».**

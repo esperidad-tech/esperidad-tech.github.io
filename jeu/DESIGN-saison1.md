@@ -9925,7 +9925,19 @@ lance tout de suite »]**
   d'entrée (40 maisons, 10 grands bâtiments, le hangar, les thermes, la tour des guetteurs, l'observatoire — qui a enfin son escalier —, le kiosque,
   le lavoir), tous vérifiés par `mesure_chemins.py`. Pour ça, 18 maisons sont retirées (12 étaient posées sur une place ou un bâtiment, 1 gênait
   l'escalier de l'observatoire, 5 ne pouvaient pas être reliées) : **il reste 40 maisons sur 58, le quartier est moins serré.** Fichier Blender envoyé
-  à 23 h 31 ; **son avis n'est pas connu.** Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Plus d'arbres ni de petits murets… »).
+  à 23 h 31. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Plus d'arbres ni de petits murets… »).
+- **Les maisons rangées, l'observatoire réduit, le cratère, plus de cristaux (23 h 37 – 23 h 59)** : [Romain, en regardant la maquette] « les maisons,
+  c'est un peu chaotique, est-ce qu'on peut pas ranger un peu plus ? ». [Claude] propose des rangées le long des chemins. **[Romain] « Non […] j'aime
+  bien le côté où chaque maison est bien intégrée dans le décor, parce que le décor, c'est un décor un peu de montagne »** ; « certaines maisons se
+  rentrent l'une dans l'autre » ; « proches d'une autre, mais sans être collées, ça laisse un petit espace, c'est un peu étrange » ; **« quitte à avoir
+  deux maisons très proches, autant les mettre collées, qu'elles fassent vraiment un tout »** ; « un peu de travers, on sait pas pourquoi […] un peu plus
+  droites par rapport à l'allée » ; « très hautes, on sait pas pourquoi » (autour de la place de l'Étoile, près de l'observatoire) ; **« l'observatoire
+  est plus grand que la montagne […] le réduire en taille »** ; **« enlève-moi aussi tous les cristaux », « sauf celui de l'Étoile, c'est sympa »** ;
+  **« le cratère, faut que ça soit plus clair que c'est un cratère »**. [Claude] fait : maisons redressées le long de leur allée, collées par blocs de
+  2 ou 3 quand elles étaient trop proches, posées sur une terrasse à la hauteur de leur porte, moins hautes (3,2 à 5,2 m) ; il en reste 43 (58 avant ce
+  soir) ; observatoire réduit d'un quart ; cratère = cuvette ronde à fond brûlé avec un bourrelet ; cristaux enlevés partout (aussi ceux du plafond,
+  des piliers et du parvis) sauf au centre de l'Étoile. Les 59 chemins d'entrée restent dans les règles. Fichier Blender envoyé à 23 h 59 ;
+  **son avis n'est pas connu.** Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les maisons rangées… »).
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit
