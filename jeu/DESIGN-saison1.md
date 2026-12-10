@@ -9871,6 +9871,12 @@ lance tout de suite »]**
   sur son socle, colonnes de 6,1 m, pylônes replacés ; la caméra de l'image des combats est dans le fichier Blender, envoyé à Romain. Le parvis,
   l'escalier, le temple, les pylônes et les escaliers de côté se superposent à peu près ; pas encore : les rotondes, la largeur du parvis (24 m
   au lieu d'environ 25), le dallage. Le dessin du temple dans `plan.html` n'est pas refait. Détail : `essais-peinture/LISEZ-MOI.md`.
+- **Les deux côtés du temple refaits d'après l'image des combats (20 h 30)** : [Romain] « il faut refaire aussi les côtés, comme sur l'image… avec
+  les bons temples, les bons bâtiments » ; « tes modélisations Blender, elles sont un peu foufou », « il y a des escaliers dans tous les sens ».
+  [Claude] chaque bâtiment de l'image est reporté sur le sol de la maquette avec la caméra calée : à droite, l'escalier qui monte du parvis, le
+  grand temple tourné tout près, la rotonde haute et son kiosque ; à gauche, le pavillon tourné, la haute maison, la rotonde à côté du temple,
+  les arcades en haut de l'escalier. Les arrêts `s1` et `s5` ont bougé. Ce sont encore des blocs simples ; le dessin du plan en 2D n'est pas
+  refait. Avis de Romain pas encore connu. Proposé sans réponse : faire le ménage dans les escaliers de toute la ville.
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

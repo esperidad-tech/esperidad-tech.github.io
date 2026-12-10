@@ -134,6 +134,28 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
 - Les images des essais 4 et 5 montrent l'ancien haut de colline (parvis de 20 m × 11 m, sans les bâtiments de côté).
 - Le texte `essai5-texte-a-donner.txt` reste bon pour cette vue, à compléter : les deux pavillons tournés à 45°, les deux grands escaliers, les deux rotondes.
 
+## Les deux CÔTÉS du temple refaits d'après l'image des combats (10 décembre, 20 h 30)
+- **Demandé par Romain** (20 h 06) : « maintenant, il faut refaire aussi les côtés, comme sur l'image. Le côté gauche et le côté droit, il faut
+  le refaire avec les bons temples, les bons bâtiments. » Avant, à la voix : « tes modélisations Blender, elles sont un peu foufou », « il y a des
+  escaliers dans tous les sens » ; il a ouvert le fichier Blender lui-même pour placer des caméras.
+- **Méthode** : chaque bâtiment est repéré sur l'image des combats (son pied, sa largeur, son sommet), puis reporté sur le sol de la maquette avec
+  la caméra calée (un point au sol de l'image → un point du plan). **⚠ Une première passe était fausse** : j'avais lu des positions sur un agrandissement
+  sans les ramener à la taille de l'image ; refait à partir de l'image entière.
+- **À droite de l'image (ouest du plan)** : la terrasse ouest va de y = 518 à 648 ; **l'escalier monte du parvis vers l'ouest** (261–285 × 545–571),
+  en face de celui de l'est, au lieu de longer le mur ; le **grand temple tourné** tout près, au bout nord de la terrasse (266, 531) ; la **rotonde
+  haute et fine** au bord ouest (259, 611), trois niveaux ; un **petit kiosque à dôme** devant elle (274, 598).
+- **À gauche de l'image (est du plan)** : la terrasse est va jusqu'à y = 705 ; le **pavillon à colonnes tourné** plus petit (433, 606) ; la **haute
+  maison à fenêtres** derrière lui (432–446 × 630–644, 8 m) ; la **rotonde** à côté du temple (420, 662), deux étages ; des **arcades** en haut du
+  grand escalier (446–462 × 556–584).
+- **Arrêts déplacés** (dans `plan/plan.html`) : `s1` (265, 606) → (276, 624) et `s5` (430, 668) → (448, 676), pour ne pas tomber dans une rotonde.
+  Le plan compte maintenant 129 terrains (les zones réservées du temple ont grandi).
+- **Vérifié** : la vue par la caméra de l'image des combats, à côté de l'image (`calage-combat-cote-a-cote.jpg`). Les bâtiments sont maintenant aux
+  bons endroits et à peu près aux bonnes tailles. **Ce qui manque encore** : ce sont des blocs simples (pas les arches, les balcons, les
+  balustrades de l'image) ; le palais à grandes arches derrière le pavillon de droite ; les jardinières et les cristaux le long des bords du
+  parvis ne sont pas placés comme sur l'image ; le dallage ; la largeur du parvis. **Le dessin du temple dans le plan en 2D n'est toujours pas
+  refait.** Avis de Romain pas encore connu.
+- **Pas fait, proposé à la voix sans réponse** : faire le ménage dans les escaliers de toute la ville (moins d'escaliers, larges, droits, dans l'axe).
+
 ## ⭐ La maquette RETOUCHÉE d'après l'image des combats : parvis de 25 m, temple reculé (10 décembre, 20 h)
 - **Le « go » de Romain** (19 h 42) : « oui, vas-y, avance » (à la question : avancer le parvis de 10 m pour qu'il colle à l'image).
 - **Fait autrement que dit, pour le même résultat** : avancer le parvis de 10 m vers le nord l'aurait fait mordre sur le **Grand marché**, qui est
