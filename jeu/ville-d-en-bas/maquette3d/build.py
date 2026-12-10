@@ -168,7 +168,19 @@ if GRAND_ESCALIER:
           ('palier', 400, 433, 403, 447, GL[0], 'Seuil est du marche'),
           ('volee', 403, 433, 427, 447, GL[0], GL[1], 'e'),
           ('palier', 427, 433, 441, 447, GL[1], 'Bas de la voie sacree')]
-    GE_ZONE = [(285, 466, 430, 507), (398, 430, 443, 449)]            # là où rien d'autre ne se pose (maisons, arbres, massifs, gravats)
+    # L'ESCALIER DE L'EST (10 décembre, 22 h 30, « refaire absolument tous les escaliers de la ville avec cette règle ») : de la terrasse est du
+    # temple (24,07 m) au quartier du temple (11,4 m), 12,7 m à descendre contre le mur est de la terrasse : deux rampes en lacets, 5 volées de
+    # 17 marches de 14,9 cm (26°). Il remplace s4-s6 et s5-s6, qui tombaient du mur.
+    EL = [LV['cour'] + 2.95 - k * (LV['cour'] + 2.95 - 11.4) / 5 for k in range(6)]
+    GE += [('palier', 462, 586, 475, 598, EL[0], "Haut de l escalier de l est"),
+           ('volee', 463, 598, 475, 622, EL[1], EL[0], 'n'), ('palier', 463, 622, 475, 632, EL[1], 'Palier est 1'),
+           ('volee', 463, 632, 475, 656, EL[2], EL[1], 'n'), ('palier', 463, 656, 475, 666, EL[2], 'Palier est 2'),
+           ('volee', 463, 666, 475, 690, EL[3], EL[2], 'n'),
+           ('palier', 463, 690, 487, 702, EL[3], "Tournant de l escalier de l est"),
+           ('volee', 475, 666, 487, 690, EL[4], EL[3], 's'), ('palier', 475, 656, 487, 666, EL[4], 'Palier est 4'),
+           ('volee', 475, 632, 487, 656, EL[5], EL[4], 's'),
+           ('palier', 475, 612, 487, 632, EL[5], "Pied de l escalier de l est")]
+    GE_ZONE = [(285, 466, 430, 507), (398, 430, 443, 449), (461, 584, 490, 704)]            # là où rien d'autre ne se pose (maisons, arbres, massifs, gravats)
     def in_ge_zone(x, y, m=0.0): return any(x0 - m <= x <= x1 + m and y0 - m <= y <= y1 + m for (x0, y0, x1, y1) in GE_ZONE)
     def ge_find(x, y):
         for e in GE:
@@ -184,7 +196,7 @@ if GRAND_ESCALIER:
         if e is None: return None
         if e[0] != 'volee': return e[5]
         d = min(max(ge_dist_haut(e, x, y), 0), (GE_N - 1) * GE_T - 1e-6)      # 16 girons ; la marche i (1 à 16) est à i hauteurs sous le palier du haut
-        return e[6] - GE_R * (int(d // GE_T) + 1)
+        return e[6] - (e[6] - e[5]) / GE_N * (int(d // GE_T) + 1)
     def ge_appui(x, y):
         """le terrain sous le grand escalier (caché dessous) : une rampe sous les volées, juste sous les paliers"""
         e = ge_find(x, y)
@@ -196,27 +208,58 @@ if GRAND_ESCALIER:
     for e in GE:
         if e[0] == 'palier': PLAT.append(('r', (e[1], e[2], e[3] - 1e-6, e[4] - 1e-6), e[5]))
     # les arrêts du trajet : chacun sur un palier
-    for key, (x, y) in (('m4', (368, 477)), ('gW', (298, 483)), ('k', (418, 495)), ('gA', (345, 501)), ('vT', (434, 440))):
+    for key, (x, y) in (('m4', (368, 477)), ('gW', (298, 483)), ('k', (418, 495)), ('gA', (345, 501)), ('v2', (434, 440)),
+                        ('sE', (469, 592)), ('sT', (475, 696)), ('s6', (481, 622))):
         SP[key] = [x, y]; SPX[key] = (float(x), float(y))
     STOPS = np.array(list(SPX.values()), dtype=float)
     # les chemins : ceux qui escaladaient la pente n'importe comment sont enlevés, le grand escalier les remplace
-    GE_ENLEVES = {('m4', 'k'), ('k', 'y1'), ('m4', 's3'), ('v2', 'k'), ('s4', 'k'), ('mk', 'v2')}
+    GE_ENLEVES = {('m4', 'k'), ('k', 'y1'), ('m4', 's3'), ('v2', 'k'), ('s4', 'k'), ('s4', 's6'), ('s5', 's6')}
     D['edges'] = [e for e in D['edges'] if tuple(e) not in GE_ENLEVES and tuple(e[::-1]) not in GE_ENLEVES]
     # la ligne qu'on suit en marchant d'un arrêt à l'autre (le long des rampes)
-    GE_CHEMINS = {('mk', 'vT'): [(374, 434), (434, 440)],
+    GE_CHEMINS = {('mk', 'v2'): [(374, 434), (434, 440)],
+                  ('sE', 'sT'): [(469, 592), (469, 690), (475, 696)],
+                  ('sT', 's6'): [(475, 696), (481, 690), (481, 622)],
                   ('m4', 'gW'): [(368, 477), (304, 477), (298, 483)],
                   ('gW', 'k'): [(298, 483), (304, 489), (409, 489), (418, 495)],
                   ('k', 'gA'): [(418, 495), (409, 501), (345, 501)]}
-    D['edges'] = [e for e in D['edges'] if tuple(e) not in GE_CHEMINS and tuple(e[::-1]) not in GE_CHEMINS] + [list(k) for k in GE_CHEMINS] + [['gA', 'y1'], ['vT', 'v2']]
-    # la voie sacrée s'arrête sur le palier du bas de la voie sacrée (elle traversait la pente jusqu'au parvis) ; elle y descend par le creux
-    # du vallon (x 424), pas par l'épaule de la colline (x 435, 3 m plus haut)
-    D['voie'] = [p for p in D['voie'] if p[1] <= 440][:-1] + [[424, 418], [431, 437]]
+    D['edges'] = [e for e in D['edges'] if tuple(e) not in GE_CHEMINS and tuple(e[::-1]) not in GE_CHEMINS] + [list(k) for k in GE_CHEMINS] + [['gA', 'y1']]
+    # la voie sacrée n'est plus un chemin à part : ce sont les chemins b1-b2-b4-v-v2 (plus larges), refaits avec les règles comme les autres
 else:
     GE = []; GE_CHEMINS = {}
     def in_ge_zone(x, y, m=0.0): return False
     def ge_sol(x, y): return None
 
-# ---------- chemins : allées, escaliers, ponts. Le sol est taillé le long de chaque chemin ----------
+# ---------- TOUS LES CHEMINS DE LA VILLE REFAITS AVEC LES RÈGLES (Romain, 10 décembre, 22 h 19 : « refaire absolument tous les escaliers de la
+# ville avec cette règle-là. Et tu modifies, tu bouges les trucs au fur et à mesure que tu as besoin ») ----------
+# Avant : chaque chemin suivait le terrain en ligne droite, quelle que soit la pente. Maintenant chaque chemin est DESSINÉ, et le terrain le suit :
+#   - sous 8° : une allée en pente douce, sans marches ; au-dessus : des volées droites de 17 marches au plus (16 cm sur 30 cm, 28°), séparées par des paliers ;
+#   - entre deux arrêts, on monte OU on descend ; un palier plat à chaque arrêt et à chaque tournant ; un pont plat au-dessus du canal ;
+#   - quand deux arrêts libres (pas sur une place) sont trop hauts l'un par rapport à l'autre pour la longueur du chemin, leurs hauteurs se rapprochent
+#     (le sol est taillé ou remblayé autour) ; quand ça ne suffit pas : un détour (REG_LIGNES), des lacets (le grand escalier, l'escalier de l'est) ou le chemin est enlevé.
+REG_ENLEVES = {('b1', 'n1'),      # du belvédère (16,6 m) au quartier nord-ouest (3 m) en 19 m : une falaise ; le belvédère se rejoint par la voie sacrée
+               ('s2', 's3'),      # il passait à travers le coin de la terrasse ouest du temple
+               ('p1', 'a2'),      # il passait par-dessus le mur du fond de l'amphithéâtre ; pas la place de passer entre ce mur et les thermes
+               ('e', 'v2')}       # de la place de l'Étoile (13 m) au bas de la voie sacrée (4,9 m) : trop court ; on passe par v
+REG_AJOUTES = [['s2', 'g4'],      # le pied de la cascade se rejoint par un pont sur le canal, depuis la rive sud-ouest
+               ['s4', 'sE'], ['s5', 'sE']]      # sur la terrasse est : vers le haut de l'escalier de l'est
+for key, (x, y) in (('s1', (255.5, 558)),       # en haut de l'escalier de la terrasse ouest, dans son axe (il était au milieu de la terrasse : le chemin traversait le mur)
+                    ('e', (498, 372)),          # SUR la place de l'Étoile (il était au pied, 6 m plus bas : deux chemins passaient par-dessus la place)
+                    ('a', (206, 250)),          # à 3 m du ruisseau (il était dans son lit)
+                    ('a2', (139, 213)),         # au milieu de la scène de l'amphithéâtre (il était au bord, sous le linteau)
+                    ('s3', (270, 507))):        # sur la rive, hors du lit du canal
+    SP[key] = [x, y]; SPX[key] = (float(x), float(y))
+STOPS = np.array(list(SPX.values()), dtype=float)
+D['edges'] = [e for e in D['edges'] if tuple(e) not in REG_ENLEVES and tuple(e[::-1]) not in REG_ENLEVES] + REG_AJOUTES
+REG_LIGNES = {('o', 'o2'): [(458, 240), (480, 256), (560, 250), (592, 215)],          # par le sud du bastion de l'observatoire (il passait par-dessus : 13 m de bosse)
+              ('a2', 'a'): [(139, 213), (176, 262), (206, 250)],                       # il suivait le lit du ruisseau : il le longe puis le traverse
+              ('n4', 'a2'): [(255, 185), (206, 208), (139, 213)],                      # il arrive sur la scène par le côté, sans mordre sur les gradins
+              ('s4', 'sE'): [(440, 566), (442, 590), (469, 592)],
+              ('s5', 'sE'): [(448, 676), (454, 662), (454, 598), (462, 592), (469, 592)]}
+REG_LARGES = {frozenset(k): 14.0 for k in (('b1', 'b2'), ('b2', 'b4'), ('b4', 'v'), ('v', 'v2'))}      # la voie sacrée : 2,8 m de large
+REG_R, REG_T, REG_N, REG_PAL, REG_STOP, REG_PONT = 0.16, 1.5, 17, 7.5, 6.0, 1.35
+REG_RMAX, REG_VOL = 0.18, 2.9      # quand la place manque : des marches jusqu'à 18 cm (31°), jamais plus de 2,9 m de montée par volée      # marche 16 cm, giron 30 cm, 17 marches par volée, palier 1,5 m au moins, palier d'arrêt 1,2 m de rayon
+ESC_A_PART = [(332, 628, 358, 692), (259, 543, 287, 573), (403, 542, 431, 574)]      # l'escalier du temple, celui de la terrasse ouest, celui de la terrasse est : construits à part (image des combats)
+
 def resample(P, step=1.5):
     pts = []
     for (a, b), (c, d) in zip(P[:-1], P[1:]):
@@ -224,60 +267,209 @@ def resample(P, step=1.5):
         for k in range(n): pts.append((a + (c - a) * k / n, b + (d - b) * k / n))
     pts.append((P[-1][0], P[-1][1])); return np.array(pts, dtype=float)
 
-def make_path(name, P, width):
-    pts = resample(P); n = len(pts)
-    raw = np.array([hz(x, y) for x, y in pts])
-    fixed = np.zeros(n, bool)
-    for i, (x, y) in enumerate(pts):
-        t = plat_top(x, y)
-        if t is not None: raw[i] = max(raw[i], t); fixed[i] = True
-    onc = dist_poly(CANAL_LONG, pts[:, 0], pts[:, 1]) < 15.5
-    onc &= ~fixed
-    lvl = np.zeros(n); i = 0
-    while i < n:
-        if onc[i]:
-            j = i
-            while j + 1 < n and onc[j + 1]: j += 1
-            a = raw[i - 1] if i > 0 else 1.0; b = raw[j + 1] if j + 1 < n else 1.0
-            L = max(a, b, 1.0) + 0.35; lvl[i:j + 1] = L; raw[i:j + 1] = L; i = j + 1
-        else: i += 1
-    z0, z1 = stand(*pts[0]), stand(*pts[-1]); raw[0], raw[-1] = z0, z1; fixed[0] = fixed[-1] = True
-    h = raw.copy()
-    for it in range(90):
-        h[1:-1] = (h[:-2] + 2 * h[1:-1] + h[2:]) / 4
-        h[onc] = np.maximum(h[onc], lvl[onc]); h[fixed] = raw[fixed]
-    return dict(name=name, P=[list(p) for p in P], pts=pts, h=h, onc=onc, fixed=fixed, w=width)
-
-def carve(path):
+def carve(path, coeur=False):
+    """le sol suit le chemin ; à côté, un talus d'autant plus large que le chemin est loin du sol d'origine (jamais un mur) ; coeur : seulement sous le chemin"""
     global Z
     pts, h, half = path['pts'], path['h'], path['w'] / 2
-    i0 = max(0, int((pts[:, 0].min() - 14 - X0) / ST)); i1 = min(NX - 1, int((pts[:, 0].max() + 14 - X0) / ST) + 1)
-    j0 = max(0, int((pts[:, 1].min() - 14 - Y0) / ST)); j1 = min(NY - 1, int((pts[:, 1].max() + 14 - Y0) / ST) + 1)
+    i0 = max(0, int((pts[:, 0].min() - 36 - X0) / ST)); i1 = min(NX - 1, int((pts[:, 0].max() + 36 - X0) / ST) + 1)
+    j0 = max(0, int((pts[:, 1].min() - 36 - Y0) / ST)); j1 = min(NY - 1, int((pts[:, 1].max() + 36 - Y0) / ST) + 1)
     gx = GX[j0:j1 + 1, i0:i1 + 1]; gy = GY[j0:j1 + 1, i0:i1 + 1]
     dmin = np.full(gx.shape, 1e9); hh = np.zeros(gx.shape)
     for k in range(len(pts)):
         d = np.hypot(gx - pts[k, 0], gy - pts[k, 1]); m = d < dmin; dmin[m] = d[m]; hh[m] = h[k]
-    w = np.clip(1 - (dmin - (half + 0.5)) / 5.0, 0, 1)
-    w = w * (dc[j0:j1 + 1, i0:i1 + 1] > 13.5) * (STREAM_D[j0:j1 + 1, i0:i1 + 1] > 3.5)
-    Z[j0:j1 + 1, i0:i1 + 1] = Z[j0:j1 + 1, i0:i1 + 1] * (1 - w) + (hh - 0.25) * w
+    cur = Z[j0:j1 + 1, i0:i1 + 1]
+    if coeur: w = (dmin <= half + 0.5).astype(float)
+    else: w = np.clip(1 - (dmin - (half + 0.5)) / np.clip(5.0 + 5.0 * np.abs(cur - (hh - 0.25)), 5.0, 30.0), 0, 1)
+    w = w * (dc[j0:j1 + 1, i0:i1 + 1] > 13.5)
+    if not coeur: w = w * (STREAM_D[j0:j1 + 1, i0:i1 + 1] > 3.5)        # sous le chemin, le lit du ruisseau suit le chemin (sinon il reste une crête en travers)
+    Z[j0:j1 + 1, i0:i1 + 1] = cur * (1 - w) + (hh - 0.25) * w
 
 def ge_poser_terrain():
-    """le terrain sous le grand escalier : une rampe sous les volées, juste sous les paliers, le jardin du haut.
+    """le terrain sous les escaliers en lacets : une rampe sous les volées, juste sous les paliers, le jardin du haut.
     Posé AVANT les chemins (pour que leurs hauteurs partent des paliers, même là où le palier est creusé dans la colline) et APRÈS (ils taillent le sol)."""
-    for j in range(NY):
-        yy = Y0 + j * ST
-        if not (430 <= yy <= 507): continue
-        for i in range(NX):
-            xx = X0 + i * ST
-            if 285 <= xx <= 443:
-                a = ge_appui(xx, yy)
+    for e in GE:
+        for j in range(max(0, int((e[2] - Y0) / ST)), min(NY, int((e[4] - Y0) / ST) + 2)):
+            for i in range(max(0, int((e[1] - X0) / ST)), min(NX, int((e[3] - X0) / ST) + 2)):
+                a = ge_appui(X0 + i * ST, Y0 + j * ST)
                 if a is not None: Z[j, i] = a
 if GRAND_ESCALIER: ge_poser_terrain()
-PATHS = [make_path('Voie sacree', D['voie'], 14.0)]
-carve(PATHS[0])
-for (s1, s2) in D['edges']:
-    if (s1, s2) in GE_CHEMINS: continue                 # le grand escalier : construit à part (plus bas)
-    p = make_path(f'Allee {s1}-{s2}', [SPX[s1], SPX[s2]], 9.0); carve(p); PATHS.append(p)
+
+def reg_capacite(Du):
+    """la plus grande montée qu'on peut dessiner dans un bout libre de Du unités, avec les règles"""
+    best = 0.0
+    for v in range(1, 14):
+        n = int((Du - (v - 1) * REG_PAL - 2.0) / REG_T) + v
+        if n >= v: best = max(best, min(REG_VOL * v, REG_RMAX * n))
+    return best
+def reg_lieu(x, y):
+    if any(x0 <= x <= x1 and y0 <= y <= y1 for (x0, y0, x1, y1) in ESC_A_PART): return 'ext', None
+    t = plat_top(x, y)
+    if t is not None: return 'place', t
+    if dist1(CANAL_LONG, x, y) < 15.5: return 'pont', None
+    return 'libre', None
+def reg_troncons(P, a0=6.0, a1=6.0):
+    """le chemin découpé en morceaux : place (niveau fixe), ext (escalier construit à part), pont, arret0 / arret1 (palier d'arrêt), tournant, libre"""
+    S = [0.0]
+    for (a, b), (c, d) in zip(P[:-1], P[1:]): S.append(S[-1] + math.hypot(c - a, d - b))
+    L = S[-1]; n = max(2, int(L / 0.5)); lab = []
+    for k in range(n + 1):
+        s_ = L * k / n; i = max(j for j in range(len(S) - 1) if S[j] <= s_ + 1e-9); t = (s_ - S[i]) / max(S[i + 1] - S[i], 1e-9)
+        x, y = P[i][0] + (P[i + 1][0] - P[i][0]) * t, P[i][1] + (P[i + 1][1] - P[i][1]) * t
+        q, lv = reg_lieu(x, y)
+        if q == 'libre':
+            if s_ <= a0: q = 'arret0'
+            elif s_ >= L - a1: q = 'arret1'
+            else:
+                for j in range(1, len(S) - 1):
+                    if abs(s_ - S[j]) <= REG_STOP: q = 'tournant%d' % j
+        lab.append((s_, q, lv))
+    runs = []
+    for s_, q, lv in lab:
+        if runs and runs[-1][0] == q and (lv is None or abs(lv - runs[-1][3]) < 0.02): runs[-1][2] = s_
+        else:
+            if runs: runs[-1][2] = (runs[-1][2] + s_) / 2
+            runs.append([q, (runs[-1][2] if runs else 0.0), s_, lv])
+    runs[-1][2] = L
+    return S, runs
+def reg_dessin(Du, za, zb, nom):
+    """un bout libre de Du unités, de za à zb : un plat, une allée en pente douce, ou des volées et des paliers"""
+    H = zb - za; Dm = Du * SX
+    if abs(H) < 0.03 or Du < 0.5: return [('plat', 0.0, Du, za, za)]
+    if abs(H) / Dm <= 0.14: return [('rampe', 0.0, Du, za, zb)]
+    # le nombre de marches : 16 cm si ça tient, sinon moins de marches, plus hautes (18 cm au plus) ; le nombre de volées : le plus petit qui garde chaque volée sous 2,9 m
+    n0 = max(1, int(round(abs(H) / REG_R))); nmin = max(1, math.ceil(abs(H) / REG_RMAX - 1e-6)); choix = None
+    for n in range(n0, nmin - 1, -1):
+        v = max(1, math.ceil(abs(H) / REG_VOL - 1e-6), math.ceil(n / REG_N))
+        if (n - v) * REG_T + (v - 1) * REG_PAL + 1.0 <= Du: choix = (n, v); break
+    T = REG_T
+    if choix is None:                                       # ça ne tient pas : on serre les girons (et on le dit)
+        n = nmin; v = max(1, math.ceil(abs(H) / REG_VOL - 1e-6)); T = max(0.6, (Du - (v - 1) * REG_PAL - 1.0) / max(1, n - v))
+        REG_SERRES.append((nom, round(math.degrees(math.atan(abs(H) / n / (T * SX))))))
+    else: n, v = choix
+    ns = [n // v + (1 if k < n % v else 0) for k in range(v)]; run = sum((q - 1) * T for q in ns); plat = Du - run
+    g = plat / (v + 1)
+    if g >= REG_PAL: bouts, pal = g, g
+    else: pal = REG_PAL; bouts = max(0.0, (plat - (v - 1) * pal) / 2)
+    r = H / n; out = []; s_ = 0.0; z = za
+    out.append(('plat', 0.0, bouts, z, z)); s_ = bouts
+    for k, q in enumerate(ns):
+        out.append(('volee', s_, s_ + (q - 1) * T, z, z + q * r, q)); s_ += (q - 1) * T; z += q * r
+        if k < v - 1: out.append(('plat', s_, s_ + pal, z, z)); s_ += pal
+    out.append(('plat', s_, Du, z, z))
+    return out
+REG_SERRES = []
+def reg_profil(nom, P, zA, zB, W, a0, a1):
+    S, runs = reg_troncons(P, a0, a1)
+    if runs[0][0] in ('libre', 'ext'): runs.insert(0, ['arret0', 0.0, 0.0, None])
+    if runs[-1][0] in ('libre', 'ext'): runs.append(['arret1', S[-1], S[-1], None])
+    # les niveaux connus : places, paliers d'arrêt ; les autres (tournants, pont) sont répartis selon la longueur des bouts libres
+    niv = [r[3] if r[0] == 'place' else (zA if r[0] == 'arret0' else (zB if r[0] == 'arret1' else None)) for r in runs]
+    if niv[0] is None: niv[0] = zA
+    if niv[-1] is None: niv[-1] = zB
+    for tour in range(4):
+        con = [i for i, v in enumerate(niv) if v is not None]; redo = False; nv = list(niv)
+        for i0, i1 in zip(con[:-1], con[1:]):
+            poids = [(runs[j][2] - runs[j][1]) if runs[j][0] in ('libre', 'ext') else 0.0 for j in range(i0 + 1, i1)]; tot = sum(poids) or 1.0; acc = 0.0
+            for j in range(i0 + 1, i1):
+                if runs[j][0] in ('libre', 'ext'): acc += poids[j - i0 - 1]; continue
+                nv[j] = niv[i0] + (niv[i1] - niv[i0]) * acc / tot
+                if runs[j][0] == 'pont' and nv[j] < REG_PONT: niv[j] = REG_PONT; redo = True
+        if not redo: niv = nv; break
+    pieces = []; z = niv[0]
+    for i, (q, s0, s1, lv) in enumerate(runs):
+        if q == 'place': pieces.append(('place', s0, s1, niv[i], niv[i])); z = niv[i]
+        elif q == 'libre' or q == 'ext':
+            zn = next(niv[j] for j in range(i + 1, len(runs)) if niv[j] is not None)
+            # jusqu'au prochain niveau connu : s'il y a plusieurs bouts libres d'ici là, celui-ci prend sa part
+            j1 = next(j for j in range(i + 1, len(runs)) if niv[j] is not None)
+            if q == 'ext': pieces.append(('ext', s0, s1, z, zn)); z = zn
+            else:
+                for pc in reg_dessin(s1 - s0, z, zn, nom): pieces.append((pc[0], s0 + pc[1], s0 + pc[2]) + tuple(pc[3:]))
+                z = zn
+        else: pieces.append(('pont' if q == 'pont' else 'plat', s0, s1, niv[i], niv[i])); z = niv[i]
+    def haut(s_):
+        for pc in pieces:
+            if pc[1] - 1e-6 <= s_ <= pc[2] + 1e-6:
+                if pc[0] in ('rampe', 'ext', 'volee'): return pc[3] + (pc[4] - pc[3]) * (s_ - pc[1]) / max(pc[2] - pc[1], 1e-6)
+                return pc[3]
+        return pieces[-1][4]
+    def pos(s_):
+        i = max(j for j in range(len(S) - 1) if S[j] <= s_ + 1e-6); t = (s_ - S[i]) / max(S[i + 1] - S[i], 1e-9)
+        return P[i][0] + (P[i + 1][0] - P[i][0]) * t, P[i][1] + (P[i + 1][1] - P[i][1]) * t, math.atan2(P[i + 1][1] - P[i][1], P[i + 1][0] - P[i][0]), i
+    L = S[-1]; n = max(2, int(round(L / 1.5))); ss = [L * k / n for k in range(n + 1)]
+    return dict(name=nom, P=[list(q) for q in P], S=S, pieces=pieces, pos=pos, pts=np.array([pos(q)[:2] for q in ss]), h=np.array([haut(q) for q in ss]),
+                onc=np.zeros(n + 1, bool), fixed=np.ones(n + 1, bool), w=W, custom=True, regle=True)
+
+def reg_ligne(a, b):
+    if (a, b) in REG_LIGNES: return [tuple(q) for q in REG_LIGNES[(a, b)]]
+    if (b, a) in REG_LIGNES: return [tuple(q) for q in REG_LIGNES[(b, a)]][::-1]
+    return [SPX[a], SPX[b]]
+REG_EDGES = [(a, b) for a, b in D['edges'] if (a, b) not in GE_CHEMINS]
+# un chemin qui passe sur un autre arrêt fait double emploi avec les deux chemins qui s'y arrêtent : il est enlevé
+for a, b in list(REG_EDGES):
+    for k in SPX:
+        if k not in (a, b) and dist1(reg_ligne(a, b), *SPX[k]) < 9.0:
+            liens = {frozenset(e) for e in D['edges']}
+            if frozenset((a, k)) in liens and frozenset((k, b)) in liens:
+                REG_EDGES.remove((a, b)); D['edges'] = [e for e in D['edges'] if tuple(e) != (a, b)]; print('chemin enleve (il passait sur l arret', k, ') :', a, b); break
+            else: print('ATTENTION : le chemin', a, b, 'passe sur l arret', k)
+# à un arrêt, deux chemins qui partent presque dans la même direction restent de plain-pied tant qu'ils se touchent : le palier d'arrêt s'allonge
+def reg_dir(a, b):
+    P = reg_ligne(a, b) if (a, b) not in GE_CHEMINS and (b, a) not in GE_CHEMINS else [tuple(q) for q in (GE_CHEMINS.get((a, b)) or GE_CHEMINS[(b, a)][::-1])]
+    d = (P[1][0] - P[0][0], P[1][1] - P[0][1]); L = math.hypot(*d); return d[0] / L, d[1] / L, L
+REG_ARR = {}
+for a, b in REG_EDGES:
+    for (u, v) in ((a, b), (b, a)):
+        dx, dy, L = reg_dir(u, v); w1 = REG_LARGES.get(frozenset((u, v)), 9.0); lon = REG_STOP
+        for e in D['edges']:
+            if u in e and set(e) != {u, v}:
+                o = e[1] if e[0] == u else e[0]; ex, ey, _ = reg_dir(u, o); cs = dx * ex + dy * ey
+                if cs > 0.17:
+                    sn = max(math.sqrt(max(0.0, 1 - cs * cs)), 0.14); lon = max(lon, min(((w1 + REG_LARGES.get(frozenset((u, o)), 9.0)) / 2 + 1.5) / sn, 40.0, L * 0.45))
+        REG_ARR[(u, v)] = lon
+# 1. les hauteurs des arrêts : sur une place, celle de la place ; ailleurs, celle du terrain, puis rapprochées jusqu'à ce que chaque chemin tienne dans les règles
+ZS = {}; LIBRE = {}
+for k, (x, y) in SPX.items():
+    t = plat_top(x, y); LIBRE[k] = t is None; ZS[k] = hz(x, y) if t is None else t
+REG_CAP = {}
+for a, b in REG_EDGES:
+    S_, runs = reg_troncons(reg_ligne(a, b), REG_ARR[(a, b)], REG_ARR[(b, a)])
+    interieur = any(r[0] == 'place' for r in runs[1:-1]) or any(r[0] == 'ext' for r in runs)
+    REG_CAP[(a, b)] = (sum(reg_capacite(r[2] - r[1]) for r in runs if r[0] == 'libre'), any(r[0] == 'pont' for r in runs), interieur)
+    if REG_CAP[(a, b)][1]:
+        for k in (a, b):
+            if LIBRE[k]: ZS[k] = max(ZS[k], REG_PONT + 0.05)
+ZS0 = dict(ZS)
+for tour in range(4000):
+    pire = 0.0
+    for (a, b), (cap, pont, interieur) in REG_CAP.items():
+        if interieur: continue
+        ex = abs(ZS[a] - ZS[b]) - cap * 0.97
+        if ex <= 0: continue
+        pire = max(pire, ex); sg = 1 if ZS[a] > ZS[b] else -1
+        if LIBRE[a] and LIBRE[b]: ZS[a] -= sg * ex / 2; ZS[b] += sg * ex / 2
+        elif LIBRE[a]: ZS[a] -= sg * ex
+        elif LIBRE[b]: ZS[b] += sg * ex
+    if pire < 0.01: break
+print('hauteurs des arrets ajustees (', tour, 'tours ) :', {k: (round(ZS0[k], 1), round(ZS[k], 1)) for k in ZS if abs(ZS[k] - ZS0[k]) > 0.3})
+print('chemins qui ne tiennent pas entre deux places :', [(a, b, round(abs(ZS[a] - ZS[b]), 1), round(c[0], 1)) for (a, b), c in REG_CAP.items() if not c[2] and abs(ZS[a] - ZS[b]) > c[0] + 0.05])
+# 2. un palier plat taillé à chaque arrêt libre
+for k, (x, y) in SPX.items():
+    if LIBRE[k]:
+        d = np.hypot(GX - x, GY - y); cible = ZS[k] - 0.25
+        w = np.clip(1 - (d - (REG_STOP + 1.5)) / np.clip(5.0 + 5.0 * np.abs(Z - cible), 5.0, 30.0), 0, 1) * (dc > 13.5)
+        Z = Z * (1 - w) + cible * w
+# 3. chaque chemin est dessiné, puis le sol est taillé le long
+PATHS = []
+for a, b in REG_EDGES:
+    p = reg_profil(f'Allee {a}-{b}', reg_ligne(a, b), ZS[a], ZS[b], REG_LARGES.get(frozenset((a, b)), 9.0), REG_ARR[(a, b)], REG_ARR[(b, a)]); carve(p); PATHS.append(p)
+for p in PATHS: carve(p, coeur=True)
+for kind, q, t in PLAT:                                   # le sol ne dépasse jamais d'une place
+    if kind == 'r': m = (GX >= q[0]) & (GX <= q[2]) & (GY >= q[1]) & (GY <= q[3])
+    elif kind == 'd': m = np.hypot(GX - q[0], GY - q[1]) <= q[2]
+    else: m = np.abs(GX - q[0]) + np.abs(GY - q[1]) <= q[2]
+    Z = np.where(m, np.minimum(Z, t - 0.1), Z)
+print('chemins trop serres (girons raccourcis) :', REG_SERRES)
 for (s1, s2), P in GE_CHEMINS.items():
     pts = resample(P, 1.0); h = np.array([ge_sol(x, y) if ge_sol(x, y) is not None else stand(x, y) for x, y in pts])
     PATHS.append(dict(name=f'Grand escalier {s1}-{s2}', P=[list(p) for p in P], pts=pts, h=h, onc=np.zeros(len(pts), bool), fixed=np.ones(len(pts), bool), w=12.0, custom=True))
@@ -544,6 +736,50 @@ for path in PATHS:
         B_POST.cyl(lx, ly, 0.5, z - 0.3, z + 1.7, 6); B_LANT.blob(lx, ly, z + 1.95, 0.22, 1.2)
 print('dalles et marches', n_marches, '; morceaux de pont', n_ponts)
 
+# ---------- les chemins réglés : paliers, allées en pente douce, volées de marches, ponts ----------
+def reg_dalle(path, a, b, za, zb, pont=False):
+    """un morceau de sol du chemin, de l'abscisse a à b (dans un même segment droit), de la hauteur za à zb ; parapets sur un pont ou un ruisseau"""
+    global n_ponts
+    if b - a < 0.05: return
+    xa, ya, ang, _ = path['pos'](a + 1e-4); xb, yb = path['pos'](b - 1e-4)[:2]; W = path['w']; mx, my = (xa + xb) / 2, (ya + yb) / 2
+    ruisseau = stream_d(mx, my) < 4.5; ep = 0.55 if (pont or ruisseau) else 0.8
+    if abs(zb - za) < 1e-4: B_WALK.box(mx, my, (b - a) + 0.2, W, za - ep, za, ang)
+    else:
+        ux, uy = math.cos(ang), math.sin(ang); nx, ny = -uy * W / 2, ux * W / 2
+        vs = [(wx(x + sx * nx), wy(y + sx * ny), z - e_) for e_ in (ep, 0.0) for (x, y, z, sx) in ((xa, ya, za, -1), (xb, yb, zb, -1), (xb, yb, zb, 1), (xa, ya, za, 1))]
+        B_WALK._add(vs, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)])
+    if pont or ruisseau:
+        ux, uy = math.cos(ang), math.sin(ang); zt = max(za, zb)
+        for sg in (-1, 1): B_PONT.box(mx - uy * (W / 2 - 0.4) * sg, my + ux * (W / 2 - 0.4) * sg, (b - a) + 0.2, 0.8, min(za, zb) - ep, zt + 0.95, ang)
+        n_ponts += 1
+n_vol = n_mar = 0
+for path in PATHS:
+    if not path.get('regle'): continue
+    S = path['S']
+    for pc in path['pieces']:
+        q, s0, s1 = pc[0], pc[1], pc[2]
+        if q in ('place', 'ext'): continue
+        if q == 'volee':
+            n = pc[5]; r = (pc[4] - pc[3]) / n; T = (s1 - s0) / max(1, n - 1); n_vol += 1; n_mar += n
+            for i in range(1, n): reg_dalle(path, s0 + (i - 1) * T, s0 + i * T, pc[3] + i * r, pc[3] + i * r)
+            continue
+        # plat, pont, rampe : coupé aux tournants et en morceaux de 4 unités au plus
+        coupes = sorted({s0, s1} | {v for v in S if s0 < v < s1}); pts2 = []
+        for u, v in zip(coupes[:-1], coupes[1:]):
+            m = max(1, int(math.ceil((v - u) / 4.0))); pts2 += [(u + (v - u) * k / m, u + (v - u) * (k + 1) / m) for k in range(m)]
+        for u, v in pts2:
+            f = lambda t: pc[3] + (pc[4] - pc[3]) * (t - s0) / max(s1 - s0, 1e-6)
+            reg_dalle(path, u, v, f(u), f(v), pont=(q == 'pont'))
+    for j in range(1, len(S) - 1):                                   # un palier rond à chaque tournant
+        x, y = path['P'][j]
+        if plat_top(x, y) is None:
+            k = int(np.argmin(np.hypot(path['pts'][:, 0] - x, path['pts'][:, 1] - y))); B_WALK.cyl(x, y, path['w'] / 2 + 0.3, path['h'][k] - 0.8, path['h'][k], 14)
+for k, (x, y) in SPX.items():                                        # un palier rond à chaque arrêt qui n'est pas sur une place
+    if LIBRE[k]:
+        wmax = max([REG_LARGES.get(frozenset(e), 9.0) for e in REG_EDGES if k in e] or [9.0])
+        B_WALK.cyl(x, y, wmax / 2 + 1.5, ZS[k] - (0.55 if dist1(CANAL_LONG, x, y) < 17 else 0.8), ZS[k], 16)
+print('chemins regles :', sum(1 for p_ in PATHS if p_.get('regle')), '; volees', n_vol, '; marches', n_mar)
+
 # ---------- le grand escalier du temple : les marches, les paliers, les murs (petits jardins en espalier), le jardin du haut ----------
 if GRAND_ESCALIER:
     B_GEMUR = Batch('Grand escalier : murs (petits jardins en espalier)', M['espalier'], C_CHE)
@@ -556,7 +792,7 @@ if GRAND_ESCALIER:
             else: B_WALK.rect(x0, y0, x1, y1, e[5] - 0.6, e[5])
         elif kind == 'volee':
             for i in range(1, GE_N):                                       # 16 marches entre deux paliers (la 17e hauteur = le palier du haut)
-                zt = e[6] - GE_R * i; a, b = (i - 1) * GE_T, i * GE_T
+                zt = e[6] - (e[6] - e[5]) / GE_N * i; a, b = (i - 1) * GE_T, i * GE_T
                 r_ = {'o': (x0 + a, y0, x0 + b, y1), 'e': (x1 - b, y0, x1 - a, y1), 'n': (x0, y0 + a, x1, y0 + b), 's': (x0, y1 - b, x1, y1 - a)}[e[7]]
                 B_WALK.rect(*r_, zt - 0.8, zt); nm += 1
     def ge_dessus(x, y):
@@ -1041,7 +1277,7 @@ for k, (x0, y0, x1, y1) in enumerate(((252, 574, 261, 592), (266, 576, 283, 590)
 # À L'EST (à gauche sur l'image) : la terrasse haute, son grand escalier, le pavillon à 45°, la rotonde, le bâtiment à arcades du fond ; le mémorial
 for (x0, y0, x1, y1) in ((429, 540, 462, 705), (405, 540, 429, 544), (405, 572, 429, 705)): rect("Terrasse est du temple", x0, y0, x1, y1, zcour - 24, zs2, M['pave'])
 escalier(405, 545, 429, 571, zc, zs2, 'e', 16)
-for (x0, y0, x1, y1) in ((405, 573, 406, 650), (461, 540, 462, 705), (406.05, 540, 460.95, 541), (406.05, 704, 460.95, 705)): B_MARB.rect(x0, y0, x1, y1, zs2, zs2 + 0.95)
+for (x0, y0, x1, y1) in ((405, 573, 406, 650), (461, 540, 462, 586.5), (461, 597.5, 462, 705), (406.05, 540, 460.95, 541), (406.05, 704, 460.95, 705)): B_MARB.rect(x0, y0, x1, y1, zs2, zs2 + 0.95)      # une ouverture : le haut de l'escalier de l'est
 portique45("Pavillon a colonnes tourne (a gauche sur l'image)", 433, 606, 14, 11, zs2, 3.6, -3 * math.pi / 4)
 rotonde("Rotonde (a gauche sur l'image)", 420, 662, 13, zs2, 2, h_et=3.3)      # mesuré sur l'image : à côté du temple, deux étages et un dôme
 rect("Arcades en haut de l'escalier (a gauche sur l'image)", 446, 556, 462, 584, zs2, zs2 + 3.6); roof_balustrade(446, 556, 462, 584, zs2 + 3.6)
@@ -1231,10 +1467,10 @@ NOMS = dict(b1='Belvedere', b2='Escalier du belvedere', w1="Chute d'eau", b4='Pl
             s1='Jardins du temple ouest', s2='Derriere le temple ouest', s3='Rive du temple', s4='Entree de la cour', s5='Derriere le temple est', s6='Quartier du temple', p4='Pilier allume',
             e2='Pilier est', e3='Sous la tour des guetteurs', e4='Arsenal', ne1='Porte du hangar', ne2='Atelier des golems', o2="Derriere l'observatoire", m2='Rive ouest',
             v2='Voie sacree bas', m4='Quai du marche', pk='Parc de la Lyre', ab='Auberge', fg='Forge et fonderie', mk='Grand marche', lb='Grand laboratoire')
-if GRAND_ESCALIER: NOMS.update(vT='Entree est du marche (en haut des marches)', m4='Pied du grand escalier', gW='Grand escalier, palier du canal', k='Grand escalier, palier du cratere', gA='Haut du grand escalier')
-GE_NOUVEAUX = ['gW', 'gA', 'vT'] if GRAND_ESCALIER else []                    # numérotés après les 44 anciens : les numéros des autres ne bougent pas
+if GRAND_ESCALIER: NOMS.update(sE="Haut de l'escalier de l'est", sT="Tournant de l'escalier de l'est", s6="Pied de l'escalier de l'est", m4='Pied du grand escalier', gW='Grand escalier, palier du canal', k='Grand escalier, palier du cratere', gA='Haut du grand escalier')
+GE_NOUVEAUX = ['gW', 'gA', 'sE', 'sT'] if GRAND_ESCALIER else []                    # numérotés après les 44 anciens : les numéros des autres ne bougent pas
 for i, key in enumerate(sorted(k for k in SP if k not in GE_NOUVEAUX) + GE_NOUVEAUX):
-    x, y = SPX[key]; z = stand(x, y)
+    x, y = SPX[key]; z = ZS[key]
     cam = bpy.data.cameras.new(f'Arret {key}'); cam.type = 'PANO'; cam.panorama_type = 'EQUIRECTANGULAR'; cam.clip_start = 0.05; cam.clip_end = 2000
     ob = bpy.data.objects.new(f'Arret {i+1:02d} {key} - {NOMS.get(key, key)}', cam); ob.location = (wx(x), wy(y), z + 1.6); ob.rotation_euler = (math.pi / 2, 0, 0)
     ob['arret'] = key; C_CAM.objects.link(ob)
@@ -1263,6 +1499,5 @@ w.node_tree.nodes['Background'].inputs[0].default_value = (0.55, 0.6, 0.7, 1); w
 bpy.ops.wm.save_as_mainfile(filepath=HERE + '/Brumeval ville d en bas maquette.blend')
 print('objets', len(bpy.data.objects))
 # pour mesure_chemins.py : les arrêts (où ils sont vraiment) et, pour chaque chemin, la ligne qu'on suit en marchant
-json.dump(dict(stops={k: [float(SPX[k][0]), float(SPX[k][1]), float(stand(*SPX[k]))] for k in SPX},
-               edges=[dict(a=a, b=b, P=[[float(x), float(y)] for x, y in GE_CHEMINS.get((a, b), [SPX[a], SPX[b]])], trajet=(a, b) in GE_CHEMINS or {a, b} <= {'mk', 'm4', 'gW', 'k', 'gA', 'y1', 'vT'}) for a, b in D['edges']],
-               voie=[[float(x), float(y)] for x, y in D['voie']]), open(HERE + '/chemins.json', 'w'), indent=0)
+json.dump(dict(stops={k: [float(SPX[k][0]), float(SPX[k][1]), float(ZS[k])] for k in SPX},
+               edges=[dict(a=a, b=b, P=[[float(x), float(y)] for x, y in (GE_CHEMINS[(a, b)] if (a, b) in GE_CHEMINS else reg_ligne(a, b))], lacets=(a, b) in GE_CHEMINS) for a, b in D['edges']]), open(HERE + '/chemins.json', 'w'), indent=0)

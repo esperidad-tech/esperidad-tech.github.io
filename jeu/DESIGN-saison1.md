@@ -9905,6 +9905,16 @@ lance tout de suite »]**
   `mesure_chemins.py` (réécrit) : tout le trajet respecte les règles 1, 3, 4 et 6. La vue de la caméra des combats ne change presque pas.
   Fichier Blender et images envoyés à Romain à 22 h 15. **Son avis n'est pas encore connu ; ne rien refaire ailleurs avant.** Le plan 2D n'est pas
   refait (dans ce coin, `build.py` l'emporte). Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Le grand escalier du temple »).
+- **Tous les escaliers de la ville refaits (22 h 18 – 23 h 30)** : [Romain, sur le grand escalier] « c'est pas mal, l'escalier est propre », « l'escalier,
+  c'est très bien » ; la paroi derrière est « vraiment raide », « après, ça peut être une falaise ». **[Romain, 22 h 19] « refaire absolument tous les
+  escaliers de la ville avec cette règle-là. Et tu modifies, tu bouges les trucs au fur et à mesure que tu as besoin. »** [Claude] chaque chemin est
+  maintenant dessiné (allée douce sous 8°, sinon volées droites de 16 à 18 cm de marche, paliers, palier rond à chaque arrêt) et le terrain le suit ;
+  les hauteurs de huit arrêts sont rapprochées ; la voie sacrée devient les chemins `b1`–`b2`–`b4`–`v`–`v2` (2,8 m de large) ; un **escalier de l'est**
+  en lacets de la terrasse du temple au quartier du temple ; six arrêts déplacés (dont `e`, maintenant SUR la place de l'Étoile) ; cinq chemins
+  impossibles enlevés, un pont ajouté vers le pied de la cascade. 57 chemins sur 58 respectent les règles (le 58ᵉ : l'escalier du temple, 36°, il vient
+  de l'image des combats). Proposé pour la peinture de la falaise, **pas tranché** : marbre taillé et jardins suspendus plutôt que roche nue.
+  Pas fait : une entrée et un accès à chaque bâtiment ; le plan 2D. Fichier Blender envoyé à 23 h 30 ; **son avis n'est pas connu.**
+  Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« TOUS les escaliers de la ville refaits »).
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

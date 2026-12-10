@@ -89,6 +89,40 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
+## TOUS les escaliers de la ville refaits avec les règles (10 décembre, 22 h 20 → 23 h 30) — À LIRE EN PREMIER, cette partie l'emporte sur celles d'en dessous
+- **Romain, 22 h 18, sur le grand escalier** : « c'est pas mal, l'escalier est propre », « l'escalier, c'est très bien » ; la paroi derrière est « vraiment
+  raide », « après, ça peut être une falaise » (proposé pour la peinture, pas tranché : une paroi de marbre taillé avec des jardins suspendus, pas de roche nue).
+  **22 h 19 : « refaire absolument tous les escaliers de la ville avec cette règle-là. Et tu modifies, tu bouges les trucs au fur et à mesure que tu as besoin. »**
+- **Comment (`build.py`, bloc « TOUS LES CHEMINS DE LA VILLE REFAITS AVEC LES RÈGLES »)** : avant, un chemin suivait le terrain en ligne droite. Maintenant
+  chaque chemin est DESSINÉ et le terrain le suit (taillé ou remblayé, avec un talus à côté, jamais un mur) :
+  - sous 8° : une allée en pente douce, sans marches ; au-dessus : des volées droites (16 cm sur 30 cm ; 18 cm au plus quand la place manque, soit 31°),
+    jamais plus de 2,9 m de montée par volée, un palier de 1,5 m au moins entre deux volées ;
+  - un palier rond à chaque arrêt et à chaque tournant ; entre deux arrêts on monte OU on descend ; un pont plat au-dessus du canal ;
+  - à un arrêt, deux chemins qui partent presque dans la même direction restent de plain-pied tant qu'ils se touchent (`REG_ARR`) ;
+  - **les hauteurs des arrêts qui ne sont pas sur une place sont rapprochées** jusqu'à ce que chaque chemin tienne (`ZS`) : `b2` 6,5 → 8,1 m ; `v` 4,9 → 7,5 ;
+    `fg` 1,6 → 5,8 ; `a` 13,0 → 11,7 ; `n1` 3,2 → 4,3 ; `n4` 11,4 → 10,4 ; `pk`, `m2` : + 0,6. Le sol est taillé autour.
+  - `REG_LIGNES` : les chemins qui font un détour ; `REG_ENLEVES`, `REG_AJOUTES` ; `REG_SERRES` (affiché) : les chemins où ça ne tient pas (aucun aujourd'hui).
+- **Ce qui a bougé** :
+  - **la voie sacrée** n'est plus un chemin à part posé à côté des autres : ce sont les chemins `b1`–`b2`–`b4`–`v`–`v2`, larges de 2,8 m. L'arrêt `vT` est
+    supprimé : `v2` (« Voie sacrée bas ») est sur le palier en haut des marches de l'est du marché ;
+  - **l'escalier de l'est** (liste `GE`, comme le grand escalier) : de la terrasse est du temple (24,07 m) au quartier du temple (11,4 m), deux rampes en lacets
+    contre le mur est, 5 volées de 17 marches de 14,9 cm (26°). Arrêts : `sE` (en haut, nouveau), `sT` (au tournant, nouveau), `s6` (déplacé au pied).
+    Il remplace `s4`–`s6` et `s5`–`s6`, qui tombaient du mur. `s4`–`sE` et `s5`–`sE` suivent la terrasse ; une ouverture dans la balustrade est ;
+  - **arrêts déplacés** : `s1` (en haut de l'escalier de la terrasse ouest, dans son axe), `e` (SUR la place de l'Étoile : il était au pied, deux chemins
+    passaient par-dessus la place), `a` (à 3 m du ruisseau, il était dans son lit), `a2` (au milieu de la scène), `s3` (sur la rive, hors du lit du canal) ;
+  - **détours** : `o`–`o2` par le sud du bastion de l'observatoire (il passait par-dessus : 13 m de bosse) ; `a2`–`a` longe le ruisseau puis le traverse ;
+    `n4`–`a2` arrive sur la scène par le côté ;
+  - **chemins enlevés** : `b1`–`n1` (une falaise de 13 m sous le belvédère : on y monte par la voie sacrée) ; `p1`–`a2` (il passait par-dessus le mur du fond
+    de l'amphithéâtre ; pas la place entre ce mur et les thermes) ; `s2`–`s3` (à travers le coin de la terrasse ouest) ; `e`–`v2` ; `g2`–`g3` (il passait sur
+    l'arrêt `lb` : doublon, enlevé tout seul) ; **ajouté** : `s2`–`g4`, un pont sur le canal vers le pied de la cascade. **58 chemins, 48 arrêts.**
+- **Vérifié** (`mesure_chemins.py`, réécrit : il mesure tous les chemins et tous les arrêts ; `tout` les liste, `profil a b` montre le sol le long d'un chemin) :
+  **57 chemins sur 58 respectent les règles 1, 3 et 4, et les 48 arrêts sont sur du plat.** Avant : 30 trop raides, 25 sans palier, 22 bosses.
+  **Le seul qui dépasse : `y1`–`y2`, l'escalier du temple (36°, marches de 24 cm de giron)** : il vient de l'image des combats, on n'y touche pas.
+- **Pas fait** : les règles 8 et 9 dans toute la ville (une entrée à chaque bâtiment, un accès jusqu'à elle) ; l'observatoire n'a toujours pas de chemin jusqu'à
+  son parvis ; le plan 2D (`plan/plan.html`) n'est pas refait : `build.py` l'emporte pour les arrêts et les chemins ; les 44 vues à 360° ; les essais de
+  peinture d'avant sont périmés (le sol a bougé). **L'avis de Romain sur la ville entière n'est pas connu.**
+- Images : `essais-peinture/Tous les escaliers refaits - vu de dessus.jpg` et `… - vues.jpg`.
+
 ## Le grand escalier du temple : le premier trajet refait avec les neuf règles (10 décembre, 21 h 40 → 22 h 15)
 - **Le go** : Romain, 21 h 32, « les 2 » (enlever les blocs roses ET refaire un premier trajet avec les règles) ; 21 h 33 : « vas-y, continue la
   maquette Blender ». Le trajet : la montée du Grand marché (2,21 m) au parvis du temple (21,27 m) : **19 m à monter, et seulement 7,8 m entre le
