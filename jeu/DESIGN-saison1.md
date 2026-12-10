@@ -9802,6 +9802,8 @@ lance tout de suite »]**
   à coller à l'image du combat ; l'enchaînement devient : la grande entrée, la cour, puis au fond la porte de cristal (Elyra et Raban derrière).
   **Dans la maquette, ce n'est pas ça qui est construit** : le temple des combats et son parvis y sont dehors, visibles de loin (point ci-dessus).
   À refaire si Romain dit « go » : une enceinte avec une grande entrée, et la cour des combats dedans.
+  [Romain, 17 h 40] « Je sais pas, fais voir ce que ça donne. Ça se trouve, ça rend bien avec le fait que ce soit à l'extérieur. » → la vue du
+  temple dehors est prête en blocs (`essais-peinture/essai5-…`, envoyée) ; **la peindre chez Google attend son « oui »** (quelques centimes).
 - **Les sources sont publiques sur GitHub** [Romain] : « on peut me piquer mon travail ». [Claude] oui : mettre les sources dans un dépôt privé (gratuit)
   et ne laisser en public que le jeu à jouer ; le jeu lui-même reste copiable tant qu'il tourne dans un navigateur. [Romain] **« on fera ça plus
   tard… pour l'instant je suis pas assez connu »** : à faire avant la première pub ou la première vente.

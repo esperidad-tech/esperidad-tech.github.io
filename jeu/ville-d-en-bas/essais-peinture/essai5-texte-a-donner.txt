@@ -1,0 +1,20 @@
+Three input images.
+IMAGE 1 is a simple 3D blockout: it fixes the camera, the layout and every volume.
+IMAGE 2 is the STYLE REFERENCE: take from it the architecture, the materials, the richness, the lighting and the rendering quality, but NOT its layout.
+IMAGE 3 is a night view of the TEMPLE and its forecourt: the temple at the centre of image 1 is this exact temple, seen here from a little further away and with all the lights of the city on.
+
+Task: render image 1 as a finished picture, in exactly the style of image 2, fully lit.
+
+KEEP FROM IMAGE 1 (do not move, remove, resize or add anything): the camera and framing, every building volume and its height, the temple on its podium at the centre with its staircase, the small pavilion on its left and the larger pavilion on its right, the paved forecourt in front with its two lantern pylons, the flower beds and the two cypresses at the foot of the podium, the colossal round pillars that rise to the cavern ceiling behind the temple, the crystal clusters, every tree position and size, every path and stair, the dense city of houses and domes all around. Do NOT add any building, dome, tower, bridge or staircase that is not in image 1.
+
+THE TEMPLE (take every detail from image 3): a tall narrow white marble facade; four fluted columns in two pairs with gilded Corinthian capitals; a triangular pediment with a round gold medallion and gilded ornaments at the top and corners; a tall arched crystal door glowing softly inside a gold frame; one white marble statue standing between the columns of each pair; a podium with balustrades; one straight staircase of about fourteen steps between two low marble walls, with a brazier at each of its four corners; flower beds with violet crystals and two dark cypresses at its foot; on the left a small pavilion with four slim columns, a lit door and a dark slate roof; on the right a larger pavilion with three lit arches, a pediment and a dark slate roof; behind, two slender turrets with dark pointed roofs. The forecourt is paved with marble slabs in a checker pattern of light and dark greys with a thin gold band, perfectly clean and empty; its two tall stone pylons each carry a big glowing lantern.
+
+COLOUR CODE OF IMAGE 1 (codes only, never paint them literally): beige boxes = buildings. White = marble (columns, balustrades, planters, the temple). Dark blue = slate roofs and domes. Gold = gilding. Light green ground = gardens. DARK GREEN on slopes and walls = small hanging gardens carved into the slope, tier upon tier, held by low white marble walls: never bare rock, never an empty wall. Green balls = trees. Green cones = cypresses. Small pink blocks = flower beds. Turquoise, violet and amber spikes = luminous crystals. Pale yellow glowing shapes = lanterns, braziers and lit doors. Light beige slabs = paved paths and stairs. Giant pale columns with gold rings = carved marble pillars holding up the cavern vault. Flat grey at the top = the dark rock ceiling of the cavern, far above.
+
+STYLE (from image 2): the dream city, extremely luxurious, splendid, marvellous, breathtaking. Everything brand new, pristine and perfectly clean: gleaming white marble, gold leaf and gilded ornaments, colonnades everywhere, arches, carved cornices, pediments, balustrades on every roof terrace, golden doors, elegant domes. The giant crystals glow from inside in turquoise, violet and amber and light the whole cavern; small crystal lanterns everywhere. A polished, slightly 3D-rendered look.
+
+TREES: every tree is different, with different species, shapes and foliage colours (round, weeping, flowering in pink and white, golden, deep green, blue-green, orange and lemon trees with fruit), but each tree keeps the position and size it has in image 1.
+
+DENSITY: extremely dense, not one empty surface anywhere except the paved forecourt. Every roof, ledge and patch of ground is filled with flower beds, potted trees, fountains, statues and crystal lanterns.
+
+Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is fully lit and alive with light. No people, no text, no ruins, no dust, no damage.

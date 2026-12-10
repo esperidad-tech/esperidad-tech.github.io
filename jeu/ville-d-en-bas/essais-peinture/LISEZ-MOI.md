@@ -61,6 +61,18 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
   3. **le temple** : donner en troisième image `jeu/maquettes/combat-barde/images/temple.jpg` (« the temple at the top must be exactly this temple ») ;
   4. **interdit d'ajouter** un bâtiment, un dôme ou un pont : tout est dans la maquette.
 
+## Essai 5 — PRÊT, PAS PEINT : le temple des combats vu dehors, dans la ville (10 décembre, 17 h 50)
+- **Pourquoi** : Romain hésite entre la cour des combats dehors (comme dans la maquette) et une cour à l'intérieur du temple. À la voix, 17 h 40 :
+  « fais voir ce que ça donne. Ça se trouve, ça rend bien avec le fait que ce soit à l'extérieur. »
+- `essai5-temple-dehors-blocs.png` (1344 × 756) : la vue, du nord du parvis, un peu en hauteur, comme l'image du combat. Elle se refait avec
+  `python3 ../maquette3d/render_vue.py y1 180 1344 20 <dossier> x=345 y=476 dz=13.5 plonge=22 focale=20 nom=Temple_dehors`.
+  `essai5-temple-dehors-combat-et-maquette.jpg` : l'image du combat et cette vue côte à côte (envoyée à Romain).
+- `essai5-texte-a-donner.txt` : le texte à donner à Nano Banana 3, avec **trois images dans cet ordre** : la vue en blocs, `reference-style-romain.jpg`,
+  `jeu/maquettes/combat-barde/images/temple.jpg`. Il contient les demandes de Romain : le temple exact du combat, les arbres tous différents (sans
+  changer leur place ni leur taille), rien de nu, interdit d'ajouter un bâtiment.
+- `peindre_google.py` : envoie tout ça à Google avec la clé de Romain (lue dans un fichier à part, jamais dans le dépôt). **Pas encore essayé** :
+  le garde-fou automatique de la conversation a refusé l'appel payant sans un « oui » clair de Romain. Coût attendu : un peu plus de 4 centimes en 1K.
+
 ## Nano Banana 3 chez Google, en direct (10 décembre, 17 h 05) — RIEN DÉPENSÉ
 - Romain a créé une clé chez Google AI Studio (projet « Brumeval », 5 € payés d'avance, recharge automatique décochée) et l'a collée dans la
   conversation. **La clé n'est écrite nulle part dans ce dépôt (il est public), ni dans le projet Claude : ne jamais l'y mettre.** Une nouvelle
