@@ -9627,7 +9627,7 @@ question ; le visage (il fait peur : un crâne de cristal qui sourit) ; la lente
 - **Le brancher dans l'enquête 10** : à la place de l'écran noir après le dernier GO (`bDernierGo`, `jeu/enquete10/src/index.html`) — pas fait,
   pas de go.
 
-### 18.52 La ville d'en bas à visiter « façon Myst » : les idées de Romain, le plan du quartier, la maquette 3D en blocs et les deux premiers essais de peinture (10 décembre, à la voix, jusqu'à 16 h 30) — IDÉES ET PRÉPARATION ; RIEN DANS LE JEU ; LA MÉTHODE MARCHE SUR UNE VUE ; IL RESTE 1,8 CRÉDIT HIGGSFIELD AVANT JANVIER
+### 18.52 La ville d'en bas à visiter « façon Myst » : les idées de Romain, le plan du quartier, la maquette 3D en blocs, les deux premiers essais de peinture et un essai de fausse 3D (10 décembre, à la voix, jusqu'à 17 h 15) — IDÉES ET PRÉPARATION ; RIEN DANS LE JEU ; LA MÉTHODE MARCHE SUR UNE VUE ; LA MAQUETTE EST DENSIFIÉE (AVIS DE ROMAIN PAS ENCORE CONNU) ; IL RESTE 1,8 CRÉDIT HIGGSFIELD AVANT JANVIER
 
 Tout est parti de Nano Banana 3 (sorti le 8 décembre : il découpe une image en calques, détoure, agrandit jusqu'en 8K, retouche une seule zone,
 prend des images de référence) et de HappyWan (vidéo, sur le compte Higgsfield de Romain). Romain veut s'en servir pour **faire visiter la ville
@@ -9669,8 +9669,15 @@ d'en bas comme dans Myst**. Étiquettes : [Romain] = son idée ou son choix ; [P
 - **Très dense** : « il n'y a pas un seul espace qui n'est pas utilisé » ; « que chaque centimètre carré soit rempli de fleurs, de massifs ».
 - **Les pentes ne sont pas de la roche : ce sont des jardins**, « des massifs en espalier » (des terrasses plantées).
 - **Les couleurs des arbres de la maquette ne sont qu'un code** : il ne veut pas d'arbres violets ou bleus dans l'image finie.
-  [À voir] : le matin, il voulait la végétation desséchée en violet loin d'Elyra, verte près d'elle ; ce dégradé est encore dessiné sur le plan
-  (et les « maisons poussiéreuses » aussi). Avec une ville « nickel » et simplement éteinte, lui redemander ce qu'il en reste.
+  **Tranché [Romain, 16 h 31]** : « tu peux enlever les plantes desséchées, tout ça » ; « on va le faire à partir des images qu'on aura :
+  on demandera de dessécher les plantes, on lui fera modifier au fur et à mesure ». Le plan n'a donc plus ni violet, ni maisons
+  poussiéreuses, ni ruines (le dégradé du matin est abandonné) : tout est vert et en marbre ; le desséché viendra par retouche des images.
+- **Il a vu lui-même le piège de la densité [Romain, 16 h 28]** : avec une image de référence très dense, Nano Banana « va vouloir créer plein
+  de petits dômes, des temples de partout », « on aura des problèmes de fidélité » ; « **tu es obligé de densifier la maquette** ». Règle retenue :
+  **tout ce qui doit rester pareil d'une vue à l'autre doit exister dans la maquette** (dômes, colonnades, balustrades, escaliers, gros
+  cristaux) ; on n'autorise à inventer que le tout petit (fleurs, détails), et le texte doit interdire d'ajouter un bâtiment.
+- **Des chemins logiques, et rien de sauvage [Romain, 16 h 32]** : « il faut qu'il y ait des connexions par des escaliers, des petits ponts…
+  de multiples connexions » ; « **il faut rien laisser de sauvage. Tout doit être construit, le moindre centimètre carré est construit.** »
 
 **4. Le quartier visité : le plan (`jeu/ville-d-en-bas/plan/plan.html`, image « Brumeval quartier complet.png »)**
 - **Taille [Romain]** : « une zone réduite, genre 10 ou vingt mille mètres carrés, pas plus ». Le plan fait **125 m × 130 m (1,6 hectare)**. Le
@@ -9700,13 +9707,14 @@ d'en bas comme dans Myst**. Étiquettes : [Romain] = son idée ou son choix ; [P
   maquette, des colonnes géantes qui montent jusqu'à la voûte (une soixantaine de mètres), et il y en a dix autres au loin.
   **Les cristaux géants [Romain]** : des grappes pendues à la voûte, et d'autres sur les fontaines, les places, le parvis.
 - **Aussi sur le plan** : le cratère (là où Raban a creusé), la voie sacrée en escaliers du belvédère à la cour.
-- **44 arrêts** (une vue à 360° chacun), reliés par 56 chemins. (Claude a annoncé 45 puis 46 à Romain : il avait mal compté.)
+- **44 arrêts** (une vue à 360° chacun), reliés par **64 chemins** (56, plus 8 liaisons ajoutées toutes seules entre arrêts voisins, sans
+  traverser un bâtiment, le canal ni un autre chemin : les « multiples connexions » de Romain). (Claude a annoncé 45 puis 46 arrêts : mal compté.)
 - **Des grands bâtiments pour fermer la vue [Romain]** : « faire des bâtiments assez grands pour que ça cache un petit peu la vue à certains
   endroits pour éviter d'avoir des incohérences ». Seuls quelques points hauts voient loin : le belvédère, l'observatoire, la tour des
   guetteurs, le temple. Leurs vues sont à faire en premier, les autres doivent coller avec elles.
 - [À voir] Par où on entre dans le quartier (Proposé : par le passage de la rivière, près de la chute d'eau). Le quartier est plein : pour
-  ajouter un lieu, il faut en enlever un. **Romain trouve la maquette trop vide** (« tu as plein d'espaces qui sont vides ») : à densifier
-  (jardins, balustrades, fontaines, colonnades) avant de refaire les vues.
+  ajouter un lieu, il faut en enlever un. **Romain trouvait la maquette trop vide** (« tu as plein d'espaces qui sont vides ») : densifiée
+  à 17 h (voir le point 5) ; son avis sur le résultat n'est pas encore connu.
 
 **5. Comment on fabrique les images : la maquette 3D d'abord [Romain : « on va modéliser tout sur Blender en 3D » ; go : « je veux qu'on la
 lance tout de suite »]**
@@ -9715,11 +9723,24 @@ lance tout de suite »]**
   chaque arrêt on en tire **une image en blocs** ; Nano Banana 3 **peint par-dessus en gardant les formes**, avec l'image de référence de Romain
   pour le style. Les grands repères (temple, observatoire, amphithéâtre, marché) seront faits une fois, seuls, comme modèles.
 - **Fait** : la maquette dans Blender (`jeu/ville-d-en-bas/maquette3d/Brumeval ville d en bas maquette.blend`, construite par `build.py` à
-  partir du plan) : le relief en terrasses, le canal et les ruisseaux, 139 maisons, jardins ou petites ruines, tous les grands lieux en volumes
-  simples, les piliers de la voûte, les cristaux géants, la ville au loin, la voûte, **une caméra à 360° par arrêt**. Romain a Blender ouvert
-  chez lui : la conversation n'a pas pu se relier à son ordinateur, il ouvre le fichier lui-même (ou la copie `.glb`).
-- **Les couleurs de la maquette sont un code** : boîtes beiges = bâtiments ; sol vert pâle = jardins en terrasses ; boules vert foncé = arbres ;
-  pointes turquoise, violettes, ambre = cristaux géants ; colonnes gris clair = piliers de la voûte ; bleu = eau.
+  partir du plan) : le relief en terrasses, le canal et les ruisseaux, tous les grands lieux, les piliers de la voûte, les cristaux géants, la
+  ville au loin, la voûte, **une caméra à 360° par arrêt**. Romain a Blender ouvert chez lui : la conversation n'a pas pu se relier à son
+  ordinateur, il ouvre le fichier lui-même (ou la copie `.glb`).
+- **La maquette densifiée (go de Romain à 16 h 32 : « oui, oui, lance la densification »)** — tout est fabriqué par `build.py` :
+  **les chemins** : chaque liaison entre deux arrêts est une vraie allée dallée de 1,8 m, le sol est taillé le long, les pentes deviennent des
+  **escaliers** (1 880 dalles et marches), des **ponts** à parapets sur le canal et de petits ponts sur les ruisseaux, une **lanterne de cristal**
+  tous les 3 m ; la voie sacrée est un grand escalier de 2,8 m ; **les maisons** ont une corniche, une balustrade de toit, puis un dôme, un
+  étage, une tourelle ou un jardin de toit, et souvent une colonnade à fronton ; **les grands bâtiments** ont dômes, balustrades et colonnade à
+  fronton du côté des arrêts ; **les places** ont leurs colonnades (l'Étoile en rond, la cour d'Elyra, le marché, le belvédère, le sommet de
+  l'amphithéâtre) ; **le sol** : le plat est un jardin, les marches entre deux terrasses sont des murs de marbre ; **tout le sol libre** est
+  meublé (747 massifs, 456 buissons et petits arbres, 100 lanternes, 53 petits cristaux, 182 bancs) ; **la ville au loin** a des dômes et des tours.
+- **Les couleurs de la maquette sont un code** : boîtes beiges = bâtiments ; blanc = marbre (colonnes, balustrades, murs de terrasse) ; bleu
+  foncé = dômes ; jaune d'or = dorures ; sol vert = jardins ; boules vert foncé = arbres et buissons ; petits blocs roses = massifs fleuris ;
+  pointes turquoise, violettes, ambre = cristaux géants ; petites boules jaunes = lanternes de cristal ; dalles beige clair = allées et
+  escaliers ; grandes colonnes à anneaux dorés = piliers de la voûte ; bleu = eau.
+- **Un essai de fausse 3D [demandé par Romain à 16 h 34]** : la page « Belvédère en relief », https://claude.ai/artifact/D1AziMQ5ZpKL366L1DsMZz
+  (sources : `essais-peinture/fausse-3d/`). L'image de l'essai 2 bouge en relief quand on glisse le doigt ; la profondeur vient de la maquette
+  Blender, pas de Nano Banana : **aucun crédit**, et chaque vue aura la sienne. Avis de Romain pas encore connu.
 - **Deux essais de peinture, sur la vue du belvédère vers le temple** (`essais-peinture/`, les textes exacts dans `essais-peinture/LISEZ-MOI.md`) :
   **essai 1** (0,5 crédit, 1K, sans référence) : les formes sont restées en place, mais le style « vieille pierre » est refusé ;
   **essai 2** (0,5 crédit, 1K, la maquette + l'image de référence) : marbre blanc, dorures, colonnades, cristaux, jardins en terrasses, de
@@ -9728,9 +9749,11 @@ lance tout de suite »]**
 - **Pas encore prouvé** : que deux vues voisines montrent la même maison de la même façon (l'essai à faire, 1 crédit) ; que ça marche sur une
   vue à 360° (peut-être peindre par morceaux) ; il rend une image un peu plus grande que demandée (à recaler) ; la carte de profondeur ne lui
   sert pas (elle servira au jeu pour l'effet de relief).
-- **Les 44 vues à 360° en blocs** : 31 calculées sur une maquette plus ancienne, puis arrêtées et pas gardées — à refaire quand la maquette
-  sera densifiée (`render_pano.py ALL 2048 12 panoramas`, environ 1 h).
-- **Pas fait** : la version éteinte ; l'essai de deux vues voisines ; les intérieurs ; le texte définitif pour Nano Banana 3.
+- **Les 44 vues à 360° en blocs** : 31 calculées sur une maquette plus ancienne, puis arrêtées et pas gardées — à refaire sur la maquette
+  densifiée quand Romain l'aura validée (`render_pano.py ALL 2048 12 panoramas`, compter 1 h 30).
+- **Pas fait** : un essai de peinture sur la maquette densifiée (la vue est prête : `essais-peinture/essai3-maquette-dense-en-blocs.png` ;
+  0,5 crédit, à ne lancer que si Romain le demande) ; la version éteinte ; l'essai de deux vues voisines ; les intérieurs ; le texte
+  définitif pour Nano Banana 3.
 
 **6. Ce que ça coûterait [estimation de Claude, prix Higgsfield du 10 décembre]**
 - Nano Banana 3 : **0,5 crédit en 1K (vérifié deux fois)**, 0,75 en 2K, 2 en 4K, 6,25 en 8K ; environ 8,5 crédits par vue finie (3 essais en

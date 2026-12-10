@@ -4,8 +4,10 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 À quoi ça sert : préparer la visite de la ville d'en bas « façon Myst » (des vues à 360° reliées par des chemins), en gardant un quartier logique.
 
 ## Le principe
-1. **Le plan** (`plan/plan.html`) dit où est chaque chose : relief, canal, maisons, grands lieux, 44 arrêts et les chemins entre eux.
+1. **Le plan** (`plan/plan.html`) dit où est chaque chose : relief, canal, maisons, grands lieux, 44 arrêts et les 64 chemins entre eux.
 2. **La maquette 3D en blocs** (`maquette3d/`, faite dans Blender) est construite à partir du plan, toute seule. Une caméra à 360° à chaque arrêt.
+   **Règle : tout ce qui doit rester pareil d'une vue à l'autre est DANS la maquette** (bâtiments, dômes, colonnades, balustrades, allées,
+   escaliers, ponts, lanternes, piliers de la voûte, cristaux géants, massifs). Rien de sauvage : tout le sol est construit ou planté.
 3. Pour chaque arrêt, Blender sort **une image en blocs** (et une carte de profondeur, pour l'effet de relief dans le jeu).
 4. Nano Banana 3 **peint par-dessus** en gardant les formes, avec **l'image de référence de Romain** pour le style
    (`essais-peinture/`, à lire : deux essais faits, la méthode marche sur une vue). La place de chaque bâtiment vient de la 3D,
@@ -36,11 +38,16 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - **Un lieu, une maison, un arrêt** : changer `plan/plan.html`, puis `export.py`, `build.py`, et refaire les vues des arrêts touchés.
   Les grands bâtiments sont écrits deux fois : leur dessin dans `plan.html` et leur volume dans `build.py` (mêmes coordonnées du plan).
 - `build.py` pousse tout seul les maisons qui gênent un chemin ou un arrêt, et enlève les arbres plantés dessus.
-- **Les couleurs de la maquette sont un code**, pas des couleurs à peindre : boîtes beiges = bâtiments ; sol vert pâle = jardins en terrasses ;
-  boules vert foncé = arbres ; pointes turquoise, violettes, ambre = cristaux géants ; colonnes gris clair = piliers de la voûte ; bleu = eau.
+- **Les couleurs de la maquette sont un code**, pas des couleurs à peindre : boîtes beiges = bâtiments ; blanc = marbre (colonnes, balustrades,
+  murs de terrasse) ; bleu foncé = dômes ; jaune d'or = dorures ; sol vert = jardins ; boules vert foncé = arbres et buissons ; petits blocs
+  roses = massifs fleuris ; pointes turquoise, violettes, ambre = cristaux ; petites boules jaunes = lanternes ; dalles beige clair = allées et
+  escaliers ; grandes colonnes à anneaux dorés = piliers de la voûte ; bleu = eau.
+- Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
+  des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
 ## Ce qui n'est pas fait
-- **Densifier la maquette** : Romain la trouve trop vide (« pas un centimètre carré de vide »).
+- L'avis de Romain sur la maquette densifiée (envoyée le 10 décembre à 17 h).
+- Un essai de peinture sur la maquette densifiée (`essais-peinture/essai3-maquette-dense-en-blocs.png` est prête ; 0,5 crédit, seulement s'il le demande).
 - L'essai de **deux vues voisines** (la même maison a-t-elle la même tête ?), puis une vue à 360°.
 - La **version éteinte** de la ville (intacte, propre, mais sombre) ; la version éclairée d'abord.
 - Les 44 vues à 360° à refaire ; les intérieurs (temple, observatoire, hangar…) : seulement des boîtes.

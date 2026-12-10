@@ -39,6 +39,17 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
 - Ce qu'on voit : le marbre, les dorures, les colonnades, les cristaux, les jardins en terrasses ; les bâtiments, le temple, les piliers
   et le canal sont à la place de la maquette. Il a ajouté de lui-même des dômes et des bâtiments au loin, et un petit pont en bas.
 
+## Essai 3 — pas encore peint : la maquette densifiée
+- `essai3-maquette-dense-en-blocs.png` (1344 × 756) et `essai3-maquette-dense-profondeur.png` : la même vue, sur la maquette densifiée
+  (escaliers, lanternes, dômes, colonnades, balustrades, massifs). À peindre avec la référence quand Romain le demandera (0,5 crédit).
+- Le texte à donner devra changer : le code des couleurs est plus riche (voir `../LISEZ-MOI.md`), et il faut **interdire d'ajouter un bâtiment,
+  un dôme ou un pont** : tout est déjà dans la maquette ; il n'invente que les fleurs et les petits détails.
+
+## L'essai de fausse 3D (aucun crédit)
+- `fausse-3d/` : la page « Belvédère en relief » (en ligne, hors du jeu : https://claude.ai/artifact/D1AziMQ5ZpKL366L1DsMZz).
+  `ville.jpg` = l'essai 2 ; `profondeur.png` = la carte de profondeur **sortie de la maquette Blender** (un peu floutée) ; un petit programme
+  WebGL décale chaque point selon sa profondeur quand on glisse le doigt. Chaque vue de la maquette aura sa carte de profondeur, gratuitement.
+
 ## Ce qu'il reste à essayer (Romain a 1,8 crédit jusqu'en janvier ; 0,5 crédit par essai en 1K)
 1. **Deux vues voisines** du même endroit : la même maison a-t-elle la même tête ? (1 crédit.) C'est le point qui peut casser la méthode.
 2. Une vue à 360° (peut-être à peindre par morceaux).
