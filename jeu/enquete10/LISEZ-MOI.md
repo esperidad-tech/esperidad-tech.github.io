@@ -1,5 +1,17 @@
 # L'enquête 10 en vrai — l'interface finale (8 décembre 2026)
 
+**10 déc., 2 h 05 — EN LIGNE (`main` `e8f383b`), DANS L'ESSAI 🧪 : les films cassés (erreur 3).** La boîte noire de Romain (1 h 56,
+phase 3, Alchimiste seul) : `film figé : corbeau-lanterne2.mp4 t=0 rs=1 img=0 ERREUR 3` (4 min 24 après le GO), puis rechargé, puis
+plus rien. **L'erreur 3 = l'iPhone n'a pas su DÉCODER le film** ; le fichier est bon (décodé en entier ici, empreinte bonne, encodé
+comme les autres : H.264 High 1920×824 niveau 4.0) → l'iPhone manquait de ressources (31 films chargés dans la page, 17 corbeaux en
+1920 de large, chacun « amorcé » par la page). Le film cassé reste « en lecture » pour la page → place noire. Fait : `recharger()`
+dans `src/pont.js` — un film en erreur est rechargé TOUT DE SUITE (évènement `error`, ou vu en erreur en jouant, ou en erreur au
+moment où la page le lance), repris là où il devrait en être (le temps écoulé depuis son `play()`) ; s'il devrait déjà être fini, ou
+après 3 rechargements en 20 s : arrêté (la peinture). La boîte noire compte les erreurs du téléphone et les films encore cassés. Essai :
+`essais/figes.py` (erreur imitée) TOUT BON. **La vraie réparation, à proposer à Romain (pas de « go » encore)** : alléger la phase 3
+(ne pas garder tous les corbeaux prêts à la fois — en préparer quelques-uns à l'avance, libérer les autres ; corbeaux en 1920×1128 →
+plus petits). C'est la page `phase3-raban` (sa conversation) ou un adaptateur ici.
+
 **10 déc., 1 h 45 — EN LIGNE (`main` `81e87c7`), TOUJOURS SEULEMENT AVEC L'ESSAI 🧪 ALLUMÉ : les films figés et la boîte noire.**
 Romain, 1 h 21 (photo, phase 3, à quatre, mort, « Revivre ») : « À la phase 3 ça fait ça » — toute la place NOIRE, seul le ciel en
 haut ; ses réponses : il n'avait PAS quitté le jeu, c'est arrivé pendant une attaque de Raban, et ça reste noir ; l'essai 🧪 : il ne

@@ -51,6 +51,29 @@ with sync_playwright() as p:
     note(any('→ rechargé' in l for l in s['j']), 'toujours figé : rechargé', s['j'][1:2])
     note(any('boule.mp4' in l for l in s['j']), 'la boîte noire sait quel film (par sa taille)', s['j'][:1])
     note(not s['paused'] and t2 != s['t'], 'après le rechargement, il repart', 'vitesse %s, %.2f → %.2f s' % (s['rate'], s['t'], t2))
+    # (2b) (10 déc., 1 h 56 : la boîte noire de Romain — « ERREUR 3 », le téléphone n'a pas su décoder) un film cassé PENDANT qu'il joue,
+    # qui se remet après un rechargement : rechargé tout de suite, là où il devrait en être ; un film qui reste cassé : arrêté après 3
+    # rechargements ; un film cassé AVANT que la page le lance : rechargé au départ. (L'erreur est imitée : le téléphone d'ici décode tout.)
+    PREP = """async (n) => { const b = await (await fetch('boule.mp4')).blob(); const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.loop = true;
+      v.src = URL.createObjectURL(b); window[n] = v; await v.play(); await new Promise(o => setTimeout(o, 1200)); return v.currentTime; }"""
+    CASSER = "(n) => { Object.defineProperty(window[n], 'error', { configurable: true, get: () => ({ code: 3 }) }); window[n].dispatchEvent(new Event('error')); }"
+    f.evaluate("() => { window.__essaiFilm.pause(); }")
+    ta = f.evaluate(PREP, '__fA'); f.evaluate(CASSER, '__fA'); time.sleep(0.4)
+    f.evaluate("() => { delete window.__fA.error; }"); time.sleep(2)
+    j = f.evaluate("E10P.journal.filter(l => l.includes('erreur'))")
+    tA = f.evaluate("window.__fA.currentTime"); time.sleep(0.6); tA2 = f.evaluate("window.__fA.currentTime")
+    note(any('film en erreur 3' in l and '→ rechargé à' in l for l in j), 'film cassé en jouant : rechargé tout de suite', j[-1:])
+    note(tA2 != tA and not f.evaluate("window.__fA.paused"), 'il repart', '%.2f → %.2f s' % (tA, tA2))
+    f.evaluate("() => { window.__fA.pause(); }")
+    f.evaluate(PREP, '__fB'); f.evaluate(CASSER, '__fB'); time.sleep(7)
+    j = f.evaluate("E10P.journal.filter(l => l.includes('boule'))")
+    note(any('3 rechargements' in l for l in j) and f.evaluate("window.__fB.paused"), 'film qui reste cassé : arrêté (la peinture)', j[-1:])
+    f.evaluate(PREP, '__fC'); f.evaluate("() => window.__fC.pause()")
+    f.evaluate("(n) => Object.defineProperty(window[n], 'error', { configurable: true, get: () => ({ code: 3 }) })", '__fC')
+    f.evaluate("() => { window.__fC.play().catch(() => {}); }"); time.sleep(0.3)
+    j = f.evaluate("E10P.journal.filter(l => l.includes('au départ'))")
+    note(any('film en erreur 3 au départ : boule.mp4' in l for l in j), 'film cassé avant d’être lancé : rechargé au départ', j[-1:])
+    f.evaluate("() => { delete window.__fC.error; window.__fC.pause(); window.__fB.pause(); }")
     # (3) la boîte noire, puis la page de mesure qui la recopie
     bn = json.loads(pg.evaluate("localStorage.getItem('e10-boite-noire') || 'null'") or 'null')
     note(bool(bn) and bn.get('page') == 'p3' and bn.get('figes', 0) >= 2, 'la boîte noire est gardée', bn and {k: bn[k] for k in ('h', 'page', 'films', 'figes')})

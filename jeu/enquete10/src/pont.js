@@ -107,8 +107,18 @@
       lire = HTMLMediaElement.prototype.play; var arreter = HTMLMediaElement.prototype.pause;
       var surArret = function () { if (this.__e10js && Date.now() - this.__e10js < 1500) { this.__e10js = 0; return; } this.__e10sys = Date.now(); };
       HTMLMediaElement.prototype.play = function () {
-        this.__e10veut = true; if (!this.__e10ecoute) { this.__e10ecoute = true; try { this.addEventListener('pause', surArret); } catch (e) {} }
-        return lire.apply(this, arguments);
+        var m = this; m.__e10veut = true;
+        if (!m.__e10ecoute) { m.__e10ecoute = true; try { m.addEventListener('pause', surArret); m.addEventListener('error', surErreur); } catch (e) {} }
+        /* (10 déc., 1 h 56 — la boîte noire de Romain : « corbeau-lanterne2.mp4 t=0 rs=1 img=0 ERREUR 3 ») un film que l'iPhone n'a pas su
+           décoder (erreur 3 : il manquait de place pour décoder, le fichier est bon) reste cassé tant qu'on ne le recharge pas : la page
+           le croit en train de jouer, et la place reste noire. Alors, au moment où la page le lance, on le recharge d'abord. */
+        if (m.error && m.tagName === 'VIDEO' && (m.currentSrc || m.src)) {
+          var ct = m.currentTime || 0; P.note('film en erreur ' + m.error.code + ' au départ : ' + nomDe(m) + ' → rechargé'); BN.erreurs++;
+          try { m.load(); m.__e10rv = false; if (ct) m.currentTime = ct; } catch (e) {}
+          garder(true);
+        }
+        m.__e10playT = Date.now(); m.__e10play0 = m.currentTime || 0;   // (où le film devait en être : pour le recharger au bon endroit)
+        return lire.apply(m, arguments);
       };
       HTMLMediaElement.prototype.pause = function () {
         this.__e10veut = false; if (!this.paused) this.__e10js = Date.now();   // (son évènement « pause » arrive juste après : il vient de la page)
@@ -180,14 +190,39 @@
       return m.__e10img || 0;
     }
     function etatFilm(m) { return nomDe(m) + ' t=' + (Math.round(m.currentTime * 10) / 10) + ' rs=' + m.readyState + ' img=' + (m.__e10img || 0) + (m.error ? ' ERREUR ' + m.error.code : ''); }
-    var BN = P.boiteNoire = { figes: 0 };
+    var BN = P.boiteNoire = { figes: 0, erreurs: 0 };
+    /* recharger un film cassé ou figé, et le reprendre LÀ OÙ IL DEVRAIT EN ÊTRE (le temps a continué pendant qu'il était cassé : le
+       corbeau qui se pose doit rester à l'heure du combat) ; s'il devrait déjà être fini, on l'arrête (la peinture revient). Trois
+       rechargements en 20 s pour le même film : on l'arrête aussi (mieux vaut la peinture que du noir qui clignote). */
+    function recharger(m, pourquoi) {
+      var mtn = Date.now(), d = m.duration;
+      if (m.__e10rech && mtn - m.__e10rech < 1500) return;
+      var L = m.__e10rechs = (m.__e10rechs || []).filter(function (x) { return mtn - x < 20000; }); L.push(mtn); m.__e10rech = mtn;
+      var cible = (m.__e10play0 || 0) + (m.__e10playT ? (mtn - m.__e10playT) / 1000 * (m.playbackRate || 1) : 0);
+      if (d && isFinite(d)) { if (m.loop) cible = cible % d; else if (cible >= d - 0.15) { P.note(pourquoi + ' : ' + etatFilm(m) + ' → arrêté (il serait déjà fini)'); try { m.pause(); } catch (e) {} garder(true); return; } }
+      if (L.length > 3) { P.note(pourquoi + ' : ' + etatFilm(m) + ' → arrêté (3 rechargements : la peinture plutôt que le noir)'); try { m.pause(); } catch (e) {} garder(true); return; }
+      P.note(pourquoi + ' : ' + etatFilm(m) + ' → rechargé à ' + (Math.round(cible * 10) / 10) + ' s');
+      try {
+        m.load(); m.__e10rv = false; m.__e10f = null;
+        try { m.currentTime = cible; } catch (e) {}
+        var meta = function () { m.removeEventListener('loadedmetadata', meta); try { if (Math.abs(m.currentTime - cible) > 0.2) m.currentTime = cible; } catch (e) {} };
+        m.addEventListener('loadedmetadata', meta);
+        var r = lire.call(m); if (r && r.catch) r.catch(function () {});
+      } catch (e) {}
+      garder(true);
+    }
+    function surErreur() {   // (le téléphone dit qu'un film est cassé pendant que la page le fait jouer : rechargé tout de suite)
+      var m = this; if (m.tagName !== 'VIDEO' || !m.__e10veut) return;
+      BN.erreurs++; recharger(m, 'film en erreur ' + (m.error ? m.error.code : '?'));
+    }
     function garder(force) {
       if (!force && BN.t && Date.now() - BN.t < 2000) return; BN.t = Date.now();
       try {
         var joue = medias().filter(function (m) { return m.tagName === 'VIDEO' && !m.paused && !m.ended; }).slice(0, 8).map(etatFilm);
         var d = new Date(), h = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2);
         localStorage.setItem('e10-boite-noire', JSON.stringify({ h: h, page: location.pathname.split('/').slice(-2, -1)[0], heros: P.heros, mode: P.mode,
-          films: medias().filter(function (m) { return m.tagName === 'VIDEO'; }).length, joue: joue, figes: BN.figes, journal: P.journal.slice(-25) }));
+          films: medias().filter(function (m) { return m.tagName === 'VIDEO'; }).length, joue: joue, figes: BN.figes, erreurs: BN.erreurs,
+          enErreur: medias().filter(function (m) { return m.tagName === 'VIDEO' && m.error; }).length, journal: P.journal.slice(-25) }));
       } catch (e) {}
     }
     setInterval(function () {
@@ -196,6 +231,7 @@
       medias().forEach(function (m) {
         if (m.tagName !== 'VIDEO') return;
         if (m.paused || m.ended || !(m.currentSrc || m.src)) { m.__e10f = null; m.__e10rv = false; return; }
+        if (m.error) { recharger(m, 'film cassé (erreur ' + m.error.code + ')'); return; }   // (cassé : pas besoin d'attendre)
         var t = m.currentTime, i = images(m), f = m.__e10f;
         // il avance : de nouvelles images montrées (ou, sans compteur d'images, le temps du film qui bouge) — rien à faire
         // (le compteur d'images ne sert que pour un film où on l'a déjà vu compter : sinon, si le téléphone ne le donnait pas, tous les
@@ -207,7 +243,7 @@
         if (mtn - f.d < 1200) return;
         var a = m.__e10a = m.__e10a || { n: 0 }; a.n++; a.d = mtn; f.d = mtn; BN.figes++;
         if (a.n === 1) { P.note('film figé : ' + etatFilm(m) + ' → relancé'); try { m.currentTime = t; var r = lire.call(m); if (r && r.catch) r.catch(function () {}); } catch (e) {} }
-        else if (a.n === 2) { P.note('film encore figé : ' + etatFilm(m) + ' → rechargé'); try { m.load(); m.__e10rv = false; m.currentTime = t; var r2 = lire.call(m); if (r2 && r2.catch) r2.catch(function () {}); } catch (e) {} }
+        else if (a.n === 2) recharger(m, 'film encore figé');
         else { P.note('film toujours figé : ' + etatFilm(m) + ' → arrêté (la peinture plutôt que le noir)'); try { m.pause(); } catch (e) {} m.__e10f = null; m.__e10a = null; }
         garder(true);
       });
