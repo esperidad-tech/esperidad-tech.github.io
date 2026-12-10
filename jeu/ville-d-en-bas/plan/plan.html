@@ -209,15 +209,11 @@ el('rect',{x:560,y:38,width:94,height:50,fill:'#000','fill-opacity':.45});el('re
 for(let x=562;x<650;x+=8)el('line',{x1:x,y1:34,x2:x,y2:84,stroke:'#2c2a26','stroke-width':.4});
 [[556,34,650,34],[650,34,650,84],[650,84,556,84],[556,34,556,51],[556,67,556,84]].forEach(([a,b,c,d])=>el('line',{x1:a,y1:b,x2:c,y2:d,stroke:'#b8a882','stroke-width':2.2,'stroke-linecap':'square'}));
 el('line',{x1:556,y1:51,x2:548,y2:47,stroke:'#b8a882','stroke-width':1.4});el('line',{x1:556,y1:67,x2:548,y2:71,stroke:'#b8a882','stroke-width':1.4});
-for(const y of[42,54])for(let i=0;i<6;i++){const x=570+i*14;
+for(const y of[40,54,68])for(let i=0;i<6;i++){const x=570+i*14;
  el('ellipse',{cx:x+1.2,cy:y+1.4,rx:5.6,ry:4,fill:'#000','fill-opacity':.4});
  for(const sx of[-1,1])el('circle',{cx:x+sx*5.8,cy:y+.8,r:1.9,fill:'#7c776b',stroke:'#bdb6a4','stroke-width':.4});
  el('ellipse',{cx:x,cy:y,rx:5.2,ry:3.8,fill:'#9b9586',stroke:'#d2cab6','stroke-width':.5});el('circle',{cx:x,cy:y+2.2,r:2,fill:'#6f6a5f'});el('circle',{cx:x,cy:y+3.4,r:.7,fill:'#8fd0ee','fill-opacity':.5});
  el('path',{d:`M${x-2.2} ${y-1.6} L${x} ${y+.2} L${x+2.2} ${y-1.6}`,fill:'none',stroke:'#15161b','stroke-width':.9})}
-for(let i=0;i<6;i++){const x=570+i*14,y=73;
- el('polygon',{points:`${x-5.5+1.2},${y+1.2} ${x+1.2},${y-5+1.2} ${x+5.5+1.2},${y+1.2} ${x+1.2},${y+4+1.2}`,fill:'#000','fill-opacity':.45});
- for(const sx of[-1,1])el('rect',{x:x+sx*6.4-2,y:y-2.5,width:4,height:4,fill:'#33303a',stroke:'#6d6a78','stroke-width':.4});
- el('polygon',{points:`${x-5.5},${y} ${x},${y-5} ${x+5.5},${y} ${x},${y+4}`,fill:'#43404b',stroke:'#7a7786','stroke-width':.5});el('rect',{x:x-2,y:y-4.6,width:4,height:3,fill:'#2c2a32'});el('circle',{cx:x,cy:y-4.4,r:.8,fill:'#e8742a'})}
 GE();
 // grand laboratoire du Chaudron
 GS(70,493,1.3);CURP.setAttribute('filter','url(#tall)');el('rect',{x:44,y:476,width:52,height:30,fill:'#000','fill-opacity':.4});el('rect',{x:40,y:472,width:52,height:15,fill:'#8b7a5a'});el('rect',{x:40,y:487,width:52,height:15,fill:'#6a5b42'});el('rect',{x:40,y:472,width:52,height:30,fill:'none',stroke:'#d8c69c','stroke-width':.7});el('line',{x1:40,y1:487,x2:92,y2:487,stroke:'#d8c69c','stroke-width':.8});
@@ -242,8 +238,6 @@ for(const py of[156,192]){el('rect',{x:35,y:py,width:30,height:30,rx:4,fill:'#2f
 el('circle',{cx:430,cy:298,r:9,fill:'#6a604e',stroke:'#d8c69c','stroke-width':.7});el('circle',{cx:430,cy:298,r:6,fill:'#0b0b0e'});el('path',{d:'M430 292 A6 6 0 0 1 436 298',fill:'none',stroke:'#8a7d62','stroke-width':1.6,'stroke-dasharray':'1 1'});
 // mémorial
 for(let k=0;k<8;k++){}el('polygon',{points:[0,1,2,3,4,5,6,7].map(k=>{const a=k*.785+.39;return(422+Math.cos(a)*8).toFixed(1)+','+(598+Math.sin(a)*8).toFixed(1)}).join(' '),fill:'#7a6f58',stroke:'#d8c69c','stroke-width':.6});el('rect',{x:419.5,y:593,width:5,height:9,fill:'#c9bfa6',stroke:'#efe6d2','stroke-width':.4});[[415,603],[429,603],[416,593],[428,593]].forEach(([x,y])=>el('circle',{cx:x,cy:y,r:1.1,fill:'#e0a0c0'}));
-// cage des créatures de Raban capturées
-el('rect',{x:561,y:65,width:86,height:16,fill:'none',stroke:'#9a9caa','stroke-width':.7,'stroke-dasharray':'1.2 1.2'});
 GE();GS(452,500,1.7);el('circle',{cx:452,cy:500,r:15,fill:'#121216'});el('circle',{cx:452,cy:500,r:8,fill:'#08080a'});for(let k=0;k<34;k++){const a=r()*6.283,q=14+r()*9,x=452+Math.cos(a)*q,y=500+Math.sin(a)*q,s=1+r()*2;el('rect',{x:x-s,y:y-s,width:s*2,height:s*2,fill:['#4a463f','#3b3833','#57524a'][Math.floor(r()*3)],transform:`rotate(${Math.floor(r()*90)} ${x} ${y})`})}for(let k=0;k<8;k++){const a=k*.785+r()*.3;el('path',{d:`M${452+Math.cos(a)*20} ${500+Math.sin(a)*20} Q${452+Math.cos(a+.4)*12} ${500+Math.sin(a+.4)*12} ${452+Math.cos(a)*4} ${500+Math.sin(a)*4}`,fill:'none',stroke:'#6b5434','stroke-width':1})}
 GE();GS(345,590,1.85);el('rect',{x:321,y:559,width:54,height:30,fill:'#000','fill-opacity':.4});el('rect',{x:318,y:556,width:54,height:30,fill:'#7a6f58',stroke:'#d8c69c','stroke-width':.7});for(let x=324;x<372;x+=6)el('line',{x1:x,y1:556,x2:x,y2:586,stroke:'#6a604c','stroke-width':.4});for(let y=562;y<586;y+=6)el('line',{x1:318,y1:y,x2:372,y2:y,stroke:'#6a604c','stroke-width':.4});[[326,571],[364,571]].forEach(([x,y])=>{el('circle',{cx:x,cy:y,r:3,fill:'#3b8ab4',stroke:'#d8c69c','stroke-width':.6})});
 el('rect',{x:326,y:594,width:46,height:34,fill:'#000','fill-opacity':.45});el('rect',{x:322,y:590,width:46,height:34,fill:'#8a7b60',stroke:'#f0dfb5','stroke-width':.8});for(let x=325;x<=366;x+=4){el('circle',{cx:x,cy:593,r:.8,fill:'#f6e7c0'});el('circle',{cx:x,cy:621,r:.8,fill:'#f6e7c0'})}for(let y=597;y<=618;y+=4){el('circle',{cx:325,cy:y,r:.8,fill:'#f6e7c0'});el('circle',{cx:365,cy:y,r:.8,fill:'#f6e7c0'})}
@@ -263,7 +257,7 @@ plate(546,416,"Place de l'Étoile · Pisteur",'+13 m, sur le col');
 plate(500,650,"Temple et cour d'Elyra",'+24 m, le plus haut');
 plate(155,100,'Amphithéâtre · La Lyre','+11 m');
 plate(150,540,'Jardins et serres · Chaudron','+2 m, près du canal');
-lab(468,72,"Chute d'eau",'start');lab(120,250,'Parc de la Lyre');lab(176,318,'kiosque à musique');lab(615,318,'Tour des guetteurs');lab(178,648,'Grand canal · 0 m','start');lab(366,386,'Grand marché');lab(652,13,"Hangar des golems d'Elyra endormis",'end');lab(652,25,'et cage des créatures de Raban','end');lab(70,452,'Grand laboratoire');lab(292,121,'Fonderie');lab(617,91,'Atelier des golems');lab(530,466,'Arsenal');lab(50,141,'Thermes');lab(418,298,'Citerne','end');lab(422,580,'Mémorial');lab(300,203,'Auberge');lab(388,84,'Forge');lab(278,364,'Moulin','end');lab(156,574,'Lavoir');lab(600,512,'École des apprentis');lab(482,336,'Maison du conseil');lab(452,540,'Cratère');lab(372,318,'Voie sacrée','start');
+lab(468,72,"Chute d'eau",'start');lab(120,250,'Parc de la Lyre');lab(176,318,'kiosque à musique');lab(615,318,'Tour des guetteurs');lab(178,648,'Grand canal · 0 m','start');lab(366,386,'Grand marché');lab(652,19,"Hangar des golems d'Elyra endormis",'end');lab(70,452,'Grand laboratoire');lab(292,121,'Fonderie');lab(617,91,'Atelier des golems');lab(530,466,'Arsenal');lab(50,141,'Thermes');lab(418,298,'Citerne','end');lab(422,580,'Mémorial');lab(300,203,'Auberge');lab(388,84,'Forge');lab(278,364,'Moulin','end');lab(156,574,'Lavoir');lab(600,512,'École des apprentis');lab(482,336,'Maison du conseil');lab(452,540,'Cratère');lab(372,318,'Voie sacrée','start');
 lab(520,686,'au-delà : le reste de la ville, vu au loin');
 el('line',{x1:40,y1:686,x2:140,y2:686,stroke:'#efe6d2','stroke-width':1.2});[40,140].forEach(x=>el('line',{x1:x,y1:681,x2:x,y2:691,stroke:'#efe6d2','stroke-width':1.2}));lab(148,686,'20 m','start');
 document.getElementById('lg').innerHTML='<span style="display:inline-flex;align-items:center;gap:6px">desséché<span style="display:inline-block;width:90px;height:10px;border-radius:2px;background:linear-gradient(90deg,hsl(272,32%,36%),hsl(191,39%,37%),hsl(110,46%,38%))"></span>fleuri près d\'Elyra</span>'+

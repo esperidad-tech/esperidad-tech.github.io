@@ -1,14 +1,15 @@
 # La ville d'en bas : le plan du quartier visité et la maquette 3D en blocs
 
-Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dans le jeu.** Les décisions et les idées sont dans la Bible, § 18.52.
+Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dans le jeu.** Les décisions et les idées sont dans la Bible (§ 18, « La ville d'en bas à visiter façon Myst »).
 À quoi ça sert : préparer la visite de la ville d'en bas « façon Myst » (des vues à 360° reliées par des chemins), en gardant un quartier logique.
 
 ## Le principe
 1. **Le plan** (`plan/plan.html`) dit où est chaque chose : relief, canal, maisons, grands lieux, 44 arrêts et les chemins entre eux.
 2. **La maquette 3D en blocs** (`maquette3d/`, faite dans Blender) est construite à partir du plan, toute seule. Une caméra à 360° à chaque arrêt.
-3. Pour chaque arrêt, Blender sort **une image en blocs** et **une carte de profondeur** (`maquette3d/panoramas/`).
-4. Plus tard (crédits Higgsfield en janvier, et seulement quand Romain le demande) : Nano Banana 3 **peint par-dessus** en gardant les formes.
-   La place de chaque bâtiment vient de la 3D, lui ne fait que le décor : c'est ce qui évite les incohérences d'une vue à l'autre.
+3. Pour chaque arrêt, Blender sort **une image en blocs** (et une carte de profondeur, pour l'effet de relief dans le jeu).
+4. Nano Banana 3 **peint par-dessus** en gardant les formes, avec **l'image de référence de Romain** pour le style
+   (`essais-peinture/`, à lire : deux essais faits, la méthode marche sur une vue). La place de chaque bâtiment vient de la 3D,
+   lui ne fait que le décor : c'est ce qui doit éviter les incohérences d'une vue à l'autre (pas encore prouvé sur deux vues voisines).
 
 ## Les mesures
 - 1 unité du plan = 0,2 m ; 1 unité de hauteur = 0,25 m. Le quartier visité : 125 m × 130 m (1,6 hectare). Le plan fait 680 × 700 unités.
@@ -25,17 +26,21 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - `maquette3d/render_check.py` : la vue d'ensemble et la vue de dessus (moteur Workbench, 20 s chacune).
 - `maquette3d/render_pano.py ALL 2048 12 panoramas` : les 44 vues à 360° (moteur Cycles, environ 1 min 30 par arrêt sur 2 processeurs) ;
   `render_pano.py mk,y1 2048 12 panoramas` pour quelques arrêts ; ajouter `nodepth` pour ne pas faire la profondeur.
-- `maquette3d/panoramas/` : `Arret_NN_clé_Nom_blocs.jpg` (l'image en blocs) et `…_profondeur.png` (blanc = près, noir = loin ; valeur = 1 / (1 + distance / 6 m)).
+- `maquette3d/render_vue.py b1 178 1024 24 dossier [depth]` : une vue normale (pas à 360°) depuis un arrêt, cap en degrés (0 = nord, 180 = sud).
+- `maquette3d/export_glb.py` : la copie `.glb` (pour un Blender plus ancien : Fichier > Importer > glTF 2.0 ; sans les caméras à 360°).
+- Les images sortent en `Arret_NN_clé_Nom_blocs.png` et `…_profondeur.png` (blanc = près, noir = loin ; valeur = 1 / (1 + distance / 6 m)).
+  **Les 44 vues à 360° ne sont pas dans le dépôt** : 31 avaient été calculées sur une maquette plus ancienne, à refaire quand la maquette sera densifiée.
+- `essais-peinture/` : l'image de référence de Romain, les deux essais de peinture, le texte exact donné à Nano Banana 3.
 
 ## Pour changer quelque chose
 - **Un lieu, une maison, un arrêt** : changer `plan/plan.html`, puis `export.py`, `build.py`, et refaire les vues des arrêts touchés.
   Les grands bâtiments sont écrits deux fois : leur dessin dans `plan.html` et leur volume dans `build.py` (mêmes coordonnées du plan).
 - `build.py` pousse tout seul les maisons qui gênent un chemin ou un arrêt, et enlève les arbres plantés dessus.
-- Les couleurs de la maquette aident à lire : eau bleue, plantes violettes (desséchées, loin d'Elyra), bleues, puis vertes (près d'Elyra),
-  maisons propres plus claires près du temple, grands bâtiments beiges.
+- **Les couleurs de la maquette sont un code**, pas des couleurs à peindre : boîtes beiges = bâtiments ; sol vert pâle = jardins en terrasses ;
+  boules vert foncé = arbres ; pointes turquoise, violettes, ambre = cristaux géants ; colonnes gris clair = piliers de la voûte ; bleu = eau.
 
 ## Ce qui n'est pas fait
-- Le texte à donner à Nano Banana 3 (Romain : « pas maintenant… dans un mois quand j'aurai les crédits »).
-- L'essai sur une seule rue, à faire en premier quand il y aura des crédits.
-- Les intérieurs (temple, observatoire, hangar…) : seulement des boîtes.
-- La voûte de la caverne et la ville au loin sont très simples.
+- **Densifier la maquette** : Romain la trouve trop vide (« pas un centimètre carré de vide »).
+- L'essai de **deux vues voisines** (la même maison a-t-elle la même tête ?), puis une vue à 360°.
+- La **version éteinte** de la ville (intacte, propre, mais sombre) ; la version éclairée d'abord.
+- Les 44 vues à 360° à refaire ; les intérieurs (temple, observatoire, hangar…) : seulement des boîtes.

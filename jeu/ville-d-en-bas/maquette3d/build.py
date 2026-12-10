@@ -103,12 +103,13 @@ def mat(name, col, emit=0.0, rough=0.9):
         b.inputs['Emission Color'].default_value = (*col, 1); b.inputs['Emission Strength'].default_value = emit
     m.diffuse_color = (*col, 1); return m
 M = dict(
-    roche=mat('roche', (0.36, 0.33, 0.29)), maison=mat('maison poussiereuse', (0.55, 0.52, 0.47)), propre=mat('maison propre', (0.82, 0.74, 0.58)),
+    roche=mat('sol jardins en terrasses', (0.40, 0.47, 0.34)), maison=mat('maison poussiereuse', (0.55, 0.52, 0.47)), propre=mat('maison propre', (0.82, 0.74, 0.58)),
     bat=mat('grand batiment', (0.72, 0.66, 0.54)), toit=mat('toit', (0.50, 0.43, 0.32)), eau=mat('eau', (0.16, 0.42, 0.62), rough=0.25),
     voie=mat('voie sacree', (0.66, 0.60, 0.48)), pave=mat('pave', (0.58, 0.54, 0.46)), temple=mat('temple', (0.93, 0.90, 0.82)),
-    v0=mat('plante dessechee', (0.40, 0.26, 0.52)), v1=mat('plante bleue', (0.20, 0.36, 0.50)), v2=mat('plante verte', (0.22, 0.50, 0.24)),
+    v0=mat('arbre zone loin d Elyra', (0.16, 0.42, 0.20)), v1=mat('arbre zone moyenne', (0.16, 0.42, 0.20)), v2=mat('arbre zone pres d Elyra', (0.16, 0.42, 0.20)),
+    cx1=mat('cristal geant turquoise', (0.10, 0.85, 1.0), emit=0.9), cx2=mat('cristal geant violet', (0.55, 0.25, 1.0), emit=0.9), cx3=mat('cristal geant ambre', (1.0, 0.62, 0.15), emit=0.9), marbre=mat('pilier de la voute', (0.86, 0.84, 0.78)),
     tronc=mat('tronc', (0.30, 0.24, 0.18)), verre=mat('serre', (0.55, 0.78, 0.74), rough=0.2), bois=mat('bois', (0.48, 0.38, 0.26)),
-    automate=mat('laiton', (0.72, 0.56, 0.26)), golemE=mat('golem d Elyra', (0.62, 0.60, 0.54)), golem=mat('creature de Raban', (0.20, 0.19, 0.24)), cristal=mat('cristal Elyra', (1, 1, 1), emit=4),
+    automate=mat('laiton', (0.72, 0.56, 0.26)), golemE=mat('golem d Elyra', (0.62, 0.60, 0.54)), cristal=mat('cristal Elyra', (1, 1, 1), emit=4),
     raban=mat('cristal Raban', (0.85, 0.15, 0.2), emit=3), pilier=mat('pilier', (0.30, 0.31, 0.37)), allume=mat('pilier allume', (1.0, 0.9, 0.6), emit=3),
     loin=mat('ville au loin', (0.40, 0.38, 0.35)), voute=mat('voute', (0.18, 0.17, 0.16)), feu=mat('feu', (1.0, 0.5, 0.15), emit=3),
     etal1=mat('etal rouge', (0.60, 0.28, 0.25)), etal2=mat('etal bleu', (0.25, 0.42, 0.55)), etal3=mat('etal ocre', (0.62, 0.52, 0.22)), noir=mat('trou', (0.02, 0.02, 0.02)),
@@ -428,18 +429,15 @@ for (x0, y0, x1, y1) in ((30, 150, 70, 152), (30, 226, 70, 228), (30, 150, 32, 2
 for k in range(8): cyl('Thermes colonne', 69, 154 + k * 10.3, 1.2, zt + 0.3, zt + 4.5, 8, M['temple'])
 rect('Thermes linteau', 67.5, 150, 70.5, 228, zt + 4.5, zt + 5.1, M['toit'])
 for py in (156, 192): rect('Thermes bassin', 35, py, 65, py + 30, zt + 0.3, zt + 0.42, M['eau'], C_EAU)
-# Hangar : les golems d'Elyra endormis + les créatures de Raban en cage
+# Hangar : les golems d'Elyra endormis, marques du corbeau de Grosbec (Bible 0b.7 quater)
 zh = LV['hangar']
 for (x0, y0, x1, y1) in ((556, 34, 650, 36), (648, 34, 650, 84), (556, 82, 650, 84), (556, 34, 558, 51), (556, 67, 558, 84)): rect('Hangar mur', x0, y0, x1, y1, zh - 1.5, zh + 10, M['bat'])
 rect('Hangar linteau', 556, 51, 558, 67, zh + 7, zh + 10, M['bat']); rect('Hangar toit', 554, 32, 652, 86, zh + 10, zh + 10.6, M['toit']); rect('Hangar sol', 556, 34, 650, 84, zh - 1.5, zh + 0.1, M['pave'])
 for i in range(6):
     x = 570 + i * 14
-    for gy in (42, 54):   # les golems d'Elyra endormis (Bible : Grosbec leur a peint son corbeau et les réveillera)
+    for gy in (40, 54, 68):
         cyl("Golem d'Elyra endormi corps", x, gy, 4.6, zh + 0.1, zh + 2.6, 10, M['golemE'], C_DIV, r_top=3.6); cyl("Golem d'Elyra endormi tete", x, gy, 2.0, zh + 2.6, zh + 3.4, 8, M['golemE'], C_DIV)
         box('Corbeau peint', x, gy + 4.2, 3, 0.4, zh + 1.4, zh + 2.2, 0, M['noir'], C_DIV)
-    box('Creature de Raban corps', x, 73, 9, 7, zh + 0.1, zh + 3.0, 0, M['golem'], C_DIV); box('Creature de Raban tete', x, 73, 4, 4, zh + 3.0, zh + 3.9, 0, M['golem'], C_DIV)
-for k in range(23): cyl('Cage barreau', 561 + k * 3.9, 65, .25, zh + 0.1, zh + 4.6, 5, M['pilier'], C_DIV)
-rect('Cage haut', 561, 64.6, 647, 65.4, zh + 4.6, zh + 4.8, M['pilier'], C_DIV)
 # Tour des guetteurs
 ztw = hz(615, 351)
 cyl('Tour socle rocheux', 615, 351, 24, ztw - 2.5, ztw + 2.5, 14, M['roche'], r_top=19)
@@ -488,11 +486,50 @@ for (ax, ay) in ((312, 566), (380, 578), (316, 604), (376, 612), (346, 640), (30
     x, y = gs(ax, ay, 345, 590, 1.85); z = hz(x, y)
     if 302 < x < 387 and 590 < y < 653: z = zt2 + 0.6
     cyl("Petit golem d'Elyra corps", x, y, 1.6, z, z + 1.5, 8, M['golemE'], C_DIV, r_top=1.2); cyl("Petit golem d'Elyra tete", x, y, .9, z + 1.5, z + 2.0, 8, M['golemE'], C_DIV)
-# Piliers
-for i, (px, py, lit) in enumerate(D['pillars']):
-    z = hz(px, py)
-    cyl(f'Pilier {i+1} socle', px, py, 15, z - 2, z + 0.6, 24, M['pilier']); cyl(f'Pilier {i+1}', px, py, 7, z + 0.6, z + 10, 12, M['pilier'], r_top=5.5)
-    crystal(f'Pilier {i+1} cristal', px, py, z + 10, 5, 4.5, M['allume'] if lit else M['pilier'])
+# Piliers géants qui portent la voûte (les 4 du plan + d'autres au loin) et cristaux géants
+def ceil_z(X, Y): return 62 - 74.8 * max(0.0, math.hypot(X, Y) / 180.0 - 0.55) ** 1.6
+def spike(name, X, Y, Z, r, h, material, collection, down=False, tilt=(0.0, 0.0)):
+    """cristal : pointe à 6 côtés ; (X, Y, Z) en mètres = le pied (ou l'attache au plafond si down)"""
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=r, radius2=r * 0.12, depth=h)
+    for v in bm.verts: v.co.z += h / 2
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.materials.append(material)
+    o = bpy.data.objects.new(name, me); o.location = (X, Y, Z); o.rotation_euler = ((math.pi if down else 0) + tilt[0], tilt[1], random.random() * 6.28); collection.objects.link(o); return o
+CXM = ['cx1', 'cx2', 'cx3', 'cx1', 'cx2']
+def cluster_up(name, px, py, z, size, collection=None):
+    rr = random.Random(int(px * 7 + py * 13))
+    for k in range(5):
+        a = k * 1.2566 + rr.uniform(-.3, .3); d = 0 if k == 0 else size * 0.22
+        h = size * (1.0 if k == 0 else rr.uniform(0.45, 0.8))
+        spike(name, wx(px) + math.cos(a) * d, wy(py) + math.sin(a) * d, z - 0.3, size * 0.16, h, M[CXM[(k + int(px)) % 5]], collection or C_DIV, tilt=(0 if k == 0 else math.sin(a) * 0.35, 0 if k == 0 else -math.cos(a) * 0.35))
+def cluster_down(name, X, Y, size, collection):
+    rr = random.Random(int(X * 3 + Y * 5)); zc0 = ceil_z(X, Y) + 2
+    for k in range(rr.randint(4, 7)):
+        a = rr.uniform(0, 6.28); d = 0 if k == 0 else rr.uniform(0.1, 0.35) * size
+        h = size * (1.0 if k == 0 else rr.uniform(0.35, 0.75))
+        spike(name, X + math.cos(a) * d, Y + math.sin(a) * d, zc0, size * 0.11, h, M[CXM[(k + int(abs(X))) % 5]], collection, down=True, tilt=(rr.uniform(-.12, .12), rr.uniform(-.12, .12)))
+def giant_pillar(name, px, py, lit, collection):
+    X, Y = wx(px), wy(py); z = hz(px, py); top = ceil_z(X, Y)
+    cyl(name + ' socle', px, py, 26, z - 2, z + 1.2, 28, M['marbre'], collection); cyl(name + ' base', px, py, 20, z + 1.2, z + 3.2, 28, M['marbre'], collection, r_top=15)
+    cyl(name + ' fut', px, py, 15, z + 3.2, top - 9, 28, M['marbre'], collection, r_top=13)
+    for zz in (z + 12, z + 24, z + 36): cyl(name + ' anneau', px, py, 16.5, zz, zz + 0.9, 28, M['marbre'], collection)
+    cyl(name + ' chapiteau', px, py, 13, top - 9, top + 4, 28, M['marbre'], collection, r_top=34)
+    for k in range(6):
+        a = k * math.pi / 3
+        spike(name + (' cristal allume' if lit else ' cristal eteint'), X + math.cos(a) * 3.6, Y + math.sin(a) * 3.6, z + 7.5, 0.55, 3.2, M['allume'] if lit else M['pilier'], collection, tilt=(math.sin(a) * 0.5, -math.cos(a) * 0.5))
+for i, (px, py, lit) in enumerate(D['pillars']): giant_pillar(f'Pilier de la voute {i+1}', px, py, lit, C_BAT)
+for i, (px, py) in enumerate([(-120, 120), (-150, 480), (100, -140), (420, -170), (800, 60), (830, 420), (780, 760), (380, 860), (60, 840), (-190, 760)]):
+    giant_pillar(f'Pilier de la voute au loin {i+1}', px, py, False, C_LOIN)
+# cristaux géants : au plafond (à la place des stalactites) et sur les fontaines, les places, le parvis
+rngc = random.Random(11)
+cluster_down('Cristal geant du plafond (centre)', -4.0, -6.0, 30.0, C_VOUTE)
+for k in range(34):
+    X, Y = rngc.uniform(-120, 120), rngc.uniform(-120, 120)
+    cluster_down('Cristal geant du plafond', X, Y, rngc.uniform(9, 20), C_VOUTE)
+fxb, fyb = gs(336, 52, 335, 55, 1.35)
+for (px, py, z, size) in [(530, 360, ze + 0.8, 5.0), (366, 434, zm + 0.9, 3.6), (fxb, fyb, zb + 0.9, 3.0), (108, 272, pond_level - 0.3, 4.2), (310, 555, zcour + 0.7, 3.4), (380, 555, zcour + 0.7, 3.4),
+                          (112, 226, za, 3.0), (168, 226, za, 3.0), (452, 150, zo + 0.3, 3.6), (566, 150, zo + 0.3, 3.6), (452, 218, zo + 0.3, 3.6), (566, 218, zo + 0.3, 3.6),
+                          (300, 588, zcour + 0.15, 3.8), (390, 588, zcour + 0.15, 3.8)]:
+    cluster_up('Cristal geant', px, py, z, size)
 
 # ---------- ville au loin (hors du quartier visité) ----------
 rng = random.Random(3); n = 0
@@ -519,12 +556,6 @@ for j in range(nv):
     for i in range(nv):
         a = j * (nv + 1) + i; fs.append((a, a + 1, a + nv + 2, a + nv + 1))
 add_mesh('Voute', vs, fs, M['voute'], C_VOUTE, smooth=True)
-for k in range(70):
-    x, y = rng.uniform(-200, 200), rng.uniform(-200, 200); r = rng.uniform(1.5, 4.5); L = rng.uniform(6, 20)
-    d = math.hypot(x / 180, y / 180); zc0 = 62 - 34 * max(0, d - 0.55) ** 1.6 * 2.2
-    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=r, radius2=0.05, depth=L)
-    me = bpy.data.meshes.new('Stalactite'); bm.to_mesh(me); bm.free(); me.materials.append(M['voute'])
-    o = bpy.data.objects.new('Stalactite', me); o.location = (x, y, zc0 - L / 2 + 2); o.rotation_euler = (math.pi, 0, 0); C_VOUTE.objects.link(o)
 
 # ---------- arrêts : une caméra panoramique par arrêt ----------
 NOMS = dict(b1='Belvedere', b2='Escalier du belvedere', w1="Chute d'eau", b4='Place du pont', a='Sortie de la Lyre', o="Pied de l'observatoire", v='Voie sacree haut',

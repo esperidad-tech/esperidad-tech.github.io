@@ -9617,3 +9617,117 @@ question ; le visage (il fait peur : un crâne de cristal qui sourit) ; la lente
   Fondateurs (les pendentifs, le laboratoire où le maire descend chaque matin et les lanternes sont déjà prévus).
 - **Le brancher dans l'enquête 10** : à la place de l'écran noir après le dernier GO (`bDernierGo`, `jeu/enquete10/src/index.html`) — pas fait,
   pas de go.
+
+### 18.52 La ville d'en bas à visiter « façon Myst » : les idées de Romain, le plan du quartier, la maquette 3D en blocs et les deux premiers essais de peinture (10 décembre, à la voix, jusqu'à 16 h 30) — IDÉES ET PRÉPARATION ; RIEN DANS LE JEU ; LA MÉTHODE MARCHE SUR UNE VUE ; IL RESTE 1,8 CRÉDIT HIGGSFIELD AVANT JANVIER
+
+Tout est parti de Nano Banana 3 (sorti le 8 décembre : il découpe une image en calques, détoure, agrandit jusqu'en 8K, retouche une seule zone,
+prend des images de référence) et de HappyWan (vidéo, sur le compte Higgsfield de Romain). Romain veut s'en servir pour **faire visiter la ville
+d'en bas comme dans Myst**. Étiquettes : [Romain] = son idée ou son choix ; [Proposé] = idée de Claude, pas validée ; [Proposé, accepté] ;
+[À voir] = pas tranché. **Rien ne se construit dans le jeu sans son go.** Les fichiers : `jeu/ville-d-en-bas/` (lire son `LISEZ-MOI.md`).
+
+**1. Des idées d'histoire, à placer dans les enquêtes 4 à 9 (chantier 2, § 18.23) — pas encore placées**
+- [Romain] Les héros vont voir Elyra **une première fois sans les lanternes**, et sans Grosbec.
+- [Romain] Elyra leur dit que **Grosbec ne doit pas trouver les lanternes**.
+- [Romain] **Un traître du camp** dit aux héros : « Surtout ne prenez pas les lanternes, ça affaiblira Elyra. » Puis il apporte lui-même les
+  lanternes à Grosbec, contre une récompense. Il en devient plus fort : un garde, **un mini-boss que les héros combattent à l'enquête 9**.
+- [À voir] Qui est ce traître, et comment ça se raccorde aux « deux lanternes perdues » du § 18.23.
+- **[Romain, 16 h 20] La ville n'est pas détruite** : « elle est nickel parce qu'elle est protégée, elle est sous terre. C'est juste qu'elle
+  est éteinte. Donc c'est sombre. » « On ne devrait pas faire trop de villes détruites », pour que ce soit plus impressionnant.
+- **[Romain, 16 h 17] Deux versions de la ville : une éteinte (sombre) et une éclairée.** « À la fin du jeu, on peut se repromener dans la
+  ville, mais tout éclairé. » On fait d'abord la version éclairée.
+
+**2. La visite [Romain]**
+- **Les quatre joueurs visitent en même temps**, chacun sur sa tablette. Quand l'un prend un objet, il le dit aux autres, et **un code le fait
+  disparaître chez eux**. Peu d'objets.
+- **Un code « bêtise »** peut déclencher quelque chose chez tout le monde, même un combat.
+- Des **vues presque à 360°**, en très grand (8K) pour pouvoir zoomer, avec un effet de relief ; des passages en vidéo entre certaines vues ;
+  des torches dans le noir ; des cristaux qui éclairent une salle ; une fenêtre découpée avec la rue derrière ; une lumière qu'on déplace.
+- **L'eau doit bouger** (Romain : « l'eau, elle est animée en général »). [Proposé] : l'image reste fixe, le code fait onduler les reflets
+  dans les zones d'eau découpées ; une petite vidéo en boucle seulement sur les cascades ; de la brume par le code.
+- Le temps passé n'est pas un problème ; ce qui compte, c'est le nombre d'images. **Plus petit ne veut pas dire moins d'images** (Romain :
+  « tu peux garder les explorations d'avant avec plein d'images »).
+- Les vieilles tablettes ne tiendront pas le 8K : prévoir des tailles plus petites [Romain l'a dit, rien de décidé].
+
+**3. Le style voulu [Romain, 16 h 15 → 16 h 21, après le premier essai de peinture]**
+- **Son image de référence** : `jeu/ville-d-en-bas/essais-peinture/reference-style-romain.jpg` (une de ses images Higgsfield du 27 novembre,
+  `hf_20261127_171728_4ff70657-…`). « C'est exactement ce genre d'esthétique que je veux. » « L'image de référence, elle était super. »
+  **La donner à chaque fois comme modèle de style.**
+- **Le premier essai (vieille pierre, lanternes, poussière) est refusé** : « des vieux bâtiments horribles, tout en pierre, pas du tout sexy ».
+- **Ce qu'il veut** : « **luxueux, splendide, merveilleux** », « **la ville rêvée** » ; des bâtiments « tout neufs, tout beaux, tout propres » ;
+  « tout en pierre blanche, **marbre**, **des colonnades partout** », **des dorures** ; **des cristaux géants** qui pendent de la voûte ; **de
+  gros piliers qui soutiennent la voûte** ; « des petites lueurs un petit peu de partout, des jolis effets d'éclairage » ; un rendu « un petit
+  peu en 3D », comme une cinématique de jeu.
+- **Très dense** : « il n'y a pas un seul espace qui n'est pas utilisé » ; « que chaque centimètre carré soit rempli de fleurs, de massifs ».
+- **Les pentes ne sont pas de la roche : ce sont des jardins**, « des massifs en espalier » (des terrasses plantées).
+- **Les couleurs des arbres de la maquette ne sont qu'un code** : il ne veut pas d'arbres violets ou bleus dans l'image finie.
+  [À voir] : le matin, il voulait la végétation desséchée en violet loin d'Elyra, verte près d'elle ; ce dégradé est encore dessiné sur le plan
+  (et les « maisons poussiéreuses » aussi). Avec une ville « nickel » et simplement éteinte, lui redemander ce qu'il en reste.
+
+**4. Le quartier visité : le plan (`jeu/ville-d-en-bas/plan/plan.html`, image « Brumeval quartier complet.png »)**
+- **Taille [Romain]** : « une zone réduite, genre 10 ou vingt mille mètres carrés, pas plus ». Le plan fait **125 m × 130 m (1,6 hectare)**. Le
+  reste de la capitale (12 km de large sur le plan d'ensemble) ne se voit que de loin.
+- **Le relief [Romain, validé pas à pas]** : pas symétrique, « vallonné », pas de très hautes falaises. Le **grand canal** est le point bas
+  (0 m), il traverse du haut à droite vers le bas à gauche, depuis une **chute d'eau** près du belvédère. **Le temple et la cour d'Elyra sont le
+  point le plus haut (+24 m), au fond, au milieu** (en bas du plan). À droite, une montagne : **l'observatoire sur son sommet (+21 m)**, puis on
+  redescend un peu vers la **place de l'Étoile, sur le col (+13 m)**, puis on remonte au temple. À gauche, **l'amphithéâtre (+11 m)**. Le
+  **belvédère** en haut (+18 m). Les jardins du Chaudron sont bas, près du canal (+2 m). De l'eau partout (le canal, six ruisseaux, des cascades).
+- **Les maisons [Romain]** : rangées, en rangées qui suivent la pente, sur des terrasses creusées dans la roche.
+- **Les quatre signes** : le Sage = **l'Observatoire (L'Œil)** ; le Barde = **l'Amphithéâtre (La Lyre)**, avec derrière le **parc de la Lyre**
+  (bassin, kiosque à musique, un ruisseau) [Romain : « derrière l'amphithéâtre, tu m'avais fait un parc, j'aimais bien l'idée »] ;
+  l'Alchimiste = **le Chaudron** : les serres, **des jardins seulement — potagers, vergers, jamais de champs cultivés** [Romain], et un
+  **grand laboratoire** [Romain : « il me manque un bâtiment important » ; le laboratoire : Proposé, accepté] ; le Pisteur = **la place de
+  l'Étoile**, et à côté **la tour des guetteurs**, avec la salle des cartes en haut et le dédale des pièges dessous [Romain : « la loge des
+  pisteurs, c'est pas terrible » ; la tour : Proposé, accepté ; « pas sur la place », à côté].
+- **Ce qu'on trouve dans un village [Romain : « il manque un grand marché, les équivalents qu'on trouve dans un village »]** : le **grand
+  marché** au bord du canal (étals, halle, four à pain, fontaine, ponton), une auberge, une forge, une **fonderie** (les moules des flèches de
+  lune), un moulin, un lavoir, des thermes, l'entrée d'une citerne, une **école des apprentis**, une maison du conseil, un **arsenal** (la
+  baliste du forgeron), un **atelier des golems**, un petit mémorial près du temple. Le belvédère est **plein de jardins** [Romain].
+- **Le hangar [Romain : « un hangar où on va voir tous les golems qui sont rangés »]** : c'est le **grand hangar où dorment les golems d'Elyra**
+  de la Bible (0b.7 quater, § 18.2 : ceux que Grosbec a peints de son corbeau et qu'il réveillera). Il est en haut à droite du plan : **trois
+  rangées de golems endormis, le corbeau peint sur chacun, et rien d'autre** [Romain, 16 h 07 : « seulement les golems, c'est bon »].
+  **⚠ Erreur de Claude à la voix (15 h 11), corrigée** : il avait dit que « les golems sont les créatures de Raban et l'armée d'Elyra des
+  automates », ce qui est faux ; une cage de créatures de Raban avait été ajoutée, elle est enlevée. Le mot « automate » n'est plus sur le plan.
+- **Les gros piliers qui portent la voûte [Romain, 16 h 18]** : les quatre « piliers » du plan (dont un allumé) sont maintenant, dans la
+  maquette, des colonnes géantes qui montent jusqu'à la voûte (une soixantaine de mètres), et il y en a dix autres au loin.
+  **Les cristaux géants [Romain]** : des grappes pendues à la voûte, et d'autres sur les fontaines, les places, le parvis.
+- **Aussi sur le plan** : le cratère (là où Raban a creusé), la voie sacrée en escaliers du belvédère à la cour.
+- **44 arrêts** (une vue à 360° chacun), reliés par 56 chemins. (Claude a annoncé 45 puis 46 à Romain : il avait mal compté.)
+- **Des grands bâtiments pour fermer la vue [Romain]** : « faire des bâtiments assez grands pour que ça cache un petit peu la vue à certains
+  endroits pour éviter d'avoir des incohérences ». Seuls quelques points hauts voient loin : le belvédère, l'observatoire, la tour des
+  guetteurs, le temple. Leurs vues sont à faire en premier, les autres doivent coller avec elles.
+- [À voir] Par où on entre dans le quartier (Proposé : par le passage de la rivière, près de la chute d'eau). Le quartier est plein : pour
+  ajouter un lieu, il faut en enlever un. **Romain trouve la maquette trop vide** (« tu as plein d'espaces qui sont vides ») : à densifier
+  (jardins, balustrades, fontaines, colonnades) avant de refaire les vues.
+
+**5. Comment on fabrique les images : la maquette 3D d'abord [Romain : « on va modéliser tout sur Blender en 3D » ; go : « je veux qu'on la
+lance tout de suite »]**
+- Romain a vu le risque lui-même : « ça va être compliqué pour Nano Banana », « on va avoir des incohérences partout ». La réponse : **on ne
+  demande jamais la ville d'un coup.** Le plan garde la logique ; une **maquette 3D en blocs** donne la place exacte de chaque chose ; pour
+  chaque arrêt on en tire **une image en blocs** ; Nano Banana 3 **peint par-dessus en gardant les formes**, avec l'image de référence de Romain
+  pour le style. Les grands repères (temple, observatoire, amphithéâtre, marché) seront faits une fois, seuls, comme modèles.
+- **Fait** : la maquette dans Blender (`jeu/ville-d-en-bas/maquette3d/Brumeval ville d en bas maquette.blend`, construite par `build.py` à
+  partir du plan) : le relief en terrasses, le canal et les ruisseaux, 139 maisons, jardins ou petites ruines, tous les grands lieux en volumes
+  simples, les piliers de la voûte, les cristaux géants, la ville au loin, la voûte, **une caméra à 360° par arrêt**. Romain a Blender ouvert
+  chez lui : la conversation n'a pas pu se relier à son ordinateur, il ouvre le fichier lui-même (ou la copie `.glb`).
+- **Les couleurs de la maquette sont un code** : boîtes beiges = bâtiments ; sol vert pâle = jardins en terrasses ; boules vert foncé = arbres ;
+  pointes turquoise, violettes, ambre = cristaux géants ; colonnes gris clair = piliers de la voûte ; bleu = eau.
+- **Deux essais de peinture, sur la vue du belvédère vers le temple** (`essais-peinture/`, les textes exacts dans `essais-peinture/LISEZ-MOI.md`) :
+  **essai 1** (0,5 crédit, 1K, sans référence) : les formes sont restées en place, mais le style « vieille pierre » est refusé ;
+  **essai 2** (0,5 crédit, 1K, la maquette + l'image de référence) : marbre blanc, dorures, colonnades, cristaux, jardins en terrasses, de
+  vrais arbres, plus un coin vide — et les bâtiments, le temple, les piliers et le canal sont restés à la place de la maquette. Montré à Romain
+  à 16 h 25 ; **son avis n'est pas encore connu.**
+- **Pas encore prouvé** : que deux vues voisines montrent la même maison de la même façon (l'essai à faire, 1 crédit) ; que ça marche sur une
+  vue à 360° (peut-être peindre par morceaux) ; il rend une image un peu plus grande que demandée (à recaler) ; la carte de profondeur ne lui
+  sert pas (elle servira au jeu pour l'effet de relief).
+- **Les 44 vues à 360° en blocs** : 31 calculées sur une maquette plus ancienne, puis arrêtées et pas gardées — à refaire quand la maquette
+  sera densifiée (`render_pano.py ALL 2048 12 panoramas`, environ 1 h).
+- **Pas fait** : la version éteinte ; l'essai de deux vues voisines ; les intérieurs ; le texte définitif pour Nano Banana 3.
+
+**6. Ce que ça coûterait [estimation de Claude, prix Higgsfield du 10 décembre]**
+- Nano Banana 3 : **0,5 crédit en 1K (vérifié deux fois)**, 0,75 en 2K, 2 en 4K, 6,25 en 8K ; environ 8,5 crédits par vue finie (3 essais en
+  2K, puis le 8K). HappyWan : 8 crédits les 2 secondes en 1080p.
+- 44 vues : environ 375 crédits ; les variantes (un objet pris, un cristal allumé) : environ 100 ; une vingtaine de passages en vidéo : environ
+  160 (les autres passages : un zoom et un fondu faits par le jeu, gratuits). **En tout : environ 650 crédits pour une version**, donc à peu
+  près le double pour la version éteinte et la version éclairée (moins si la version éteinte se tire de l'éclairée par retouche).
+- Romain avait 2,8 crédits le 10 décembre ; **il lui en reste 1,8**. Les suivants en janvier. Il règle les choses ainsi : « d'abord on en parle
+  et après tu lances le truc ».
