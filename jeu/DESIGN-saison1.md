@@ -9839,6 +9839,20 @@ lance tout de suite »]**
 - **⚠ SHARP d'Apple est exclu** : [Romain, 18 h 38] « vas-y, essaye ». [Claude] la licence du modèle le réserve à la recherche (pas d'usage
   commercial, pas dans un produit) : pas lancé, **à ne pas utiliser pour le jeu, qui doit être vendu**. De même, seul le modèle « small » de Depth
   Anything V2 est libre pour un jeu vendu.
+- **Du vrai décor net derrière les objets (19 h 12), même adresse** : [Romain] « quand on décale, on voit l'arrière de l'image flou… t'as pas pu
+  faire un truc net ? », puis « vas-y, tente pour voir ce que ça donne ». [Claude] une image demandée à Google (la même peinture sans les cristaux
+  pendus, le phare et le grand arbre, environ 4 centimes) + l'image que Romain avait fait retoucher : la page met ce vrai décor à la place du
+  flou sur 58 % de la zone cachée ; ailleurs, encore du flou. [Romain] « sur l'iPhone, il revient automatiquement » → la vue revient au centre
+  quand on lâche ; **« le petit mouvement automatique, pour l'instant, on le fait pas. Ça peut donner la nausée »** → retiré. Pas vu par Romain.
+- **⭐ La visite « comme dans Riven » : deux vues qui s'enchaînent (19 h 20)** — page hors du jeu : https://claude.ai/artifact/U3qsH7QETtruznTmbyE6V7.
+  [Romain] « 360, je pense que c'est trop. Ce serait plus avoir un 180 » ; « si tu cliques sur le côté, tu tournes la tête, mais c'est le
+  chargement d'une autre image » ; **« à chaque fois qu'on avance, on voit le chemin, on voit là où on va cliquer »** ; « modéliser tout ça en 3D,
+  c'est impossible, on est d'accord ? » ; il demande « un enchaînement de 2 vues… juste pour tester quand on clique, l'avancée ». [Claude] fait :
+  un escalier entre les arrêts `b4`, `v` et `e` ; les deux vues peintes chez Google (deux images, environ 9 centimes) ; un rond jaune posé sur
+  les marches, à l'endroit de l'arrêt suivant (calculé dans la maquette) ; on le touche, on avance ; bouton « Retour » ; relief sur chaque vue.
+  **Défaut : le tiers gauche de la vue 2 est une copie de la vue 1** (Google a recopié la vue donnée en modèle) : le point dur des vues
+  voisines n'est pas réglé. [Proposé à la voix, pas tranché] trois images par arrêt (gauche, face, droite), soit 132 images. Avis de Romain pas
+  encore connu. Détail : `essais-peinture/LISEZ-MOI.md` (essai 7). Dépensé par Claude sur la clé Google ce jour : 4 images, environ 17 centimes.
 - **Les sources sont publiques sur GitHub** [Romain] : « on peut me piquer mon travail ». [Claude] oui : mettre les sources dans un dépôt privé (gratuit)
   et ne laisser en public que le jeu à jouer ; le jeu lui-même reste copiable tant qu'il tourne dans un navigateur. [Romain] **« on fera ça plus
   tard… pour l'instant je suis pas assez connu »** : à faire avant la première pub ou la première vente.

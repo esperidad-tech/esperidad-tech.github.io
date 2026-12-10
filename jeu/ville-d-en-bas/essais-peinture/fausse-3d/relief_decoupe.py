@@ -1,29 +1,34 @@
 # Prépare une vue en relief « découpée » à partir d'UNE image peinte (profondeur : Depth Anything V2 « small », Apache 2.0).
 # Les objets proches sont DÉCOUPÉS au point près et bougent d'un bloc, sans s'étirer ; derrière eux, un fond prolongé (flou).
-#   python3 relief_decoupe.py <image> <dossier de sortie> [modele.onnx] [profondeur_brute.npy]
+#   python3 relief_decoupe.py <image> <dossier de sortie> [--modele modele.onnx] [--profondeur brute.npy] [--fonds image_sans_objets_1 image_sans_objets_2 ...]
 # Sorties : ville.jpg, fond.jpg (le lointain prolongé sous les objets proches), decoupe.png (blanc = bord d'un objet proche, découpé net),
 #           noeuds.png (une couleur par coin de la grille NX x NY : rouge = profondeur de l'image, 0 = « bord, à ne pas dessiner ici » ;
 #                       vert = profondeur des bords découpés ; bleu = profondeur du fond)
-import sys, os, numpy as np, cv2
+import sys, os, argparse, numpy as np, cv2
 from PIL import Image
 from scipy import ndimage as ndi
 from skimage.morphology import area_closing, area_opening
-src, out = sys.argv[1], sys.argv[2]
-modele = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] != '-' else os.path.dirname(os.path.abspath(__file__)) + '/da2-small.onnx'
+ap = argparse.ArgumentParser()
+ap.add_argument('image'); ap.add_argument('sortie')
+ap.add_argument('--modele', default=os.path.dirname(os.path.abspath(__file__)) + '/da2-small.onnx')
+ap.add_argument('--profondeur', help='la profondeur brute déjà calculée (.npy), pour ne pas la recalculer')
+ap.add_argument('--fonds', nargs='*', default=[], help="la MÊME image repeinte sans certains objets proches (même cadrage) : sert à mettre du net derrière eux")
+arg = ap.parse_args(); src, out = arg.image, arg.sortie
 NX, NY = 384, 216
 SAUT = 0.06         # à partir de quel saut de profondeur on découpe
 BORD = 9            # demi-largeur (en points) de la bande autour d'un bord où c'est la découpe qui décide
 os.makedirs(out, exist_ok=True)
 im = Image.open(src).convert('RGB'); W, H = im.size; O = np.asarray(im).astype(np.float32)
-if len(sys.argv) > 4: d = np.load(sys.argv[4])
-else:
+_s = []
+def profondeur(img):                                           # Depth Anything V2 « small » : blanc (1) = près
     import onnxruntime as ort
+    if not _s: _s.append(ort.InferenceSession(arg.modele, providers=['CPUExecutionProvider']))
     w, h = round(W / 14) * 14, round(H / 14) * 14
-    x = np.asarray(im.resize((w, h), Image.BICUBIC)).astype(np.float32) / 255
+    x = np.asarray(img.resize((w, h), Image.BICUBIC)).astype(np.float32) / 255
     x = ((x - [0.485, 0.456, 0.406]) / [0.229, 0.224, 0.225]).transpose(2, 0, 1)[None].astype(np.float32)
-    s = ort.InferenceSession(modele, providers=['CPUExecutionProvider'])
-    d = s.run(None, {s.get_inputs()[0].name: x})[0].squeeze(); d = (d - d.min()) / (d.max() - d.min())
-    d = np.asarray(Image.fromarray((d * 65535).astype(np.uint16)).resize((W, H), Image.BICUBIC)).astype(np.float32) / 65535
+    z = _s[0].run(None, {_s[0].get_inputs()[0].name: x})[0].squeeze(); z = (z - z.min()) / (z.max() - z.min())
+    return np.asarray(Image.fromarray((z * 65535).astype(np.uint16)).resize((W, H), Image.BICUBIC)).astype(np.float32) / 65535
+d = np.load(arg.profondeur) if arg.profondeur else profondeur(im)
 mx = lambda a, k: cv2.dilate(a, np.ones((k, k), np.uint8)); mn = lambda a, k: cv2.erode(a, np.ones((k, k), np.uint8))
 
 # 1. Des bords NETS, mais seulement aux VRAIS bords (là où la profondeur saute d'un coup ; une pente régulière n'est pas touchée) :
@@ -94,6 +99,27 @@ fond = O.copy(); fait = ~ndi.binary_dilation(cache, iterations=1)
 for sg in (1.5, 3, 6, 12, 24, 48, 96):
     wgt = cv2.GaussianBlur(connu.astype(np.float32), (0, 0), sg); c = cv2.GaussianBlur(O * connu[..., None], (0, 0), sg)
     ok = (wgt > 0.03) & ~fait; fond[ok] = c[ok] / wgt[ok][:, None]; fait |= ok
+
+# 7 bis. Si on a la même image REPEINTE SANS certains objets proches (--fonds), on met ce vrai décor, net, à la place du flou, partout où
+#    l'image repeinte montre bien du lointain (sa profondeur à elle est nettement plus loin que l'objet, et proche de celle attendue derrière lui).
+net = np.zeros((H, W), bool)
+if arg.fonds:
+    meilleur = np.full((H, W), 9.0, np.float32); choix = np.full((H, W), -1, np.int32); P = []
+    zone = ndi.binary_dilation(cache, iterations=1)
+    for k, f in enumerate(arg.fonds):
+        pi = Image.open(f).convert('RGB').resize((W, H), Image.LANCZOS); Pk = np.asarray(pi).astype(np.float32); P.append(Pk); dk = profondeur(pi)
+        pareil = (cv2.GaussianBlur(np.abs(Pk - O).mean(2), (0, 0), 2) < 10) & ~zone       # là où rien n'a changé : sert à mettre les deux profondeurs à la même échelle
+        ca, cb = np.polyfit(dk[pareil][::7], d[pareil][::7], 1); dk = cv2.GaussianBlur(ca * dk + cb, (0, 0), 1.5)
+        ecart = np.abs(dk - lo)
+        change = cv2.GaussianBlur(np.abs(Pk - O).mean(2), (0, 0), 3) > 12                 # l'objet a vraiment été enlevé ici (l'image n'est plus la même)
+        bon = N & change & (dk < ds - np.maximum(0.5 * saut, 0.05)) & (ecart < 0.22)
+        bon = ndi.binary_dilation(ndi.binary_opening(bon, iterations=2), iterations=5) & zone
+        mieux = bon & (ecart < meilleur); meilleur[mieux] = ecart[mieux]; choix[mieux] = k
+        print('fond repeint', os.path.basename(f), ': echelle %.2f %+.2f, utilisable sur %.1f %% de la zone cachee' % (ca, cb, 100 * bon.sum() / max(1, zone.sum())))
+    for k, Pk in enumerate(P):
+        m = ndi.binary_closing(choix == k, iterations=2); w8 = (cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.2) * zone)[..., None]
+        fond = fond * (1 - w8) + Pk * w8; net |= m
+    print('zone cachee : %.1f %% en vrai decor net, le reste en flou' % (100 * (net & zone).sum() / max(1, zone.sum())))
 
 # 8. Les coins de la grille (au plus proche, sans mélange : un bord reste un bord).
 yy = np.clip(np.round(np.arange(NY + 1) * H / NY).astype(int), 0, H - 1); xx = np.clip(np.round(np.arange(NX + 1) * W / NX).astype(int), 0, W - 1)

@@ -1,0 +1,20 @@
+Three input images.
+IMAGE 1 is a simple 3D blockout seen at eye level by a visitor standing at the foot of a stairway: it fixes the camera, the layout and every volume.
+IMAGE 2 is the STYLE REFERENCE: take from it the architecture, the materials, the richness, the lighting and the rendering quality, but NOT its layout.
+IMAGE 3 is a wide view of the SAME city seen from a high terrace: the place shown in image 1 is one of its stairways. Take from it the look of the buildings, gardens, lanterns and crystals, but NOT its layout.
+
+Task: render image 1 as a finished picture, in exactly the style of images 2 and 3, fully lit.
+
+KEEP FROM IMAGE 1 (do not move, remove, resize or add anything): the camera and framing; the paved stairway in the centre that climbs away from the viewer, with every flight of steps and every landing exactly where it is; the low marble walls and balustrades along it; every lantern post, at its position and height; every tree, at its position and size; the building walls on the left and on the right; the buildings and domes in the distance. Do NOT add any building, dome, tower, bridge, staircase, statue or fountain that is not in image 1.
+
+THE STAIRWAY IS THE WAY THE VISITOR WALKS: it must stay clearly visible, wide, clean and completely EMPTY from the bottom of the picture up to the far landing. Nothing stands on the steps: no pot, no statue, no plant, no object. Steps of white marble with a thin gold edge.
+
+COLOUR CODE OF IMAGE 1 (codes only, never paint them literally): beige boxes and tall beige walls = marble buildings with arcades, windows and cornices. White = marble (columns, balustrades, low walls, planters). Dark blue = slate roofs and domes. Gold = gilding. Light green ground = gardens. DARK GREEN on slopes and walls = small hanging gardens carved into the slope, tier upon tier, held by low white marble walls: never bare rock, never an empty wall. Green balls on brown trunks = trees. Green cones = cypresses. Rounded green masses on the ground = clipped shrubs and flowering bushes. Small pink blocks = flower beds. Turquoise, violet and amber spikes = luminous crystals. Pale yellow glowing shapes on white posts = crystal lanterns on carved marble posts (keep each lantern small and elegant, on its post). Light beige slabs = the paved stairway and its landings. Flat grey at the top = the dark rock ceiling of the cavern, far above.
+
+STYLE (from images 2 and 3): the dream city, extremely luxurious, splendid, marvellous, breathtaking. Everything brand new, pristine and perfectly clean: gleaming white marble, gold leaf and gilded ornaments, colonnades, arches, carved cornices, pediments, balustrades, golden doors, elegant domes. The crystals glow from inside in turquoise, violet and amber; the crystal lanterns give a warm golden light. A polished, slightly 3D-rendered look.
+
+TREES: every tree is different, with different species, shapes and foliage colours (round, weeping, flowering in pink and white, golden, deep green, blue-green, orange and lemon trees with fruit), but each tree keeps the position and size it has in image 1.
+
+DENSITY: extremely dense, not one empty surface anywhere EXCEPT the stairway and its landings. Every wall, ledge and patch of ground beside the stairway is filled with flower beds, planters, climbing flowers and small crystal lanterns.
+
+Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is fully lit and alive with light. Eye-level view of a visitor walking up. No people, no text, no ruins, no dust, no damage.

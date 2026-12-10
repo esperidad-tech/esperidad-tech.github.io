@@ -134,6 +134,54 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
 - Les images des essais 4 et 5 montrent l'ancien haut de colline (parvis de 20 m × 11 m, sans les bâtiments de côté).
 - Le texte `essai5-texte-a-donner.txt` reste bon pour cette vue, à compléter : les deux pavillons tournés à 45°, les deux grands escaliers, les deux rotondes.
 
+## Essai 7 — DEUX VUES QUI S'ENCHAÎNENT, comme dans Riven (10 décembre, 19 h 20) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/U3qsH7QETtruznTmbyE6V7
+- **Demandé par Romain** (19 h 05, à la voix) : « en parallèle, est-ce que tu peux lancer une autre vue ? » ; « une vue où on voit un chemin » ;
+  **« comme dans Riven, à chaque fois qu'on avance, on voit le chemin, on voit là où on va cliquer »** ; « un enchaînement de 2 vues », « juste
+  pour tester quand on clique, l'avancée ».
+- **Les deux vues** : un escalier entre trois arrêts du plan qui se suivent, `b4` → `v` → `e` (18,7 m puis 18,6 m). Vue 1 : de `b4`, on regarde
+  vers `v` ; vue 2 : de `v`, on regarde vers `e`. Choisies sur des aperçus rapides de 15 trajets (beaucoup sont bouchés par un mur ou une
+  terrasse ; **`s1` et `s4` donnent une image noire : ces arrêts sont à l'intérieur d'un volume depuis l'agrandissement du temple, à corriger**).
+- **Comment** : `maquette3d/render_enchainement.py <largeur> <échantillons> <dossier> A:B [A:B ...]` place la caméra à l'arrêt A, à hauteur d'yeux,
+  tournée vers l'arrêt B, rend l'image en blocs et écrit une ligne `POINT` : où tombe l'arrêt B dans l'image (ici x 50 %, y 56 %). **C'est là
+  que la page pose le rond jaune** : l'endroit où cliquer se calcule tout seul dans la maquette. 4 s par aperçu (640, 5 échantillons), 1 min par vue
+  en 1344 (18 échantillons).
+- **Peintes par Nano Banana 3 chez Google** (deux images en 1K, environ 9 centimes sur la clé de Romain) : `essai7-texte-vue1.txt` (la vue en
+  blocs + l'image de référence de Romain + l'essai 2 pour l'allure de la ville) et `essai7-texte-vue2.txt` (les mêmes + **la vue 1 peinte**, pour
+  que l'escalier, les lanternes et les murs soient les mêmes). Le texte demande un escalier bien visible et **vide** (« le chemin du visiteur »).
+  Résultats : `essai7-enchainement-vue1-peint.jpg`, `…vue2-peint.jpg` (les blocs : `…-blocs.jpg`).
+- **Ce que ça donne** : les deux vues sont belles, l'escalier et les lanternes sont bien les mêmes de l'une à l'autre. **⚠ Défaut : dans la vue 2,
+  tout le tiers gauche est une COPIE de la vue 1** (le jardin en terrasses, l'oranger, le pilastre du bas) au lieu de suivre la maquette : Google
+  a recopié l'image donnée en modèle. C'est le point dur prévu (« deux vues voisines qui collent ») : pas réglé. Pistes : ne donner la vue
+  précédente qu'en petit ou recadrée, ou donner à sa place une planche des éléments (lanterne, balustrade, marches).
+- **La page** (`enchainement/index.html`, avec `vue1/` et `vue2/` fabriqués par `fausse-3d/relief_decoupe.py`) : on touche le rond jaune (il bat)
+  → la vue quittée grossit vers le rond et s'efface, la suivante arrive ; bouton jaune « ← Retour » ; chaque vue bouge en relief quand on glisse
+  et revient au centre quand on lâche. Essayée ici dans un navigateur (aller, retour, largeur de téléphone) : ça marche. **Pas essayée sur iPhone
+  ni tablette. Avis de Romain pas encore connu.** Par endroits, de petits traits clairs au bord d'une découpe (balustrade de droite).
+- **Dit par Romain à la voix le même soir, à garder** : « 360, je pense que c'est trop. Ce serait plus avoir un 180 » ; dans Riven, « si tu
+  cliques sur le côté, tu tournes la tête, mais c'est le chargement d'une autre image » ; « modéliser tout ça en 3D, c'est impossible, on est
+  d'accord ? ». Proposé à la voix, **pas tranché** : trois images par arrêt (gauche, face, droite) et un bouton retour, soit 132 images.
+  Sa question : peut-on faire le relief sur toutes les images, vite ? Oui : 15 secondes par image, sans rien payer, à la chaîne ; le décor net
+  derrière les objets (ci-dessous) coûte en plus une image chez Google par vue.
+
+## Du vrai décor NET derrière les objets, et le retour au centre (10 décembre, 19 h 12) — EN LIGNE, même adresse que le relief : https://claude.ai/artifact/D1AziMQ5ZpKL366L1DsMZz
+- **Demandé par Romain** (à la voix) : « quand on décale, on voit l'arrière de l'image flou. Pourquoi c'est flou ? T'as pas pu faire un truc
+  net ? » ; à la proposition de faire peindre ce qui est caché (une image chez Google) : **« vas-y, tente pour voir ce que ça donne »**.
+- **Fait** : une image demandée à Nano Banana 3 (1K, environ 4 centimes) : la même peinture **sans les cristaux pendus, sans le phare, sans le
+  grand arbre** (`fausse-3d/texte-fond-sans-objets.txt` → `fausse-3d/fond-repeint-sans-cristaux-phare-arbre.jpg`). Très bon : le reste de l'image
+  n'a presque pas bougé, la façade continue derrière le phare, la voûte derrière les cristaux. Pour le bâtiment de droite, on reprend l'image
+  que Romain avait fait retoucher lui-même (`fausse-3d-calques/origine/8-derriere-le-premier-plan.jpg`).
+- **Comment l'outil s'en sert** : `relief_decoupe.py <image> <dossier> --fonds <image sans objets 1> <image sans objets 2> ...`. Pour chaque point
+  caché, il prend l'image repeinte seulement si l'objet y a vraiment été enlevé (l'image a changé, et sa profondeur, recalculée, est celle du
+  lointain attendu) ; sinon il garde le flou. Ici **58 % de la zone cachée est en vrai décor net** ; le reste (bâtiments de gauche, piliers,
+  petites maisons du milieu) est encore en flou. Une seule image repeinte ne peut pas tout enlever : ce qui est derrière le phare n'est pas ce
+  qui est derrière le bâtiment qui porte le phare.
+- **Le mouvement** : Romain, 18 h 56 – 19 h : « sur l'iPhone, quand on se déplace, il revient automatiquement » → **dès qu'on lâche, la vue
+  revient toute seule au centre** (l'image exacte). **« Le petit mouvement automatique, pour l'instant, on le fait pas. Ça peut donner la nausée »**
+  → le balancement tout seul est retiré de la page.
+- **Vérifié ici** (navigateur, relief à fond) : derrière les cristaux et le phare, plus de brouillard flou. **Pas vu par Romain.**
+- **Dépensé par Claude sur la clé Google de Romain le 10 décembre : 4 images en 1K** (18 h 32 la carte des distances ; 19 h 07 le fond sans
+  objets ; 19 h 13 et 19 h 14 les deux vues de l'essai 7), environ 17 centimes, chaque fois après son oui ou sa demande. Son solde n'a pas été relu.
+
 ## Le relief « découpé » : les objets proches bougent d'un bloc (10 décembre, 19 h 05) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/D1AziMQ5ZpKL366L1DsMZz
 - **Les avis de Romain sur la version de 18 h 45** (à la voix) : d'abord **« là, c'est merveilleux »**, puis, en comparant avec son iPhone et en
   poussant le relief à fond : **« sur iPhone, les bâtiments sont découpés, vraiment découpés, ils sont pas déformés quand on bouge de droite à

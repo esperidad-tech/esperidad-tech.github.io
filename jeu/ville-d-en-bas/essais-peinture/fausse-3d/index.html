@@ -1,5 +1,5 @@
 <title>Belvédère en relief</title>
-<meta name="claude:search" content="Essai de fausse 3D pour le jeu Les Enquêteurs de Brumeval. Une image peinte de la ville d'en bas, vue du belvédère, qui bouge en relief quand on glisse le doigt ou la souris : les objets proches sont découpés et bougent d'un bloc, avec un fond prolongé derrière eux. Un curseur règle la force du relief et un bouton montre la carte de profondeur. Effet de parallaxe.">
+<meta name="claude:search" content="Essai de fausse 3D pour le jeu Les Enquêteurs de Brumeval. Une image peinte de la ville d'en bas, vue du belvédère, qui bouge en relief quand on glisse le doigt ou la souris : les objets proches sont découpés et bougent d'un bloc, avec, derrière eux, un vrai décor repeint là où c'est possible et un fond flou ailleurs. Quand on lâche, la vue revient au centre. Un curseur règle la force du relief et un bouton montre la carte de profondeur. Effet de parallaxe.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Une seule image plein cadre, sombre comme la caverne ; les réglages en une ligne dessous. */
@@ -28,7 +28,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--texte);outline-
   <!-- l'image plate, dessous : c'est elle qu'on voit tant que le relief n'est pas prêt, ou si l'appareil ne sait pas le faire -->
   <img src="ville.jpg" alt="La ville d'en bas vue du belvédère">
   <canvas id="c" width="1344" height="756" aria-label="La même vue, en relief"></canvas>
-  <div class="note" id="note">Glisse sur l'image</div>
+  <div class="note" id="note">Glisse sur l'image, puis lâche</div>
 </div>
 <div class="bas">
   <label for="force">Relief <input id="force" type="range" min="0" max="100" value="40"></label>
@@ -80,9 +80,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--texte);outline-
     if(bord){gl.enable(gl.BLEND);gl.depthFunc(gl.LEQUAL)}else{gl.disable(gl.BLEND);gl.depthFunc(gl.LESS)}
     gl.drawArrays(gl.TRIANGLES,0,g.n)}
 
-  var cible=[0,0],pos=[0,0],dernier=-9999,carte=0,calme=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cible=[0,0],pos=[0,0],carte=0;
   function vers(e){var r=vue.getBoundingClientRect();cible=[((e.clientX-r.left)/r.width-.5)*2,((e.clientY-r.top)/r.height-.5)*2];
-    cible[0]=Math.max(-1,Math.min(1,cible[0]));cible[1]=Math.max(-1,Math.min(1,cible[1]));dernier=performance.now();note.classList.add('vu')}
+    cible[0]=Math.max(-1,Math.min(1,cible[0]));cible[1]=Math.max(-1,Math.min(1,cible[1]));note.classList.add('vu')}
+  // dès qu'on lâche (ou qu'on sort de l'image), la vue revient toute seule au centre, sur l'image exacte ; rien ne bouge tout seul
+  function centre(){cible=[0,0]}
+  vue.addEventListener('pointerup',centre);vue.addEventListener('pointercancel',centre);vue.addEventListener('pointerleave',centre);
   vue.addEventListener('pointermove',vers);vue.addEventListener('pointerdown',function(e){try{vue.setPointerCapture(e.pointerId)}catch(_){ }vers(e)});
   voir.addEventListener('click',function(){carte=carte?0:1;voir.textContent=carte?'Image':'Profondeur'});
 
@@ -93,10 +96,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--texte);outline-
     var gFond=grille(px,NX,NY,2,function(){return true}),
         gImage=grille(px,NX,NY,0,function(a,b,c){return a>0&&b>0&&c>0}),
         gBords=grille(px,NX,NY,1,function(a,b,c){return !(a>0&&b>0&&c>0)});
-    function dessine(t){
-      var seul=t-dernier>2500&&!calme;                          // personne ne touche : l'image se balance toute seule, lentement
-      var cx=seul?Math.sin(t/2300)*.75:cible[0],cy=seul?Math.cos(t/3100)*.35:cible[1];
-      pos[0]+=(cx-pos[0])*.08;pos[1]+=(cy-pos[1])*.08;
+    function dessine(){
+      pos[0]+=(cible[0]-pos[0])*.08;pos[1]+=(cible[1]-pos[1])*.08;
       var f=force.value/100*.06;
       gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.04,.05,.08,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.uniform2f(uDec,-pos[0]*f,-pos[1]*f*.6);gl.uniform1f(uZoom,1+f*1.25);gl.uniform1f(uCarte,carte);
