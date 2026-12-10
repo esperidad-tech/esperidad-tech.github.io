@@ -476,6 +476,263 @@ for (s1, s2), P in GE_CHEMINS.items():
 PTS = np.concatenate([p['pts'] for p in PATHS])      # tous les points des chemins : rien ne doit s'y poser
 if GRAND_ESCALIER: ge_poser_terrain()
 
+# ---------- LES ENTRÉES : une porte à chaque bâtiment, et un petit chemin (une venelle) de la porte jusqu'à un chemin de la ville ----------
+# Romain, 10 décembre, 22 h 51 : « tu vas faire en sorte que chaque bâtiment ait une entrée avec un chemin pour y aller depuis un escalier » (ses règles 8 et 9).
+# Pour chaque maison et chaque grand bâtiment : on essaie ses quatre côtés ; la venelle part de la porte (un petit palier), va tout droit jusqu'à un endroit PLAT
+# d'un chemin (un palier, un arrêt, une allée en pente douce — jamais au milieu d'une volée de marches), sans traverser une autre maison, une place, le canal
+# ni un autre chemin. Elle suit les mêmes règles que les autres chemins (reg_profil) : marches de 16 cm, paliers, 35° au plus. La porte est posée à la hauteur
+# du sol devant la maison, un peu plus haut ou plus bas s'il le faut pour que la venelle tienne dans les règles. Une maison qu'on ne peut pas relier est retirée.
+ENTREES = True
+def ground_minmax(cx, cy, w, d, rot=0.0):
+    c, s = math.cos(rot), math.sin(rot); hs = []
+    for (u, v) in ((-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5), (0, 0), (0, -.5), (0, .5), (-.5, 0), (.5, 0)):
+        hs.append(hz(cx + u * w * c - v * d * s, cy + u * w * s + v * d * c))
+    return min(hs), max(hs)
+# ruelles libres : aucun bloc sur un arrêt ou sur une allée
+def clear_lot(x, y, a, hw=14.0, hd=11.0, margin=6.0):
+    c, s = math.cos(a), math.sin(a)
+    for it in range(20):
+        dx = PTS[:, 0] - x; dy = PTS[:, 1] - y
+        u = dx * c + dy * s; v = -dx * s + dy * c
+        inside = (np.abs(u) < hw + margin) & (np.abs(v) < hd + margin)
+        if not inside.any():
+            if dist1(CANAL_IN, x, y) < 25: return None
+            return x, y
+        k = int(np.argmin(np.where(inside, dx * dx + dy * dy, 1e9)))
+        ex, ey = -dx[k], -dy[k]; L = math.hypot(ex, ey)
+        if L < 0.5: ex, ey, L = -s, c, 1.0
+        x += ex / L * 2.0; y += ey / L * 2.0
+    return None
+moved = dropped = n_rec = n_pente = 0; LOTS = []
+TEMPLE_REC = [(285, 507, 120, 219), (250, 518, 35, 130), (405, 540, 57, 165)]      # le parvis et le temple, la terrasse ouest, la terrasse est : leurs murs sont hauts
+for (x, y, a, kind, t, v) in D['lots']:
+    q = clear_lot(x, y, a)
+    if q is None: dropped += 1; continue
+    # une maison poussée ne doit pas finir à cheval sur une place ou une terrasse (elle deviendrait une tour posée sur le mur)
+    c_, s_ = math.cos(a), math.sin(a); coins = [(q[0] + u * c_ - w_ * s_, q[1] + u * s_ + w_ * c_) for (u, w_) in ((-14, -11), (14, -11), (14, 11), (-14, 11), (0, 0), (0, -11), (0, 11), (-14, 0), (14, 0))]
+    if any(rx - 3 < px < rx + rw + 3 and ry - 3 < py < ry + rh + 3 for (px, py) in coins for (rx, ry, rw, rh) in TEMPLE_REC): dropped += 1; n_rec += 1; continue
+    if any(in_ge_zone(px, py, 3.0) for (px, py) in coins): dropped += 1; n_rec += 1; continue      # rien à cheval sur le grand escalier
+    lo_, hi_ = ground_minmax(q[0], q[1], 28, 22, a)
+    if hi_ - lo_ > 13.0: dropped += 1; n_pente += 1; continue
+    if abs(q[0] - x) + abs(q[1] - y) > 0.1: moved += 1
+    LOTS.append((q[0], q[1], a, kind, t, v))
+print('maisons deplacees', moved, 'retirees', dropped, '(dont sur les murs du temple', n_rec, ', a cheval sur un mur', n_pente, ') gardees', len(LOTS))
+
+# les grands bâtiments à colonnade : (nom, x0, y0, x1, y1, côté de la colonnade voulu par le plan ou None)
+BATS = [('Auberge', 272, 211, 328, 247, None), ('Forge', 367, 91, 409, 122, None), ('Fonderie', 261, 130, 311, 162, None), ('Moulin', 278, 369, 312, 395, 'o'),
+        ('Ecole des apprentis', 578, 522, 620, 550, None), ('Maison du conseil', 459, 293, 505, 324, 's'), ('Atelier des golems', 584, 97, 651, 131, 's'),
+        ('Arsenal', 494, 452, 567, 478, 's'), ('Grand laboratoire', 31, 465, 99, 504, 's'), ('Serre', 161.5, 437, 224.5, 479, None)]
+COTES = {'n': (0, -1), 's': (0, 1), 'o': (-1, 0), 'e': (1, 0)}
+def portes_bat(x0, y0, x1, y1, side, colonnes=True):
+    """les portes possibles sur une façade : au milieu, au tiers, aux deux tiers — toujours entre deux colonnes ; rend [(x, y, prime)]"""
+    L = (x1 - x0) if side in 'ns' else (y1 - y0); n = max(4, int(L / 8)); out = []
+    creux = [2 + (L - 4) * (k + 0.5) / (n - 1) for k in range(n - 1)] if colonnes else [L * f for f in (0.5, 0.3, 0.7)]
+    for f, prime in ((0.5, 0.0), (0.3, 6.0), (0.7, 6.0)):
+        t = min(creux, key=lambda c: abs(c - L * f))
+        if any(abs(t - o[0]) < 0.1 for o in out): continue
+        out.append((t, prime))
+    return [((x0 + t, y0 if side == 'n' else y1, pr) if side in 'ns' else (x0 if side == 'o' else x1, y0 + t, pr)) for t, pr in out]
+# la carte de ce qui est occupé : 0 = libre ; -1 = on ne passe pas ; 1 + k = la parcelle k ; 1000 + i = le grand bâtiment i ; 2000 + i = un bâtiment à part
+LW_, LH_ = 721, 781
+LGX, LGY = np.meshgrid(np.arange(LW_, dtype=float), np.arange(LH_, dtype=float)); LAB = np.zeros((LH_, LW_), dtype=np.int32)
+def lab_rect(x0, y0, x1, y1, v, m=0.0): LAB[(LGX >= x0 - m) & (LGX <= x1 + m) & (LGY >= y0 - m) & (LGY <= y1 + m)] = v
+def lab_disc(cx, cy, r, v): LAB[np.hypot(LGX - cx, LGY - cy) <= r] = v
+LAB[(LGX < 28) | (LGX > 652) | (LGY < 32) | (LGY > 668)] = -1
+LAB[dist_poly(CANAL_LONG, LGX, LGY) < 15.5] = -1
+LAB_BORD = LAB == -1
+for kind, q, t in PLAT:
+    if kind == 'r': lab_rect(*q, -1, 1.0)
+    elif kind == 'd': lab_disc(q[0], q[1], q[2] + 1.0, -1)
+    else: LAB[np.abs(LGX - q[0]) + np.abs(LGY - q[1]) <= q[2] + 1.0] = -1
+for (rx, ry, rw, rh) in TEMPLE_REC: lab_rect(rx, ry, rx + rw, ry + rh, -1, 2.0)
+for z_ in (GE_ZONE if GRAND_ESCALIER else []): lab_rect(*z_, -1, 3.0)
+for z_ in ESC_A_PART: lab_rect(*z_, -1, 1.0)
+LAB[(np.hypot(LGX - 140, LGY - 196) <= 64.5) & (LGY <= 199)] = -1; lab_rect(106, 196, 174, 225, -1)                 # l'amphithéâtre : les gradins, la scène
+for (cx_, cy_, r_) in ((530, 360, 43), (430, 298, 10.5), (452, 500, 31), (440, 84, 14), (321, 145, 9), (106, 474, 8), (317, 382, 4)): lab_disc(cx_, cy_, r_, -1)
+LAB[np.hypot((LGX - 108) / 26, (LGY - 272) / 14) < 1] = -1                                                           # le bassin du parc
+for (px, py, lit) in D['pillars']: lab_disc(px, py, 27, -1)
+for k_ in range(4): lab_disc(42 + k_ * 15.6, 518, 4.5, -1)
+for (px, py) in ((592, 142), (604, 146), (636, 141), (645, 146)): lab_disc(px, py, 3.6, -1)
+lab_rect(505, 484, 565, 498, -1); lab_rect(304, 426, 333, 433, -1)                 # la baliste, le ponton
+for i_, b_ in enumerate(BATS): lab_rect(b_[1], b_[2], b_[3], b_[4], 1000 + i_, 1.0)
+lab_rect(554, 32, 652, 86, 2000); lab_rect(30, 150, 70, 228, 2001); lab_disc(615, 351, 25, 2002)                    # le hangar, les thermes, la tour des guetteurs
+lab_disc(509, 184, 61, 2003); lab_disc(172, 298, 11.5, 2004); lab_rect(139, 581, 173, 604, 2005); lab_disc(588, 368, 7, 2006)      # l'observatoire, le kiosque, le lavoir, l'entrée du dédale
+LAB_PLACE = (LAB != 0) & ~LAB_BORD                 # tout ce qui est construit ou réservé (places, grands bâtiments, tour, piliers...) : aucune parcelle à cheval dessus
+def lot_masque(L_, m=0.5):
+    x, y, a = L_[:3]; c, s = math.cos(a), math.sin(a); u = (LGX - x) * c + (LGY - y) * s; w_ = -(LGX - x) * s + (LGY - y) * c
+    return (np.abs(u) <= 14 + m) & (np.abs(w_) <= 11 + m)
+n_place = n_dessous = 0; MAIS = np.zeros((LH_, LW_), bool)
+for k_, L_ in enumerate(LOTS):
+    if (lot_masque(L_, 0.0) & LAB_PLACE).sum() > (60 if L_[3] == 'maison' else 110) or (lot_masque(L_, 0.0) & (LAB >= 1000)).sum() > 60: LOTS[k_] = L_[:3] + ('retire',) + L_[4:]; n_place += 1      # à cheval sur une place, un grand bâtiment, la tour, un pilier
+    elif L_[3] == 'maison': MAIS |= lot_masque(L_, 2.0)
+for k_, L_ in enumerate(LOTS):
+    if L_[3] not in ('maison', 'retire') and (lot_masque(L_, 0.0) & MAIS).sum() > 60: LOTS[k_] = L_[:3] + ('retire',) + L_[4:]; n_dessous += 1      # un jardin pris sous une maison
+for k_, L_ in enumerate(LOTS):
+    if L_[3] != 'retire' and L_[3] != 'maison': LAB[lot_masque(L_)] = 1 + k_
+for k_, L_ in enumerate(LOTS):
+    if L_[3] == 'maison': LAB[lot_masque(L_)] = 1 + k_
+print('parcelles retirees : a cheval sur une place', n_place, '; jardins pris sous une maison', n_dessous)
+def lab_en(X, Y):
+    i = np.clip(np.rint(X).astype(int), 0, LW_ - 1); j = np.clip(np.rint(Y).astype(int), 0, LH_ - 1); return LAB[j, i]
+
+# les endroits où une venelle peut rejoindre un chemin : les morceaux plats (paliers, arrêts) et les allées en pente douce
+ENT_C = []            # x, y, z, tx, ty, bout (1 = au bout d'un chemin, à un arrêt : on arrive comme on veut)
+def ent_candidats(p, depuis=0.0):
+    L = p['S'][-1]
+    for pc in p['pieces']:
+        q, s0, s1 = pc[0], max(pc[1], depuis), pc[2]
+        if q not in ('plat', 'rampe') or s1 - s0 < 0.5: continue
+        a_ = s0 if s0 < 0.01 else s0 + 3.6; b_ = s1 if s1 > L - 0.01 else s1 - 3.6
+        if b_ < a_:
+            if s1 - s0 < 6.4: continue
+            a_ = b_ = (s0 + s1) / 2
+        m = max(1, int((b_ - a_) / 2.0))
+        for k in range(m + 1):
+            s_ = a_ + (b_ - a_) * k / m; x, y, ang, _ = p['pos'](min(max(s_, 1e-3), L - 1e-3))
+            if LAB[int(round(y)), int(round(x))] == -1: continue
+            z = pc[3] + (pc[4] - pc[3]) * (s_ - pc[1]) / max(pc[2] - pc[1], 1e-6) if q == 'rampe' else pc[3]
+            ENT_C.append((x, y, z, math.cos(ang), math.sin(ang), 1.0 if (s_ < 0.01 or s_ > L - 0.01) else 0.0))
+for p in PATHS:
+    if p.get('regle'): ent_candidats(p)
+ENT_PTS = [PTS]; VENELLES = []; ENT_STOP = 3.5; ENT_POURQUOI = {}
+def ent_cherche(nom, cotes, own, a, W, zlo, zhi, zfix=None, cosmin=0.2, devmax=1.3, cutmax=3.0, ecrase=None, chez_soi=1.0, cotemax=0.82):
+    """cotes : liste de (x, y, nx, ny, prime) ; rend (coût, côté, P, hauteur de la porte, hauteur au bout, a0, a1) ou None"""
+    lib = np.zeros(4000, bool); lib[0] = True
+    for k_, L_ in enumerate(LOTS):
+        if ecrase == 'tout' or (ecrase == 'jardins' and L_[3] != 'maison'): lib[1 + k_] = True
+    C = np.array(ENT_C); allp = np.concatenate(ENT_PTS); best = None; pq = ENT_POURQUOI.setdefault(nom, dict(loin=0, sens=0, cote=0, haut=0, sol=0, occupe=0, chemin=0, taille=0, ruisseau=0, bon=0))
+    for ic, (x0, y0, nx, ny, prime) in enumerate(cotes):
+        x1, y1 = x0 + nx * a, y0 + ny * a; g = hz(x0 + nx * 2.5, y0 + ny * 2.5); essais = []
+        dd = np.hypot(C[:, 0] - x0, C[:, 1] - y0); d1 = np.hypot(C[:, 0] - x1, C[:, 1] - y1)
+        for k in np.where(d1 < 130)[0]:
+            jx, jy, jz, tx, ty, bout = C[k]
+            if dd[k] < 2.0: continue
+            cosd = ((jx - x0) * nx + (jy - y0) * ny) / dd[k]; cos1 = ((jx - x1) * nx + (jy - y1) * ny) / max(d1[k], 1e-6); A1 = 6.0 if bout else W / 2 + 4.0
+            if dd[k] < a + 9.0 or cos1 > 0.97:
+                if cosd < 0.8: pq['sens'] += 1; continue
+                P = [(x0, y0), (jx, jy)]; L = dd[k]; a0 = min(5.0, L / 2); a1 = min(A1, L / 2); Lf = L - a0 - a1; ux, uy = (jx - x0) / L, (jy - y0) / L
+            else:
+                if cos1 < cosmin or d1[k] < 11.0: pq['sens'] += 1; continue
+                P = [(x0, y0), (x1, y1), (jx, jy)]; L = a + d1[k]; a0 = max(min(a, 3.0), a - ENT_STOP + 0.3); a1 = A1; Lf = d1[k] - ENT_STOP - a1; ux, uy = (jx - x1) / d1[k], (jy - y1) / d1[k]
+            if not bout and abs(ux * tx + uy * ty) > cotemax: pq['cote'] += 1; continue          # on arrive de côté sur le chemin, pas en le longeant
+            cap = reg_capacite(Lf) * 0.94 if Lf > 2.0 else 0.0
+            if zfix is not None:
+                zd = zfix
+                if abs(zd - jz) > max(cap, 0.03) + 0.02: pq['haut'] += 1; continue
+                if cap == 0.0: jz = zd
+            else:
+                zd = min(max(g + 0.25, jz - cap), jz + cap); zd = min(max(zd, zlo), zhi)
+                if abs(zd - jz) > cap + 0.02: pq['haut'] += 1; continue
+                if abs(zd - 0.25 - g) > devmax: pq['sol'] += 1; continue
+            essais.append((L + 30.0 * abs(zd - 0.25 - g) + prime, P, zd, jz, a0, a1, Lf, bout))
+        essais.sort(key=lambda e: e[0]); vus = 0
+        for (cout, P, zd, jz, a0, a1, Lf, bout) in essais:
+            if best is not None and cout >= best[0]: break
+            pts = resample(P, 1.5); S_ = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(pts[:, 0]), np.diff(pts[:, 1])))]); L = S_[-1]
+            tx_ = np.gradient(pts[:, 0]); ty_ = np.gradient(pts[:, 1]); tn = np.hypot(tx_, ty_) + 1e-9; px_, py_ = -ty_ / tn, tx_ / tn; ok = True
+            for off in (-(W / 2 + 0.6), 0.0, W / 2 + 0.6):
+                v = lab_en(pts[:, 0] + px_ * off, pts[:, 1] + py_ * off); v = np.where(S_ > L - 5.0, 0, v)      # le bout est sur le chemin qu'on rejoint
+                if (~lib[v] & ~((v == own) & (S_ <= a + chez_soi))).any(): ok = False; break
+                if ecrase and (v != 0).any() and off == 0.0: cout += 25.0
+            if not ok:
+                pq['occupe'] += 1
+                if os.environ.get('ENT_DEBUG') and os.environ['ENT_DEBUG'] in nom: bad = ~lib[v] & ~((v == own) & (S_ <= a + chez_soi)); print('  occupe', [(round(q[0]), round(q[1])) for q in P], 'z', round(zd, 1), round(jz, 1), 'par', sorted(set(v[bad].tolist())), 'a', [round(float(q), 1) for q in S_[bad][:3]])
+                continue
+            m = (S_ > a + chez_soi) & (np.hypot(pts[:, 0] - P[-1][0], pts[:, 1] - P[-1][1]) > (9.0 if bout else 11.5))
+            if m.any():
+                dm = np.min(np.hypot(pts[m, 0][:, None] - allp[:, 0][None, :], pts[m, 1][:, None] - allp[:, 1][None, :]), axis=1)
+                if dm.min() < W / 2 + (3.0 if bout else 5.5):          # à un arrêt, deux chemins peuvent partir en éventail ; ailleurs, on ne longe pas un autre chemin
+                    pq['chemin'] += 1
+                    if os.environ.get('ENT_DEBUG') and os.environ['ENT_DEBUG'] in nom: print('  chemin', [(round(q[0]), round(q[1])) for q in P], round(float(dm.min()), 1), 'a', [round(float(q), 1) for q in S_[m][dm < W / 2 + 5.5][:3]])
+                    continue
+            f0 = L - a1 - Lf; hl = np.where(S_ <= f0, zd, np.where(S_ >= L - a1, jz, zd + (jz - zd) * (S_ - f0) / max(Lf, 1e-6)))
+            sol_ = np.array([hz(x, y) for x, y in pts]); cut = float(np.abs(hl - 0.25 - sol_)[S_ < L - 5.0].max()) if (S_ < L - 5.0).any() else 0.0
+            if cut > cutmax:
+                pq['taille'] += 1
+                if os.environ.get('ENT_DEBUG') and os.environ['ENT_DEBUG'] in nom: print('  taille', [(round(q[0]), round(q[1])) for q in P], round(cut, 1))
+                continue
+            ruis = int((np.array([stream_d(x, y) for x, y in pts]) < 4.0).sum())
+            if ruis > 7: pq['ruisseau'] += 1; continue
+            c2 = cout + 10.0 * cut + 3.0 * ruis; vus += 1; pq['bon'] += 1
+            if best is None or c2 < best[0]: best = (c2, ic, P, zd, jz, a0, a1)
+            if vus >= 10: break
+    return best
+ENT_ECRASES = []
+def ent_pose(nom, r, W, own=0):
+    c2, ic, P, zd, jz, a0, a1 = r
+    global REG_STOP
+    pts = resample(P, 1.5); tx_ = np.gradient(pts[:, 0]); ty_ = np.gradient(pts[:, 1]); tn = np.hypot(tx_, ty_) + 1e-9
+    for off in (-(W / 2 + 0.6), 0.0, W / 2 + 0.6):                          # les parcelles que le chemin traverse sont retirées (un jardin, ou une maison devant un grand bâtiment)
+        for v in set(lab_en(pts[:, 0] - ty_ / tn * off, pts[:, 1] + tx_ / tn * off).tolist()):
+            if 1 <= v < 1000 and v != own and LOTS[v - 1][3] != 'retire':
+                ENT_ECRASES.append((nom, v - 1, LOTS[v - 1][3])); LOTS[v - 1] = LOTS[v - 1][:3] + ('retire',) + LOTS[v - 1][4:]; LAB[LAB == v] = 0
+    garde = REG_STOP; REG_STOP = ENT_STOP; sp = reg_profil(nom, P, zd, jz, W, a0, a1); REG_STOP = garde
+    sp['venelle'] = True; carve(sp); VENELLES.append(sp); ENT_PTS.append(sp['pts']); ent_candidats(sp, depuis=9.5)
+    return sp
+ENT_LOT = {}; ENT_BAT = {}; ENT_SPEC = {}; ENT_SANS = []
+LOT_COTES = ((0, 11, 0, 1), (0, -11, 0, -1), (14, 0, 1, 0), (-14, 0, -1, 0))
+def ent_maison(k, ecrase=None):
+    x, y, a = LOTS[k][:3]; c, s = math.cos(a), math.sin(a); lo, hi = ground_minmax(x, y, 28, 22, a)
+    cotes = [(x + u * c - w_ * s, y + u * s + w_ * c, nu * c - nw * s, nu * s + nw * c, 0.0) for (u, w_, nu, nw) in LOT_COTES]
+    r = ent_cherche(f'Venelle maison {k:03d}', cotes, 1 + k, 4.0, 6.0, lo - 0.2, hi + 1.0, ecrase=ecrase)
+    if r is None: return False
+    ent_pose(f'Venelle maison {k:03d}', r, 6.0, 1 + k); ENT_LOT[k] = (r[1], r[3]); return True
+ENT_ZTW = hz(615, 351)
+ENT_ZK = hz(172, 298); ENT_ZL = hz(156, 592)
+# les bâtiments à part : (nom, les portes possibles (x, y, nx, ny, prime), sa marque sur la carte, longueur du palier de porte, largeur du chemin, hauteur de la porte)
+SPEC = [('Hangar', [(556, 59, -1, 0, 0.0)], 2000, 6.0, 9.0, zh + 0.1), ('Thermes', [(70, 159.1, 1, 0, 0.0)], 2001, 6.0, 6.0, zt + 0.3), ('Tour des guetteurs', [(615, 367, 0, 1, 0.0)], 2002, 9.0, 6.0, ENT_ZTW + 1.6),
+        ('Observatoire', [(509 + 60 * math.cos(t_), 184 + 60 * math.sin(t_), math.cos(t_), math.sin(t_), 0.0) for t_ in [math.radians(9 + 18 * k_) for k_ in range(20)]], 2003, 6.5, 9.0, zo + 0.3),
+        ('Kiosque', [(172 + 10 * math.cos(t_), 298 + 10 * math.sin(t_), math.cos(t_), math.sin(t_), 0.0) for t_ in [k_ * math.pi / 4 for k_ in range(8)]], 2004, 3.0, 6.0, ENT_ZK + 0.5),
+        ('Lavoir', [(156, 581, 0, -1, 0.0), (156, 604, 0, 1, 0.0), (139, 592.5, -1, 0, 0.0), (173, 592.5, 1, 0, 0.0)], 2005, 3.0, 6.0, ENT_ZL + 0.25)]      # l'entrée du dédale (un trou dans le sol, au pied de la tour) n'est pas un bâtiment : pas de porte
+if ENTREES:
+    todo = [(float(np.hypot(PTS[:, 0] - L_[0], PTS[:, 1] - L_[1]).min()), 0, k) for k, L_ in enumerate(LOTS) if L_[3] == 'maison']
+    todo += [(float(np.hypot(PTS[:, 0] - (b_[1] + b_[3]) / 2, PTS[:, 1] - (b_[2] + b_[4]) / 2).min()) - 60.0, 1, i_) for i_, b_ in enumerate(BATS)]
+    todo += [(-100.0, 2, i_) for i_ in range(len(SPEC))]
+    for _, quoi, k in sorted(todo):
+        if quoi == 0:
+            if LOTS[k][3] != 'maison': continue
+            if not ent_maison(k): ENT_SANS.append(k)
+        elif quoi == 1:
+            nom, x0, y0, x1, y1, pref = BATS[k]; lo, hi = ground_minmax((x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0); serre = nom == 'Serre'
+            cotes = [(px, py) + COTES[sd] + (pr + (0.0 if pref in (None, sd) else 40.0), sd) for sd in 'nsoe' for (px, py, pr) in portes_bat(x0, y0, x1, y1, sd, not serre)]
+            r = ent_cherche('Allee de ' + nom, [c_[:5] for c_ in cotes], 1000 + k, 5.0 if serre else 9.0, 9.0, lo - 0.2, hi + 1.2, zfix=(zs + 0.25) if serre else None, devmax=2.0)
+            if r is None: print('PAS D ENTREE POUR', nom, ENT_POURQUOI['Allee de ' + nom]); continue
+            ent_pose('Allee de ' + nom, r, 9.0, 1000 + k); ENT_BAT[nom] = (cotes[r[1]][5], cotes[r[1]][0], cotes[r[1]][1], r[3])
+        else:
+            nom, cotes, own, a_, W_, zf = SPEC[k]
+            if zf is None: g_ = hz(cotes[0][0], cotes[0][1]); r = ent_cherche('Allee de ' + nom, cotes, own, a_, W_, g_ - 0.1, g_ + 0.6, cosmin=-0.3, ecrase='tout', chez_soi=4.0, cotemax=0.92)
+            else: r = ent_cherche('Allee de ' + nom, cotes, own, a_, W_, zf, zf, zfix=zf, cosmin=-0.3, cutmax=6.0, ecrase='tout', chez_soi=4.0, cotemax=0.92)
+            if r is None: print('PAS D ENTREE POUR', nom, ENT_POURQUOI['Allee de ' + nom]); continue
+            ent_pose('Allee de ' + nom, r, W_, own); ENT_SPEC[nom] = cotes[r[1]][:4] + (r[3],)
+    # deuxième tour : une maison qui n'a rien trouvé peut maintenant rejoindre la venelle d'une voisine
+    for k in list(ENT_SANS):
+        if LOTS[k][3] != 'maison': ENT_SANS.remove(k)
+        elif ent_maison(k, ecrase='jardins'): ENT_SANS.remove(k)
+    for k in ENT_SANS:                                   # pas d'entrée possible : la maison est retirée
+        print('  sans entree', k, [round(v) for v in LOTS[k][:2]], ENT_POURQUOI[f'Venelle maison {k:03d}'])
+        LOTS[k] = LOTS[k][:3] + ('retire',) + LOTS[k][4:]; LAB[LAB == 1 + k] = 0
+    print('entrees : maisons reliees', len(ENT_LOT), '; maisons retirees (pas de chemin possible)', len(ENT_SANS), [(k, round(LOTS[k][0]), round(LOTS[k][1])) for k in ENT_SANS], '; grands batiments', sorted(ENT_BAT), sorted(ENT_SPEC))
+    print('parcelles retirees parce qu un chemin d entree passe dessus :', ENT_ECRASES)
+    print('venelles :', len(VENELLES), '; longueur moyenne', round(float(np.mean([v_['S'][-1] for v_ in VENELLES])) * SX, 1), 'm ; la plus longue', round(max(v_['S'][-1] for v_ in VENELLES) * SX, 1), 'm')
+    # le sol sous les venelles, puis de nouveau sous les chemins et les paliers d'arrêt (ils passent avant)
+    for sp in VENELLES: carve(sp, coeur=True)
+    for p in PATHS:
+        if p.get('regle'): carve(p, coeur=True)
+    for k, (x, y) in SPX.items():
+        if LIBRE[k]: Z = np.where((np.hypot(GX - x, GY - y) <= REG_STOP + 1.5) & (dc > 13.5), ZS[k] - 0.25, Z)
+    for kind, q, t in PLAT:
+        if kind == 'r': m = (GX >= q[0]) & (GX <= q[2]) & (GY >= q[1]) & (GY <= q[3])
+        elif kind == 'd': m = np.hypot(GX - q[0], GY - q[1]) <= q[2]
+        else: m = np.abs(GX - q[0]) + np.abs(GY - q[1]) <= q[2]
+        Z = np.where(m, np.minimum(Z, t - 0.1), Z)
+    PATHS += VENELLES; PTS = np.concatenate([p['pts'] for p in PATHS])
+    if GRAND_ESCALIER: ge_poser_terrain()
+    json.dump(dict(lots=[[float(v) if not isinstance(v, str) else v for v in L_[:4]] for L_ in LOTS], bats=[list(b_[:5]) for b_ in BATS], portes={str(k): list(v) for k, v in ENT_LOT.items()},
+                   ven=[dict(nom=v_['name'], P=v_['P'], pieces=[list(pc[:5]) for pc in v_['pieces']]) for v_ in VENELLES],
+                   chemins=[dict(P=p['P'], pieces=[list(pc[:5]) for pc in p.get('pieces', [])]) for p in PATHS if not p.get('venelle')], cand=[list(map(float, c_)) for c_ in ENT_C]), open(HERE + '/entrees.json', 'w'))
+print('niveaux : observatoire', round(zo, 2), 'hangar', round(zh, 2), 'thermes', round(zt, 2), 'tour', round(ENT_ZTW, 2), 'serre', round(zs, 2))
+
+
 # ---------- scène ----------
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -507,7 +764,7 @@ M = dict(
     automate=mat('laiton', (0.72, 0.56, 0.26)), golemE=mat('golem d Elyra', (0.62, 0.60, 0.54)), cristal=mat('cristal Elyra', (1, 1, 1), emit=4),
     raban=mat('cristal Raban', (0.85, 0.15, 0.2), emit=3), pilier=mat('pierre sombre', (0.30, 0.31, 0.37)), allume=mat('pilier allume', (1.0, 0.9, 0.6), emit=3),
     loin=mat('ville au loin', (0.62, 0.59, 0.52)), voute=mat('voute', (0.18, 0.17, 0.16)), feu=mat('feu', (1.0, 0.5, 0.15), emit=3),
-    porte=mat('porte de cristal du temple', (0.72, 0.84, 1.0), emit=1.3),
+    porte=mat('porte de cristal du temple', (0.72, 0.84, 1.0), emit=1.3), porteb=mat('porte (bois sombre, cadre de marbre)', (0.26, 0.15, 0.08)),
     etal1=mat('etal rouge', (0.60, 0.28, 0.25)), etal2=mat('etal bleu', (0.25, 0.42, 0.55)), etal3=mat('etal ocre', (0.62, 0.52, 0.22)), noir=mat('trou', (0.02, 0.02, 0.02)),
 )
 
@@ -584,6 +841,11 @@ class Batch:
 B_MARB = Batch('Colonnes, balustrades, corniches (marbre)', M['temple'], C_DEC)
 B_DOME = Batch('Domes', M['dome'], C_DEC, smooth=True)
 B_GOLD = Batch('Dorures (faites des domes)', M['gold'], C_DEC)
+B_PORTE = Batch('Portes des maisons et des batiments', M['porteb'], C_DEC)
+def porte(x, y, nx, ny, z, larg=5.0, haut=2.1):
+    """une porte sur une façade : (x, y) = le milieu du seuil, (nx, ny) = vers dehors ; un cadre de marbre, un battant de bois sombre"""
+    ang = math.atan2(ny, nx) + math.pi / 2
+    B_MARB.box(x + nx * 0.3, y + ny * 0.3, larg + 2.2, 0.9, z, z + haut + 0.35, ang); B_PORTE.box(x + nx * 0.7, y + ny * 0.7, larg, 0.5, z, z + haut, ang)
 B_ETAG = Batch('Etages et tourelles des maisons', M['propre'], C_MAI)
 B_WALK = Batch('Allees et escaliers', M['voie'], C_CHE)
 B_PONT = Batch('Ponts et parapets', M['temple'], C_CHE)
@@ -594,12 +856,20 @@ B_MASS = Batch('Massifs fleuris', M['massif'], C_JAR)
 # Le rose = les massifs de fleurs. On n'en met plus aucun dans la maquette : les fleurs seront demandées à la peinture.
 MASSIFS_ROSES = False
 if not MASSIFS_ROSES: B_MASS._add = lambda *a, **k: None
+# Romain, 10 décembre, 22 h 51 : « tu vas retirer tous les arbres et tous les petits murets bizarres ».
+# ARBRES : les arbres du plan, les petits arbres plantés au hasard, les cyprès, ceux du belvédère, du parvis et des terrasses, et aussi les haies et les buissons
+# en boule (vus de haut, ce sont des arbres). Restent : les buissons des jardinières du parvis et du temple (ils sont sur l'image des combats).
+# PETITS_MURETS : les jardinières de marbre posées au hasard sur les pentes, les niches dans les talus, les bancs, les bordures des jardins, et (22 h 57 :
+# « tu retires les petites rambardes autour des chemins ») tous les parapets le long des chemins, même sur les ponts, et les deux bouts de balustrade posés
+# devant l'école et l'arsenal. Restent : les balustrades des places et des toits, les jardinières du parvis et des murs du temple (image des combats).
+ARBRES = False; PETITS_MURETS = False
 B_BUSH = Batch('Buissons et petits arbres', M['vert'], C_JAR, smooth=True)
 B_TRNK = Batch('Petits arbres : troncs', M['tronc'], C_JAR)
 B_BANC = Batch('Bancs et vasques', M['temple'], C_JAR)
 B_CX1 = Batch('Petits cristaux turquoise', M['cx1'], C_JAR); B_CX2 = Batch('Petits cristaux violets', M['cx2'], C_JAR)
 B_EAU = Batch('Fontaines des jardins', M['eau'], C_EAU)
 B_ARD = Batch('Toits d ardoise bleu nuit', M['dome'], C_DEC); B_FEU = Batch('Braseros', M['feu'], C_DEC); B_CYP = Batch('Cypres et arbres en pointe', M['vert'], C_JAR)
+if not ARBRES: B_CYP._add = lambda *a, **k: None
 B_LDOM = Batch('Domes au loin', M['dome'], C_LOIN, smooth=True); B_LTOUR = Batch('Tours au loin', M['loin'], C_LOIN)
 
 def ground_minmax(cx, cy, w, d, rot=0.0):
@@ -634,7 +904,8 @@ def nearest_side(x0, y0, x1, y1):
 def building(name, x0, y0, x1, y1, h, material=None, roof=True, collection=None, dome=True, side=None):
     """grand bâtiment : enfoncé dans le sol, toit plat à balustrade, dôme(s), colonnade à fronton du côté des arrêts"""
     lo, hi = ground_minmax((x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0)
-    top = hi + h
+    top = hi + h; e = ENT_BAT.get(name)
+    if e: side = e[0]; lo = min(lo, e[3] - 0.3); porte(e[1], e[2], COTES[e[0]][0], COTES[e[0]][1], e[3], larg=8.0, haut=2.8)      # la porte, sous la colonnade
     rect(name, x0, y0, x1, y1, lo - 0.6, top, material or M['bat'], collection)
     if roof: rect(name + ' toit', x0 - 1.5, y0 - 1.5, x1 + 1.5, y1 + 1.5, top, top + 0.5, M['toit'], collection)
     roof_balustrade(x0 - 1.5, y0 - 1.5, x1 + 1.5, y1 + 1.5, top + 0.5)
@@ -748,7 +1019,7 @@ def reg_dalle(path, a, b, za, zb, pont=False):
         ux, uy = math.cos(ang), math.sin(ang); nx, ny = -uy * W / 2, ux * W / 2
         vs = [(wx(x + sx * nx), wy(y + sx * ny), z - e_) for e_ in (ep, 0.0) for (x, y, z, sx) in ((xa, ya, za, -1), (xb, yb, zb, -1), (xb, yb, zb, 1), (xa, ya, za, 1))]
         B_WALK._add(vs, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)])
-    if pont or ruisseau:
+    if (pont or ruisseau) and PETITS_MURETS:                 # Romain, 22 h 57 : « tu retires les petites rambardes autour des chemins » — même sur les ponts
         ux, uy = math.cos(ang), math.sin(ang); zt = max(za, zb)
         for sg in (-1, 1): B_PONT.box(mx - uy * (W / 2 - 0.4) * sg, my + ux * (W / 2 - 0.4) * sg, (b - a) + 0.2, 0.8, min(za, zb) - ep, zt + 0.95, ang)
         n_ponts += 1
@@ -837,44 +1108,18 @@ if GRAND_ESCALIER:
     B_LANT.rect(382.6, 402.5, 383.0, 406.5, zm + 0.15, zm + 2.3)
     print('grand escalier :', nm, 'marches,', nmur, 'morceaux de mur,', njar, 'jardinieres ; une marche =', round(GE_R * 100, 1), 'cm ; niveaux', [round(z, 2) for z in GL])
 
-# ---------- ruelles libres : aucun bloc sur un arrêt ou sur une allée ----------
-def clear_lot(x, y, a, hw=14.0, hd=11.0, margin=6.0):
-    c, s = math.cos(a), math.sin(a)
-    for it in range(20):
-        dx = PTS[:, 0] - x; dy = PTS[:, 1] - y
-        u = dx * c + dy * s; v = -dx * s + dy * c
-        inside = (np.abs(u) < hw + margin) & (np.abs(v) < hd + margin)
-        if not inside.any():
-            if dist1(CANAL_IN, x, y) < 25: return None
-            return x, y
-        k = int(np.argmin(np.where(inside, dx * dx + dy * dy, 1e9)))
-        ex, ey = -dx[k], -dy[k]; L = math.hypot(ex, ey)
-        if L < 0.5: ex, ey, L = -s, c, 1.0
-        x += ex / L * 2.0; y += ey / L * 2.0
-    return None
-moved = dropped = n_rec = n_pente = 0; LOTS = []
-TEMPLE_REC = [(285, 507, 120, 219), (250, 518, 35, 130), (405, 540, 57, 165)]      # le parvis et le temple, la terrasse ouest, la terrasse est : leurs murs sont hauts
-for (x, y, a, kind, t, v) in D['lots']:
-    q = clear_lot(x, y, a)
-    if q is None: dropped += 1; continue
-    # une maison poussée ne doit pas finir à cheval sur une place ou une terrasse (elle deviendrait une tour posée sur le mur)
-    c_, s_ = math.cos(a), math.sin(a); coins = [(q[0] + u * c_ - w_ * s_, q[1] + u * s_ + w_ * c_) for (u, w_) in ((-14, -11), (14, -11), (14, 11), (-14, 11), (0, 0), (0, -11), (0, 11), (-14, 0), (14, 0))]
-    if any(rx - 3 < px < rx + rw + 3 and ry - 3 < py < ry + rh + 3 for (px, py) in coins for (rx, ry, rw, rh) in TEMPLE_REC): dropped += 1; n_rec += 1; continue
-    if any(in_ge_zone(px, py, 3.0) for (px, py) in coins): dropped += 1; n_rec += 1; continue      # rien à cheval sur le grand escalier
-    lo_, hi_ = ground_minmax(q[0], q[1], 28, 22, a)
-    if hi_ - lo_ > 13.0: dropped += 1; n_pente += 1; continue
-    if abs(q[0] - x) + abs(q[1] - y) > 0.1: moved += 1
-    LOTS.append((q[0], q[1], a, kind, t, v))
-print('maisons deplacees', moved, 'retirees', dropped, '(dont sur les murs du temple', n_rec, ', a cheval sur un mur', n_pente, ') gardees', len(LOTS))
-
 # ---------- maisons : boîte + corniche + balustrade de toit + dôme, étage, tourelle ou jardin de toit + colonnade ----------
 for k, (x, y, a, kind, t, v) in enumerate(LOTS):
+    if kind == 'retire': continue                                    # à cheval sur une place ou un bâtiment, ou sans entrée possible
     lo, hi = ground_minmax(x, y, 28, 22, a)
     c, s = math.cos(a), math.sin(a)
     def L2W(u, w_): return x + u * c - w_ * s, y + u * s + w_ * c
     rr = random.Random(k * 97 + 13)
     if kind == 'maison':
-        h = rr.choice([5.0, 5.8, 6.6, 7.4, 8.2]); top = hi + h
+        h = rr.choice([5.0, 5.8, 6.6, 7.4, 8.2]); top = hi + h; ent = ENT_LOT.get(k)
+        if ent:                                                       # sa porte, au bout de sa venelle
+            (u, w_, nu, nw), zd = LOT_COTES[ent[0]], ent[1]; top = max(top, zd + 3.4); lo = min(lo, zd - 0.3)
+            px, py = L2W(u, w_); porte(px, py, nu * c - nw * s, nu * s + nw * c, zd)
         box(f'Maison {k:03d}', x, y, 28, 22, lo - 0.5, top, a, M['propre'], C_MAI)
         B_MARB.box(x, y, 30, 24, top, top + 0.3, a)
         for (u, w_, ww, dd) in ((0, -11.4, 29.6, 0.8), (0, 11.4, 29.6, 0.8), (-14.4, 0, 0.8, 21.9), (14.4, 0, 0.8, 21.9)):
@@ -894,16 +1139,17 @@ for k, (x, y, a, kind, t, v) in enumerate(LOTS):
                 px, py = L2W(u, w_); B_MARB.cyl(px, py, 0.6, top + 0.3, top + 2.7, 6)
             px, py = L2W(-2, 0); B_MARB.box(px, py, 15, 12.5, top + 2.7, top + 2.95, a)
             for (u, w_) in ((9, -6), (9, 6)):
-                px, py = L2W(u, w_); B_BUSH.blob(px, py, top + 0.95, 0.7)
+                px, py = L2W(u, w_); (ARBRES and B_BUSH.blob(px, py, top + 0.95, 0.7))
         if rr.random() < 0.62:          # colonnade à fronton, côté bas de la pente
             n1, n2 = L2W(0, 15), L2W(0, -15); sgn = 1 if hz(*n1) <= hz(*n2) else -1
             top_col = min(top - 0.6, hi + 3.4)
+            if ent and ent[0] in (0, 1): sgn = 1 if ent[0] == 0 else -1; top_col = min(top - 0.3, max(top_col, ent[1] + 2.7))      # la colonnade fait le porche de la porte
             for u in (-10.5, -3.5, 3.5, 10.5):
                 px, py = L2W(u, sgn * 13.6); B_MARB.cyl(px, py, 0.95, hz(px, py) - 0.3, top_col, 8)
             px, py = L2W(0, sgn * 13.0); B_MARB.box(px, py, 25, 4.6, top_col, top_col + 0.5, a); B_MARB.prism(px, py, 25, 4.6, top_col + 0.5, 1.4, a)
     else:
         box(f'Jardin {k:03d} ({kind})', x, y, 28, 22, lo - 0.5, hi + 0.25, a, M['roche'], C_MAI)
-        for (u, w_, ww, dd) in ((0, -11, 29, 1), (0, 11, 29, 1), (-14, 0, 1, 20.9), (14, 0, 1, 20.9)):
+        for (u, w_, ww, dd) in ((0, -11, 29, 1), (0, 11, 29, 1), (-14, 0, 1, 20.9), (14, 0, 1, 20.9)) if PETITS_MURETS else ():
             px, py = L2W(u, w_); B_MARB.box(px, py, ww, dd, hi + 0.25, hi + 1.0, a)
         if kind == 'potager':
             for i in range(3):
@@ -935,8 +1181,10 @@ CROWN, TRUNK = tree_meshes()
 for k, (x, y, s, t) in enumerate(D['trees']):
     key = 'v2'; r = max(0.6, s * SX * 1.7); z = hz(x, y)
     if near_path(x, y, 4.0 if s < 3.2 else 7.5) or np.hypot(STOPS[:, 0] - x, STOPS[:, 1] - y).min() < (6 if s < 3.2 else 13) or in_ge_zone(x, y, 3.0): continue
+    if not ARBRES: continue                    # ni arbres ni haies de boules vertes (vues de haut, ce sont des arbres)
     if s < 3.2:   # haie, buisson
         o = bpy.data.objects.new(f'Buisson {k:03d}', CROWN[key]); o.location = (wx(x), wy(y), z - 1.3 * r); o.scale = (r, r, r * 0.8); C_VEG.objects.link(o); continue
+    if not ARBRES: continue
     o = bpy.data.objects.new(f'Arbre {k:03d}', CROWN[key]); o.location = (wx(x), wy(y), z + 0.2); o.scale = (r, r, r); C_VEG.objects.link(o)
     o2 = bpy.data.objects.new(f'Arbre {k:03d} tronc', TRUNK); o2.location = (wx(x), wy(y), z - 0.2); o2.scale = (r, r, r * 1.1); C_VEG.objects.link(o2)
 
@@ -975,6 +1223,7 @@ for bx0 in (299, 343):
             B_MASS.rect(x0, y0, x1, y1, zb + 0.3, zb + 1.0)
 for (tx, ty) in ((299, 41), (372, 41), (299, 67), (372, 67), (328, 42), (345, 42), (328, 66), (345, 66)):
     x, y = gs(tx, ty, 335, 55, 1.35)
+    if not ARBRES: continue
     o = bpy.data.objects.new('Belvedere arbre', CROWN['v0']); o.location = (wx(x), wy(y), zb + 0.4); o.scale = (1.1, 1.1, 1.1); C_VEG.objects.link(o)
     o2 = bpy.data.objects.new('Belvedere arbre tronc', TRUNK); o2.location = (wx(x), wy(y), zb + 0.2); o2.scale = (1.1, 1.1, 1.2); C_VEG.objects.link(o2)
 fx, fy = gs(336, 52, 335, 55, 1.35); cyl('Belvedere fontaine', fx, fy, 5, zb + 0.3, zb + 0.9, 16, M['temple']); cyl('Belvedere fontaine eau', fx, fy, 4, zb + 0.9, zb + 0.95, 16, M['eau'], C_EAU)
@@ -997,6 +1246,7 @@ def ring(name, cx, cy, r0, r1, z0, z1, material, n=48, a0=0.0, a1=2 * math.pi, c
     return add_mesh(name, vs, fs, material, collection or C_BAT)
 ring('Observatoire anneau', 509, 184, 49, 55, zo + 6.3, zo + 7.1, M['temple'])
 cyl('Observatoire tour', 509, 184, 26, zo + 0.3, zo + 11, 32, M['bat'])
+if 'Observatoire' in ENT_SPEC: e = ENT_SPEC['Observatoire']; porte(509 + 25.7 * e[2], 184 + 25.7 * e[3], e[2], e[3], zo + 0.3, larg=8.0, haut=3.0)      # la porte de la tour, face à l'arrivée du chemin
 B_MARB.cyl(509, 184, 27.5, zo + 11, zo + 11.5, 32)
 B_DOME.dome(509, 184, 26, zo + 11.5, n=32, m=10)
 cyl("Observatoire l'oeil", 509, 184, 7, zo + 11.5 + 26 * SX - 0.3, zo + 11.5 + 26 * SX + 0.4, 16, M['cristal'])
@@ -1013,7 +1263,7 @@ for xx in (110, 126, 154, 170): cyl('Scene colonne', xx, 221.5, 1.3, za + 1.0, z
 rect('Scene linteau', 108, 220, 172, 223, za + 6.0, za + 6.7, M['temple']); B_MARB.prism(140, 221.5, 64, 3, za + 6.7, 2.2, 0.0)
 
 # Parc de la Lyre : kiosque à musique
-zk = hz(172, 298)
+zk = ENT_ZK
 cyl('Kiosque socle', 172, 298, 10, zk - 0.5, zk + 0.5, 8, M['temple'])
 for k in range(8):
     a = k * math.pi / 4 + .39; cyl('Kiosque colonne', 172 + math.cos(a) * 8.5, 298 + math.sin(a) * 8.5, .7, zk + 0.5, zk + 3.6, 6, M['temple'])
@@ -1047,21 +1297,24 @@ building('Moulin', 278, 369, 312, 395, 7.0, side='o')
 bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=20, radius1=2.6, radius2=2.6, depth=1.1)
 me = bpy.data.meshes.new('Moulin roue'); bm.to_mesh(me); bm.free(); me.materials.append(M['bois'])
 o = bpy.data.objects.new('Moulin roue', me); o.location = (wx(317), wy(382), 0.9); o.rotation_euler = (0, math.pi / 2, -math.atan2(425 - 360, 302 - 334) + math.pi / 2); C_BAT.objects.link(o)
-zl = hz(156, 592)
+zl = ENT_ZL
 for (px, py) in ((142, 584), (170, 584), (142, 601), (170, 601)): cyl('Lavoir colonne', px, py, .8, zl - 0.3, zl + 2.8, 8, M['temple'])
 rect('Lavoir toit', 139, 581, 173, 604, zl + 2.8, zl + 3.2, M['toit']); B_MARB.prism(156, 592.5, 34, 23, zl + 3.2, 1.6, 0.0); rect('Lavoir bassin', 145, 587, 167, 598, zl - 0.2, zl + 0.2, M['eau'], C_EAU)
-building('Ecole des apprentis', 578, 522, 620, 550, 8.0); balu_line(578, 565, 620, 565, hz(599, 558))
+building('Ecole des apprentis', 578, 522, 620, 550, 8.0)
+if PETITS_MURETS: balu_line(578, 565, 620, 565, hz(599, 558))
 building('Maison du conseil', 459, 293, 505, 324, 9.5, side='s')
 building('Atelier des golems', 584, 97, 651, 131, 8.0, side='s')
 for (px, py) in ((592, 142), (604, 146), (636, 141), (645, 146)): cyl('Atelier piece', px, py, 2.6, hz(px, py), hz(px, py) + 0.5, 10, M['automate'], C_DIV)
 building('Arsenal', 494, 452, 567, 478, 8.5, side='s')
-zy = hz(530, 492); balu_line(494, 501, 567, 501, zy)
+zy = hz(530, 492)
+if PETITS_MURETS: balu_line(494, 501, 567, 501, zy)
 box('Baliste affut', 517, 492, 4, 12, zy, zy + 1.2, 0, M['bois'], C_DIV); box('Baliste arc', 517, 488, 20, 1.5, zy + 1.1, zy + 1.5, 0, M['bois'], C_DIV)
 for k in range(5): box('Carreaux', 541 + k * 5, 492, 1.2, 10, zy, zy + 0.5, 0, M['pilier'], C_DIV)
 building('Grand laboratoire', 31, 465, 99, 504, 9.5, side='s')
 cyl('Laboratoire cheminee', 106, 474, 7, hz(106, 474) - 0.5, hz(106, 474) + 17, 14, M['bat'], r_top=4.5); cyl('Laboratoire lueur', 106, 474, 3.6, hz(106, 474) + 17, hz(106, 474) + 17.3, 12, mat('lueur verte', (0.45, 0.95, 0.78), emit=3))
 for k in range(4): cyl('Alambic', 42 + k * 15.6, 518, 3.6, hz(42 + k * 15.6, 518), hz(42 + k * 15.6, 518) + 2.2, 10, M['automate'], C_DIV, r_top=1.2)
 # Serres du Chaudron
+if 'Serre' in ENT_BAT: e = ENT_BAT['Serre']; porte(e[1], e[2], COTES[e[0]][0], COTES[e[0]][1], e[3], larg=6.0, haut=2.4)
 rect('Serre', 161.5, 437, 224.5, 479, zs - 0.4, zs + 3.6, M['verre']); rect('Serre faite', 161.5, 453, 224.5, 463, zs + 3.6, zs + 5.0, M['verre'])
 for xx in np.linspace(162, 224, 8):
     for yy in (436.2, 479.8): B_MARB.cyl(xx, yy, 0.6, zs - 0.4, zs + 3.8, 6)
@@ -1083,9 +1336,10 @@ for i in range(6):
         cyl("Golem d'Elyra endormi corps", x, gy, 4.6, zh + 0.1, zh + 2.6, 10, M['golemE'], C_DIV, r_top=3.6); cyl("Golem d'Elyra endormi tete", x, gy, 2.0, zh + 2.6, zh + 3.4, 8, M['golemE'], C_DIV)
         box('Corbeau peint', x, gy + 4.2, 3, 0.4, zh + 1.4, zh + 2.2, 0, M['noir'], C_DIV)
 # Tour des guetteurs
-ztw = hz(615, 351)
-cyl('Tour socle', 615, 351, 24, ztw - 2.5, ztw + 2.5, 14, M['mur'], r_top=19)
-cyl('Tour des guetteurs', 615, 351, 16, ztw + 2.0, ztw + 24, 20, M['bat'])
+ztw = ENT_ZTW                                    # le socle fait 1,55 m (il en faisait 2,5) : la porte de la tour se rejoint par une seule volée de marches depuis l'arrêt
+cyl('Tour socle', 615, 351, 24, ztw - 2.5, ztw + 1.55, 14, M['mur'], r_top=19)
+cyl('Tour des guetteurs', 615, 351, 16, ztw + 1.3, ztw + 24, 20, M['bat'])
+if 'Tour des guetteurs' in ENT_SPEC: porte(615, 366.6, 0, 1, ztw + 1.6, larg=5.0, haut=2.3)
 for zz in (ztw + 8, ztw + 16): B_MARB.cyl(615, 351, 17, zz, zz + 0.5, 20)
 cyl('Tour chemin de ronde', 615, 351, 19, ztw + 24, ztw + 24.6, 20, M['temple'])
 for k in range(16):
@@ -1138,7 +1392,7 @@ def jardiniere(x0, y0, x1, y1, z, quoi):
     B_MARB.rect(x0, y0, x1, y1, z, z + 0.5); B_MASS.rect(x0 + 0.6, y0 + 0.6, x1 - 0.6, y1 - 0.6, z + 0.5, z + 0.8)
     if quoi == 'cristal': (B_CX2 if (int(mx) + int(my)) % 2 else B_CX1).cyl(mx, my, 1.4, z + 0.6, z + 2.4, 5, r_top=0.08); B_CX2.cyl(mx + 1.6, my + 1.0, 0.8, z + 0.6, z + 1.5, 5, r_top=0.06)
     elif quoi == 'buisson': B_BUSH.blob(mx, my, z + 1.25, 0.6)
-    elif quoi == 'arbre': B_TRNK.cyl(mx, my, 0.45, z + 0.5, z + 1.9, 6); B_BUSH.blob(mx, my, z + 2.6, 0.95)
+    elif quoi == 'arbre': (ARBRES and (B_TRNK.cyl(mx, my, 0.45, z + 0.5, z + 1.9, 6), B_BUSH.blob(mx, my, z + 2.6, 0.95)))
     elif quoi == 'cypres': B_CYP.cyl(mx, my, 1.8, z + 0.6, z + 3.4, 8, r_top=0.15)
     return 1
 nj = 0; QUOI = ('cristal', 'buisson', 'arbre', 'cristal', 'cypres', 'buisson')
@@ -1273,7 +1527,7 @@ B_MARB.rect(251.5, 577, 257, 587, zs2, zs2 + 0.5); B_EAU.rect(252.3, 577.8, 256.
 B_EAU.rect(248.6, 579, 250, 584, hz(246, 581) - 0.3, zs2 + 0.4)                                            # la cascade du temple, qui tombe vers le canal
 for k, (x0, y0, x1, y1) in enumerate(((252, 574, 261, 592), (266, 576, 283, 590), (252, 630, 270, 644))):
     B_MARB.rect(x0, y0, x1, y1, zs2, zs2 + 0.4); B_MASS.rect(x0 + 0.7, y0 + 0.7, x1 - 0.7, y1 - 0.7, zs2 + 0.4, zs2 + 0.7)
-    for q in range(max(1, int((y1 - y0) / 9))): B_TRNK.cyl((x0 + x1) / 2, y0 + 5 + q * 9, 0.45, zs2 + 0.4, zs2 + 1.8, 6); B_BUSH.blob((x0 + x1) / 2, y0 + 5 + q * 9, zs2 + 2.5, 0.95)
+    for q in range(max(1, int((y1 - y0) / 9))): (ARBRES and (B_TRNK.cyl((x0 + x1) / 2, y0 + 5 + q * 9, 0.45, zs2 + 0.4, zs2 + 1.8, 6), B_BUSH.blob((x0 + x1) / 2, y0 + 5 + q * 9, zs2 + 2.5, 0.95)))
 # À L'EST (à gauche sur l'image) : la terrasse haute, son grand escalier, le pavillon à 45°, la rotonde, le bâtiment à arcades du fond ; le mémorial
 for (x0, y0, x1, y1) in ((429, 540, 462, 705), (405, 540, 429, 544), (405, 572, 429, 705)): rect("Terrasse est du temple", x0, y0, x1, y1, zcour - 24, zs2, M['pave'])
 escalier(405, 545, 429, 571, zc, zs2, 'e', 16)
@@ -1288,7 +1542,7 @@ for y in (633.5, 637, 640.5):
 cyl('Memorial socle', 413, 585, 5, zs2, zs2 + 0.5, 8, M['temple']); box('Memorial stele', 413, 584.5, 4.2, 1.8, zs2 + 0.5, zs2 + 2.8, 0, M['temple'])
 for k, (x0, y0, x1, y1) in enumerate(((408, 624, 427, 644), (432, 544, 444, 554), (408, 576, 418, 579), (436, 686, 458, 702))):
     B_MARB.rect(x0, y0, x1, y1, zs2, zs2 + 0.4); B_MASS.rect(x0 + 0.7, y0 + 0.7, x1 - 0.7, y1 - 0.7, zs2 + 0.4, zs2 + 0.7)
-    if y1 - y0 > 8: B_TRNK.cyl((x0 + x1) / 2, (y0 + y1) / 2, 0.45, zs2 + 0.4, zs2 + 1.8, 6); B_BUSH.blob((x0 + x1) / 2, (y0 + y1) / 2, zs2 + 2.5, 0.95)
+    if y1 - y0 > 8: (ARBRES and (B_TRNK.cyl((x0 + x1) / 2, (y0 + y1) / 2, 0.45, zs2 + 0.4, zs2 + 1.8, 6), B_BUSH.blob((x0 + x1) / 2, (y0 + y1) / 2, zs2 + 2.5, 0.95)))
 # les murs de la colline du temple : des petits jardins creusés dans le mur, en rangs décalés (rien de nu)
 def wall_garden(x, y, nx, ny, z_top):
     """(nx, ny) = vers l'extérieur du mur. On descend tant qu'on est au-dessus du sol."""
@@ -1319,7 +1573,7 @@ print('petits jardins dans les murs du temple :', nwg)
 for x in range(290, 404, 9):                                              # au pied du mur, derrière le temple
     if near_path(x, 708, 9): continue
     z = hz(x, 708); B_MARB.box(x, 708, 7.5, 5, z - 1.5, z + 0.3); B_MASS.box(x, 708, 6.5, 4, z + 0.3, z + 0.65)
-    if (x // 9) % 2: B_TRNK.cyl(x, 708, 0.5, z + 0.3, z + 1.9, 6); B_BUSH.blob(x, 708, z + 2.7, 1.1)
+    if (x // 9) % 2: (ARBRES and (B_TRNK.cyl(x, 708, 0.5, z + 0.3, z + 1.9, 6), B_BUSH.blob(x, 708, z + 2.7, 1.1)))
 def crystal(name, x, y, z, r, h, material):
     vs = [(wx(x), wy(y), z)] + [(wx(x + math.cos(a) * r), wy(y + math.sin(a) * r), z + h * .45) for a in [k * math.pi / 3 for k in range(6)]] + [(wx(x), wy(y), z + h)]
     fs = [(0, 1 + (k + 1) % 6, 1 + k) for k in range(6)] + [(7, 1 + k, 1 + (k + 1) % 6) for k in range(6)]
@@ -1384,6 +1638,7 @@ for (ex, ey, er) in D['exc']: OCC |= np.hypot(OGX - ex, OGY - ey) < er
 for (zx0, zy0, zx1, zy1) in (GE_ZONE if GRAND_ESCALIER else []): OCC |= (OGX > zx0 - 3) & (OGX < zx1 + 3) & (OGY > zy0 - 3) & (OGY < zy1 + 3)     # le grand escalier : rien de posé au hasard
 for (px, py, lit) in D['pillars']: OCC |= np.hypot(OGX - px, OGY - py) < 28
 for (x, y, a, kind, t, v) in LOTS:
+    if kind == 'retire': continue
     c, s = math.cos(a), math.sin(a); u = (OGX - x) * c + (OGY - y) * s; w_ = -(OGX - x) * s + (OGY - y) * c
     OCC |= (np.abs(u) < 16.5) & (np.abs(w_) < 13.5)
 OCC |= np.hypot((OGX - 108) / 26, (OGY - 272) / 14) < 1; OCC |= np.hypot(OGX - 172, OGY - 298) < 13; OCC |= np.hypot(OGX - 615, OGY - 351) < 26
@@ -1398,6 +1653,7 @@ for gy in range(34, 668, 6):
         z = hz(x, y); sl = max(abs(hz(x + 2.5, y) - hz(x - 2.5, y)), abs(hz(x, y + 2.5) - hz(x, y - 2.5)))
         ang = math.atan2(hz(x, y + 2) - hz(x, y - 2), hz(x + 2, y) - hz(x - 2, y)) + math.pi / 2
         if sl > 0.6:
+            if not PETITS_MURETS: continue                       # plus de jardinières ni de niches posées au hasard sur les pentes : la pente reste un jardin (vert)
             # une pente : des jardinières de marbre en gradins (les « massifs en espalier »), une par pas de grille
             if sl > 3.2:                                        # un vrai mur (bord de place, de terrasse) : des petits jardins creusés dedans
                 if rs.random() < 0.7:
@@ -1410,22 +1666,22 @@ for gy in range(34, 668, 6):
             if q < 0.55: B_MASS.box(x, y, 5.4, 3.6, top, top + 0.4, ang); cnt['massif'] += 1
             elif q < 0.85: B_BUSH.box(x, y, 5.4, 3.6, top, top + 0.25, ang); B_BUSH.blob(x, y, top + 0.55, rs.uniform(0.5, 0.75)); cnt['buisson'] += 1
             else:
-                r = rs.uniform(0.9, 1.25); B_BUSH.box(x, y, 5.4, 3.6, top, top + 0.25, ang); B_TRNK.cyl(x, y, 0.5, top, top + 1.6, 6); B_BUSH.blob(x, y, top + 1.5 + r * 0.8, r); cnt['arbre'] += 1
+                r = rs.uniform(0.9, 1.25); B_BUSH.box(x, y, 5.4, 3.6, top, top + 0.25, ang); (ARBRES and (B_TRNK.cyl(x, y, 0.5, top, top + 1.6, 6), B_BUSH.blob(x, y, top + 1.5 + r * 0.8, r))); cnt['arbre'] += 1
             cnt['jardiniere'] = cnt.get('jardiniere', 0) + 1
             continue
         q = rs.random()
         if q < 0.50: B_MASS.box(x, y, 5.2, 3.3, z - 0.1, z + 0.45, ang); cnt['massif'] += 1
-        elif q < 0.68: B_BUSH.blob(x, y, z + 0.4, rs.uniform(0.45, 0.7)); cnt['buisson'] += 1
+        elif q < 0.68: rv = rs.uniform(0.45, 0.7); (ARBRES and B_BUSH.blob(x, y, z + 0.4, rv)); cnt['buisson'] += 1
         elif q < 0.80:
-            if near_path(x, y, 8.0): B_BUSH.blob(x, y, z + 0.4, 0.6); cnt['buisson'] += 1
+            if near_path(x, y, 8.0): (ARBRES and B_BUSH.blob(x, y, z + 0.4, 0.6)); cnt['buisson'] += 1
             else:
                 r = rs.uniform(1.0, 1.4); cnt['arbre'] += 1
                 if rs.random() < 0.33: B_CYP.cyl(x, y, 2.4, z + 0.1, z + rs.uniform(3.2, 4.6), 8, r_top=0.2)       # un arbre en pointe (cyprès)
-                else: B_TRNK.cyl(x, y, 0.55, z - 0.2, z + 1.7, 6); B_BUSH.blob(x, y, z + 1.6 + r * 0.8, r)
+                else: (ARBRES and (B_TRNK.cyl(x, y, 0.55, z - 0.2, z + 1.7, 6), B_BUSH.blob(x, y, z + 1.6 + r * 0.8, r)))
         elif q < 0.86:
             if LANTERNES_SUR_PIED: B_POST.cyl(x, y, 0.5, z - 0.2, z + 1.5, 6); B_LANT.blob(x, y, z + 1.75, 0.22, 1.2); cnt['lanterne'] += 1
         elif q < 0.90: (B_CX1 if rs.random() < .5 else B_CX2).cyl(x, y, 1.1, z - 0.2, z + rs.uniform(1.2, 2.2), 5, r_top=0.08); cnt['cristal'] += 1
-        else: B_BANC.box(x, y, 6.0, 1.8, z - 0.1, z + 0.45, ang); cnt['banc'] += 1
+        elif PETITS_MURETS: B_BANC.box(x, y, 6.0, 1.8, z - 0.1, z + 0.45, ang); cnt['banc'] += 1
 print('sol libre meuble :', cnt)
 
 # ---------- ville au loin (hors du quartier visité) : des boîtes, des dômes, des tours ----------
@@ -1499,5 +1755,6 @@ w.node_tree.nodes['Background'].inputs[0].default_value = (0.55, 0.6, 0.7, 1); w
 bpy.ops.wm.save_as_mainfile(filepath=HERE + '/Brumeval ville d en bas maquette.blend')
 print('objets', len(bpy.data.objects))
 # pour mesure_chemins.py : les arrêts (où ils sont vraiment) et, pour chaque chemin, la ligne qu'on suit en marchant
-json.dump(dict(stops={k: [float(SPX[k][0]), float(SPX[k][1]), float(ZS[k])] for k in SPX},
+json.dump(dict(venelles=[dict(nom=v_['name'], P=[[float(q) for q in v_['pos'](1.3)[:2]]] + [[float(q[0]), float(q[1])] for q in v_['P'][1:]], z0=float(v_['h'][0]), z1=float(v_['h'][-1])) for v_ in VENELLES],
+               stops={k: [float(SPX[k][0]), float(SPX[k][1]), float(ZS[k])] for k in SPX},
                edges=[dict(a=a, b=b, P=[[float(x), float(y)] for x, y in (GE_CHEMINS[(a, b)] if (a, b) in GE_CHEMINS else reg_ligne(a, b))], lacets=(a, b) in GE_CHEMINS) for a, b in D['edges']]), open(HERE + '/chemins.json', 'w'), indent=0)

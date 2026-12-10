@@ -89,7 +89,41 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## TOUS les escaliers de la ville refaits avec les règles (10 décembre, 22 h 20 → 23 h 30) — À LIRE EN PREMIER, cette partie l'emporte sur celles d'en dessous
+## Plus d'arbres ni de petits murets ; une porte et un chemin d'entrée pour chaque bâtiment (10 décembre, 22 h 51 → 23 h 35) — À LIRE EN PREMIER
+- **Romain, à la voix** : avant 22 h 51 : « Ok, c'est bien pour les escaliers » (les escaliers sont validés). **22 h 51 : « tu vas retirer tous les arbres
+  et tous les petits murets bizarres », « et tu vas faire en sorte que chaque bâtiment ait une entrée avec un chemin pour y aller depuis un escalier ».
+  22 h 57 : « tu retires tous les petits murets, les petites rambardes autour des chemins », « et fais aussi des entrées pour chaque bâtiment ».**
+- **Enlevé (`build.py`, deux interrupteurs en haut : `ARBRES = False`, `PETITS_MURETS = False`)** : tous les arbres (ceux du plan, les petits arbres posés au
+  hasard, les cyprès, ceux du belvédère, du parvis, des terrasses et de derrière le temple), les haies et les buissons en boule (vus de haut, ce sont des
+  arbres) ; les jardinières de marbre posées au hasard sur les pentes, les niches dans les talus, les bancs, les bordures des jardins, **tous les parapets
+  le long des chemins, même sur les ponts**, les deux bouts de balustrade devant l'école et l'arsenal. **Restent** : les balustrades des places et des toits,
+  les jardinières et leurs buissons sur le parvis et les terrasses du temple (ils sont sur l'image des combats), les massifs plats des potagers.
+  À dire à Romain : les arbres des terrasses du temple étaient sur l'image des combats ; ils sont enlevés aussi (il a dit « tous »).
+- **Les entrées (`build.py`, bloc « LES ENTRÉES », juste après les chemins)** : chaque maison et chaque grand bâtiment a **une porte** (battant de bois sombre,
+  cadre de marbre : objet « Portes des maisons et des batiments ») et **un chemin d'entrée** (une « venelle », 1,2 m de large ; 1,8 m pour les grands
+  bâtiments) qui va de la porte à un endroit PLAT d'un chemin de la ville (un palier, un arrêt, une allée douce — jamais au milieu d'une volée).
+  Le programme essaie les quatre côtés de chaque maison (et trois portes par façade pour les grands bâtiments, toujours entre deux colonnes), garde le
+  chemin le plus court qui ne traverse ni une maison, ni une place, ni le canal, ni un autre chemin, et le dessine avec les mêmes règles que les autres
+  (`reg_profil` : palier devant la porte, marches de 16 à 18 cm, paliers, 35° au plus). La porte est à la hauteur du sol devant la maison, un peu plus haut
+  ou plus bas s'il le faut. La colonnade d'une maison fait le porche de sa porte quand elles sont du même côté ; celle d'un grand bâtiment passe du côté de sa porte.
+- **56 chemins d'entrée** : 40 maisons, 10 grands bâtiments (auberge, forge, fonderie, moulin, école, maison du conseil, atelier des golems, arsenal,
+  grand laboratoire, serre) et 6 bâtiments à part : le **hangar** (son portail), les **thermes** (par la colonnade), la **tour des guetteurs** (une porte
+  au-dessus du socle, baissé de 2,5 m à 1,55 m, une volée de marches jusqu'à l'arrêt `e3`), **l'observatoire** (une porte sur la tour, et enfin un escalier :
+  il descend du parvis le long du bastion jusqu'à l'arrêt `ne2`), le kiosque et le lavoir. Longueur moyenne 5,4 m, le plus long 16,7 m (maison 58).
+  Sans porte, exprès : le temple et les bâtiments de ses terrasses (ils ont déjà leurs portes éclairées, sur les places), la halle et le four du marché,
+  la citerne, l'amphithéâtre, l'entrée du dédale (un trou, pas un bâtiment).
+- **Ce qui a bougé pour ça (« tu bouges les trucs au fur et à mesure »)** : des parcelles sont RETIRÉES (elles restent dans `plan.json`, `build.py` les saute) :
+  20 qui étaient à cheval sur une place, un grand bâtiment, la tour ou un pilier (dont 12 maisons — une était posée sur la halle du marché), 9 jardins pris
+  sous une maison, 5 parcelles traversées par un chemin d'entrée (une maison devant l'escalier de l'observatoire, 4 jardins), **5 maisons qu'on ne pouvait
+  pas relier**. Il reste **40 maisons** (58 avant) et 34 jardins. Le quartier est donc moins serré : à dire à Romain.
+- **Vérifié** : `mesure_chemins.py` mesure maintenant aussi les chemins d'entrée (règles 8 et 9) : les **56 sont dans les règles** (pente la plus forte 31°,
+  palier plat devant chaque porte, arrivée de plain-pied) ; les 58 chemins et les 48 arrêts : comme avant (seul écart, l'escalier du temple). Regardé sur des
+  images : `essais-peinture/Entrees des batiments - vues.jpg` et `- vu de dessus.jpg`. **Pas regardé porte par porte** (une dizaine seulement).
+- **Outils** : `build.py` écrit aussi `entrees.json` ; `python3 plan_entrees.py image.png` en fait un dessin vu de dessus (maisons, parcelles retirées en
+  rouge, chemins, chemins d'entrée) ; `ENT_DEBUG=<bout de nom> python3 build.py` dit pourquoi un chemin d'entrée est refusé.
+- **Pas fait** : le plan 2D (toujours celui d'avant les escaliers) ; les 48 vues à 360° ; les essais de peinture d'avant sont dépassés.
+
+## TOUS les escaliers de la ville refaits avec les règles (10 décembre, 22 h 20 → 22 h 47) — cette partie l'emporte sur celles d'en dessous
 - **Romain, 22 h 18, sur le grand escalier** : « c'est pas mal, l'escalier est propre », « l'escalier, c'est très bien » ; la paroi derrière est « vraiment
   raide », « après, ça peut être une falaise » (proposé pour la peinture, pas tranché : une paroi de marbre taillé avec des jardins suspendus, pas de roche nue).
   **22 h 19 : « refaire absolument tous les escaliers de la ville avec cette règle-là. Et tu modifies, tu bouges les trucs au fur et à mesure que tu as besoin. »**

@@ -33,7 +33,7 @@ def sol3(x, y):
     """le sol, pris trois fois à 5 cm d'écart : un rayon qui tombe pile sur le nez d'une marche passe au travers"""
     v = [q for q in (sol(x, y), sol(x + 0.21, y + 0.13), sol(x - 0.17, y + 0.19)) if q is not None]
     return sorted(v)[len(v) // 2] if v else None
-def mesure(P):
+def mesure(P, mini=6):
     pts = []
     for (a, b), (c, d) in zip(P[:-1], P[1:]):
         L = math.hypot(c - a, d - b); n = max(1, int(L / 1.25))                      # un point tous les 25 cm
@@ -41,7 +41,7 @@ def mesure(P):
     pts.append(tuple(P[-1])); s = [0.0]
     for (a, b), (c, d) in zip(pts[:-1], pts[1:]): s.append(s[-1] + math.hypot(c - a, d - b) * 0.2)
     h = [(s[k], sol3(*pts[k])) for k in range(len(pts))]; h = [(u, v) for u, v in h if v is not None]
-    if len(h) < 6: return None
+    if len(h) < mini: return None
     pente = 0.0; saut = max(abs(h[i + 1][1] - h[i][1]) for i in range(len(h) - 1) if h[i + 1][0] - h[i][0] < 0.4)
     ou = max((abs(h[i + 1][1] - h[i][1]), h[i][0], h[i][1], h[i + 1][1]) for i in range(len(h) - 1) if h[i + 1][0] - h[i][0] < 0.4)
     for i in range(len(h)):
@@ -78,10 +78,23 @@ print('regle 3 - plus de 3 m sans palier :', sum(1 for r in res if r[2]['volee']
 print('regle 4 - montent puis redescendent (plus de 0,6 m) :', sum(1 for r in res if r[2]['bosse'] > 0.6))
 pas_plats = []
 for k, (x, y, z) in sorted(C['stops'].items()):
-    zs = [sol(x + q * math.cos(a_), y + q * math.sin(a_)) for q in (2.5, 5.0) for a_ in [i * math.pi / 4 for i in range(8)]] + [sol(x, y)]
+    zs = [sol3(x + q * math.cos(a_), y + q * math.sin(a_)) for q in (2.5, 5.0) for a_ in [i * math.pi / 4 for i in range(8)]] + [sol3(x, y)]
     zs = [v for v in zs if v is not None]
     if not zs or max(zs) - min(zs) >= 0.1 or abs((sol(x, y) or -99) - z) > 0.15: pas_plats.append((k, round(z, 2), round(sol(x, y) or -99, 2), round(max(zs) - min(zs), 2) if zs else None))
 print('regle 6 - arrets pas sur du plat (arret, hauteur voulue, sol mesure, ecart dans un rond de 1 m) :', pas_plats)
+# règles 8 et 9 : chaque bâtiment a une porte, et un petit chemin (une venelle) de la porte à un chemin de la ville ; chaque venelle suit les mêmes règles,
+# part d'un palier plat devant la porte (à la hauteur de la porte) et arrive de plain-pied sur le chemin
+ven = []
+for v in C.get('venelles', []):
+    r = mesure(v['P'], 3)
+    if r is None: print('  VENELLE PAS MESUREE :', v['nom']); continue
+    (x0, y0), (x1, y1) = v['P'][0], v['P'][1]; L = math.hypot(x1 - x0, y1 - y0) or 1.0
+    seuil = [sol3(x0 + (x1 - x0) * t / L, y0 + (y1 - y0) * t / L) for t in (0.0, 1.5, 3.0) if t < L]; seuil = [q for q in seuil if q is not None]
+    r['seuil'] = max(abs(q - v['z0']) for q in seuil) if seuil else 9.0; r['bout'] = abs((sol3(*v['P'][-1]) or -99) - v['z1']); ven.append((v['nom'], '', r))
+bonv = lambda r: bon(r) and r['seuil'] <= 0.12 and r['bout'] <= 0.25
+print('regles 8 et 9 - chemins d entree (de la porte d un batiment a un chemin) :', len(ven), '; qui ne respectent pas les regles :', sum(1 for r in ven if not bonv(r[2])))
+for a, b, r in ven:
+    if not bonv(r) or 'tout' in sys.argv: print('  %-28s : %5.1f m, monte de %6.2f m, pente %2.0f, marche %3.0f cm, sans palier %4.2f, bosse %.2f, palier de la porte %.2f, arrivee %.2f  %s' % (a, r['long'], r['montee'], r['pente'], r['saut'] * 100, r['volee'], r['bosse'], r['seuil'], r['bout'], '' if bonv(r) else 'PAS BON'))
 print()
 mauvais = [r for r in res if not bon(r[2])]
 print('CHEMINS QUI NE RESPECTENT PAS LES REGLES :', len(mauvais))
