@@ -39,7 +39,10 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
   (2) si c'est trop haut pour la ligne droite, le chemin fait des lacets avec des paliers, ou il contourne ; (3) un palier tous les 3 m de montée
   et à chaque tournant ; (4) entre deux arrêts, un chemin monte ou descend, jamais les deux ; (5) des escaliers droits, dans l'axe de l'endroit
   où ils mènent ; (6) un arrêt tombe toujours sur un endroit plat qu'on reconnaît ; (7) après chaque construction, ce programme vérifie tous les
-  chemins. Autres idées dites à la voix le même soir, **pas tranchées** : dépouiller la maquette (la richesse vient de la peinture, pas des
+  chemins. **(8) ajoutée par Romain à 21 h 19 : « chaque immeuble, chaque entrée d'immeuble doit être accessible par un escalier ou par un
+  chemin »** — aujourd'hui les chemins ne relient que les arrêts : aucun ne va jusqu'à une maison ; sur les 62 maisons du plan, 35 ont leur
+  centre à moins de 6 m d'un chemin, 22 entre 6 et 12 m, 5 à plus de 12 m (15 m au plus). Il faudra donc : une porte par bâtiment, du côté du
+  chemin le plus proche, un petit accès jusqu'à elle (dans les règles 1 à 4), et rapprocher ou enlever les bâtiments qu'on ne peut pas desservir. Autres idées dites à la voix le même soir, **pas tranchées** : dépouiller la maquette (la richesse vient de la peinture, pas des
   blocs) ; refaire d'abord un seul petit trajet ; ou une dizaine de grands lieux en relief au lieu du pas à pas (Romain : « je trouvais ça génial,
   le déplacement pas à pas », « j'aimerais bien encore y croire »).
 - `maquette3d/render_enchainement.py 1344 18 dossier b4:v v:e` : des vues « à la Riven », depuis un arrêt vers l'arrêt suivant, à hauteur d'yeux ; il dit

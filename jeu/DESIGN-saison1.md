@@ -9882,7 +9882,9 @@ lance tout de suite »]**
   mettre des escaliers » ; **« on peut pas établir des règles ? »** (un escalier entre tel et tel degré, et pour monter haut, le poser de façon
   qu'on puisse monter). [Claude, mesuré] sur 60 chemins, 30 dépassent 35°, 11 dépassent 60°, 21 montent puis redescendent : les escaliers sont
   posés tout seuls en ligne droite. Règles proposées (35° au plus, lacets et paliers, jamais de bosse, escaliers droits et dans l'axe, arrêts sur
-  du plat, vérification automatique) : **pas encore validées, rien de construit** ; détail : `jeu/ville-d-en-bas/LISEZ-MOI.md`. [Romain] sur
+  du plat, vérification automatique) : **pas encore validées, rien de construit** ; détail : `jeu/ville-d-en-bas/LISEZ-MOI.md`. **[Romain, 21 h 19] une règle
+  de plus : « chaque immeuble, chaque entrée d'immeuble doit être accessible par un escalier ou par un chemin »** (aujourd'hui aucun chemin ne va
+  jusqu'à une maison). [Romain] sur
   l'idée de remplacer le pas à pas par une dizaine de grands lieux : « je suis pas sûr », « j'aimerais bien encore y croire [au pas à pas] ».
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
