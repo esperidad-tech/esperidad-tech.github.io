@@ -45,6 +45,30 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
 - Le texte à donner devra changer : le code des couleurs est plus riche (voir `../LISEZ-MOI.md`), et il faut **interdire d'ajouter un bâtiment,
   un dôme ou un pont** : tout est déjà dans la maquette ; il n'invente que les fleurs et les petits détails.
 
+## Essai 4 — pas encore peint : le temple refait comme dans les combats, la colline remplie (10 décembre, 17 h 20)
+- `essai4-belvedere-vers-le-temple-blocs.png` (1344 × 756) et `…-profondeur.png` : la vue à peindre. La caméra a bougé (Romain : « tourne un peu la
+  caméra ») : elle est contre la balustrade du belvédère, à droite de l'escalier. Elle se refait avec
+  `python3 ../maquette3d/render_vue.py b1 180 1344 24 <dossier> depth x=364 y=78.5 focale=30 plonge=4 nom=Belvedere_vers_le_temple`.
+  Tourner simplement vers la gauche depuis l'ancien point donnait pire (un gros arbre et la balustrade plein cadre).
+- `essai4-colline-du-temple-zoom-blocs.jpg` : un zoom (focale 70) sur la colline du temple, pour voir qu'elle est remplie.
+- `essai4-temple-vu-comme-le-combat-blocs.jpg` et `temple-combat-et-maquette.jpg` : le temple vu comme dans les combats, et les deux côte à côte.
+- **Le texte à donner devra dire en plus** (demandes de Romain du 10 décembre) :
+  1. **des arbres tous différents** : « tu lui demanderas de faire des arbres différents, avec différentes couleurs, différentes formes, pour que ça
+     soit joli » (essences, couleurs de feuillage et de fleurs, formes : ronds, en pointe, pleureurs, palmiers, fruitiers…) ;
+  2. **rien de nu** : tout ce qui est vert foncé et qui monte = des petits jardins creusés dans la pente, en espalier, tenus par des murets de marbre ;
+     jamais de roche ni de grand mur vide ;
+  3. **le temple** : donner en troisième image `jeu/maquettes/combat-barde/images/temple.jpg` (« the temple at the top must be exactly this temple ») ;
+  4. **interdit d'ajouter** un bâtiment, un dôme ou un pont : tout est dans la maquette.
+
+## Nano Banana 3 chez Google, en direct (10 décembre, 17 h 05) — RIEN DÉPENSÉ
+- Romain a créé une clé chez Google AI Studio (projet « Brumeval », 5 € payés d'avance, recharge automatique décochée) et l'a collée dans la
+  conversation. **La clé n'est écrite nulle part dans ce dépôt (il est public), ni dans le projet Claude : ne jamais l'y mettre.** Une nouvelle
+  conversation devra la lui redemander.
+- Vérifié (gratuit) : depuis une conversation dans le nuage on joint `https://generativelanguage.googleapis.com` ; la clé marche ; le modèle
+  s'appelle `gemini-nano-banana-3` (« Nano Banana 3 », méthode `generateContent`). **Pas encore essayé** : une image, son prix, le détourage en calques.
+- À quoi ça doit servir (Romain) : détourer les objets d'une image peinte pour une fausse 3D propre (l'essai avec la profondeur de la maquette
+  « fait dégueulasse », les objets ne sont pas bien détourés), et continuer les essais sans attendre les crédits Higgsfield de janvier.
+
 ## L'essai de fausse 3D (aucun crédit)
 - `fausse-3d/` : la page « Belvédère en relief » (en ligne, hors du jeu : https://claude.ai/artifact/D1AziMQ5ZpKL366L1DsMZz).
   `ville.jpg` = l'essai 2 ; `profondeur.png` = la carte de profondeur **sortie de la maquette Blender** (un peu floutée) ; un petit programme

@@ -9627,7 +9627,7 @@ question ; le visage (il fait peur : un crâne de cristal qui sourit) ; la lente
 - **Le brancher dans l'enquête 10** : à la place de l'écran noir après le dernier GO (`bDernierGo`, `jeu/enquete10/src/index.html`) — pas fait,
   pas de go.
 
-### 18.52 La ville d'en bas à visiter « façon Myst » : les idées de Romain, le plan du quartier, la maquette 3D en blocs, les deux premiers essais de peinture et un essai de fausse 3D (10 décembre, à la voix, jusqu'à 17 h 15) — IDÉES ET PRÉPARATION ; RIEN DANS LE JEU ; LA MÉTHODE MARCHE SUR UNE VUE ; LA MAQUETTE EST DENSIFIÉE (AVIS DE ROMAIN PAS ENCORE CONNU) ; IL RESTE 1,8 CRÉDIT HIGGSFIELD AVANT JANVIER
+### 18.52 La ville d'en bas à visiter « façon Myst » : les idées de Romain, le plan du quartier, la maquette 3D en blocs, les deux premiers essais de peinture et un essai de fausse 3D (10 décembre, à la voix, jusqu'à 17 h 20) — IDÉES ET PRÉPARATION ; RIEN DANS LE JEU ; LA MÉTHODE MARCHE SUR UNE VUE ; LA MAQUETTE EST DENSIFIÉE, LE TEMPLE Y A LA FORME DU TEMPLE DES COMBATS (AVIS DE ROMAIN PAS ENCORE CONNU) ; IL RESTE 1,8 CRÉDIT HIGGSFIELD AVANT JANVIER ; UNE CLÉ GOOGLE POUR NANO BANANA 3 EN DIRECT (RIEN DÉPENSÉ)
 
 Tout est parti de Nano Banana 3 (sorti le 8 décembre : il découpe une image en calques, détoure, agrandit jusqu'en 8K, retouche une seule zone,
 prend des images de référence) et de HappyWan (vidéo, sur le compte Higgsfield de Romain). Romain veut s'en servir pour **faire visiter la ville
@@ -9763,3 +9763,23 @@ lance tout de suite »]**
   près le double pour la version éteinte et la version éclairée (moins si la version éteinte se tire de l'éclairée par retouche).
 - Romain avait 2,8 crédits le 10 décembre ; **il lui en reste 1,8**. Les suivants en janvier. Il règle les choses ainsi : « d'abord on en parle
   et après tu lances le truc ».
+
+**7. La suite du 10 décembre (16 h 50 → 17 h 20, à la voix) : le temple des combats, la colline remplie, les arbres, la clé Google**
+- [Romain] **« Souviens-toi que le temple d'Elyra doit avoir la même forme que celle où on fait le combat »** ; « ça veut dire qu'il faut que tu
+  modélises ça aussi en 3D ». **Fait dans la maquette** d'après son image des combats (`jeu/maquettes/combat-barde/images/temple.jpg`) : la façade
+  haute à quatre colonnes en deux paires, le fronton au médaillon d'or, la porte de cristal en arche, les deux statues, le socle à balustrade,
+  l'escalier de 14 marches entre les massifs et les deux cyprès, les braseros, le pavillon aux trois arches (à droite), le petit édicule (à gauche),
+  les deux tourelles, les deux grands pylônes à lanterne du parvis. Détail et ce qui ne colle pas encore (le parvis plus petit que celui du combat,
+  les palais des côtés, le dessin du plan pas refait) : `jeu/ville-d-en-bas/LISEZ-MOI.md`. Image : `essais-peinture/temple-combat-et-maquette.jpg`.
+- [Claude, à valider] **Le temple n'a qu'une entrée, la porte de cristal** : le chemin qui en sortait par le côté est enlevé (63 chemins au lieu de 64).
+- [Romain] **La colline du temple** : « même si c'est des roches, les mecs ont creusé dans la roche pour faire des mini-jardins, tout est rempli » ;
+  « dans la colline qui monte vers le temple, il y a encore plein d'espaces vides ». **Fait** : des jardinières en rangs sur tous les murs, et dans la
+  maquette tout ce qui monte est vert foncé = petits jardins creusés, en espalier. **Jamais de roche nue ni de grand mur vide.**
+- [Romain] **Les arbres** : à la génération, « faire des arbres différents, avec différentes couleurs, différentes formes, pour que ça soit joli ».
+- [Romain] « Tourne un peu la caméra » : la vue du belvédère est refaite d'un point à droite de l'escalier (`essais-peinture/essai4-…`).
+  [Claude] du belvédère, les grands bâtiments des deux côtés prennent les deux tiers de l'image et le temple est à 105 m : à voir avec lui.
+- **Nano Banana 3 chez Google, en direct** : [Romain] après l'essai de fausse 3D (« ça fait dégueulasse… les objets sont pas bien détourés »), il veut
+  passer par Google pour faire détourer les objets. Il a créé une clé (Google AI Studio, projet « Brumeval », 5 € d'avance, recharge automatique
+  décochée) et l'a collée dans la conversation à 17 h 03. [Claude] vérifié sans rien dépenser : la clé marche, Google se joint depuis la conversation,
+  le modèle s'appelle `gemini-nano-banana-3`. **La clé n'est écrite ni dans le dépôt (public) ni dans le projet : ne jamais l'y mettre.**
+  **Aucune image payante sans que Romain le dise.**

@@ -4,7 +4,7 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 À quoi ça sert : préparer la visite de la ville d'en bas « façon Myst » (des vues à 360° reliées par des chemins), en gardant un quartier logique.
 
 ## Le principe
-1. **Le plan** (`plan/plan.html`) dit où est chaque chose : relief, canal, maisons, grands lieux, 44 arrêts et les 64 chemins entre eux.
+1. **Le plan** (`plan/plan.html`) dit où est chaque chose : relief, canal, maisons, grands lieux, 44 arrêts et les 63 chemins entre eux.
 2. **La maquette 3D en blocs** (`maquette3d/`, faite dans Blender) est construite à partir du plan, toute seule. Une caméra à 360° à chaque arrêt.
    **Règle : tout ce qui doit rester pareil d'une vue à l'autre est DANS la maquette** (bâtiments, dômes, colonnades, balustrades, allées,
    escaliers, ponts, lanternes, piliers de la voûte, cristaux géants, massifs). Rien de sauvage : tout le sol est construit ou planté.
@@ -16,7 +16,7 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 ## Les mesures
 - 1 unité du plan = 0,2 m ; 1 unité de hauteur = 0,25 m. Le quartier visité : 125 m × 130 m (1,6 hectare). Le plan fait 680 × 700 unités.
 - Dans Blender : X vers l'est, Y vers le nord (le haut du plan), Z vers le haut, en mètres. Le centre du plan (340 ; 350) est en (0 ; 0).
-- Le canal est à 0 m, le temple d'Elyra à +24 m (le plus haut), l'observatoire à +21 m, le belvédère à +18 m, la place de l'Étoile à +13 m.
+- Le canal est à 0 m ; le parvis du temple d'Elyra à +21 m, le socle du temple à +23,7 m (le plus haut) ; l'observatoire à +21 m, le belvédère à +16 m, la place de l'Étoile à +13 m.
 - Une vue à 360° : le milieu de l'image regarde vers le nord (le belvédère), l'œil est à 1,6 m du sol.
 
 ## Les fichiers
@@ -29,6 +29,8 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - `maquette3d/render_pano.py ALL 2048 12 panoramas` : les 44 vues à 360° (moteur Cycles, environ 1 min 30 par arrêt sur 2 processeurs) ;
   `render_pano.py mk,y1 2048 12 panoramas` pour quelques arrêts ; ajouter `nodepth` pour ne pas faire la profondeur.
 - `maquette3d/render_vue.py b1 178 1024 24 dossier [depth]` : une vue normale (pas à 360°) depuis un arrêt, cap en degrés (0 = nord, 180 = sud).
+  En plus, si on veut : `x=364 y=78.5` (se décaler, en unités du plan), `dz=2` (monter, en mètres), `plonge=4` (regarder vers le bas, en degrés),
+  `focale=30` (24 par défaut ; 70 = un zoom), `nom=…` (le nom du fichier).
 - `maquette3d/export_glb.py` : la copie `.glb` (pour un Blender plus ancien : Fichier > Importer > glTF 2.0 ; sans les caméras à 360°).
 - Les images sortent en `Arret_NN_clé_Nom_blocs.png` et `…_profondeur.png` (blanc = près, noir = loin ; valeur = 1 / (1 + distance / 6 m)).
   **Les 44 vues à 360° ne sont pas dans le dépôt** : 31 avaient été calculées sur une maquette plus ancienne, à refaire quand la maquette sera densifiée.
@@ -39,15 +41,36 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
   Les grands bâtiments sont écrits deux fois : leur dessin dans `plan.html` et leur volume dans `build.py` (mêmes coordonnées du plan).
 - `build.py` pousse tout seul les maisons qui gênent un chemin ou un arrêt, et enlève les arbres plantés dessus.
 - **Les couleurs de la maquette sont un code**, pas des couleurs à peindre : boîtes beiges = bâtiments ; blanc = marbre (colonnes, balustrades,
-  murs de terrasse) ; bleu foncé = dômes ; jaune d'or = dorures ; sol vert = jardins ; boules vert foncé = arbres et buissons ; petits blocs
+  jardinières, le temple) ; **vert foncé sur ce qui monte (pentes, murs) = des petits jardins creusés dans la pente, en espalier — jamais de roche nue** ;
+  cônes verts = cyprès et arbres en pointe ; toits bleu nuit = ardoise ; jaune pâle qui brille = lanternes, braseros, portes éclairées ; bleu foncé = dômes ; jaune d'or = dorures ; sol vert = jardins ; boules vert foncé = arbres et buissons ; petits blocs
   roses = massifs fleuris ; pointes turquoise, violettes, ambre = cristaux ; petites boules jaunes = lanternes ; dalles beige clair = allées et
   escaliers ; grandes colonnes à anneaux dorés = piliers de la voûte ; bleu = eau.
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
+## Le temple d'Elyra = le temple des combats (10 décembre, 17 h 20, demandé par Romain)
+- Romain : « le temple d'Elyra doit avoir la même forme que celle où on fait le combat », « il faut que tu modélises ça aussi en 3D ».
+- Le modèle : son image des combats, `jeu/maquettes/combat-barde/images/temple.jpg` (large) et
+  `jeu/maquettes/essai-3d/origine/salle-barde/temple-romain/debout-9x16.jpg` (debout, la plus lisible).
+- Dans `build.py` (« Cour d'Elyra = le parvis des combats ») : la façade haute à **quatre colonnes en deux paires** (chapiteaux dorés), le **fronton**
+  au médaillon d'or, la **porte de cristal en arche** au cadre doré, **une statue** dans chaque paire, le socle à balustrade, **l'escalier de 14 marches**
+  entre deux limons, quatre braseros, les massifs à cristaux violets et **les deux cyprès**, la petite balustrade du pied ; à l'ouest (à droite sur
+  l'image) **le pavillon aux trois arches**, à l'est **le petit édicule à quatre colonnes** ; deux tourelles fines à toit sombre ; deux ailes basses
+  derrière ; sur le parvis **les deux grands pylônes à lanterne** ; deux piliers de la voûte derrière (les « troncs » de l'image).
+  Le temple est 13 % plus grand que sur l'image (façade 9,2 m, 12 m de haut avec le socle). `essais-peinture/temple-combat-et-maquette.jpg` : les deux côte à côte.
+- **Ce qui ne colle pas encore** : le parvis de la maquette fait 20 m × 11 m (celui du combat : environ 24 m × 20 m) ; les palais à arcades et à dômes
+  des deux côtés du parvis sont encore les maisons ordinaires du plan ; **le dessin du temple dans `plan/plan.html` n'est pas refait** (seul son volume l'est).
+- **Une seule entrée** : le chemin qui sortait du temple par le côté est (vers « Derrière le temple est ») est enlevé du plan (63 chemins) ;
+  « Dans le temple » ne se rejoint que par la porte de cristal ; « Derrière le temple est » devient un cul-de-sac.
+- **La colline du temple** (Romain : « même si c'est des roches, ils ont creusé dans la roche pour faire des mini-jardins, tout est rempli ») :
+  des jardinières accrochées en rangs décalés sur tous les murs du parvis et des terrasses (`wall_garden`), des jardinières dans les vrais murs
+  ailleurs, et tout ce qui monte est vert foncé (voir le code des couleurs).
+
 ## Ce qui n'est pas fait
-- L'avis de Romain sur la maquette densifiée (envoyée le 10 décembre à 17 h).
-- Un essai de peinture sur la maquette densifiée (`essais-peinture/essai3-maquette-dense-en-blocs.png` est prête ; 0,5 crédit, seulement s'il le demande).
+- L'avis de Romain sur la maquette densifiée et sur le temple refait (envoyés le 10 décembre vers 17 h 20).
+- Un essai de peinture sur la nouvelle vue (`essais-peinture/essai4-belvedere-vers-le-temple-blocs.png` est prête ; seulement s'il le demande).
+- Du belvédère, les grands bâtiments des deux côtés prennent les deux tiers de l'image et le temple est loin (105 m) : à voir avec Romain
+  (baisser trois ou quatre bâtiments, ou un point de vue plus haut).
 - L'essai de **deux vues voisines** (la même maison a-t-elle la même tête ?), puis une vue à 360°.
 - La **version éteinte** de la ville (intacte, propre, mais sombre) ; la version éclairée d'abord.
 - Les 44 vues à 360° à refaire ; les intérieurs (temple, observatoire, hangar…) : seulement des boîtes.
