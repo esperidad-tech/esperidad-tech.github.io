@@ -75,8 +75,9 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
   `essai5-belvedere-large-de-plus-haut-blocs.jpg` (9 m au-dessus du belvédère : `… b1 181 1344 16 <dossier> x=360 y=70 dz=9 plonge=9 focale=20` ;
   ce n'est pas un endroit où l'on peut se tenir, mais on y voit toute la vallée et la colline du temple),
   `essai5-temple-de-trois-quarts-blocs.jpg` et `essai5-temple-du-parvis-blocs.jpg` (le temple vu d'en haut de côté, et du parvis à hauteur d'homme).
-- `peindre_google.py` : envoie tout ça à Google avec la clé de Romain (lue dans un fichier à part, jamais dans le dépôt). **Pas encore essayé** :
-  le garde-fou automatique de la conversation a refusé l'appel payant sans un « oui » clair de Romain. Coût attendu : un peu plus de 4 centimes en 1K.
+- `peindre_google.py` : envoie tout ça à Google avec la clé de Romain (lue dans un fichier à part, jamais dans le dépôt). Le script marche (essayé à
+  18 h 32 pour une carte des distances, voir plus bas). **La peinture de cette vue, elle, n'est pas lancée** : le garde-fou automatique de la conversation
+  refuse un appel payant sans un « oui » clair de Romain pour cet essai-là. Coût attendu : un peu plus de 4 centimes en 1K.
 
 ## Nano Banana 3 chez Google, en direct (10 décembre, 17 h 05) — RIEN DÉPENSÉ
 - Romain a créé une clé chez Google AI Studio (projet « Brumeval », 5 € payés d'avance, recharge automatique décochée) et l'a collée dans la
@@ -142,6 +143,12 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
   et le point fixe à mi-distance. `fausse-3d/profondeur-de-la-maquette-ancien.png` = la carte du premier essai, jugé « dégueulasse ».
 - **Ce que ça pèse** : l'image (380 Ko) + la carte (160 Ko), contre 31,5 Mo pour le fichier de SHARP (ci-dessous).
 - **Vérifié ici** : aux deux bouts du mouvement, rien ne se déchire à l'œil. **L'avis de Romain n'est pas encore connu.**
+- **La même chose avec une carte demandée à Nano Banana 3 chez Google** (18 h 32 ; Romain avait dit oui à la voix ; **une image en 1K, la seule dépense
+  de Claude sur sa clé**, lancée avec `peindre_google.py` qui marche donc : réponse en 17 s). Le texte : `fausse-3d/texte-carte-des-distances.txt` ; le
+  résultat brut : `fausse-3d/profondeur-google-brute.jpg`. Ce n'est pas une vraie carte des distances : il rend la scène comme une sculpture de plâtre,
+  avec les fenêtres, les feuilles et les moulures dessinées dedans. Les contours sont très précis, mais en relief ça donne des défauts que l'outil
+  libre n'a pas (les flammes des balustrades se dédoublent, le bord de la tour ondule). **La carte de l'outil libre est meilleure, et gratuite.**
+  Sur la page, le bouton « Carte : outil libre / Google » passe de l'une à l'autre.
 
 ## La mise en relief de l'iPhone marche sur l'image du belvédère (Romain, 10 décembre, 17 h 45) — UNE PISTE, RIEN DE FAIT
 - Romain a mis l'essai 2 dans l'appli Photos de son iPhone et a touché le bouton qui met une photo en relief : **« ça marche super bien »,

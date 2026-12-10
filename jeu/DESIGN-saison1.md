@@ -9819,7 +9819,10 @@ lance tout de suite »]**
 - **Le relief avec la profondeur calculée sur la peinture (18 h 05)** : [Romain] « oui, vas-y, lance un essai en relief ». **En ligne, hors du jeu, à
   l'adresse du premier essai : https://claude.ai/artifact/D1AziMQ5ZpKL366L1DsMZz** — chaque point glisse selon sa profondeur, la carte est calculée
   sur l'image elle-même (modèle libre de droits pour un jeu vendu), 540 Ko par vue. [Romain, 17 h 52] le site d'essai de SHARP donne un fichier de
-  31,5 Mo par vue et des zones noires dès qu'on tourne de 26°. **Avis de Romain sur le nouvel essai pas encore connu.**
+  31,5 Mo par vue et des zones noires dès qu'on tourne de 26° ; [Romain] « c'est absolument affreux… c'est comme s'il bousillait l'image », alors que
+  sur l'iPhone « il a tout bien découpé, c'est parfait ». [Romain] a dit oui à un essai de carte des distances par Nano Banana 3 (une image, quelques
+  centimes sur sa clé) : fait à 18 h 32 ; il rend une sorte de sculpture de plâtre, pas une vraie carte, et le relief est moins propre qu'avec
+  l'outil libre (un bouton de la page passe de l'une à l'autre). **Avis de Romain sur le nouvel essai pas encore connu.**
 - **Les sources sont publiques sur GitHub** [Romain] : « on peut me piquer mon travail ». [Claude] oui : mettre les sources dans un dépôt privé (gratuit)
   et ne laisser en public que le jeu à jouer ; le jeu lui-même reste copiable tant qu'il tourne dans un navigateur. [Romain] **« on fera ça plus
   tard… pour l'instant je suis pas assez connu »** : à faire avant la première pub ou la première vente.
