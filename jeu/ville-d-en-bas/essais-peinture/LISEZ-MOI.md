@@ -54,7 +54,8 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
 - `essai4-temple-vu-comme-le-combat-blocs.jpg` et `temple-combat-et-maquette.jpg` : le temple vu comme dans les combats, et les deux côte à côte.
 - **Le texte à donner devra dire en plus** (demandes de Romain du 10 décembre) :
   1. **des arbres tous différents** : « tu lui demanderas de faire des arbres différents, avec différentes couleurs, différentes formes, pour que ça
-     soit joli » (essences, couleurs de feuillage et de fleurs, formes : ronds, en pointe, pleureurs, palmiers, fruitiers…) ;
+     soit joli » (essences, couleurs de feuillage et de fleurs, formes : ronds, en pointe, pleureurs, palmiers, fruitiers…) — **sans changer la place
+     ni la taille des arbres**, sinon deux vues voisines ne colleront plus ;
   2. **rien de nu** : tout ce qui est vert foncé et qui monte = des petits jardins creusés dans la pente, en espalier, tenus par des murets de marbre ;
      jamais de roche ni de grand mur vide ;
   3. **le temple** : donner en troisième image `jeu/maquettes/combat-barde/images/temple.jpg` (« the temple at the top must be exactly this temple ») ;
@@ -69,18 +70,40 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
 - À quoi ça doit servir (Romain) : détourer les objets d'une image peinte pour une fausse 3D propre (l'essai avec la profondeur de la maquette
   « fait dégueulasse », les objets ne sont pas bien détourés), et continuer les essais sans attendre les crédits Higgsfield de janvier.
 
-## La fausse 3D par calques, avec les masques de Romain (10 décembre, 17 h 30) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WbrwG2dAmXez2uBBXJpddc
+## La fausse 3D par calques, avec les masques de Romain (10 décembre, 17 h 30 → 17 h 45) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WbrwG2dAmXez2uBBXJpddc
+**État : la version à sept calques est REFUSÉE par Romain (« c'est affreux »). En ligne à la même adresse depuis 17 h 40 : une version à DEUX PLANS, pas encore vue par lui.**
+- **Pourquoi le refus** (Romain, à la voix) : « t'as les cristaux qui bougent alors qu'ils sont pas censés bouger », « t'as la colline qui bouge ». Chaque masque
+  bouge d'un bloc, comme un carton plat : des cristaux accrochés à la voûte glissent par rapport à elle, un sol qui s'éloigne glisse comme un panneau.
+  Avis de Claude, dit à Romain : sur une ville aussi dense, où tout se touche, le décalage de côté ne marche pas ; garder le fait de tourner sur soi-même
+  (une vue à 360° n'a ni trou ni glissement) et donner de la vie autrement (torche, eau qui coule, cristaux qui scintillent, vidéos de passage).
+  Romain a quand même voulu essayer de boucher le trou derrière le premier plan.
+- **La version à deux plans** (`fausse-3d-calques/index.html`, `fond.jpg`, `devant.webp` ; se refait avec
+  `cd fausse-3d-calques/origine && python3 faire_deux_plans.py ../../essai2-peint-ville-eclairee.png masques/5-devant.jpg 8-derriere-le-premier-plan.jpg ..`) :
+  le fond = l'image que Romain a fait retoucher chez Google (17 h 36, `origine/8-derriere-le-premier-plan.jpg` : l'image entière + le masque du premier
+  plan, « repeins uniquement la zone blanche ») ; devant = **seulement le grand bâtiment de droite et sa tour**, découpés dans la peinture d'origine.
+  Tout le reste est dans le fond : voûte, cristaux, piliers, temple, colline ne bougent plus l'un par rapport à l'autre, et il n'y a plus de bande floue.
+- **Ce que vaut la retouche, mesuré** : à droite, Google a bien enlevé le bâtiment et peint le décor derrière (89 % de la zone est neuve). **À gauche, il n'a
+  rien enlevé** (75 % des points sont restés pareils) : la terrasse de gauche reste donc dans le fond. Et il a retouché **14 % du reste de l'image**, qu'il ne
+  devait pas toucher (les marbres clairs surtout) : sa retouche n'est pas « au pixel près ».
+- **Ce que ça coûte chez Google** (Romain, sur sa page) : 4,48 € restants sur 5 € après douze images en 1K, soit **un peu plus de 4 centimes l'image**.
+- **Pratique, dans Google AI Studio** : « Playground », cliquer sur le nom du modèle, catégorie « Image », « Nano Banana 3 » ; réglages : 1K, fond « opaque »
+  pour des masques, les deux recherches sur Internet coupées ; **« Save prompt », sinon la discussion disparaît dès qu'on quitte la page.**
+  Demander des **masques noir et blanc** (un par objet, nommés un par un), pas des calques : en calques, il repeint (l'arbre feuillu devenu arbre mort,
+  la tour sans sa lanterne, des doublons, des trous en rectangles).
+
+**La version à sept calques (17 h 30), gardée pour mémoire :**
 - **D'où ça vient** : après l'essai avec la profondeur de la maquette (plus bas ; Romain : « ça fait dégueulasse… les objets sont pas bien détourés »),
   Romain a demandé lui-même à Nano Banana, chez Google, de découper l'essai 2. Il a envoyé (17 h 18) quatre images découpées sur fond gris et une grotte
   vide, puis (17 h 24) **sept masques noir et blanc** : la voûte, l'arbre, les cristaux, les piliers, le premier plan (avec en gris clair les feuillages
   tout devant), la ville du milieu, le temple. Tout est dans `fausse-3d-calques/origine/`.
 - **Ce que ça vaut, mesuré** : les masques tombent **pile sur les bords de la peinture** (aucun décalage à corriger) ; 84 % des points sont dans un seul
   masque, 10 % dans deux (le plus proche gagne), 6 % dans aucun (des arbres et l'eau du milieu, la ville au loin : rangés par leur place dans l'image).
-- **La page** `fausse-3d-calques/` : sept calques qui glissent (voûte 0,2 ; temple et ville au loin 0,55 ; piliers 1 ; cristaux du plafond 1,3 ; milieu 1,6 ;
+- **La page d'alors** : sept calques qui glissent (voûte 0,2 ; temple et ville au loin 0,55 ; piliers 1 ; cristaux du plafond 1,3 ; milieu 1,6 ;
   devant 2,6 ; feuillages tout devant 3 — en % de la largeur). La couleur vient toujours de la peinture d'origine : posés sans bouger, les calques
   redonnent la peinture. Le bouton « Découpage » montre quel morceau est dans quel calque. Les petits cristaux posés dans la ville et les flammes
   des balustrades suivent ce qui les porte ; l'arbre de droite suit la terrasse où il pousse.
-- **Se refait avec** `cd fausse-3d-calques/origine && python3 faire_calques2.py . ..` (Python, numpy, scipy, Pillow).
+- **Se refait avec** `cd fausse-3d-calques/origine && python3 faire_calques2.py . <dossier>` (Python, numpy, scipy, Pillow) ; la page à sept calques elle-même
+  n'est plus dans le dépôt (version 1 de l'artefact, et le commit `0ae7bb0`).
 - **Ce qui reste visible** : quand un objet proche glisse, la bande qu'il découvre est **un flou prolongé** (personne n'a peint ce qu'il y a derrière),
   surtout le long du bord gauche du grand bâtiment de droite. Seuls les pieds des piliers sont de la vraie peinture (Google les avait complétés).
   **Pour faire propre** : demander à Google, pour chaque calque, la même image **sans ce qui est devant** (le décor continué derrière).

@@ -9627,7 +9627,7 @@ question ; le visage (il fait peur : un crâne de cristal qui sourit) ; la lente
 - **Le brancher dans l'enquête 10** : à la place de l'écran noir après le dernier GO (`bDernierGo`, `jeu/enquete10/src/index.html`) — pas fait,
   pas de go.
 
-### 18.52 La ville d'en bas à visiter « façon Myst » : les idées de Romain, le plan du quartier, la maquette 3D en blocs, les deux premiers essais de peinture et un essai de fausse 3D (10 décembre, à la voix, jusqu'à 17 h 30) — IDÉES ET PRÉPARATION ; RIEN DANS LE JEU ; LA MÉTHODE MARCHE SUR UNE VUE ; LA MAQUETTE EST DENSIFIÉE, LE TEMPLE Y A LA FORME DU TEMPLE DES COMBATS (AVIS DE ROMAIN PAS ENCORE CONNU) ; IL RESTE 1,8 CRÉDIT HIGGSFIELD AVANT JANVIER ; UNE CLÉ GOOGLE POUR NANO BANANA 3 EN DIRECT (RIEN DÉPENSÉ PAR CLAUDE) ; UN ESSAI DE FAUSSE 3D PAR CALQUES AVEC SES MASQUES (EN LIGNE, HORS DU JEU)
+### 18.52 La ville d'en bas à visiter « façon Myst » : les idées de Romain, le plan du quartier, la maquette 3D en blocs, les deux premiers essais de peinture et un essai de fausse 3D (10 décembre, à la voix, jusqu'à 17 h 45) — IDÉES ET PRÉPARATION ; RIEN DANS LE JEU ; LA MÉTHODE MARCHE SUR UNE VUE ; LA MAQUETTE EST DENSIFIÉE, LE TEMPLE Y A LA FORME DU TEMPLE DES COMBATS (AVIS DE ROMAIN PAS ENCORE CONNU) ; IL RESTE 1,8 CRÉDIT HIGGSFIELD AVANT JANVIER ; UNE CLÉ GOOGLE POUR NANO BANANA 3 EN DIRECT (RIEN DÉPENSÉ PAR CLAUDE) ; LA FAUSSE 3D À SEPT CALQUES REFUSÉE (« C'EST AFFREUX »), UNE VERSION À DEUX PLANS EN LIGNE HORS DU JEU ; LA COUR DES COMBATS PEUT-ÊTRE À L'INTÉRIEUR DU TEMPLE (PAS TRANCHÉ)
 
 Tout est parti de Nano Banana 3 (sorti le 8 décembre : il découpe une image en calques, détoure, agrandit jusqu'en 8K, retouche une seule zone,
 prend des images de référence) et de HappyWan (vidéo, sur le compte Higgsfield de Romain). Romain veut s'en servir pour **faire visiter la ville
@@ -9764,7 +9764,7 @@ lance tout de suite »]**
 - Romain avait 2,8 crédits le 10 décembre ; **il lui en reste 1,8**. Les suivants en janvier. Il règle les choses ainsi : « d'abord on en parle
   et après tu lances le truc ».
 
-**7. La suite du 10 décembre (16 h 50 → 17 h 30, à la voix) : le temple des combats, la colline remplie, les arbres, la clé Google**
+**7. La suite du 10 décembre (16 h 50 → 17 h 45, à la voix) : le temple des combats, la colline remplie, les arbres, la clé Google**
 - [Romain] **« Souviens-toi que le temple d'Elyra doit avoir la même forme que celle où on fait le combat »** ; « ça veut dire qu'il faut que tu
   modélises ça aussi en 3D ». **Fait dans la maquette** d'après son image des combats (`jeu/maquettes/combat-barde/images/temple.jpg`) : la façade
   haute à quatre colonnes en deux paires, le fronton au médaillon d'or, la porte de cristal en arche, les deux statues, le socle à balustrade,
@@ -9788,4 +9788,20 @@ lance tout de suite »]**
   peinture. **Une page d'essai, hors du jeu : https://claude.ai/artifact/WbrwG2dAmXez2uBBXJpddc** — sept calques qui glissent quand on bouge le doigt.
   Les objets sont bien détourés ; **il reste** un flou dans les bandes que découvre un objet proche (personne n'a peint ce qu'il y a derrière) : il
   faudrait demander à Google, pour chaque calque, le décor continué derrière. Détail : `jeu/ville-d-en-bas/essais-peinture/LISEZ-MOI.md`.
-  **Avis de Romain pas encore connu.**
+  [Romain, vers 17 h 33] **« C'est affreux »** : « t'as les cristaux qui bougent alors qu'ils sont pas censés bouger », « t'as la colline qui bouge ».
+  [Claude] chaque masque bouge d'un bloc, comme un carton plat : sur une ville dense où tout se touche, le décalage de côté ne marche pas ; garder le
+  fait de tourner sur soi-même (vue à 360°), et la vie par la torche, l'eau, les cristaux qui scintillent, les vidéos de passage. [Romain] « on va
+  tester » quand même le trou bouché : il a fait repeindre par Google ce qu'il y a derrière le premier plan (17 h 36). **En ligne à la même adresse
+  depuis 17 h 40 : une version à deux plans** (seul le grand bâtiment de droite glisse devant la ville ; plus de bande floue ; cristaux, voûte,
+  colline et temple ne bougent plus l'un par rapport à l'autre). [Claude, mesuré] Google a bien peint derrière le bâtiment de droite, n'a rien enlevé à
+  gauche, et a retouché 14 % du reste de l'image qu'il ne devait pas toucher. **Avis de Romain sur les deux plans pas encore connu.**
+- **Le prix chez Google** [Romain] : 4,48 € restants sur 5 € après douze images en 1K : un peu plus de 4 centimes l'image.
+- **⚠ La cour des combats, peut-être une cour INTÉRIEURE du temple** [Romain, vers 17 h, à la voix ; PAS TRANCHÉ, PAS CONSTRUIT] : « peut-être que cette
+  cour-là, c'est une cour intérieure du temple. Du point de vue de l'extérieur, il peut y avoir une grande entrée, et après, quand on rentre, on rentre
+  dans cette salle avec cette cour-là. » [Claude] ça règle un vrai problème : la cour ne se voit plus du belvédère, donc l'extérieur du temple n'a plus
+  à coller à l'image du combat ; l'enchaînement devient : la grande entrée, la cour, puis au fond la porte de cristal (Elyra et Raban derrière).
+  **Dans la maquette, ce n'est pas ça qui est construit** : le temple des combats et son parvis y sont dehors, visibles de loin (point ci-dessus).
+  À refaire si Romain dit « go » : une enceinte avec une grande entrée, et la cour des combats dedans.
+- **Les sources sont publiques sur GitHub** [Romain] : « on peut me piquer mon travail ». [Claude] oui : mettre les sources dans un dépôt privé (gratuit)
+  et ne laisser en public que le jeu à jouer ; le jeu lui-même reste copiable tant qu'il tourne dans un navigateur. [Romain] **« on fera ça plus
+  tard… pour l'instant je suis pas assez connu »** : à faire avant la première pub ou la première vente.
