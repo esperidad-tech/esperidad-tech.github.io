@@ -9892,8 +9892,19 @@ lance tout de suite »]**
   plus bas. [Romain, 21 h 22] **« c'est des murs un peu compliqués à gérer, donc pour l'instant, enlève-les »** ; « tous les petits pylônes
   lumineux… posés n'importe comment », à enlever tous → fait (les parapets des ponts restent). [Romain, 21 h 23 – 21 h 28] « énormément de blocs
   roses… il va falloir tous les enlever », « ouais, vas-y » → tous les massifs roses sont enlevés de la maquette (les fleurs viendront de la
-  peinture). **[Romain, 21 h 32] « les 2 » : le « go » est donné pour refaire un premier trajet de la maquette avec les neuf règles** (pas commencé ;
-  conseillé : la montée du Grand marché au parvis du temple).
+  peinture). **[Romain, 21 h 32] « les 2 » : le « go » est donné pour refaire un premier trajet de la maquette avec les neuf règles** ;
+  [Romain, 21 h 33] « vas-y, continue la maquette Blender ».
+- **Le grand escalier du temple, premier trajet refait avec les neuf règles (21 h 40 – 22 h 15)** : [Claude] la montée du Grand marché (2,2 m)
+  au parvis (21,3 m) : 19 m à monter dans 7,8 m entre le marché et le mur nord du parvis, donc **trois rampes en lacets contre ce mur** (2,4 m de
+  large), 7 volées de 17 marches de 16 cm (28°), un palier entre deux volées et à chaque tournant ; on arrive sur le parvis **dans l'axe du temple**
+  par une ouverture de la balustrade. Arrêts, chacun sur un palier : Grand marché → **Pied du grand escalier** (`m4`, sur une esplanade au sud du
+  marché) → **Palier du canal** (`gW`, nouveau) → **Palier du cratère** (`k`) → **Haut du grand escalier** (`gA`, nouveau) → Cour d'Elyra. La fin
+  de la voie sacrée, qui traversait la pente en biais, descend maintenant dans le marché par l'est (une volée droite ; arrêt `vT`, nouveau). Six
+  chemins qui escaladaient la pente sont enlevés ; la colonnade sud du marché aussi (l'escalier monte juste derrière). Pas de muret ni de rambarde
+  (sa demande de 21 h 22) ; les murs entre les rampes en vert foncé (jardins en espalier) ; des jardinières sur ces murs, essayées, enlevées.
+  `mesure_chemins.py` (réécrit) : tout le trajet respecte les règles 1, 3, 4 et 6. La vue de la caméra des combats ne change presque pas.
+  Fichier Blender et images envoyés à Romain à 22 h 15. **Son avis n'est pas encore connu ; ne rien refaire ailleurs avant.** Le plan 2D n'est pas
+  refait (dans ce coin, `build.py` l'emporte). Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Le grand escalier du temple »).
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

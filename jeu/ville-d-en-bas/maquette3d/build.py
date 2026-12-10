@@ -130,6 +130,92 @@ def stand(x, y):
     t = plat_top(x, y); z = hz(x, y)
     return z if t is None else max(z, t)
 
+# ---------- LE GRAND ESCALIER DU TEMPLE : le premier trajet refait avec les neuf règles de Romain (10 décembre au soir) ----------
+# Romain, 21 h 32 : « les 2 » = le go pour refaire UN trajet avec les règles, puis le juger dans Blender. Le trajet : la montée du Grand marché
+# (2,2 m) au parvis du temple (21,3 m). Les règles (LISEZ-MOI.md) : (1) un escalier ne dépasse jamais 35° (ici 28°, marches de 16 cm sur 30 cm) ;
+# (2) trop haut pour une ligne droite → des lacets avec paliers ; (3) un palier au plus tous les 3 m de montée (ici tous les 2,72 m : 17 marches)
+# et à chaque tournant ; (4) entre deux arrêts, on monte OU on descend ; (5) des volées droites, dans l'axe de là où elles mènent ;
+# (6) un arrêt toujours sur un palier plat qu'on reconnaît ; (7) mesure_chemins.py vérifie ; (8, 9) chaque bâtiment a une entrée qu'on peut atteindre.
+# Le dessin : trois rampes l'une au-dessus de l'autre contre le mur nord du parvis (il n'y a que 7,8 m entre le marché et le mur) :
+#   rampe 1 (y 471-483) : du pied (l'esplanade au sud du marché) vers l'ouest, 2 volées → le palier du canal (7,65 m) ;
+#   rampe 2 (y 483-495) : vers l'est, 3 volées → le palier du cratère (15,82 m) ;
+#   rampe 3 (y 495-507) : vers l'ouest, 2 volées → le haut du grand escalier, sur le parvis, dans l'axe du temple (x 345).
+# Et la fin de la voie sacrée, qui coupait toute la pente en biais : elle finit maintenant par une volée droite qui descend dans le marché par l'est.
+# Le plan 2D (plan/plan.html) n'est PAS changé : ces lignes l'emportent sur lui dans ce coin (arrêts, chemins, fin de la voie sacrée).
+GRAND_ESCALIER = True
+if GRAND_ESCALIER:
+    GE_H0 = LV['marche'] + 0.15; GE_HP = LV['cour'] + 0.15            # le sol du marché, le sol du parvis
+    GE_N = 17                                                          # marches par volée (17 x 16 cm = 2,72 m : un palier avant 3 m)
+    GE_R = (GE_HP - GE_H0) / (7 * GE_N)                                # la hauteur d'une marche (16,0 cm) ; 7 volées
+    GE_T = 1.5                                                         # le giron (30 cm, en unités du plan)
+    GE_F = GE_N * GE_R; GL = [GE_H0 + k * GE_F for k in range(8)]      # les niveaux des paliers ; GL[7] = le parvis
+    R1, R2, R3 = (471, 483), (483, 495), (495, 507)
+    # ('palier', x0, y0, x1, y1, z, nom) ; ('volee', x0, y0, x1, y1, z_bas, z_haut, sens = le côté vers lequel elle monte) ; ('jardin', …, z)
+    GE = [('palier', 332, 468, 409, 471, GL[0], 'Esplanade du marche (sous la colonnade)'),
+          ('palier', 362, R1[0], 409, R1[1], GL[0], 'Esplanade du marche (pied du grand escalier)'),
+          ('volee', 338, R1[0], 362, R1[1], GL[0], GL[1], 'o'), ('palier', 328, R1[0], 338, R1[1], GL[1], 'Palier 1'),
+          ('volee', 304, R1[0], 328, R1[1], GL[1], GL[2], 'o'),
+          ('palier', 292, R1[0], 304, R2[1], GL[2], 'Palier du canal'),
+          ('volee', 304, R2[0], 328, R2[1], GL[2], GL[3], 'e'), ('palier', 328, R2[0], 344.5, R2[1], GL[3], 'Palier 3'),
+          ('volee', 344.5, R2[0], 368.5, R2[1], GL[3], GL[4], 'e'), ('palier', 368.5, R2[0], 385, R2[1], GL[4], 'Palier 4'),
+          ('volee', 385, R2[0], 409, R2[1], GL[4], GL[5], 'e'),
+          ('palier', 409, R2[0], 427, R3[1], GL[5], 'Palier du cratere'),
+          ('volee', 385, R3[0], 409, R3[1], GL[5], GL[6], 'o'), ('palier', 375, R3[0], 385, R3[1], GL[6], 'Palier 6'),
+          ('volee', 351, R3[0], 375, R3[1], GL[6], GL[7], 'o'),
+          ('palier', 339, R3[0], 351, R3[1], GL[7], 'Haut du grand escalier'),
+          ('jardin', 285, R3[0], 339, R3[1], GE_HP - 0.9),
+          # la fin de la voie sacrée : un seuil dans la colonnade est du marché, une volée droite, le palier du bas de la voie sacrée
+          ('palier', 400, 433, 403, 447, GL[0], 'Seuil est du marche'),
+          ('volee', 403, 433, 427, 447, GL[0], GL[1], 'e'),
+          ('palier', 427, 433, 441, 447, GL[1], 'Bas de la voie sacree')]
+    GE_ZONE = [(285, 466, 430, 507), (398, 430, 443, 449)]            # là où rien d'autre ne se pose (maisons, arbres, massifs, gravats)
+    def in_ge_zone(x, y, m=0.0): return any(x0 - m <= x <= x1 + m and y0 - m <= y <= y1 + m for (x0, y0, x1, y1) in GE_ZONE)
+    def ge_find(x, y):
+        for e in GE:
+            if e[1] <= x < e[3] and e[2] <= y < e[4]: return e
+        return None
+    def ge_dist_haut(e, x, y):
+        """dans une volée : la distance (unités du plan) depuis son bord du haut"""
+        x0, y0, x1, y1, s = e[1], e[2], e[3], e[4], e[7]
+        return {'o': x - x0, 'e': x1 - x, 'n': y - y0, 's': y1 - y}[s]
+    def ge_sol(x, y):
+        """le dessus de ce qu'on marche (la marche, le palier, le jardin) ; None hors du grand escalier"""
+        e = ge_find(x, y)
+        if e is None: return None
+        if e[0] != 'volee': return e[5]
+        d = min(max(ge_dist_haut(e, x, y), 0), (GE_N - 1) * GE_T - 1e-6)      # 16 girons ; la marche i (1 à 16) est à i hauteurs sous le palier du haut
+        return e[6] - GE_R * (int(d // GE_T) + 1)
+    def ge_appui(x, y):
+        """le terrain sous le grand escalier (caché dessous) : une rampe sous les volées, juste sous les paliers"""
+        e = ge_find(x, y)
+        if e is None: return None
+        if e[0] == 'jardin': return e[5]
+        if e[0] == 'palier': return e[5] - 0.3
+        d = min(max(ge_dist_haut(e, x, y), 0), (GE_N - 1) * GE_T)
+        return e[6] - (e[6] - e[5]) * d / ((GE_N - 1) * GE_T) - 0.35
+    for e in GE:
+        if e[0] == 'palier': PLAT.append(('r', (e[1], e[2], e[3] - 1e-6, e[4] - 1e-6), e[5]))
+    # les arrêts du trajet : chacun sur un palier
+    for key, (x, y) in (('m4', (368, 477)), ('gW', (298, 483)), ('k', (418, 495)), ('gA', (345, 501)), ('vT', (434, 440))):
+        SP[key] = [x, y]; SPX[key] = (float(x), float(y))
+    STOPS = np.array(list(SPX.values()), dtype=float)
+    # les chemins : ceux qui escaladaient la pente n'importe comment sont enlevés, le grand escalier les remplace
+    GE_ENLEVES = {('m4', 'k'), ('k', 'y1'), ('m4', 's3'), ('v2', 'k'), ('s4', 'k'), ('mk', 'v2')}
+    D['edges'] = [e for e in D['edges'] if tuple(e) not in GE_ENLEVES and tuple(e[::-1]) not in GE_ENLEVES]
+    # la ligne qu'on suit en marchant d'un arrêt à l'autre (le long des rampes)
+    GE_CHEMINS = {('mk', 'vT'): [(374, 434), (434, 440)],
+                  ('m4', 'gW'): [(368, 477), (304, 477), (298, 483)],
+                  ('gW', 'k'): [(298, 483), (304, 489), (409, 489), (418, 495)],
+                  ('k', 'gA'): [(418, 495), (409, 501), (345, 501)]}
+    D['edges'] = [e for e in D['edges'] if tuple(e) not in GE_CHEMINS and tuple(e[::-1]) not in GE_CHEMINS] + [list(k) for k in GE_CHEMINS] + [['gA', 'y1'], ['vT', 'v2']]
+    # la voie sacrée s'arrête sur le palier du bas de la voie sacrée (elle traversait la pente jusqu'au parvis) ; elle y descend par le creux
+    # du vallon (x 424), pas par l'épaule de la colline (x 435, 3 m plus haut)
+    D['voie'] = [p for p in D['voie'] if p[1] <= 440][:-1] + [[424, 418], [431, 437]]
+else:
+    GE = []; GE_CHEMINS = {}
+    def in_ge_zone(x, y, m=0.0): return False
+    def ge_sol(x, y): return None
+
 # ---------- chemins : allées, escaliers, ponts. Le sol est taillé le long de chaque chemin ----------
 def resample(P, step=1.5):
     pts = []
@@ -175,11 +261,28 @@ def carve(path):
     w = w * (dc[j0:j1 + 1, i0:i1 + 1] > 13.5) * (STREAM_D[j0:j1 + 1, i0:i1 + 1] > 3.5)
     Z[j0:j1 + 1, i0:i1 + 1] = Z[j0:j1 + 1, i0:i1 + 1] * (1 - w) + (hh - 0.25) * w
 
+def ge_poser_terrain():
+    """le terrain sous le grand escalier : une rampe sous les volées, juste sous les paliers, le jardin du haut.
+    Posé AVANT les chemins (pour que leurs hauteurs partent des paliers, même là où le palier est creusé dans la colline) et APRÈS (ils taillent le sol)."""
+    for j in range(NY):
+        yy = Y0 + j * ST
+        if not (430 <= yy <= 507): continue
+        for i in range(NX):
+            xx = X0 + i * ST
+            if 285 <= xx <= 443:
+                a = ge_appui(xx, yy)
+                if a is not None: Z[j, i] = a
+if GRAND_ESCALIER: ge_poser_terrain()
 PATHS = [make_path('Voie sacree', D['voie'], 14.0)]
 carve(PATHS[0])
 for (s1, s2) in D['edges']:
+    if (s1, s2) in GE_CHEMINS: continue                 # le grand escalier : construit à part (plus bas)
     p = make_path(f'Allee {s1}-{s2}', [SPX[s1], SPX[s2]], 9.0); carve(p); PATHS.append(p)
+for (s1, s2), P in GE_CHEMINS.items():
+    pts = resample(P, 1.0); h = np.array([ge_sol(x, y) if ge_sol(x, y) is not None else stand(x, y) for x, y in pts])
+    PATHS.append(dict(name=f'Grand escalier {s1}-{s2}', P=[list(p) for p in P], pts=pts, h=h, onc=np.zeros(len(pts), bool), fixed=np.ones(len(pts), bool), w=12.0, custom=True))
 PTS = np.concatenate([p['pts'] for p in PATHS])      # tous les points des chemins : rien ne doit s'y poser
+if GRAND_ESCALIER: ge_poser_terrain()
 
 # ---------- scène ----------
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -405,6 +508,7 @@ n_marches = n_ponts = 0
 LANTERNES_SUR_PIED = False; MURETS_DES_ALLEES = False
 ESC_A_PART = [(332, 628, 358, 692), (259, 543, 287, 573), (403, 542, 431, 574)]      # l'escalier du temple, celui de la terrasse ouest, celui de la terrasse est
 for path in PATHS:
+    if path.get('custom'): continue                                      # le grand escalier : construit juste après
     pts, h, onc, fixed, W = path['pts'], path['h'], path['onc'], path['fixed'], path['w']
     n = len(pts); seg = []
     for i in range(n - 1):
@@ -440,6 +544,63 @@ for path in PATHS:
         B_POST.cyl(lx, ly, 0.5, z - 0.3, z + 1.7, 6); B_LANT.blob(lx, ly, z + 1.95, 0.22, 1.2)
 print('dalles et marches', n_marches, '; morceaux de pont', n_ponts)
 
+# ---------- le grand escalier du temple : les marches, les paliers, les murs (petits jardins en espalier), le jardin du haut ----------
+if GRAND_ESCALIER:
+    B_GEMUR = Batch('Grand escalier : murs (petits jardins en espalier)', M['espalier'], C_CHE)
+    JARDINIERES_ESCALIER = False      # essayé : des rangs de jardinières blanches sur les murs, ça écrasait l'escalier ; le vert foncé dit déjà « petits jardins »
+    nm = nmur = njar = 0
+    for e in GE:
+        kind, x0, y0, x1, y1 = e[:5]
+        if kind == 'palier':
+            if e[6].startswith(('Esplanade', 'Seuil')): rect('Grand escalier : ' + e[6], x0, y0, x1, y1, e[5] - 0.6, e[5], M['pave'], C_CHE)
+            else: B_WALK.rect(x0, y0, x1, y1, e[5] - 0.6, e[5])
+        elif kind == 'volee':
+            for i in range(1, GE_N):                                       # 16 marches entre deux paliers (la 17e hauteur = le palier du haut)
+                zt = e[6] - GE_R * i; a, b = (i - 1) * GE_T, i * GE_T
+                r_ = {'o': (x0 + a, y0, x0 + b, y1), 'e': (x1 - b, y0, x1 - a, y1), 'n': (x0, y0 + a, x1, y0 + b), 's': (x0, y1 - b, x1, y1 - a)}[e[7]]
+                B_WALK.rect(*r_, zt - 0.8, zt); nm += 1
+    def ge_dessus(x, y):
+        """ce qu'il y a juste là : (hauteur, 'escalier') sur le grand escalier ou son jardin, (hauteur, 'terrain') ailleurs"""
+        s = ge_sol(x, y)
+        return (s, 'escalier') if s is not None else (min(hz(x, y), hz(x + 0.1, y + 0.1)), 'terrain')
+    def ge_jardinieres(px, py, nx, ny, haut, bas, passage):
+        """des petits jardins accrochés au mur, en rangs décalés ; jamais plus bas que 2,3 m au-dessus d'un passage"""
+        ang = math.atan2(ny, nx) + math.pi / 2; k = 0; zt = haut - 1.0; mini = bas + (2.3 if passage else 0.5)
+        while zt - 0.6 > mini and k < 12:
+            off = 2.0 if k % 2 else -2.0
+            qx, qy = px + nx * 2.1 - ny * off, py + ny * 2.1 + nx * off
+            B_MARB.box(qx, qy, 6.0, 2.6, zt - 0.6, zt, ang); B_BUSH.box(qx, qy, 5.2, 2.0, zt, zt + 0.4, ang)
+            k += 1; zt -= 1.5
+        return k
+    # les murs : sur chaque bord, par morceaux de 1,5 unité ; le mur est posé du côté le plus bas, il monte jusqu'au dessus du côté le plus haut
+    for e in GE:
+        kind, x0, y0, x1, y1 = e[:5]
+        for (ax, ay, bx, by, nx, ny) in ((x0, y0, x1, y0, 0, -1), (x0, y1, x1, y1, 0, 1), (x0, y0, x0, y1, -1, 0), (x1, y0, x1, y1, 1, 0)):
+            L = math.hypot(bx - ax, by - ay); n = max(1, int(math.ceil(L / 1.5))); jar = 0.0
+            for k in range(n):
+                t0, t1 = k / n, (k + 1) / n; mx, my = ax + (bx - ax) * (t0 + t1) / 2, ay + (by - ay) * (t0 + t1) / 2
+                h_in = ge_sol(mx - nx * 0.4, my - ny * 0.4)
+                if h_in is None: continue
+                h_out, quoi = ge_dessus(mx + nx * 0.4, my + ny * 0.4)
+                if quoi == 'terrain':
+                    hf = hz(mx + nx * 2.5, my + ny * 2.5)
+                    h_out = min(h_out, hf) if max(h_out, hf) < h_in else max(h_out, hf)
+                if quoi == 'escalier' and h_out >= h_in - 0.25: continue        # l'autre côté s'en occupe (ou c'est de plain-pied)
+                if abs(h_in - h_out) < 0.25: continue
+                lo, hi = min(h_in, h_out), max(h_in, h_out); sg = 1 if h_out < h_in else -1      # +1 : le mur est dehors ; -1 : dedans
+                if ny:
+                    ya, yb = sorted((my, my + sg * ny * 0.8)); B_GEMUR.rect(ax + (bx - ax) * t0, ya, ax + (bx - ax) * t1, yb, lo - 0.4, hi - 0.02)
+                else:
+                    xa, xb = sorted((mx, mx + sg * nx * 0.8)); B_GEMUR.rect(xa, ay + (by - ay) * t0, xb, ay + (by - ay) * t1, lo - 0.4, hi - 0.02)
+                nmur += 1; jar += L / n
+                if JARDINIERES_ESCALIER and hi - lo > 3.0 and jar >= 9.0 and sg > 0:      # des jardinières sur les grands murs (côté bas = dehors)
+                    jar = 0.0; njar += ge_jardinieres(mx + nx * 0.8, my + ny * 0.8, nx, ny, hi, lo, quoi == 'escalier')
+    # le jardin du haut (entre la rampe 2 et le parvis, à l'ouest de l'arrivée) : une haie basse, sous la balustrade (rien qui dépasse dans l'image des combats)
+    B_BUSH.rect(286, 497, 338, 506.5, GE_HP - 0.9, GE_HP - 0.55)
+    # règle 9 : une entrée à chaque bâtiment du trajet — le four à pain du marché (la halle est ouverte)
+    B_LANT.rect(382.6, 402.5, 383.0, 406.5, zm + 0.15, zm + 2.3)
+    print('grand escalier :', nm, 'marches,', nmur, 'morceaux de mur,', njar, 'jardinieres ; une marche =', round(GE_R * 100, 1), 'cm ; niveaux', [round(z, 2) for z in GL])
+
 # ---------- ruelles libres : aucun bloc sur un arrêt ou sur une allée ----------
 def clear_lot(x, y, a, hw=14.0, hd=11.0, margin=6.0):
     c, s = math.cos(a), math.sin(a)
@@ -463,6 +624,7 @@ for (x, y, a, kind, t, v) in D['lots']:
     # une maison poussée ne doit pas finir à cheval sur une place ou une terrasse (elle deviendrait une tour posée sur le mur)
     c_, s_ = math.cos(a), math.sin(a); coins = [(q[0] + u * c_ - w_ * s_, q[1] + u * s_ + w_ * c_) for (u, w_) in ((-14, -11), (14, -11), (14, 11), (-14, 11), (0, 0), (0, -11), (0, 11), (-14, 0), (14, 0))]
     if any(rx - 3 < px < rx + rw + 3 and ry - 3 < py < ry + rh + 3 for (px, py) in coins for (rx, ry, rw, rh) in TEMPLE_REC): dropped += 1; n_rec += 1; continue
+    if any(in_ge_zone(px, py, 3.0) for (px, py) in coins): dropped += 1; n_rec += 1; continue      # rien à cheval sur le grand escalier
     lo_, hi_ = ground_minmax(q[0], q[1], 28, 22, a)
     if hi_ - lo_ > 13.0: dropped += 1; n_pente += 1; continue
     if abs(q[0] - x) + abs(q[1] - y) > 0.1: moved += 1
@@ -536,7 +698,7 @@ def tree_meshes():
 CROWN, TRUNK = tree_meshes()
 for k, (x, y, s, t) in enumerate(D['trees']):
     key = 'v2'; r = max(0.6, s * SX * 1.7); z = hz(x, y)
-    if near_path(x, y, 4.0 if s < 3.2 else 7.5) or np.hypot(STOPS[:, 0] - x, STOPS[:, 1] - y).min() < (6 if s < 3.2 else 13): continue
+    if near_path(x, y, 4.0 if s < 3.2 else 7.5) or np.hypot(STOPS[:, 0] - x, STOPS[:, 1] - y).min() < (6 if s < 3.2 else 13) or in_ge_zone(x, y, 3.0): continue
     if s < 3.2:   # haie, buisson
         o = bpy.data.objects.new(f'Buisson {k:03d}', CROWN[key]); o.location = (wx(x), wy(y), z - 1.3 * r); o.scale = (r, r, r * 0.8); C_VEG.objects.link(o); continue
     o = bpy.data.objects.new(f'Arbre {k:03d}', CROWN[key]); o.location = (wx(x), wy(y), z + 0.2); o.scale = (r, r, r); C_VEG.objects.link(o)
@@ -630,11 +792,13 @@ em = [M['etal1'], M['etal2'], M['etal3']]; n = 0
 for y in (418, 431, 444, 457):
     for x in (338, 351, 374, 387):
         if y == 431 and x in (351, 374): continue
+        if GRAND_ESCALIER and y == 431 and x == 387: continue          # l'allée de la voie sacrée traverse le marché d'est en ouest jusqu'à la fontaine
         rect('Etal comptoir', x, y + 2, x + 10, y + 5.5, zm + 0.15, zm + 1.05, M['bois'])
         for (px, py) in ((x + .5, y + .5), (x + 9.5, y + .5), (x + .5, y + 6.5), (x + 9.5, y + 6.5)): cyl('Etal poteau', px, py, .3, zm + 0.15, zm + 2.4, 5, M['bois'])
         rect('Etal toile', x - .5, y - .5, x + 10.5, y + 7.5, zm + 2.4, zm + 2.5, em[n % 3]); n += 1
 cyl('Marche fontaine', 366, 434, 5, zm + 0.15, zm + 0.9, 16, M['temple']); cyl('Marche fontaine eau', 366, 434, 4.2, zm + 0.9, zm + 0.95, 16, M['eau'], C_EAU)
-colonnade(401.5, 398, 401.5, 466, zm + 0.15, h=4.4); colonnade(334, 469.5, 398, 469.5, zm + 0.15, h=4.4)
+colonnade(401.5, 398, 401.5, 466, zm + 0.15, h=4.4)
+if not GRAND_ESCALIER: colonnade(334, 469.5, 398, 469.5, zm + 0.15, h=4.4)      # le grand escalier monte juste derrière : le marché s'ouvre au sud sur son esplanade
 balu_line(332, 396, 400, 396, zm + 0.15)
 rect('Ponton', 304, 426, 333, 433, -0.1, 0.15, M['bois'], C_DIV)
 box('Barque', 294, 444, 18, 6, -0.45, 0.05, math.radians(124), M['bois'], C_DIV)
@@ -714,14 +878,20 @@ B_MARB.cyl(430, 298, 9.4, zc + 3.4, zc + 3.8, 12); B_DOME.dome(430, 298, 8.6, zc
 # Cratère : gravats
 for k in range(40):
     a = random.random() * 6.283; q = 27 + random.random() * 14; x, y = 452 + math.cos(a) * q, 500 + math.sin(a) * q; s = 2 + random.random() * 5
-    if near_path(x, y, 6.5): continue
-    box('Cratere gravats', x, y, s, s, hz(x, y) - 0.3, hz(x, y) + 0.3 + random.random() * 1.5, random.random() * 3, M['maison'], C_DIV)
+    hh, rot = random.random() * 1.5, random.random() * 3          # tirés même quand on ne pose rien : le hasard qui suit ne se décale plus quand un chemin change
+    if near_path(x, y, 6.5) or in_ge_zone(x, y, 4.0): continue
+    box('Cratere gravats', x, y, s, s, hz(x, y) - 0.3, hz(x, y) + 0.3 + hh, rot, M['maison'], C_DIV)
 # Cour d'Elyra = le parvis des combats, et le temple d'Elyra : LA MÊME FORME QUE DANS LES COMBATS
 # (l'image de Romain : jeu/maquettes/combat-barde/images/temple.jpg ; debout : jeu/maquettes/essai-3d/origine/salle-barde/temple-romain/).
 # On regarde le temple vers le sud : la droite de l'image = l'ouest du plan (x plus petit). Le temple est agrandi de 13 % par rapport à l'image.
 TX = 345.0; zc = zcour + 0.15; zp = zt2 + 0.6; zsd = zc + 1.4; zs2 = zc + 2.8; HT = 6.1   # axe ; dessus du parvis, du socle, des terrasses de côté ; hauteur des colonnes
 rect("Cour d'Elyra (parvis des combats, 24 m x 25 m)", 285, 507, 405, 651, zcour - 24, zc, M['pave'])
-balu_line(285, 507, 405, 507, zc); balu_line(285, 507, 285, 518, zc); balu_line(405, 507, 405, 540, zc)
+if GRAND_ESCALIER:                                                            # le bord nord : fermé, sauf l'arrivée du grand escalier (dans l'axe du temple)
+    for k in range(30):
+        mx = 285 + 4 * (k + 0.5)
+        if not 337 < mx < 353: B_MARB.box(mx, 507, 4.1, 0.9, zc, zc + 0.95, 0.0)
+else: balu_line(285, 507, 405, 507, zc)
+balu_line(285, 507, 285, 518, zc); balu_line(405, 507, 405, 540, zc)
 for px in (TX - 42.5, TX + 42.5):                                             # les deux grands pylônes à lanterne du parvis
     B_MARB.box(px, 524.5, 6.4, 6.4, zc, zc + 0.45); B_MARB.box(px, 524.5, 4.8, 4.8, zc + 0.45, zc + 1.9); B_MARB.box(px, 524.5, 5.8, 5.8, zc + 1.9, zc + 2.1)
     B_LANT.box(px, 524.5, 3.4, 3.4, zc + 2.1, zc + 3.3); B_GOLD.cyl(px, 524.5, 2.9, zc + 3.3, zc + 4.0, 6, r_top=0.15)
@@ -740,6 +910,7 @@ for k, y0 in enumerate(range(564, 648, 9)): nj += jardiniere(285.8, y0, 292.5, y
 for k, y0 in enumerate(range(511, 538, 9)): nj += jardiniere(397.5, y0, 404.2, y0 + 7.5, zc, QUOI[(k + 1) % 6]) + jardiniere(285.8, y0, 292.5, y0 + 7.5, zc, QUOI[(k + 3) % 6]) * (y0 < 522)
 # (pas de jardinières le long du bord nord : sur l'image des combats, ce bord du parvis est nu)
 for (px, py) in ((300, 556), (390, 556), (318, 524), (372, 524)):                                                        # de grands pots à arbuste taillé
+    if GRAND_ESCALIER and (px, py) == (372, 524): continue       # comme avant (l'ancienne voie sacrée passait là) ; l'image des combats n'a pas de pot ici
     if not near_path(px, py, 6.5): B_BANC.cyl(px, py, 1.5, zc, zc + 0.9, 8, r_top=1.9); B_BUSH.blob(px, py, zc + 1.6, 0.6); nj += 1
 print('jardinieres du parvis :', nj)
 # l'escalier (14 marches, 3,6 m de large) entre deux limons, quatre braseros, les massifs et les deux cyprès, la petite balustrade du pied
@@ -974,6 +1145,7 @@ for S in D['streams']: OCC |= dist_poly(S, OGX, OGY) < 4.5
 for path in PATHS: OCC |= dist_poly(path['P'], OGX, OGY) < path['w'] / 2 + 2.0
 for (rx, ry, rw, rh) in D['rec']: OCC |= (OGX > rx - 1) & (OGX < rx + rw + 1) & (OGY > ry - 1) & (OGY < ry + rh + 1)
 for (ex, ey, er) in D['exc']: OCC |= np.hypot(OGX - ex, OGY - ey) < er
+for (zx0, zy0, zx1, zy1) in (GE_ZONE if GRAND_ESCALIER else []): OCC |= (OGX > zx0 - 3) & (OGX < zx1 + 3) & (OGY > zy0 - 3) & (OGY < zy1 + 3)     # le grand escalier : rien de posé au hasard
 for (px, py, lit) in D['pillars']: OCC |= np.hypot(OGX - px, OGY - py) < 28
 for (x, y, a, kind, t, v) in LOTS:
     c, s = math.cos(a), math.sin(a); u = (OGX - x) * c + (OGY - y) * s; w_ = -(OGX - x) * s + (OGY - y) * c
@@ -1059,7 +1231,9 @@ NOMS = dict(b1='Belvedere', b2='Escalier du belvedere', w1="Chute d'eau", b4='Pl
             s1='Jardins du temple ouest', s2='Derriere le temple ouest', s3='Rive du temple', s4='Entree de la cour', s5='Derriere le temple est', s6='Quartier du temple', p4='Pilier allume',
             e2='Pilier est', e3='Sous la tour des guetteurs', e4='Arsenal', ne1='Porte du hangar', ne2='Atelier des golems', o2="Derriere l'observatoire", m2='Rive ouest',
             v2='Voie sacree bas', m4='Quai du marche', pk='Parc de la Lyre', ab='Auberge', fg='Forge et fonderie', mk='Grand marche', lb='Grand laboratoire')
-for i, key in enumerate(sorted(SP)):
+if GRAND_ESCALIER: NOMS.update(vT='Entree est du marche (en haut des marches)', m4='Pied du grand escalier', gW='Grand escalier, palier du canal', k='Grand escalier, palier du cratere', gA='Haut du grand escalier')
+GE_NOUVEAUX = ['gW', 'gA', 'vT'] if GRAND_ESCALIER else []                    # numérotés après les 44 anciens : les numéros des autres ne bougent pas
+for i, key in enumerate(sorted(k for k in SP if k not in GE_NOUVEAUX) + GE_NOUVEAUX):
     x, y = SPX[key]; z = stand(x, y)
     cam = bpy.data.cameras.new(f'Arret {key}'); cam.type = 'PANO'; cam.panorama_type = 'EQUIRECTANGULAR'; cam.clip_start = 0.05; cam.clip_end = 2000
     ob = bpy.data.objects.new(f'Arret {i+1:02d} {key} - {NOMS.get(key, key)}', cam); ob.location = (wx(x), wy(y), z + 1.6); ob.rotation_euler = (math.pi / 2, 0, 0)
@@ -1088,3 +1262,7 @@ w.node_tree.nodes['Background'].inputs[0].default_value = (0.55, 0.6, 0.7, 1); w
 
 bpy.ops.wm.save_as_mainfile(filepath=HERE + '/Brumeval ville d en bas maquette.blend')
 print('objets', len(bpy.data.objects))
+# pour mesure_chemins.py : les arrêts (où ils sont vraiment) et, pour chaque chemin, la ligne qu'on suit en marchant
+json.dump(dict(stops={k: [float(SPX[k][0]), float(SPX[k][1]), float(stand(*SPX[k]))] for k in SPX},
+               edges=[dict(a=a, b=b, P=[[float(x), float(y)] for x, y in GE_CHEMINS.get((a, b), [SPX[a], SPX[b]])], trajet=(a, b) in GE_CHEMINS or {a, b} <= {'mk', 'm4', 'gW', 'k', 'gA', 'y1', 'vT'}) for a, b in D['edges']],
+               voie=[[float(x), float(y)] for x, y in D['voie']]), open(HERE + '/chemins.json', 'w'), indent=0)

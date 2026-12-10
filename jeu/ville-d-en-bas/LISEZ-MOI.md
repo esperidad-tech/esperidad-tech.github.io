@@ -28,7 +28,14 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - `maquette3d/render_check.py` : la vue d'ensemble et la vue de dessus (moteur Workbench, 20 s chacune).
 - `maquette3d/render_pano.py ALL 2048 12 panoramas` : les 44 vues à 360° (moteur Cycles, environ 1 min 30 par arrêt sur 2 processeurs) ;
   `render_pano.py mk,y1 2048 12 panoramas` pour quelques arrêts ; ajouter `nodepth` pour ne pas faire la profondeur.
-- `maquette3d/mesure_chemins.py [35]` : mesure chaque chemin de la maquette (pente la plus forte, bosses). **Le 10 décembre à 20 h 20 : sur 60 chemins
+- `maquette3d/mesure_chemins.py [35]` : vérifie chaque chemin de la maquette avec les règles (réécrit le 10 décembre à 22 h : il lit `chemins.json`,
+  écrit par `build.py` — les arrêts et la ligne qu'on suit en marchant — et relève le sol où l'on marche : marches, paliers, places, terrain, en traversant
+  arbres et jardinières) : règle 1 (pente la plus forte sur 2 m), règle 3 (montée entre deux paliers), règle 4 (bosses), règle 6 (arrêt sur du plat,
+  dans un rond de 1 m). Il détaille le trajet refait, puis liste le reste de la ville. Mesuré de la même façon, la maquette d'avant le grand escalier
+  avait 37 chemins trop raides, 14 presque verticaux, 31 sans palier, 26 bosses ; après : 30, 11, 25, 22 (le reste n'a pas été touché).
+- `maquette3d/render_trajet.py <dossier> <x> <y> <taille> [vue=nom:x,y,z,vx,vy,vz] [arret=cle:cap] [dessus=non]` : des images de contrôle rapides
+  (Workbench) : une vue de dessus, des vues en biais, des vues à hauteur d'yeux depuis un arrêt.
+- **La mesure d'avant (ancienne méthode, seulement les dalles des allées, en ligne droite d'un arrêt à l'autre). Le 10 décembre à 20 h 20 : sur 60 chemins
   mesurés, 30 ont un passage à plus de 35°, 21 à plus de 45°, 11 à plus de 60° (presque à la verticale), et 21 montent puis redescendent.**
   Les pires : `s2`–`s3` (81°), `m4`–`s3` (80°), `c`–`s3` (79°), `o`–`o2`, `s5`–`s6`, `b1`–`n1`, `s4`–`s6`, `b1`–`b2`. Romain l'a vu dans Blender :
   « la maquette Blender, elle est affreuse », « des escaliers dans tous les sens », « des murs de partout qui ressemblent à rien », « sur des
@@ -58,7 +65,8 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
   **Les blocs roses (les massifs de fleurs)** : Romain, 21 h 23 : « il y a énormément de blocs roses… il va falloir tous les enlever, ils sont
   tous posés n'importe comment » ; 21 h 28 : « ouais, vas-y » → **tous enlevés** (`MASSIFS_ROSES = False` dans `build.py`) : les fleurs seront
   demandées à la peinture. Les jardinières de marbre et leurs buissons restent. **Le « go » pour les neuf règles est donné (Romain, 21 h 32 : « les 2 ») : refaire d'abord UN
-  seul trajet avec elles (conseillé : la montée du Grand marché au parvis, `mk` → `m4` → `k` → `y1`), le lui faire juger dans Blender. Pas commencé.**
+  seul trajet avec elles (conseillé : la montée du Grand marché au parvis, `mk` → `m4` → `k` → `y1`), le lui faire juger dans Blender.** **Fait le
+  10 décembre à 22 h 15 : voir « Le grand escalier du temple », plus bas.**
 - `maquette3d/render_enchainement.py 1344 18 dossier b4:v v:e` : des vues « à la Riven », depuis un arrêt vers l'arrêt suivant, à hauteur d'yeux ; il dit
   aussi où tombe l'arrêt suivant dans l'image (l'endroit où cliquer). Détail : `essais-peinture/LISEZ-MOI.md`, essai 7.
 - `maquette3d/render_vue.py b1 178 1024 24 dossier [depth]` : une vue normale (pas à 360°) depuis un arrêt, cap en degrés (0 = nord, 180 = sud).
@@ -80,6 +88,48 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
   escaliers ; grandes colonnes à anneaux dorés = piliers de la voûte ; bleu = eau.
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
+
+## Le grand escalier du temple : le premier trajet refait avec les neuf règles (10 décembre, 21 h 40 → 22 h 15)
+- **Le go** : Romain, 21 h 32, « les 2 » (enlever les blocs roses ET refaire un premier trajet avec les règles) ; 21 h 33 : « vas-y, continue la
+  maquette Blender ». Le trajet : la montée du Grand marché (2,21 m) au parvis du temple (21,27 m) : **19 m à monter, et seulement 7,8 m entre le
+  bord sud du marché (y 468) et le mur nord du parvis (y 507)**. Une ligne droite à 30° demanderait 33 m : d'où des lacets.
+- **Le dessin** (`build.py`, bloc « LE GRAND ESCALIER DU TEMPLE », interrupteur `GRAND_ESCALIER`) : trois rampes de 2,4 m de large, l'une au-dessus
+  de l'autre, contre le mur nord du parvis. 7 volées de 17 marches (16 cm de haut, 30 cm de giron : **28°**, 2,72 m par volée), un palier entre deux
+  volées, un palier à chaque tournant. Tout est décrit par la liste `GE` (paliers, volées, jardin) ; le reste (marches, terrain dessous, murs) en sort tout seul.
+  - rampe 1 (y 471-483) : de l'esplanade au pied (2,21 m) vers l'ouest, 2 volées → **le palier du canal** (7,66 m, x 292-304, au-dessus du quai) ;
+  - rampe 2 (y 483-495) : vers l'est, 3 volées → **le palier du cratère** (15,83 m, x 409-427, au bord du cratère) ;
+  - rampe 3 (y 495-507) : vers l'ouest, 2 volées → **le haut du grand escalier** (21,27 m, x 339-351) : on entre sur le parvis par une ouverture dans
+    la balustrade nord, **dans l'axe du temple** (x 345) ;
+  - à l'ouest de l'arrivée, entre la rampe 2 et le parvis : un jardin à 0,9 m sous le parvis (une haie basse, rien qui dépasse dans l'image des combats).
+- **Les murs** entre les rampes et autour des paliers : verticaux, en vert foncé (= petits jardins en espalier, le code des couleurs), posés tout seuls
+  du côté le plus bas de chaque bord. **Pas de muret ni de rambarde** au-dessus des marches (Romain, 21 h 22 : « pour l'instant, enlève-les ») :
+  les rampes 2 et 3 ont donc des bords à pic (5 à 8 m) sans garde-corps. Des rangs de jardinières sur ces murs ont été essayés puis enlevés
+  (`JARDINIERES_ESCALIER = False`) : des boîtes blanches partout, l'escalier ne se lisait plus.
+- **Les arrêts du trajet, chacun sur un palier** : `mk` Grand marché (la fontaine) → `m4` **Pied du grand escalier** (368 ; 477, sur l'esplanade au
+  sud du marché ; il était sur la pente, à 7,4 m) → `gW` **Grand escalier, palier du canal** (nouveau) → `k` **Grand escalier, palier du cratère**
+  (déplacé de 424 ; 500 à 418 ; 495, il est maintenant à 15,83 m au lieu de 12,9) → `gA` **Haut du grand escalier** (nouveau) → `y1` Cour d'Elyra.
+  Entre deux arrêts on suit une rampe en ligne droite : on voit toujours la volée devant soi et le palier où l'on va.
+- **La fin de la voie sacrée** : elle traversait toute la pente en biais jusqu'au parvis (avec un mur de 7 m à la fin). Elle s'arrête maintenant sur
+  un palier à 4,93 m (x 427-441, y 433-447) d'où **une volée droite descend dans le marché par l'est** (une ouverture dans la colonnade est ; l'étal
+  du rang de la fontaine à l'est est enlevé pour laisser passer l'allée). Nouvel arrêt `vT` **Entrée est du marché** sur ce palier ; `mk`–`vT` suit
+  la volée ; `vT`–`v2` relie au bas de la voie sacrée (`v2` n'a pas bougé). La voie descend vers ce palier par le creux du vallon (x 424).
+- **Chemins enlevés** (ils escaladaient la pente n'importe comment ; le grand escalier les remplace) : `m4`–`k` (55°), `k`–`y1` (58°), `m4`–`s3` (80°),
+  `mk`–`v2` (53°), `v2`–`k`, `s4`–`k` (66°). **Ajoutés** : `m4`–`gW`, `gW`–`k`, `k`–`gA`, `gA`–`y1`, `mk`–`vT`, `vT`–`v2`. 61 chemins, 47 arrêts.
+  Les trois nouveaux arrêts sont numérotés après les anciens (45 `gW`, 46 `gA`, 47 `vT`) : les numéros des caméras des autres arrêts ne bougent pas.
+- **Aussi enlevé** : la colonnade sud du marché (le grand escalier monte juste derrière ; le marché s'ouvre au sud sur l'esplanade). Ajouté (règle 9) :
+  une porte éclairée au four à pain du marché (la halle est ouverte). Aucune maison ne touche le trajet (vérifié : aucune maison entre le canal,
+  le marché, le cratère et le parvis) : les terrains qui tombaient sur la pente sont poussés plus loin ou enlevés (`GE_ZONE`).
+- **Vérifié** (`mesure_chemins.py`) : les 6 chemins du trajet et les 7 arrêts respectent les règles 1, 3, 4 et 6 (pente la plus forte 29°, jamais
+  plus de 2,72 m sans palier, aucune bosse, chaque arrêt sur du plat). La fin de la voie sacrée : 33° au plus. Images : `essais-peinture/Grand escalier
+  du temple - vues.jpg` et `… - vu de dessus.jpg`. **La vue de la caméra des combats ne change presque pas** : en bas de l'image, la balustrade nord est
+  maintenant entière sauf l'ouverture de l'arrivée, au milieu ; un pot du parvis qui était caché le reste (l'image des combats n'en a pas).
+- **Ce que ça change autour (pas refait)** : `v`–`v2` et `e`–`v2` arrivent maintenant dans le creux de la nouvelle fin de la voie sacrée (43° chacun,
+  ils faisaient 42° et moins de 35° avant). Le petit hasard des cristaux a changé une fois (les gravats du cratère tirent maintenant toujours le même
+  nombre de tirages : plus de décalage la prochaine fois).
+- **Pas refait** : le plan 2D (`plan/plan.html`) — dans ce coin, `build.py` l'emporte sur lui (arrêts, chemins, fin de la voie sacrée) ; l'escalier
+  `b4`–`v`–`e` de l'essai des deux vues (sa bosse) ; tout le reste de la ville. **Attendre l'avis de Romain** sur ce trajet avant de toucher au reste.
+- **À lui demander** : le grand mur de 19 m vu du marché (vert foncé dans les blocs, des jardins en espalier à la peinture) ; les rampes de 2,4 m
+  sans garde-corps ; des arrêts en plus sur les paliers du milieu (la rampe 2 fait 25 m d'un seul clic) ; la colonnade sud du marché enlevée.
 
 ## Le temple d'Elyra = le temple des combats (10 décembre, 17 h 20, demandé par Romain)
 - Romain : « le temple d'Elyra doit avoir la même forme que celle où on fait le combat », « il faut que tu modélises ça aussi en 3D ».
