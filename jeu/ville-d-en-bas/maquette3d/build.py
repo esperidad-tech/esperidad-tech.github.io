@@ -394,6 +394,11 @@ box('Place du pont', 358, 262, 34, 34, zp - 0.6, zp, math.pi / 4, M['pave'], C_C
 
 # ---------- les allées : dalles, marches, ponts, parapets, lanternes ----------
 n_marches = n_ponts = 0
+# Romain, 10 décembre, 21 h 20 (il a regardé la maquette dans Blender : « des pylônes de partout », « des murs de partout qui ressemblent à rien ») :
+# « tu enlèves tous les pylônes, et les escaliers, tu mets pas de petits murs à côté ». Donc : plus de lanternes sur pied le long des allées ni
+# dans le sol libre, plus de murets le long des allées et des escaliers. Restent : les parapets des PONTS, les deux pylônes à lanterne du parvis
+# (ils sont sur l'image des combats) et les grands piliers qui portent la voûte (ils sont sur son image de référence).
+LANTERNES_SUR_PIED = False; MURETS_DES_ALLEES = False
 ESC_A_PART = [(332, 628, 358, 692), (259, 543, 287, 573), (403, 542, 431, 574)]      # l'escalier du temple, celui de la terrasse ouest, celui de la terrasse est
 for path in PATHS:
     pts, h, onc, fixed, W = path['pts'], path['h'], path['onc'], path['fixed'], path['w']
@@ -417,12 +422,13 @@ for path in PATHS:
         ux, uy = math.cos(ang), math.sin(ang)
         for sgn in (-1, 1):
             lx, ly = mx - uy * (W / 2 + 2.5) * sgn, my + ux * (W / 2 + 2.5) * sgn
-            if bridge or strm or q - hz(lx, ly) > 0.9:
+            if bridge or strm or (MURETS_DES_ALLEES and q - hz(lx, ly) > 0.9):
                 B_PONT.box(mx - uy * (W / 2 - 0.4) * sgn, my + ux * (W / 2 - 0.4) * sgn, L + 0.25, 0.8, q, q + 0.95, ang)
         if bridge or strm: n_ponts += 1
         k = j + 1
     # lanternes de cristal le long de l'allée, une tous les 3 m, un côté puis l'autre
     for i in range(6, n - 6, 10):
+        if not LANTERNES_SUR_PIED: break
         if fixed[i] or any(x0 - 3 <= pts[i, 0] <= x1 + 3 and y0 - 3 <= pts[i, 1] <= y1 + 3 for (x0, y0, x1, y1) in ESC_A_PART): continue
         ang = math.atan2(pts[i + 1, 1] - pts[i, 1], pts[i + 1, 0] - pts[i, 0]); sgn = 1 if (i // 10) % 2 else -1
         lx, ly = pts[i, 0] - math.sin(ang) * (W / 2 + 1.0) * sgn, pts[i, 1] + math.cos(ang) * (W / 2 + 1.0) * sgn
@@ -1004,7 +1010,8 @@ for gy in range(34, 668, 6):
                 r = rs.uniform(1.0, 1.4); cnt['arbre'] += 1
                 if rs.random() < 0.33: B_CYP.cyl(x, y, 2.4, z + 0.1, z + rs.uniform(3.2, 4.6), 8, r_top=0.2)       # un arbre en pointe (cyprès)
                 else: B_TRNK.cyl(x, y, 0.55, z - 0.2, z + 1.7, 6); B_BUSH.blob(x, y, z + 1.6 + r * 0.8, r)
-        elif q < 0.86: B_POST.cyl(x, y, 0.5, z - 0.2, z + 1.5, 6); B_LANT.blob(x, y, z + 1.75, 0.22, 1.2); cnt['lanterne'] += 1
+        elif q < 0.86:
+            if LANTERNES_SUR_PIED: B_POST.cyl(x, y, 0.5, z - 0.2, z + 1.5, 6); B_LANT.blob(x, y, z + 1.75, 0.22, 1.2); cnt['lanterne'] += 1
         elif q < 0.90: (B_CX1 if rs.random() < .5 else B_CX2).cyl(x, y, 1.1, z - 0.2, z + rs.uniform(1.2, 2.2), 5, r_top=0.08); cnt['cristal'] += 1
         else: B_BANC.box(x, y, 6.0, 1.8, z - 0.1, z + 0.45, ang); cnt['banc'] += 1
 print('sol libre meuble :', cnt)

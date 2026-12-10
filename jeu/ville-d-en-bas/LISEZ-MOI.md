@@ -45,6 +45,15 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
   chemin le plus proche, un petit accès jusqu'à elle (dans les règles 1 à 4), et rapprocher ou enlever les bâtiments qu'on ne peut pas desservir. Autres idées dites à la voix le même soir, **pas tranchées** : dépouiller la maquette (la richesse vient de la peinture, pas des
   blocs) ; refaire d'abord un seul petit trajet ; ou une dizaine de grands lieux en relief au lieu du pas à pas (Romain : « je trouvais ça génial,
   le déplacement pas à pas », « j'aimerais bien encore y croire »).
+- **Les lanternes sur pied et les murets des allées (10 décembre, 21 h 25)** : Romain, 21 h 20 : « tu enlèves tous les pylônes » → **fait** : plus
+  de lanternes sur pied le long des allées ni dans le sol libre (`LANTERNES_SUR_PIED = False` dans `build.py`). Restent les deux pylônes à lanterne
+  du parvis (ils sont sur l'image des combats) et les grands piliers de la voûte (ils sont sur son image de référence) : **à lui confirmer**.
+  Puis : « et les escaliers, tu mets pas de petits murs à côté ? », « à chaque fois, tu as mis des rambardes ? des murets autour ? » : c'était
+  une **question**. Réponse : oui, un muret de 95 cm était posé tout seul le long d'une allée ou d'un escalier dès que le sol à côté était plus
+  bas de 90 cm, et sur les ponts ; d'où les « murs de partout ». **Romain, 21 h 22 : « c'est des murs un peu compliqués à gérer, donc pour
+  l'instant, enlève-les »** → enlevés (`MURETS_DES_ALLEES = False` ; les parapets des ponts restent). Et encore : « tu m'enlèves aussi tous les
+  petits pylônes lumineux, tu en as mis partout, et n'importe où surtout », « il va falloir tous les enlever, ils sont tous posés n'importe
+  comment ». Les remettre plus tard, bien placés, reste à décider.
 - `maquette3d/render_enchainement.py 1344 18 dossier b4:v v:e` : des vues « à la Riven », depuis un arrêt vers l'arrêt suivant, à hauteur d'yeux ; il dit
   aussi où tombe l'arrêt suivant dans l'image (l'endroit où cliquer). Détail : `essais-peinture/LISEZ-MOI.md`, essai 7.
 - `maquette3d/render_vue.py b1 178 1024 24 dossier [depth]` : une vue normale (pas à 360°) depuis un arrêt, cap en degrés (0 = nord, 180 = sud).

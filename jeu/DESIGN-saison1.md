@@ -9886,6 +9886,11 @@ lance tout de suite »]**
   de plus : « chaque immeuble, chaque entrée d'immeuble doit être accessible par un escalier ou par un chemin »** (aujourd'hui aucun chemin ne va
   jusqu'à une maison). [Romain] sur
   l'idée de remplacer le pas à pas par une dizaine de grands lieux : « je suis pas sûr », « j'aimerais bien encore y croire [au pas à pas] ».
+- **Lanternes sur pied et murets (21 h 20)** : [Romain] « tu enlèves tous les pylônes » → [Claude] les lanternes sur pied des allées et du sol libre
+  sont enlevées de la maquette (restent les deux pylônes du parvis et les grands piliers de la voûte : à confirmer). [Romain] « et les escaliers,
+  tu mets pas de petits murs à côté ? des rambardes ? des murets autour ? » : une question ; les murets étaient posés tout seuls là où le sol est
+  plus bas. [Romain, 21 h 22] **« c'est des murs un peu compliqués à gérer, donc pour l'instant, enlève-les »** ; « tous les petits pylônes
+  lumineux… posés n'importe comment », à enlever tous → fait (les parapets des ponts restent).
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit
