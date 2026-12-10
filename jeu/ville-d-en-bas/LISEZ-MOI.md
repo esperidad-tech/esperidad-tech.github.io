@@ -55,6 +55,10 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
   l'instant, enlève-les »** → enlevés (`MURETS_DES_ALLEES = False` ; les parapets des ponts restent). Et encore : « tu m'enlèves aussi tous les
   petits pylônes lumineux, tu en as mis partout, et n'importe où surtout », « il va falloir tous les enlever, ils sont tous posés n'importe
   comment ». Les remettre plus tard, bien placés, reste à décider.
+  **Les blocs roses (les massifs de fleurs)** : Romain, 21 h 23 : « il y a énormément de blocs roses… il va falloir tous les enlever, ils sont
+  tous posés n'importe comment » ; 21 h 28 : « ouais, vas-y » → **tous enlevés** (`MASSIFS_ROSES = False` dans `build.py`) : les fleurs seront
+  demandées à la peinture. Les jardinières de marbre et leurs buissons restent. **⚠ « Ouais, vas-y » peut aussi valoir pour les neuf règles
+  (refaire UN trajet avec elles) : pas commencé, à lui faire confirmer au début de la prochaine conversation.**
 - `maquette3d/render_enchainement.py 1344 18 dossier b4:v v:e` : des vues « à la Riven », depuis un arrêt vers l'arrêt suivant, à hauteur d'yeux ; il dit
   aussi où tombe l'arrêt suivant dans l'image (l'endroit où cliquer). Détail : `essais-peinture/LISEZ-MOI.md`, essai 7.
 - `maquette3d/render_vue.py b1 178 1024 24 dossier [depth]` : une vue normale (pas à 360°) depuis un arrêt, cap en degrés (0 = nord, 180 = sud).

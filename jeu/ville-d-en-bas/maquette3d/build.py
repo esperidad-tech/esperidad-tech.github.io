@@ -295,6 +295,10 @@ B_PONT = Batch('Ponts et parapets', M['temple'], C_CHE)
 B_POST = Batch('Lanternes : pieds', M['temple'], C_JAR)
 B_LANT = Batch('Lanternes : cristaux', M['lant'], C_JAR)
 B_MASS = Batch('Massifs fleuris', M['massif'], C_JAR)
+# Romain, 10 décembre, 21 h 23, dans Blender : « il y a énormément de blocs roses… il va falloir tous les enlever, ils sont posés n'importe comment ».
+# Le rose = les massifs de fleurs. On n'en met plus aucun dans la maquette : les fleurs seront demandées à la peinture.
+MASSIFS_ROSES = False
+if not MASSIFS_ROSES: B_MASS._add = lambda *a, **k: None
 B_BUSH = Batch('Buissons et petits arbres', M['vert'], C_JAR, smooth=True)
 B_TRNK = Batch('Petits arbres : troncs', M['tronc'], C_JAR)
 B_BANC = Batch('Bancs et vasques', M['temple'], C_JAR)
