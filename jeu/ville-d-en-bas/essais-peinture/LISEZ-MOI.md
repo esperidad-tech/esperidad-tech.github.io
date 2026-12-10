@@ -134,7 +134,25 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
 - Les images des essais 4 et 5 montrent l'ancien haut de colline (parvis de 20 m × 11 m, sans les bâtiments de côté).
 - Le texte `essai5-texte-a-donner.txt` reste bon pour cette vue, à compléter : les deux pavillons tournés à 45°, les deux grands escaliers, les deux rotondes.
 
-## Le relief avec la profondeur calculée sur la peinture elle-même (10 décembre, 18 h 05) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/D1AziMQ5ZpKL366L1DsMZz
+## Le relief refait en « surface » avec un fond derrière (10 décembre, 18 h 45) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/D1AziMQ5ZpKL366L1DsMZz
+- **Pourquoi** : Romain, sur l'essai de 18 h 05 : **« les cristaux en haut… ils se buggent de partout. Le phare qui est devant… il fait des trucs
+  bizarres »**. Cause : la page décalait chaque point de l'image à part ; au bord d'un objet fin ou proche, les points se mélangeaient.
+- **Ce qui change** (`fausse-3d/index.html`) : l'image est maintenant une **surface en relief** (une grille de 384 × 216 cases, chaque coin poussé
+  selon sa profondeur) : un objet reste entier et glisse d'un bloc. Là où la surface se déchire (le bord d'un objet proche devant du lointain), le
+  morceau étiré n'est pas dessiné ; on voit à la place une **deuxième image, le fond**, dessinée derrière : les couleurs du lointain prolongées sous
+  l'objet. Réglages dans la page : `COUPE` (à partir de quel saut de profondeur on coupe, 0,10), `PIVOT` (ce qui ne bouge pas, 0,42), curseur à 40.
+- **Les quatre fichiers d'une vue** se fabriquent avec `fausse-3d/relief_couches.py <image> <dossier>` (Python, numpy, scipy, Pillow, onnxruntime
+  et le modèle Depth Anything V2 « small » : voir ci-dessous) : `ville.jpg`, `profondeur.png`, `fond.jpg`, `profondeur-fond.png` (environ 950 Ko
+  en tout). Le fond n'est inventé que là où la profondeur saute vraiment (15,5 % de l'image ici) : le reste est l'image d'origine.
+- **Vérifié ici** (navigateur, aux deux bouts du mouvement) : les bords de la tour restent droits, les flammes des balustrades ne se dédoublent
+  plus, les cristaux restent entiers. **Pas vu par Romain. Ça ne vaudra pas l'iPhone** : derrière les objets, le fond est un prolongement flou,
+  pas un vrai décor ; ça tient pour un petit mouvement, pas pour tourner autour.
+- **⚠ SHARP d'Apple : NON pour le jeu.** Romain avait dit « vas-y, essaye » (18 h 38). La licence du modèle (`LICENSE_MODEL` du dépôt
+  `apple/ml-sharp`) le réserve à la recherche : pas d'usage commercial, pas dans un produit. **Pas lancé, à ne pas utiliser pour un jeu vendu.**
+  Même chose pour Depth Anything V2 « base » et « large ». Seul le « small » est libre.
+- La carte de Google n'est plus sur la page : `fausse-3d/profondeur-google-essai-abandonne.png` (gardée pour mémoire).
+
+## Le relief avec la profondeur calculée sur la peinture elle-même (10 décembre, 18 h 05) — REMPLACÉ À 18 h 45 (ci-dessus), même adresse
 - **Demandé par Romain** (18 h 01 : « oui, vas-y, lance un essai en relief »), après la mise en relief réussie de son iPhone.
 - **Comment** : `fausse-3d/profondeur.py <image> <sortie.png>` calcule la profondeur à partir de l'image peinte, avec le modèle Depth Anything V2
   « small » (99 Mo, téléchargé depuis Hugging Face `onnx-community/depth-anything-v2-small`, moteur `onnxruntime` ; **licence Apache 2.0 pour le
@@ -142,13 +160,13 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
   La page `fausse-3d/` est la même qu'au premier essai (chaque point glisse selon sa profondeur), avec cette nouvelle carte, un mouvement plus petit
   et le point fixe à mi-distance. `fausse-3d/profondeur-de-la-maquette-ancien.png` = la carte du premier essai, jugé « dégueulasse ».
 - **Ce que ça pèse** : l'image (380 Ko) + la carte (160 Ko), contre 31,5 Mo pour le fichier de SHARP (ci-dessous).
-- **Vérifié ici** : aux deux bouts du mouvement, rien ne se déchire à l'œil. **L'avis de Romain n'est pas encore connu.**
+- **Vérifié ici** : aux deux bouts du mouvement, rien ne se déchire à l'œil. **Romain, lui, a vu les cristaux et la tour (« le phare ») se déformer** : refait à 18 h 45.
 - **La même chose avec une carte demandée à Nano Banana 3 chez Google** (18 h 32 ; Romain avait dit oui à la voix ; **une image en 1K, la seule dépense
   de Claude sur sa clé**, lancée avec `peindre_google.py` qui marche donc : réponse en 17 s). Le texte : `fausse-3d/texte-carte-des-distances.txt` ; le
   résultat brut : `fausse-3d/profondeur-google-brute.jpg`. Ce n'est pas une vraie carte des distances : il rend la scène comme une sculpture de plâtre,
   avec les fenêtres, les feuilles et les moulures dessinées dedans. Les contours sont très précis, mais en relief ça donne des défauts que l'outil
   libre n'a pas (les flammes des balustrades se dédoublent, le bord de la tour ondule). **La carte de l'outil libre est meilleure, et gratuite.**
-  Sur la page, le bouton « Carte : outil libre / Google » passe de l'une à l'autre.
+  (Le bouton « Carte : outil libre / Google » de la page a été retiré à 18 h 45.)
 
 ## La mise en relief de l'iPhone marche sur l'image du belvédère (Romain, 10 décembre, 17 h 45) — UNE PISTE, RIEN DE FAIT
 - Romain a mis l'essai 2 dans l'appli Photos de son iPhone et a touché le bouton qui met une photo en relief : **« ça marche super bien »,
@@ -157,7 +175,7 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
 - **À chercher** : un outil qui fait la même chose et donne un fichier que le jeu peut afficher, aussi sur les tablettes Android. Dit à la voix, **à
   vérifier** : Apple a publié un modèle de recherche, SHARP, qui fabrique une petite scène en 3D à partir d'une seule photo ; un site d'essai gratuit
   a été donné à Romain (https://anemoias.me/sharp/landing). À vérifier avant tout : le poids du fichier sur une vieille tablette, et la licence
-  (modèle de recherche : peut-on s'en servir dans un jeu vendu ?).
+  (modèle de recherche : peut-on s'en servir dans un jeu vendu ? **Réponse, lue à 18 h 40 : non**, voir plus haut).
 - **Essayé par Romain à 17 h 52** (sa capture) : le site rend un fichier `sharp-model.ply` de **31,5 Mo** pour cette seule vue ; avec un angle de 26°,
   de grandes zones noires à points apparaissent derrière la tour : comme partout, rien n'existe derrière les objets. Conseillé : 5 ou 6° d'angle.
 

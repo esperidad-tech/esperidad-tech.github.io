@@ -9822,7 +9822,15 @@ lance tout de suite »]**
   31,5 Mo par vue et des zones noires dès qu'on tourne de 26° ; [Romain] « c'est absolument affreux… c'est comme s'il bousillait l'image », alors que
   sur l'iPhone « il a tout bien découpé, c'est parfait ». [Romain] a dit oui à un essai de carte des distances par Nano Banana 3 (une image, quelques
   centimes sur sa clé) : fait à 18 h 32 ; il rend une sorte de sculpture de plâtre, pas une vraie carte, et le relief est moins propre qu'avec
-  l'outil libre (un bouton de la page passe de l'une à l'autre). **Avis de Romain sur le nouvel essai pas encore connu.**
+  l'outil libre. [Romain, 18 h 36, sur notre page] **« les cristaux en haut… ils se buggent de partout. Le phare qui est devant… il fait des trucs
+  bizarres »**.
+- **Le relief refait (18 h 45), même adresse** : [Claude] l'image est maintenant une surface en relief (les objets restent entiers), avec une
+  deuxième image derrière, le fond prolongé sous les objets proches ; 950 Ko par vue ; se fabrique avec `essais-peinture/fausse-3d/relief_couches.py`.
+  Vérifié ici dans un navigateur : la tour et les cristaux ne se déforment plus. **Pas vu par Romain.** [Claude, dit à Romain] ça ne vaudra pas
+  l'iPhone : derrière les objets, rien n'existe, le fond est un prolongement flou ; bon pour un petit mouvement seulement.
+- **⚠ SHARP d'Apple est exclu** : [Romain, 18 h 38] « vas-y, essaye ». [Claude] la licence du modèle le réserve à la recherche (pas d'usage
+  commercial, pas dans un produit) : pas lancé, **à ne pas utiliser pour le jeu, qui doit être vendu**. De même, seul le modèle « small » de Depth
+  Anything V2 est libre pour un jeu vendu.
 - **Les sources sont publiques sur GitHub** [Romain] : « on peut me piquer mon travail ». [Claude] oui : mettre les sources dans un dépôt privé (gratuit)
   et ne laisser en public que le jeu à jouer ; le jeu lui-même reste copiable tant qu'il tourne dans un navigateur. [Romain] **« on fera ça plus
   tard… pour l'instant je suis pas assez connu »** : à faire avant la première pub ou la première vente.
