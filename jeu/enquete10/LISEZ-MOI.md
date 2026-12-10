@@ -1,5 +1,20 @@
 # L'enquête 10 en vrai — l'interface finale (8 décembre 2026)
 
+**10 déc., 1 h 45 — EN LIGNE (`main` `81e87c7`), TOUJOURS SEULEMENT AVEC L'ESSAI 🧪 ALLUMÉ : les films figés et la boîte noire.**
+Romain, 1 h 21 (photo, phase 3, à quatre, mort, « Revivre ») : « À la phase 3 ça fait ça » — toute la place NOIRE, seul le ciel en
+haut ; ses réponses : il n'avait PAS quitté le jeu, c'est arrivé pendant une attaque de Raban, et ça reste noir ; l'essai 🧪 : il ne
+sait pas s'il était allumé. Lecture (pas prouvée) : les films d'attaque de la phase 3 (zones, corbeau : `zone-*.mp4`, `corbeau-*.mp4`,
+calés sur la place) sont montrés par la page tant qu'ils « jouent » (`!paused && !ended` dans son moteur) ; un film qui dit jouer mais
+n'avance plus — un décodeur de l'iPhone bloqué, 31 films en mémoire — laisse la place noire pour toujours. Fait dans `src/pont.js`
+(bloc « LES FILMS FIGÉS, ET LA BOÎTE NOIRE », dans l'essai) : chaque film qui joue est regardé deux fois par seconde (ses images
+comptées par `requestVideoFrameCallback`, seulement pour un film où on l'a déjà vu compter ; sinon son temps) ; figé 1,2 s → relancé
+sur place ; encore → `load()` puis relancé ; encore → arrêté (la page remontre la peinture). Ce qu'on a tenté n'est oublié qu'après 5 s
+où il avance. La boîte noire (`localStorage['e10-boite-noire']`, toutes les 2 s et à chaque film figé : la page, le héros, les films
+qui jouent avec temps / readyState / images, le journal du pont) ; un film de la phase 3 est un « blob » : son nom est retrouvé par sa
+taille dans `window.TAILLES`. `src/mesure.html` la recopie en tête de son texte. Essai : `essais/figes.py` (40 s d'un vrai combat
+contre Raban sans fausse alerte, puis un film mis à vitesse 0 : vu, relancé, rechargé, reparti ; la boîte noire, la mesure) TOUT BON ;
+`essais/reprise.py barde quatre 3` toujours TOUT BON. **Pas vérifié sur l'iPhone.**
+
 **10 déc., 0 h 50 — EN LIGNE (`main` `da195a0`), ÉTEINT SAUF SUR L'IPHONE DE ROMAIN : l'essai « retour de pause ».** La mesure de Romain
 (0 h 11, `claude/mesure-iphone-10-decembre.md` du projet) a prouvé que, quand on quitte le jeu quelques secondes, l'iPhone met le son en
 « interrupted » et arrête les films, que rien ne repart seul, et qu'une relance par le code (même sans toucher) fait tout repartir.

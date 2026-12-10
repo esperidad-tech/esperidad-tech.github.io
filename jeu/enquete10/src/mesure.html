@@ -96,6 +96,17 @@ function contexte() {
   var c = navigator.serviceWorker && navigator.serviceWorker.controller;
   note('service qui tient la page : ' + (c ? c.scriptURL.replace(location.origin, '') + ' (' + c.state + ')' : 'aucun'));
   note('essai « retour de pause » (🧪) : ' + (repriseAllumee() ? 'ALLUMÉ' : 'éteint'));
+  /* (10 déc., 1 h 30) la boîte noire du dernier combat (pont.js, essai 🧪 allumé) : les films qui jouaient, les films figés repérés,
+     le journal du pont — pour savoir ce qui a rendu la place noire en phase 3 */
+  try {
+    var bn = JSON.parse(localStorage.getItem('e10-boite-noire') || 'null');
+    if (bn) {
+      note('— la boîte noire du dernier combat (' + bn.h + ' · ' + bn.page + ' · ' + bn.heros + ' ' + bn.mode + ') —');
+      note('films : ' + bn.films + ' · en lecture : ' + (bn.joue && bn.joue.length ? bn.joue.join(' | ') : 'aucun') + ' · figés repérés : ' + bn.figes);
+      (bn.journal || []).forEach(function (l) { note('  ' + l); });
+      note('— fin de la boîte noire —');
+    } else note('boîte noire : vide');
+  } catch (x) { note('boîte noire : illisible'); }
 }
 
 /* ---------- les films ---------- */
