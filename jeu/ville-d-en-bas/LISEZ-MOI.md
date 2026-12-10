@@ -28,6 +28,20 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - `maquette3d/render_check.py` : la vue d'ensemble et la vue de dessus (moteur Workbench, 20 s chacune).
 - `maquette3d/render_pano.py ALL 2048 12 panoramas` : les 44 vues à 360° (moteur Cycles, environ 1 min 30 par arrêt sur 2 processeurs) ;
   `render_pano.py mk,y1 2048 12 panoramas` pour quelques arrêts ; ajouter `nodepth` pour ne pas faire la profondeur.
+- `maquette3d/mesure_chemins.py [35]` : mesure chaque chemin de la maquette (pente la plus forte, bosses). **Le 10 décembre à 20 h 20 : sur 60 chemins
+  mesurés, 30 ont un passage à plus de 35°, 21 à plus de 45°, 11 à plus de 60° (presque à la verticale), et 21 montent puis redescendent.**
+  Les pires : `s2`–`s3` (81°), `m4`–`s3` (80°), `c`–`s3` (79°), `o`–`o2`, `s5`–`s6`, `b1`–`n1`, `s4`–`s6`, `b1`–`b2`. Romain l'a vu dans Blender :
+  « la maquette Blender, elle est affreuse », « des escaliers dans tous les sens », « des murs de partout qui ressemblent à rien », « sur des
+  montées quasiment à la verticale, tu peux pas mettre des escaliers ». Cause : les escaliers sont posés tout seuls en ligne droite d'un arrêt à
+  l'autre, quelle que soit la pente. **Il demande des RÈGLES** (« on peut pas établir des règles ? les escaliers, c'est de tel degré à tel degré
+  maximum… si tu veux monter haut, il faut poser les escaliers de façon qu'on puisse monter »). **Règles proposées à Romain, PAS ENCORE VALIDÉES,
+  rien de construit** : (1) un escalier ne dépasse jamais 35° (un bel escalier fait environ 30°) ; en dessous de 8°, une allée sans marches ;
+  (2) si c'est trop haut pour la ligne droite, le chemin fait des lacets avec des paliers, ou il contourne ; (3) un palier tous les 3 m de montée
+  et à chaque tournant ; (4) entre deux arrêts, un chemin monte ou descend, jamais les deux ; (5) des escaliers droits, dans l'axe de l'endroit
+  où ils mènent ; (6) un arrêt tombe toujours sur un endroit plat qu'on reconnaît ; (7) après chaque construction, ce programme vérifie tous les
+  chemins. Autres idées dites à la voix le même soir, **pas tranchées** : dépouiller la maquette (la richesse vient de la peinture, pas des
+  blocs) ; refaire d'abord un seul petit trajet ; ou une dizaine de grands lieux en relief au lieu du pas à pas (Romain : « je trouvais ça génial,
+  le déplacement pas à pas », « j'aimerais bien encore y croire »).
 - `maquette3d/render_enchainement.py 1344 18 dossier b4:v v:e` : des vues « à la Riven », depuis un arrêt vers l'arrêt suivant, à hauteur d'yeux ; il dit
   aussi où tombe l'arrêt suivant dans l'image (l'endroit où cliquer). Détail : `essais-peinture/LISEZ-MOI.md`, essai 7.
 - `maquette3d/render_vue.py b1 178 1024 24 dossier [depth]` : une vue normale (pas à 360°) depuis un arrêt, cap en degrés (0 = nord, 180 = sud).

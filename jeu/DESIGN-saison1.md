@@ -9877,6 +9877,13 @@ lance tout de suite »]**
   grand temple tourné tout près, la rotonde haute et son kiosque ; à gauche, le pavillon tourné, la haute maison, la rotonde à côté du temple,
   les arcades en haut de l'escalier. Les arrêts `s1` et `s5` ont bougé. Ce sont encore des blocs simples ; le dessin du plan en 2D n'est pas
   refait. Avis de Romain pas encore connu. Proposé sans réponse : faire le ménage dans les escaliers de toute la ville.
+- **La maquette jugée par Romain dans Blender (20 h 10 – 20 h 20)** : [Romain] « la maquette Blender, elle est affreuse », « des pylônes de partout »,
+  « des escaliers dans tous les sens », « des murs de partout qui ressemblent à rien » ; « sur des montées quasiment à la verticale, tu peux pas
+  mettre des escaliers » ; **« on peut pas établir des règles ? »** (un escalier entre tel et tel degré, et pour monter haut, le poser de façon
+  qu'on puisse monter). [Claude, mesuré] sur 60 chemins, 30 dépassent 35°, 11 dépassent 60°, 21 montent puis redescendent : les escaliers sont
+  posés tout seuls en ligne droite. Règles proposées (35° au plus, lacets et paliers, jamais de bosse, escaliers droits et dans l'axe, arrêts sur
+  du plat, vérification automatique) : **pas encore validées, rien de construit** ; détail : `jeu/ville-d-en-bas/LISEZ-MOI.md`. [Romain] sur
+  l'idée de remplacer le pas à pas par une dizaine de grands lieux : « je suis pas sûr », « j'aimerais bien encore y croire [au pas à pas] ».
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit
