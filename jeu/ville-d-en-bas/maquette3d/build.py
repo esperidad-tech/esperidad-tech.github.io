@@ -98,6 +98,23 @@ dpo = np.hypot((GX - 108) / 24, (GY - 272) / 12)
 pond_level = hz(108, 272)
 Z = np.where(dpo < 1.15, np.minimum(Z, pond_level - 0.5 * np.clip(1.15 - dpo, 0, 1) * 2), Z)
 
+# ---------- LA MONTAGNE DERRIÈRE LE BELVÉDÈRE — Romain, 10 décembre, vers 23 h 50, à la voix : « le belvédère, je voudrais qu'il soit un peu intégré dans
+# une montagne. Tout ce qui est derrière le belvédère, tu m'as fait une continuité de ville : tu peux enlever tous les bâtiments et faire en sorte que c'est
+# la roche qui est là. Et là, on va mettre une cascade. » ; « c'est la paroi nue de la roche » (pas des jardins : la seule roche nue de la ville). ----------
+# MONT_PIED = le pied de la paroi, d'ouest en est : il passe juste derrière le belvédère, avance en éperon jusqu'au bassin de la chute (la cascade tombe de
+# cet éperon), puis repart derrière le hangar. Au nord de cette ligne, le sol monte à 70° jusqu'à la voûte (48 m plus haut).
+MONT_PIED = [(40, -60), (150, -10), (200, 18), (262, 27), (400, 27), (428, 60), (436, 68), (458, 68), (468, 56), (476, 27), (520, 10), (600, -20), (700, -50)]
+def mont_dedans(X, Y):
+    """vrai pour les points dans la montagne (au nord de MONT_PIED)"""
+    P = MONT_PIED + [(700, -400), (40, -400)]; X = np.asarray(X, dtype=float); Y = np.asarray(Y, dtype=float); ins = np.zeros(X.shape, bool)
+    for (a, b), (c, d) in zip(P, P[1:] + P[:1]):
+        if b == d: continue
+        ins ^= ((b > Y) != (d > Y)) & (X < a + (Y - b) * (c - a) / (d - b))
+    return ins
+MONT_D = np.where(mont_dedans(GX, GY), dist_poly(MONT_PIED, GX, GY), 0.0)          # à combien d'unités on est entré dans la montagne
+Z = np.where(MONT_D > 0, np.minimum(Z + np.minimum(0.55 * MONT_D, 48.0) * (1 + 0.05 * np.sin(GX * 0.05 + GY * 0.04) + 0.03 * np.sin(GX * 0.11 - GY * 0.08)), 66.0), Z)
+def mont_d(x, y): return float(MONT_D[min(max(int(round((y - Y0) / ST)), 0), NY - 1), min(max(int(round((x - X0) / ST)), 0), NX - 1)])
+
 # ---------- arrêts et niveaux des places ----------
 SP = D['stops']
 def off_stream(x, y):
@@ -524,7 +541,7 @@ for (x, y, a, kind, t, v) in D['lots']:
 print('maisons deplacees', moved, 'retirees', dropped, '(dont sur les murs du temple', n_rec, ', a cheval sur un mur', n_pente, ') gardees', len(LOTS))
 
 # les grands bâtiments à colonnade : (nom, x0, y0, x1, y1, côté de la colonnade voulu par le plan ou None)
-BATS = [('Auberge', 272, 211, 328, 247, None), ('Forge', 367, 91, 409, 122, None), ('Fonderie', 261, 130, 311, 162, None), ('Moulin', 278, 369, 312, 395, 'o'),
+BATS = [('Auberge', 272, 211, 328, 247, None), ('Forge', 367, 91, 409, 122, None), ('Fonderie', 261, 130, 311, 162, None), ('Moulin', 282, 353, 316, 379, 'o'),
         ('Ecole des apprentis', 578, 522, 620, 550, None), ('Maison du conseil', 459, 293, 505, 324, 's'), ('Atelier des golems', 584, 97, 651, 131, 's'),
         ('Arsenal', 494, 452, 567, 478, 's'), ('Grand laboratoire', 31, 465, 99, 504, 's'), ('Serre', 161.5, 437, 224.5, 479, None)]
 COTES = {'n': (0, -1), 's': (0, 1), 'o': (-1, 0), 'e': (1, 0)}
@@ -553,7 +570,7 @@ for (rx, ry, rw, rh) in TEMPLE_REC: lab_rect(rx, ry, rx + rw, ry + rh, -1, 2.0)
 for z_ in (GE_ZONE if GRAND_ESCALIER else []): lab_rect(*z_, -1, 3.0)
 for z_ in ESC_A_PART: lab_rect(*z_, -1, 1.0)
 LAB[(np.hypot(LGX - 140, LGY - 196) <= 64.5) & (LGY <= 199)] = -1; lab_rect(106, 196, 174, 225, -1)                 # l'amphithéâtre : les gradins, la scène
-for (cx_, cy_, r_) in ((530, 360, 43), (430, 298, 10.5), (456, 500, 33), (440, 84, 14), (321, 145, 9), (106, 474, 8), (317, 382, 4)): lab_disc(cx_, cy_, r_, -1)
+for (cx_, cy_, r_) in ((530, 360, 43), (430, 298, 10.5), (456, 500, 33), (440, 84, 14), (321, 145, 9), (106, 474, 8), (320, 366, 4)): lab_disc(cx_, cy_, r_, -1)
 LAB[np.hypot((LGX - 108) / 26, (LGY - 272) / 14) < 1] = -1                                                           # le bassin du parc
 for (px, py, lit) in D['pillars']: lab_disc(px, py, 27, -1)
 for k_ in range(4): lab_disc(42 + k_ * 15.6, 518, 4.5, -1)
@@ -562,6 +579,7 @@ lab_rect(505, 484, 565, 498, -1); lab_rect(304, 426, 333, 433, -1)              
 for i_, b_ in enumerate(BATS): lab_rect(b_[1], b_[2], b_[3], b_[4], 1000 + i_, 1.0)
 lab_rect(554, 32, 652, 86, 2000); lab_rect(30, 150, 70, 228, 2001); lab_disc(615, 351, 25, 2002)                    # le hangar, les thermes, la tour des guetteurs
 lab_disc(509, 184, OBS_R + 1, 2003); lab_disc(172, 298, 11.5, 2004); lab_rect(139, 581, 173, 604, 2005); lab_disc(588, 368, 7, 2006)      # l'observatoire, le kiosque, le lavoir, l'entrée du dédale
+LAB[mont_dedans(LGX, LGY)] = -1                     # la montagne derrière le belvédère : rien dessus
 LAB_PLACE = (LAB != 0) & ~LAB_BORD                 # tout ce qui est construit ou réservé (places, grands bâtiments, tour, piliers...) : aucune parcelle à cheval dessus
 def lot_masque(L_, m=0.5):
     x, y, a = L_[:3]; c, s = math.cos(a), math.sin(a); u = (LGX - x) * c + (LGY - y) * s; w_ = -(LGX - x) * s + (LGY - y) * c
@@ -861,7 +879,7 @@ def mat(name, col, emit=0.0, rough=0.9):
         b.inputs['Emission Color'].default_value = (*col, 1); b.inputs['Emission Strength'].default_value = emit
     m.diffuse_color = (*col, 1); return m
 M = dict(
-    roche=mat('sol : jardins en terrasses', (0.36, 0.48, 0.30)), mur=mat('mur de terrasse (marbre)', (0.80, 0.78, 0.72)), espalier=mat('pente et mur : petits jardins creuses, en espalier', (0.22, 0.40, 0.21)),
+    paroi=mat('roche nue (la montagne derriere le belvedere)', (0.40, 0.37, 0.34)), roche=mat('sol : jardins en terrasses', (0.36, 0.48, 0.30)), mur=mat('mur de terrasse (marbre)', (0.80, 0.78, 0.72)), espalier=mat('pente et mur : petits jardins creuses, en espalier', (0.22, 0.40, 0.21)),
     maison=mat('muret', (0.78, 0.74, 0.66)), propre=mat('maison (marbre)', (0.85, 0.80, 0.68)),
     bat=mat('grand batiment', (0.80, 0.73, 0.58)), toit=mat('toit, corniche', (0.68, 0.63, 0.54)), eau=mat('eau', (0.16, 0.42, 0.62), rough=0.25),
     voie=mat('allee, escalier (dalles)', (0.74, 0.69, 0.58)), pave=mat('place pavee', (0.64, 0.60, 0.52)), temple=mat('marbre blanc (colonnes, balustrades)', (0.95, 0.93, 0.88)),
@@ -1048,10 +1066,11 @@ def grid_mesh(name, Zg, collection):
     me.loops.add(F.size); me.loops.foreach_set('vertex_index', F.ravel())
     me.polygons.add(len(F)); me.polygons.foreach_set('loop_start', np.arange(0, F.size, 4, dtype=np.int32)); me.polygons.foreach_set('loop_total', np.full(len(F), 4, dtype=np.int32))
     me.update(calc_edges=True); me.validate()
-    ob = bpy.data.objects.new(name, me); collection.objects.link(ob); me.materials.append(M['roche']); me.materials.append(M['espalier'])
+    ob = bpy.data.objects.new(name, me); collection.objects.link(ob); me.materials.append(M['roche']); me.materials.append(M['espalier']); me.materials.append(M['paroi'])
     z00, z01, z10, z11 = Zg[:-1, :-1], Zg[:-1, 1:], Zg[1:, :-1], Zg[1:, 1:]
     rise = np.maximum(np.maximum(np.abs(z00 - z01), np.abs(z00 - z10)), np.maximum(np.abs(z11 - z01), np.abs(z11 - z10))) / (ST * SX)
-    me.polygons.foreach_set('material_index', (rise > 0.7).astype(np.int32).ravel()); me.update()
+    mont = (MONT_D[:-1, :-1] > 0) | (MONT_D[:-1, 1:] > 0) | (MONT_D[1:, :-1] > 0) | (MONT_D[1:, 1:] > 0)          # la paroi nue de la montagne du belvédère
+    me.polygons.foreach_set('material_index', np.where(mont, 2, (rise > 0.7).astype(np.int32)).astype(np.int32).ravel()); me.update()
     return ob
 grid_mesh('Terrain', Z, C_TER)
 
@@ -1072,8 +1091,10 @@ def ribbon(name, P, width, zfun, material, collection, step=2.0, lift=0.0):
 ribbon('Grand canal', CANAL_LONG, 24, lambda x, y: -0.45, M['eau'], C_EAU)
 for i, S in enumerate(D['streams']):
     ribbon(f'Ruisseau {i+1}', S, 5.5, lambda x, y: hz(x, y), M['eau'], C_EAU, step=1.0, lift=0.2)
-top_fall = hz(452, 60) + 0.5
-add_mesh("Chute d'eau", [(wx(430), wy(78), -0.4), (wx(450), wy(78), -0.4), (wx(452), wy(70), max(top_fall, 8)), (wx(432), wy(70), max(top_fall, 8))], [(0, 1, 2, 3)], M['eau'], C_EAU)
+# la cascade : elle dévale la paroi de la montagne (25 m), sur l'éperon, puis tombe dans le bassin du canal
+ribbon('Cascade sur la paroi', [(447, 22), (447, 67.5)], 16, lambda x, y: hz(x, y), M['eau'], C_EAU, step=1.0, lift=0.6)
+top_fall = hz(447, 67.5) + 0.6
+add_mesh("Chute d'eau", [(wx(431), wy(79), -0.4), (wx(451), wy(79), -0.4), (wx(455), wy(67.5), top_fall), (wx(439), wy(67.5), top_fall)], [(0, 1, 2, 3)], M['eau'], C_EAU)
 cyl('Bassin de la chute', 440, 84, 13, -0.5, -0.4, 24, M['eau'], C_EAU)
 cyl('Bassin du parc', 108, 272, 20, pond_level - 0.5, pond_level - 0.25, 28, M['eau'], C_EAU)
 box('Place du pont', 358, 262, 34, 34, zp - 0.6, zp, math.pi / 4, M['pave'], C_CHE)
@@ -1329,7 +1350,7 @@ def colonnade(x0, y0, x1, y1, z, h=4.4, step=8.0, r=1.0, beam=3.0):
 # ---------- grands lieux ----------
 # Belvédère et ses jardins
 rect('Belvedere terrasse', 277, 29, 393, 80, zb - 4, zb + 0.3, M['pave'])
-for (x0, y0, x1, y1) in ((277, 29, 393, 30.5), (277, 29, 278.5, 80), (391.5, 29, 393, 80), (277, 78.5, 326, 80), (344, 78.5, 393, 80)):
+for (x0, y0, x1, y1) in ((277, 29, 278.5, 80), (391.5, 29, 393, 80), (277, 78.5, 326, 80), (344, 78.5, 393, 80)):      # pas de balustrade au fond : la paroi de la montagne
     B_MARB.rect(x0, y0, x1, y1, zb + 0.3, zb + 1.3)
 colonnade(282, 33, 388, 33, zb + 0.3, h=4.2, step=9.0)
 def gs(lx, ly, cx, cy, k): return cx + (lx - cx) * k, cy + (ly - cy) * k
@@ -1410,10 +1431,12 @@ box('Barque', 294, 444, 18, 6, -0.45, 0.05, math.radians(124), M['bois'], C_DIV)
 building('Auberge', 272, 211, 328, 247, 9.0)
 building('Forge', 367, 91, 409, 122, 6.0, dome=False); cyl('Forge cheminee', 400.6, 100.2, 4, hz(400, 100), hz(400, 100) + 11.5, 10, M['bat']); cyl('Forge feu', 400.6, 100.2, 2.6, hz(400, 100) + 11.5, hz(400, 100) + 11.8, 10, M['feu'])
 building('Fonderie', 261, 130, 311, 162, 7.0, dome=False); cyl('Fonderie four', 321, 145, 8, hz(321, 145) - 0.5, hz(321, 145) + 12.5, 14, M['bat'], r_top=5); cyl('Fonderie feu', 321, 145, 4.2, hz(321, 145) + 12.5, hz(321, 145) + 12.8, 12, M['feu'])
-building('Moulin', 278, 369, 312, 395, 7.0, side='o')
+# Romain, vers 23 h 52 : le moulin « est tout de travers, il rentre à moitié dans le pont […] le remettre un peu droit par rapport à son moulin » : il recule de
+# 3 m vers le nord (il ne touche plus le pont) et sa roue est droite, contre son mur, dans le canal
+building('Moulin', 282, 353, 316, 379, 5.5, side='o')
 bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=20, radius1=2.6, radius2=2.6, depth=1.1)
 me = bpy.data.meshes.new('Moulin roue'); bm.to_mesh(me); bm.free(); me.materials.append(M['bois'])
-o = bpy.data.objects.new('Moulin roue', me); o.location = (wx(317), wy(382), 0.9); o.rotation_euler = (0, math.pi / 2, -math.atan2(425 - 360, 302 - 334) + math.pi / 2); C_BAT.objects.link(o)
+o = bpy.data.objects.new('Moulin roue', me); o.location = (wx(320.0), wy(366), 0.9); o.rotation_euler = (0, math.pi / 2, 0); C_BAT.objects.link(o)
 zl = ENT_ZL
 for (px, py) in ((142, 584), (170, 584), (142, 601), (170, 601)): cyl('Lavoir colonne', px, py, .8, zl - 0.3, zl + 2.8, 8, M['temple'])
 rect('Lavoir toit', 139, 581, 173, 604, zl + 2.8, zl + 3.2, M['toit']); B_MARB.prism(156, 592.5, 34, 23, zl + 3.2, 1.6, 0.0); rect('Lavoir bassin', 145, 587, 167, 598, zl - 0.2, zl + 0.2, M['eau'], C_EAU)
@@ -1733,7 +1756,7 @@ def giant_pillar(name, px, py, lit, collection):
         if CRISTAUX: spike(name + (' cristal allume' if lit else ' cristal eteint'), X + math.cos(a) * 3.6, Y + math.sin(a) * 3.6, z + 7.5, 0.55, 3.2, M['allume'] if lit else M['pilier'], collection, tilt=(math.sin(a) * 0.5, -math.cos(a) * 0.5))
 for i, (px, py, lit) in enumerate(D['pillars']): giant_pillar(f'Pilier de la voute {i+1}', px, py, lit, C_BAT)
 for i, (px, py) in enumerate([(-120, 120), (-150, 480), (100, -140), (420, -170), (800, 60), (830, 420), (780, 760), (380, 860), (60, 840), (-190, 760), (232, 800), (462, 800)]):
-    giant_pillar(f'Pilier de la voute au loin {i+1}', px, py, False, C_LOIN)
+    if mont_d(px, py) <= 0: giant_pillar(f'Pilier de la voute au loin {i+1}', px, py, False, C_LOIN)
 rngc = random.Random(11)
 if CRISTAUX: cluster_down('Cristal geant du plafond (centre)', -4.0, -6.0, 30.0, C_VOUTE)
 for k in range(34):
@@ -1809,6 +1832,7 @@ for gy in range(-228, 930, 33):
     for gx in range(-228, 910, 37):
         x = gx + rng.uniform(-9, 9); y = gy + rng.uniform(-8, 8)
         if 6 < x < 674 and 10 < y < 690: continue
+        if mont_d(x, y) > 0 or mont_d(x, y + 22) > 0 or mont_d(x - 20, y + 10) > 0 or mont_d(x + 20, y + 10) > 0: continue      # plus de ville derrière le belvédère : la montagne
         if dist1(CANAL, x, y) < 26: continue
         w, d = rng.uniform(24, 34), rng.uniform(20, 28); a = rng.uniform(0, 3.14)
         lo, hi = ground_minmax(x, y, w, d, a)

@@ -9937,7 +9937,19 @@ lance tout de suite »]**
   2 ou 3 quand elles étaient trop proches, posées sur une terrasse à la hauteur de leur porte, moins hautes (3,2 à 5,2 m) ; il en reste 43 (58 avant ce
   soir) ; observatoire réduit d'un quart ; cratère = cuvette ronde à fond brûlé avec un bourrelet ; cristaux enlevés partout (aussi ceux du plafond,
   des piliers et du parvis) sauf au centre de l'Étoile. Les 59 chemins d'entrée restent dans les règles. Fichier Blender envoyé à 23 h 59 ;
-  **son avis n'est pas connu.** Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les maisons rangées… »).
+  Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les maisons rangées… »).
+- **La montagne derrière le belvédère, la cascade, le moulin (23 h 45 – 0 h 10, le 11)** : **[Romain] « le belvédère, je voudrais qu'il soit un peu
+  intégré dans une montagne. Tout ce qui est derrière le belvédère, tu m'as fait une continuité de ville : tu peux enlever tous les bâtiments et faire
+  en sorte que c'est la roche qui est là. Et là, on va mettre une cascade. »** [Claude] rappelle qu'il ne voulait pas de roche nue. **[Romain] « Non,
+  là, c'est la paroi nue de la roche. »** [Romain] le moulin à eau « est tout de travers, il rentre à moitié dans le pont » ; **« t'es pas obligé de
+  faire toutes les maisons droites les unes par rapport aux autres, comme un lotissement, mais chaque groupe de maisons, que ça soit un peu logique,
+  qu'il soit bien mis »** ; des « carrés verts avec un tuyau et du bleu » qu'il ne reconnaît pas (ce sont les jardins à vasque : pas tranché).
+  **[Romain] face au temple, le côté droit : « j'aimerais bien que la montagne descende doucement […] et que l'eau qui passe soit sous la colline et
+  que ça fasse une sorte de grotte » ; les immeubles qui gênent, « tu les enlèves », « on écrème un petit peu et après on remettra » ; puis « je te
+  redirai, finis tout ce que tu as à faire » : PAS FAIT, il le redira.** [Claude] fait : une paroi de roche nue derrière le belvédère (elle monte
+  jusqu'à la voûte, plus de ville derrière), une cascade de 25 m sur un éperon de cette paroi, qui tombe dans le bassin du canal ; le moulin reculé
+  hors du pont, sa roue droite contre son mur. Fichier Blender envoyé à 0 h 10 ; **son avis n'est pas connu.**
+  Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« La montagne et la cascade… »).
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

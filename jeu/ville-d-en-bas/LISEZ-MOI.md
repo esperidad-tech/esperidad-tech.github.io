@@ -89,7 +89,26 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Les maisons rangées, l'observatoire réduit, le cratère refait, plus de cristaux (10 décembre, 23 h 37 → 23 h 59) — À LIRE EN PREMIER
+## La montagne et la cascade derrière le belvédère, le moulin redressé (10 décembre, 23 h 45 → 11 décembre, 0 h 10) — À LIRE EN PREMIER
+- **Romain, à la voix (pendant que le reste se construisait)** : **« le belvédère, je voudrais qu'il soit un peu intégré dans une montagne. Tout ce qui est
+  derrière le belvédère, tu m'as fait une continuité de ville : tu peux enlever tous les bâtiments et faire en sorte que c'est la roche qui est là. Et là, on
+  va mettre une cascade. »** ; à la question « roche brute ou paroi travaillée ? » : **« c'est la paroi nue de la roche »** (la seule roche nue de la ville).
+  Le moulin à eau : « tout de travers, il rentre à moitié dans le pont », « le remettre un peu droit par rapport à son moulin » ; « tout le pack de maisons,
+  ce petit quartier, il faut qu'elles soient bien remises dans l'ordre » ; **la règle des groupes : « t'es pas obligé de faire toutes les maisons droites
+  les unes par rapport aux autres, comme un lotissement, mais chaque groupe de maisons, que ça soit un peu logique, qu'il soit bien mis »** ; le chemin de
+  la tour des guetteurs vers le temple : « toutes les maisons sont de travers, il faut me remettre tout ça droit par rapport au chemin ». Les « carrés
+  verts avec une sorte de tuyau et du bleu » qu'il ne reconnaît pas = les jardins (une dalle verte, une vasque, de l'eau) : question posée, pas tranchée.
+- **La montagne (`build.py`, « LA MONTAGNE DERRIÈRE LE BELVÉDÈRE », tout au début)** : `MONT_PIED` = le pied de la paroi (juste derrière le belvédère, un
+  éperon qui avance jusqu'au bassin de la chute, puis derrière le hangar) ; au nord, le sol monte à 70° jusqu'à la voûte ; couleur à part (« roche nue »,
+  gris) ; la ville au loin et les piliers lointains sont enlevés dans la montagne ; plus de balustrade au fond du belvédère. **La cascade** dévale la paroi
+  sur l'éperon (25 m) puis tombe dans le bassin du canal (objets « Cascade sur la paroi » et « Chute d'eau »).
+- **Le moulin** : reculé de 3 m vers le nord (282–316 ; 353–379), il ne touche plus le pont ; sa roue est droite, contre son mur, dans le canal ; 5,5 m de haut.
+- **Pas fait, il a dit qu'il le redirait** : face au temple, **le côté droit en pente douce** (pas abrupt), **l'eau qui passe sous la colline dans une
+  grotte**, quitte à enlever des immeubles (« on écrème un petit peu et après on remettra »). Ne pas le lancer sans qu'il le redemande.
+- **Vérifié** : 58 chemins d'entrée sur 58 dans les règles, 57 chemins sur 58, 48 arrêts sur du plat ; 42 maisons. Images refaites :
+  `essais-peinture/Maisons rangees - vues.jpg` et `- vu de dessus.jpg`. Fichier Blender envoyé à 0 h 10 ; **avis pas connu.**
+
+## Les maisons rangées, l'observatoire réduit, le cratère refait, plus de cristaux (10 décembre, 23 h 37 → 23 h 59)
 - **Romain, à la voix, en regardant la maquette dans Blender** : « les maisons, c'est un peu chaotique, est-ce qu'on peut pas ranger un peu plus ? ». Proposé :
   des rangées le long des chemins — **refusé** : « non, j'aime bien le côté où chaque maison est bien intégrée dans le décor, un décor un peu de montagne ».
   Ce qu'il veut : « certaines maisons se rentrent l'une dans l'autre » ; « des fois elles sont proches d'une autre, mais sans être collées, ça laisse un petit
