@@ -1,0 +1,87 @@
+<title>Belvédère en calques</title>
+<meta name="claude:search" content="Essai de fausse 3D par calques pour le jeu Les Enquêteurs de Brumeval. La ville d'en bas peinte, vue du belvédère, découpée en sept calques qui glissent à des vitesses différentes quand on bouge le doigt ou la souris. Un curseur règle la force du relief et un bouton montre le découpage en couleurs. Effet de parallaxe, profondeur, décor en couches.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Une seule image plein cadre, sombre comme la caverne ; sept calques empilés qui glissent ; les réglages en une ligne dessous. */
+:root{
+  --fond:#0b0d14; --cadre:#161a26; --texte:#efe6d2; --doux:#a9a391; --or:#f2c84b; --encre:#15120a; --trait:#2b3142;
+  --f:"Avenir Next","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--fond);color:var(--texte);font-family:var(--f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.vue{position:relative;width:min(100%,calc((100vh - 130px)*16/9));max-width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--cadre);
+  box-shadow:0 0 0 1px var(--trait),0 18px 50px rgba(0,0,0,.55);touch-action:none;cursor:grab}
+.vue:active{cursor:grabbing}
+.pile{position:absolute;inset:0;transform:scale(1.06)}
+.pile img{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block;will-change:transform;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#partage{opacity:0;transition:opacity .25s}
+.vue.decoupe #partage{opacity:.92}
+.note{position:absolute;inset:auto 0 0 0;padding:10px 14px;font-size:14px;color:var(--texte);background:linear-gradient(transparent,rgba(5,6,10,.75));pointer-events:none;transition:opacity .6s}
+.note.vu{opacity:0}
+.legende{position:absolute;inset:10px auto auto 12px;display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;padding:7px 10px;border-radius:8px;background:rgba(5,6,10,.72);pointer-events:none;opacity:0;transition:opacity .25s;max-width:calc(100% - 24px)}
+.vue.decoupe .legende{opacity:1}
+.legende span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.legende i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.bas{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 22px;font-size:15px;min-width:0}
+label{display:flex;align-items:center;gap:10px;color:var(--doux)}
+input[type=range]{width:min(52vw,240px);accent-color:var(--or)}
+button{font:600 15px var(--f);color:var(--encre);background:var(--or);border:0;border-radius:999px;padding:9px 18px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--texte);outline-offset:3px}
+</style>
+
+<div class="vue" id="vue">
+  <div class="pile" id="pile">
+    <!-- la peinture entière, tout derrière : on ne voit jamais de noir, même si un calque tarde -->
+    <img src="ville.jpg" alt="La ville d'en bas vue du belvédère">
+    <img class="calque" data-force="0.2" src="voute.webp" alt="">
+    <img class="calque" data-force="0.55" src="loin.webp" alt="">
+    <img class="calque" data-force="1.0" src="piliers.webp" alt="">
+    <img class="calque" data-force="1.3" src="cristaux.webp" alt="">
+    <img class="calque" data-force="1.6" src="milieu.webp" alt="">
+    <img class="calque" data-force="2.6" src="devant.webp" alt="">
+    <img class="calque" data-force="3.0" src="tout_devant.webp" alt="">
+    <img id="partage" data-suit="1" src="partage.jpg" alt="">
+  </div>
+  <div class="legende" aria-hidden="true">
+    <span><i style="background:#fae63c"></i>tout devant</span><span><i style="background:#f0963a"></i>devant</span><span><i style="background:#46be64"></i>milieu</span>
+    <span><i style="background:#fa50a0"></i>cristaux</span><span><i style="background:#aa5adc"></i>piliers</span><span><i style="background:#3cc8dc"></i>temple, loin</span><span><i style="background:#284696"></i>voûte</span>
+  </div>
+  <div class="note" id="note">Glisse sur l'image</div>
+</div>
+<div class="bas">
+  <label for="force">Relief <input id="force" type="range" min="0" max="100" value="60"></label>
+  <button id="voir" type="button" aria-pressed="false">Découpage</button>
+</div>
+
+<script>
+(function(){
+  var vue=document.getElementById('vue'),note=document.getElementById('note'),force=document.getElementById('force'),voir=document.getElementById('voir');
+  var calques=[].slice.call(document.querySelectorAll('.calque'));
+  var calme=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // où l'on regarde (de -1 à 1), et où l'image en est (elle rattrape en douceur)
+  var cible={x:0,y:0},pos={x:0,y:0},touche=0,t0=performance.now();
+  function viser(e){
+    var r=vue.getBoundingClientRect();
+    cible.x=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width-.5)*2));
+    cible.y=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height-.5)*2));
+    touche=performance.now();note.classList.add('vu');
+  }
+  vue.addEventListener('pointermove',viser);vue.addEventListener('pointerdown',viser);
+  vue.addEventListener('pointerleave',function(){touche=0});
+  voir.addEventListener('click',function(){var on=vue.classList.toggle('decoupe');voir.setAttribute('aria-pressed',on?'true':'false')});
+  function image(t){
+    // personne ne touche depuis 2,5 s : l'image se balance toute seule, lentement
+    if(!calme&&t-touche>2500){var a=(t-t0)/1000;cible.x=Math.sin(a*.8)*.85;cible.y=Math.sin(a*.53)*.35}
+    pos.x+=(cible.x-pos.x)*.09;pos.y+=(cible.y-pos.y)*.09;
+    var k=force.value/60;                      // 60 = le réglage de départ ; le calque de devant bouge alors de 3 % de la largeur au plus
+    for(var i=0;i<calques.length;i++){
+      var f=+calques[i].dataset.force*k;
+      calques[i].style.transform='translate3d('+(-pos.x*f).toFixed(3)+'%,'+(-pos.y*f*.55).toFixed(3)+'%,0)';
+    }
+    requestAnimationFrame(image);
+  }
+  requestAnimationFrame(image);
+})();
+</script>

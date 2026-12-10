@@ -69,6 +69,23 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
 - À quoi ça doit servir (Romain) : détourer les objets d'une image peinte pour une fausse 3D propre (l'essai avec la profondeur de la maquette
   « fait dégueulasse », les objets ne sont pas bien détourés), et continuer les essais sans attendre les crédits Higgsfield de janvier.
 
+## La fausse 3D par calques, avec les masques de Romain (10 décembre, 17 h 30) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/WbrwG2dAmXez2uBBXJpddc
+- **D'où ça vient** : après l'essai avec la profondeur de la maquette (plus bas ; Romain : « ça fait dégueulasse… les objets sont pas bien détourés »),
+  Romain a demandé lui-même à Nano Banana, chez Google, de découper l'essai 2. Il a envoyé (17 h 18) quatre images découpées sur fond gris et une grotte
+  vide, puis (17 h 24) **sept masques noir et blanc** : la voûte, l'arbre, les cristaux, les piliers, le premier plan (avec en gris clair les feuillages
+  tout devant), la ville du milieu, le temple. Tout est dans `fausse-3d-calques/origine/`.
+- **Ce que ça vaut, mesuré** : les masques tombent **pile sur les bords de la peinture** (aucun décalage à corriger) ; 84 % des points sont dans un seul
+  masque, 10 % dans deux (le plus proche gagne), 6 % dans aucun (des arbres et l'eau du milieu, la ville au loin : rangés par leur place dans l'image).
+- **La page** `fausse-3d-calques/` : sept calques qui glissent (voûte 0,2 ; temple et ville au loin 0,55 ; piliers 1 ; cristaux du plafond 1,3 ; milieu 1,6 ;
+  devant 2,6 ; feuillages tout devant 3 — en % de la largeur). La couleur vient toujours de la peinture d'origine : posés sans bouger, les calques
+  redonnent la peinture. Le bouton « Découpage » montre quel morceau est dans quel calque. Les petits cristaux posés dans la ville et les flammes
+  des balustrades suivent ce qui les porte ; l'arbre de droite suit la terrasse où il pousse.
+- **Se refait avec** `cd fausse-3d-calques/origine && python3 faire_calques2.py . ..` (Python, numpy, scipy, Pillow).
+- **Ce qui reste visible** : quand un objet proche glisse, la bande qu'il découvre est **un flou prolongé** (personne n'a peint ce qu'il y a derrière),
+  surtout le long du bord gauche du grand bâtiment de droite. Seuls les pieds des piliers sont de la vraie peinture (Google les avait complétés).
+  **Pour faire propre** : demander à Google, pour chaque calque, la même image **sans ce qui est devant** (le décor continué derrière).
+- La grotte vide (`origine/1-grotte.jpg`) ne sert pas : elle ne ressemble pas à la voûte de la peinture ; le fond est la peinture elle-même.
+
 ## L'essai de fausse 3D (aucun crédit)
 - `fausse-3d/` : la page « Belvédère en relief » (en ligne, hors du jeu : https://claude.ai/artifact/D1AziMQ5ZpKL366L1DsMZz).
   `ville.jpg` = l'essai 2 ; `profondeur.png` = la carte de profondeur **sortie de la maquette Blender** (un peu floutée) ; un petit programme

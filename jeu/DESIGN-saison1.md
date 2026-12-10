@@ -9627,7 +9627,7 @@ question ; le visage (il fait peur : un crâne de cristal qui sourit) ; la lente
 - **Le brancher dans l'enquête 10** : à la place de l'écran noir après le dernier GO (`bDernierGo`, `jeu/enquete10/src/index.html`) — pas fait,
   pas de go.
 
-### 18.52 La ville d'en bas à visiter « façon Myst » : les idées de Romain, le plan du quartier, la maquette 3D en blocs, les deux premiers essais de peinture et un essai de fausse 3D (10 décembre, à la voix, jusqu'à 17 h 20) — IDÉES ET PRÉPARATION ; RIEN DANS LE JEU ; LA MÉTHODE MARCHE SUR UNE VUE ; LA MAQUETTE EST DENSIFIÉE, LE TEMPLE Y A LA FORME DU TEMPLE DES COMBATS (AVIS DE ROMAIN PAS ENCORE CONNU) ; IL RESTE 1,8 CRÉDIT HIGGSFIELD AVANT JANVIER ; UNE CLÉ GOOGLE POUR NANO BANANA 3 EN DIRECT (RIEN DÉPENSÉ)
+### 18.52 La ville d'en bas à visiter « façon Myst » : les idées de Romain, le plan du quartier, la maquette 3D en blocs, les deux premiers essais de peinture et un essai de fausse 3D (10 décembre, à la voix, jusqu'à 17 h 30) — IDÉES ET PRÉPARATION ; RIEN DANS LE JEU ; LA MÉTHODE MARCHE SUR UNE VUE ; LA MAQUETTE EST DENSIFIÉE, LE TEMPLE Y A LA FORME DU TEMPLE DES COMBATS (AVIS DE ROMAIN PAS ENCORE CONNU) ; IL RESTE 1,8 CRÉDIT HIGGSFIELD AVANT JANVIER ; UNE CLÉ GOOGLE POUR NANO BANANA 3 EN DIRECT (RIEN DÉPENSÉ PAR CLAUDE) ; UN ESSAI DE FAUSSE 3D PAR CALQUES AVEC SES MASQUES (EN LIGNE, HORS DU JEU)
 
 Tout est parti de Nano Banana 3 (sorti le 8 décembre : il découpe une image en calques, détoure, agrandit jusqu'en 8K, retouche une seule zone,
 prend des images de référence) et de HappyWan (vidéo, sur le compte Higgsfield de Romain). Romain veut s'en servir pour **faire visiter la ville
@@ -9764,7 +9764,7 @@ lance tout de suite »]**
 - Romain avait 2,8 crédits le 10 décembre ; **il lui en reste 1,8**. Les suivants en janvier. Il règle les choses ainsi : « d'abord on en parle
   et après tu lances le truc ».
 
-**7. La suite du 10 décembre (16 h 50 → 17 h 20, à la voix) : le temple des combats, la colline remplie, les arbres, la clé Google**
+**7. La suite du 10 décembre (16 h 50 → 17 h 30, à la voix) : le temple des combats, la colline remplie, les arbres, la clé Google**
 - [Romain] **« Souviens-toi que le temple d'Elyra doit avoir la même forme que celle où on fait le combat »** ; « ça veut dire qu'il faut que tu
   modélises ça aussi en 3D ». **Fait dans la maquette** d'après son image des combats (`jeu/maquettes/combat-barde/images/temple.jpg`) : la façade
   haute à quatre colonnes en deux paires, le fronton au médaillon d'or, la porte de cristal en arche, les deux statues, le socle à balustrade,
@@ -9783,3 +9783,9 @@ lance tout de suite »]**
   décochée) et l'a collée dans la conversation à 17 h 03. [Claude] vérifié sans rien dépenser : la clé marche, Google se joint depuis la conversation,
   le modèle s'appelle `gemini-nano-banana-3`. **La clé n'est écrite ni dans le dépôt (public) ni dans le projet : ne jamais l'y mettre.**
   **Aucune image payante sans que Romain le dise.**
+- **La fausse 3D par calques (17 h 18 → 17 h 30)** : [Romain] il a fait découper l'essai 2 par Nano Banana chez Google et a envoyé sept masques noir et
+  blanc (voûte, arbre, cristaux, piliers, premier plan, ville du milieu, temple). [Claude, mesuré] les masques tombent pile sur les bords de la
+  peinture. **Une page d'essai, hors du jeu : https://claude.ai/artifact/WbrwG2dAmXez2uBBXJpddc** — sept calques qui glissent quand on bouge le doigt.
+  Les objets sont bien détourés ; **il reste** un flou dans les bandes que découvre un objet proche (personne n'a peint ce qu'il y a derrière) : il
+  faudrait demander à Google, pour chaque calque, le décor continué derrière. Détail : `jeu/ville-d-en-bas/essais-peinture/LISEZ-MOI.md`.
+  **Avis de Romain pas encore connu.**
