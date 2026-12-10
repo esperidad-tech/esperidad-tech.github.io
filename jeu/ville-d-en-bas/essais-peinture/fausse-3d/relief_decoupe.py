@@ -16,6 +16,7 @@ ap.add_argument('--fonds', nargs='*', default=[], help="la MÊME image repeinte 
 arg = ap.parse_args(); src, out = arg.image, arg.sortie
 NX, NY = 384, 216
 SAUT = 0.06         # à partir de quel saut de profondeur on découpe
+CONTOUR = 90       # force d'un contour dans la peinture (0 à ~1000) à partir de laquelle un saut de profondeur est pris pour un vrai bord
 BORD = 9            # demi-largeur (en points) de la bande autour d'un bord où c'est la découpe qui décide
 os.makedirs(out, exist_ok=True)
 im = Image.open(src).convert('RGB'); W, H = im.size; O = np.asarray(im).astype(np.float32)
@@ -35,7 +36,11 @@ mx = lambda a, k: cv2.dilate(a, np.ones((k, k), np.uint8)); mn = lambda a, k: cv
 #    dans une bande étroite autour d'eux, chaque point prend la valeur de son côté.
 d0 = cv2.GaussianBlur(d, (0, 0), 0.6).astype(np.float32)
 r5, r13 = mx(d0, 5) - mn(d0, 5), mx(d0, 13) - mn(d0, 13)
-zone = mx(((r13 > SAUT) & (r5 > 0.55 * r13)).astype(np.uint8), 9) > 0
+# Un vrai bord d'objet se voit AUSSI dans la peinture (un contour, un changement de couleur). Un saut de profondeur au milieu d'un mur uni est une
+# erreur du calcul : on ne le garde pas, sinon le mur est coupé en deux et un trait apparaît (Romain : « des petits traits blancs sur les murs »).
+gris = cv2.GaussianBlur(cv2.cvtColor(O.astype(np.uint8), cv2.COLOR_RGB2GRAY).astype(np.float32), (0, 0), 1.5)
+contour = mx((np.hypot(cv2.Sobel(gris, cv2.CV_32F, 1, 0, ksize=3), cv2.Sobel(gris, cv2.CV_32F, 0, 1, ksize=3)) > CONTOUR).astype(np.uint8), 9) > 0
+zone = (mx(((r13 > SAUT) & (r5 > 0.55 * r13)).astype(np.uint8), 9) > 0) & contour
 ds = d0.copy()
 for _ in range(8):
     hi, lo = mx(ds, 3), mn(ds, 3); ds = np.where(zone, np.where(hi - ds < ds - lo, hi, lo), ds)
@@ -45,7 +50,8 @@ q = area_opening(area_closing(q, 2500), 120); ds = (q / 1023).astype(np.float32)
 # 3. À l'intérieur d'un objet, la profondeur est lissée SANS traverser les bords (les sauts de plus de LIEN) : l'objet bouge d'un bloc au lieu d'onduler,
 #    et les tout petits sauts deviennent des pentes douces.
 LIEN = 0.8 * SAUT
-wr = (np.abs(ds[:, 1:] - ds[:, :-1]) < LIEN).astype(np.float32); wd = (np.abs(ds[1:, :] - ds[:-1, :]) < LIEN).astype(np.float32)
+wr = ((np.abs(ds[:, 1:] - ds[:, :-1]) < LIEN) | ~(contour[:, 1:] | contour[:, :-1])).astype(np.float32)      # un saut sans contour dans la peinture ne fait pas barrière
+wd = ((np.abs(ds[1:, :] - ds[:-1, :]) < LIEN) | ~(contour[1:, :] | contour[:-1, :])).astype(np.float32)
 c = np.ones_like(ds); c[:, :-1] += wr; c[:, 1:] += wr; c[:-1, :] += wd; c[1:, :] += wd
 for _ in range(300):
     s = ds.copy(); s[:, :-1] += wr * ds[:, 1:]; s[:, 1:] += wr * ds[:, :-1]; s[:-1, :] += wd * ds[1:, :]; s[1:, :] += wd * ds[:-1, :]; ds = s / c
@@ -72,15 +78,16 @@ J = (mx(ds, 3) - mn(ds, 3)) > SAUT
 dist, (iy, ix) = ndi.distance_transform_edt(~J, return_indices=True)
 lo, hi = mn(ds, 9)[iy, ix], mx(ds, 9)[iy, ix]; saut = hi - lo; vrai = saut > SAUT
 pres = vrai & (ds > (lo + hi) / 2); loin = vrai & ~pres
-N = pres & (dist < 18 + 90 * saut)                             # la bande d'objet proche derrière laquelle il faut un fond
+N = pres & (dist < 32 + 90 * saut)                             # la bande d'objet proche derrière laquelle il faut un fond
 N = ndi.binary_opening(N, iterations=1) | (N & (dist < 3))
 
 # 5. La découpe au point près : le masque de l'objet proche, recalé sur les contours de la peinture (filtre guidé), dans une bande étroite.
 g = cv2.ximgproc.guidedFilter(O / 255, N.astype(np.float32), 5, 4e-4)
-a = np.clip((g - 0.35) / 0.3, 0, 1)
+a = np.clip((g - 0.42) / 0.16, 0, 1)
 sur = ndi.binary_erosion(N, iterations=3); pas = ~ndi.binary_dilation(N, iterations=3)
 a = np.where(sur, 1, np.where(pas, 0, a)).astype(np.float32)
-decoupe = a * (dist <= BORD + 8)                               # seulement le bord de l'objet : son intérieur est dessiné par l'image elle-même
+decoupe = a * (dist <= BORD + 21)                              # seulement le bord de l'objet (30 points : plus large que tous les triangles « de bord » de la
+                                                               # page, sinon un liseré de fond apparaît à l'intérieur de l'objet) ; son intérieur est dessiné par l'image
 
 # 6. Les trois profondeurs.
 #    vert : près du bord, côté lointain compris, la profondeur de l'objet proche (prise 2 points à l'intérieur) : le bord découpé bouge avec l'objet.
@@ -93,9 +100,11 @@ Bf = np.where(N, np.minimum(lo, ds), ds); Bf = np.where(N, cv2.GaussianBlur(Bf, 
 bande = vrai & (dist <= BORD)
 
 # 7. La couleur du fond : sous les objets proches, les couleurs du lointain prolongées (flous de plus en plus larges).
-cache = (N & ~((dist <= 4) & (a < 0.02))) | (a > 0.02)
-connu = ~ndi.binary_dilation(cache, iterations=1) & ~pres     # on ne prolonge QUE le lointain : jamais les couleurs de l'objet proche lui-même
-fond = O.copy(); fait = ~ndi.binary_dilation(cache, iterations=1)
+#    Le fond n'est inventé QUE là où l'objet proche le couvre entièrement (découpe pleine) : partout ailleurs il garde la peinture, pour qu'au repos
+#    l'image soit exactement la peinture, sans liseré le long des découpes.
+cache = N & (a > 0.995)
+connu = ~ndi.binary_dilation(N | (a > 0.02), iterations=2) & ~pres     # on ne prolonge QUE le lointain : jamais les couleurs de l'objet proche lui-même
+fond = O.copy(); fait = ~cache
 for sg in (1.5, 3, 6, 12, 24, 48, 96):
     wgt = cv2.GaussianBlur(connu.astype(np.float32), (0, 0), sg); c = cv2.GaussianBlur(O * connu[..., None], (0, 0), sg)
     ok = (wgt > 0.03) & ~fait; fond[ok] = c[ok] / wgt[ok][:, None]; fait |= ok

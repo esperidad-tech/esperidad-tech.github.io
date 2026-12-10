@@ -39,7 +39,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--texte);outline-
 (function(){
   var vue=document.getElementById('vue'),cv=document.getElementById('c'),note=document.getElementById('note'),
       force=document.getElementById('force'),voir=document.getElementById('voir');
-  var gl=cv.getContext('webgl',{antialias:true,preserveDrawingBuffer:false});
+  var gl=cv.getContext('webgl',{alpha:false,antialias:true,preserveDrawingBuffer:false});
   if(!gl){cv.hidden=true;return}
 
   // Trois dessins l'un sur l'autre, sur la même grille :
@@ -57,7 +57,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--texte);outline-
   function sh(t,src){var s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);return s}
   var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
   if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){cv.hidden=true;return}
-  gl.useProgram(pr);gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  gl.useProgram(pr);gl.enable(gl.DEPTH_TEST);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);   // la toile reste opaque : pas de liseré clair le long des découpes
   var aP=gl.getAttribLocation(pr,'p'),aD=gl.getAttribLocation(pr,'d');
   var uDec=gl.getUniformLocation(pr,'dec'),uZoom=gl.getUniformLocation(pr,'zoom'),uRecul=gl.getUniformLocation(pr,'recul'),
       uBord=gl.getUniformLocation(pr,'bord'),uCarte=gl.getUniformLocation(pr,'carte');

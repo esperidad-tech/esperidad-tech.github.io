@@ -14,7 +14,7 @@ body{background:var(--fond);color:var(--texte);font-family:var(--f);display:flex
 .vue{position:relative;width:min(100%,calc((100vh - 130px)*16/9));max-width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--cadre);
   box-shadow:0 0 0 1px var(--trait),0 18px 50px rgba(0,0,0,.55);touch-action:none;cursor:grab}
 .vue:active{cursor:grabbing}
-.plan{position:absolute;inset:0;transform-origin:50% 56%;transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .7s ease}
+.plan{position:absolute;inset:0;transform-origin:50% 44%;transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .7s ease}
 .plan.devant{opacity:0;transform:scale(.9);pointer-events:none}    /* une vue où l'on n'est pas encore arrivé */
 .plan.derriere{opacity:0;transform:scale(1.9);pointer-events:none}  /* une vue que l'on vient de quitter en avançant */
 .plan img,.plan canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
@@ -36,8 +36,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--texte);outline-
     <!-- l'image plate, dessous : c'est elle qu'on voit tant que le relief n'est pas prêt, ou si l'appareil ne sait pas le faire -->
     <img src="vue1/ville.jpg" alt="Un escalier de marbre bordé de lanternes, qui monte entre des jardins en terrasses">
     <canvas width="1344" height="756" aria-hidden="true"></canvas>
-    <!-- le rond jaune est posé là où l'arrêt suivant tombe dans l'image (calculé dans la maquette) -->
-    <button class="rond" id="avance" type="button" style="left:50%;top:56.3%" aria-label="Avancer sur l'escalier"></button>
+    <!-- le rond jaune : Romain, 19 h 27 – 19 h 37 : « quand tu cliques dans un endroit, il faut que tu arrives à cet endroit-là » ; le calcul de la
+         maquette donnait 56 % (au milieu des marches) : « ça fait trop près » ; il le veut « juste un petit peu plus haut sur l'escalier, juste
+         au-dessus », pas sur l'escalier du fond. D'où 44 % : le haut de cette volée. -->
+    <button class="rond" id="avance" type="button" style="left:50%;top:44%" aria-label="Avancer en haut de l'escalier"></button>
   </div>
   <div class="plan devant" id="plan2">
     <img src="vue2/ville.jpg" alt="Le même escalier, vu de plus haut : il continue de monter entre les lanternes">
@@ -58,7 +60,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--texte);outline-
   // Le relief d'une vue (le même que sur la page du belvédère) : le FOND, puis l'IMAGE sans le bord des objets proches, puis ces BORDS découpés net.
   function relief(plan,dossier){
     var cv=plan.querySelector('canvas'),o={pret:false,pos:[0,0],dessine:function(){}};
-    var gl=cv.getContext('webgl',{antialias:true,preserveDrawingBuffer:false});
+    var gl=cv.getContext('webgl',{alpha:false,antialias:true,preserveDrawingBuffer:false});
     if(!gl){cv.hidden=true;return o}
     var VS='attribute vec2 p;attribute float d;uniform vec2 dec;uniform float zoom,recul;varying vec2 uv;varying float vd;'+
       'void main(){uv=p;vd=d;vec2 q=p+dec*(d-'+PIVOT+');q=(q-.5)*zoom+.5;gl_Position=vec4(q.x*2.-1.,1.-q.y*2.,.9-d*1.8+recul,1.);}';
@@ -67,7 +69,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--texte);outline-
     function sh(t,src){var s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);return s}
     var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
     if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){cv.hidden=true;return o}
-    gl.useProgram(pr);gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(pr);gl.enable(gl.DEPTH_TEST);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);   // la toile reste opaque : pas de liseré clair le long des découpes
     var aP=gl.getAttribLocation(pr,'p'),aD=gl.getAttribLocation(pr,'d');
     var uDec=gl.getUniformLocation(pr,'dec'),uZoom=gl.getUniformLocation(pr,'zoom'),uRecul=gl.getUniformLocation(pr,'recul'),uBord=gl.getUniformLocation(pr,'bord');
     gl.uniform1i(gl.getUniformLocation(pr,'img'),0);gl.uniform1i(gl.getUniformLocation(pr,'masque'),1);

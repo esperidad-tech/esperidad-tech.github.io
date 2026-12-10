@@ -9853,6 +9853,19 @@ lance tout de suite »]**
   **Défaut : le tiers gauche de la vue 2 est une copie de la vue 1** (Google a recopié la vue donnée en modèle) : le point dur des vues
   voisines n'est pas réglé. [Proposé à la voix, pas tranché] trois images par arrêt (gauche, face, droite), soit 132 images. Avis de Romain pas
   encore connu. Détail : `essais-peinture/LISEZ-MOI.md` (essai 7). Dépensé par Claude sur la clé Google ce jour : 4 images, environ 17 centimes.
+- **Retours de Romain sur les deux vues (19 h 26 – 19 h 37)** : « sur le fond, c'est très joli, mais tout ce qui est en premier plan, il faut
+  vraiment arriver à faire ces découpages-là, sinon ça marche pas » ; **« les éléments rectilignes, droits, on peut pas se permettre de les
+  déformer »** ; « des petits traits blancs sur les murs » → [Claude] les traits blancs venaient d'une erreur d'affichage : enlevés sur les deux
+  pages ; les grands éléments droits qui se tordent : **pas encore réglé**. **« Quand tu cliques dans un endroit, il faut que tu arrives à cet
+  endroit-là »** → le rond jaune est remonté en haut de la première volée ; règle à garder : un arrêt tombe sur un endroit qu'on reconnaît
+  (palier, place, porte). Le passage en grossissant vers le rond : « ouais, c'est ça… comme si on avançait ».
+- **⭐ La caméra de Blender est calée sur l'image des combats (19 h 45)** : [Romain] « ouais, je veux bien » ; « sinon on va devoir refaire la
+  scène de combat, et on a tellement travaillé dessus » → **on ne touche pas au décor des combats, c'est la maquette qui s'adapte**. [Claude,
+  mesuré sur l'image] objectif de 28,8 mm, plongée de 15,6°, caméra à 12,2 m au-dessus du parvis et à 42,8 m au nord du pied de l'escalier.
+  Avec cette caméra, l'escalier, la porte, les colonnes et le pavillon de droite se superposent déjà. **Ne se superposent pas : le parvis (25 m
+  de profondeur sur l'image, 15 m dans la maquette), le fronton du temple (trop haut dans la maquette), les pylônes, les bâtiments de côté.**
+  La maquette n'est pas encore retouchée : avancer le parvis de 10 m vers le nord change la colline et déplace l'arrêt `m4` — demandé à Romain.
+  Détail et images : `essais-peinture/LISEZ-MOI.md`, `essais-peinture/calage-combat_traits.jpg`.
 - **Les sources sont publiques sur GitHub** [Romain] : « on peut me piquer mon travail ». [Claude] oui : mettre les sources dans un dépôt privé (gratuit)
   et ne laisser en public que le jeu à jouer ; le jeu lui-même reste copiable tant qu'il tourne dans un navigateur. [Romain] **« on fera ça plus
   tard… pour l'instant je suis pas assez connu »** : à faire avant la première pub ou la première vente.

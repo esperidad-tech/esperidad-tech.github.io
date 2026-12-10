@@ -134,6 +134,53 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
 - Les images des essais 4 et 5 montrent l'ancien haut de colline (parvis de 20 m × 11 m, sans les bâtiments de côté).
 - Le texte `essai5-texte-a-donner.txt` reste bon pour cette vue, à compléter : les deux pavillons tournés à 45°, les deux grands escaliers, les deux rotondes.
 
+## ⭐ La caméra de Blender CALÉE sur l'image des combats (10 décembre, 19 h 45) — LA MAQUETTE N'EST PAS ENCORE RETOUCHÉE
+- **Demandé par Romain** (19 h 09, à la voix) : « à partir de l'image du combat, tu n'arrives pas à distinguer les formes et à les mettre sur
+  Blender ? » ; à la proposition de placer la caméra de Blender au même endroit que son image, de la poser sur les blocs et d'ajuster jusqu'à ce
+  que tout se superpose : **« ouais, je veux bien »**. Sa raison : **« sinon on va devoir refaire la scène de combat, et on a tellement travaillé
+  dessus »** → on ne touche pas au décor des combats (`jeu/maquettes/combat-barde/images/temple.jpg`) : c'est la maquette qui s'adapte.
+- **La caméra de cette image, mesurée dessus** (pas à l'œil) : les lignes du dallage fuient vers un point à 10 % du haut de l'image (68 traits
+  d'accord sur 86) ; les verticales penchent de 6 à 8° sur les côtés (les pylônes) : l'image est donc prise en plongée. D'où : **objectif de
+  28,8 mm** (sur 36 mm), **plongée de 15,6°**. L'escalier a bien 17 marches (3 m de haut, comme dans la maquette) : ça donne l'échelle. La caméra
+  est **12,2 m au-dessus du parvis, dans l'axe du temple, 42,8 m au nord du pied de l'escalier** (elle flotte au-dessus du bas de la colline).
+  Dans la maquette : `maquette3d/render_vue.py y1 180 1344 14 <dossier> x=345 y=366.6 dz=10.59 plonge=15.6 focale=28.8 nom=calage`.
+  (La vue de l'essai 6, faite à l'œil, était trop large et trop plongeante : 20 mm et 22°.)
+- **La superposition** : `superpose.py <image> <vue en blocs> <sortie>` → `calage-combat_traits.jpg` (les contours de l'image des combats en
+  rouge sur les blocs), `calage-combat_traits-zoom-temple.jpg`, `calage-combat_moitie.jpg` ; la vue en blocs : `calage-combat-blocs.jpg`.
+- **Ce qui se superpose déjà** : l'escalier du temple (marche pour marche), la porte, les colonnes, le pavillon à trois arches à droite, le petit
+  édicule à gauche. La caméra est donc la bonne.
+- **Ce qui ne se superpose PAS** (mesuré sur l'image, à refaire dans `plan/plan.html` et `maquette3d/build.py`) :
+  1. **Le parvis** : sur l'image, un carré d'environ **24,5 m de large sur 25 m de profondeur** ; dans la maquette 24 m × 15 m. Il faut l'avancer
+     de 10 m vers le nord (son bord nord passerait de y = 507 à y ≈ 457 du plan) : la colline devient plus raide de ce côté, l'arrêt `m4` et le
+     haut de la Voie sacrée bougent. **C'est le gros morceau.**
+  2. **Le fronton du temple** est trop haut dans la maquette (son sommet monte environ un tiers trop haut) ; les colonnes, elles, sont bonnes.
+  3. **Les deux pylônes à lanterne** : sur l'image à 8,5 m de l'axe de chaque côté, à 3,5 m du bord nord du parvis.
+  4. Les bâtiments de côté (terrasses, escaliers, rotondes, pavillons à 45°) : à recaler ensuite de la même façon.
+- **À savoir** : sur l'image, le temple n'est pas tout à fait dans l'axe du dallage (1,6 % de la largeur vers la droite) : négligé.
+- **Une idée à garder** : puisque la caméra est connue, la vue du temple de la visite pourrait être l'image des combats elle-même (éclairée).
+
+## Deux corrections sur les pages de relief (10 décembre, 19 h 40) — en ligne sur les deux pages
+- **Romain, 19 h 26** (sur les deux vues) : « sur le côté gauche, on est très bien, ça fait très joli ; sur le fond, c'est très joli ; mais
+  tout ce qui est en premier plan, il faut vraiment arriver à faire ces découpages-là, sinon ça marche pas » ; **« tous les éléments qui sont
+  rectilignes, droits, on peut pas se permettre de les déformer »** ; « il y a des petits traits blancs sur les murs ».
+- **Les petits traits blancs : trouvés, enlevés.** Cause : sur le bord à moitié transparent d'une découpe, la toile de dessin elle-même devenait
+  un peu transparente, et un liseré clair apparaissait le long de chaque découpe, même au repos. Corrigé dans les deux pages (`alpha:false` et
+  `blendFuncSeparate`). Vérifié ici : murs propres, au repos et aux deux bouts du mouvement.
+- **Dans l'outil** (`relief_decoupe.py`) : un saut de profondeur n'est gardé comme bord que si la peinture montre aussi un contour à cet endroit
+  (`CONTOUR`, 90) : plus de coupure au milieu d'un mur uni ; au repos, l'image est exactement la peinture (le fond n'est inventé que là où
+  l'objet proche le couvre entièrement).
+- **PAS ENCORE RÉGLÉ : les grands éléments droits du premier plan** (murets, poteaux, plus de 151 points de large) peuvent encore se tordre un
+  peu : leur profondeur n'est pas un plan. Piste : découper la profondeur en faces planes (un mur = un plan), alors une ligne droite reste droite.
+- **Le rond jaune de l'essai 7** : Romain, 19 h 27 – 19 h 37 : **« quand tu cliques dans un endroit, il faut que tu arrives à cet endroit-là »** ;
+  à 56 % (la place exacte de l'arrêt, au milieu des marches) « ça fait trop près » ; il le veut « juste un petit peu plus haut sur l'escalier,
+  juste au-dessus », pas sur l'escalier du fond → mis à 44 % (le haut de la première volée). **À retenir pour la suite : un arrêt doit tomber
+  sur un endroit qu'on reconnaît (un palier, une place, une porte), pas au milieu d'un escalier**, et la peinture doit montrer cet endroit.
+  Sur le passage d'une vue à l'autre (la vue grossit vers le rond) : « ouais, c'est ça, l'image se déforme un petit peu comme si on avançait ».
+- **Nano Banana change-t-il le reste de l'image ?** Romain : « quand on lui sélectionne une zone, il retravaille uniquement la zone… zéro pixel
+  de retouché ». Mesuré sur nos deux images : dans celle demandée par un texte (sans sélection), hors des zones repeintes, l'écart moyen est de
+  2,5 niveaux sur 255 et 0,5 % des points changent de plus de 10 niveaux : rien de visible, et aucun décalage. Dans celle que Romain avait fait
+  retoucher : 8,5 niveaux en moyenne, 30 % des points à plus de 10. Pas vérifié : le mode « sélection » de l'appli de Google (pas accessible par la clé).
+
 ## Essai 7 — DEUX VUES QUI S'ENCHAÎNENT, comme dans Riven (10 décembre, 19 h 20) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/U3qsH7QETtruznTmbyE6V7
 - **Demandé par Romain** (19 h 05, à la voix) : « en parallèle, est-ce que tu peux lancer une autre vue ? » ; « une vue où on voit un chemin » ;
   **« comme dans Riven, à chaque fois qu'on avance, on voit le chemin, on voit là où on va cliquer »** ; « un enchaînement de 2 vues », « juste
@@ -143,7 +190,7 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
   terrasse ; **`s1` et `s4` donnent une image noire : ces arrêts sont à l'intérieur d'un volume depuis l'agrandissement du temple, à corriger**).
 - **Comment** : `maquette3d/render_enchainement.py <largeur> <échantillons> <dossier> A:B [A:B ...]` place la caméra à l'arrêt A, à hauteur d'yeux,
   tournée vers l'arrêt B, rend l'image en blocs et écrit une ligne `POINT` : où tombe l'arrêt B dans l'image (ici x 50 %, y 56 %). **C'est là
-  que la page pose le rond jaune** : l'endroit où cliquer se calcule tout seul dans la maquette. 4 s par aperçu (640, 5 échantillons), 1 min par vue
+  que la page posait le rond jaune** (remonté à 44 % à la demande de Romain, voir plus haut) : l'endroit se calcule dans la maquette. 4 s par aperçu (640, 5 échantillons), 1 min par vue
   en 1344 (18 échantillons).
 - **Peintes par Nano Banana 3 chez Google** (deux images en 1K, environ 9 centimes sur la clé de Romain) : `essai7-texte-vue1.txt` (la vue en
   blocs + l'image de référence de Romain + l'essai 2 pour l'allure de la ville) et `essai7-texte-vue2.txt` (les mêmes + **la vue 1 peinte**, pour
