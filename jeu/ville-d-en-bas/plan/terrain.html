@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<style>
+body{margin:0;background:#121317;color:#e8e6e0;font-family:"DejaVu Sans",sans-serif}
+.wrap{width:680px;padding:16px 16px 18px}
+.map{position:relative;width:680px;height:700px}
+.map canvas,.map svg{position:absolute;left:0;top:0;width:680px;height:700px}
+.lg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:10px 0 0;font-size:13px;color:#c9c6bd}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:6px}
+</style></head><body><div class="wrap" id="cap">
+<div class="map"><canvas id="c" width="1360" height="1400"></canvas><svg id="o" viewBox="0 0 680 700"></svg></div>
+<div class="lg" id="lg"></div>
+</div>
+<script>
+const HM=location.hash==='#h';
+function hash(i,j,s){let h=(Math.imul(i,374761393)+Math.imul(j,668265263)+Math.imul(s,1442695041))|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return(h>>>0)/4294967296}
+function vn(x,y,s){const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,a=hash(i,j,s),b=hash(i+1,j,s),c=hash(i,j+1,s),d=hash(i+1,j+1,s),ux=fx*fx*(3-2*fx),uy=fy*fy*(3-2*fy);return a+(b-a)*ux+(c-a)*uy+(a-b-c+d)*ux*uy}
+function fbm(x,y,o,s){let t=0,a=.5,f=1,n=0;for(let k=0;k<o;k++){t+=a*vn(x*f,y*f,s+k*17);n+=a;a*=.5;f*=2.03}return t/n*2-1}
+function sst(a,b,x){const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
+const C=[[440,84],[408,150],[378,222],[352,290],[334,360],[302,425],[258,490],[214,555],[182,620],[162,700]];
+function distC(x,y){let m=1e9;for(let i=0;i<C.length-1;i++){const[a,b]=C[i],[c,d]=C[i+1],dx=c-a,dy=d-b,t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy))),ex=a+t*dx-x,ey=b+t*dy-y,dd=ex*ex+ey*ey;if(dd<m)m=dd}return Math.sqrt(m)}
+const KN=[[255,262,30,46],[206,336,20,34],[408,430,30,38],[292,168,24,36],[96,560,16,50],[392,612,26,44],[612,268,62,40],[468,300,40,30],[78,330,30,40],[150,620,12,40],[600,470,70,46],[520,640,70,40]];
+function H(x,y){
+ const wx=x+34*fbm(x/140,y/140,4,41),wy=y+34*fbm(x/140+5,y/140+9,4,43);
+ const n=fbm(wx/80,wy/80,5,3),rg=1-Math.abs(fbm(wx/55,wy/55,4,77)),rr=rg*rg;
+ const dc=distC(x,y);
+ const m1=48*fbm(y/130,1.7,3,51)+20*fbm(y/45,3.1,2,53),m2=40*fbm(y/110,4.2,3,55)+16*fbm(y/38,6.6,2,57),m3=36*fbm(y/90,8.8,3,59)+14*fbm(y/32,9.9,2,61);
+ const base=408-10*Math.max(0,(y-380)/280),soft=1+3*Math.max(0,(y-450)/210);
+ const t1=sst(base+m1-6*soft,base+m1+6*soft,wx),t2=sst(base+36+m2-6*soft,base+36+m2+6*soft,wx),t3=sst(base+76+m3-6*soft,base+76+m3+6*soft,wx);
+ const ridge=50+18*Math.exp(-(((y-150)/100)**2));
+ const hR=ridge*(0.45*t1+0.30*t2+0.25*t3);
+ const ax=600,ay=455,dx=345-ax,dy=598-ay,tt=Math.max(0,Math.min(1,((wx-ax)*dx+(wy-ay)*dy)/(dx*dx+dy*dy))),ds=Math.hypot(wx-ax-tt*dx,wy-ay-tt*dy);
+ const prof=54+42*sst(.25,1,tt),q1=24*fbm(tt*4,1.3,3,71)+10*fbm(tt*12,2.2,2,73),q2=18*fbm(tt*5,4.4,3,75)+8*fbm(tt*14,5.5,2,79),q3=12*fbm(tt*6,7.7,3,81)+6*fbm(tt*16,8.8,2,83);
+ const hS=prof*(.45*sst(122+q1,104+q1,ds)+.30*sst(84+q2,68+q2,ds)+.25*sst(48+q3,36+q3,ds));
+ const dl=Math.hypot((wx-190)/238,(wy-215)/165),hL=50*Math.max(0,1-dl*dl)*(0.75+0.5*rr);
+ const hB=74*Math.exp(-(((x-335)/80)**2+((y-56)/30)**2));
+ const crag=24*rr*sst(-.1,.5,fbm(wx/160,wy/160,3,91));
+ const hO=84*Math.exp(-(((x-512)/58)**2+((y-184)/50)**2)*0.9);
+ let h=Math.max(hR,hS,hL,hB,hO,crag+11)+10*n;
+ const db=Math.hypot((wx-185)/115,(wy-455)/92);h-=26*Math.max(0,1-db*db);
+ const v=Math.pow(sst(2,34,dc+6*n),.8);
+ return Math.max(0,h*v);
+}
+function terr(h,x,y){const s=6.5,q=(h+2.6*fbm(x/20,y/20,2,21))/s,f=q-Math.floor(q);return(Math.floor(q)+sst(.8,1,f))*s}
+const W=1360,HH=1400,T=new Float32Array(W*HH);
+for(let j=0;j<HH;j++)for(let i=0;i<W;i++){const x=i/2,y=j/2;T[j*W+i]=terr(H(x,y),x,y)}
+function TH(x,y){const i=Math.max(0,Math.min(W-1,Math.round(x*2))),j=Math.max(0,Math.min(HH-1,Math.round(y*2)));return T[j*W+i]}
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),img=ctx.createImageData(W,HH),D=img.data;
+const ST=[[0,[38,50,54]],[8,[52,56,52]],[22,[76,68,56]],[40,[104,90,72]],[58,[136,120,96]],[76,[170,156,128]],[96,[210,200,172]]];
+function ramp(h){for(let k=0;k<ST.length-1;k++){const[a,ca]=ST[k],[b,cb]=ST[k+1];if(h<=b){const t=Math.max(0,(h-a)/(b-a));return ca.map((v,i)=>v+(cb[i]-v)*t)}}return ST[ST.length-1][1]}
+const Lx=-.55,Ly=-.62,Lz=.56,ln=Math.hypot(Lx,Ly,Lz),EX=1.7;
+for(let j=0;j<HH;j++)for(let i=0;i<W;i++){const p=j*W+i,h=T[p];let o=p*4;
+ const x=i/2,y=j/2,inside=x>26&&x<654&&y>30&&y<670;
+ if(HM){let g=Math.round(h/96*255);if(!inside)g=Math.round(g*.55);D[o]=D[o+1]=D[o+2]=g;D[o+3]=255;continue}
+ const hx=(T[j*W+Math.min(W-1,i+1)]-T[j*W+Math.max(0,i-1)])*EX,hy=(T[Math.min(HH-1,j+1)*W+i]-T[Math.max(0,j-1)*W+i])*EX;
+ const nx=-hx,ny=-hy,nz=2*0.5*2,nl=Math.hypot(nx,ny,nz),sh=Math.max(0,(nx*Lx+ny*Ly+nz*Lz)/(nl*ln));
+ let s=.36+1.0*sh;if(!inside)s*=.42;const c=ramp(h);
+ D[o]=Math.min(255,c[0]*s);D[o+1]=Math.min(255,c[1]*s);D[o+2]=Math.min(255,c[2]*s);D[o+3]=255}
+ctx.putImageData(img,0,0);
+const O=document.getElementById('o'),NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||O).appendChild(e);return e}
+function pts(P){return P.map(p=>p.join(',')).join(' ')}
+let sd=7;function r(){sd=(sd*16807)%2147483647;return(sd-1)/2147483646}
+el('rect',{x:26,y:30,width:628,height:640,rx:10,fill:'none',stroke:HM?'#bbb':'#d8c69c','stroke-width':.9,'stroke-dasharray':'5 4'});
+function water(P,w,col){el('polyline',{points:pts(P),fill:'none',stroke:HM?'#000':'#1b3442','stroke-width':w+2,'stroke-linejoin':'round','stroke-linecap':'round'});if(HM)return;el('polyline',{points:pts(P),fill:'none',stroke:col||'#3b86b0','stroke-width':w,'stroke-linejoin':'round','stroke-linecap':'round'});el('polyline',{points:pts(P),fill:'none',stroke:'#9fd0ea','stroke-width':.7,'stroke-dasharray':'4 6','stroke-opacity':.7})}
+function foam(P){if(HM)return;for(let i=0;i<P.length-1;i++){const[a,b]=P[i],[c,d]=P[i+1],n=Math.ceil(Math.hypot(c-a,d-b)/2);let prev=TH(a,b);for(let s=1;s<=n;s++){const x=a+(c-a)*s/n,y=b+(d-b)*s/n,h=TH(x,y);if(prev-h>3.5){for(let k=0;k<7;k++)el('ellipse',{cx:x+(r()-.5)*7,cy:y+(r()-.5)*7,rx:1.3+r()*1.3,ry:.9+r()*.8,fill:'#eef8fb','fill-opacity':.9})}prev=h}}}
+water(C,8);
+const ST1=[[330,600],[300,598],[268,590],[238,576],[212,558]],ST2=[[146,214],[182,252],[228,288],[284,312],[340,326]],ST3=[[514,204],[484,214],[440,218],[386,212]];
+[ST1,ST2,ST3].forEach(P=>{water(P,3.2);foam(P)});
+if(!HM){
+el('ellipse',{cx:440,cy:80,rx:16,ry:12,fill:'#cfe9f2','fill-opacity':.12});el('ellipse',{cx:440,cy:80,rx:9,ry:6,fill:'#eef8fb'});for(let k=0;k<16;k++){const a=k*.39,q=8+r()*6;el('circle',{cx:440+Math.cos(a)*q,cy:84+Math.sin(a)*q*.7,r:.9+r()*.9,fill:'#eef8fb','fill-opacity':.8})}
+const VS=[[335,74],[344,140],[352,205],[357,262],[375,285],[410,330],[436,390],[420,440],[392,486],[374,526],[352,556]];
+el('polyline',{points:pts(VS),fill:'none',stroke:'#f0dfb5','stroke-width':1.6,'stroke-dasharray':'2 4','stroke-linecap':'round'});
+el('rect',{x:352,y:268,width:14,height:9,fill:'#a2967c',stroke:'#3a342b','stroke-width':.6,transform:'rotate(-35 359 272)'});
+el('circle',{cx:452,cy:500,r:13,fill:'#0b0b0e',stroke:'#4a463f','stroke-width':2});
+el('rect',{x:318,y:556,width:54,height:30,fill:'none',stroke:'#fff4cf','stroke-width':1.1});el('rect',{x:322,y:590,width:46,height:34,fill:'#e8d6a8','fill-opacity':.25,stroke:'#fff4cf','stroke-width':1.1});el('polygon',{points:'345,601 349,607 345,613 341,607',fill:'#fff'});
+el('rect',{x:300,y:42,width:70,height:24,fill:'none',stroke:'#fff4cf','stroke-width':1.1});
+el('circle',{cx:512,cy:184,r:10,fill:'none',stroke:'#fff4cf','stroke-width':1.1});el('circle',{cx:512,cy:184,r:4,fill:'#8fe3f0'});
+let s8='';for(let k=0;k<16;k++){const a=k*Math.PI/8-Math.PI/2,q=k%2?4:10;s8+=(530+Math.cos(a)*q).toFixed(1)+','+(360+Math.sin(a)*q).toFixed(1)+' '}el('polygon',{points:s8,fill:'none',stroke:'#fff4cf','stroke-width':1.1});
+el('path',{d:'M124 196 A16 16 0 0 1 156 196 Z',fill:'none',stroke:'#fff4cf','stroke-width':1.1});
+el('rect',{x:182,y:452,width:30,height:20,fill:'none',stroke:'#fff4cf','stroke-width':1.1});
+function plate(x,y,t,s){const w=Math.max(t.length,s?s.length:0)*6.9+18,h=s?36:22;el('rect',{x:x-w/2,y:y-11,width:w,height:h,rx:4,fill:'#15161b','fill-opacity':.88,stroke:'#c9a65a','stroke-width':.6});const e=el('text',{x,y:y+.5,'text-anchor':'middle','dominant-baseline':'central',style:'fill:#e8c879;font-size:12.5px;font-family:DejaVu Sans,sans-serif'});e.textContent=t;if(s){const f=el('text',{x,y:y+15,'text-anchor':'middle','dominant-baseline':'central',style:'fill:#efe6d2;font-size:11px;font-family:DejaVu Sans,sans-serif'});f.textContent=s}}
+function lab(x,y,t,a){const e=el('text',{x,y,'text-anchor':a||'middle','dominant-baseline':'central',style:'fill:#efe6d2;stroke:#141519;stroke-width:3px;paint-order:stroke;font-size:11px;font-family:DejaVu Sans,sans-serif'});e.textContent=t}
+plate(335,96,'Belvédère','+70 m');
+plate(560,140,"Observatoire · L'Œil",'+84 m, le sommet');
+plate(548,396,"Place de l'Étoile · Pisteur",'+52 m, sur le col');
+plate(470,622,"Temple et cour d'Elyra",'+95 m, le plus haut');
+plate(140,226,'Amphithéâtre · La Lyre','+45 m');
+plate(150,492,'Terrasses et serres · Chaudron','+8 m, près du canal');
+lab(468,72,"Chute d'eau",'start');lab(318,420,'Grand canal · 0 m','start');lab(452,522,'Cratère');lab(420,352,'Voie sacrée','start');
+lab(560,686,'au-delà : le reste de la capitale, fermé');
+el('line',{x1:40,y1:686,x2:130,y2:686,stroke:'#efe6d2','stroke-width':1.2});[40,130].forEach(x=>el('line',{x1:x,y1:681,x2:x,y2:691,stroke:'#efe6d2','stroke-width':1.2}));lab(138,686,'100 m','start');
+}
+document.getElementById('lg').innerHTML=HM?'<span>Carte des hauteurs du terrain, même cadrage : <b style="font-weight:500;color:#fff">blanc = haut</b>, <b style="font-weight:500;color:#fff">noir = bas</b>. Le cœur +95 m, l\'observatoire +84 m, le belvédère +70 m, le col de l\'Étoile +55 m, l\'amphithéâtre +45 m, les terrasses +8 m, le canal 0 m.</span>':
+'<span style="display:inline-flex;align-items:center;gap:6px">0 m<span style="display:inline-block;width:110px;height:10px;border-radius:2px;background:linear-gradient(90deg,rgb(29,38,40),rgb(64,58,48),rgb(124,110,88),rgb(200,190,160))"></span>+95 m</span><span><span class="sw" style="background:#3b86b0"></span>eau</span><span><span class="sw" style="background:#eef8fb;border-radius:50%"></span>cascades</span><span><span style="display:inline-block;width:18px;border-top:2px dotted #f0dfb5;vertical-align:3px;margin-right:6px"></span>voie sacrée</span><span>chaque marche = un étage de roche d\'environ 7 m</span>';
+</script></body></html>
