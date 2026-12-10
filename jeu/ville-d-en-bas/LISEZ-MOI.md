@@ -42,7 +42,8 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
   chemins. **(8) ajoutée par Romain à 21 h 19 : « chaque immeuble, chaque entrée d'immeuble doit être accessible par un escalier ou par un
   chemin »** — aujourd'hui les chemins ne relient que les arrêts : aucun ne va jusqu'à une maison ; sur les 62 maisons du plan, 35 ont leur
   centre à moins de 6 m d'un chemin, 22 entre 6 et 12 m, 5 à plus de 12 m (15 m au plus). Il faudra donc : une porte par bâtiment, du côté du
-  chemin le plus proche, un petit accès jusqu'à elle (dans les règles 1 à 4), et rapprocher ou enlever les bâtiments qu'on ne peut pas desservir. Autres idées dites à la voix le même soir, **pas tranchées** : dépouiller la maquette (la richesse vient de la peinture, pas des
+  chemin le plus proche, un petit accès jusqu'à elle (dans les règles 1 à 4), et rapprocher ou enlever les bâtiments qu'on ne peut pas desservir.
+  **(9) ajoutée par Romain à 21 h 24 : « il faut une entrée à chaque bâtiment »** (une porte visible sur chaque volume, maisons comprises). Autres idées dites à la voix le même soir, **pas tranchées** : dépouiller la maquette (la richesse vient de la peinture, pas des
   blocs) ; refaire d'abord un seul petit trajet ; ou une dizaine de grands lieux en relief au lieu du pas à pas (Romain : « je trouvais ça génial,
   le déplacement pas à pas », « j'aimerais bien encore y croire »).
 - **Les lanternes sur pied et les murets des allées (10 décembre, 21 h 25)** : Romain, 21 h 20 : « tu enlèves tous les pylônes » → **fait** : plus

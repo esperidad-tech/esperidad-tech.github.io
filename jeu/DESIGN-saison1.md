@@ -9884,7 +9884,7 @@ lance tout de suite »]**
   posés tout seuls en ligne droite. Règles proposées (35° au plus, lacets et paliers, jamais de bosse, escaliers droits et dans l'axe, arrêts sur
   du plat, vérification automatique) : **pas encore validées, rien de construit** ; détail : `jeu/ville-d-en-bas/LISEZ-MOI.md`. **[Romain, 21 h 19] une règle
   de plus : « chaque immeuble, chaque entrée d'immeuble doit être accessible par un escalier ou par un chemin »** (aujourd'hui aucun chemin ne va
-  jusqu'à une maison). [Romain] sur
+  jusqu'à une maison). **[Romain, 21 h 24] et encore une : « il faut une entrée à chaque bâtiment ».** [Romain] sur
   l'idée de remplacer le pas à pas par une dizaine de grands lieux : « je suis pas sûr », « j'aimerais bien encore y croire [au pas à pas] ».
 - **Lanternes sur pied et murets (21 h 20)** : [Romain] « tu enlèves tous les pylônes » → [Claude] les lanternes sur pied des allées et du sol libre
   sont enlevées de la maquette (restent les deux pylônes du parvis et les grands piliers de la voûte : à confirmer). [Romain] « et les escaliers,
