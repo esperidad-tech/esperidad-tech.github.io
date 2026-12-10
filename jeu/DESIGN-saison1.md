@@ -9948,8 +9948,15 @@ lance tout de suite »]**
   que ça fasse une sorte de grotte » ; les immeubles qui gênent, « tu les enlèves », « on écrème un petit peu et après on remettra » ; puis « je te
   redirai, finis tout ce que tu as à faire » : PAS FAIT, il le redira.** [Claude] fait : une paroi de roche nue derrière le belvédère (elle monte
   jusqu'à la voûte, plus de ville derrière), une cascade de 25 m sur un éperon de cette paroi, qui tombe dans le bassin du canal ; le moulin reculé
-  hors du pont, sa roue droite contre son mur. Fichier Blender envoyé à 0 h 10 ; **son avis n'est pas connu.**
+  hors du pont, sa roue droite contre son mur. Fichier Blender envoyé à 0 h 10.
   Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« La montagne et la cascade… »).
+- **La pente douce à droite du temple, la grotte du canal (0 h 12 – 0 h 21, le 11)** : les messages de Romain de 23 h 51 – 23 h 53 sont arrivés dans la
+  conversation (citations au point précédent) ; [Claude] a donc construit, avec deux choix à lui, **à faire confirmer** : la pente est vraiment douce
+  (27°) et couvre tout le quartier sud-ouest jusqu'au bord ; au nord, la colline reste une falaise pour garder la serre et le grand laboratoire. Le canal
+  entre sous la colline par une grotte (un trou noir en arche, sous le coin du parvis) et ne ressort plus dans le quartier ; de la terrasse ouest du
+  temple, un chemin descend la pente (`s1`–`s2`, nouveau) ; les chemins et les maisons se sont recalculés sur la pente ; il reste 40 maisons, 56 chemins
+  d'entrée, tous dans les règles. Questions posées, sans réponse : enlever les jardins (« carrés verts ») ? regarnir en maisons ?
+  Fichier Blender envoyé à 0 h 21 ; **son avis n'est pas connu.** Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« La pente douce… »).
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

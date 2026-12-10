@@ -9,6 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 random.seed(7)
 D = json.load(open(HERE + '/plan.json'))
+D['streams'] = [S for S in D['streams'] if not any(x < 250 and y > 510 for x, y in S)]      # les deux ruisseaux du sud-ouest : sous la pente douce (voir plus bas)
 G = D['grid']; X0, Y0, ST, NX, NY = G['x0'], G['y0'], G['step'], G['nx'], G['ny']
 Hh = np.array(G['h'], dtype=np.float64).reshape(NY, NX)   # hauteurs en unités du plan
 SX = 0.2      # 1 unité du plan = 0,2 m
@@ -88,6 +89,21 @@ flatten_rect(261, 545, 285, 571, level=LV['cour'] - 0.4, margin=1); flatten_rect
 LV['hangar'] = flatten_rect(552, 30, 654, 88, mode='mid')
 LV['thermes'] = flatten_rect(30, 150, 70, 228, mode='mid')
 LV['serre'] = flatten_rect(161, 437, 225, 479, mode='mid')
+# ---------- LA PENTE DOUCE À DROITE DU TEMPLE ET LA GROTTE DU CANAL — Romain, 10 décembre, 23 h 51 – 23 h 53, à la voix : « quand on est de face au palais
+# d'Elyra, le côté droit, j'aimerais bien que la montagne descende doucement, qu'elle soit pas abrupte comme les autres faces […] et que l'eau qui passe soit
+# sous la colline et que ça fasse une sorte de grotte » ; « ça va éliminer pas mal d'immeubles, mais c'est pas grave, tu les enlèves » ; « on écrème un petit
+# peu et après on remettra ». Face au temple, la droite = l'ouest du plan = le côté du canal. ----------
+# PENTE_K = la crête (le bord ouest de la terrasse ouest, puis le mur ouest du temple). À l'ouest, le sol descend à 27° (PENTE_G) : il faut 44 m pour perdre
+# 23 m, donc la pente couvre tout le quartier sud-ouest, jusqu'au bord. Au nord (ligne PENTE_YN), la colline reste une falaise (70°) : la serre, le grand
+# laboratoire et l'arrêt des serres ne bougent pas. Le canal entre sous la colline par une grotte (GROTTE), dans cette falaise, et ne ressort plus dans le quartier.
+PENTE_K = [(250, 520), (250, 648), (285, 652), (285, 705)]; PENTE_YN = 510.0; PENTE_G = 0.51; GROTTE = (237.7, 520.0)
+pz = (GY > PENTE_YN) & (((GX < 250) & (GY <= 650)) | ((GX < 285) & (GY > 650)))
+ph = np.minimum(LV['cour'] + 2.8 - PENTE_G * dist_poly(PENTE_K, GX, GY) * SX, np.maximum(Z, 0.8) + 2.75 * SX * (GY - PENTE_YN))
+Z = np.where(pz & ((dc >= 14.5) | (GY >= GROTTE[1])), np.maximum(Z, np.maximum(ph, 0.8)), Z)      # le canal reste à ciel ouvert jusqu'à la grotte, entre deux berges qui montent
+flatten_disc(86, 620, 30); flatten_rect(139, 581, 173, 604, mode='mid')                           # un replat pour le pilier sud-ouest et pour le lavoir
+# le canal à ciel ouvert s'arrête à la grotte : tout ce qui suit (ponts, berges, parcelles, eau) ne connaît plus que lui
+D['canal'] = D['canal'][:7] + [list(GROTTE)]; CANAL_IN = D['canal']; CANAL_LONG = D['canal']; dc = dist_poly(CANAL_LONG, GX, GY)
+
 # cratère
 # Romain, 23 h 43 : « le cratère, faut que ça soit plus clair que c'est un cratère » : sa forme est posée plus bas, à la fin du bloc des entrées (une cuvette
 # bien ronde à fond plat, un bourrelet tout autour, un fond brûlé) ; ici, seulement un premier creux pour que les chemins l'évitent.
@@ -262,13 +278,14 @@ REG_ENLEVES = {('b1', 'n1'),      # du belvédère (16,6 m) au quartier nord-oue
                ('s2', 's3'),      # il passait à travers le coin de la terrasse ouest du temple
                ('p1', 'a2'),      # il passait par-dessus le mur du fond de l'amphithéâtre ; pas la place de passer entre ce mur et les thermes
                ('e', 'v2')}       # de la place de l'Étoile (13 m) au bas de la voie sacrée (4,9 m) : trop court ; on passe par v
-REG_AJOUTES = [['s2', 'g4'],      # le pied de la cascade se rejoint par un pont sur le canal, depuis la rive sud-ouest
+REG_AJOUTES = [['s1', 's2'],      # de la terrasse ouest, on descend maintenant la pente douce à pied
+               ['s2', 'g4'],      # le pied de la cascade se rejoint par un pont sur le canal, depuis la rive sud-ouest
                ['s4', 'sE'], ['s5', 'sE']]      # sur la terrasse est : vers le haut de l'escalier de l'est
 for key, (x, y) in (('s1', (255.5, 558)),       # en haut de l'escalier de la terrasse ouest, dans son axe (il était au milieu de la terrasse : le chemin traversait le mur)
                     ('e', (498, 372)),          # SUR la place de l'Étoile (il était au pied, 6 m plus bas : deux chemins passaient par-dessus la place)
                     ('a', (206, 250)),          # à 3 m du ruisseau (il était dans son lit)
                     ('a2', (139, 213)),         # au milieu de la scène de l'amphithéâtre (il était au bord, sous le linteau)
-                    ('s3', (270, 507))):        # sur la rive, hors du lit du canal
+                    ('s3', (272, 499))):        # sur la rive, hors du lit du canal
     SP[key] = [x, y]; SPX[key] = (float(x), float(y))
 STOPS = np.array(list(SPX.values()), dtype=float)
 D['edges'] = [e for e in D['edges'] if tuple(e) not in REG_ENLEVES and tuple(e[::-1]) not in REG_ENLEVES] + REG_AJOUTES
@@ -1088,7 +1105,9 @@ def ribbon(name, P, width, zfun, material, collection, step=2.0, lift=0.0):
         vs.append((wx(x + nxn * width / 2), wy(y + nyn * width / 2), z)); vs.append((wx(x - nxn * width / 2), wy(y - nyn * width / 2), z))
     for k in range(len(pts) - 1): fs.append((2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2))
     return add_mesh(name, vs, fs, material, collection)
-ribbon('Grand canal', CANAL_LONG, 24, lambda x, y: -0.45, M['eau'], C_EAU)
+ribbon('Grand canal', CANAL_LONG + [[231, 530]], 24, lambda x, y: -0.45, M['eau'], C_EAU)                 # l'eau entre de 2 m dans la grotte
+rect('Grotte du canal (le trou noir)', GROTTE[0] - 12.5, GROTTE[1] - 2.6, GROTTE[0] + 12.5, GROTTE[1] + 1.0, -1.3, 3.2, M['noir'], C_DIV)
+add_mesh('Grotte du canal (la voute du trou)', [(wx(GROTTE[0] + 12.5 * math.cos(math.pi * k_ / 12)), wy(GROTTE[1] - 2.62), 3.2 + 1.6 * math.sin(math.pi * k_ / 12)) for k_ in range(13)], [tuple(range(13))], M['noir'], C_DIV)
 for i, S in enumerate(D['streams']):
     ribbon(f'Ruisseau {i+1}', S, 5.5, lambda x, y: hz(x, y), M['eau'], C_EAU, step=1.0, lift=0.2)
 # la cascade : elle dévale la paroi de la montagne (25 m), sur l'éperon, puis tombe dans le bassin du canal
@@ -1660,7 +1679,8 @@ def escalier(x0, y0, x1, y1, z0, z1, sens, n=16):
 # À L'OUEST (à droite sur l'image) : la terrasse haute au-dessus du canal, son escalier le long du mur, le portique à 45°, la rotonde à deux étages
 for (x0, y0, x1, y1) in ((250, 518, 261, 648), (261, 518, 285, 544), (261, 572, 285, 648)): rect("Terrasse ouest du temple", x0, y0, x1, y1, zcour - 24, zs2, M['pave'])
 escalier(261, 545, 285, 571, zc, zs2, 'o', 16)      # comme sur l'image des combats : il monte du parvis vers l'ouest, en face de celui de l'est
-for (x0, y0, x1, y1) in ((284, 518, 285, 544), (284, 572, 285, 648), (250, 518, 251, 648), (251.05, 518, 284, 519), (251.05, 647, 284, 648)): B_MARB.rect(x0, y0, x1, y1, zs2, zs2 + 0.95)
+for (x0, y0, x1, y1) in ((284, 518, 285, 544), (284, 572, 285, 648), (251.05, 518, 284, 519), (251.05, 647, 284, 648)): B_MARB.rect(x0, y0, x1, y1, zs2, zs2 + 0.95)
+balu_line(250.5, 518, 250.5, 648, zs2)                 # le bord ouest : ouvert là où le chemin part dans la pente
 portique45("Grand temple tourne (a droite sur l'image)", 266, 531, 16, 13, zs2, 4.8, -math.pi / 4)      # mesuré sur l'image : tout près, au bout nord de la terrasse
 rotonde("Rotonde haute (a droite sur l'image)", 259, 611, 9, zs2, 3, h_et=2.7)      # mesuré sur l'image : une tour ronde fine, 12 m de haut, à côté du temple
 rotonde("Petit kiosque a dome (a droite sur l'image)", 274, 598, 4, zs2, 1, h_et=2.6)
@@ -1701,9 +1721,7 @@ for x in range(290, 402, 8):
 for y in range(512, 518, 8): nwg += wall_garden(285, y, -1, 0, zc)
 for y in range(512, 538, 8):
     if not near_path(406, y, 7.5): nwg += wall_garden(405, y, 1, 0, zc)
-for x in range(255, 284, 8): nwg += wall_garden(x, 518, 0, -1, zs2) + wall_garden(x, 648, 0, 1, zs2)      # la terrasse ouest : nord, sud
-for y in range(523, 648, 8):
-    if abs(y - 581) > 5: nwg += wall_garden(250, y, -1, 0, zs2)                           # son mur ouest, au-dessus du canal (la cascade au milieu)
+for x in range(255, 284, 8): nwg += wall_garden(x, 518, 0, -1, zs2)      # la terrasse ouest : son mur nord (à l'ouest et au sud, plus de mur : la pente douce)
 for x in range(410, 460, 8):
     if not near_path(x, 539, 7.5): nwg += wall_garden(x, 540, 0, -1, zs2)                 # la terrasse est : nord (côté cratère)
     nwg += wall_garden(x, 705, 0, 1, zs2)

@@ -89,7 +89,25 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## La montagne et la cascade derrière le belvédère, le moulin redressé (10 décembre, 23 h 45 → 11 décembre, 0 h 10) — À LIRE EN PREMIER
+## La pente douce à droite du temple et la grotte du canal (11 décembre, 0 h 12 → 0 h 21) — À LIRE EN PREMIER
+- **Romain, à la voix, 23 h 51 – 23 h 53** : **« quand on est de face au palais d'Elyra, le côté droit, j'aimerais bien que la montagne descende doucement,
+  qu'elle soit pas abrupte comme les autres faces […] et que l'eau qui passe soit sous la colline et que ça fasse une sorte de grotte »** ; « ça va
+  éliminer pas mal d'immeubles, mais c'est pas grave, tu les enlèves » ; « on écrème un petit peu et après on remettra ». (Il avait dit « je te redirai »
+  parce que la file d'attente de la voix était pleine ; ses messages sont arrivés quand même, donc c'est construit.) Face au temple, la droite = l'ouest
+  du plan = le côté du canal.
+- **Choisi par Claude, à faire confirmer** : la pente est vraiment douce (27°), donc elle couvre **tout le quartier sud-ouest** jusqu'au bord ; au nord, la
+  colline reste une falaise (70°) pour ne pas enterrer la serre, le grand laboratoire et l'arrêt des serres ; le canal ne ressort plus dans le quartier.
+- **Comment (`build.py`, « LA PENTE DOUCE À DROITE DU TEMPLE ET LA GROTTE DU CANAL », au début)** : `PENTE_K` = la crête (le bord ouest de la terrasse ouest,
+  puis le mur ouest du temple), `PENTE_G` = 0,51 (27°), `PENTE_YN` = 510 (la ligne de la falaise nord), `GROTTE` = (237,7 ; 520) : le canal à ciel ouvert
+  s'arrête là (`D['canal']` est coupé : ponts, berges, parcelles et eau ne connaissent plus que lui) ; un trou noir en arche marque la grotte. Les deux
+  ruisseaux du sud-ouest sont enlevés ; un replat pour le pilier sud-ouest et pour le lavoir ; l'arrêt `s3` (Rive du temple) déplacé en (272 ; 499), face
+  à la grotte ; **un chemin ajouté `s1`–`s2`** : de la terrasse ouest, on descend la pente à pied (la balustrade ouest s'ouvre là) ; plus de jardinières
+  ni de cascade sur l'ancien mur ouest de la terrasse (il n'y a plus de mur). Chemins et maisons se sont recalculés tout seuls sur la pente.
+- **Vérifié** : 59 chemins (58 dans les règles, l'escalier du temple à part), 48 arrêts sur du plat, 56 chemins d'entrée tous dans les règles ; **40 maisons**.
+  Images : `essais-peinture/Pente douce et grotte - vues.jpg` et `- vu de dessus.jpg`. Fichier Blender envoyé à 0 h 21 ; **avis pas connu.**
+- **Questions posées à Romain, sans réponse** : enlever les jardins (les « carrés verts ») ? ; la pente sur tout le quartier, ça lui va ? ; regarnir en maisons.
+
+## La montagne et la cascade derrière le belvédère, le moulin redressé (10 décembre, 23 h 45 → 11 décembre, 0 h 10)
 - **Romain, à la voix (pendant que le reste se construisait)** : **« le belvédère, je voudrais qu'il soit un peu intégré dans une montagne. Tout ce qui est
   derrière le belvédère, tu m'as fait une continuité de ville : tu peux enlever tous les bâtiments et faire en sorte que c'est la roche qui est là. Et là, on
   va mettre une cascade. »** ; à la question « roche brute ou paroi travaillée ? » : **« c'est la paroi nue de la roche »** (la seule roche nue de la ville).
@@ -103,8 +121,7 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
   gris) ; la ville au loin et les piliers lointains sont enlevés dans la montagne ; plus de balustrade au fond du belvédère. **La cascade** dévale la paroi
   sur l'éperon (25 m) puis tombe dans le bassin du canal (objets « Cascade sur la paroi » et « Chute d'eau »).
 - **Le moulin** : reculé de 3 m vers le nord (282–316 ; 353–379), il ne touche plus le pont ; sa roue est droite, contre son mur, dans le canal ; 5,5 m de haut.
-- **Pas fait, il a dit qu'il le redirait** : face au temple, **le côté droit en pente douce** (pas abrupt), **l'eau qui passe sous la colline dans une
-  grotte**, quitte à enlever des immeubles (« on écrème un petit peu et après on remettra »). Ne pas le lancer sans qu'il le redemande.
+- La pente douce à droite du temple et la grotte : faites ensuite (partie du dessus).
 - **Vérifié** : 58 chemins d'entrée sur 58 dans les règles, 57 chemins sur 58, 48 arrêts sur du plat ; 42 maisons. Images refaites :
   `essais-peinture/Maisons rangees - vues.jpg` et `- vu de dessus.jpg`. Fichier Blender envoyé à 0 h 10 ; **avis pas connu.**
 

@@ -2,10 +2,16 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
-**11 décembre, 0 h 10 — LA VILLE D'EN BAS : UNE MONTAGNE DE ROCHE NUE ET UNE CASCADE DERRIÈRE LE BELVÉDÈRE, LE MOULIN REDRESSÉ ; FICHIER BLENDER ENVOYÉ À 0 h 10 ; AVIS DE ROMAIN PAS CONNU — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« La montagne et la cascade… », à lire en premier) ; Bible § 18.52.**
+**11 décembre, 0 h 21 — LA VILLE D'EN BAS : LA PENTE DOUCE À DROITE DU TEMPLE ET LA GROTTE DU CANAL ; FICHIER BLENDER ENVOYÉ À 0 h 21 ; AVIS DE ROMAIN PAS CONNU — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« La pente douce… », à lire en premier) ; Bible § 18.52.**
+- **Romain (voix, 23 h 51)** : face au temple, le côté droit « descende doucement », « pas abrupte comme les autres faces », « l'eau qui passe soit sous la colline et que ça fasse une sorte de grotte » ; les immeubles qui gênent : « tu les enlèves », « on écrème un petit peu et après on remettra ».
+- **Fait (`maquette3d/build.py`)** : `PENTE_K`, `PENTE_G` (27°), `PENTE_YN`, `GROTTE` ; le canal coupé à la grotte ; chemin `s1`–`s2` ajouté ; `s3` déplacé. 59 chemins, 48 arrêts, 40 maisons, 56 chemins d'entrée, tout vérifié.
+- **Choix de Claude à faire confirmer** : la pente couvre tout le quartier sud-ouest ; la face nord de la colline reste une falaise (serre et laboratoire gardés) ; le canal ne ressort plus dans le quartier.
+- **Questions sans réponse** : enlever les jardins (« carrés verts ») ? ; regarnir en maisons (40 au lieu de 58) ; cristaux du plafond et du parvis ; plan 2D ; 48 vues à 360°.
+
+**11 décembre, 0 h 10 — LA VILLE D'EN BAS : UNE MONTAGNE DE ROCHE NUE ET UNE CASCADE DERRIÈRE LE BELVÉDÈRE, LE MOULIN REDRESSÉ ; FICHIER BLENDER ENVOYÉ À 0 h 10 — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« La montagne et la cascade… », à lire en premier) ; Bible § 18.52.**
 - **Romain (voix)** : le belvédère « intégré dans une montagne », plus de ville derrière, « la paroi nue de la roche », une cascade ; le moulin « de travers, il rentre à moitié dans le pont » ; **pas de lotissement, mais « chaque groupe de maisons, que ça soit un peu logique »**.
 - **Fait (`maquette3d/build.py`)** : « LA MONTAGNE DERRIÈRE LE BELVÉDÈRE » (`MONT_PIED`, roche nue jusqu'à la voûte), la cascade sur l'éperon, le moulin reculé (282–316 ; 353–379) et sa roue droite. 42 maisons, 58 chemins d'entrée, tous dans les règles.
-- **DEMANDÉ PUIS REMIS À PLUS TARD PAR ROMAIN (« je te redirai ») — ne pas lancer sans lui** : face au temple, le côté droit en pente douce, l'eau qui passe sous la colline dans une grotte, quitte à enlever des immeubles (« on écrème un petit peu et après on remettra »).
+- La pente douce à droite du temple et la grotte : faites à 0 h 21 (entrée du dessus).
 - **Questions ouvertes** : les « carrés verts avec un tuyau et du bleu » (les jardins à vasque) : les enlever ? ; regarnir en maisons après ; les cristaux du plafond et du parvis ; le plan 2D ; les 48 vues à 360°.
 
 **10 décembre, 23 h 59 — LA VILLE D'EN BAS : MAISONS RANGÉES (REDRESSÉES, COLLÉES, SUR DES TERRASSES, MOINS HAUTES), OBSERVATOIRE RÉDUIT, CRATÈRE REFAIT, PLUS DE CRISTAUX SAUF À L'ÉTOILE ; FICHIER BLENDER ENVOYÉ À 23 h 59 — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les maisons rangées… », à lire en premier) ; Bible § 18.52.**
