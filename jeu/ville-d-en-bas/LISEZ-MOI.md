@@ -57,8 +57,8 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
   comment ». Les remettre plus tard, bien placés, reste à décider.
   **Les blocs roses (les massifs de fleurs)** : Romain, 21 h 23 : « il y a énormément de blocs roses… il va falloir tous les enlever, ils sont
   tous posés n'importe comment » ; 21 h 28 : « ouais, vas-y » → **tous enlevés** (`MASSIFS_ROSES = False` dans `build.py`) : les fleurs seront
-  demandées à la peinture. Les jardinières de marbre et leurs buissons restent. **⚠ « Ouais, vas-y » peut aussi valoir pour les neuf règles
-  (refaire UN trajet avec elles) : pas commencé, à lui faire confirmer au début de la prochaine conversation.**
+  demandées à la peinture. Les jardinières de marbre et leurs buissons restent. **Le « go » pour les neuf règles est donné (Romain, 21 h 32 : « les 2 ») : refaire d'abord UN
+  seul trajet avec elles (conseillé : la montée du Grand marché au parvis, `mk` → `m4` → `k` → `y1`), le lui faire juger dans Blender. Pas commencé.**
 - `maquette3d/render_enchainement.py 1344 18 dossier b4:v v:e` : des vues « à la Riven », depuis un arrêt vers l'arrêt suivant, à hauteur d'yeux ; il dit
   aussi où tombe l'arrêt suivant dans l'image (l'endroit où cliquer). Détail : `essais-peinture/LISEZ-MOI.md`, essai 7.
 - `maquette3d/render_vue.py b1 178 1024 24 dossier [depth]` : une vue normale (pas à 360°) depuis un arrêt, cap en degrés (0 = nord, 180 = sud).

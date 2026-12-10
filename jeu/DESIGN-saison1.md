@@ -9892,7 +9892,8 @@ lance tout de suite »]**
   plus bas. [Romain, 21 h 22] **« c'est des murs un peu compliqués à gérer, donc pour l'instant, enlève-les »** ; « tous les petits pylônes
   lumineux… posés n'importe comment », à enlever tous → fait (les parapets des ponts restent). [Romain, 21 h 23 – 21 h 28] « énormément de blocs
   roses… il va falloir tous les enlever », « ouais, vas-y » → tous les massifs roses sont enlevés de la maquette (les fleurs viendront de la
-  peinture). Le trajet à refaire avec les neuf règles : pas commencé.
+  peinture). **[Romain, 21 h 32] « les 2 » : le « go » est donné pour refaire un premier trajet de la maquette avec les neuf règles** (pas commencé ;
+  conseillé : la montée du Grand marché au parvis du temple).
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit
