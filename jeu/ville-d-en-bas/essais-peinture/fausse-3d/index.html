@@ -1,5 +1,5 @@
 <title>Belvédère en relief</title>
-<meta name="claude:search" content="Essai de fausse 3D pour le jeu Les Enquêteurs de Brumeval. Une image peinte de la ville d'en bas, vue du belvédère, qui bouge en relief quand on glisse le doigt ou la souris : l'image est une surface en relief, avec un fond prolongé derrière le bord des objets proches. Un curseur règle la force du relief et un bouton montre la carte de profondeur. Effet de parallaxe.">
+<meta name="claude:search" content="Essai de fausse 3D pour le jeu Les Enquêteurs de Brumeval. Une image peinte de la ville d'en bas, vue du belvédère, qui bouge en relief quand on glisse le doigt ou la souris : les objets proches sont découpés et bougent d'un bloc, avec un fond prolongé derrière eux. Un curseur règle la force du relief et un bouton montre la carte de profondeur. Effet de parallaxe.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Une seule image plein cadre, sombre comme la caverne ; les réglages en une ligne dessous. */
@@ -42,41 +42,43 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--texte);outline-
   var gl=cv.getContext('webgl',{antialias:true,preserveDrawingBuffer:false});
   if(!gl){cv.hidden=true;return}
 
-  // L'image est une SURFACE : une grille fine dont chaque point est poussé selon sa profondeur. Un objet proche reste entier et glisse d'un bloc.
-  // Là où la surface se déchire (le bord d'un objet proche devant du lointain), on ne dessine pas le morceau étiré : on voit à la place
-  // la couche de FOND, dessinée derrière (les couleurs du lointain prolongées sous l'objet).
-  var NX=384,NY=216,PIVOT=.42,COUPE=.10;
-  var VS='attribute vec2 p;attribute float d;attribute float e;uniform vec2 dec;uniform float zoom,recul;varying vec2 uv;varying float vd,ve;'+
-    'void main(){uv=p;vd=d;ve=e;vec2 q=p+dec*(d-'+PIVOT+');q=(q-.5)*zoom+.5;gl_Position=vec4(q.x*2.-1.,1.-q.y*2.,.9-d*1.8+recul,1.);}';
-  var FS='precision mediump float;varying vec2 uv;varying float vd,ve;uniform sampler2D img;uniform float coupe,carte;'+
-    'void main(){if(ve>coupe)discard;vec3 c=texture2D(img,uv).rgb;gl_FragColor=vec4(mix(c,vec3(vd),carte),1.);}';
+  // Trois dessins l'un sur l'autre, sur la même grille :
+  //  1. le FOND : le lointain, prolongé (flou) sous les objets proches ;
+  //  2. l'IMAGE, sauf une bande étroite autour du bord de chaque objet proche ;
+  //  3. les BORDS : dans cette bande, l'objet proche découpé au point près (decoupe.png), poussé avec la profondeur de l'objet :
+  //     il bouge d'un bloc, sans s'étirer vers le fond.
+  // noeuds.png donne, pour chaque coin de la grille : rouge = profondeur de l'image (0 = coin dans la bande d'un bord),
+  // vert = profondeur des bords découpés, bleu = profondeur du fond.
+  var PIVOT=.42;
+  var VS='attribute vec2 p;attribute float d;uniform vec2 dec;uniform float zoom,recul;varying vec2 uv;varying float vd;'+
+    'void main(){uv=p;vd=d;vec2 q=p+dec*(d-'+PIVOT+');q=(q-.5)*zoom+.5;gl_Position=vec4(q.x*2.-1.,1.-q.y*2.,.9-d*1.8+recul,1.);}';
+  var FS='precision mediump float;varying vec2 uv;varying float vd;uniform sampler2D img,masque;uniform float bord,carte;'+
+    'void main(){float a=mix(1.,texture2D(masque,uv).r,bord);if(a<.02)discard;vec3 c=texture2D(img,uv).rgb;gl_FragColor=vec4(mix(c,vec3(vd),carte),a);}';
   function sh(t,src){var s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);return s}
   var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
   if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){cv.hidden=true;return}
-  gl.useProgram(pr);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);
-  var aP=gl.getAttribLocation(pr,'p'),aD=gl.getAttribLocation(pr,'d'),aE=gl.getAttribLocation(pr,'e');
+  gl.useProgram(pr);gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  var aP=gl.getAttribLocation(pr,'p'),aD=gl.getAttribLocation(pr,'d');
   var uDec=gl.getUniformLocation(pr,'dec'),uZoom=gl.getUniformLocation(pr,'zoom'),uRecul=gl.getUniformLocation(pr,'recul'),
-      uCoupe=gl.getUniformLocation(pr,'coupe'),uCarte=gl.getUniformLocation(pr,'carte');
-  gl.uniform1i(gl.getUniformLocation(pr,'img'),0);
+      uBord=gl.getUniformLocation(pr,'bord'),uCarte=gl.getUniformLocation(pr,'carte');
+  gl.uniform1i(gl.getUniformLocation(pr,'img'),0);gl.uniform1i(gl.getUniformLocation(pr,'masque'),1);
 
   function image(src){return new Promise(function(ok,ko){var im=new Image();im.onload=function(){ok(im)};im.onerror=ko;im.src=src})}
   function texture(im){var t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
-  // la carte de profondeur, lue aux nœuds de la grille
-  function profondeurs(im){var k=document.createElement('canvas');k.width=NX+1;k.height=NY+1;var x=k.getContext('2d');x.drawImage(im,0,0,NX+1,NY+1);
-    var px=x.getImageData(0,0,NX+1,NY+1).data,D=new Float32Array((NX+1)*(NY+1));for(var i=0;i<D.length;i++)D[i]=px[i*4]/255;return D}
-  // la grille : deux triangles par case ; chaque triangle porte son « écart » (le plus près moins le plus loin de ses trois coins)
-  function grille(D){var A=new Float32Array(NX*NY*6*4),n=0,W=NX+1;
-    function tri(i0,j0,i1,j1,i2,j2){var a=D[j0*W+i0],b=D[j1*W+i1],c=D[j2*W+i2],e=Math.max(a,b,c)-Math.min(a,b,c);
-      A[n++]=i0/NX;A[n++]=j0/NY;A[n++]=a;A[n++]=e;A[n++]=i1/NX;A[n++]=j1/NY;A[n++]=b;A[n++]=e;A[n++]=i2/NX;A[n++]=j2/NY;A[n++]=c;A[n++]=e}
+  // les triangles d'un dessin : canal = quelle profondeur (0 rouge, 1 vert, 2 bleu) ; garde(a,b,c) dit si le triangle en fait partie
+  function grille(px,NX,NY,canal,garde){var W=NX+1,A=new Float32Array(NX*NY*18),n=0;
+    function tri(i0,j0,i1,j1,i2,j2){var a=(j0*W+i0)*4,b=(j1*W+i1)*4,c=(j2*W+i2)*4;if(!garde(px[a],px[b],px[c]))return;
+      A[n++]=i0/NX;A[n++]=j0/NY;A[n++]=px[a+canal]/255;A[n++]=i1/NX;A[n++]=j1/NY;A[n++]=px[b+canal]/255;A[n++]=i2/NX;A[n++]=j2/NY;A[n++]=px[c+canal]/255}
     for(var j=0;j<NY;j++)for(var i=0;i<NX;i++){tri(i,j,i+1,j,i,j+1);tri(i+1,j,i+1,j+1,i,j+1)}
-    var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,A,gl.STATIC_DRAW);return b}
-  function couche(buf,tex,coupe,recul){gl.bindBuffer(gl.ARRAY_BUFFER,buf);
-    gl.enableVertexAttribArray(aP);gl.vertexAttribPointer(aP,2,gl.FLOAT,false,16,0);
-    gl.enableVertexAttribArray(aD);gl.vertexAttribPointer(aD,1,gl.FLOAT,false,16,8);
-    gl.enableVertexAttribArray(aE);gl.vertexAttribPointer(aE,1,gl.FLOAT,false,16,12);
-    gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1f(uCoupe,coupe);gl.uniform1f(uRecul,recul);gl.drawArrays(gl.TRIANGLES,0,NX*NY*6)}
+    var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,A.subarray(0,n),gl.STATIC_DRAW);return {b:b,n:n/3}}
+  function dessin(g,tex,bord,recul){gl.bindBuffer(gl.ARRAY_BUFFER,g.b);
+    gl.enableVertexAttribArray(aP);gl.vertexAttribPointer(aP,2,gl.FLOAT,false,12,0);
+    gl.enableVertexAttribArray(aD);gl.vertexAttribPointer(aD,1,gl.FLOAT,false,12,8);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1f(uBord,bord);gl.uniform1f(uRecul,recul);
+    if(bord){gl.enable(gl.BLEND);gl.depthFunc(gl.LEQUAL)}else{gl.disable(gl.BLEND);gl.depthFunc(gl.LESS)}
+    gl.drawArrays(gl.TRIANGLES,0,g.n)}
 
   var cible=[0,0],pos=[0,0],dernier=-9999,carte=0,calme=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function vers(e){var r=vue.getBoundingClientRect();cible=[((e.clientX-r.left)/r.width-.5)*2,((e.clientY-r.top)/r.height-.5)*2];
@@ -84,18 +86,21 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--texte);outline-
   vue.addEventListener('pointermove',vers);vue.addEventListener('pointerdown',function(e){try{vue.setPointerCapture(e.pointerId)}catch(_){ }vers(e)});
   voir.addEventListener('click',function(){carte=carte?0:1;voir.textContent=carte?'Image':'Profondeur'});
 
-  Promise.all([image('ville.jpg'),image('profondeur.png'),image('fond.jpg'),image('profondeur-fond.png')]).then(function(im){
-    gl.activeTexture(gl.TEXTURE0);
-    var tDevant=texture(im[0]),tFond=texture(im[2]),bDevant=grille(profondeurs(im[1])),bFond=grille(profondeurs(im[3]));
+  Promise.all([image('ville.jpg'),image('fond.jpg'),image('decoupe.png'),image('noeuds.png')]).then(function(im){
+    var k=document.createElement('canvas');k.width=im[3].width;k.height=im[3].height;var x=k.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(im[3],0,0);
+    var px=x.getImageData(0,0,k.width,k.height).data,NX=k.width-1,NY=k.height-1;
+    var tImage=texture(im[0]),tFond=texture(im[1]);gl.activeTexture(gl.TEXTURE1);texture(im[2]);gl.activeTexture(gl.TEXTURE0);
+    var gFond=grille(px,NX,NY,2,function(){return true}),
+        gImage=grille(px,NX,NY,0,function(a,b,c){return a>0&&b>0&&c>0}),
+        gBords=grille(px,NX,NY,1,function(a,b,c){return !(a>0&&b>0&&c>0)});
     function dessine(t){
       var seul=t-dernier>2500&&!calme;                          // personne ne touche : l'image se balance toute seule, lentement
       var cx=seul?Math.sin(t/2300)*.75:cible[0],cy=seul?Math.cos(t/3100)*.35:cible[1];
       pos[0]+=(cx-pos[0])*.08;pos[1]+=(cy-pos[1])*.08;
-      var k=force.value/100*.06;
+      var f=force.value/100*.06;
       gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.04,.05,.08,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-      gl.uniform2f(uDec,-pos[0]*k,-pos[1]*k*.6);gl.uniform1f(uZoom,1+k*1.25);gl.uniform1f(uCarte,carte);
-      couche(bFond,tFond,9,.004);                               // le fond d'abord, un rien plus loin
-      couche(bDevant,tDevant,COUPE,0);                          // puis l'image, sans ses morceaux déchirés
+      gl.uniform2f(uDec,-pos[0]*f,-pos[1]*f*.6);gl.uniform1f(uZoom,1+f*1.25);gl.uniform1f(uCarte,carte);
+      dessin(gFond,tFond,0,.004);dessin(gImage,tImage,0,0);dessin(gBords,tImage,1,0);
       requestAnimationFrame(dessine)}
     requestAnimationFrame(dessine);
   },function(){cv.hidden=true});

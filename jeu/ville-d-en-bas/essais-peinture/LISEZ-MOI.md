@@ -134,14 +134,43 @@ Setting: a vast cavern, rock ceiling far above, no sky, no sun. The city is full
 - Les images des essais 4 et 5 montrent l'ancien haut de colline (parvis de 20 m × 11 m, sans les bâtiments de côté).
 - Le texte `essai5-texte-a-donner.txt` reste bon pour cette vue, à compléter : les deux pavillons tournés à 45°, les deux grands escaliers, les deux rotondes.
 
-## Le relief refait en « surface » avec un fond derrière (10 décembre, 18 h 45) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/D1AziMQ5ZpKL366L1DsMZz
+## Le relief « découpé » : les objets proches bougent d'un bloc (10 décembre, 19 h 05) — EN LIGNE, HORS DU JEU : https://claude.ai/artifact/D1AziMQ5ZpKL366L1DsMZz
+- **Les avis de Romain sur la version de 18 h 45** (à la voix) : d'abord **« là, c'est merveilleux »**, puis, en comparant avec son iPhone et en
+  poussant le relief à fond : **« sur iPhone, les bâtiments sont découpés, vraiment découpés, ils sont pas déformés quand on bouge de droite à
+  gauche »** ; **« quand on met la profondeur à fond et qu'on se déplace, le cristal se déforme, c'est affreux »** ; **« le cristal orange [en haut
+  à gauche], la pointe se déforme vraiment »**. Il précise que l'iPhone n'invente rien derrière les objets : « il fait une sorte de flou un peu
+  moche ». Couper net autour des objets avec du flou derrière : **« je pense que c'est une bonne triche »**, « vas-y, essaye » (18 h 49).
+- **Les deux causes trouvées** (captures avant/après, relief à fond) : (1) au bord d'un objet, la surface restait d'un seul tenant et s'étirait vers
+  le fond ; (2) à l'intérieur d'un objet transparent (les cristaux), la profondeur calculée a des taches fausses : la pointe ondulait.
+- **Ce que fait la nouvelle page** (`fausse-3d/index.html`), trois dessins sur la même grille de 384 × 216 cases : le **fond** (le lointain,
+  prolongé en flou sous les objets proches) ; l'**image**, sauf une bande de 9 points autour du bord de chaque objet proche ; les **bords** : dans
+  cette bande, l'objet proche découpé au point près (`decoupe.png`), poussé avec la profondeur de l'objet. Le bord ne s'étire donc plus.
+- **Ce que fait l'outil** `fausse-3d/relief_decoupe.py <image> <dossier>` (Python : numpy, scipy, Pillow, scikit-image, opencv avec ses
+  « contrib », onnxruntime et le modèle Depth Anything V2 « small ») : des bords nets seulement aux vrais sauts de profondeur ; les trous à
+  l'intérieur d'un objet bouchés ; la profondeur lissée à l'intérieur des objets sans traverser les bords ; **chaque objet qui dépasse de ce qui
+  l'entoure (cristal, tour, pilier, petite maison : moins de 151 points de large) devient une plaque rigide** (un plan) ; la découpe recalée sur
+  les contours de la peinture. Réglages en tête du fichier : `SAUT` (0,06 : à partir de quel saut on découpe), `BORD` (9), `GROS` (151).
+  Il écrit quatre fichiers, **environ 740 Ko par vue** : `ville.jpg`, `fond.jpg`, `decoupe.png`, `noeuds.png` (les trois profondeurs aux coins
+  de la grille : rouge = image, vert = bords découpés, bleu = fond). 6 secondes par image une fois la profondeur calculée.
+- **Vérifié ici** (navigateur, relief à fond, aux deux bouts du mouvement ; captures avant/après comparées) : le gros cristal du milieu, le
+  cristal orange et la tour gardent leur forme ; relief à zéro, l'image est celle d'origine. **Pas vérifié** : sur iPhone, sur tablette (vitesse
+  sur une vieille tablette), sur une autre vue. **L'avis de Romain sur cette version n'est pas encore connu.**
+- **Les défauts connus** : derrière les objets qui se décalent, un flou (30 % de l'image a un fond inventé, pour tenir le relief à fond) ; la
+  découpe a la précision du calcul de profondeur : sur les choses fines (feuillages), un liseré peut rester ; là où trois profondeurs se touchent,
+  un petit étirement demeure ; un objet « plaque » est plat (une pente, pas de vrai volume).
+- **Dit à la voix, pas décidé** : faire bouger la vue en penchant la tablette, comme l'iPhone (capteur de mouvement), avec le doigt en secours ;
+  à essayer sur la tablette que Romain va emprunter. La technique vue par Romain (un homme filme chez lui, un outil refait la pièce en 3D)
+  demande des centaines de vues du même lieu qui s'accordent : pas possible avec des peintures faites une par une.
+- Rangement : `relief_couches-ancien.py` = l'outil de 18 h 45 ; ses fichiers `profondeur.png` et `profondeur-fond.png` ne servent plus (retirés).
+
+## Le relief refait en « surface » avec un fond derrière (10 décembre, 18 h 45) — REMPLACÉ À 19 h 05 (ci-dessus), même adresse
 - **Pourquoi** : Romain, sur l'essai de 18 h 05 : **« les cristaux en haut… ils se buggent de partout. Le phare qui est devant… il fait des trucs
   bizarres »**. Cause : la page décalait chaque point de l'image à part ; au bord d'un objet fin ou proche, les points se mélangeaient.
 - **Ce qui change** (`fausse-3d/index.html`) : l'image est maintenant une **surface en relief** (une grille de 384 × 216 cases, chaque coin poussé
   selon sa profondeur) : un objet reste entier et glisse d'un bloc. Là où la surface se déchire (le bord d'un objet proche devant du lointain), le
   morceau étiré n'est pas dessiné ; on voit à la place une **deuxième image, le fond**, dessinée derrière : les couleurs du lointain prolongées sous
   l'objet. Réglages dans la page : `COUPE` (à partir de quel saut de profondeur on coupe, 0,10), `PIVOT` (ce qui ne bouge pas, 0,42), curseur à 40.
-- **Les quatre fichiers d'une vue** se fabriquent avec `fausse-3d/relief_couches.py <image> <dossier>` (Python, numpy, scipy, Pillow, onnxruntime
+- **Les quatre fichiers d'une vue** se fabriquaient avec `fausse-3d/relief_couches-ancien.py <image> <dossier>` (Python, numpy, scipy, Pillow, onnxruntime
   et le modèle Depth Anything V2 « small » : voir ci-dessous) : `ville.jpg`, `profondeur.png`, `fond.jpg`, `profondeur-fond.png` (environ 950 Ko
   en tout). Le fond n'est inventé que là où la profondeur saute vraiment (15,5 % de l'image ici) : le reste est l'image d'origine.
 - **Vérifié ici** (navigateur, aux deux bouts du mouvement) : les bords de la tour restent droits, les flammes des balustrades ne se dédoublent

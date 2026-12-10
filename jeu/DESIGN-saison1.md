@@ -9828,6 +9828,14 @@ lance tout de suite »]**
   deuxième image derrière, le fond prolongé sous les objets proches ; 950 Ko par vue ; se fabrique avec `essais-peinture/fausse-3d/relief_couches.py`.
   Vérifié ici dans un navigateur : la tour et les cristaux ne se déforment plus. **Pas vu par Romain.** [Claude, dit à Romain] ça ne vaudra pas
   l'iPhone : derrière les objets, rien n'existe, le fond est un prolongement flou ; bon pour un petit mouvement seulement.
+- **Le relief « découpé » (19 h 05), même adresse** : [Romain, sur la version de 18 h 45] « là, c'est merveilleux », puis, relief à fond et en
+  comparant avec son iPhone : « sur iPhone, les bâtiments sont découpés, vraiment découpés, ils sont pas déformés » ; « le cristal se déforme, c'est
+  affreux » ; « le cristal orange, la pointe se déforme vraiment ». L'iPhone, lui, n'invente rien derrière : « une sorte de flou un peu moche ».
+  Couper net autour des objets avec du flou derrière : [Romain] **« je pense que c'est une bonne triche »**, « vas-y, essaye ». [Claude] fait :
+  les objets proches sont découpés au point près et bougent d'un bloc ; chaque objet qui dépasse (cristal, tour, pilier) est une plaque rigide ;
+  740 Ko par vue ; outil `essais-peinture/fausse-3d/relief_decoupe.py`. Vérifié ici dans un navigateur, relief à fond : le gros cristal, le
+  cristal orange et la tour gardent leur forme. **Pas vérifié sur iPhone ni sur tablette ; avis de Romain pas encore connu.** Défauts connus et
+  détail : `essais-peinture/LISEZ-MOI.md`. [Dit à la voix, pas décidé] bouger la vue en penchant la tablette, comme l'iPhone.
 - **⚠ SHARP d'Apple est exclu** : [Romain, 18 h 38] « vas-y, essaye ». [Claude] la licence du modèle le réserve à la recherche (pas d'usage
   commercial, pas dans un produit) : pas lancé, **à ne pas utiliser pour le jeu, qui doit être vendu**. De même, seul le modèle « small » de Depth
   Anything V2 est libre pour un jeu vendu.

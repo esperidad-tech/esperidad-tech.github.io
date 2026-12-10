@@ -1,0 +1,112 @@
+# Prépare une vue en relief « découpée » à partir d'UNE image peinte (profondeur : Depth Anything V2 « small », Apache 2.0).
+# Les objets proches sont DÉCOUPÉS au point près et bougent d'un bloc, sans s'étirer ; derrière eux, un fond prolongé (flou).
+#   python3 relief_decoupe.py <image> <dossier de sortie> [modele.onnx] [profondeur_brute.npy]
+# Sorties : ville.jpg, fond.jpg (le lointain prolongé sous les objets proches), decoupe.png (blanc = bord d'un objet proche, découpé net),
+#           noeuds.png (une couleur par coin de la grille NX x NY : rouge = profondeur de l'image, 0 = « bord, à ne pas dessiner ici » ;
+#                       vert = profondeur des bords découpés ; bleu = profondeur du fond)
+import sys, os, numpy as np, cv2
+from PIL import Image
+from scipy import ndimage as ndi
+from skimage.morphology import area_closing, area_opening
+src, out = sys.argv[1], sys.argv[2]
+modele = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] != '-' else os.path.dirname(os.path.abspath(__file__)) + '/da2-small.onnx'
+NX, NY = 384, 216
+SAUT = 0.06         # à partir de quel saut de profondeur on découpe
+BORD = 9            # demi-largeur (en points) de la bande autour d'un bord où c'est la découpe qui décide
+os.makedirs(out, exist_ok=True)
+im = Image.open(src).convert('RGB'); W, H = im.size; O = np.asarray(im).astype(np.float32)
+if len(sys.argv) > 4: d = np.load(sys.argv[4])
+else:
+    import onnxruntime as ort
+    w, h = round(W / 14) * 14, round(H / 14) * 14
+    x = np.asarray(im.resize((w, h), Image.BICUBIC)).astype(np.float32) / 255
+    x = ((x - [0.485, 0.456, 0.406]) / [0.229, 0.224, 0.225]).transpose(2, 0, 1)[None].astype(np.float32)
+    s = ort.InferenceSession(modele, providers=['CPUExecutionProvider'])
+    d = s.run(None, {s.get_inputs()[0].name: x})[0].squeeze(); d = (d - d.min()) / (d.max() - d.min())
+    d = np.asarray(Image.fromarray((d * 65535).astype(np.uint16)).resize((W, H), Image.BICUBIC)).astype(np.float32) / 65535
+mx = lambda a, k: cv2.dilate(a, np.ones((k, k), np.uint8)); mn = lambda a, k: cv2.erode(a, np.ones((k, k), np.uint8))
+
+# 1. Des bords NETS, mais seulement aux VRAIS bords (là où la profondeur saute d'un coup ; une pente régulière n'est pas touchée) :
+#    dans une bande étroite autour d'eux, chaque point prend la valeur de son côté.
+d0 = cv2.GaussianBlur(d, (0, 0), 0.6).astype(np.float32)
+r5, r13 = mx(d0, 5) - mn(d0, 5), mx(d0, 13) - mn(d0, 13)
+zone = mx(((r13 > SAUT) & (r5 > 0.55 * r13)).astype(np.uint8), 9) > 0
+ds = d0.copy()
+for _ in range(8):
+    hi, lo = mx(ds, 3), mn(ds, 3); ds = np.where(zone, np.where(hi - ds < ds - lo, hi, lo), ds)
+# 2. Les trous à l'intérieur d'un objet (taches « lointaines » enfermées dans un cristal) sont bouchés ; les miettes proches sont enlevées.
+q = np.round(ds * 1023).astype(np.int32)
+q = area_opening(area_closing(q, 2500), 120); ds = (q / 1023).astype(np.float32)
+# 3. À l'intérieur d'un objet, la profondeur est lissée SANS traverser les bords (les sauts de plus de LIEN) : l'objet bouge d'un bloc au lieu d'onduler,
+#    et les tout petits sauts deviennent des pentes douces.
+LIEN = 0.8 * SAUT
+wr = (np.abs(ds[:, 1:] - ds[:, :-1]) < LIEN).astype(np.float32); wd = (np.abs(ds[1:, :] - ds[:-1, :]) < LIEN).astype(np.float32)
+c = np.ones_like(ds); c[:, :-1] += wr; c[:, 1:] += wr; c[:-1, :] += wd; c[1:, :] += wd
+for _ in range(300):
+    s = ds.copy(); s[:, :-1] += wr * ds[:, 1:]; s[:, 1:] += wr * ds[:, :-1]; s[:-1, :] += wd * ds[1:, :]; s[1:, :] += wd * ds[:-1, :]; ds = s / c
+ds = np.clip(ds, 0, 1)
+# 3 bis. Chaque objet qui DÉPASSE de ce qui l'entoure (cristal pendu, tour, pilier, petite maison : moins de GROS points de large) devient une
+#    plaque rigide : sa profondeur est remplacée par un plan (une valeur, une pente). Il bouge alors d'un bloc, pointe comprise, même si le calcul
+#    de la profondeur s'était trompé par endroits à l'intérieur. Là où l'objet tient à son socle, on passe en douceur de l'un à l'autre.
+GROS = 151
+dessus = ds - mx(mn(ds, GROS), GROS); poids = np.clip((dessus - 0.04) / 0.05, 0, 1).astype(np.float32)
+etiq, n = ndi.label(poids > 0, structure=np.ones((3, 3)))
+for k, sl in enumerate(ndi.find_objects(etiq), 1):
+    m = etiq[sl] == k; aire = int(m.sum())
+    if aire < 150: continue
+    yy, xx = np.nonzero(m); v = ds[sl][m].astype(np.float64); w8 = poids[sl][m].astype(np.float64) + 1e-3
+    if aire < 500: plan = np.full(aire, (v * w8).sum() / w8.sum())
+    else:
+        A = np.stack([xx - xx.mean(), yy - yy.mean(), np.ones(aire)], 1); sw = np.sqrt(w8)
+        co = np.linalg.lstsq(A * sw[:, None], v * sw, rcond=None)[0]; plan = np.clip(A @ co, np.percentile(v, 3), np.percentile(v, 97))
+    z = ds[sl]; z[m] = v + poids[sl][m] * (plan - v)
+ds = np.clip(ds, 0, 1).astype(np.float32)
+
+# 4. Les bords : pour chaque point, le bord le plus proche, et de quel côté il est (proche ou lointain).
+J = (mx(ds, 3) - mn(ds, 3)) > SAUT
+dist, (iy, ix) = ndi.distance_transform_edt(~J, return_indices=True)
+lo, hi = mn(ds, 9)[iy, ix], mx(ds, 9)[iy, ix]; saut = hi - lo; vrai = saut > SAUT
+pres = vrai & (ds > (lo + hi) / 2); loin = vrai & ~pres
+N = pres & (dist < 18 + 90 * saut)                             # la bande d'objet proche derrière laquelle il faut un fond
+N = ndi.binary_opening(N, iterations=1) | (N & (dist < 3))
+
+# 5. La découpe au point près : le masque de l'objet proche, recalé sur les contours de la peinture (filtre guidé), dans une bande étroite.
+g = cv2.ximgproc.guidedFilter(O / 255, N.astype(np.float32), 5, 4e-4)
+a = np.clip((g - 0.35) / 0.3, 0, 1)
+sur = ndi.binary_erosion(N, iterations=3); pas = ~ndi.binary_dilation(N, iterations=3)
+a = np.where(sur, 1, np.where(pas, 0, a)).astype(np.float32)
+decoupe = a * (dist <= BORD + 8)                               # seulement le bord de l'objet : son intérieur est dessiné par l'image elle-même
+
+# 6. Les trois profondeurs.
+#    vert : près du bord, côté lointain compris, la profondeur de l'objet proche (prise 2 points à l'intérieur) : le bord découpé bouge avec l'objet.
+coeur = ndi.binary_erosion(N, iterations=2)
+dc, (jy, jx) = ndi.distance_transform_edt(~coeur, return_indices=True)
+V = np.where((dc <= BORD + 8) & (dist <= BORD + 8) & vrai & ((loin) | (N & ~coeur)), ds[jy, jx], ds)
+#    bleu : le fond. Sous l'objet proche, la profondeur du lointain, prolongée.
+Bf = np.where(N, np.minimum(lo, ds), ds); Bf = np.where(N, cv2.GaussianBlur(Bf, (0, 0), 2.5), Bf); Bf = np.minimum(Bf, ds)
+#    rouge : l'image ; 0 dans la bande du bord (ces triangles-là ne sont pas dessinés par l'image : c'est la découpe et le fond qui s'en chargent).
+bande = vrai & (dist <= BORD)
+
+# 7. La couleur du fond : sous les objets proches, les couleurs du lointain prolongées (flous de plus en plus larges).
+cache = (N & ~((dist <= 4) & (a < 0.02))) | (a > 0.02)
+connu = ~ndi.binary_dilation(cache, iterations=1) & ~pres     # on ne prolonge QUE le lointain : jamais les couleurs de l'objet proche lui-même
+fond = O.copy(); fait = ~ndi.binary_dilation(cache, iterations=1)
+for sg in (1.5, 3, 6, 12, 24, 48, 96):
+    wgt = cv2.GaussianBlur(connu.astype(np.float32), (0, 0), sg); c = cv2.GaussianBlur(O * connu[..., None], (0, 0), sg)
+    ok = (wgt > 0.03) & ~fait; fond[ok] = c[ok] / wgt[ok][:, None]; fait |= ok
+
+# 8. Les coins de la grille (au plus proche, sans mélange : un bord reste un bord).
+yy = np.clip(np.round(np.arange(NY + 1) * H / NY).astype(int), 0, H - 1); xx = np.clip(np.round(np.arange(NX + 1) * W / NX).astype(int), 0, W - 1)
+pr = lambda A: A[np.ix_(yy, xx)]
+# un coin est « dans la bande » si un point de la bande tombe dans son voisinage (une case)
+bn = pr(mx(bande.astype(np.uint8), 2 * int(np.ceil(W / NX)) + 1)) > 0
+R = np.where(bn, 0, np.clip(np.round(pr(ds) * 255), 1, 255)); G = np.clip(np.round(pr(V) * 255), 1, 255); B = np.clip(np.round(pr(Bf) * 255), 1, 255)
+Image.fromarray(np.stack([R, G, B], 2).astype(np.uint8)).save(f'{out}/noeuds.png', optimize=True)
+im.save(f'{out}/ville.jpg', quality=90)
+Image.fromarray(np.clip(fond, 0, 255).astype(np.uint8)).save(f'{out}/fond.jpg', quality=85)
+Image.fromarray((decoupe * 255).astype(np.uint8)).save(f'{out}/decoupe.png', optimize=True)
+if os.environ.get('VOIR'):   # images de contrôle
+    Image.fromarray((ds * 255).astype(np.uint8)).save(f'{out}/_profondeur-nette.png'); Image.fromarray((N * 255).astype(np.uint8)).save(f'{out}/_proche.png')
+    Image.fromarray((a * 255).astype(np.uint8)).save(f'{out}/_masque.png'); Image.fromarray((Bf * 255).astype(np.uint8)).save(f'{out}/_fond-prof.png')
+print('fond a inventer : %.1f %% | bande des bords : %.1f %% des coins' % (100 * cache.mean(), 100 * bn.mean()),
+      '| poids :', {n: os.path.getsize(f'{out}/{n}') // 1024 for n in ('ville.jpg', 'fond.jpg', 'decoupe.png', 'noeuds.png')}, 'Ko')
