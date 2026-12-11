@@ -2,6 +2,10 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**11 décembre, 10 h 10 — LA VILLE D'EN BAS : PLACE DU PONT RONDE ET SON KIOSQUE ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« La place du pont ronde et son kiosque », à lire en premier).**
+- **Fait** : `PONT_ROND` (PLAT 'd', rayon 21 : pas plus, sinon le chemin b4–ab devient trop raide) ; « LE KIOSQUE DE LA PLACE DU PONT » (`KQ`, `kq_dirs`, colonnes hors des chemins). Piège : un dessin à plat sur une place doit être 2 cm au-dessus, sinon `mesure_chemins.sol()` rate la place. Vérifié : règles, vue des combats identique.
+- **À faire ensuite (demandé à la voix, dans cet ordre)** : jardinières autour de tous les bâtiments, adaptées à la pente (petits gradins à plat) ; étals au bord des routes (comme sur l'image de référence). En attente : jardinières des escaliers (garder en marches ou enlever).
+
 **11 décembre, 9 h 40 — LA VILLE D'EN BAS : JARDINIÈRES À PETITS PILIERS LE LONG DES CHEMINS (À LA PLACE DE LA LAVANDE), TERRASSES AUSSI SUR LES PENTES ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les jardinières le long des chemins », à lire en premier).**
 - **Romain (9 h 04)** : « ils ont tout mis un peu droit », « des petites jardinières un peu partout collées aux routes », « des tout petits murets avec des petits piliers à chaque bord… une variété de légumes ». **Fait** : `jardiniere()` et sa boucle (« LES JARDINIÈRES LE LONG DES CHEMINS ») ; bornes à `W/2 + 2.4` ; terrasses jusqu'à 2,4 m de creusement ; zone des combats élargie (248–440 × > 490). Vérifié : règles, vue des combats identique.
 - **À montrer à Romain** : demi-jardinières « en créneaux » le long des escaliers ; murets de 2–3 m sur les fortes pentes.

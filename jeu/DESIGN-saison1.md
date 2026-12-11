@@ -10031,6 +10031,10 @@ lance tout de suite »]**
   « des tout petits murets avec des petits piliers à chaque bord… une variété de légumes »** → fait : 507 jardinières de marbre à petits piliers, collées aux
   chemins des deux côtés, légumes en deux rangs de couleur, deux entre deux bornes (à la place de la lavande et des haies) ; terrasses aussi sur les pentes et les
   bosses (murets de 1 à 3 m) : 1 641 m² sur 3 930 ; vue des combats identique.
+  **Puis (9 h 07)** : [Romain] la place carrée au-dessus de l'eau, à la croisée des chemins : **« qu'il soit un peu rond, pas carré, et mettre un grand kiosque
+  dessus », « faire en sorte qu'il soit joli »** → fait : place du pont ronde (8,4 m), kiosque de 6 m (colonnes entre les chemins, coupole bleue, lanterne,
+  flèche dorée, étoile au sol, balustrade au bord de l'eau). Demandé ensuite : jardinières autour de tous les bâtiments (adaptées à la pente), étals au bord des
+  routes.
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

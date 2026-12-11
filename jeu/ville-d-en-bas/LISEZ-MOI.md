@@ -89,7 +89,21 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Les jardinières le long des chemins, tout mis à niveau (11 décembre, 9 h 04 → 9 h 40) — À LIRE EN PREMIER
+## La place du pont ronde et son kiosque (11 décembre, 9 h 07 → 10 h 10) — À LIRE EN PREMIER
+- **Romain, à la voix (9 h 07)** : à la croisée des chemins, « une sorte de carré au-dessus de l'eau » : **« j'aimerais bien peut-être qu'il soit un peu rond,
+  pas carré, et mettre un grand kiosque dessus »** ; **« et tu vois, faire en sorte qu'il soit joli »**.
+- **Fait (`build.py`)** : la place du pont (l'arrêt `b4`, au-dessus du grand canal) est ronde : `PONT_ROND` (8,4 m de diamètre, pas plus grande que l'ancien
+  losange vers l'ouest : plus grande, le chemin de l'ouest raccourcissait et son escalier devenait trop raide). Le kiosque (« LE KIOSQUE DE LA PLACE DU PONT ») :
+  6 m de diamètre, une colonne de marbre tous les 15° sur son cercle sauf devant les cinq chemins (on passe dessous sans rien heurter : 7 colonnes), chapiteaux
+  dorés, un anneau de marbre et sa frise dorée, une coupole bleue, une lanterne à huit colonnettes avec sa flèche dorée ; au sol, un cercle de marbre et une
+  étoile dorée à huit branches ; au bord de la place, au-dessus de l'eau, une balustrade entre les chemins.
+- **Attention** (mesure des chemins) : un dessin posé à plat sur une place doit être un peu au-dessus (2 cm) : sinon la sonde du sol le traverse et rate la place.
+- **Vérifié** : tous les chemins dans les règles (sauf l'escalier du temple, à part) ; rien en travers ; vue des combats identique. Images :
+  `essais-peinture/Kiosque de la place du pont - vues.jpg`.
+- **À faire ensuite (demandé à la voix)** : des jardinières autour de tous les bâtiments, adaptées à la pente (en petits gradins à plat) ; des étals au bord des
+  routes, comme sur l'image de référence.
+
+## Les jardinières le long des chemins, tout mis à niveau (11 décembre, 9 h 04 → 9 h 40)
 - **Romain, à la voix (9 h 04)**, en réponse à la question des pentes raides : **« comme sur l'image de référence… elle est vraiment entourée de petits jardins,
   même quand il y a des pentes et des creux, des bosses, ils ont tout mis un peu droit et ils ont fait en sorte de mettre des petites jardinières un peu partout
   collées aux routes »** ; **« c'est des tout petits murets avec des petits piliers à chaque bord, et là ils ont mis toute une variété de légumes »**.

@@ -249,10 +249,12 @@ zb = LV['belv']; zo = LV['obs']; za = LV['amph']; zm = LV['marche']; ze = LV['et
 zt2 = zcour + 2.55       # le dessus du socle du temple = zt2 + 0.6 = le parvis + 3 m (17 marches : Romain, 10 décembre, « il est plus en hauteur »)
 zh = LV['hangar']; zt = LV['thermes']; zs = LV['serre']
 zp = max(hz(338, 262), hz(378, 262), 1.2) + 0.1          # la place du pont
+PONT_ROND = (358.0, 262.0, 21.0)       # Romain, 11 décembre, 9 h 07 : la place du pont, ronde (pas plus grande que l'ancien losange vers l'ouest : sinon le
+#                                        chemin de l'ouest raccourcit et son escalier devient trop raide)
 PLAT = [('r', (277, 29, 393, 80), zb + 0.3), ('r', (332, 396, 400, 468), zm + 0.15), ('r', (285, 507, 405, 630), zcour + 0.15), ('r', (285, 633, 334, 651), zcour + 0.15), ('r', (356, 633, 405, 651), zcour + 0.15), ('r', (319, 651, 371, 726), zt2 + 0.6),
         ('r', (285, 651, 319, 703), zcour + 1.55), ('r', (371, 651, 405, 703), zcour + 1.55), ('r', (250, 518, 261, 648), zcour + 2.95), ('r', (261, 518, 285, 545), zcour + 2.95), ('r', (261, 571, 285, 648), zcour + 2.95),
         ('r', (429, 540, 462, 705), zcour + 2.95), ('r', (405, 540, 429, 545), zcour + 2.95), ('r', (405, 571, 429, 705), zcour + 2.95),      # les deux encoches des escaliers de côté restent libres
-        ('d', (530, 360, 42), ze + 0.12), ('d', (509, 184, OBS_R), zo + 0.3), ('r', (108, 198, 172, 220), za + 1.0), ('l', (358, 262, 24), zp),
+        ('d', (530, 360, 42), ze + 0.12), ('d', (509, 184, OBS_R), zo + 0.3), ('r', (108, 198, 172, 220), za + 1.0), ('d', PONT_ROND, zp),
         ('r', PSERRE, LV['pserre'] + 0.15)]
 def plat_top(x, y):
     top = None
@@ -651,6 +653,7 @@ for kind, q, t in PLAT:                                   # le sol ne dépasse j
     elif kind == 'd': m = np.hypot(GX - q[0], GY - q[1]) <= q[2]
     else: m = np.abs(GX - q[0]) + np.abs(GY - q[1]) <= q[2]
     Z = np.where(m, np.minimum(Z, t - 0.1), Z)
+Z = np.where(np.hypot(GX - PONT_ROND[0], GY - PONT_ROND[1]) <= PONT_ROND[2] + 0.5, np.minimum(Z, zp - 0.1), Z)
 print('chemins trop serres (girons raccourcis) :', REG_SERRES)
 for (s1, s2), P in GE_CHEMINS.items():
     pts = resample(P, 1.0); h = np.array([ge_sol(x, y) if ge_sol(x, y) is not None else stand(x, y) for x, y in pts])
@@ -732,6 +735,7 @@ for kind, q, t in PLAT:
     if kind == 'r': lab_rect(*q, -1, 1.0)
     elif kind == 'd': lab_disc(q[0], q[1], q[2] + 1.0, -1)
     else: LAB[np.abs(LGX - q[0]) + np.abs(LGY - q[1]) <= q[2] + 1.0] = -1
+lab_disc(PONT_ROND[0], PONT_ROND[1], PONT_ROND[2] + 1.0, -1)
 for (rx, ry, rw, rh) in TEMPLE_REC: lab_rect(rx, ry, rx + rw, ry + rh, -1, 2.0)
 for z_ in (GE_ZONE if GRAND_ESCALIER else []): lab_rect(*z_, -1, 3.0)
 for z_ in ESC_A_PART: lab_rect(*z_, -1, 1.0)
@@ -1092,6 +1096,7 @@ if ENTREES:
         elif kind == 'd': m = np.hypot(GX - q[0], GY - q[1]) <= q[2]
         else: m = np.abs(GX - q[0]) + np.abs(GY - q[1]) <= q[2]
         Z = np.where(m, np.minimum(Z, t - 0.1), Z)
+    Z = np.where(np.hypot(GX - PONT_ROND[0], GY - PONT_ROND[1]) <= PONT_ROND[2] + 0.5, np.minimum(Z, zp - 0.1), Z)
     PATHS += VENELLES; PTS = np.concatenate([p['pts'] for p in PATHS])
     # RUISSEAUX CREUSÉS : le lit de chaque ruisseau descend toujours (jamais ne remonte), 35 cm sous le sol ; sous un chemin, 1,3 m sous le chemin (un petit pont)
     ALLH = np.concatenate([p['h'] for p in PATHS])
@@ -1634,7 +1639,10 @@ top_fall = hz(447, 67.5) + 0.6
 add_mesh("Chute d'eau", [(wx(431), wy(79), -0.4), (wx(451), wy(79), -0.4), (wx(455), wy(67.5), top_fall), (wx(439), wy(67.5), top_fall)], [(0, 1, 2, 3)], M['eau'], C_EAU)
 cyl('Bassin de la chute', 440, 84, 13, -0.5, -0.4, 24, M['eau'], C_EAU)
 cyl('Bassin du parc', 108, 272, 20, pond_level - 0.5, pond_level - 0.25, 28, M['eau'], C_EAU)
-box('Place du pont', 358, 262, 34, 34, zp - 0.6, zp, math.pi / 4, M['pave'], C_CHE)
+# Romain, 11 décembre, 9 h 07 : « une sorte de carré au-dessus de l'eau » à la croisée des chemins : « j'aimerais bien peut-être qu'il soit un peu rond, pas
+# carré » : la place du pont est ronde (8,4 m de diamètre) ; son kiosque est posé plus bas (« LE KIOSQUE DE LA PLACE DU PONT »)
+KQ_Z = zp
+cyl('Place du pont (ronde)', PONT_ROND[0], PONT_ROND[1], PONT_ROND[2], zp - 0.6, zp, 64, M['pave'], C_CHE)
 
 # ---------- les allées : dalles, marches, ponts, parapets, lanternes ----------
 n_marches = n_ponts = 0
@@ -1933,6 +1941,48 @@ cyl('Observatoire tour', 509, 184, 26 * OBS_K, zo + 0.3, zo + 9, 32, M['bat'])
 if 'Observatoire' in ENT_SPEC: e = ENT_SPEC['Observatoire']; porte(509 + (26 * OBS_K - 0.3) * e[2], 184 + (26 * OBS_K - 0.3) * e[3], e[2], e[3], zo + 0.3, larg=7.0, haut=2.8)      # la porte de la tour, face à l'arrivée du chemin
 B_MARB.cyl(509, 184, 27.5 * OBS_K, zo + 9, zo + 9.5, 32)
 B_DOME.dome(509, 184, 26 * OBS_K, zo + 9.5, n=32, m=10)
+# ---------- LE KIOSQUE DE LA PLACE DU PONT — Romain, 11 décembre, 9 h 07 : « mettre un grand kiosque dessus » ; « et tu vois, faire en sorte qu'il soit joli ».
+# Un kiosque rond de 6 m de diamètre au milieu de la place ronde : une colonne de marbre tous les 15° sur son cercle, sauf devant les cinq chemins (on passe
+# dessous sans rien heurter) ; chapiteaux dorés, un anneau de marbre et sa frise dorée, une coupole bleue, une lanterne à colonnettes et sa flèche dorée ;
+# au sol, un cercle de marbre et une étoile à huit branches ; au bord de la place, au-dessus de l'eau, une balustrade entre les chemins.
+KQ = (358.0, 262.0); KQ_R = 15.0; KQ_PL = PONT_ROND[2]
+kq_dirs = []
+for p_ in PATHS:
+    P_ = p_['P']
+    for a_, b_ in ((P_[0], P_[1]), (P_[-1], P_[-2])):
+        if math.hypot(a_[0] - KQ[0], a_[1] - KQ[1]) < 3.0: kq_dirs.append((math.atan2(b_[1] - a_[1], b_[0] - a_[0]), p_['w']))
+def kq_libre(a, R, marge):
+    return all(abs((a - d_ + math.pi) % (2 * math.pi) - math.pi) >= math.asin(min(1.0, (w_ / 2 + marge) / R)) for d_, w_ in kq_dirs)
+n_kq = 0
+for k in range(24):
+    a = 2 * math.pi * k / 24
+    if not kq_libre(a, KQ_R, 1.6): continue
+    x, y = KQ[0] + math.cos(a) * KQ_R, KQ[1] + math.sin(a) * KQ_R; n_kq += 1
+    B_MARB.cyl(x, y, 1.6, KQ_Z, KQ_Z + 0.3, 8); B_MARB.cyl(x, y, 1.0, KQ_Z + 0.3, KQ_Z + 4.0, 12); B_GOLD.cyl(x, y, 1.0, KQ_Z + 4.0, KQ_Z + 4.25, 8, r_top=1.5)
+ring('Kiosque du pont : anneau', KQ[0], KQ[1], KQ_R - 1.7, KQ_R + 1.7, KQ_Z + 4.25, KQ_Z + 4.95, M['temple'], n=64)
+ring('Kiosque du pont : frise doree', KQ[0], KQ[1], KQ_R + 1.7, KQ_R + 1.95, KQ_Z + 4.45, KQ_Z + 4.7, M['gold'], n=64)
+ring('Kiosque du pont : corniche', KQ[0], KQ[1], KQ_R - 1.0, KQ_R + 2.4, KQ_Z + 4.95, KQ_Z + 5.15, M['temple'], n=64)
+B_DOME.dome(KQ[0], KQ[1], KQ_R + 1.8, KQ_Z + 5.15, n=40, m=12, squash=0.55)
+kq_haut = KQ_Z + 5.15 + (KQ_R + 1.8) * SX * 0.55
+for k in range(8):                                                       # la lanterne : huit colonnettes, une petite coupole, la flèche
+    a = 2 * math.pi * (k + 0.5) / 8; B_MARB.cyl(KQ[0] + math.cos(a) * 3.2, KQ[1] + math.sin(a) * 3.2, 0.35, kq_haut - 0.3, kq_haut + 1.0, 6)
+B_MARB.cyl(KQ[0], KQ[1], 4.0, kq_haut + 1.0, kq_haut + 1.2, 16); B_DOME.dome(KQ[0], KQ[1], 3.8, kq_haut + 1.2, n=16, m=5, squash=0.8)
+B_GOLD.cyl(KQ[0], KQ[1], 0.6, kq_haut + 1.2 + 3.8 * SX * 0.8 - 0.1, kq_haut + 1.2 + 3.8 * SX * 0.8 + 1.5, 6, r_top=0.06)
+B_GOLD.cyl(KQ[0], KQ[1], 0.9, kq_haut + 1.2 + 3.8 * SX * 0.8 + 0.3, kq_haut + 1.2 + 3.8 * SX * 0.8 + 0.55, 8)
+ring('Kiosque du pont : cercle de marbre au sol', KQ[0], KQ[1], KQ_R - 0.8, KQ_R + 2.2, KQ_Z + 0.025, KQ_Z + 0.045, M['temple'], n=64)      # (posé 2 cm au-dessus : la mesure des chemins doit voir le sol dessous)
+for k in range(8):                                                       # l'étoile à huit branches, au sol (on marche dessus : 3 cm)
+    a = 2 * math.pi * k / 8 + math.pi / 8; L_ = KQ_R - 3.0
+    vs_ = [(wx(KQ[0]), wy(KQ[1]), KQ_Z + 0.035), (wx(KQ[0] + math.cos(a - 0.13) * 4.0), wy(KQ[1] + math.sin(a - 0.13) * 4.0), KQ_Z + 0.035),
+           (wx(KQ[0] + math.cos(a) * L_), wy(KQ[1] + math.sin(a) * L_), KQ_Z + 0.035), (wx(KQ[0] + math.cos(a + 0.13) * 4.0), wy(KQ[1] + math.sin(a + 0.13) * 4.0), KQ_Z + 0.035)]
+    add_mesh(f'Kiosque du pont : etoile {k + 1}', vs_, [(0, 1, 2, 3)], M['gold'], C_DEC)
+angs_ = sorted(kq_dirs)                                                  # la balustrade du bord, entre les chemins
+for i_ in range(len(angs_)):
+    (d0, w0), (d1, w1) = angs_[i_], angs_[(i_ + 1) % len(angs_)]
+    if d1 <= d0: d1 += 2 * math.pi
+    a0 = d0 + math.asin(min(1.0, (w0 / 2 + 1.5) / (KQ_PL - 1.0))); a1 = d1 - math.asin(min(1.0, (w1 / 2 + 1.5) / (KQ_PL - 1.0)))
+    if a1 - a0 < 0.15: continue
+    ring(f'Place du pont : balustrade {i_ + 1}', KQ[0], KQ[1], KQ_PL - 1.6, KQ_PL - 0.4, KQ_Z, KQ_Z + 0.95, M['temple'], n=max(4, int((a1 - a0) / 0.12)), a0=a0, a1=a1)
+print('le kiosque de la place du pont :', n_kq, 'colonnes,', len(kq_dirs), 'chemins')
 cyl("Observatoire l'oeil", 509, 184, 5.5, zo + 9.5 + 26 * OBS_K * SX - 0.3, zo + 9.5 + 26 * OBS_K * SX + 0.4, 16, M['cristal'])
 
 # Amphithéâtre (La Lyre) : gradins au nord, scène au sud ; colonnade au sommet du mur du fond ; la scène ouverte sur le parc
