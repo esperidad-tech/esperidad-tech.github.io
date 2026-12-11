@@ -10079,7 +10079,10 @@ lance tout de suite »]**
   que du belvédère jusqu'au palais d'Elyra, on ait vraiment la vue dégagée »** → fait : le plafond remonte de 5 m en moyenne, avec des bosses et des creux
   plus forts par endroits ; du belvédère, une grande nef qui monte vers le palais : le plafond reste au-dessus de la ligne de vue jusqu'au haut de l'arche du
   fond (37 m au-dessus du centre de la ville, 56 m au-dessus du temple) ; aucun cristal ne pend dans cette vue.
-  [Romain, 12 h 38] **« Je préfère garder l'arche visible »** : le plafond reste comme ça.
+  [Romain, 12 h 38] **« Je préfère garder l'arche visible »** ; [12 h 39] **« remonte un petit peu le plafond pour que depuis le belvédère, on voie bien l'arche,
+  qu'on voie bien le temple d'Elyra »** → fait : +7 m en moyenne partout ; la ligne de vue vise 10 m au-dessus de l'arche : 41 m au-dessus du centre de la
+  ville, 64 m au-dessus du temple ; on voit le temple, l'arche et la roche qui descend sur elle. Les escaliers qu'on voit sur l'image des combats restent
+  sans balustrade : [12 h 39] **« Non, non, ne change pas ça. »**
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

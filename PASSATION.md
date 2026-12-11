@@ -2,10 +2,10 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
-**11 décembre, 12 h 30 — LA VILLE D'EN BAS : PLAFOND UN PEU REMONTÉ, VUE DÉGAGÉE DU BELVÉDÈRE AU PALAIS ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Le plafond un peu remonté… », à lire en premier).**
-- **Fait** : dans « LE PLAFOND PLUS BAS » : `PB_PLUS`, `PB_BOSSES`, le couloir de vue `VUE_E` → `VUE_T` (`REQ_`), `vue_min` pour les cristaux. Vérifié : règles, vue des combats identique au pixel près.
-- **Romain (12 h 38)** : **« je préfère garder l'arche visible »** : le plafond reste comme ça (pas de centre plus bas qui cacherait le haut de l'arche).
-- **En attente de Romain** : balustrades sur les escaliers visibles sur l'image des combats (elle changerait) ; jardins suspendus (essai) ; murets hauts des terrasses ; utilité des bâtiments.
+**11 décembre, 12 h 42 — LA VILLE D'EN BAS : PLAFOND REMONTÉ, VUE DÉGAGÉE DU BELVÉDÈRE SUR LE TEMPLE ET SON ARCHE ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Le plafond remonté… », à lire en premier).**
+- **Fait** : dans « LE PLAFOND PLUS BAS » : `PB_PLUS` (7 m), `PB_BOSSES`, le couloir de vue `VUE_E` → `VUE_T` (10 m au-dessus de l'arche, `vue_req`, la voûte le suit aussi), `vue_min` pour les cristaux. Vérifié : règles, vue des combats identique au pixel près.
+- **Romain (12 h 38 – 12 h 39)** : « je préfère garder l'arche visible » ; « remonte un petit peu le plafond pour que depuis le belvédère, on voie bien l'arche » (fait) ; pas de balustrades sur les escaliers visibles sur l'image des combats (« Non, non, ne change pas ça »).
+- **En attente de Romain** : jardins suspendus (essai) ; murets hauts des terrasses ; utilité des bâtiments.
 
 **11 décembre, 12 h 20 — LA VILLE D'EN BAS : TOITS VÉGÉTALISÉS, JARDINS DU BELVÉDÈRE, BALUSTRADES JUSQU'AU PALAIS, PLAFOND PLUS BAS ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Toits végétalisés… plafond plus bas », à lire en premier).**
 - **Fait** : `toit_jardin` (maisons, `building()`), `BELV_JARDINS`, `PALAIS_ARRETS`, `ge_balu`, `PLAFOND_BAS` (`CEIL_F`, `cristal_bas`, piliers refaits) ; **nouveau** : `profondeur_combat.py` → `vue_combats_profondeur.npz`, et `vu_combat()` (ce qui se verrait sur l'image des combats). Vérifié : règles, vue des combats identique au pixel près.

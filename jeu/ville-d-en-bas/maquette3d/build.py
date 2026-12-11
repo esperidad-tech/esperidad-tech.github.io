@@ -3633,22 +3633,27 @@ if PLAFOND_BAS:
     # belvédère (b1, à hauteur d'yeux) jusqu'au haut de l'arche du fond derrière le temple, rien ne descend sous la ligne de vue (plus 2,5 m), dans un
     # couloir qui s'élargit (le temple, ses terrasses et un peu de chaque côté) ; sur les côtés du couloir, le plafond redescend doucement ; derrière l'arche,
     # il redescend vers le fond de la grotte.
-    PB_PLUS, PB_BOSSES = 5.0, 3.0
+    # Puis (12 h 39) : « remonte un petit peu le plafond pour que depuis le belvédère, on voie bien l'arche, qu'on voie bien le temple d'Elyra » → +2 m de plus
+    # partout, et la ligne de vue vise 10 m au-dessus du haut de l'arche (au lieu de 2 m), dans un couloir plus large ; là, le plafond peut passer au-dessus
+    # de l'ancien.
+    PB_PLUS, PB_BOSSES = 7.0, 3.0
     rnd_ = np.random.RandomState(23)
     N1_ = ndi_c.gaussian_filter(rnd_.randn(PB_N, PB_N), 3.0); N1_ /= N1_.std()            # les bosses et les creux (une douzaine de mètres de large)
     N2_ = ndi_c.gaussian_filter(rnd_.randn(PB_N, PB_N), 7.0); N2_ /= N2_.std()            # où c'est très irrégulier, où c'est presque lisse
     CEIL_ = np.maximum(CEIL_ + PB_PLUS + PB_BOSSES * (0.25 + np.clip(N2_, 0.0, 1.5)) * N1_, HMD_ + 7.0)
     CEIL_ = np.where(vide_, CEIL0_, np.minimum(CEIL_, CEIL0_))
     VUE_E = (wx(SPX['b1'][0]), wy(SPX['b1'][1]), ZS['b1'] + 1.6)                         # l'œil, au belvédère
-    VUE_T = (wx(TX), wy(ARCHE_P[0][1] - 15.0), z_cle + 2.0)                              # le haut de l'arche du fond, derrière le temple
+    VUE_T = (wx(TX), wy(ARCHE_P[0][1] - 15.0), z_cle + 10.0)                             # 10 m au-dessus du haut de l'arche du fond, derrière le temple
     VUE_L = math.hypot(VUE_T[0] - VUE_E[0], VUE_T[1] - VUE_E[1]); VUE_U = ((VUE_T[0] - VUE_E[0]) / VUE_L, (VUE_T[1] - VUE_E[1]) / VUE_L)
-    VUE_P = (VUE_T[2] - VUE_E[2]) / VUE_L; VUE_TAN = math.tan(math.radians(11.0))
+    VUE_P = (VUE_T[2] - VUE_E[2]) / VUE_L; VUE_TAN = math.tan(math.radians(13.0))
     def vue_sl(X, Y):                                                                    # le long de la vue, et de côté
         return (X - VUE_E[0]) * VUE_U[0] + (Y - VUE_E[1]) * VUE_U[1], abs(-(X - VUE_E[0]) * VUE_U[1] + (Y - VUE_E[1]) * VUE_U[0])
     GXc_, GYc_ = np.meshgrid(PXc_, PXc_); s_, l_ = vue_sl(GXc_, GYc_)
-    REQ_ = VUE_E[2] + VUE_P * np.minimum(s_, VUE_L) + 2.5 - np.maximum(s_ - VUE_L, 0.0) * 1.0 - 0.45 * np.maximum(0.0, l_ - (4.0 + np.maximum(s_, 0.0) * VUE_TAN))
-    REQ_ = np.where(s_ > 0.0, REQ_, -1e9)
-    CEIL_ = np.where(vide_, CEIL_, np.minimum(np.maximum(CEIL_, REQ_), CEIL0_))
+    def vue_req(s_, l_):                                                                 # la hauteur que le plafond doit avoir là pour ne pas cacher la vue
+        r_ = VUE_E[2] + VUE_P * np.minimum(s_, VUE_L) + 3.0 - np.maximum(s_ - VUE_L, 0.0) * 1.0 - 0.35 * np.maximum(0.0, l_ - (4.0 + np.maximum(s_, 0.0) * VUE_TAN))
+        return np.where(s_ > 0.0, r_, -1e9)
+    REQ_ = vue_req(s_, l_)
+    CEIL_ = np.where(vide_, CEIL_, np.maximum(np.minimum(CEIL_, CEIL0_), REQ_))
     def vue_min(X, Y, R):                                                                 # un cristal de rayon R ici : jusqu'où il peut descendre sans cacher la vue
         s, l = vue_sl(X, Y)
         if s < -R or s > VUE_L + R or l > 4.0 + max(s, 0.0) * VUE_TAN + R + 6.0: return -1e9
@@ -3692,7 +3697,7 @@ for j in range(nv + 1):
         x = -420 + i * 14; y = -410 + j * 14
         d = math.hypot((x) / 300, (y) / 300)
         z = 62 - 34 * max(0, d - 0.55) ** 1.6 * 2.2 + 5 * math.sin(x * .031) * math.cos(y * .027) + rng.uniform(-1.5, 1.5)
-        if PLAFOND_BAS: z = min(z, CEIL_F(x * 0.6, y * 0.6) + rng.uniform(-0.8, 0.8))
+        if PLAFOND_BAS: z = max(min(z, CEIL_F(x * 0.6, y * 0.6)), float(vue_req(*vue_sl(x * 0.6, y * 0.6)))) + rng.uniform(-0.8, 0.8)
         vs.append((x * 0.6, y * 0.6, z))
 for j in range(nv):
     for i in range(nv):

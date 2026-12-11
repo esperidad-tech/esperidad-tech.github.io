@@ -89,23 +89,26 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Le plafond un peu remonté ; la vue dégagée du belvédère au palais (11 décembre, 12 h 23 → 12 h 30) — À LIRE EN PREMIER
+## Le plafond remonté ; la vue dégagée du belvédère sur le temple et son arche (11 décembre, 12 h 23 → 12 h 42) — À LIRE EN PREMIER
 - **Romain (12 h 23)** : **« Remonte un petit peu le plafond quand même. Mais laisse le côté vraiment irrégulier par certains endroits. L'idée, c'est que du
-  belvédère jusqu'au palais d'Elyra, on ait vraiment la vue dégagée. »**
+  belvédère jusqu'au palais d'Elyra, on ait vraiment la vue dégagée. »** Première version (12 h 30), puis **(12 h 38)** à la question « garder l'arche visible
+  en entier, ou baisser le centre ? » : **« je préfère garder l'arche visible »** ; et **(12 h 39)** : **« ce que j'aimerais, c'est que tu remontes un petit
+  peu le plafond pour que depuis le belvédère, on voie bien l'arche, qu'on voie bien le temple d'Elyra. »**
 - **Fait (`build.py`, dans « LE PLAFOND PLUS BAS »)** :
-  - le plafond remonte de `PB_PLUS` = 5 m en moyenne ; des bosses et des creux en plus (`PB_BOSSES` = 3 m : un bruit d'une douzaine de mètres de large, fort
-    par endroits, presque rien ailleurs) ; jamais à moins de 7 m de ce qui est dessous (avant : 5 m), jamais plus haut que l'ancien plafond. **De 24,5 m à
-    59,3 m.**
-  - **la vue du belvédère** : de l'arrêt b1 (à hauteur d'yeux, 18,2 m) jusqu'au haut de l'arche du fond derrière le temple (57 m), le plafond reste au moins
-    2,5 m au-dessus de la ligne de vue, dans un couloir qui s'élargit (4 m + 11° de chaque côté : le temple, ses terrasses et un peu plus) ; hors du couloir,
-    il redescend doucement (0,45 m par mètre) ; derrière l'arche, il redescend vers le fond de la grotte. Ça fait une grande nef qui monte vers le palais :
-    **36,7 m au-dessus du centre de la ville, 55,7 m au-dessus du temple.** On voit le palais et son arche en entier, du belvédère et de l'escalier du belvédère.
-  - les cristaux du plafond ne descendent pas sous la ligne de vue dans ce couloir (`vue_min`) ; 6 ont été déplacés (à 40 m au plus). Toujours 33 ; toujours
+  - le plafond remonte de `PB_PLUS` = 7 m en moyenne ; des bosses et des creux en plus (`PB_BOSSES` = 3 m : un bruit d'une douzaine de mètres de large, fort
+    par endroits, presque rien ailleurs) ; jamais à moins de 7 m de ce qui est dessous.
+  - **la vue du belvédère** : de l'arrêt b1 (à hauteur d'yeux, 18,2 m) jusqu'à 10 m au-dessus du haut de l'arche du fond derrière le temple (65 m), le plafond
+    reste au moins 3 m au-dessus de la ligne de vue (`vue_req`), dans un couloir qui s'élargit (4 m + 13° de chaque côté : le temple, ses terrasses, l'arche
+    et un peu plus) ; hors du couloir, il redescend doucement (0,35 m par mètre) ; derrière l'arche, il redescend vers le fond de la grotte. Dans ce couloir
+    seulement, il peut passer au-dessus de l'ancien plafond (la voûte aussi). Ça fait une grande nef qui monte vers le palais : **plafond de 26,5 m à 67,9 m ;
+    40,6 m au-dessus du centre de la ville, 63,5 m au-dessus du temple.** On voit le temple, l'arche et la roche qui descend sur elle, du belvédère et de
+    l'escalier du belvédère.
+  - les cristaux du plafond ne descendent pas sous la ligne de vue dans ce couloir (`vue_min`) ; 7 ont été déplacés (à 40 m au plus). Toujours 33 ; toujours
     3,5 m au moins au-dessus de ce qui est dessous.
+- **Romain (12 h 39)**, sur les balustrades des escaliers qu'on voit sur l'image des combats : **« Non, non, ne change pas ça. »** → ils restent sans balustrade.
 - **Vérifié** : 61 chemins, tout dans les règles sauf l'escalier du temple (à part) ; 60 chemins d'entrée, tous bons ; vue des combats identique au pixel près
-  (la voûte n'y est pas). Images : `essais-peinture/Plafond remonte vue du belvedere - avant apres.jpg`.
-- **Romain (12 h 38)**, à la question « garder l'arche visible en entier, ou baisser le centre en cachant le haut de l'arche ? » : **« Je préfère garder
-  l'arche visible. »** → le plafond reste comme ça. (Pas encore de réponse sur les balustrades des escaliers qu'on voit sur l'image des combats.)
+  (la voûte n'y est pas). Images : `essais-peinture/Plafond remonte arche visible - avant apres.jpg` (et la première version :
+  `Plafond remonte vue du belvedere - avant apres.jpg`).
 
 ## Toits végétalisés, jardins du belvédère, balustrades jusqu'au palais, plafond plus bas (11 décembre, 11 h 54 → 12 h 20)
 - **Romain (11 h 54)** : **« on va végétaliser absolument tous les toits… toute la terrasse ouverte, je veux qu'elle soit remplie de petits arbres, de petits
