@@ -10050,6 +10050,10 @@ lance tout de suite »]**
   combats identique au pixel près (un bout de muret de terrasse qui s'y voyait au fond est enlevé). [Claude, franchement] les parterres le long des escaliers
   sont en pente : si Romain les veut à plat, il faudra des terrasses à côté des escaliers ; moins d'étals qu'avant (12 contre 22) : ils prennent la place d'un
   parterre et veulent un sol presque plat.
+  **Puis (10 h 40)** : [Romain] **« bon, c'est pas mal » ; « une nouvelle règle : toutes les routes qui donnent sur une pente très escarpée, ou carrément une
+  falaise, tu mets les petites rambardes en forme de colonnes, comme sur l'image de référence »** → fait : des balustrades de marbre (socle qui descend en mur
+  jusqu'au sol, balustres renflés, main courante à 90 cm, un pilier tous les 2,5 m, les bornes devenues piliers avec leur cristal) le long des chemins et des
+  escaliers au bord d'un à-pic, et derrière les parterres qui dominent le vide : 282 m en tout. Pas sur les ponts ni les places (à demander pour les ponts).
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

@@ -2909,8 +2909,123 @@ if JARDINS_PARTOUT:
         z0 = min(zs, zb) - 0.2
         B_MARB.box(x, y, 2.5, 2.5, z0, zb + 0.16, ang); B_MARB.box(x, y, 1.8, 1.8, zb + 0.16, zb + 0.95, ang); B_MARB.box(x, y, 2.4, 2.4, zb + 0.95, zb + 1.07, ang)
         B_BCRI.cyl(x, y, 0.3, zb + 1.07, zb + 1.16, 6, r_top=0.62); B_BCRI.cyl(x, y, 0.62, zb + 1.16, zb + 1.44, 6); B_BCRI.cyl(x, y, 0.62, zb + 1.44, zb + 1.68, 6, r_top=0.03)
+    BALU_BORNES = set()
+    if GRANDS_PARTERRES:
+        # 1 bis 0. LES BALUSTRADES AU BORD DU VIDE — Romain, 11 décembre, 10 h 40 : « toutes les routes qui donnent sur une pente très escarpée, ou carrément une
+        #    falaise, tu mets les petites rambardes en forme de colonnes, comme sur l'image de référence ». (Le 10 décembre, 22 h 57, il avait fait enlever les
+        #    parapets de tous les chemins : ici, seulement au bord du vide.) La règle :
+        #    - le long de chaque chemin et escalier (pas sur les ponts ni les places, ni dans le rocher), de chaque côté, là où le sol tombe à pic à côté du chemin :
+        #      plus bas qu'une pente à 45° partant du bord (de 30 cm au moins), et plus d'1 m plus bas à 2 m du bord ;
+        #    - la balustrade comme sur l'image de référence : un socle de marbre (qui descend jusqu'au sol, en petit mur), des balustres en forme de petites colonnes
+        #      renflées, une main courante à 90 cm, un pilier tous les 2,5 m (là où tombe une borne : la borne devient ce pilier, son cristal posé dessus) ;
+        #    - elle suit le chemin (à plat le long d'un palier, en pente le long d'une volée) ; elle s'ouvre là où part un autre chemin ;
+        #    - là où il y a un grand parterre entre le chemin et le vide : la balustrade passe derrière le parterre, sur son bord du fond ;
+        #    - rien dans ce que voit l'image des combats.
+        nj['balustrades_m'] = 0.0; nj['balustres'] = 0
+        def balustre_seg(xa, ya, za, xb, yb, zb, zbas, pil=(True, True), crist=(False, False)):
+            """une balustrade droite de (xa, ya) à (xb, yb) ; za, zb : le dessus de son socle à chaque bout ; zbas : le bas du socle (le sol), ou None (posée sur un mur)"""
+            L = math.hypot(xb - xa, yb - ya)
+            if L < 0.6: return
+            ang = math.atan2(yb - ya, xb - xa); cx, cy = (xa + xb) / 2, (ya + yb) / 2
+            if zbas is not None: B_MARB.pente(cx, cy, L + 0.02, 0.9, min(zbas, za - 0.25), za, min(zbas, zb - 0.25), zb, ang)       # le socle (et le mur dessous)
+            B_MARB.pente(cx, cy, L + 0.02, 1.2, za + 0.68, za + 0.8, zb + 0.68, zb + 0.8, ang)                                     # la main courante
+            n_ = max(1, int(round(L / 0.9)))
+            for k in range(n_):                                                                                                  # les balustres
+                t = (k + 0.5) / n_; x, y, z = xa + (xb - xa) * t, ya + (yb - ya) * t, za + (zb - za) * t
+                B_MARB.cyl(x, y, 0.22, z, z + 0.3, 6, r_top=0.38); B_MARB.cyl(x, y, 0.38, z + 0.3, z + 0.68, 6, r_top=0.2); nj['balustres'] += 1
+            for e_, (x, y, z) in enumerate(((xa, ya, za), (xb, yb, zb))):
+                if not pil[e_]: continue
+                B_MARB.box(x, y, 1.3, 1.3, z - 0.25 if zbas is None else min(zbas, z - 0.25), z + 0.92, ang); B_MARB.box(x, y, 1.6, 1.6, z + 0.92, z + 1.0, ang)
+                if crist[e_]:                                                                                                   # le cristal d'une borne
+                    B_BCRI.cyl(x, y, 0.3, z + 1.0, z + 1.09, 6, r_top=0.62); B_BCRI.cyl(x, y, 0.62, z + 1.09, z + 1.37, 6); B_BCRI.cyl(x, y, 0.62, z + 1.37, z + 1.61, 6, r_top=0.03)
+            nj['balustrades_m'] += L * SX
+        def combat_(x, y): return 200 < x < 470 and y > 470
+        PRT_M = np.zeros(OGX.shape, bool)                                     # là où il y a un grand parterre ou un étal des routes (et 12 cm autour)
+        for q in PARTERRES:
+            r_ = rect_masque(q['x'], q['y'], q['ang'], q['L'] / 2 + 0.6, q['D'] / 2 + 0.6)
+            if r_ is not None: PRT_M[r_[0]] |= r_[1]
+        BOITES_ = [(min(q_[0] for q_ in p_['P']) - p_['w'] / 2 - 3, max(q_[0] for q_ in p_['P']) + p_['w'] / 2 + 3, min(q_[1] for q_ in p_['P']) - p_['w'] / 2 - 3,
+                    max(q_[1] for q_ in p_['P']) + p_['w'] / 2 + 3) for p_ in PATHS]
+        def autre_chemin(x, y, ip_, marge):
+            for jp_, p_ in enumerate(PATHS):
+                if jp_ == ip_: continue
+                b_ = BOITES_[jp_]
+                if not (b_[0] <= x <= b_[1] and b_[2] <= y <= b_[3]): continue
+                if dist1([tuple(q) for q in p_['P']], x, y) - p_['w'] / 2 < marge: return True
+            return False
+        BALU_BORNES = set()                                                   # les bornes devenues piliers de balustrade : (x, y)
+        BALU_TRONCONS = []
+        for ip_, p_ in enumerate(PATHS):
+            if not p_.get('regle') or p_.get('roche') or 'pieces' not in p_: continue
+            pts, hh, W = p_['pts'], p_['h'], p_['w']
+            S1 = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(pts[:, 0]), np.diff(pts[:, 1])))]); L1 = S1[-1]
+            if L1 < 6: continue
+            Lp = p_['S'][-1]; sauf_ = [(pc[1], pc[2]) for pc in p_['pieces'] if pc[0] in ('pont', 'place', 'ext')]
+            coudes_ = sorted({pc[k] * L1 / Lp for pc in p_['pieces'] for k in (1, 2)})
+            ss_ = np.arange(0.0, L1 + 1e-6, 1.0); bx = np.interp(ss_, S1, pts[:, 0]); by = np.interp(ss_, S1, pts[:, 1]); bh = np.interp(ss_, S1, hh)
+            tx = np.gradient(bx); ty = np.gradient(by); tn = np.hypot(tx, ty) + 1e-9; tx = tx / tn; ty = ty / tn
+            bornes_ = [b_ for b_ in BORNES_PREVUES if b_[2] == ip_]
+            for cote in (-1, 1):
+                vl_ = W / 2 + 0.6                                              # la ligne de la balustrade, juste au bord du chemin
+                def pt(i, d): return bx[i] - ty[i] * d * cote, by[i] + tx[i] * d * cote
+                raide = np.zeros(len(ss_), bool)
+                for i in range(len(ss_)):
+                    s = ss_[i]
+                    if any(a0 - 1.0 <= s * Lp / L1 <= a1 + 1.0 for a0, a1 in sauf_): continue
+                    xl, yl = pt(i, vl_)
+                    if not (0 <= xl < W1_ and 0 <= yl < H1_) or combat_(xl, yl): continue
+                    if PRT_M[int(round(yl)), int(round(xl))] or PRT_M[int(round(pt(i, W / 2 + 1.5)[1])), int(round(pt(i, W / 2 + 1.5)[0]))]: continue
+                    h_ = bh[i]
+                    if not any(h_ - h1(*pt(i, W / 2 + d_)) - d_ * SX > 0.3 for d_ in (1.5, 3.0, 5.0)): continue      # plus bas qu'une pente à 45° partant du bord
+                    if h_ - min(h1(*pt(i, W / 2 + d_)) for d_ in (8.0, 10.0)) < 1.0: continue                       # et plus d'1 m plus bas à 2 m du bord
+                    raide[i] = True
+                for i in range(1, len(raide) - 1):                            # les petits trous (moins de 60 cm) sont bouchés ; les bouts de moins d'1 m, enlevés
+                    if not raide[i]:
+                        j = i
+                        while j < len(raide) and not raide[j]: j += 1
+                        if j < len(raide) and j - i <= 3 and raide[i - 1]: raide[i:j] = True
+                ouvert = np.array([raide[i] and autre_chemin(*pt(i, vl_), ip_, 1.0) for i in range(len(ss_))])
+                raide &= ~ouvert                                              # elle s'ouvre là où part un autre chemin
+                i = 0
+                while i < len(raide):
+                    if not raide[i]: i += 1; continue
+                    j = i
+                    while j + 1 < len(raide) and raide[j + 1]: j += 1
+                    if j - i >= 5:
+                        sa_, sb_ = float(ss_[i]), float(ss_[j])
+                        # les bornes de ce côté qui tombent dans la balustrade : elles deviennent ses piliers
+                        bs_ = []
+                        for b_ in bornes_:
+                            x_, y_, _, s0, _, _ = b_; i0_ = int(round(s0))
+                            if i0_ >= len(ss_) or not (sa_ - 2.0 <= s0 <= sb_ + 2.0): continue
+                            if (x_ - bx[i0_]) * (-ty[i0_]) + (y_ - by[i0_]) * tx[i0_] > 0 if cote > 0 else (x_ - bx[i0_]) * (-ty[i0_]) + (y_ - by[i0_]) * tx[i0_] < 0:
+                                BALU_BORNES.add((round(x_, 2), round(y_, 2))); bs_.append(min(max(s0, sa_), sb_))
+                        # les coupures : les piliers tous les 2,5 m (sur les bornes), les coudes du chemin, les tournants
+                        cuts = {sa_, sb_} | set(bs_) | {q for q in coudes_ if sa_ + 0.5 < q < sb_ - 0.5}
+                        cuts |= {12.5 * k for k in range(int(sa_ / 12.5) + 1, int(sb_ / 12.5) + 1) if sa_ + 2.0 < 12.5 * k < sb_ - 2.0}
+                        cuts = sorted(cuts); fin_ = []
+                        for a_, b_ in zip(cuts[:-1], cuts[1:]):
+                            if b_ - a_ < 0.8: continue
+                            ia_, ib_ = int(round(a_)), int(round(b_))
+                            if abs(math.atan2(ty[ib_], tx[ib_]) - math.atan2(ty[ia_], tx[ia_])) > 0.12 and b_ - a_ > 3.0:      # dans un tournant : en deux
+                                m_ = (a_ + b_) / 2; fin_ += [(a_, m_), (m_, b_)]
+                            else: fin_.append((a_, b_))
+                        for k_, (a_, b_) in enumerate(fin_):
+                            xa, ya = (np.interp(a_, ss_, bx) - np.interp(a_, ss_, ty) * vl_ * cote, np.interp(a_, ss_, by) + np.interp(a_, ss_, tx) * vl_ * cote)
+                            xb, yb = (np.interp(b_, ss_, bx) - np.interp(b_, ss_, ty) * vl_ * cote, np.interp(b_, ss_, by) + np.interp(b_, ss_, tx) * vl_ * cote)
+                            za, zb = float(np.interp(a_, ss_, bh)) + 0.1, float(np.interp(b_, ss_, bh)) + 0.1
+                            zs_ = [h1(xa + (xb - xa) * t, ya + (yb - ya) * t) for t in np.linspace(0, 1, max(2, int(b_ - a_) + 1))]
+                            zbas = max(min(zs_) - 0.1, min(za, zb) - 5.0)
+                            balustre_seg(xa, ya, za, xb, yb, zb, zbas, pil=(True, k_ == len(fin_) - 1),
+                                         crist=(any(abs(a_ - q) < 0.6 for q in bs_), any(abs(b_ - q) < 0.6 for q in bs_)))
+                            r_ = rect_masque((xa + xb) / 2, (ya + yb) / 2, math.atan2(yb - ya, xb - xa), math.hypot(xb - xa, yb - ya) / 2 + 0.8, 1.0)
+                            if r_ is not None: FOCC[r_[0]] |= r_[1]
+                        BALU_TRONCONS.append((p_['name'], cote, round(sa_), round(sb_)))
+                    i = j + 1
+        print('balustrades au bord du vide :', len(BALU_TRONCONS), 'troncons,', round(nj['balustrades_m']), 'm,', len(BALU_BORNES), 'bornes devenues piliers')
     if GRANDS_PARTERRES:                                                 # les bornes sont placées plus haut (« LES GRANDS PARTERRES ») : entre deux parterres
         for (x, y, ip_, s0, h0_, ang_) in BORNES_PREVUES:
+            if (round(x, 2), round(y, 2)) in BALU_BORNES: continue          # devenue un pilier de balustrade (son cristal est dessus)
             zs_ = h1(x, y)
             if not (-1.0 < zs_ - h0_ < 0.3): continue
             borne(x, y, zs_, h0_, ang_); BORNES.append((x, y, ip_, s0)); prendre(x, y, 1.8)
@@ -3016,6 +3131,8 @@ if JARDINS_PARTOUT:
             zb_ = min(h1(*P(u, dos_ + math.copysign(e_, dos_))) for u in np.linspace(a_, b_, max(2, int((b_ - a_) / 2) + 1)) for e_ in (1.2, 2.4)) - 0.1
             if zb_ < min(zg(a_), zg(b_)) - 0.2:
                 B_MARB.pente(*P((a_ + b_) / 2, dos_), b_ - a_ + 0.01, kw_, zb_, zg(a_) - 0.1, zb_, zg(b_) - 0.1, ang); nj['murets_parterres'] = nj.get('murets_parterres', 0) + 1
+            if chemin_ and zb_ < min(zg(a_), zg(b_)) - 1.0:                    # au bord du vide (plus d'1 m sous le parterre) : une balustrade sur le bord du fond
+                balustre_seg(*P(a_, dos_), zg(a_) + haut_ - 0.1, *P(b_, dos_), zg(b_) + haut_ - 0.1, None)
         for u in (-(L / 2 - kw_ / 2), L / 2 - kw_ / 2):                                   # les deux bouts
             B_MARB.box(*P(u, 0), kw_, D - 2 * kw_ + 0.02, zg(u) - 0.15, zg(u) + haut_, ang)
         Li_, Di_ = L - 2 * kw_, D - 2 * kw_

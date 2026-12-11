@@ -89,7 +89,26 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Les grands parterres : le sol taillé dessous (11 décembre, 9 h 54 → 10 h 40) — À LIRE EN PREMIER
+## Les balustrades au bord du vide (11 décembre, 10 h 40 → 11 h 05) — À LIRE EN PREMIER
+- **Romain, à la voix (10 h 40)**, après les grands parterres (« bon, c'est pas mal ») : **« on va établir une nouvelle règle : toutes les routes qui donnent sur
+  une pente très escarpée, ou voire carrément une falaise, tu mets les petites rambardes en forme de colonnes, comme sur l'image de référence »**. (Le 10 décembre,
+  22 h 57, il avait fait enlever les parapets de TOUS les chemins : cette règle ne les remet qu'au bord du vide.)
+- **Fait (`build.py`, « LES BALUSTRADES AU BORD DU VIDE », règle 1 bis 0, avant les bornes)** :
+  - le long de chaque chemin et escalier, de chaque côté (pas sur les ponts ni les places, ni dans le rocher), là où le sol tombe à pic juste à côté : plus bas
+    qu'une pente à 45° partant du bord (de 30 cm au moins) et plus d'1 m plus bas à 2 m du bord ; les trous de moins de 60 cm bouchés, les bouts de moins
+    d'1 m enlevés ; elle s'ouvre là où part un autre chemin (`autre_chemin`) ;
+  - la balustrade (`balustre_seg`) : un socle de marbre au bord du chemin, qui descend jusqu'au sol en mur blanc (5 m au plus) ; des balustres renflés
+    (petites colonnes) tous les 18 cm ; une main courante à 90 cm ; un pilier tous les 2,5 m ; **là où tombait une borne, la borne devient le pilier, son
+    cristal posé dessus** (`BALU_BORNES`) ; elle suit le chemin (à plat sur un palier, en pente le long d'une volée) ;
+  - là où un grand parterre est entre le chemin et le vide (plus d'1 m sous lui) : la balustrade est posée sur le bord du fond du parterre ;
+  - rien dans ce que voit l'image des combats (x 200–470, y > 470).
+  - **38 tronçons le long des chemins (117 m), 282 m en tout avec ceux derrière les parterres ; 1 568 balustres ; 21 bornes devenues piliers.** Le grand
+    escalier du belvédère (b1–b2) en a des deux côtés.
+- **Vérifié** : 61 chemins, tout dans les règles sauf l'escalier du temple (à part) ; rien en travers ; 60 chemins d'entrée, tous bons ; vue des combats
+  identique au pixel près. Images : `essais-peinture/Balustrades au bord du vide - vues.jpg`.
+- **Pas fait (à demander)** : les ponts (au-dessus du canal) n'ont toujours pas de balustrade ; les maisons au bord d'un à-pic non plus (la règle parle des routes).
+
+## Les grands parterres : le sol taillé dessous (11 décembre, 9 h 54 → 10 h 40)
 - **Romain, à la voix** : **« c'est pas des jardinières, c'est des grands parterres »** ; **« je veux que ce soit comme sur l'image de référence… tes petites
   jardinières, il faudrait les agrandir… plus grandes »** ; **« là, ça fait vraiment créneau de château, et en plus elles se touchent pas forcément… il y en a
   plein, c'est pas très joli »** ; **« je préfère que tu modifies le sol plutôt que tu adaptes les jardinières… les gens, ils modifient leur terrain pour poser
