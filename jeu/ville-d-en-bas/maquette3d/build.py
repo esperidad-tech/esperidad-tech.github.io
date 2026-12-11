@@ -875,6 +875,10 @@ for k_ in SEP:
     LOTS[k_] = pose[0]; BLOC[k_] = pose[1]; POSEES.append(k_)
 print('maisons rangees :', n_droit, 'remises droites par rapport a leur allee ;', n_colle, 'collees a une voisine ;', n_pousse, 'ecartees ;', n_serre, 'retirees faute de place ; il en reste', len(POSEES),
       '; blocs de 2 ou 3 maisons :', sum(1 for b_ in set(BLOC.values()) if sum(1 for q in BLOC.values() if q == b_) > 1))
+# Romain, 11 décembre, 3 h 20 et 3 h 43 : « entre la serre et le moulin, il y a 2 bâtiments… une route droite qui part des serres jusqu'au moulin » ; « tu peux
+# enlever une des deux maisons » : la maison la plus à l'est des deux (celle qui est sur la ligne) est enlevée ; la route est l'« Allee de Moulin », plus bas
+for k_, L_ in enumerate(LOTS):
+    if L_[3] == 'maison' and math.hypot(L_[0] - 262.8, L_[1] - 404.3) < 3.0: LOTS[k_] = L_[:3] + ('retire',) + L_[4:]
 n_place = n_dessous = 0; MAIS = np.zeros((LH_, LW_), bool)
 for k_, L_ in enumerate(LOTS):
     if L_[3] == 'retire': continue
@@ -1036,6 +1040,11 @@ if ENTREES:
             if not ent_maison(k): ENT_SANS.append(k)
         elif quoi == 1:
             nom, x0, y0, x1, y1, pref = BATS[k]; lo, hi = ground_minmax((x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0); serre = nom == 'Serre'
+            if nom == 'Moulin':                # Romain, 3 h 43 : « la porte du moulin… tournée vers la serre, l'entrée est côté serre » : porte au sud-ouest, route droite jusqu'à l'arrêt c
+                zd_ = max(hz(292.0, 376.0), 3.0); P_ = [(292.0, y1), SPX['c']]
+                ent_pose('Allee de Moulin', (0.0, 0, P_, zd_, ZS['c'], 3.0, 3.0), 9.0, 1000 + k); ENT_BAT[nom] = ('s', 292.0, y1, zd_)
+                TERRASSES.append(((x0 + x1) / 2, (y0 + y1) / 2, 0.0, (x1 - x0) / 2, (y1 - y0) / 2, zd_)); terrasse(*TERRASSES[-1])
+                continue
             if serre and 'sr' in SPX:          # la porte est de la serre, au bout du pont du marché, dans son axe : le marché, le pont, l'arrêt sr et la porte sont sur une ligne
                 ent_pose('Allee de Serre', (0.0, 0, [(x1, SPX['sr'][1]), SPX['sr']], LV['pserre'] + 0.15, ZS['sr'], 3.0, 3.0), 9.0, 1000 + k); ENT_BAT[nom] = ('e', x1, SPX['sr'][1], LV['pserre'] + 0.15)
                 continue

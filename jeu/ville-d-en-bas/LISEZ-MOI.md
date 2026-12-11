@@ -89,7 +89,19 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## L'arche du fond et la caverne qui se referme autour de la ville (11 décembre, vers 3 h 20) — À LIRE EN PREMIER
+## La route de la serre au moulin (11 décembre, vers 3 h 50) — À LIRE EN PREMIER
+- **Romain, à la voix (3 h 43)**, à la question posée plus bas : **« si tu veux, tu peux enlever une des deux maisons, oui. Et la porte du moulin, ouais, c'est tourné
+  vers la serre. Enfin, l'entrée est côté serre. »**
+- **Fait (`build.py`)** : des deux maisons entre la serre et le moulin, celle qui était sur la ligne (vers 262,8 ; 404,3) est enlevée, l'autre reste ; la porte du
+  moulin est sur sa face sud, côté serre (292 ; 379), sous ses colonnes ; une route droite (« Allee de Moulin », 9 unités = 1,8 m de large, 11,2 m, 2,40 m de
+  descente en marches de 16 cm) va de cette porte à l'arrêt `c`, juste au bout de la petite place de la serre. La maison du meunier garde sa porte et son escalier,
+  à côté. Le bloc est dans la boucle des entrées (`if nom == 'Moulin'`).
+- **Vérifié** : 61 chemins, 51 arrêts ; tout dans les règles sauf l'escalier du temple (à part) ; 60 chemins d'entrée, tous dans les règles, rien en travers ;
+  43 maisons. Images : `essais-peinture/Route de la serre au moulin - vues.jpg`.
+- **Franchement** : les deux escaliers (moulin et maison du meunier) descendent côte à côte vers l'arrêt `c` ; ça se lit bien, mais on peut les réunir si ça gêne.
+- **Ensuite** : la végétation partout (go de Romain à 3 h 19 : « vraiment partout, mais pas désordonné… proprement »).
+
+## L'arche du fond et la caverne qui se referme autour de la ville (11 décembre, vers 3 h 20)
 - **Romain, à la voix (2 h 58 – 3 h 07)** : derrière le temple, **« il y a plus trop de ville, c'est la grotte, la fin de la grotte »** ; **« une sorte d'arche de roche
   naturelle, une arche qui fait bien la symétrie avec le temple, qui passe derrière »** ; **« tout l'arrière du temple, il faut prolonger le caillou… dans les parois de la
   grotte… parce qu'il y a tous les bâtiments qu'on peut pas visiter, le fouillis de bâtiments »** ; **« derrière le temple, tu mets 2 grands piliers de roche et tu fais
@@ -104,7 +116,7 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - **Derrière le moulin (3 h 20)** : **« tu m'enlèves les escaliers un peu en triangle qui servent à rien, qui passent sur la petite rivière qui vient de la fontaine ; tu
   laisses que les petits chemins annexes qui se baladent dans les jardins »** : `m2`–`a` et `ab`–`m2` enlevés ; les allées du jardin redessinées (et leur pente
   calculée autrement : aller-retours, 12 % au plus).
-- **PAS FAIT, question posée** : **« tu as changé le sens de l'entrée du moulin, je préférais qu'elle soit dans l'autre sens »** ; **« entre la serre et le moulin, il y
+- **Question posée (réglée à 3 h 43, voir plus haut)** : **« tu as changé le sens de l'entrée du moulin, je préférais qu'elle soit dans l'autre sens »** ; **« entre la serre et le moulin, il y
   a 2 bâtiments, tu me les pousses un petit peu et tu fais une route droite qui part des serres jusqu'au moulin »**. Essayé : une route droite de la serre à la porte
   du moulin passe en biais à travers les deux maisons ; il faudrait les écarter d'environ 4 à 5 m chacune (l'une finirait au bord du canal), ou en enlever une ; et la
   maison du meunier est collée au côté ouest du moulin. Défait, en attendant son choix.

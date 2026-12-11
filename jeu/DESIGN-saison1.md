@@ -10012,8 +10012,10 @@ lance tout de suite »]**
   autour de ce qu'on visite. Prochain chantier : les jardins partout. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« L'arche du fond… »).
   **Puis (3 h 17 – 3 h 21)** : [Romain] « j'aurais préféré que tu laisses… toute la forêt de bâtiments », « repousse un petit peu les roches » → ville au loin remise,
   paroi derrière elle ; « derrière le moulin, enlève les escaliers en triangle… laisse que les petits chemins » → fait ; « une route droite qui part des serres jusqu'au
-  moulin » en poussant les deux maisons, et l'entrée du moulin « dans l'autre sens » → pas fait, question posée (la route passe en biais à travers les maisons).
+  moulin » en poussant les deux maisons, et l'entrée du moulin « dans l'autre sens » → question posée (la route passe en biais à travers les maisons).
   Jardins partout : go donné (« vraiment partout, mais pas désordonné, proprement », même sur les toits plats), à faire après.
+  **Puis (3 h 43)** : [Romain] **« tu peux enlever une des deux maisons, oui. Et la porte du moulin… l'entrée est côté serre »** → fait : la maison sur la ligne
+  enlevée, la porte du moulin sur sa face sud (côté serre), une route droite de 11 m en marches douces jusqu'au bout de la place de la serre ; tout dans les règles.
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit
