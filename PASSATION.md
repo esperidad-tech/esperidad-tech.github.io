@@ -2,12 +2,12 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
-**11 décembre, 11 h 45 — LA VILLE D'EN BAS : BALUSTRADES TOUJOURS AU BORD DE L'ESCALIER ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les balustrades toujours au bord de l'escalier », à lire en premier).**
+**11 décembre, 11 h 30 — LA VILLE D'EN BAS : BALUSTRADES TOUJOURS AU BORD DE L'ESCALIER ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les balustrades toujours au bord de l'escalier », à lire en premier).**
 - **Règle de Romain (11 h 22)** : une balustrade est toujours au bord d'un chemin ou d'un escalier, jamais derrière un parterre ; le parterre est derrière elle.
 - **Fait** : plus de balustrade au fond des parterres ; `ob_` (le vide est cherché derrière le parterre). Vérifié : règles, vue des combats identique au pixel près.
 - **En attente de Romain** : les jardins suspendus (essai envoyé, pas dans la maquette) ; balustrades sur les ponts ? murets hauts des terrasses ; utilité des bâtiments.
 
-**11 décembre, 11 h 30 — LA VILLE D'EN BAS : ESSAI DES JARDINS SUSPENDUS (PAS DANS LA MAQUETTE) ; IMAGES ENVOYÉES. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« ESSAI : les jardins suspendus », à lire en premier).**
+**11 décembre, 11 h 20 — LA VILLE D'EN BAS : ESSAI DES JARDINS SUSPENDUS (PAS DANS LA MAQUETTE) ; IMAGES ENVOYÉES. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« ESSAI : les jardins suspendus », à lire en premier).**
 - **Fait** : règle 7 bis dans `build.py`, seulement avec `ESSAI_SUSPENDUS=1` ; la maquette livrée (.blend, .glb) est celle de 11 h 10, sans l'essai.
 - **En attente de Romain** : oui ou non pour les jardins suspendus ; balustrades sur les ponts ? murets hauts des terrasses ; utilité des bâtiments.
 
