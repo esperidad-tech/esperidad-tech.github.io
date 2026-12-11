@@ -10027,6 +10027,10 @@ lance tout de suite »]**
   **« fais avec ces règles, on verra bien »** → fait : cases alignées sur le chemin le plus proche (2 m de profondeur), mises à niveau au mètre près, un muret
   tout pareil entre deux niveaux, deux bandes de fleurs par terrasse, une couleur par terrasse ; pas sur les pentes trop raides. Résultat : un cinquième du
   terrain libre seulement (la ville est très en pente) ; question posée à Romain : murets plus hauts, collines adoucies, ou garder.
+  **Puis (9 h 04)** : [Romain] **« comme sur l'image de référence… ils ont tout mis un peu droit… des petites jardinières un peu partout collées aux routes » ;
+  « des tout petits murets avec des petits piliers à chaque bord… une variété de légumes »** → fait : 507 jardinières de marbre à petits piliers, collées aux
+  chemins des deux côtés, légumes en deux rangs de couleur, deux entre deux bornes (à la place de la lavande et des haies) ; terrasses aussi sur les pentes et les
+  bosses (murets de 1 à 3 m) : 1 641 m² sur 3 930 ; vue des combats identique.
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

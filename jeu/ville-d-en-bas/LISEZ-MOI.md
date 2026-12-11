@@ -89,7 +89,27 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Les bornes à cristal et les terrasses (11 décembre, 8 h 17 → 8 h 50) — À LIRE EN PREMIER
+## Les jardinières le long des chemins, tout mis à niveau (11 décembre, 9 h 04 → 9 h 40) — À LIRE EN PREMIER
+- **Romain, à la voix (9 h 04)**, en réponse à la question des pentes raides : **« comme sur l'image de référence… elle est vraiment entourée de petits jardins,
+  même quand il y a des pentes et des creux, des bosses, ils ont tout mis un peu droit et ils ont fait en sorte de mettre des petites jardinières un peu partout
+  collées aux routes »** ; **« c'est des tout petits murets avec des petits piliers à chaque bord, et là ils ont mis toute une variété de légumes »**.
+- **Fait (`build.py`)** :
+  - **les jardinières** (« LES JARDINIÈRES LE LONG DES CHEMINS », à la place de la lavande et des haies) : des deux côtés de chaque chemin et escalier, collées au
+    chemin, 1,8 m sur 0,8 m : un muret de marbre de 40 cm, un petit pilier à chaque coin, de la terre, deux rangs de légumes de deux couleurs ; deux jardinières
+    entre deux bornes, de la même couleur de part et d'autre de la borne et des deux côtés du chemin ; le long des escaliers, des demi-jardinières en marches ;
+    une demi-jardinière là où il n'y a pas la place ; rien sur les ponts, les places, devant les portes. **507 jardinières.** Les bornes sont passées dans
+    leur alignement.
+  - **tout mis à niveau** : les terrasses vont maintenant aussi sur les pentes et les bosses (`bon_` : jusqu'à 2,4 m à creuser ou remblayer ; les murets sont
+    alors plus hauts, de 1 à 3 m) ; il ne reste que les vraies falaises. **1 641 m² en terrasses sur 3 930 m² libres** (729 avant) ; le reste : les bords des
+    chemins et des maisons, les petits bouts isolés, le jardin du moulin.
+  - la zone de l'image des combats est un peu plus large (x 248–440, y > 490) : une jardinière entrait au bord de l'image ; **la vue de la caméra des combats
+    est identique au pixel près**.
+- **Vérifié** : 61 chemins, tout dans les règles sauf l'escalier du temple (à part) ; rien en travers ; 60 chemins d'entrée, tous bons. Le .glb fait 42 Mo.
+  Images : `essais-peinture/Jardinieres et terrasses - vues.jpg`.
+- **Franchement** : le long des escaliers, les demi-jardinières en marches font un peu « créneaux de château » ; et là où la pente était forte, les murets des
+  terrasses montent à 2 ou 3 m, comme des remparts. À montrer à Romain.
+
+## Les bornes à cristal et les terrasses (11 décembre, 8 h 17 → 8 h 50)
 - **Romain, à la voix** : (8 h 17) **« au bord de tes routes… on va établir la règle que tu vas mettre un petit pylône avec un joli cristal, un peu comme sur la
   photo de référence… un petit piquet le long des routes, tous les 5 mètres »** ; (8 h 19) **« tu n'as qu'à mettre des petits ronds de toutes les couleurs »**
   (pour les fleurs), structurer toutes les zones vides en terrasses avec des petits murets ; **« pour pas que tu mettes des terrasses n'importe comment, n'importe

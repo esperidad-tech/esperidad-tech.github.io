@@ -1225,7 +1225,7 @@ if TERRASSES_PARTOUT:
         return (slice(y0, y1), slice(x0, x1)) if x1 > x0 and y1 > y0 else None
     for p_ in PATHS:
         sl_ = tfen(p_['P'], p_['w'] / 2 + 4)
-        if sl_: TOCC[sl_] |= dist_poly([tuple(q) for q in p_['P']], TFX[sl_], TFY[sl_]) < p_['w'] / 2 + 2.6
+        if sl_: TOCC[sl_] |= dist_poly([tuple(q) for q in p_['P']], TFX[sl_], TFY[sl_]) < p_['w'] / 2 + 4.8          # le chemin et ses jardinières
     for a_ in JARDIN_ALLEES:
         sl_ = tfen(a_['P'], 6)
         if sl_: TOCC[sl_] |= dist_poly([tuple(q) for q in a_['P'][::3]], TFX[sl_], TFY[sl_]) < 5.0
@@ -1235,7 +1235,7 @@ if TERRASSES_PARTOUT:
     ci_ = np.clip(np.round((TFX - X0) / ST).astype(int), 0, NX - 1); cj_ = np.clip(np.round((TFY - Y0) / ST).astype(int), 0, NY - 1)
     TOCC |= (MONT_D[cj_, ci_] > 0) | (CAVE_D[cj_, ci_] > 0) | gr_dans(TFX, TFY)
     TOCC |= (TFX >= JARDIN_ZONE[0]) & (TFX <= JARDIN_ZONE[2]) & (TFY >= JARDIN_ZONE[1]) & (TFY <= JARDIN_ZONE[3])
-    TOCC |= (TFX > 262) & (TFX < 428) & (TFY > 495)                      # l'image des combats
+    TOCC |= (TFX > 248) & (TFX < 440) & (TFY > 490)                      # l'image des combats (avec une marge)
     TOCC |= (TFX < 4) | (TFY < 4) | (TFX > TFW - 5) | (TFY > TFH - 5)
     ZF = ndi_.map_coordinates(Z, [(TFY - Y0) / ST, (TFX - X0) / ST], order=1, mode='nearest')
     # à quel chemin appartient chaque bout de terrain : le plus proche (les grands chemins et escaliers, pas les petits chemins d'entrée)
@@ -1277,7 +1277,8 @@ if TERRASSES_PARTOUT:
     med_ = np.asarray(ndi_.median(ZF, TLAB, idx_)); zmin_ = np.asarray(ndi_.minimum(ZF, TLAB, idx_)); zmax_ = np.asarray(ndi_.maximum(ZF, TLAB, idx_))
     aire_ = np.asarray(ndi_.sum(np.ones_like(ZF), TLAB, idx_))
     sol_ = np.round(med_ / TER_PAS) * TER_PAS
-    bon_ = (aire_ >= 40) & (np.maximum(zmax_ - sol_, sol_ - zmin_) <= 1.3)        # règle 6 : trop raide (plus de 1,3 m à creuser ou à remblayer) : pas de terrasse
+    bon_ = (aire_ >= 40) & (np.maximum(zmax_ - sol_, sol_ - zmin_) <= 2.4)        # Romain, 9 h 04 : « même quand il y a des pentes et des creux, des bosses, ils ont tout mis
+    #                                                                                un peu droit » : on ne laisse que les vraies falaises (plus de 2,4 m à creuser ou remblayer)
     bon_l = np.concatenate([[False], bon_]); sol_l = np.concatenate([[np.nan], sol_])
     TOK = bon_l[TLAB]
     grp_, ng_ = ndi_.label(TOK, structure=np.ones((3, 3)))          # pas de terrasse isolée : un groupe de terrasses fait au moins 24 m² (sinon, des murets tout seuls)
@@ -1292,7 +1293,7 @@ if TERRASSES_PARTOUT:
     wg_ = np.where(dedans_, TWF[gj_, gi_], 0.0); fg_ = np.where(dedans_, np.nan_to_num(TFL[gj_, gi_]), 0.0)
     Z = Z + wg_ * (fg_ - Z)
     _a = SX * SX
-    cf_ = np.maximum(zmax_ - sol_, sol_ - zmin_); print('   cases refusees : petites', int((aire_ < 40).sum()), '; trop raides', int(((aire_ >= 40) & (cf_ > 1.3)).sum()), '; ecart (quantiles) :', [round(float(v), 2) for v in np.quantile(cf_[aire_ >= 40], [0.25, 0.5, 0.75, 0.9])], '; aire refusee raide', int(aire_[(aire_ >= 40) & (cf_ > 1.3)].sum() * SX * SX), 'm2')
+    cf_ = np.maximum(zmax_ - sol_, sol_ - zmin_); print('   cases refusees : petites', int((aire_ < 40).sum()), '; trop raides', int(((aire_ >= 40) & (cf_ > 2.4)).sum()), '; ecart (quantiles) :', [round(float(v), 2) for v in np.quantile(cf_[aire_ >= 40], [0.25, 0.5, 0.75, 0.9])], '; aire refusee raide', int(aire_[(aire_ >= 40) & (cf_ > 2.4)].sum() * SX * SX), 'm2')
     bb_ = (cles_ // 1024) % 8; print('   par bande (acceptees/total) :', [(int((bon_ & (bb_ == q)).sum()), int((bb_ == q).sum())) for q in range(6)])
     print('les terrasses :', int(bon_.sum()), 'cases sur', len(cles_), ';', int((TWF > 0.95).sum() * _a), 'm2 taillés sur', int((~TOCC).sum() * _a), 'm2 libres')
 
@@ -1461,6 +1462,7 @@ B_JTRO = Batch('Jardins : troncs', M['tronc'], C_JAR)
 B_RANG = Batch('Jardins : rangees des pentes', M['rangee'], C_JAR)
 B_BCRI = Batch('Bornes : cristaux', M['lant'], C_JAR)
 B_MURET = Batch('Terrasses : murets', M['muret'], C_JAR)
+M['terre'] = mat('terre des jardinieres', (0.36, 0.25, 0.15)); B_TERRE = Batch('Jardinieres : terre', M['terre'], C_JAR)
 B_TFL = [Batch('Terrasses : fleurs ' + nom_c, M['ter_' + nom_c], C_JAR) for nom_c, col_c in TER_COULEURS]
 B_TMA = [Batch('Terrasses : massifs ' + nom_c, M['ter_' + nom_c], C_JAR) for nom_c, col_c in TER_COULEURS]
 def _ico(n_):
@@ -2558,7 +2560,7 @@ if JARDINS_PARTOUT:
         if sl_ is not None: ALLEE_D[sl_] = np.minimum(ALLEE_D[sl_], d_)
     VOCC |= (CHEM_D < 0.4) | (RUIS_D < 4.5) | (ALLEE_D < 3.2)
     for (cx_, cy_, a_) in ETALS: VOCC |= np.hypot(OGX - cx_, OGY - cy_) < 8.0
-    VOCC |= (OGX > 262) & (OGX < 428) & (OGY > 495)                     # ce que voit l'image des combats : on n'y touche pas
+    VOCC |= (OGX > 248) & (OGX < 440) & (OGY > 490)                     # ce que voit l'image des combats : on n'y touche pas
     FOCC = np.zeros(OGX.shape, bool)                                     # ce que les jardins ont déjà pris
     def pris(cx, cy, r):
         i0, i1, j0, j1 = int(cx - r), int(cx + r) + 1, int(cy - r), int(cy + r) + 1
@@ -2609,7 +2611,7 @@ if JARDINS_PARTOUT:
             i_ = min(int(np.searchsorted(S1, s0)), len(pts) - 1); i0_ = max(i_ - 1, 0)
             tx_, ty_ = pts[i_, 0] - pts[i0_, 0], pts[i_, 1] - pts[i0_, 1]; tn_ = math.hypot(tx_, ty_) + 1e-9; tx_, ty_ = tx_ / tn_, ty_ / tn_
             for cote in (-1, 1):
-                x, y = x0_ - ty_ * (W / 2 + 1.5) * cote, y0_ + tx_ * (W / 2 + 1.5) * cote
+                x, y = x0_ - ty_ * (W / 2 + 2.4) * cote, y0_ + tx_ * (W / 2 + 2.4) * cote          # dans l'alignement des jardinières
                 if pris(x, y, 1.0): continue
                 zs_ = h1(x, y)
                 if not (-1.0 < zs_ - h0_ < 0.3): continue
@@ -2658,51 +2660,62 @@ if JARDINS_PARTOUT:
                             B_MURET.box(x, y, 1.9, 2.2, zb_ - 0.15, zh_ + 0.12, ang); B_MURET.box(x, y, 1.9, 2.6, zh_ + 0.12, zh_ + 0.2, ang); nj['murets'] += 1
                         for k in range(i, j + 1): prendre(R_[k][0], R_[k][1], 1.5)
                     i = j + 1
-    # 2. les bordures de fleurs le long des chemins
+    # 2. LES JARDINIÈRES LE LONG DES CHEMINS — Romain, 11 décembre, 9 h 04 : « comme sur l'image de référence… vraiment entourée de petits jardins… même quand il
+    #    y a des pentes et des creux, des bosses, ils ont tout mis un peu droit et ils ont fait en sorte de mettre des petites jardinières un peu partout collées
+    #    aux routes » ; « c'est des tout petits murets avec des petits piliers à chaque bord, et là ils ont mis toute une variété de légumes ». (Elles remplacent
+    #    la lavande et les haies le long des chemins.) La règle : des deux côtés de chaque chemin et escalier, collées au chemin, des jardinières de 1,8 m sur
+    #    0,8 m : un muret de marbre de 40 cm, un petit pilier à chaque coin, de la terre, deux rangs de légumes de deux couleurs (une variété, mais en rangs) ;
+    #    deux jardinières entre deux bornes, de la même couleur de part et d'autre de la borne et des deux côtés du chemin ; une demi-jardinière s'il n'y a
+    #    pas la place ; rien sur les ponts, les places, devant les portes.
+    LEGUMES = [B_TFL[0], B_PARB, B_TFL[4], B_TFL[1], B_PARB, B_TFL[6], B_TFL[3], B_TFL[5]]
+    def jardiniere(x, y, L, z0, zt, ang, coul):
+        c_, s_ = math.cos(ang), math.sin(ang)
+        def P(u, v): return x + u * c_ - v * s_, y + u * s_ + v * c_
+        for (u, v, w_, d_) in ((0, -1.7, L, 0.6), (0, 1.7, L, 0.6), (-L / 2 + 0.3, 0, 0.6, 4.0), (L / 2 - 0.3, 0, 0.6, 4.0)):
+            B_MARB.box(*P(u, v), w_, d_, z0, zt + 0.40, ang)
+        for (u, v) in ((-L / 2 + 0.5, -1.5), (-L / 2 + 0.5, 1.5), (L / 2 - 0.5, -1.5), (L / 2 - 0.5, 1.5)):            # les petits piliers des coins
+            B_MARB.box(*P(u, v), 1.0, 1.0, zt + 0.40, zt + 0.62, ang); B_MARB.box(*P(u, v), 1.2, 1.2, zt + 0.62, zt + 0.68, ang)
+        B_TERRE.box(x, y, L - 1.2, 2.8, z0, zt + 0.30, ang)
+        for r_, v in enumerate((-0.75, 0.75)):                                                                  # deux rangs de légumes
+            Bl = LEGUMES[(2 * coul + r_) % len(LEGUMES)]
+            for u in np.arange(-L / 2 + 1.4, L / 2 - 1.2, 1.3):
+                Bl.cyl(*P(u, v), 0.55, zt + 0.28, zt + 0.46, 8, r_top=0.3)
+        nj['jardinieres'] = nj.get('jardinieres', 0) + 1
     for p_ in PATHS:
         if not p_.get('regle') or p_.get('roche') or 'pieces' not in p_: continue
         pts, hh, W = p_['pts'], p_['h'], p_['w']
         S1 = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(pts[:, 0]), np.diff(pts[:, 1])))]); L1 = S1[-1]
         if L1 < 6: continue
-        ss_ = np.linspace(0, L1, int(L1 / 1.5) + 1); bx = np.interp(ss_, S1, pts[:, 0]); by = np.interp(ss_, S1, pts[:, 1]); bh = np.interp(ss_, S1, hh)
+        ss_ = np.linspace(0, L1, int(L1 / 1.0) + 1); bx = np.interp(ss_, S1, pts[:, 0]); by = np.interp(ss_, S1, pts[:, 1]); bh = np.interp(ss_, S1, hh)
         tx = np.gradient(bx); ty = np.gradient(by); tn = np.hypot(tx, ty) + 1e-9; tx = tx / tn; ty = ty / tn
         Lp = p_['S'][-1]; sauf = [(pc[1], pc[2]) for pc in p_['pieces'] if pc[0] in ('pont', 'place')]; volees = [(pc[1], pc[2]) for pc in p_['pieces'] if pc[0] == 'volee']
         for cote in (-1, 1):
-            cx = bx - ty * (W / 2 + 1.2) * cote; cy = by + tx * (W / 2 + 1.2) * cote; ox = bx - ty * (W / 2 + 2.3) * cote; oy = by + tx * (W / 2 + 2.3) * cote
-            fx = bx - ty * (W / 2 + 6.0) * cote; fy = by + tx * (W / 2 + 6.0) * cote
-            ok = np.zeros(len(ss_), bool); haie_ = np.zeros(len(ss_), bool)
+            cx = bx - ty * (W / 2 + 2.4) * cote; cy = by + tx * (W / 2 + 2.4) * cote; ox = bx - ty * (W / 2 + 4.6) * cote; oy = by + tx * (W / 2 + 4.6) * cote
+            ix_ = bx - ty * (W / 2 + 0.5) * cote; iy_ = by + tx * (W / 2 + 0.5) * cote
+            ok = np.zeros(len(ss_), bool)
             for i in range(len(ss_)):
                 sr_ = ss_[i] * Lp / L1
                 if any(a0 - 1.5 <= sr_ <= a1 + 1.5 for a0, a1 in sauf): continue
-                ix, iy, jx, jy = int(round(cx[i])), int(round(cy[i])), int(round(ox[i])), int(round(oy[i]))
-                if not (0 <= ix < W1_ and 0 <= iy < H1_ and 0 <= jx < W1_ and 0 <= jy < H1_): continue
-                if VOCC[iy, ix] or VOCC[jy, jx] or (FOCC[iy, ix] and not PMASK[iy, ix]): continue
-                if not (-0.45 < HZ1[iy, ix] - bh[i] < 0.2): continue
-                ok[i] = True                                                   # 4. à côté, le sol tombe : une haie basse plutôt que des fleurs (pas le long d'un escalier)
-                haie_[i] = h1(fx[i], fy[i]) < bh[i] - 0.9 and not any(a0 - 1.0 <= sr_ <= a1 + 1.0 for a0, a1 in volees)
-            i = 0
-            while i < len(ok):
-                if not ok[i]: i += 1; continue
-                j = i
-                while j + 1 < len(ok) and ok[j + 1]: j += 1
-                if j - i + 1 >= 5:                                         # pas de bout de bordure de moins d'un mètre
-                    hv_ = haie_[i:j + 1].copy()                            # une haie ou des fleurs par morceaux (pas de va-et-vient) ; une haie fait au moins 4 m
-                    for k in range(len(hv_)):
-                        a_, b_ = max(0, k - 4), min(len(hv_), k + 5); hv_[k] = haie_[i + a_:i + b_].mean() > 0.5
-                    k = 0
-                    while k < len(hv_):
-                        if not hv_[k]: k += 1; continue
-                        m_ = k
-                        while m_ + 1 < len(hv_) and hv_[m_ + 1]: m_ += 1
-                        if m_ - k + 1 < 14: hv_[k:m_ + 1] = False
-                        k = m_ + 1
-                    for k in range(i, j + 1):
-                        if PMASK[int(round(cy[k])), int(round(cx[k]))]: continue
-                        z0 = min(h1(cx[k], cy[k]), bh[k]) - 0.15; ang = math.atan2(ty[k], tx[k])
-                        if hv_[k - i]: B_HAIE.box(cx[k], cy[k], 1.9, 1.6, z0, bh[k] + 0.38, ang); nj['haies'] += 1
-                        else: boule(B_FLEUR, cx[k], cy[k], bh[k] - 0.02, 0.25, 0.75); nj['bordures'] += 1      # une touffe de lavande tous les 30 cm
-                        prendre(cx[k], cy[k], 1.4)
-                i = j + 1
+                pr_ = [(int(round(cx[i])), int(round(cy[i]))), (int(round(ox[i])), int(round(oy[i]))), (int(round(ix_[i])), int(round(iy_[i])))]
+                if any(not (0 <= a < W1_ and 0 <= b < H1_) for a, b in pr_): continue
+                if any(VOCC[b, a] for a, b in pr_[:2]) or any(FOCC[b, a] and not PMASK[b, a] for a, b in pr_): continue
+                if not (-0.9 < HZ1[pr_[0][1], pr_[0][0]] - bh[i] < 0.25): continue
+                ok[i] = True
+            for sj_ in np.arange(6.25, L1 - 2.0, 12.5):
+                coul = int(round((sj_ - 12.5) / 25.0)) + 1000
+                esc_ = any(a0 - 4.5 <= sj_ * Lp / L1 <= a1 + 4.5 for a0, a1 in volees)       # le long d'un escalier : deux demi-jardinières, en marches
+                for (c0_, L_) in ((sj_, 9.0), (sj_ - 2.5, 4.0), (sj_ + 2.5, 4.0)):
+                    if L_ == 9.0: placee_ = False
+                    if (L_ < 9.0 and placee_) or (L_ == 9.0 and esc_): continue
+                    a_, b_ = c0_ - L_ / 2, c0_ + L_ / 2
+                    if a_ < 0 or b_ > L1: continue
+                    sel = (ss_ >= a_ - 0.01) & (ss_ <= b_ + 0.01)
+                    if sel.sum() < 2 or not ok[sel].all(): continue
+                    k_ = int(np.argmin(np.abs(ss_ - c0_))); hm_ = float(np.interp(c0_, ss_, bh))
+                    zg_ = min(min(h1(cx[q], cy[q]) for q in np.nonzero(sel)[0]), float(bh[sel].min()))
+                    jardiniere(cx[k_], cy[k_], L_, zg_ - 0.15, hm_, math.atan2(ty[k_], tx[k_]), coul)
+                    prendre_rect(cx[k_], cy[k_], math.atan2(ty[k_], tx[k_]), L_ / 2 + 0.3, 2.3)
+                    if L_ == 9.0: placee_ = True
     # 3. du moulin à l'amphithéâtre : une allée de petits arbres et de buissons le long des allées du jardin, des buissons le long des ruisseaux
     def dans_zone(x, y): return JARDIN_ZONE[0] <= x <= JARDIN_ZONE[2] and JARDIN_ZONE[1] <= y <= JARDIN_ZONE[3]
     def petit_arbre(x, y):

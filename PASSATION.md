@@ -2,6 +2,10 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**11 décembre, 9 h 40 — LA VILLE D'EN BAS : JARDINIÈRES À PETITS PILIERS LE LONG DES CHEMINS (À LA PLACE DE LA LAVANDE), TERRASSES AUSSI SUR LES PENTES ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les jardinières le long des chemins », à lire en premier).**
+- **Romain (9 h 04)** : « ils ont tout mis un peu droit », « des petites jardinières un peu partout collées aux routes », « des tout petits murets avec des petits piliers à chaque bord… une variété de légumes ». **Fait** : `jardiniere()` et sa boucle (« LES JARDINIÈRES LE LONG DES CHEMINS ») ; bornes à `W/2 + 2.4` ; terrasses jusqu'à 2,4 m de creusement ; zone des combats élargie (248–440 × > 490). Vérifié : règles, vue des combats identique.
+- **À montrer à Romain** : demi-jardinières « en créneaux » le long des escaliers ; murets de 2–3 m sur les fortes pentes.
+
 **11 décembre, 8 h 50 — LA VILLE D'EN BAS : BORNES À CRISTAL LE LONG DES CHEMINS (TOUS LES 5 M) ET TERRASSES À MURETS AVEC FLEURS EN BANDES ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les bornes à cristal et les terrasses », à lire en premier).**
 - **Fait (`maquette3d/build.py`)** : « LES TERRASSES » (avant la scène : `TOCC`, `TPATHS`, `TBD/TBS/TBC/TBP`, `TBAND`, `TSEG`, `TLAB`, `TOK`, `TFL`, `TWF` ; `TER_PAS`, `TER_PROF`, `TER_SEG`) ; dans « LES JARDINS PARTOUT » : les bornes (`BORNES`, `PMASK`), les murets (règle 8, `B_MURET`), les fleurs des terrasses (`B_TFL`, `TER_COULEURS`). Vérifié : tout dans les règles, vue des combats identique.
 - **Question posée à Romain** : avec ses règles, un cinquième seulement du terrain libre devient des terrasses (pentes trop raides ailleurs) ; des murets ressortent comme des dalles là où les terrasses sont petites. Choix : murets plus hauts (1,5 m) sur les pentes raides, adoucir les collines, ou garder. Toujours en attente : la lavande le long des escaliers ; son avis sur l'utilité des bâtiments.
