@@ -10005,6 +10005,11 @@ lance tout de suite »]**
   tombées dans le temple : enlevées ; le bassin miroir. Vérifié : tout dans les règles. **Demandé ensuite, pas fait** : derrière le temple, la roche — « une arche de
   roche naturelle… qui fait la symétrie avec le temple », la caverne qui « se resserre », « la fin de la grotte », à la place du « fouillis de bâtiments » qu'on ne
   visite pas. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Fontaine de la scène… »).
+- **L'arche du fond, la caverne fermée (vers 3 h 20, le 11)** : **[Romain] « derrière le temple, tu mets 2 grands piliers de roche et tu fais venir le dôme sur ces
+  piliers, et après derrière… la grotte se referme ; et après tu englobes la totalité de la ville dans cette roche ; et ensuite on va passer au jardin ».** [Claude] fait :
+  plus de ville au loin ; la paroi de la caverne en roche nue tout autour de la ville ; derrière le temple, deux grands piliers de roche symétriques, une arche de roche
+  et la roche qui la relie à la voûte, puis l'alcôve se referme. Point d'histoire à trancher un jour : la capitale « de la taille de Paris » contre une caverne fermée
+  autour de ce qu'on visite. Prochain chantier : les jardins partout. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« L'arche du fond… »).
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

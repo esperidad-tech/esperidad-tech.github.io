@@ -2,6 +2,10 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**11 décembre, 3 h 50 — LA VILLE D'EN BAS : L'ARCHE DU FOND (DEUX PILIERS DE ROCHE ET UNE ARCHE DERRIÈRE LE TEMPLE), LA CAVERNE FERMÉE TOUT AUTOUR DE LA VILLE, PLUS DE VILLE AU LOIN ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« L'arche du fond… », à lire en premier).**
+- **Fait** : `CAVE`, `cave_dedans`, `CAVE_D`, `ARCHE_P`, « L'ARCHE DU FOND » ; la boucle de la ville au loin ne pose plus rien. Vérifié : tout dans les règles.
+- **Prochain chantier (Romain : « ensuite on va passer au jardin »)** : la végétation partout, avec des règles strictes (bordures le long des chemins, massifs sur les terrasses, grands arbres repères), pour que le peintre ne l'invente pas d'une vue à l'autre. Toujours en attente : son avis sur l'utilité des bâtiments.
+
 **11 décembre, 3 h 40 — LA VILLE D'EN BAS : FONTAINE DERRIÈRE LA SCÈNE (CASCADES JUSQU'AU LAC), ESCALIERS DE LA SCÈNE REFAITS (ARRÊT `aS`), THERMES POSÉS ET RELIÉS À LA SCÈNE, ENTRÉE DU TEMPLE DÉGAGÉE, BASSIN MIROIR DE L'OBSERVATOIRE ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Fontaine de la scène… », à lire en premier).**
 - **Attention (bug trouvé)** : dans `build.py`, `zt` (hauteur des thermes) est réutilisé par d'autres calculs ; le dessin des thermes reprend `LV['thermes']`.
 - **Prochain chantier demandé (2 h 58)** : derrière le temple, la paroi de la caverne avec une arche de roche naturelle symétrique au temple, la caverne qui se resserre et finit là, à la place des boîtes du décor lointain. Toujours en attente : avis sur l'utilité des bâtiments ; en tout dernier, la végétation partout.

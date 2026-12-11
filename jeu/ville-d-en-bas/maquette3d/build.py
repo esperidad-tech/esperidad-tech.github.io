@@ -204,6 +204,26 @@ MONT_BASE = np.maximum(Z, BELV_Z - 0.55 * d_belv)
 Z = np.where(MONT_D > 0, np.minimum(MONT_BASE + np.minimum(0.55 * MONT_D, 48.0) * (1 + 0.05 * np.sin(GX * 0.05 + GY * 0.04) + 0.03 * np.sin(GX * 0.11 - GY * 0.08)), 66.0), Z)
 def mont_d(x, y): return float(MONT_D[min(max(int(round((y - Y0) / ST)), 0), NY - 1), min(max(int(round((x - X0) / ST)), 0), NX - 1)])
 
+# ---------- LA CAVERNE SE REFERME AUTOUR DE LA VILLE — Romain, 11 décembre, 2 h 58 – 3 h 07, à la voix : derrière le temple, « il y a plus trop de ville, c'est la
+# grotte, la fin de la grotte » ; « une sorte d'arche de roche naturelle, une arche qui fait bien la symétrie avec le temple, qui passe derrière » ; « tout l'arrière du
+# temple, il faut prolonger le caillou pour que ce soit la fin de la grotte », « dans les parois de la grotte », « parce qu'il y a tous les bâtiments qu'on peut pas
+# visiter, le fouillis de bâtiments » ; « derrière le temple, tu mets 2 grands piliers de roche et tu fais venir le dôme sur ces piliers de roche, et après derrière ça
+# vient se terminer, la grotte se referme ; et après tu englobes la totalité de la ville dans cette roche ». Donc : plus de « ville au loin » ; tout autour de la ville,
+# la paroi de la caverne (roche nue, comme la montagne du belvédère) monte jusqu'à la voûte ; derrière le temple, une alcôve où se dressent deux grands piliers de
+# roche, symétriques par rapport au temple, sur lesquels la voûte descend en arche (« L'ARCHE DU FOND », plus bas) ; puis l'alcôve se referme.
+CAVE = [(-60, -140), (740, -140), (740, 0), (672, 60), (672, 690), (505, 690), (495, 742), (438, 750), (428, 812), (262, 812), (252, 750), (232, 742), (222, 690),
+        (8, 690), (8, 60), (-60, 0)]
+def cave_dedans(X, Y):
+    """vrai pour les points dans la caverne (à l'intérieur de CAVE) ; au nord, c'est la montagne du belvédère qui ferme"""
+    X = np.asarray(X, dtype=float); Y = np.asarray(Y, dtype=float); ins = np.zeros(X.shape, bool)
+    for (a, b), (c, d) in zip(CAVE, CAVE[1:] + CAVE[:1]):
+        if b == d: continue
+        ins ^= ((b > Y) != (d > Y)) & (X < a + (Y - b) * (c - a) / (d - b))
+    return ins
+CAVE_D = np.where(cave_dedans(GX, GY), 0.0, dist_poly(CAVE + CAVE[:1], GX, GY))       # à combien d'unités on est entré dans la paroi
+Z = np.where(CAVE_D > 0, np.minimum(Z + np.minimum(0.55 * CAVE_D, 60.0) * (1 + 0.05 * np.sin(GX * 0.05 + GY * 0.04) + 0.03 * np.sin(GX * 0.11 - GY * 0.08)), 68.0), Z)
+ARCHE_P = [(290.0, 772.0), (400.0, 772.0)]          # les deux grands piliers de roche derrière le temple (le temple est centré sur x = 345)
+
 # ---------- arrêts et niveaux des places ----------
 SP = D['stops']
 def off_stream(x, y):
@@ -722,6 +742,8 @@ lab_rect(554, 32, 652, 86, 2000); lab_rect(30, 150, 70, 228, 2001); lab_disc(615
 lab_disc(509, 184, OBS_R + 1, 2003); lab_disc(172, 298, 11.5, 2004); lab_rect(128, 568.5, 186, 616.5, 2005); lab_disc(588, 368, 7, 2006)      # l'observatoire, le kiosque, le lavoir, l'entrée du dédale
 LAB[gr_dans(LGX, LGY, boyau=False)] = -1           # la grande grotte (et le dessus de la colline qui la couvre) : rien de posé (au-dessus du boyau, si : la roche y est épaisse)
 LAB[mont_dedans(LGX, LGY)] = -1                     # la montagne derrière le belvédère : rien dessus
+LAB[~cave_dedans(LGX, LGY)] = -1                    # la paroi de la caverne, tout autour : rien dessus
+for (px_, py_) in ARCHE_P: lab_disc(px_, py_, 20, -1)
 LAB_PLACE = (LAB != 0) & ~LAB_BORD                 # tout ce qui est construit ou réservé (places, grands bâtiments, tour, piliers...) : aucune parcelle à cheval dessus
 def lot_masque(L_, m=0.5):
     x, y, a = L_[:3]; c, s = math.cos(a), math.sin(a); u = (LGX - x) * c + (LGY - y) * s; w_ = -(LGX - x) * s + (LGY - y) * c
@@ -1362,6 +1384,7 @@ def grid_mesh(name, Zg, collection):
     z00, z01, z10, z11 = Zg[:-1, :-1], Zg[:-1, 1:], Zg[1:, :-1], Zg[1:, 1:]
     rise = np.maximum(np.maximum(np.abs(z00 - z01), np.abs(z00 - z10)), np.maximum(np.abs(z11 - z01), np.abs(z11 - z10))) / (ST * SX)
     mont = (MONT_D[:-1, :-1] > 0) | (MONT_D[:-1, 1:] > 0) | (MONT_D[1:, :-1] > 0) | (MONT_D[1:, 1:] > 0)
+    mont = mont | (CAVE_D[:-1, :-1] > 0) | (CAVE_D[:-1, 1:] > 0) | (CAVE_D[1:, :-1] > 0) | (CAVE_D[1:, 1:] > 0)          # la paroi de la caverne, tout autour
     if 'GR_DANS' in globals(): mont = mont | GR_DANS[:-1, :-1] | GR_DANS[:-1, 1:] | GR_DANS[1:, :-1] | GR_DANS[1:, 1:]          # la grande grotte : sol et parois de roche nue          # la paroi nue de la montagne du belvédère
     idx_ = np.where(mont, 2, (rise > 0.7).astype(np.int32))
     if 'GR_NOIR' in globals():                     # le fond du boyau de la grotte : de plus en plus sombre, jusqu'au noir
@@ -2134,8 +2157,35 @@ def giant_pillar(name, px, py, lit, collection):
         a = k * math.pi / 3
         if CRISTAUX: spike(name + (' cristal allume' if lit else ' cristal eteint'), X + math.cos(a) * 3.6, Y + math.sin(a) * 3.6, z + 7.5, 0.55, 3.2, M['allume'] if lit else M['pilier'], collection, tilt=(math.sin(a) * 0.5, -math.cos(a) * 0.5))
 for i, (px, py, lit) in enumerate(D['pillars']): giant_pillar(f'Pilier de la voute {i+1}', px, py, lit, C_BAT)
-for i, (px, py) in enumerate([(-120, 120), (-150, 480), (100, -140), (420, -170), (800, 60), (830, 420), (780, 760), (380, 860), (60, 840), (-190, 760), (232, 800), (462, 800)]):
-    if mont_d(px, py) <= 0: giant_pillar(f'Pilier de la voute au loin {i+1}', px, py, False, C_LOIN)
+# (plus de piliers « au loin » : la caverne se referme autour de la ville)
+# L'ARCHE DU FOND : derrière le temple, deux grands piliers de roche nue (5,6 m de large en bas, qui s'évasent en haut), et la voûte qui descend sur eux en arche :
+# une bande de roche en demi-cercle d'un pilier à l'autre (22 m d'écartement), et la roche qui la relie à la voûte ; derrière, l'alcôve se referme.
+B_ROC = Batch("L'arche du fond : piliers et arche de roche", M['paroi'], C_TER)
+z_pied = max(hz(*ARCHE_P[0]), hz(*ARCHE_P[1])) - 1.0; z_naiss = 44.0; R_arc = (ARCHE_P[1][0] - ARCHE_P[0][0]) / 2.0; xc_arc = (ARCHE_P[0][0] + ARCHE_P[1][0]) / 2.0; y_arc = ARCHE_P[0][1]
+for (px_, py_) in ARCHE_P:
+    B_ROC.cyl(px_, py_, 14.0, z_pied, z_naiss - 8.0, 11, r_top=15.5); B_ROC.cyl(px_, py_, 15.5, z_naiss - 8.0, z_naiss + 2.0, 11, r_top=24.0)
+    B_ROC.cyl(px_ + 3.0, py_ + 5.0, 9.0, z_pied, z_naiss - 14.0, 7, r_top=6.0)                       # un contrefort, pour que ça ne fasse pas une colonne trop lisse
+vs_a, fs_a = [], []; NA = 18; ep_ = 12.0; prof_ = 30.0                                                  # l'arche : épaisseur 2,4 m, profondeur 6 m
+for k_ in range(NA + 1):
+    th = math.pi * k_ / NA; cx_ = xc_arc + (R_arc - 6.0) * math.cos(th)
+    for (rr, yy) in ((R_arc - 6.0, y_arc - prof_ / 2), (R_arc - 6.0 + ep_, y_arc - prof_ / 2), (R_arc - 6.0 + ep_, y_arc + prof_ / 2), (R_arc - 6.0, y_arc + prof_ / 2)):
+        vs_a.append((wx(xc_arc + rr * math.cos(th)), wy(yy), z_naiss + rr * SX * math.sin(th) * 0.9))
+for k_ in range(NA):
+    a0_, a1_ = 4 * k_, 4 * (k_ + 1)
+    for q_ in range(4): fs_a.append((a0_ + q_, a0_ + (q_ + 1) % 4, a1_ + (q_ + 1) % 4, a1_ + q_))
+add_mesh("L'arche du fond (la voute qui descend sur les piliers)", vs_a, fs_a, M['paroi'], C_TER)
+z_cle = z_naiss + (R_arc - 6.0 + ep_) * SX * 0.9
+# la roche entre l'arche et la voûte (la voûte « vient sur les piliers »), et de chaque côté la paroi qui rejoint les piliers : des masses de roche irrégulières
+# (des cônes renversés qui pendent de la voûte, comme une draperie de pierre), pas des blocs taillés
+rroc = random.Random(29)
+for k_ in range(15):
+    u_ = -R_arc - 30.0 + (2 * R_arc + 60.0) * k_ / 14.0; bas_ = z_cle - 1.0 + 2.5 * abs(u_) / R_arc + rroc.uniform(-1.0, 1.5)
+    if abs(u_) > R_arc - 4.0: bas_ = min(bas_, z_naiss - 6.0 + rroc.uniform(-3.0, 2.0))
+    B_ROC.cyl(xc_arc + u_ + rroc.uniform(-3, 3), y_arc + rroc.uniform(-6, 10), rroc.uniform(4.0, 7.0), bas_, 72.0, 7, r_top=rroc.uniform(16.0, 22.0))
+for (px_, py_) in ARCHE_P:                                                                                # des bosses sur les piliers, pour qu'ils aient l'air de roche
+    for k_ in range(4):
+        a_ = rroc.uniform(0, 2 * math.pi); zz_ = rroc.uniform(z_pied + 4, z_naiss - 6)
+        B_ROC.cyl(px_ + math.cos(a_) * 11.0, py_ + math.sin(a_) * 11.0, rroc.uniform(4.0, 6.5), zz_ - rroc.uniform(4, 8), zz_ + rroc.uniform(4, 8), 6, r_top=rroc.uniform(2.0, 4.0))
 rngc = random.Random(11)
 if CRISTAUX_PLAFOND: cluster_down('Cristal geant du plafond (centre)', -4.0, -6.0, 30.0, C_VOUTE)
 for k in range(34):
@@ -2299,7 +2349,7 @@ print('sol libre meuble :', cnt)
 
 # ---------- ville au loin (hors du quartier visité) : des boîtes, des dômes, des tours ----------
 rng = random.Random(3); n = 0
-for gy in range(-228, 930, 33):
+for gy in (range(-228, 930, 33) if False else ()):          # plus de ville au loin : la caverne se referme autour de la ville (Romain, 3 h 07)
     for gx in range(-228, 910, 37):
         x = gx + rng.uniform(-9, 9); y = gy + rng.uniform(-8, 8)
         if 6 < x < 674 and 10 < y < 690: continue

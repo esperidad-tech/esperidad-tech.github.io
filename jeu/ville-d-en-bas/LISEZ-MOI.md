@@ -89,7 +89,22 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Fontaine de la scène, escaliers de la scène, thermes, entrée du temple, bassin miroir (11 décembre, vers 3 h 40) — À LIRE EN PREMIER
+## L'arche du fond et la caverne qui se referme autour de la ville (11 décembre, vers 3 h 20) — À LIRE EN PREMIER
+- **Romain, à la voix (2 h 58 – 3 h 07)** : derrière le temple, **« il y a plus trop de ville, c'est la grotte, la fin de la grotte »** ; **« une sorte d'arche de roche
+  naturelle, une arche qui fait bien la symétrie avec le temple, qui passe derrière »** ; **« tout l'arrière du temple, il faut prolonger le caillou… dans les parois de la
+  grotte… parce qu'il y a tous les bâtiments qu'on peut pas visiter, le fouillis de bâtiments »** ; **« derrière le temple, tu mets 2 grands piliers de roche et tu fais
+  venir le dôme sur ces piliers de roche, et après derrière ça vient se terminer, la grotte se referme ; et après tu englobes la totalité de la ville dans cette
+  roche ; et ensuite on va passer au jardin »**.
+- **Fait (`build.py`, « LA CAVERNE SE REFERME AUTOUR DE LA VILLE », « L'ARCHE DU FOND »)** : plus de « ville au loin » (les boîtes du fond et les piliers lointains) ;
+  tout autour de la ville, la paroi de la caverne en roche nue monte jusqu'à la voûte (`CAVE`, `cave_dedans`, `CAVE_D`, comme la montagne du belvédère) ; derrière le
+  temple, une alcôve avec deux grands piliers de roche, symétriques par rapport au temple (22 m d'écartement), une arche de roche de l'un à l'autre et des masses de
+  roche qui la relient à la voûte ; derrière, l'alcôve se referme.
+- **Franchement** : l'histoire de fond dit que la cité était « une capitale de la taille de Paris » ; avec la caverne fermée, la ville qu'on visite est toute la ville
+  (ou un quartier fermé de la capitale) — à trancher un jour dans la Bible, sans urgence.
+- **Vérifié** : chemins et entrées inchangés, tout dans les règles. Images : `essais-peinture/Arche du fond et caverne fermee - vues.jpg`.
+- **Ensuite (Romain)** : « on va passer au jardin » — la végétation partout, avec des règles strictes.
+
+## Fontaine de la scène, escaliers de la scène, thermes, entrée du temple, bassin miroir (11 décembre, vers 3 h 40)
 - **Romain, à la voix (2 h – 2 h 59)** : **« derrière la scène, une grosse fontaine… elle part d'un côté sous l'escalier comme tu as fait et de l'autre elle peut se
   déverser dans le lac… des petites cascades »** ; **« l'eau qui vient du lac, qu'on voie bien la liaison jusqu'au ruisseau »** ; **« l'escalier qui mène à la scène,
   c'est un peu bizarre… enlever cet escalier-là »**, **« un escalier sur le côté de la scène… entre la scène et le bâtiment… qui rejoint l'autre escalier qui monte
