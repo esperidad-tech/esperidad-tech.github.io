@@ -10039,6 +10039,17 @@ lance tout de suite »]**
   (pas sous les colonnades ni devant les portiques, les portes, les chemins), à plat, coupées en deux gradins sur la pente ; rien là où c'est trop raide.
   **Puis** : [Romain] **« des petits étals avec plein de fruits… un peu partout » ; « au bord des routes »** → fait : 22 petits étals à toile au bord des routes
   (au plus un tous les 10 m de chaque côté, en quinconce, là où c'est plat et libre), des fruits sur le comptoir de tous les étals.
+  **Puis (9 h 54 – 9 h 57)** : [Romain, sur les jardinières] **« c'est pas des jardinières, c'est des grands parterres » ; « il faudrait les agrandir » ; « ça
+  fait vraiment créneau de château… elles se touchent pas forcément… c'est pas très joli » ; « je préfère que tu modifies le sol plutôt que tu adaptes les
+  jardinières… les gens modifient leur terrain pour poser des grands parterres » ; « les petits murets, tu regardes l'image de référence… des fois, c'est juste
+  des petits trottoirs »** → fait : toutes les jardinières remplacées par de grands parterres, et le sol taillé dessous. Le long de chaque chemin et escalier,
+  de borne en borne, un parterre d'un seul tenant (4,2 m de long, 1,8 m de profondeur, ou 1,2 m / 0,8 m faute de place), bordé d'un petit trottoir de marbre,
+  pleins de rangs de légumes et de fleurs ; il suit le chemin : à plat le long d'un palier, en pente régulière le long d'une volée (jamais en marches) ; là
+  où le sol derrière est plus bas, son bord descend jusqu'au sol en petit muret blanc. Contre les façades, un parterre à plat à la hauteur de la maison,
+  bordé d'un petit muret à piliers, qui en fait le tour. 161 parterres le long des chemins, 109 contre les façades, 12 étals des routes, 219 bornes. Vue des
+  combats identique au pixel près (un bout de muret de terrasse qui s'y voyait au fond est enlevé). [Claude, franchement] les parterres le long des escaliers
+  sont en pente : si Romain les veut à plat, il faudra des terrasses à côté des escaliers ; moins d'étals qu'avant (12 contre 22) : ils prennent la place d'un
+  parterre et veulent un sol presque plat.
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

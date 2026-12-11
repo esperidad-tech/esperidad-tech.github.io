@@ -2,6 +2,11 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**11 décembre, 10 h 40 — LA VILLE D'EN BAS : GRANDS PARTERRES, LE SOL TAILLÉ DESSOUS ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les grands parterres », à lire en premier).**
+- **Fait** : bloc « LES GRANDS PARTERRES » avant les terrasses (`PARTERRES`, `BORNES_PREVUES`, `ETALS_PREVUS`, `PZONE`, `MAISON_SGN`, `Batch.pente`) ; les jardinières en marches sont enlevées. 161 parterres le long des chemins (de borne en borne, ils suivent le chemin, en pente le long des volées), 109 contre les façades, 12 étals des routes. Vérifié : règles, vue des combats identique au pixel près (zone des combats élargie à x 200–470, y > 470).
+- **En attente de Romain** : son avis sur les parterres en pente le long des escaliers (ou des terrasses à plat à côté) ; les murets hauts des terrasses sur les pentes ; l'utilité des bâtiments.
+- **Attention** : les heures des entrées ci-dessous (10 h 40, 11 h 10) étaient fausses : elles ont été faites avant 9 h 54.
+
 **11 décembre, 11 h 10 — LA VILLE D'EN BAS : ÉTALS AU BORD DES ROUTES ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les étals au bord des routes », à lire en premier).**
 - **Fait** : règle 1 ter (`petit_etal`, `OCC_E`, avant les jardinières des chemins) ; des fruits sur le comptoir de `etal_pose`. 22 étals au bord des routes. Vérifié : règles, vue des combats identique.
 - **En attente de Romain** : jardinières des escaliers (en marches, « créneaux », ou les enlever) ; son avis sur les terrasses (murets hauts sur les pentes) ; l'utilité des bâtiments.

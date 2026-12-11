@@ -1196,6 +1196,239 @@ for k_ in range(4):
     m2_ = (np.hypot(GX - bx, GY - by) < 7.5) & ~m_
     Z = np.where(m2_, np.minimum(Z, bz + 0.6), Z)
 
+# ---------- LES GRANDS PARTERRES — Romain, 11 décembre, 9 h 54 – 9 h 57 : « c'est pas des jardinières, c'est des grands parterres » ; « je veux que ce soit
+# comme sur l'image de référence… tes petites jardinières, il faudrait les agrandir… plus grandes » ; « là, ça fait vraiment créneau de château, et en plus elles
+# se touchent pas forcément… il y en a plein, c'est pas très joli » ; « je préfère que tu modifies le sol plutôt que tu adaptes les jardinières… les gens, ils
+# modifient leur terrain pour poser des grands parterres, plutôt que de construire des bacs qui s'adaptent au terrain » ; « les petits murets, tu regardes
+# l'image de référence… des fois, c'est juste des petits trottoirs ».
+# Ici, avant les terrasses, on décide où vont les parterres, les bornes à cristal et les étals des routes, et on TAILLE LE SOL dessous ; ils sont dessinés plus
+# bas (« LES JARDINS PARTOUT »). La règle :
+#   1. le long de chaque chemin et de chaque escalier, des deux côtés, de borne en borne : un grand parterre collé au chemin (à 8 cm), d'un seul tenant entre
+#      deux bornes (4,2 m) ; les parterres se suivent, la borne entre les deux ; 1,8 m de profondeur (1,2 m ou 0,8 m là où il n'y a pas la place) ;
+#   2. le sol est taillé sous le parterre, au niveau du chemin : le parterre suit le chemin (à plat le long d'un palier, en pente régulière le long d'une
+#      volée : jamais en marches) ; derrière, si le sol est plus bas, le bord descend jusqu'à lui en petit muret ; s'il est plus haut, un talus ;
+#   3. rien sur un pont, une place, ni là où il faudrait creuser ou remblayer plus de 1,5 m ;
+#   4. le bord : un petit trottoir de marbre (16 cm de large, 10 cm au-dessus du chemin), un petit pilier aux coins (pas là où il y a une borne) ;
+#   5. contre les façades des maisons et des grands bâtiments (pas sous une colonnade, un portique) : un parterre de 1,2 m, à plat, à la hauteur de la maison,
+#      bordé d'un petit muret (40 cm) avec un pilier aux coins ; il fait le tour de la maison, il s'arrête aux portes, aux chemins, aux voisins ;
+#   6. un étal des routes de temps en temps, entre deux bornes, à la place d'un parterre (pas plus d'un tous les 10 m de chaque côté), là où le chemin ne
+#      monte pas de plus de 80 cm sur 2 m ;
+#   7. rien dans ce que voit l'image des combats, avec une bonne marge (x 200 à 470, y > 470).
+GRANDS_PARTERRES = True
+PRT_DS, PRT_DF = (9.0, 6.0, 4.0), 6.0     # profondeur d'un parterre le long d'un chemin (la plus grande qui tient), contre une façade (unités)
+PARTERRES = []; BORNES_PREVUES = []; ETALS_PREVUS = []; MAISON_SGN = {}; BAT_COTE_PREVU = {}
+JARDIN_REPERES = [("l'arbre de la Fonderie", 276, 101), ("l'arbre de l'Amphitheatre", 216, 181), ("l'arbre de l'Observatoire", 483, 130),
+                  ("l'arbre du Parc", 113, 329), ("l'arbre du Moulin", 297, 293), ("l'arbre du Canal", 438, 319), ("l'arbre de l'Etoile", 494, 418),
+                  ("l'arbre de la Serre", 170, 543)]
+# le côté de la colonnade de chaque maison (comme au moment de la dessiner, plus bas, mais AVANT de tailler le sol : la maison la garde)
+for k_, L_ in enumerate(LOTS):
+    if L_[3] != 'maison': continue
+    x, y, a = L_[0], L_[1], L_[2]; rr_ = random.Random(k_ * 97 + 13); rr_.choice([3.2, 3.6, 4.0, 4.6, 5.2]); vv_ = rr_.random()
+    if 0.34 <= vv_ < 0.60: rr_.random()
+    elif 0.60 <= vv_ < 0.80: rr_.choice([-1, 1]); rr_.choice([-1, 1])
+    ent_ = ENT_LOT.get(k_); seule_ = sum(1 for q in BLOC.values() if q == BLOC.get(k_)) <= 1
+    if not (rr_.random() < 0.62 and (seule_ or (ent_ and ent_[0] in (0, 1)))): MAISON_SGN[k_] = 0; continue
+    c_, s_ = math.cos(a), math.sin(a); sg_ = 1 if hz(x - 15 * s_, y + 15 * c_) <= hz(x + 15 * s_, y - 15 * c_) else -1
+    if ent_ and ent_[0] in (0, 1): sg_ = 1 if ent_[0] == 0 else -1
+    MAISON_SGN[k_] = sg_
+for bb_ in BATS:                                                          # le côté du portique de chaque grand bâtiment (comme building(), plus bas)
+    nom_b, x0, y0, x1, y1 = bb_[:5]; e_ = ENT_BAT.get(nom_b)
+    if e_: BAT_COTE_PREVU[nom_b] = e_[0]
+    elif len(bb_) > 5 and bb_[5]: BAT_COTE_PREVU[nom_b] = bb_[5]
+    else:
+        mids_ = {'n': ((x0 + x1) / 2, y0 - 8), 's': ((x0 + x1) / 2, y1 + 8), 'o': (x0 - 8, (y0 + y1) / 2), 'e': (x1 + 8, (y0 + y1) / 2)}
+        BAT_COTE_PREVU[nom_b] = min(mids_, key=lambda q: float(np.hypot(STOPS[:, 0] - mids_[q][0], STOPS[:, 1] - mids_[q][1]).min()))
+if GRANDS_PARTERRES:
+    from scipy import ndimage as ndi_
+    PFW, PFH = 681, 701
+    PFX, PFY = np.meshgrid(np.arange(PFW, dtype=float), np.arange(PFH, dtype=float))
+    LABp = LAB[:PFH, :PFW]
+    def pfen(P, m):
+        P = np.asarray(P, float); x0 = max(0, int(P[:, 0].min() - m)); x1 = min(PFW, int(P[:, 0].max() + m) + 1)
+        y0 = max(0, int(P[:, 1].min() - m)); y1 = min(PFH, int(P[:, 1].max() + m) + 1)
+        return (slice(y0, y1), slice(x0, x1)) if x1 > x0 and y1 > y0 else None
+    PCHEM = np.full(PFX.shape, 1e9)                                       # distance au bord du chemin le plus proche
+    for p_ in PATHS:
+        sl_ = pfen(p_['P'], p_['w'] / 2 + 30)
+        if sl_: PCHEM[sl_] = np.minimum(PCHEM[sl_], dist_poly([tuple(q) for q in p_['P']], PFX[sl_], PFY[sl_]) - p_['w'] / 2)
+    POCC = (LABp == -1) | ndi_.binary_dilation(LABp >= 1000, iterations=1) | (PCHEM < 0.3)
+    for S_ in D['streams']:
+        sl_ = pfen(S_, 6)
+        if sl_: POCC[sl_] |= dist_poly(S_, PFX[sl_], PFY[sl_]) < 4.5
+    for a_ in JARDIN_ALLEES:
+        sl_ = pfen(a_['P'], 5)
+        if sl_: POCC[sl_] |= dist_poly([tuple(q) for q in a_['P'][::2]], PFX[sl_], PFY[sl_]) < 3.2
+    for (nom_, x, y) in JARDIN_REPERES: POCC |= np.hypot(PFX - x, PFY - y) < 6.5
+    for k_, L_ in enumerate(LOTS):
+        if L_[3] == 'retire': continue
+        c_, s_ = math.cos(L_[2]), math.sin(L_[2]); u = (PFX - L_[0]) * c_ + (PFY - L_[1]) * s_; w_ = -(PFX - L_[0]) * s_ + (PFY - L_[1]) * c_
+        POCC |= (np.abs(u) < 14.5) & (np.abs(w_) < 11.5)
+        sg_ = MAISON_SGN.get(k_)
+        if sg_: POCC |= (np.abs(u) < 13.5) & (w_ * sg_ > 10.5) & (w_ * sg_ < 16.5)          # sous la colonnade
+    for bb_ in BATS:
+        x0, y0, x1, y1 = bb_[1:5]; m_ = {'n': (0, 7.5, 0, 0), 's': (0, 0, 0, 7.5), 'o': (7.5, 0, 0, 0), 'e': (0, 0, 7.5, 0)}.get(BAT_COTE_PREVU.get(bb_[0]), (0, 0, 0, 0))
+        POCC |= (PFX > x0 - 0.5 - m_[0]) & (PFX < x1 + 0.5 + m_[2]) & (PFY > y0 - 0.5 - m_[1]) & (PFY < y1 + 0.5 + m_[3])
+    ci_ = np.clip(np.round((PFX - X0) / ST).astype(int), 0, NX - 1); cj_ = np.clip(np.round((PFY - Y0) / ST).astype(int), 0, NY - 1)
+    POCC |= (MONT_D[cj_, ci_] > 0) | (CAVE_D[cj_, ci_] > 0) | gr_dans(PFX, PFY) | (dc[cj_, ci_] < 14.5)
+    POCC |= (PFX > 200) & (PFX < 470) & (PFY > 470)                      # ce que voit l image des combats, avec une bonne marge (les ombres) : on n y touche pas
+    POCC |= (PFX < 4) | (PFY < 4) | (PFX > PFW - 5) | (PFY > PFH - 5)
+    PNOLEV = POCC.copy()                                                  # là où on ne taille jamais le sol (même pas le talus)
+    PZONE = np.zeros(PFX.shape, bool)                                     # les parterres et leurs abords (pour les terrasses, le reste du jardin)
+    ZPF = ndi_.map_coordinates(Z, [(PFY - Y0) / ST, (PFX - X0) / ST], order=1, mode='nearest')
+    def pocc(x, y):
+        i, j = int(round(x)), int(round(y))
+        return True if not (0 <= i < PFW and 0 <= j < PFH) else bool(POCC[j, i])
+    def zpf(x, y):
+        i, j = min(max(int(round(x)), 0), PFW - 1), min(max(int(round(y)), 0), PFH - 1); return float(ZPF[j, i])
+    def p_rect(cx, cy, ang, hw, hd):
+        r = math.hypot(hw, hd) + 1; i0, i1, j0, j1 = max(0, int(cx - r)), min(PFW, int(cx + r) + 2), max(0, int(cy - r)), min(PFH, int(cy + r) + 2)
+        c_, s_ = math.cos(ang), math.sin(ang); gx_, gy_ = PFX[j0:j1, i0:i1] - cx, PFY[j0:j1, i0:i1] - cy
+        return (slice(j0, j1), slice(i0, i1)), (np.abs(gx_ * c_ + gy_ * s_) <= hw) & (np.abs(-gx_ * s_ + gy_ * c_) <= hd)
+    def p_prendre(cx, cy, ang, hw, hd, zone=2.5):
+        sl_, m_ = p_rect(cx, cy, ang, hw + 1.0, hd + 1.0); POCC[sl_] |= m_
+        sl_, m_ = p_rect(cx, cy, ang, hw + zone, hd + zone); PZONE[sl_] |= m_
+    # 1. les bornes, de chaque côté, tous les 5 m (comme avant), et les parterres de borne en borne
+    PRT_R = dict(pont_place=0, pris=0, raide=0, court=0)
+    for ip_, p_ in enumerate(PATHS):
+        if not p_.get('regle') or p_.get('roche') or 'pieces' not in p_: continue
+        pts, hh, W = p_['pts'], p_['h'], p_['w']
+        S1 = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(pts[:, 0]), np.diff(pts[:, 1])))]); L1 = S1[-1]
+        if L1 < 8: continue
+        Lp = p_['S'][-1]
+        sauf_b = [(pc[1], pc[2]) for pc in p_['pieces'] if pc[0] in ('pont', 'place')]
+        evite_ = [(pc[1], pc[2]) for pc in p_['pieces'] if pc[0] in ('pont', 'place', 'ext')]
+        coudes_ = sorted({pc[k] * L1 / Lp for pc in p_['pieces'] for k in (1, 2)})          # là où le chemin change de pente (bas et haut des volées)
+        ss_ = np.arange(0.0, L1 + 1e-6, 1.0); bx = np.interp(ss_, S1, pts[:, 0]); by = np.interp(ss_, S1, pts[:, 1]); bh = np.interp(ss_, S1, hh)
+        tx = np.gradient(bx); ty = np.gradient(by); tn = np.hypot(tx, ty) + 1e-9; tx = tx / tn; ty = ty / tn
+        def hS(s): return float(np.interp(s, S1, hh))
+        for cote in (-1, 1):
+            # les bornes de ce côté
+            bs_ = []
+            for s0 in np.arange(12.5, L1 - 6.0, 25.0):
+                if any(a0 - 2.0 <= s0 * Lp / L1 <= a1 + 2.0 for a0, a1 in sauf_b): continue
+                i_ = int(round(s0)); x, y = bx[i_] - ty[i_] * (W / 2 + 2.4) * cote, by[i_] + tx[i_] * (W / 2 + 2.4) * cote
+                if pocc(x, y) or any(pocc(x + dx_, y + dy_) for dx_, dy_ in ((1, 0), (-1, 0), (0, 1), (0, -1))): continue
+                if any(math.hypot(x - q[0], y - q[1]) < 12.0 for q in BORNES_PREVUES): continue
+                BORNES_PREVUES.append((x, y, ip_, s0, hS(s0), math.atan2(ty[i_], tx[i_]))); bs_.append(s0)
+            # les cases libres le long du chemin : la plus grande profondeur libre (1,8 m, 1,2 m ou 0,8 m), le sol à moins de 1,5 m
+            dep = np.zeros(len(ss_))
+            for i in range(len(ss_)):
+                s = ss_[i]
+                if s < 6.0 or s > L1 - 6.0: continue
+                if any(a0 - 1.2 <= s * Lp / L1 <= a1 + 1.2 for a0, a1 in evite_): PRT_R['pont_place'] += 1; continue
+                if any(abs(s - q) < 1.8 for q in bs_): continue
+                g_ = bh[i] - 0.12
+                for D_ in PRT_DS:
+                    pr_ = [(bx[i] - ty[i] * d_ * cote, by[i] + tx[i] * d_ * cote) for d_ in (W / 2 + 1.2, W / 2 + 0.4 + D_ / 2, W / 2 + D_ - 0.4)]          # (pas trop près du bord : la grille est à 1 unité)
+                    if any(pocc(a, b) for a, b in pr_) or max(abs(zpf(a, b) - g_) for a, b in pr_) > 1.5: continue
+                    dep[i] = D_; break
+                if not dep[i]: PRT_R['pris'] += 1
+            ok = dep >= PRT_DS[0]
+            # les étals : de temps en temps, entre deux bornes, à la place d'un parterre, là où le chemin est presque plat ; un tous les 10 m au plus de chaque
+            # côté, en quinconce (d'un côté les intervalles pairs, de l'autre les impairs)
+            if not p_.get('venelle'):
+                dernier_ = -1e9
+                for kb_, (sa_, sb_) in enumerate(zip(bs_[:-1], bs_[1:])):
+                    if sb_ - sa_ > 26.0: continue
+                    sm_ = (sa_ + sb_) / 2; im_ = int(round(sm_))
+                    if sm_ - dernier_ < 50.0 or not (dep[max(0, im_ - 6):im_ + 7] >= PRT_DS[1]).all() or abs(hS(sm_ + 5) - hS(sm_ - 5)) > 0.8: continue          # (le long d une volée : l étal est sur un petit palier, à la hauteur du milieu)
+                    ang = math.atan2(ty[im_], tx[im_]); off = W / 2 + 3.6; x, y = bx[im_] - ty[im_] * off * cote, by[im_] + tx[im_] * off * cote
+                    sl_, m_ = p_rect(x, y, ang, 4.4, 3.4)
+                    if bool((POCC[sl_] & m_).any()): continue
+                    g_ = hS(sm_) - 0.12; ETALS_PREVUS.append((x, y, ang, cote, g_)); PARTERRES.append(dict(sorte='etal', x=x, y=y, ang=ang, L=10.0, D=7.4, us=[-5.0, 5.0], gs=[g_, g_]))
+                    p_prendre(x, y, ang, 5.0, 3.7); dep[max(0, int(sa_ + 1.8)):int(sb_ - 1.8) + 1] = 0; dernier_ = sm_
+            # les parterres : chaque bout libre, coupé aux bornes, aux tournants (11°), à 26 unités au plus
+            i = 0; n_ = len(dep)
+            while i < n_:
+                if not dep[i]: i += 1; continue
+                j = i; D_ = dep[i]
+                while j + 1 < n_ and dep[j + 1] == D_ and abs(math.atan2(ty[j + 1], tx[j + 1]) - math.atan2(ty[i], tx[i])) < 0.2 and ss_[j + 1] - ss_[i] <= 26.0: j += 1
+                sa_, sb_ = ss_[i] - 0.4, ss_[j] + 0.4; L_ = sb_ - sa_
+                if L_ >= 8.0:
+                    vc_ = W / 2 + 0.4 + D_ / 2
+                    xa, ya = np.interp(sa_, ss_, bx) - np.interp(sa_, ss_, ty) * vc_ * cote, np.interp(sa_, ss_, by) + np.interp(sa_, ss_, tx) * vc_ * cote
+                    xb, yb = np.interp(sb_, ss_, bx) - np.interp(sb_, ss_, ty) * vc_ * cote, np.interp(sb_, ss_, by) + np.interp(sb_, ss_, tx) * vc_ * cote
+                    ang = math.atan2(yb - ya, xb - xa); Lc_ = math.hypot(xb - xa, yb - ya)
+                    borne_a = any(abs(ss_[i] - 1.8 - q) < 1.0 for q in bs_); borne_b = any(abs(ss_[j] + 1.8 - q) < 1.0 for q in bs_)
+                    bps_ = [sa_] + [q for q in coudes_ if sa_ + 0.3 < q < sb_ - 0.3] + [sb_]          # le parterre suit le chemin : à plat le long d'un palier, en pente le long d'une volée
+                    us_ = [(b_ - (sa_ + sb_) / 2) * Lc_ / L_ for b_ in bps_]; gs_ = [hS(b_) - 0.12 for b_ in bps_]
+                    PARTERRES.append(dict(sorte='chemin', x=(xa + xb) / 2, y=(ya + yb) / 2, ang=ang, L=Lc_, D=D_, us=us_, gs=gs_,
+                                          coul=ip_ * 2 + (cote > 0), borne=(borne_a, borne_b), cote=cote))
+                    p_prendre((xa + xb) / 2, (ya + yb) / 2, ang, Lc_ / 2, D_ / 2)
+                else: PRT_R['court'] += 1
+                i = j + 1
+    n_pch = sum(1 for q in PARTERRES if q['sorte'] == 'chemin')
+    LG_ = {}
+    for p_ in PATHS:
+        if not p_.get('regle') or p_.get('roche') or 'pieces' not in p_: continue
+        for pc in p_['pieces']: LG_[pc[0]] = LG_.get(pc[0], 0.0) + (pc[2] - pc[1])
+    print('   longueur des chemins par sorte (unites) :', {k: int(v) for k, v in LG_.items()})
+    # 2. contre les façades : un parterre à plat, à la hauteur de la maison, qui en fait le tour
+    def facade(cx, cy, ang, L, off, g, coul):
+        """une façade : la bande de PRT_DF devant elle (de -L/2 à L/2 le long, de off à off + PRT_DF devant), découpée là où c'est pris"""
+        c_, s_ = math.cos(ang), math.sin(ang); nx_, ny_ = -s_, c_
+        uu_ = np.arange(-L / 2 + 0.5, L / 2 - 0.49, 1.0); ok_ = np.zeros(len(uu_), bool)
+        for i, u in enumerate(uu_):
+            pr_ = [(cx + u * c_ + v * nx_, cy + u * s_ + v * ny_) for v in (off + 1.0, off + PRT_DF / 2, off + PRT_DF - 0.6)]
+            if any(pocc(a, b) for a, b in pr_): continue
+            if max(abs(zpf(a, b) - g) for a, b in pr_) > 1.5: continue
+            ok_[i] = True
+        i = 0
+        while i < len(ok_):
+            if not ok_[i]: i += 1; continue
+            j = i
+            while j + 1 < len(ok_) and ok_[j + 1]: j += 1
+            if j - i + 1 >= 6:
+                um_ = (uu_[i] + uu_[j]) / 2; Lr_ = uu_[j] - uu_[i] + 1.0; vm_ = off + PRT_DF / 2
+                x, y = cx + um_ * c_ + vm_ * nx_, cy + um_ * s_ + vm_ * ny_
+                PARTERRES.append(dict(sorte='facade', x=x, y=y, ang=ang, L=Lr_, D=PRT_DF, us=[-Lr_ / 2, Lr_ / 2], gs=[g, g], coul=coul)); p_prendre(x, y, ang, Lr_ / 2, PRT_DF / 2)
+            i = j + 1
+    TER_Z = {(round(t_[0], 1), round(t_[1], 1)): t_[5] for t_ in TERRASSES}
+    for k_, L_ in enumerate(LOTS):
+        if L_[3] != 'maison': continue
+        x, y, a = L_[0], L_[1], L_[2]; zr_ = TER_Z.get((round(x, 1), round(y, 1)))
+        if zr_ is None: continue
+        g_ = zr_ - 0.25; sg_ = MAISON_SGN.get(k_, 0); c_, s_ = math.cos(a), math.sin(a)
+        for (wsg_, ) in ((1,), (-1,)):                                   # les deux grands côtés (le parterre fait le coin)
+            if sg_ and wsg_ == sg_: continue
+            fx, fy = x - wsg_ * 11.0 * s_, y + wsg_ * 11.0 * c_
+            facade(fx, fy, a if wsg_ > 0 else a + math.pi, 28.0 + 2 * (0.3 + PRT_DF), 0.3, g_, 300 + k_)
+        for usg_ in (1, -1):                                             # les deux petits côtés
+            fx, fy = x + usg_ * 14.0 * c_, y + usg_ * 14.0 * s_
+            facade(fx, fy, a + (-math.pi / 2 if usg_ > 0 else math.pi / 2), 22.0, 0.3, g_, 301 + k_)
+    for ib_, bb_ in enumerate(BATS):
+        nom_b, x0, y0, x1, y1 = bb_[:5]; e_ = ENT_BAT.get(nom_b)
+        if nom_b == 'Serre' or not e_: continue
+        g_ = e_[3] - 0.25; cote_ = BAT_COTE_PREVU.get(nom_b); ext_ = 2 * (0.3 + PRT_DF)
+        for (cs_, fx, fy, ang_, L_) in (('n', (x0 + x1) / 2, y0, math.pi, x1 - x0 + ext_), ('s', (x0 + x1) / 2, y1, 0.0, x1 - x0 + ext_),
+                                        ('o', x0, (y0 + y1) / 2, math.pi / 2, y1 - y0), ('e', x1, (y0 + y1) / 2, -math.pi / 2, y1 - y0)):
+            if cs_ == cote_: continue
+            facade(fx, fy, ang_, L_, 0.3, g_, 500 + ib_)
+    n_pfa = sum(1 for q in PARTERRES if q['sorte'] == 'facade')
+    # 3. le sol taillé sous chaque parterre (et chaque étal) : à son niveau sous lui et 30 cm autour, puis un talus jusqu'au sol d'avant
+    gfi_ = np.clip(np.round(GX).astype(int), 0, PFW - 1); gfj_ = np.clip(np.round(GY).astype(int), 0, PFH - 1)
+    NOLEV_G = np.where((GX >= 0) & (GX < PFW) & (GY >= 0) & (GY < PFH), PNOLEV[gfj_, gfi_], True)
+    FIXE_G = np.zeros(GX.shape, bool)                                     # déjà mis au niveau d'un parterre : un autre ne le touche plus
+    n_tail_ = 0
+    for q in PARTERRES:
+        L_, D_ = q['L'], q['D']; r_ = math.hypot(L_, D_) / 2 + 14
+        i0, i1 = max(0, int((q['x'] - r_ - X0) / ST)), min(NX - 1, int((q['x'] + r_ - X0) / ST) + 1)
+        j0, j1 = max(0, int((q['y'] - r_ - Y0) / ST)), min(NY - 1, int((q['y'] + r_ - Y0) / ST) + 1)
+        gx_, gy_ = GX[j0:j1 + 1, i0:i1 + 1] - q['x'], GY[j0:j1 + 1, i0:i1 + 1] - q['y']; c_, s_ = math.cos(q['ang']), math.sin(q['ang'])
+        u_ = gx_ * c_ + gy_ * s_; v_ = -gx_ * s_ + gy_ * c_
+        cible = np.interp(u_, q['us'], q['gs'])
+        d_ = np.hypot(np.maximum(np.abs(u_) - L_ / 2 - 1.5, 0), np.maximum(np.abs(v_) - D_ / 2 - 1.5, 0))
+        cur = Z[j0:j1 + 1, i0:i1 + 1]; F_ = np.clip(3.0 + 3.0 * np.abs(cur - cible), 3.0, 10.0)
+        w_ = np.clip(1 - d_ / F_, 0, 1) * ~NOLEV_G[j0:j1 + 1, i0:i1 + 1] * ~FIXE_G[j0:j1 + 1, i0:i1 + 1]
+        if q['sorte'] in ('chemin', 'facade'):                            # derrière le parterre, si le sol est plus bas : on n'y touche pas, c'est un muret qui le tient
+            vdos_ = v_ * (q['cote'] if q['sorte'] == 'chemin' else 1.0)
+            w_ = np.where((vdos_ > D_ / 2 + 0.3) & (cur < cible - 0.05), 0.0, w_)
+        Z[j0:j1 + 1, i0:i1 + 1] = cur * (1 - w_) + cible * w_
+        FIXE_G[j0:j1 + 1, i0:i1 + 1] |= (np.abs(u_) <= L_ / 2 + 0.5) & (np.abs(v_) <= D_ / 2 + 0.5) & (w_ > 0.99); n_tail_ += int((w_ > 0.99).sum())
+    if os.environ.get('DUMP_PARTERRES'): json.dump([{k: (v if not isinstance(v, (np.floating, np.integer)) else float(v)) for k, v in q.items()} for q in PARTERRES], open(os.environ['DUMP_PARTERRES'], 'w'), default=float)
+    print('les grands parterres :', n_pch, 'le long des chemins,', n_pfa, 'contre les facades,', len(ETALS_PREVUS), 'etals,', len(BORNES_PREVUES), 'bornes ;',
+          int(n_tail_ * (ST * SX) ** 2), 'm2 de sol mis a niveau ; refus (cases) :', PRT_R)
+
 # ---------- LES TERRASSES — Romain, 11 décembre, à la voix (8 h 19 – 8 h 22) : « on va faire des trucs un peu plus ambitieux » : structurer toutes les zones vides
 # en terrasses avec des petits murets, et y mettre « des petits ronds de toutes les couleurs pour dire qu'il y a des fleurs » ; « pour pas que tu mettes des
 # terrasses n'importe comment, n'importe où, peut-être qu'il faut établir quelques règles » ; puis : « OK, vas-y, fais avec ces règles, on verra bien ». Les règles :
@@ -1240,8 +1473,9 @@ if TERRASSES_PARTOUT:
     ci_ = np.clip(np.round((TFX - X0) / ST).astype(int), 0, NX - 1); cj_ = np.clip(np.round((TFY - Y0) / ST).astype(int), 0, NY - 1)
     TOCC |= (MONT_D[cj_, ci_] > 0) | (CAVE_D[cj_, ci_] > 0) | gr_dans(TFX, TFY)
     TOCC |= (TFX >= JARDIN_ZONE[0]) & (TFX <= JARDIN_ZONE[2]) & (TFY >= JARDIN_ZONE[1]) & (TFY <= JARDIN_ZONE[3])
-    TOCC |= (TFX > 248) & (TFX < 440) & (TFY > 490)                      # l'image des combats (avec une marge)
+    TOCC |= (TFX > 200) & (TFX < 470) & (TFY > 470)                      # l image des combats (avec une bonne marge : un bout de muret se voyait au fond, à droite)
     TOCC |= (TFX < 4) | (TFY < 4) | (TFX > TFW - 5) | (TFY > TFH - 5)
+    if GRANDS_PARTERRES: TOCC |= PZONE[:TFH, :TFW]                      # les grands parterres et leurs abords
     ZF = ndi_.map_coordinates(Z, [(TFY - Y0) / ST, (TFX - X0) / ST], order=1, mode='nearest')
     # à quel chemin appartient chaque bout de terrain : le plus proche (les grands chemins et escaliers, pas les petits chemins d'entrée)
     TPATHS = [p_ for p_ in PATHS if p_.get('regle') and not p_.get('roche') and not p_.get('venelle') and 'pieces' in p_]
@@ -1391,6 +1625,13 @@ class Batch:
         n = len(s.v); s.v.extend(vs); s.f.extend([tuple(i + n for i in f) for f in fs])
     def box(s, cx, cy, w, d, z0, z1, rot=0.0): s._add(*box_geo(cx, cy, w, d, z0, z1, rot))
     def rect(s, x0, y0, x1, y1, z0, z1): s._add(*box_geo((x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0, z0, z1, 0))
+    def pente(s, cx, cy, w, d, z0a, z1a, z0b, z1b, rot=0.0):
+        """une boîte dont le dessous et le dessus montent en ligne droite d'un bout (u = -w/2 : z0a, z1a) à l'autre (u = +w/2 : z0b, z1b)"""
+        c, sn = math.cos(rot), math.sin(rot); vs = []
+        for (za, zb) in ((z0a, z0b), (z1a, z1b)):
+            for (u, v) in ((-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)):
+                vs.append((wx(cx + u * c - v * sn), wy(cy + u * sn + v * c), za if u < 0 else zb))
+        s._add(vs, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)])
     def cyl(s, cx, cy, r, z0, z1, n=8, r_top=None): s._add(*cyl_geo(cx, cy, r, z0, z1, n, r_top))
     def dome(s, cx, cy, r, z, n=12, m=5, squash=1.0):
         """demi-sphère posée à la hauteur z ; r en unités du plan"""
@@ -1415,6 +1656,12 @@ class Batch:
         s._add(vs, [(0, 1, 2, 3), (0, 4, 5, 1), (2, 5, 4, 3), (0, 3, 4), (1, 5, 2)])
     def flush(s):
         if s.v: add_mesh(s.name, s.v, s.f, s.mat, s.col, s.smooth)
+
+def bt_marque(bs):
+    """retient où en sont ces objets (pour effacer ensuite ce qu'on vient d'y ajouter : bt_annule)"""
+    return [(b_, len(b_.v), len(b_.f)) for b_ in bs if isinstance(b_, Batch)]
+def bt_annule(m):
+    for b_, nv_, nf_ in m: del b_.v[nv_:]; del b_.f[nf_:]
 
 B_MARB = Batch('Colonnes, balustrades, corniches (marbre)', M['temple'], C_DEC)
 B_DOME = Batch('Domes', M['dome'], C_DEC, smooth=True)
@@ -1838,6 +2085,7 @@ for k, (x, y, a, kind, t, v) in enumerate(LOTS):
             n1, n2 = L2W(0, 15), L2W(0, -15); sgn = 1 if hz(*n1) <= hz(*n2) else -1
             top_col = min(top - 0.6, hi + 3.4)
             if ent and ent[0] in (0, 1): sgn = 1 if ent[0] == 0 else -1; top_col = min(top - 0.3, max(top_col, ent[1] + 2.7))      # la colonnade fait le porche de la porte
+            if GRANDS_PARTERRES and MAISON_SGN.get(k): sgn = MAISON_SGN[k]          # le côté décidé avant de tailler le sol (les grands parterres l'ont laissé libre)
             for u in (-10.5, -3.5, 3.5, 10.5):
                 px, py = L2W(u, sgn * 13.6); B_MARB.cyl(px, py, 0.95, hz(px, py) - 0.3, top_col, 8)
             px, py = L2W(0, sgn * 13.0); B_MARB.box(px, py, 25, 4.6, top_col, top_col + 0.5, a); B_MARB.prism(px, py, 25, 4.6, top_col + 0.5, 1.4, a); MAISON_COL[k] = sgn
@@ -2511,7 +2759,7 @@ for p_ in PATHS:
     if not p_.get('regle') or p_.get('venelle') or p_.get('roche'): continue
     for (a, b), (c, e) in zip(p_['P'][:-1], p_['P'][1:]): segs_.append((a, b, c, e, p_['w'], p_))
 re_ = random.Random(5); cands_ = [(x, y) for y in np.arange(ZONE_M[1], ZONE_M[3], 3.0) for x in np.arange(ZONE_M[0], ZONE_M[2], 3.0)]; re_.shuffle(cands_)
-n_rues = 0
+n_rues = 0; n_rues_prt = 0
 for (x, y) in cands_:
     if ETAL_OCC[int(y), int(x)]: continue
     best = None
@@ -2526,16 +2774,22 @@ for (x, y) in cands_:
     hp = float(p_['h'][int(np.argmin(np.hypot(p_['pts'][:, 0] - px, p_['pts'][:, 1] - py)))])
     if max(hs) - min(hs) > 1.2 or not (hp - 2.5 <= max(hs) <= hp + 1.0): continue
     cote = 1 if (-s_ * nx_ + c_ * ny_) > 0 else -1                 # de quel côté de la rue est l'étal (le comptoir regarde la rue)
+    sur_prt_ = GRANDS_PARTERRES and bool((PZONE[r_[0]] & r_[1]).any())          # sur un grand parterre : il est décidé (pour ne rien changer aux autres), pas dessiné
+    if sur_prt_: mq_ = bt_marque([B_SOCLE, B_ECOM, B_PARB] + B_ETOI + B_TFL)
     if max(hs) - min(hs) > 0.15: B_SOCLE.box(x, y, 11.6, 8.6, min(hs) - 0.2, max(hs), ang)
     etal_pose(x, y, ang, cote, max(hs)); ETAL_OCC[np.hypot(OGX - x, OGY - y) < 10.5] = True; n_rues += 1
+    if sur_prt_: bt_annule(mq_); n_rues_prt += 1
 for (cx_, cy_, a_) in ETALS: OCC |= np.hypot(OGX - cx_, OGY - cy_) < 7.5
-print('le marche etale :', n_grande, 'etals sur la grande place,', n_serre, 'sur la place de la serre,', n_rues, 'autour, dans les rues')
+print('le marche etale :', n_grande, 'etals sur la grande place,', n_serre, 'sur la place de la serre,', n_rues - n_rues_prt, 'autour, dans les rues (', n_rues_prt, 'laisses aux grands parterres )')
 
 rs = random.Random(21); cnt = dict(massif=0, buisson=0, arbre=0, lanterne=0, cristal=0, banc=0)
+SCAT_B = [globals().get(n_) for n_ in ('B_MARB', 'B_BUSH', 'B_MASS', 'B_TRNK', 'B_CYP', 'B_POST', 'B_LANT', 'B_CX1', 'B_CX2', 'B_BANC')]; mq_ = None; n_scat_prt = 0
 for gy in range(34, 668, 6):
     for gx in range(30, 652, 6):
+        if mq_: bt_annule(mq_); mq_ = None                 # le tour d'avant tombait sur un grand parterre : on efface (les tirages au sort restent les mêmes)
         x = gx + rs.uniform(-1.6, 1.6); y = gy + rs.uniform(-1.6, 1.6)
         if OCC[int(round(y)), int(round(x))]: continue
+        if GRANDS_PARTERRES and PZONE[int(round(y)), int(round(x))]: mq_ = bt_marque(SCAT_B); n_scat_prt += 1
         z = hz(x, y); sl = max(abs(hz(x + 2.5, y) - hz(x - 2.5, y)), abs(hz(x, y + 2.5) - hz(x, y - 2.5)))
         ang = math.atan2(hz(x, y + 2) - hz(x, y - 2), hz(x + 2, y) - hz(x - 2, y)) + math.pi / 2
         if sl > 0.6:
@@ -2568,7 +2822,8 @@ for gy in range(34, 668, 6):
             if LANTERNES_SUR_PIED: B_POST.cyl(x, y, 0.5, z - 0.2, z + 1.5, 6); B_LANT.blob(x, y, z + 1.75, 0.22, 1.2); cnt['lanterne'] += 1
         elif q < 0.90: (B_CX1 if rs.random() < .5 else B_CX2).cyl(x, y, 1.1, z - 0.2, z + rs.uniform(1.2, 2.2), 5, r_top=0.08); cnt['cristal'] += 1
         elif PETITS_MURETS: B_BANC.box(x, y, 6.0, 1.8, z - 0.1, z + 0.45, ang); cnt['banc'] += 1
-print('sol libre meuble :', cnt)
+if mq_: bt_annule(mq_); mq_ = None
+print('sol libre meuble :', cnt, '(', n_scat_prt, 'effaces : sur les grands parterres )')
 
 # ---------- LES JARDINS PARTOUT — Romain, 11 décembre, 3 h 19 : « Ouais, tu peux lancer, mais essaye de m'en mettre vraiment partout, mais pas désordonné.
 # Tu essaies de me les mettre proprement, quoi » ; et « même sur le toit des bâtiments… des plantes » ; 2 h 00 : « pour les jardins, tu peux remettre des petits
@@ -2583,9 +2838,6 @@ print('sol libre meuble :', cnt)
 # Rien sur les places, les chemins, l'eau, les étals, ni dans ce que voit l'image des combats (le parvis, la cour, le grand escalier).
 # les grands arbres repères : choisis le 11 décembre parmi les endroits les plus dégagés de chaque quartier (REPERES=1 python3 build.py les liste),
 # hors de ce que voit l'image des combats ; leur nom = le quartier, pour en parler et pour le peintre
-JARDIN_REPERES = [("l'arbre de la Fonderie", 276, 101), ("l'arbre de l'Amphitheatre", 216, 181), ("l'arbre de l'Observatoire", 483, 130),
-                  ("l'arbre du Parc", 113, 329), ("l'arbre du Moulin", 297, 293), ("l'arbre du Canal", 438, 319), ("l'arbre de l'Etoile", 494, 418),
-                  ("l'arbre de la Serre", 170, 543)]
 if JARDINS_PARTOUT:
     from scipy import ndimage as ndi_
     H1_, W1_ = OGX.shape
@@ -2617,6 +2869,7 @@ if JARDINS_PARTOUT:
     VOCC |= (CHEM_D < 0.4) | (RUIS_D < 4.5) | (ALLEE_D < 3.2)
     for (cx_, cy_, a_) in ETALS: VOCC |= np.hypot(OGX - cx_, OGY - cy_) < 8.0
     VOCC |= (OGX > 248) & (OGX < 440) & (OGY > 490)                     # ce que voit l'image des combats : on n'y touche pas
+    if GRANDS_PARTERRES: VOCC |= PZONE                                    # les grands parterres, les bornes et les étals des routes, et leurs abords (placés plus haut)
     FOCC = np.zeros(OGX.shape, bool)                                     # ce que les jardins ont déjà pris
     def pris(cx, cy, r):
         i0, i1, j0, j1 = int(cx - r), int(cx + r) + 1, int(cy - r), int(cy + r) + 1
@@ -2656,25 +2909,33 @@ if JARDINS_PARTOUT:
         z0 = min(zs, zb) - 0.2
         B_MARB.box(x, y, 2.5, 2.5, z0, zb + 0.16, ang); B_MARB.box(x, y, 1.8, 1.8, zb + 0.16, zb + 0.95, ang); B_MARB.box(x, y, 2.4, 2.4, zb + 0.95, zb + 1.07, ang)
         B_BCRI.cyl(x, y, 0.3, zb + 1.07, zb + 1.16, 6, r_top=0.62); B_BCRI.cyl(x, y, 0.62, zb + 1.16, zb + 1.44, 6); B_BCRI.cyl(x, y, 0.62, zb + 1.44, zb + 1.68, 6, r_top=0.03)
-    for ip_, p_ in enumerate(PATHS):
-        if not p_.get('regle') or p_.get('roche') or 'pieces' not in p_: continue
-        pts, hh, W = p_['pts'], p_['h'], p_['w']
-        S1 = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(pts[:, 0]), np.diff(pts[:, 1])))]); L1 = S1[-1]
-        Lp = p_['S'][-1]; sauf = [(pc[1], pc[2]) for pc in p_['pieces'] if pc[0] in ('pont', 'place')]
-        for s0 in np.arange(12.5, L1 - 6.0, 25.0):
-            if any(a0 - 2.0 <= s0 * Lp / L1 <= a1 + 2.0 for a0, a1 in sauf): continue
-            x0_, y0_, h0_ = np.interp(s0, S1, pts[:, 0]), np.interp(s0, S1, pts[:, 1]), np.interp(s0, S1, hh)
-            i_ = min(int(np.searchsorted(S1, s0)), len(pts) - 1); i0_ = max(i_ - 1, 0)
-            tx_, ty_ = pts[i_, 0] - pts[i0_, 0], pts[i_, 1] - pts[i0_, 1]; tn_ = math.hypot(tx_, ty_) + 1e-9; tx_, ty_ = tx_ / tn_, ty_ / tn_
-            for cote in (-1, 1):
-                x, y = x0_ - ty_ * (W / 2 + 2.4) * cote, y0_ + tx_ * (W / 2 + 2.4) * cote          # dans l'alignement des jardinières
-                if pris(x, y, 1.0): continue
-                zs_ = h1(x, y)
-                if not (-1.0 < zs_ - h0_ < 0.3): continue
-                if any(math.hypot(x - bx_, y - by_) < 12.0 and not (bp_ == ip_ and bs_ == s0) for (bx_, by_, bp_, bs_) in BORNES): continue
-                borne(x, y, zs_, h0_, math.atan2(ty_, tx_)); BORNES.append((x, y, ip_, s0)); prendre(x, y, 1.8)
-                i0b, i1b, j0b, j1b = int(x - 2), int(x + 2) + 1, int(y - 2), int(y + 2) + 1
-                PMASK[j0b:j1b, i0b:i1b] |= np.hypot(OGX[j0b:j1b, i0b:i1b] - x, OGY[j0b:j1b, i0b:i1b] - y) <= 1.8
+    if GRANDS_PARTERRES:                                                 # les bornes sont placées plus haut (« LES GRANDS PARTERRES ») : entre deux parterres
+        for (x, y, ip_, s0, h0_, ang_) in BORNES_PREVUES:
+            zs_ = h1(x, y)
+            if not (-1.0 < zs_ - h0_ < 0.3): continue
+            borne(x, y, zs_, h0_, ang_); BORNES.append((x, y, ip_, s0)); prendre(x, y, 1.8)
+            i0b, i1b, j0b, j1b = int(x - 2), int(x + 2) + 1, int(y - 2), int(y + 2) + 1
+            PMASK[j0b:j1b, i0b:i1b] |= np.hypot(OGX[j0b:j1b, i0b:i1b] - x, OGY[j0b:j1b, i0b:i1b] - y) <= 1.8
+    else:
+        for ip_, p_ in enumerate(PATHS):
+            if not p_.get('regle') or p_.get('roche') or 'pieces' not in p_: continue
+            pts, hh, W = p_['pts'], p_['h'], p_['w']
+            S1 = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(pts[:, 0]), np.diff(pts[:, 1])))]); L1 = S1[-1]
+            Lp = p_['S'][-1]; sauf = [(pc[1], pc[2]) for pc in p_['pieces'] if pc[0] in ('pont', 'place')]
+            for s0 in np.arange(12.5, L1 - 6.0, 25.0):
+                if any(a0 - 2.0 <= s0 * Lp / L1 <= a1 + 2.0 for a0, a1 in sauf): continue
+                x0_, y0_, h0_ = np.interp(s0, S1, pts[:, 0]), np.interp(s0, S1, pts[:, 1]), np.interp(s0, S1, hh)
+                i_ = min(int(np.searchsorted(S1, s0)), len(pts) - 1); i0_ = max(i_ - 1, 0)
+                tx_, ty_ = pts[i_, 0] - pts[i0_, 0], pts[i_, 1] - pts[i0_, 1]; tn_ = math.hypot(tx_, ty_) + 1e-9; tx_, ty_ = tx_ / tn_, ty_ / tn_
+                for cote in (-1, 1):
+                    x, y = x0_ - ty_ * (W / 2 + 2.4) * cote, y0_ + tx_ * (W / 2 + 2.4) * cote          # dans l'alignement des jardinières
+                    if pris(x, y, 1.0): continue
+                    zs_ = h1(x, y)
+                    if not (-1.0 < zs_ - h0_ < 0.3): continue
+                    if any(math.hypot(x - bx_, y - by_) < 12.0 and not (bp_ == ip_ and bs_ == s0) for (bx_, by_, bp_, bs_) in BORNES): continue
+                    borne(x, y, zs_, h0_, math.atan2(ty_, tx_)); BORNES.append((x, y, ip_, s0)); prendre(x, y, 1.8)
+                    i0b, i1b, j0b, j1b = int(x - 2), int(x + 2) + 1, int(y - 2), int(y + 2) + 1
+                    PMASK[j0b:j1b, i0b:i1b] |= np.hypot(OGX[j0b:j1b, i0b:i1b] - x, OGY[j0b:j1b, i0b:i1b] - y) <= 1.8
     nj['bornes'] = len(BORNES)
     # 8. LES TERRASSES (le sol est taillé plus haut, « LES TERRASSES ») : un muret de pierre claire entre deux terrasses de niveaux différents, tous pareils
     #    (0,44 m d'épaisseur, une couvertine à 20 cm au-dessus de la terrasse du haut) ; les cases étant alignées sur le chemin, les murets sont parallèles au
@@ -2717,20 +2978,8 @@ if JARDINS_PARTOUT:
                         for k in range(i, j + 1): prendre(R_[k][0], R_[k][1], 1.5)
                     i = j + 1
     # 1 ter. LES ÉTALS AU BORD DES ROUTES — Romain, 11 décembre, à la voix : « sur l'image de référence, des petits étals avec plein de fruits et tout ça, il y
-    #    en a un peu partout » ; « au bord des routes, quoi ». La règle : le long de chaque chemin (pas les ponts, les places), un petit étal (1,6 m sur 1,2 m) tous les
-    #    10 m de chaque côté, en quinconce (un étal tous les 5 m en tout), collé au chemin, son comptoir face au chemin, entre deux bornes, à la place de deux
-    #    jardinières ; le long d'un escalier aussi, sur la terrasse d'à côté ; seulement là où le sol est assez plat (50 cm), à moins de 80 cm de la hauteur du
-    #    chemin, et où il y a la place.
-    n_er = 0; ER_ = dict(escalier=0, vocc=0, focc=0, pente=0)
-    OCC_E = (LAB1 == -1) | (CHEM_D < 0.4) | (RUIS_D < 4.5) | (ALLEE_D < 3.2) | ((OGX > 248) & (OGX < 440) & (OGY > 490))      # un étal peut être contre un mur
-    for (cx_, cy_, a_) in ETALS: OCC_E |= np.hypot(OGX - cx_, OGY - cy_) < 7.0
-    for k_, L_ in enumerate(LOTS):
-        if L_[3] == 'retire': continue
-        c_, s_ = math.cos(L_[2]), math.sin(L_[2]); u = (OGX - L_[0]) * c_ + (OGY - L_[1]) * s_; w_ = -(OGX - L_[0]) * s_ + (OGY - L_[1]) * c_
-        OCC_E |= (np.abs(u) < 14.5) & (np.abs(w_) < (16.0 if MAISON_COL.get(k_) else 11.5))
-    for bb_ in BATS:
-        x0, y0, x1, y1 = bb_[1:5]; m7_ = {'n': (0, 7, 0, 0), 's': (0, 0, 0, 7), 'o': (7, 0, 0, 0), 'e': (0, 0, 7, 0)}.get(BAT_COTE.get(bb_[0]), (0, 0, 0, 0))
-        OCC_E |= (OGX > x0 - 0.5 - m7_[0]) & (OGX < x1 + 0.5 + m7_[2]) & (OGY > y0 - 0.5 - m7_[1]) & (OGY < y1 + 0.5 + m7_[3])
+    #    en a un peu partout » ; « au bord des routes, quoi ». Placés plus haut (« LES GRANDS PARTERRES ») : de temps en temps, entre deux bornes, à la place
+    #    d'un parterre, sur le sol mis au niveau du chemin.
     def petit_etal(cx, cy, ang, cote, z0, z1):
         """un petit étal de 1,6 m sur 1,2 m : une toile sur quatre poteaux, un comptoir de fruits du côté du chemin"""
         c_, s_ = math.cos(ang), math.sin(ang); nx_, ny_ = -s_, c_; kx, ky = cx - cote * 1.6 * nx_, cy - cote * 1.6 * ny_
@@ -2741,135 +2990,59 @@ if JARDINS_PARTOUT:
         FR_ = [B_TFL[0], B_TFL[4], B_TFL[1], B_PARB, B_TFL[6]]
         for iu_, u in enumerate(np.arange(-2.8, 2.9, 1.4)):
             for v in (-0.5, 0.5): FR_[(iu_ + len(ETALS)) % len(FR_)].cyl(kx + u * c_ + v * nx_, ky + u * s_ + v * ny_, 0.5, z1 + 0.95, z1 + 1.16, 8, r_top=0.22)
-    for p_ in PATHS:
-        if not p_.get('regle') or p_.get('roche') or p_.get('venelle') or 'pieces' not in p_: continue
-        pts, hh, W = p_['pts'], p_['h'], p_['w']
-        S1 = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(pts[:, 0]), np.diff(pts[:, 1])))]); L1 = S1[-1]; Lp = p_['S'][-1]
-        evite_ = [(pc[1], pc[2]) for pc in p_['pieces'] if pc[0] in ('pont', 'place', 'ext')]
-        for cote, s_dep in ((1, 25.0), (-1, 50.0)):
-            dernier_ = -1e9
-            for s0 in np.arange(s_dep - 18.75, L1 - 6.0, 12.5):          # à chaque place de jardinière ; un étal tous les 10 m au plus de ce côté
-                if s0 < 6.0 or s0 - dernier_ < 50.0: continue
-                if any(a0 - 7.0 <= s0 * Lp / L1 <= a1 + 7.0 for a0, a1 in evite_): ER_['escalier'] += 1; continue
-                x0_, y0_, h0_ = np.interp(s0, S1, pts[:, 0]), np.interp(s0, S1, pts[:, 1]), np.interp(s0, S1, hh)
-                i_ = min(int(np.searchsorted(S1, s0)), len(pts) - 1); i0_ = max(i_ - 1, 0)
-                tx_, ty_ = pts[i_, 0] - pts[i0_, 0], pts[i_, 1] - pts[i0_, 1]; tn_ = math.hypot(tx_, ty_) + 1e-9; tx_, ty_ = tx_ / tn_, ty_ / tn_
-                ang = math.atan2(ty_, tx_); off = W / 2 + 3.9
-                x, y = x0_ - ty_ * off * cote, y0_ + tx_ * off * cote
-                rm_ = rect_masque(x, y, ang, 4.3, 3.3)
-                if rm_ is None: continue
-                if bool((OCC_E[rm_[0]] & rm_[1]).any()): ER_['vocc'] += 1; continue
-                if bool((FOCC[rm_[0]] & rm_[1]).any()): ER_['focc'] += 1; continue
-                hs_ = [h1(x + u * tx_ - v * ty_ * cote, y + u * ty_ + v * tx_ * cote) for u in (-4, 0, 4) for v in (-3, 0, 3)]
-                if max(hs_) - min(hs_) > 0.5 or abs(h1(x, y) - h0_) > 0.8: ER_['pente'] += 1; continue
-                petit_etal(x, y, ang, cote, min(hs_) - 0.15, max(hs_)); prendre_rect(x, y, ang, 4.8, 3.6); n_er += 1; dernier_ = s0
-    nj['etals_des_routes'] = n_er; print('etals des routes refuses :', ER_)
-    # 2. LES JARDINIÈRES LE LONG DES CHEMINS — Romain, 11 décembre, 9 h 04 : « comme sur l'image de référence… vraiment entourée de petits jardins… même quand il
-    #    y a des pentes et des creux, des bosses, ils ont tout mis un peu droit et ils ont fait en sorte de mettre des petites jardinières un peu partout collées
-    #    aux routes » ; « c'est des tout petits murets avec des petits piliers à chaque bord, et là ils ont mis toute une variété de légumes ». (Elles remplacent
-    #    la lavande et les haies le long des chemins.) La règle : des deux côtés de chaque chemin et escalier, collées au chemin, des jardinières de 1,8 m sur
-    #    0,8 m : un muret de marbre de 40 cm, un petit pilier à chaque coin, de la terre, deux rangs de légumes de deux couleurs (une variété, mais en rangs) ;
-    #    deux jardinières entre deux bornes, de la même couleur de part et d'autre de la borne et des deux côtés du chemin ; une demi-jardinière s'il n'y a
-    #    pas la place ; rien sur les ponts, les places, devant les portes.
+    for (x, y, ang, cote, g_) in ETALS_PREVUS: petit_etal(x, y, ang, cote, g_ - 0.15, g_ + 0.02); prendre_rect(x, y, ang, 4.8, 3.6)
+    nj['etals_des_routes'] = len(ETALS_PREVUS)
+    # 2. LES GRANDS PARTERRES — Romain, 11 décembre, 9 h 54 – 9 h 57 (voir « LES GRANDS PARTERRES », plus haut : où ils vont, et le sol taillé dessous).
+    #    Comme sur l'image de référence : un grand parterre d'un seul tenant, bordé de marbre blanc, plein de rangs de légumes et de fleurs (une couleur par
+    #    rang). Le long des chemins, le bord est un petit trottoir (16 cm de large, 10 cm au-dessus du chemin) ; contre les façades, un petit muret (40 cm) ;
+    #    un petit pilier à chaque coin (sauf là où il y a une borne). Le parterre suit le sol taillé : à plat, ou en pente douce le long d'une rampe.
     LEGUMES = [B_TFL[0], B_PARB, B_TFL[4], B_TFL[1], B_PARB, B_TFL[6], B_TFL[3], B_TFL[5]]
-    def jardiniere(x, y, L, z0, zt, ang, coul, D=4.0):
+    nj['parterres_chemins'] = nj['parterres_facades'] = 0
+    def grand_parterre(q):
+        x, y, ang, L, D, us, gs = q['x'], q['y'], q['ang'], q['L'], q['D'], q['us'], q['gs']
         c_, s_ = math.cos(ang), math.sin(ang)
         def P(u, v): return x + u * c_ - v * s_, y + u * s_ + v * c_
-        for (u, v, w_, d_) in ((0, -(D / 2 - 0.3), L, 0.6), (0, D / 2 - 0.3, L, 0.6), (-L / 2 + 0.3, 0, 0.6, D), (L / 2 - 0.3, 0, 0.6, D)):
-            B_MARB.box(*P(u, v), w_, d_, z0, zt + 0.40, ang)
-        for (u, v) in ((-L / 2 + 0.5, -(D / 2 - 0.5)), (-L / 2 + 0.5, D / 2 - 0.5), (L / 2 - 0.5, -(D / 2 - 0.5)), (L / 2 - 0.5, D / 2 - 0.5)):     # les petits piliers des coins
-            B_MARB.box(*P(u, v), 1.0, 1.0, zt + 0.40, zt + 0.62, ang); B_MARB.box(*P(u, v), 1.2, 1.2, zt + 0.62, zt + 0.68, ang)
-        B_TERRE.box(x, y, L - 1.2, D - 1.2, z0, zt + 0.30, ang)
-        for r_, v in enumerate((-(D - 1.2) / 4, (D - 1.2) / 4)):                                                 # deux rangs de légumes
-            Bl = LEGUMES[(2 * coul + r_) % len(LEGUMES)]
-            for u in np.arange(-L / 2 + 1.4, L / 2 - 1.2, 1.3):
-                Bl.cyl(*P(u, v), 0.55, zt + 0.28, zt + 0.46, 8, r_top=0.3)
-        nj['jardinieres'] = nj.get('jardinieres', 0) + 1
-    for p_ in PATHS:
-        if not p_.get('regle') or p_.get('roche') or 'pieces' not in p_: continue
-        pts, hh, W = p_['pts'], p_['h'], p_['w']
-        S1 = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(pts[:, 0]), np.diff(pts[:, 1])))]); L1 = S1[-1]
-        if L1 < 6: continue
-        ss_ = np.linspace(0, L1, int(L1 / 1.0) + 1); bx = np.interp(ss_, S1, pts[:, 0]); by = np.interp(ss_, S1, pts[:, 1]); bh = np.interp(ss_, S1, hh)
-        tx = np.gradient(bx); ty = np.gradient(by); tn = np.hypot(tx, ty) + 1e-9; tx = tx / tn; ty = ty / tn
-        Lp = p_['S'][-1]; sauf = [(pc[1], pc[2]) for pc in p_['pieces'] if pc[0] in ('pont', 'place')]; volees = [(pc[1], pc[2]) for pc in p_['pieces'] if pc[0] == 'volee']
-        for cote in (-1, 1):
-            cx = bx - ty * (W / 2 + 2.4) * cote; cy = by + tx * (W / 2 + 2.4) * cote; ox = bx - ty * (W / 2 + 4.6) * cote; oy = by + tx * (W / 2 + 4.6) * cote
-            ix_ = bx - ty * (W / 2 + 0.5) * cote; iy_ = by + tx * (W / 2 + 0.5) * cote
-            ok = np.zeros(len(ss_), bool)
-            for i in range(len(ss_)):
-                sr_ = ss_[i] * Lp / L1
-                if any(a0 - 1.5 <= sr_ <= a1 + 1.5 for a0, a1 in sauf): continue
-                pr_ = [(int(round(cx[i])), int(round(cy[i]))), (int(round(ox[i])), int(round(oy[i]))), (int(round(ix_[i])), int(round(iy_[i])))]
-                if any(not (0 <= a < W1_ and 0 <= b < H1_) for a, b in pr_): continue
-                if any(VOCC[b, a] for a, b in pr_[:2]) or any(FOCC[b, a] and not PMASK[b, a] for a, b in pr_): continue
-                if not (-0.9 < HZ1[pr_[0][1], pr_[0][0]] - bh[i] < 0.25): continue
-                ok[i] = True
-            for sj_ in np.arange(6.25, L1 - 2.0, 12.5):
-                coul = int(round((sj_ - 12.5) / 25.0)) + 1000
-                esc_ = any(a0 - 4.5 <= sj_ * Lp / L1 <= a1 + 4.5 for a0, a1 in volees)       # le long d'un escalier : deux demi-jardinières, en marches
-                for (c0_, L_) in ((sj_, 9.0), (sj_ - 2.5, 4.0), (sj_ + 2.5, 4.0)):
-                    if L_ == 9.0: placee_ = False
-                    if (L_ < 9.0 and placee_) or (L_ == 9.0 and esc_): continue
-                    a_, b_ = c0_ - L_ / 2, c0_ + L_ / 2
-                    if a_ < 0 or b_ > L1: continue
-                    sel = (ss_ >= a_ - 0.01) & (ss_ <= b_ + 0.01)
-                    if sel.sum() < 2 or not ok[sel].all(): continue
-                    k_ = int(np.argmin(np.abs(ss_ - c0_))); hm_ = float(np.interp(c0_, ss_, bh))
-                    zg_ = min(min(h1(cx[q], cy[q]) for q in np.nonzero(sel)[0]), float(bh[sel].min()))
-                    jardiniere(cx[k_], cy[k_], L_, zg_ - 0.15, hm_, math.atan2(ty[k_], tx[k_]), coul)
-                    prendre_rect(cx[k_], cy[k_], math.atan2(ty[k_], tx[k_]), L_ / 2 + 0.3, 2.3)
-                    if L_ == 9.0: placee_ = True
-    # 2 bis. LES JARDINIÈRES AUTOUR DES BÂTIMENTS — Romain, 11 décembre, à la voix : « autour de tous les bâtiments, j'aimerais bien qu'il y ait des
-    #    jardinières » ; « même quand c'est dans une pente, il faut faire en sorte que les jardinières, elles soient adaptées un peu à la pente ». La règle :
-    #    contre chaque façade (sauf celle de la colonnade ou du portique), une rangée de jardinières pareilles à celles des chemins (1,6 m sur 0,6 m), à 4 cm du
-    #    mur ; pas devant une porte, un chemin, une autre maison, l'eau ; chaque jardinière reste à plat : si le sol penche de plus de 35 cm sous elle, elle est
-    #    coupée en deux, et les deux moitiés descendent en petits gradins, leur muret descendant jusqu'au sol (jusqu'à 80 cm de pente sous une moitié ; au-delà, rien).
-    OCC_B = (LAB1 == -1) | (CHEM_D < 0.6) | (RUIS_D < 4.5) | (ALLEE_D < 3.2) | ((OGX > 248) & (OGX < 440) & (OGY > 490))
-    for (cx_, cy_, a_) in ETALS: OCC_B |= np.hypot(OGX - cx_, OGY - cy_) < 8.0
-    FACADES = []                                                         # (centre x, y, angle du mur, longueur, couleur)
-    for k_, L_ in enumerate(LOTS):
-        if L_[3] != 'maison': continue
-        x, y, a = L_[0], L_[1], L_[2]; c_, s_ = math.cos(a), math.sin(a)
-        u = (OGX - x) * c_ + (OGY - y) * s_; w_ = -(OGX - x) * s_ + (OGY - y) * c_
-        OCC_B |= (np.abs(u) < 14.0) & (np.abs(w_) < 11.0)
-        sg_ = MAISON_COL.get(k_)
-        if sg_: OCC_B |= (np.abs(u) < 13.0) & (w_ * sg_ > 10.5) & (w_ * sg_ < 16.0)
-        for (uc, wc, ang_off, Lf) in ((0, 12.7, 0.0, 28.0), (0, -12.7, 0.0, 28.0), (15.7, 0, math.pi / 2, 22.0), (-15.7, 0, math.pi / 2, 22.0)):
-            if sg_ and uc == 0 and wc * sg_ > 0: continue                # pas sous la colonnade
-            FACADES.append((x + uc * c_ - wc * s_, y + uc * s_ + wc * c_, a + ang_off, Lf, k_))
-    for ib_, bb_ in enumerate(BATS):
-        nom_b, x0, y0, x1, y1 = bb_[:5]
-        if nom_b == 'Serre': continue
-        OCC_B |= (OGX > x0) & (OGX < x1) & (OGY > y0) & (OGY < y1)
-        cote_ = BAT_COTE.get(nom_b)
-        for (cs_, fx, fy, ang_, Lf) in (('n', (x0 + x1) / 2, y0 - 1.7, 0.0, x1 - x0), ('s', (x0 + x1) / 2, y1 + 1.7, 0.0, x1 - x0),
-                                        ('o', x0 - 1.7, (y0 + y1) / 2, math.pi / 2, y1 - y0), ('e', x1 + 1.7, (y0 + y1) / 2, math.pi / 2, y1 - y0)):
-            if cs_ == cote_: continue                                    # pas devant le portique
-            FACADES.append((fx, fy, ang_, Lf, 500 + ib_))
-    JB_ = dict(occ=0, focc=0, pente=0, ecarts=[])
-    for (fx, fy, ang_, Lf, coul) in FACADES:
-        ca_, sa_ = math.cos(ang_), math.sin(ang_); n_ = int((Lf + 1.2) // 9.2)
-        for q_ in range(n_):
-            uc_ = (q_ - (n_ - 1) / 2) * 9.2
-            for (du_, Lj_) in ((0.0, 8.0), (-2.1, 3.8), (2.1, 3.8)):
-                if Lj_ < 8.0 and placee_: continue
-                if Lj_ == 8.0: placee_ = False; coupee_ = False
-                if Lj_ < 8.0 and not coupee_: continue
-                x, y = fx + (uc_ + du_) * ca_, fy + (uc_ + du_) * sa_
-                r_ = rect_masque(x, y, ang_, Lj_ / 2 + 0.3, 1.5)
-                if r_ is None: continue
-                if bool((OCC_B[r_[0]] & r_[1]).any()): JB_['occ'] += 1; continue
-                if bool((FOCC[r_[0]] & r_[1]).any()): JB_['focc'] += 1; continue
-                hs_ = [h1(x + e_ * ca_ - v_ * sa_, y + e_ * sa_ + v_ * ca_) for e_ in (-Lj_ / 2, 0, Lj_ / 2) for v_ in (-1.4, 0, 1.4)]
-                if max(hs_) - min(hs_) > (0.35 if Lj_ == 8.0 else 0.8):
-                    JB_['pente'] += 1; JB_['ecarts'].append(round(max(hs_) - min(hs_), 1))
-                    if Lj_ == 8.0: coupee_ = True
-                    continue
-                jardiniere(x, y, Lj_, min(hs_) - 0.15, max(hs_), ang_, coul, D=3.0); prendre_rect(x, y, ang_, Lj_ / 2 + 0.3, 1.8)
-                nj['jardinieres_batiments'] = nj.get('jardinieres_batiments', 0) + 1
-                if Lj_ == 8.0: placee_ = True
-    JB_['ecarts'] = sorted(JB_['ecarts'])[::10]; print('jardinieres des batiments refusees :', JB_, len(FACADES), 'facades')
+        def zg(u): return float(np.interp(u, us, gs))
+        def morceaux(u0, u1):                                                          # de u0 à u1, coupé là où la pente change (bas et haut d'une volée)
+            b_ = [u0] + [q_ for q_ in us if u0 + 0.05 < q_ < u1 - 0.05] + [u1]; return list(zip(b_[:-1], b_[1:]))
+        def bande(B, v, larg, u0, u1, dz0, dz1):                                         # une bande qui suit le sol du parterre, de u0 à u1, entre +dz0 et +dz1
+            for (a_, b_) in morceaux(u0, u1):
+                B.pente(*P((a_ + b_) / 2, v), b_ - a_ + 0.01, larg, zg(a_) + dz0, zg(a_) + dz1, zg(b_) + dz0, zg(b_) + dz1, ang)
+        chemin_ = q['sorte'] == 'chemin'
+        haut_, terre_, kw_ = (0.22, 0.14, 0.8) if chemin_ else (0.40, 0.31, 0.9)        # le bord : un petit trottoir le long d'un chemin, un petit muret contre une façade
+        for v in (-(D / 2 - kw_ / 2), D / 2 - kw_ / 2): bande(B_MARB, v, kw_, -L / 2, L / 2, -0.15, haut_)          # les deux grands côtés
+        dos_ = (q['cote'] if chemin_ else 1.0) * (D / 2 - kw_ / 2)                         # le côté du fond (loin du chemin, de la façade) : là où le sol est
+        for (a_, b_) in morceaux(-L / 2, L / 2):                                             # plus bas, le bord descend jusqu'au sol, en petit muret
+            zb_ = min(h1(*P(u, dos_ + math.copysign(e_, dos_))) for u in np.linspace(a_, b_, max(2, int((b_ - a_) / 2) + 1)) for e_ in (1.2, 2.4)) - 0.1
+            if zb_ < min(zg(a_), zg(b_)) - 0.2:
+                B_MARB.pente(*P((a_ + b_) / 2, dos_), b_ - a_ + 0.01, kw_, zb_, zg(a_) - 0.1, zb_, zg(b_) - 0.1, ang); nj['murets_parterres'] = nj.get('murets_parterres', 0) + 1
+        for u in (-(L / 2 - kw_ / 2), L / 2 - kw_ / 2):                                   # les deux bouts
+            B_MARB.box(*P(u, 0), kw_, D - 2 * kw_ + 0.02, zg(u) - 0.15, zg(u) + haut_, ang)
+        Li_, Di_ = L - 2 * kw_, D - 2 * kw_
+        bande(B_TERRE, 0.0, Di_ + 0.02, -Li_ / 2, Li_ / 2, -0.15, terre_)                # la terre
+        nr_ = max(2, int(Di_ / 1.8))
+        for r_ in range(nr_):                                                           # des rangs de légumes et de fleurs, une couleur par rang
+            v = -Di_ / 2 + Di_ * (r_ + 0.5) / nr_; Bl = LEGUMES[(3 * q.get('coul', 0) + r_) % len(LEGUMES)]
+            bande(B_PARB, v, 0.9, -Li_ / 2 + 0.3, Li_ / 2 - 0.3, terre_ - 0.02, terre_ + 0.08)
+            for u in np.arange(-Li_ / 2 + 0.9, Li_ / 2 - 0.5, 1.6):
+                z_ = zg(u) + terre_; Bl.cyl(*P(u, v), 0.62, z_, z_ + 0.2, 6, r_top=0.42)
+        # les petits piliers des coins : le long d'un chemin, aux deux coins du fond, et devant là où il n'y a pas de borne ; contre une façade, aux deux coins
+        # du devant (pas contre le mur)
+        if chemin_: av_ = -q['cote'] * (D / 2 - 0.55); ar_ = q['cote'] * (D / 2 - 0.55); coins_ = [(-1, ar_), (1, ar_)] + [(sg_, av_) for sg_, b_ in ((-1, q['borne'][0]), (1, q['borne'][1])) if not b_]
+        else: coins_ = [(-1, D / 2 - 0.55), (1, D / 2 - 0.55)]
+        for (sg_, v) in coins_:
+            u = sg_ * (L / 2 - 0.55); z_ = zg(u) + haut_
+            B_MARB.box(*P(u, v), 1.1, 1.1, z_ - 0.1, z_ + 0.22, ang); B_MARB.box(*P(u, v), 1.35, 1.35, z_ + 0.22, z_ + 0.28, ang)
+        prendre_rect(x, y, ang, L / 2 + 0.3, D / 2 + 0.3)
+        nj['parterres_chemins' if chemin_ else 'parterres_facades'] += 1
+    for q in PARTERRES:
+        if q['sorte'] in ('chemin', 'facade'): grand_parterre(q)
+    for k_, sg_ in MAISON_COL.items():                                                   # la colonnade est-elle bien là où on l'avait prévue ?
+        if MAISON_SGN.get(k_) != sg_: print('ATTENTION : maison', k_, 'colonnade', sg_, 'prevue', MAISON_SGN.get(k_))
+    for k_, sg_ in MAISON_SGN.items():
+        if sg_ and k_ not in MAISON_COL and LOTS[k_][3] == 'maison': print('ATTENTION : maison', k_, 'colonnade prevue', sg_, 'mais pas dessinee')
+    for nom_b, cs_ in BAT_COTE.items():
+        if BAT_COTE_PREVU.get(nom_b) != cs_: print('ATTENTION : batiment', nom_b, 'portique', cs_, 'prevu', BAT_COTE_PREVU.get(nom_b))
     # 3. du moulin à l'amphithéâtre : une allée de petits arbres et de buissons le long des allées du jardin, des buissons le long des ruisseaux
     def dans_zone(x, y): return JARDIN_ZONE[0] <= x <= JARDIN_ZONE[2] and JARDIN_ZONE[1] <= y <= JARDIN_ZONE[3]
     def petit_arbre(x, y):

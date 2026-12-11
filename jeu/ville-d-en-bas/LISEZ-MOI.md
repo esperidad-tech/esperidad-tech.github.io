@@ -89,7 +89,38 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Les étals au bord des routes (11 décembre, vers 11 h 10) — À LIRE EN PREMIER
+## Les grands parterres : le sol taillé dessous (11 décembre, 9 h 54 → 10 h 40) — À LIRE EN PREMIER
+- **Romain, à la voix** : **« c'est pas des jardinières, c'est des grands parterres »** ; **« je veux que ce soit comme sur l'image de référence… tes petites
+  jardinières, il faudrait les agrandir… plus grandes »** ; **« là, ça fait vraiment créneau de château, et en plus elles se touchent pas forcément… il y en a
+  plein, c'est pas très joli »** ; **« je préfère que tu modifies le sol plutôt que tu adaptes les jardinières… les gens, ils modifient leur terrain pour poser
+  des grands parterres, plutôt que de construire des bacs qui s'adaptent au terrain »** ; **« les petits murets, tu regardes l'image de référence… des fois,
+  c'est juste des petits trottoirs »**.
+- **Fait (`build.py`)** :
+  - **« LES GRANDS PARTERRES »** (avant les terrasses, `GRANDS_PARTERRES`) : on décide où vont les parterres (`PARTERRES`), les bornes (`BORNES_PREVUES`) et les
+    étals des routes (`ETALS_PREVUS`), puis on **taille le sol** dessous (au niveau du chemin, ou de la maison ; un talus autour ; derrière, si le sol est plus
+    bas, on n'y touche pas : c'est le bord du parterre qui descend en muret). Les terrasses ne viennent plus sur les parterres (`PZONE`).
+  - le long de chaque chemin et escalier, des deux côtés, **de borne en borne, un parterre d'un seul tenant** (4,2 m), collé au chemin, de 1,8 m de profondeur
+    (1,2 m ou 0,8 m là où il n'y a pas la place : `PRT_DS`) ; il suit le chemin : **à plat le long d'un palier, en pente régulière le long d'une volée** (les
+    coudes du chemin : `coudes_`), jamais en marches ; rien sur les ponts et les places ;
+  - le bord, comme sur l'image de référence : **un petit trottoir de marbre** (16 cm de large, 10 cm au-dessus du chemin), un petit pilier aux coins sauf
+    là où il y a une borne ; de la terre, des rangs de légumes et de fleurs (une couleur par rang) ; **là où le sol derrière est plus bas, le bord descend
+    jusqu'au sol en petit muret blanc** (`Batch.pente`, une boîte qui suit la pente) ;
+  - **contre les façades** des maisons et des grands bâtiments (pas sous une colonnade ni devant un portique ; pas la serre) : un parterre à plat, à la hauteur
+    de la maison, bordé d'un **petit muret de 40 cm** à piliers, qui fait le tour (il s'arrête aux portes, aux chemins, aux voisins). Le côté de la colonnade de
+    chaque maison est décidé avant de tailler le sol (`MAISON_SGN`), sinon il changeait ;
+  - **les étals des routes** prennent la place d'un parterre, entre deux bornes, là où le chemin ne monte pas de plus de 80 cm sur 2 m (un tous les 10 m au plus
+    de chaque côté) ; les étals du marché et le « sol libre meublé » qui tombaient sur un parterre ne sont plus dessinés (tirés au sort quand même : rien
+    d'autre ne bouge).
+  - **161 parterres le long des chemins, 109 contre les façades, 12 étals des routes, 219 bornes ; 1 764 m² de sol taillé.**
+  - la zone de l'image des combats est plus large pour les parterres et les terrasses (x 200–470, y > 470) : un bout de muret de terrasse se voyait au fond,
+    à droite de l'image (16 pixels) depuis les terrasses ; il est enlevé.
+- **Vérifié** : 61 chemins, tout dans les règles sauf l'escalier du temple (à part) ; rien en travers ; 60 chemins d'entrée, tous bons ; **vue de la caméra des
+  combats identique au pixel près à l'image de référence**. .glb : 38 Mo. Images : `essais-peinture/Grands parterres - vues.jpg`.
+- **Franchement** : le long des escaliers, les parterres sont en pente (comme une rampe plantée) : c'est lisse, mais pas « à plat » ; pour les avoir à plat, il
+  faudrait des terrasses à côté des escaliers. Il y a moins d'étals des routes qu'avant (12 contre 22) et des trous dans les rangées de parterres là où un autre
+  chemin, une maison ou l'eau est trop près.
+
+## Les étals au bord des routes (11 décembre, vers 11 h 10)
 - **Romain, à la voix** : **« sur l'image de référence, des petits étals avec plein de fruits et tout ça, il y en a un peu partout »** ; **« au bord des routes,
   quoi »**.
 - **Fait (`build.py`, « LES ÉTALS AU BORD DES ROUTES », règle 1 ter, avant les jardinières)** : le long de chaque chemin et escalier (pas sur les ponts ni les
