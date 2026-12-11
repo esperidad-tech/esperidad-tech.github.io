@@ -2,7 +2,13 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
-**11 décembre, 0 h 21 — LA VILLE D'EN BAS : LA PENTE DOUCE À DROITE DU TEMPLE ET LA GROTTE DU CANAL ; FICHIER BLENDER ENVOYÉ À 0 h 21 ; AVIS DE ROMAIN PAS CONNU — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« La pente douce… », à lire en premier) ; Bible § 18.52.**
+**11 décembre, 1 h 26 — LA VILLE D'EN BAS : JARDINS ENLEVÉS, CRISTAUX DU PLAFOND REMIS, GRANDE GROTTE, RUE DE LA TOUR, LAVOIR SUR SA TERRASSE, BASSIN DE L'ÉTOILE, RUISSEAUX ET PETITS PONTS, PILIERS DÉGAGÉS, BELVÉDÈRE COLLÉ À LA ROCHE ; FICHIER BLENDER ENVOYÉ À 1 h 26 ; AVIS DE ROMAIN PAS CONNU — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Jardins enlevés, grande grotte… », à lire en premier) ; Bible § 18.52.**
+- **Romain (voix, 0 h 43 – 0 h 59)** : toutes ces retouches, puis « tu me fais toutes ces modifs ». Ses mots exacts : LISEZ-MOI et Bible.
+- **Fait (`maquette3d/build.py`)** : `JARDINS = False`, `CRISTAUX_PLAFOND = True`, `SERRE`, « LA RUE DE LA TOUR » (`RUE`, `ent_rue`), `COLLE_BAT`, `ET_R`/`ET_A` (bassin et rigole de l'Étoile), `arrondi` et « RUISSEAUX CREUSÉS », « LA GRANDE GROTTE » (`GR_*`, `ZC`, `gr_voute`), le lavoir posé (« LAVOIR »), `MONT_BASE` (belvédère collé). `mesure_chemins.py` : nouvelle règle 2, rien en travers du chemin.
+- **Vérifié** : 57 chemins sur 58 dans les règles (l'escalier du temple à part), 48 arrêts sur du plat, 58 chemins d'entrée dans les règles, rien en travers ; 41 maisons.
+- **PAS FAIT, à trancher** : le chemin discret de la grotte au belvédère (proposé : halage au ras de l'eau le long du canal, sous les ponts — canal à creuser —, puis escalier taillé dans la paroi près de la cascade) ; les deux maisons près du moulin ; regarnir en maisons ; plan 2D ; 48 vues à 360°.
+
+**11 décembre, 0 h 21 — LA VILLE D'EN BAS : LA PENTE DOUCE À DROITE DU TEMPLE ET LA GROTTE DU CANAL ; FICHIER BLENDER ENVOYÉ À 0 h 21 — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« La pente douce… », à lire en premier) ; Bible § 18.52.**
 - **Romain (voix, 23 h 51)** : face au temple, le côté droit « descende doucement », « pas abrupte comme les autres faces », « l'eau qui passe soit sous la colline et que ça fasse une sorte de grotte » ; les immeubles qui gênent : « tu les enlèves », « on écrème un petit peu et après on remettra ».
 - **Fait (`maquette3d/build.py`)** : `PENTE_K`, `PENTE_G` (27°), `PENTE_YN`, `GROTTE` ; le canal coupé à la grotte ; chemin `s1`–`s2` ajouté ; `s3` déplacé. 59 chemins, 48 arrêts, 40 maisons, 56 chemins d'entrée, tout vérifié.
 - **Choix de Claude à faire confirmer** : la pente couvre tout le quartier sud-ouest ; la face nord de la colline reste une falaise (serre et laboratoire gardés) ; le canal ne ressort plus dans le quartier.

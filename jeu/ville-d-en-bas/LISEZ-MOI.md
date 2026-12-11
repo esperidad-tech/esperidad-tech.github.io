@@ -89,7 +89,40 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## La pente douce à droite du temple et la grotte du canal (11 décembre, 0 h 12 → 0 h 21) — À LIRE EN PREMIER
+## Jardins enlevés, grande grotte, rue de la tour, lavoir, bassin de l'Étoile, ruisseaux, piliers (11 décembre, 0 h 43 → 1 h 26) — À LIRE EN PREMIER
+- **Romain, à la voix (0 h 43 – 0 h 59), en regardant la maquette dans Blender** : les jardins (« carrés verts ») : **« on va les enlever »** ; **« les cristaux du
+  plafond, il faut les remettre »** ; la serre « pas bien placée », **« enlève la maison à côté de la serre et mets la serre sur toute la zone »** ; deux grands piliers
+  « sur la route » (entre l'observatoire et l'Étoile, et à droite du temple) ; **la tour des guetteurs « un peu en dehors » : « un accès direct à la place de
+  l'Étoile », « reliée par des grands chemins », « le bâtiment principal de la place », « faut la mettre en valeur »** ; devant son entrée, **« plein de bâtiments
+  tous attachés ensemble », « une vraie rue qui mène à la tour »** ; le petit bâtiment à dôme près du grand à deux dômes (l'arsenal) : **« je voudrais qu'il soit
+  collé »** ; l'eau qui sortait de la place « au milieu de nulle part » : un **bassin « assez grand » autour des cristaux, « mais qu'on voie l'étoile »**, le cours
+  d'eau « jusqu'au canal principal », « qu'il suive l'escalier », « il passe sous l'escalier, ça fait un petit pont » ; **« ça va être ta mission : tous les cours d'eau,
+  tu les fais mieux passer, avec des petits ponts […] qu'ils soient bien tracés »** ; **la grotte : « qu'on puisse voir l'intérieur, beaucoup plus grand, une immense
+  grotte, très haute, et dedans des stalagmites »**, pas de chemin dedans (« non ») ; **l'« abri dans les airs » à droite du temple (le lavoir) : « l'enlève pas,
+  adapte-le un petit peu, on mettra des jardins autour »** ; **« le belvédère, qu'il soit collé à la roche, tu l'as pas fait coller par derrière »** ; un chemin de la
+  grotte au belvédère, « un petit chemin un peu discret, peut-être carrément dans la roche ? » (pas tranché) ; puis « tu me fais toutes ces modifs ».
+- **Fait (`build.py`)** : `JARDINS = False` (jardins, potagers, vergers) ; `CRISTAUX_PLAFOND = True` (les cristaux qui pendent de la voûte reviennent, sauf
+  dans la montagne) ; `SERRE` = (148 ; 425 ; 211 ; 479), la maison voisine enlevée, le chemin `g2`–`t` enlevé (il traversait la serre) ; les arrêts `p3` et `p4`
+  écartés des piliers, `o2`–`e2` et `p3`–`g4` font le tour du socle (`REG_LIGNES`) ; **la tour** : porte à l'ouest sur la place, au niveau de la place, par une
+  allée de 2,8 m ; porte au sud, au bout de la rue, avec un perron de 11 marches jusqu'à `e3` ; son socle ne dépasse plus le niveau de la place ; **« LA RUE DE LA
+  TOUR »** : le chemin `e3`–`e4` est bordé de 5 maisons collées (2 d'un côté, 3 de l'autre ; arsenal et école empêchent le reste), façade et porte sur la rue
+  (`RUE`, `ent_rue`) ; une maison à moins de 3 m d'un grand bâtiment vient se coller contre lui (`COLLE_BAT`, servie en premier pour sa porte) ; **le bassin de
+  l'Étoile** : 4,6 m de large (`ET_R`), les branches de l'étoile partent de son bord, une rigole dans le dallage (`ET_A` = 117°, entre deux branches) jusqu'au bord
+  de la place ; le chemin `e2`–`e` entre sur la place plus au nord pour ne pas le frôler ; **les ruisseaux** : tracés arrondis (`arrondi`), celui du parc passe
+  au nord du moulin, celui de l'Étoile part du bassin ; leur lit est creusé à la fin (« RUISSEAUX CREUSÉS ») et descend toujours : sous un chemin il passe 1,3 m
+  plus bas, la dalle ou les marches font le pont ; **« LA GRANDE GROTTE »** (`GR_C`, `GR_R`, `gr_front`, `gr_dans`, `GR_LIGNE`) : le terrain ne sait pas faire de
+  plafond, donc le sol est creusé seulement pour le dessin (`ZC` ; `hz()` garde le dessus de la colline) et le dessus de la colline devient une dalle de 1,2 m
+  (« Grotte : la voûte ») ; entrée en arc, 10 m de large, 17 m de haut ; plafond jusqu'à 22,6 m ; 24 stalagmites, 30 stalactites, 3 colonnes, rien juste derrière
+  l'entrée (on voit dedans) ; le canal continue jusqu'au fond ; **le lavoir** : il flottait de 2 à 5 m ; il est posé sur une terrasse de 11,6 × 9,6 m (place des
+  jardins), à 14,1 m, et son chemin rejoint `p3` ; **le belvédère** : `MONT_PIED` passe 1,5 unité dans sa terrasse et la roche part de son niveau (`MONT_BASE`).
+- **Vérification** : `mesure_chemins.py` vérifie maintenant aussi **la règle 2 : rien en travers du chemin** (un rayon à 1,2 m au-dessus du sol, tous les 25 cm :
+  pilier, mur, maison, colonne ; les portes ne comptent pas). Résultat : 58 chemins (57 dans les règles, l'escalier du temple à part), 48 arrêts sur du plat,
+  58 chemins d'entrée, tous dans les règles, **rien en travers**. 41 maisons. Images : `essais-peinture/Grotte, rue de la tour, lavoir - vues.jpg` et `- vu de dessus.jpg`.
+- **PAS FAIT, à trancher avec Romain** : le chemin discret de la grotte au belvédère (proposé : un chemin de halage au ras de l'eau le long du canal, qui passe sous
+  les ponts — il faut creuser le canal plus profond —, puis un escalier taillé dans la paroi à côté de la cascade jusqu'au belvédère) ; les maisons près du moulin.
+- Fichier Blender envoyé à 1 h 26 ; **avis pas connu.**
+
+## La pente douce à droite du temple et la grotte du canal (11 décembre, 0 h 12 → 0 h 21)
 - **Romain, à la voix, 23 h 51 – 23 h 53** : **« quand on est de face au palais d'Elyra, le côté droit, j'aimerais bien que la montagne descende doucement,
   qu'elle soit pas abrupte comme les autres faces […] et que l'eau qui passe soit sous la colline et que ça fasse une sorte de grotte »** ; « ça va
   éliminer pas mal d'immeubles, mais c'est pas grave, tu les enlèves » ; « on écrème un petit peu et après on remettra ». (Il avait dit « je te redirai »

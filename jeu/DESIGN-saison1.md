@@ -9956,7 +9956,20 @@ lance tout de suite »]**
   entre sous la colline par une grotte (un trou noir en arche, sous le coin du parvis) et ne ressort plus dans le quartier ; de la terrasse ouest du
   temple, un chemin descend la pente (`s1`–`s2`, nouveau) ; les chemins et les maisons se sont recalculés sur la pente ; il reste 40 maisons, 56 chemins
   d'entrée, tous dans les règles. Questions posées, sans réponse : enlever les jardins (« carrés verts ») ? regarnir en maisons ?
-  Fichier Blender envoyé à 0 h 21 ; **son avis n'est pas connu.** Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« La pente douce… »).
+  Fichier Blender envoyé à 0 h 21. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« La pente douce… »).
+- **Jardins enlevés, grande grotte, rue de la tour, lavoir, bassin de l'Étoile, ruisseaux (0 h 43 – 1 h 26, le 11)** : **[Romain] les carrés verts (les jardins) :
+  « on va les enlever » ; « les cristaux du plafond, il faut les remettre » ; la serre : « enlève la maison à côté et mets la serre sur toute la zone » ; deux piliers
+  « sur la route » ; la tour des guetteurs : « un accès direct à la place de l'Étoile », « le bâtiment principal de la place », « faut la mettre en valeur », et devant
+  son entrée « plein de bâtiments tous attachés ensemble », « une vraie rue qui mène à la tour » ; le petit bâtiment à dôme près de l'arsenal : « collé » ; l'eau qui
+  sort de la place « au milieu de nulle part » → un bassin « assez grand » autour des cristaux « mais qu'on voie l'étoile », jusqu'au canal, « il passe sous l'escalier,
+  ça fait un petit pont » ; « tous les cours d'eau, tu les fais mieux passer, avec des petits ponts » ; la grotte : « qu'on puisse voir l'intérieur, beaucoup plus grand,
+  une immense grotte, très haute, et dedans des stalagmites », sans chemin dedans ; l'« abri dans les airs » (le lavoir) : « l'enlève pas, adapte-le, on mettra des
+  jardins autour » ; « le belvédère, qu'il soit collé à la roche » ; un chemin de la grotte au belvédère, « un petit chemin discret, peut-être carrément dans la roche ? »
+  ; « tu me fais toutes ces modifs ».** [Claude] fait tout, sauf le chemin de la grotte au belvédère (pas tranché : proposé un chemin de halage au ras de l'eau, sous
+  les ponts, puis un escalier taillé dans la paroi à côté de la cascade). La grotte : une dalle de roche posée sur la colline creusée, entrée de 17 m de haut, plafond à
+  22 m, stalagmites et stalactites ; la rue de la tour : 5 maisons collées le long du chemin e3–e4, la tour au bout (porte sud avec perron) et ouverte sur la place
+  (porte ouest) ; `mesure_chemins.py` vérifie aussi que rien ne barre un chemin (aucun). 41 maisons. Fichier Blender envoyé à 1 h 26 ; **son avis n'est pas connu.**
+  Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Jardins enlevés, grande grotte… »).
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit
