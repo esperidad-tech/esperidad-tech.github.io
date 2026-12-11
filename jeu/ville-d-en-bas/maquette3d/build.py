@@ -1350,6 +1350,7 @@ B_PARB = Batch('Jardins : petits arbres', M['petit_arbre'], C_JAR, smooth=True)
 B_GARB = Batch('Jardins : grands arbres reperes', M['arbre_rep'], C_JAR, smooth=True)
 B_JTRO = Batch('Jardins : troncs', M['tronc'], C_JAR)
 B_RANG = Batch('Jardins : rangees des pentes', M['rangee'], C_JAR)
+B_BCRI = Batch('Bornes : cristaux', M['lant'], C_JAR)
 def _ico(n_):
     bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=n_, radius=1.0); bm.verts.index_update()
     V_ = [tuple(v_.co) for v_ in bm.verts]; F_ = [tuple(v_.index for v_ in f_.verts) for f_ in bm.faces]; bm.free(); return V_, F_
@@ -2475,6 +2476,37 @@ if JARDINS_PARTOUT:
         boule(B_GARB, x, y, z + 5.0, 2.3, 0.8); boule(B_GARB, x + 3.0, y - 2.0, z + 5.9, 1.5, 0.85); boule(B_GARB, x - 2.5, y + 2.5, z + 5.6, 1.4, 0.85)
         prendre(x, y, 6.0); nj['reperes'] += 1
     for (nom_, x, y) in JARDIN_REPERES: grand_arbre(x, y)
+    # 1 bis. LES BORNES À CRISTAL — Romain, 11 décembre, 8 h 17 : « au bord de tes routes… on va établir la règle que tu vas mettre un petit pylône avec un joli
+    #        cristal, un peu comme sur la photo de référence… des jolis cristaux avec une jolie forme… un petit piquet le long des routes, tous les 5 mètres ».
+    #        La règle : sur chaque chemin et chaque escalier, des deux côtés, face à face, une borne tous les 5 m (25 unités), la première à 2,5 m du départ ;
+    #        pas sur les ponts ni sur les places ; pas à moins de 2,4 m d'une borne d'un autre chemin (aux carrefours) ; rien qui gêne. La borne, comme sur son
+    #        image de référence (`essais-peinture/reference-style-romain.jpg`) : un pilier carré de marbre blanc (socle, fût, chapiteau) d'1,07 m et, dessus,
+    #        un cristal ambre lumineux, taillé à six pans, en pointe (55 cm). Elle remplace la lavande à cet endroit.
+    BORNES = []; PMASK = np.zeros(OGX.shape, bool)      # là où il y a une borne : la bordure s'interrompt, mais continue de l'autre côté
+    def borne(x, y, zs, zb, ang):
+        z0 = min(zs, zb) - 0.2
+        B_MARB.box(x, y, 2.5, 2.5, z0, zb + 0.16, ang); B_MARB.box(x, y, 1.8, 1.8, zb + 0.16, zb + 0.95, ang); B_MARB.box(x, y, 2.4, 2.4, zb + 0.95, zb + 1.07, ang)
+        B_BCRI.cyl(x, y, 0.3, zb + 1.07, zb + 1.16, 6, r_top=0.62); B_BCRI.cyl(x, y, 0.62, zb + 1.16, zb + 1.44, 6); B_BCRI.cyl(x, y, 0.62, zb + 1.44, zb + 1.68, 6, r_top=0.03)
+    for ip_, p_ in enumerate(PATHS):
+        if not p_.get('regle') or p_.get('roche') or 'pieces' not in p_: continue
+        pts, hh, W = p_['pts'], p_['h'], p_['w']
+        S1 = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(pts[:, 0]), np.diff(pts[:, 1])))]); L1 = S1[-1]
+        Lp = p_['S'][-1]; sauf = [(pc[1], pc[2]) for pc in p_['pieces'] if pc[0] in ('pont', 'place')]
+        for s0 in np.arange(12.5, L1 - 6.0, 25.0):
+            if any(a0 - 2.0 <= s0 * Lp / L1 <= a1 + 2.0 for a0, a1 in sauf): continue
+            x0_, y0_, h0_ = np.interp(s0, S1, pts[:, 0]), np.interp(s0, S1, pts[:, 1]), np.interp(s0, S1, hh)
+            i_ = min(int(np.searchsorted(S1, s0)), len(pts) - 1); i0_ = max(i_ - 1, 0)
+            tx_, ty_ = pts[i_, 0] - pts[i0_, 0], pts[i_, 1] - pts[i0_, 1]; tn_ = math.hypot(tx_, ty_) + 1e-9; tx_, ty_ = tx_ / tn_, ty_ / tn_
+            for cote in (-1, 1):
+                x, y = x0_ - ty_ * (W / 2 + 1.5) * cote, y0_ + tx_ * (W / 2 + 1.5) * cote
+                if pris(x, y, 1.0): continue
+                zs_ = h1(x, y)
+                if not (-1.0 < zs_ - h0_ < 0.3): continue
+                if any(math.hypot(x - bx_, y - by_) < 12.0 and not (bp_ == ip_ and bs_ == s0) for (bx_, by_, bp_, bs_) in BORNES): continue
+                borne(x, y, zs_, h0_, math.atan2(ty_, tx_)); BORNES.append((x, y, ip_, s0)); prendre(x, y, 1.8)
+                i0b, i1b, j0b, j1b = int(x - 2), int(x + 2) + 1, int(y - 2), int(y + 2) + 1
+                PMASK[j0b:j1b, i0b:i1b] |= np.hypot(OGX[j0b:j1b, i0b:i1b] - x, OGY[j0b:j1b, i0b:i1b] - y) <= 1.8
+    nj['bornes'] = len(BORNES)
     # 2. les bordures de fleurs le long des chemins
     for p_ in PATHS:
         if not p_.get('regle') or p_.get('roche') or 'pieces' not in p_: continue
@@ -2493,7 +2525,7 @@ if JARDINS_PARTOUT:
                 if any(a0 - 1.5 <= sr_ <= a1 + 1.5 for a0, a1 in sauf): continue
                 ix, iy, jx, jy = int(round(cx[i])), int(round(cy[i])), int(round(ox[i])), int(round(oy[i]))
                 if not (0 <= ix < W1_ and 0 <= iy < H1_ and 0 <= jx < W1_ and 0 <= jy < H1_): continue
-                if VOCC[iy, ix] or VOCC[jy, jx] or FOCC[iy, ix]: continue
+                if VOCC[iy, ix] or VOCC[jy, jx] or (FOCC[iy, ix] and not PMASK[iy, ix]): continue
                 if not (-0.45 < HZ1[iy, ix] - bh[i] < 0.2): continue
                 ok[i] = True                                                   # 4. à côté, le sol tombe : une haie basse plutôt que des fleurs (pas le long d'un escalier)
                 haie_[i] = h1(fx[i], fy[i]) < bh[i] - 0.9 and not any(a0 - 1.0 <= sr_ <= a1 + 1.0 for a0, a1 in volees)
@@ -2514,6 +2546,7 @@ if JARDINS_PARTOUT:
                         if m_ - k + 1 < 14: hv_[k:m_ + 1] = False
                         k = m_ + 1
                     for k in range(i, j + 1):
+                        if PMASK[int(round(cy[k])), int(round(cx[k]))]: continue
                         z0 = min(h1(cx[k], cy[k]), bh[k]) - 0.15; ang = math.atan2(ty[k], tx[k])
                         if hv_[k - i]: B_HAIE.box(cx[k], cy[k], 1.9, 1.6, z0, bh[k] + 0.38, ang); nj['haies'] += 1
                         else: boule(B_FLEUR, cx[k], cy[k], bh[k] - 0.02, 0.25, 0.75); nj['bordures'] += 1      # une touffe de lavande tous les 30 cm
