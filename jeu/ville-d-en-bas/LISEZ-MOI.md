@@ -89,7 +89,27 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Les balustrades au bord du vide (11 décembre, 10 h 40 → 10 h 50) — À LIRE EN PREMIER
+## Derrière l'amphithéâtre : le sol devant les maisons ; les colonnes du kiosque (11 décembre, 10 h 41 → 11 h 10) — À LIRE EN PREMIER
+- **Romain, à la voix** : (10 h 41) **« derrière l'amphithéâtre, dans les bâtiments qui sont en bas, il y a des bugs devant les bâtiments… le relief qui passe
+  devant la maison. Donc ça, tu me répares et tu me mets des parterres à la place »** ; (10 h 42) sur le kiosque : **« j'aimerais qu'il y ait 2 colonnes sur
+  chaque zone où il n'y a pas d'accès… devant chaque petit muret, il faut qu'il y ait des colonnes ; là, il y a un petit muret sans colonne… tu me mets
+  2 colonnes »** ; (10 h 43) sur les parterres en pente le long des escaliers : **« non, c'est bien ce que tu as fait »** (on les garde).
+- **Fait (`build.py`)** :
+  - **le relief devant les maisons** : c'était sous les colonnades (les maisons du bas, derrière l'amphithéâtre, ont leur colonnade côté rue) : le sol n'y
+    était pas taillé (talus). Maintenant, sous chaque colonnade et 1,2 m devant les colonnes, le sol est **mis à plat à la hauteur de la maison** (« porche »,
+    dans `PARTERRES`) ; **devant les colonnes, des parterres** (1,2 m, ou 0,8 / 0,6 m faute de place), coupés par le chemin de la porte. Partout en ville, pas
+    seulement là. (La zone interdite aux parterres sous une colonnade s'arrête aux colonnes : `COLM_`.)
+  - **plus de balustrade ni de muret collés au mur d'une maison** : derrière un parterre, le bord ne descend en muret (et la balustrade n'est posée) que là où
+    le fond ne touche pas une maison ou un bâtiment (`MAIS_M`, `maison_`) ; pareil pour « le vide » le long des chemins.
+  - **le kiosque** : exactement **deux colonnes devant chaque bout de balustrade** (entre deux chemins), au quart de la place libre ; devant le muret de l'est
+    (entre le chemin de l'est et celui du sud-est), trop étroit, **deux colonnes jumelles** serrées l'une contre l'autre (leur fût reste à 14 cm du passage).
+    Entre les chemins du sud-ouest et de l'ouest, il n'y a pas de balustrade (trop près l'un de l'autre) : pas de colonnes. 8 colonnes en tout (7 avant).
+  - 167 parterres le long des chemins, 135 contre les façades (dont ceux devant les colonnades), 254 m de balustrades.
+- **Vérifié** : 61 chemins, tout dans les règles sauf l'escalier du temple (à part) ; rien en travers ; 60 chemins d'entrée, tous bons ; vue des combats
+  identique au pixel près. Images (avant / après) : `essais-peinture/Maisons derriere l amphitheatre et kiosque - vues.jpg`.
+- **Ensuite (demandé à la voix)** : un essai pour les zones vertes vides (des « jardins suspendus » sur les pentes trop raides pour des terrasses).
+
+## Les balustrades au bord du vide (11 décembre, 10 h 40 → 10 h 50)
 - **Romain, à la voix (10 h 40)**, après les grands parterres (« bon, c'est pas mal ») : **« on va établir une nouvelle règle : toutes les routes qui donnent sur
   une pente très escarpée, ou voire carrément une falaise, tu mets les petites rambardes en forme de colonnes, comme sur l'image de référence »**. (Le 10 décembre,
   22 h 57, il avait fait enlever les parapets de TOUS les chemins : cette règle ne les remet qu'au bord du vide.)

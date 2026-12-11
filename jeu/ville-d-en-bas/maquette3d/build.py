@@ -1259,12 +1259,13 @@ if GRANDS_PARTERRES:
         sl_ = pfen(a_['P'], 5)
         if sl_: POCC[sl_] |= dist_poly([tuple(q) for q in a_['P'][::2]], PFX[sl_], PFY[sl_]) < 3.2
     for (nom_, x, y) in JARDIN_REPERES: POCC |= np.hypot(PFX - x, PFY - y) < 6.5
+    COLM_ = np.zeros(PFX.shape, bool)
     for k_, L_ in enumerate(LOTS):
         if L_[3] == 'retire': continue
         c_, s_ = math.cos(L_[2]), math.sin(L_[2]); u = (PFX - L_[0]) * c_ + (PFY - L_[1]) * s_; w_ = -(PFX - L_[0]) * s_ + (PFY - L_[1]) * c_
         POCC |= (np.abs(u) < 14.5) & (np.abs(w_) < 11.5)
         sg_ = MAISON_SGN.get(k_)
-        if sg_: POCC |= (np.abs(u) < 13.5) & (w_ * sg_ > 10.5) & (w_ * sg_ < 16.5)          # sous la colonnade
+        if sg_: COLM_ |= (np.abs(u) < 13.5) & (w_ * sg_ > 10.5) & (w_ * sg_ < 14.9)          # sous la colonnade (jusqu'aux colonnes)
     for bb_ in BATS:
         x0, y0, x1, y1 = bb_[1:5]; m_ = {'n': (0, 7.5, 0, 0), 's': (0, 0, 0, 7.5), 'o': (7.5, 0, 0, 0), 'e': (0, 0, 7.5, 0)}.get(BAT_COTE_PREVU.get(bb_[0]), (0, 0, 0, 0))
         POCC |= (PFX > x0 - 0.5 - m_[0]) & (PFX < x1 + 0.5 + m_[2]) & (PFY > y0 - 0.5 - m_[1]) & (PFY < y1 + 0.5 + m_[3])
@@ -1273,6 +1274,7 @@ if GRANDS_PARTERRES:
     POCC |= (PFX > 200) & (PFX < 470) & (PFY > 470)                      # ce que voit l image des combats, avec une bonne marge (les ombres) : on n y touche pas
     POCC |= (PFX < 4) | (PFY < 4) | (PFX > PFW - 5) | (PFY > PFH - 5)
     PNOLEV = POCC.copy()                                                  # là où on ne taille jamais le sol (même pas le talus)
+    POCC |= COLM_                                                         # sous une colonnade : pas de parterre, mais le sol y est mis à plat (« porche »)
     PZONE = np.zeros(PFX.shape, bool)                                     # les parterres et leurs abords (pour les terrasses, le reste du jardin)
     ZPF = ndi_.map_coordinates(Z, [(PFY - Y0) / ST, (PFX - X0) / ST], order=1, mode='nearest')
     def pocc(x, y):
@@ -1364,7 +1366,7 @@ if GRANDS_PARTERRES:
         for pc in p_['pieces']: LG_[pc[0]] = LG_.get(pc[0], 0.0) + (pc[2] - pc[1])
     print('   longueur des chemins par sorte (unites) :', {k: int(v) for k, v in LG_.items()})
     # 2. contre les façades : un parterre à plat, à la hauteur de la maison, qui en fait le tour
-    def facade(cx, cy, ang, L, off, g, coul):
+    def facade(cx, cy, ang, L, off, g, coul, PRT_DF=PRT_DF):
         """une façade : la bande de PRT_DF devant elle (de -L/2 à L/2 le long, de off à off + PRT_DF devant), découpée là où c'est pris"""
         c_, s_ = math.cos(ang), math.sin(ang); nx_, ny_ = -s_, c_
         uu_ = np.arange(-L / 2 + 0.5, L / 2 - 0.49, 1.0); ok_ = np.zeros(len(uu_), bool)
@@ -1389,6 +1391,13 @@ if GRANDS_PARTERRES:
         x, y, a = L_[0], L_[1], L_[2]; zr_ = TER_Z.get((round(x, 1), round(y, 1)))
         if zr_ is None: continue
         g_ = zr_ - 0.25; sg_ = MAISON_SGN.get(k_, 0); c_, s_ = math.cos(a), math.sin(a)
+        if sg_:                                                          # Romain, 11 décembre, 10 h 41 : devant les maisons derrière l'amphithéâtre, « le relief
+            #   qui passe devant la maison… tu me répares et tu me mets des parterres à la place » : sous la colonnade, le sol est mis à plat à la hauteur de la
+            #   maison (« porche ») ; devant les colonnes, des parterres (1,2 m, ou moins s'il n'y a pas la place), coupés par le chemin de la porte
+            cx_, cy_ = x - sg_ * 14.0 * s_, y + sg_ * 14.0 * c_                # (de la façade à 1,2 m devant les colonnes)
+            PARTERRES.append(dict(sorte='porche', x=cx_, y=cy_, ang=a, L=28.0, D=6.0, us=[-14.0, 14.0], gs=[g_, g_]))
+            fx, fy = x - sg_ * 11.0 * s_, y + sg_ * 11.0 * c_
+            for D_ in (6.0, 4.0, 3.0): facade(fx, fy, a if sg_ > 0 else a + math.pi, 28.0 + 2 * (0.3 + PRT_DF), 3.9, g_, 302 + k_, D_)
         for (wsg_, ) in ((1,), (-1,)):                                   # les deux grands côtés (le parterre fait le coin)
             if sg_ and wsg_ == sg_: continue
             fx, fy = x - wsg_ * 11.0 * s_, y + wsg_ * 11.0 * c_
@@ -2203,10 +2212,23 @@ for p_ in PATHS:
         if math.hypot(a_[0] - KQ[0], a_[1] - KQ[1]) < 3.0: kq_dirs.append((math.atan2(b_[1] - a_[1], b_[0] - a_[0]), p_['w']))
 def kq_libre(a, R, marge):
     return all(abs((a - d_ + math.pi) % (2 * math.pi) - math.pi) >= math.asin(min(1.0, (w_ / 2 + marge) / R)) for d_, w_ in kq_dirs)
-n_kq = 0
-for k in range(24):
-    a = 2 * math.pi * k / 24
-    if not kq_libre(a, KQ_R, 1.6): continue
+# Romain, 11 décembre, 10 h 42 : « j'aimerais qu'il y ait 2 colonnes sur chaque zone où il n'y a pas d'accès… devant chaque petit muret, il faut qu'il y ait
+# des colonnes ; là, il y a un petit muret sans colonne : tu me mets 2 colonnes ». Donc : entre deux chemins, devant chaque bout de balustrade du bord,
+# exactement deux colonnes, chacune au quart de la place libre ; là où la place est trop étroite (le muret de l'est, entre le chemin de l'est et celui du
+# sud-est), deux colonnes jumelles, serrées l'une contre l'autre (leurs socles se touchent), sans entrer dans le passage des chemins (leur fût en reste à 14 cm).
+n_kq = 0; KQ_COLS = []
+def kq_lat(a, d_, w_): return KQ_R * abs(math.sin((a - d_ + math.pi) % (2 * math.pi) - math.pi)) - w_ / 2          # à combien du bord du chemin
+for i_, (d0, w0) in enumerate(sorted(kq_dirs)):
+    d1, w1 = sorted(kq_dirs)[(i_ + 1) % len(kq_dirs)]
+    if d1 <= d0: d1 += 2 * math.pi
+    b0 = d0 + math.asin(min(1.0, (w0 / 2 + 1.5) / (KQ_PL - 1.0))); b1 = d1 - math.asin(min(1.0, (w1 / 2 + 1.5) / (KQ_PL - 1.0)))
+    if b1 - b0 < 0.15: continue                                          # pas de balustrade entre ces deux chemins (trop près) : pas de colonnes
+    a0 = d0 + math.asin(min(1.0, (w0 / 2 + 1.6) / KQ_R)); a1 = d1 - math.asin(min(1.0, (w1 / 2 + 1.6) / KQ_R)); F_ = a1 - a0
+    if F_ / 2 >= 0.24: KQ_COLS += [a0 + F_ / 4, a1 - F_ / 4]; continue
+    m_ = (a0 + a1) / 2; c2_ = [m_ - 1.05 / KQ_R, m_ + 1.05 / KQ_R]
+    if min(kq_lat(c2_[0], d0, w0), kq_lat(c2_[1], d1, w1)) < 0.7: print('ATTENTION : kiosque, pas de place pour deux colonnes entre deux chemins'); continue
+    KQ_COLS += c2_
+for a in KQ_COLS:
     x, y = KQ[0] + math.cos(a) * KQ_R, KQ[1] + math.sin(a) * KQ_R; n_kq += 1
     B_MARB.cyl(x, y, 1.6, KQ_Z, KQ_Z + 0.3, 8); B_MARB.cyl(x, y, 1.0, KQ_Z + 0.3, KQ_Z + 4.0, 12); B_GOLD.cyl(x, y, 1.0, KQ_Z + 4.0, KQ_Z + 4.25, 8, r_top=1.5)
 ring('Kiosque du pont : anneau', KQ[0], KQ[1], KQ_R - 1.7, KQ_R + 1.7, KQ_Z + 4.25, KQ_Z + 4.95, M['temple'], n=64)
@@ -2944,6 +2966,14 @@ if JARDINS_PARTOUT:
         for q in PARTERRES:
             r_ = rect_masque(q['x'], q['y'], q['ang'], q['L'] / 2 + 0.6, q['D'] / 2 + 0.6)
             if r_ is not None: PRT_M[r_[0]] |= r_[1]
+        MAIS_M = (LAB1 >= 1000)                                               # les maisons et les bâtiments : le sol dessous ne compte pas pour « le vide »
+        for L_ in LOTS:
+            if L_[3] == 'retire': continue
+            c_, s_ = math.cos(L_[2]), math.sin(L_[2]); u = (OGX - L_[0]) * c_ + (OGY - L_[1]) * s_; w_ = -(OGX - L_[0]) * s_ + (OGY - L_[1]) * c_
+            MAIS_M |= (np.abs(u) < 15.5) & (np.abs(w_) < 12.5)
+        for bb_ in BATS: MAIS_M |= (OGX > bb_[1] - 1.5) & (OGX < bb_[3] + 1.5) & (OGY > bb_[2] - 1.5) & (OGY < bb_[4] + 1.5)
+        def maison_(x, y):
+            i, j = int(round(x)), int(round(y)); return not (0 <= i < W1_ and 0 <= j < H1_) or bool(MAIS_M[j, i])
         BOITES_ = [(min(q_[0] for q_ in p_['P']) - p_['w'] / 2 - 3, max(q_[0] for q_ in p_['P']) + p_['w'] / 2 + 3, min(q_[1] for q_ in p_['P']) - p_['w'] / 2 - 3,
                     max(q_[1] for q_ in p_['P']) + p_['w'] / 2 + 3) for p_ in PATHS]
         def autre_chemin(x, y, ip_, marge):
@@ -2976,6 +3006,7 @@ if JARDINS_PARTOUT:
                     if not (0 <= xl < W1_ and 0 <= yl < H1_) or combat_(xl, yl): continue
                     if PRT_M[int(round(yl)), int(round(xl))] or PRT_M[int(round(pt(i, W / 2 + 1.5)[1])), int(round(pt(i, W / 2 + 1.5)[0]))]: continue
                     h_ = bh[i]
+                    if any(maison_(*pt(i, W / 2 + d_)) for d_ in (1.5, 3.0, 5.0, 8.0)): continue          # une maison juste à côté : ce n'est pas le vide
                     if not any(h_ - h1(*pt(i, W / 2 + d_)) - d_ * SX > 0.3 for d_ in (1.5, 3.0, 5.0)): continue      # plus bas qu'une pente à 45° partant du bord
                     if h_ - min(h1(*pt(i, W / 2 + d_)) for d_ in (8.0, 10.0)) < 1.0: continue                       # et plus d'1 m plus bas à 2 m du bord
                     raide[i] = True
@@ -3127,12 +3158,22 @@ if JARDINS_PARTOUT:
         haut_, terre_, kw_ = (0.22, 0.14, 0.8) if chemin_ else (0.40, 0.31, 0.9)        # le bord : un petit trottoir le long d'un chemin, un petit muret contre une façade
         for v in (-(D / 2 - kw_ / 2), D / 2 - kw_ / 2): bande(B_MARB, v, kw_, -L / 2, L / 2, -0.15, haut_)          # les deux grands côtés
         dos_ = (q['cote'] if chemin_ else 1.0) * (D / 2 - kw_ / 2)                         # le côté du fond (loin du chemin, de la façade) : là où le sol est
-        for (a_, b_) in morceaux(-L / 2, L / 2):                                             # plus bas, le bord descend jusqu'au sol, en petit muret
-            zb_ = min(h1(*P(u, dos_ + math.copysign(e_, dos_))) for u in np.linspace(a_, b_, max(2, int((b_ - a_) / 2) + 1)) for e_ in (1.2, 2.4)) - 0.1
-            if zb_ < min(zg(a_), zg(b_)) - 0.2:
-                B_MARB.pente(*P((a_ + b_) / 2, dos_), b_ - a_ + 0.01, kw_, zb_, zg(a_) - 0.1, zb_, zg(b_) - 0.1, ang); nj['murets_parterres'] = nj.get('murets_parterres', 0) + 1
-            if chemin_ and zb_ < min(zg(a_), zg(b_)) - 1.0:                    # au bord du vide (plus d'1 m sous le parterre) : une balustrade sur le bord du fond
-                balustre_seg(*P(a_, dos_), zg(a_) + haut_ - 0.1, *P(b_, dos_), zg(b_) + haut_ - 0.1, None)
+        for (a0_, b0_) in morceaux(-L / 2, L / 2):                                           # plus bas, le bord descend jusqu'au sol, en petit muret
+            uu_ = np.linspace(a0_, b0_, max(2, int(b0_ - a0_) + 1))                          # (pas là où le fond touche une maison : seulement le long du reste)
+            lib_ = [not any(maison_(*P(u, dos_ + math.copysign(e_, dos_))) for e_ in (1.2, 2.4)) for u in uu_]
+            k_ = 0
+            while k_ < len(uu_):
+                if not lib_[k_]: k_ += 1; continue
+                m_ = k_
+                while m_ + 1 < len(uu_) and lib_[m_ + 1]: m_ += 1
+                a_, b_ = float(uu_[k_]) if k_ else a0_, float(uu_[m_]) if m_ < len(uu_) - 1 else b0_
+                k_ = m_ + 1
+                if b_ - a_ < 1.5: continue
+                zb_ = min(h1(*P(u, dos_ + math.copysign(e_, dos_))) for u in np.linspace(a_, b_, max(2, int(b_ - a_) + 1)) for e_ in (1.2, 2.4)) - 0.1
+                if zb_ < min(zg(a_), zg(b_)) - 0.2:
+                    B_MARB.pente(*P((a_ + b_) / 2, dos_), b_ - a_ + 0.01, kw_, zb_, zg(a_) - 0.1, zb_, zg(b_) - 0.1, ang); nj['murets_parterres'] = nj.get('murets_parterres', 0) + 1
+                if chemin_ and zb_ < min(zg(a_), zg(b_)) - 1.0:                # au bord du vide (plus d'1 m sous le parterre) : une balustrade sur le bord du fond
+                    balustre_seg(*P(a_, dos_), zg(a_) + haut_ - 0.1, *P(b_, dos_), zg(b_) + haut_ - 0.1, None)
         for u in (-(L / 2 - kw_ / 2), L / 2 - kw_ / 2):                                   # les deux bouts
             B_MARB.box(*P(u, 0), kw_, D - 2 * kw_ + 0.02, zg(u) - 0.15, zg(u) + haut_, ang)
         Li_, Di_ = L - 2 * kw_, D - 2 * kw_

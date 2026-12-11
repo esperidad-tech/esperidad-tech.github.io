@@ -10054,6 +10054,11 @@ lance tout de suite »]**
   falaise, tu mets les petites rambardes en forme de colonnes, comme sur l'image de référence »** → fait : des balustrades de marbre (socle qui descend en mur
   jusqu'au sol, balustres renflés, main courante à 90 cm, un pilier tous les 2,5 m, les bornes devenues piliers avec leur cristal) le long des chemins et des
   escaliers au bord d'un à-pic, et derrière les parterres qui dominent le vide : 282 m en tout. Pas sur les ponts ni les places (à demander pour les ponts).
+  **Puis (10 h 41 – 10 h 43)** : [Romain] **« derrière l'amphithéâtre… le relief qui passe devant la maison… tu me répares et tu me mets des parterres à la
+  place »** → fait : sous chaque colonnade de maison, le sol mis à plat à la hauteur de la maison, des parterres devant les colonnes ; plus de balustrade
+  collée au mur d'une maison. **« 2 colonnes sur chaque zone où il n'y a pas d'accès… devant chaque petit muret »** → fait : deux colonnes devant chaque bout
+  de balustrade du kiosque (deux colonnes jumelles devant le muret de l'est, trop étroit). Parterres en pente le long des escaliers : **« c'est bien ce que tu
+  as fait »**. Demandé ensuite : un essai pour les zones vertes vides (« jardins suspendus » proposés par Claude).
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

@@ -2,6 +2,11 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**11 décembre, 11 h 10 — LA VILLE D'EN BAS : SOL DEVANT LES MAISONS (COLONNADES), COLONNES DU KIOSQUE ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Derrière l'amphithéâtre », à lire en premier).**
+- **Fait** : « porche » (sol à plat sous les colonnades) et parterres devant les colonnes ; `MAIS_M`/`maison_` (pas de muret ni de balustrade contre une maison) ; kiosque : deux colonnes par bout de balustrade (`KQ_COLS`). Vérifié : règles, vue des combats identique au pixel près.
+- **Décidé par Romain** : les parterres en pente le long des escaliers restent comme ils sont.
+- **À faire ensuite (demandé)** : un essai de « jardins suspendus » sur les zones vertes vides (pentes trop raides pour des terrasses). En attente : balustrades sur les ponts ? murets hauts des terrasses ; utilité des bâtiments.
+
 **11 décembre, 10 h 50 — LA VILLE D'EN BAS : BALUSTRADES AU BORD DU VIDE ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les balustrades au bord du vide », à lire en premier).**
 - **Fait** : règle 1 bis 0 (`balustre_seg`, `autre_chemin`, `BALU_BORNES`, `PRT_M`) et une balustrade derrière les parterres qui dominent le vide (dans `grand_parterre`). 282 m de balustrades, 21 bornes devenues piliers. Vérifié : règles, vue des combats identique au pixel près.
 - **En attente de Romain** : des balustrades sur les ponts ? ses parterres en pente le long des escaliers (ou des terrasses à plat) ; les murets hauts des terrasses ; l'utilité des bâtiments.
