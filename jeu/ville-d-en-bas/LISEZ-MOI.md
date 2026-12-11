@@ -95,12 +95,20 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
   grotte… parce qu'il y a tous les bâtiments qu'on peut pas visiter, le fouillis de bâtiments »** ; **« derrière le temple, tu mets 2 grands piliers de roche et tu fais
   venir le dôme sur ces piliers de roche, et après derrière ça vient se terminer, la grotte se referme ; et après tu englobes la totalité de la ville dans cette
   roche ; et ensuite on va passer au jardin »**.
-- **Fait (`build.py`, « LA CAVERNE SE REFERME AUTOUR DE LA VILLE », « L'ARCHE DU FOND »)** : plus de « ville au loin » (les boîtes du fond et les piliers lointains) ;
-  tout autour de la ville, la paroi de la caverne en roche nue monte jusqu'à la voûte (`CAVE`, `cave_dedans`, `CAVE_D`, comme la montagne du belvédère) ; derrière le
-  temple, une alcôve avec deux grands piliers de roche, symétriques par rapport au temple (22 m d'écartement), une arche de roche de l'un à l'autre et des masses de
-  roche qui la relient à la voûte ; derrière, l'alcôve se referme.
-- **Franchement** : l'histoire de fond dit que la cité était « une capitale de la taille de Paris » ; avec la caverne fermée, la ville qu'on visite est toute la ville
-  (ou un quartier fermé de la capitale) — à trancher un jour dans la Bible, sans urgence.
+- **Fait (`build.py`, « LA CAVERNE SE REFERME AUTOUR DE LA VILLE », « L'ARCHE DU FOND »)** : derrière le temple, une alcôve avec deux grands piliers de roche,
+  symétriques par rapport au temple (22 m d'écartement), une arche de roche de l'un à l'autre et des masses de roche qui la relient à la voûte ; derrière, l'alcôve se
+  referme. Tout autour, la paroi de la caverne en roche nue monte jusqu'à la voûte (`CAVE`, `cave_dedans`, `CAVE_D`).
+- **Corrigé à 3 h 17 (Romain : « j'aurais préféré que tu laisses les bâtiments qui étaient à droite et à gauche du temple, toute la forêt de bâtiments » ; « repousse un
+  petit peu les roches sur le côté droit et gauche, histoire qu'on revoie les bâtiments »)** : la ville au loin est revenue ; la paroi passe une vingtaine de mètres
+  derrière elle, et n'avance jusqu'au temple que derrière lui.
+- **Derrière le moulin (3 h 20)** : **« tu m'enlèves les escaliers un peu en triangle qui servent à rien, qui passent sur la petite rivière qui vient de la fontaine ; tu
+  laisses que les petits chemins annexes qui se baladent dans les jardins »** : `m2`–`a` et `ab`–`m2` enlevés ; les allées du jardin redessinées (et leur pente
+  calculée autrement : aller-retours, 12 % au plus).
+- **PAS FAIT, question posée** : **« tu as changé le sens de l'entrée du moulin, je préférais qu'elle soit dans l'autre sens »** ; **« entre la serre et le moulin, il y
+  a 2 bâtiments, tu me les pousses un petit peu et tu fais une route droite qui part des serres jusqu'au moulin »**. Essayé : une route droite de la serre à la porte
+  du moulin passe en biais à travers les deux maisons ; il faudrait les écarter d'environ 4 à 5 m chacune (l'une finirait au bord du canal), ou en enlever une ; et la
+  maison du meunier est collée au côté ouest du moulin. Défait, en attendant son choix.
+- **Franchement** : l'histoire de fond dit que la cité était « une capitale de la taille de Paris » ; la ville au loin derrière la paroi garde cette idée.
 - **Vérifié** : chemins et entrées inchangés, tout dans les règles. Images : `essais-peinture/Arche du fond et caverne fermee - vues.jpg`.
 - **Ensuite (Romain)** : « on va passer au jardin » — la végétation partout, avec des règles strictes.
 

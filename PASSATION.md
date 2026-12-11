@@ -3,7 +3,7 @@
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
 **11 décembre, 3 h 50 — LA VILLE D'EN BAS : L'ARCHE DU FOND (DEUX PILIERS DE ROCHE ET UNE ARCHE DERRIÈRE LE TEMPLE), LA CAVERNE FERMÉE TOUT AUTOUR DE LA VILLE, PLUS DE VILLE AU LOIN ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« L'arche du fond… », à lire en premier).**
-- **Fait** : `CAVE`, `cave_dedans`, `CAVE_D`, `ARCHE_P`, « L'ARCHE DU FOND » ; la boucle de la ville au loin ne pose plus rien. Vérifié : tout dans les règles.
+- **Fait** : `CAVE`, `cave_dedans`, `CAVE_D`, `ARCHE_P`, « L'ARCHE DU FOND » ; à 3 h 17, la ville au loin remise à droite et à gauche du temple, la paroi repoussée derrière elle ; à 3 h 20, les escaliers en triangle derrière le moulin enlevés (`m2`–`a`, `ab`–`m2`). Vérifié : tout dans les règles. **Question posée** : la route droite de la serre au moulin et le sens de l'entrée du moulin (essai défait : voir LISEZ-MOI).
 - **Prochain chantier (Romain : « ensuite on va passer au jardin »)** : la végétation partout, avec des règles strictes (bordures le long des chemins, massifs sur les terrasses, grands arbres repères), pour que le peintre ne l'invente pas d'une vue à l'autre. Toujours en attente : son avis sur l'utilité des bâtiments.
 
 **11 décembre, 3 h 40 — LA VILLE D'EN BAS : FONTAINE DERRIÈRE LA SCÈNE (CASCADES JUSQU'AU LAC), ESCALIERS DE LA SCÈNE REFAITS (ARRÊT `aS`), THERMES POSÉS ET RELIÉS À LA SCÈNE, ENTRÉE DU TEMPLE DÉGAGÉE, BASSIN MIROIR DE L'OBSERVATOIRE ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Fontaine de la scène… », à lire en premier).**

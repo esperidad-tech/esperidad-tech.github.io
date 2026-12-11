@@ -211,8 +211,11 @@ def mont_d(x, y): return float(MONT_D[min(max(int(round((y - Y0) / ST)), 0), NY 
 # vient se terminer, la grotte se referme ; et après tu englobes la totalité de la ville dans cette roche ». Donc : plus de « ville au loin » ; tout autour de la ville,
 # la paroi de la caverne (roche nue, comme la montagne du belvédère) monte jusqu'à la voûte ; derrière le temple, une alcôve où se dressent deux grands piliers de
 # roche, symétriques par rapport au temple, sur lesquels la voûte descend en arche (« L'ARCHE DU FOND », plus bas) ; puis l'alcôve se referme.
-CAVE = [(-60, -140), (740, -140), (740, 0), (672, 60), (672, 690), (505, 690), (495, 742), (438, 750), (428, 812), (262, 812), (252, 750), (232, 742), (222, 690),
-        (8, 690), (8, 60), (-60, 0)]
+# Romain, 3 h 17 : « j'aurais préféré que tu laisses les bâtiments qui étaient à droite et à gauche du temple, toute la forêt de bâtiments » : la ville au loin revient ;
+# la roche ne ferme que derrière le temple (un massif qui avance jusqu'à lui, avec l'alcôve des deux piliers) et tout au bout, au-delà de la ville au loin.
+# Puis : « repousse un petit peu les roches sur le côté droit et gauche, histoire qu'on revoie les bâtiments » : la paroi passe une vingtaine de mètres au-delà
+# de la ville, derrière une bande de ville au loin ; elle n'avance jusqu'au temple que derrière lui.
+CAVE = [(-110, -200), (790, -200), (790, 830), (495, 830), (495, 762), (438, 752), (428, 812), (262, 812), (252, 752), (205, 762), (205, 830), (-110, 830)]
 def cave_dedans(X, Y):
     """vrai pour les points dans la caverne (à l'intérieur de CAVE) ; au nord, c'est la montagne du belvédère qui ferme"""
     X = np.asarray(X, dtype=float); Y = np.asarray(Y, dtype=float); ins = np.zeros(X.shape, bool)
@@ -385,7 +388,10 @@ REG_ENLEVES = {('b1', 'n1'),      # du belvédère (16,6 m) au quartier nord-oue
                # scène… la jonction entre la scène et le bâtiment là, tu mets un escalier, qui rejoint l'autre escalier qui monte depuis en bas » ; 2 h 54 : « sur le côté
                # droit, vers la maison voisine ». a2–a (du milieu de la scène, par derrière) est enlevé ; n4–a2 passe par un arrêt aS, entre la scène et la maison
                # voisine, d'où un escalier descend vers a (la sortie de la Lyre). Le derrière de la scène est libre pour la fontaine.
-               ('a2', 'a'), ('n4', 'a2')}
+               ('a2', 'a'), ('n4', 'a2'),
+               # Romain, 3 h 20 : « derrière le moulin, tu m'enlèves les escaliers un peu en triangle qui servent à rien, qui passent sur la petite rivière qui vient de la
+               # fontaine ; tu laisses que les petits chemins annexes qui se baladent dans les jardins » : m2–a et ab–m2 enlevés (a–ab reste, il ne passe pas la rivière)
+               ('m2', 'a'), ('ab', 'm2')}
 REG_AJOUTES = [['s1', 's2'],      # de la terrasse ouest, on descend maintenant la pente douce à pied
                ['s2', 'g4'],      # le pied de la cascade se rejoint par un pont sur le canal, depuis la rive sud-ouest
                ['s4', 'sE'], ['s5', 'sE'],      # sur la terrasse est : vers le haut de l'escalier de l'est
@@ -1125,15 +1131,17 @@ def h_chemin(x, y, nom=None):
     return best[1]
 def jardin_profil(pts, g, za, zb):
     t = np.array([hz(*q) for q in pts]); n = len(t); ds = np.hypot(np.diff(pts[:, 0]), np.diff(pts[:, 1])) * SX
-    k = 15; h = np.convolve(np.pad(t, k, mode='edge'), np.ones(2 * k + 1) / (2 * k + 1), mode='valid'); h[0] = za; h[-1] = zb
-    for it in range(4000):
-        dd = np.diff(h); lim = g * ds; ex = np.sign(dd) * np.maximum(np.abs(dd) - lim, 0)
-        if np.abs(ex).max() < 1e-4: break
-        a_ = np.full(n - 1, 0.5); b_ = np.full(n - 1, 0.5); a_[0] = 0.0; b_[0] = 1.0; b_[-1] = 0.0; a_[-1] = 1.0
-        mv = np.zeros(n); mv[:-1] += ex * a_ * 0.5; mv[1:] -= ex * b_ * 0.5; h += mv; h[0] = za; h[-1] = zb
+    k = 15; h = np.convolve(np.pad(t, k, mode='edge'), np.ones(2 * k + 1) / (2 * k + 1), mode='valid'); h[0] = za
+    if zb is not None: h[-1] = zb
+    lim = g * ds
+    for it in range(200):                     # aller-retours : chaque point reste à moins de 12 % de son voisin, les deux bouts tenus
+        h0_ = h.copy()
+        for i in range(1, n if zb is None else n - 1): h[i] = min(max(h[i], h[i - 1] - lim[i - 1]), h[i - 1] + lim[i - 1])
+        for i in range(n - 2, 0, -1): h[i] = min(max(h[i], h[i + 1] - lim[i]), h[i + 1] + lim[i])
+        if np.abs(h - h0_).max() < 1e-5: break
     return t, h
-JARDIN_VIAS = [('Allee du jardin : du parc de la Lyre au chemin du moulin', [(151, 307), (170, 318), (190, 315), (204, 307), (222, 303), (242, 306), (256, 307), (267, 303)], 'pk', 'Allee m2-a'),
-               ('Allee du jardin : la boucle du parterre bas', [(291, 328), (276, 331), (256, 333), (234, 331), (221, 324), (228, 316), (246, 317), (264, 320), (281, 322), (289, 321)], 'm2', 'm2'),
+JARDIN_VIAS = [('Allee du jardin : du parc de la Lyre au chemin du moulin', [(151, 307), (166, 316), (181, 318), (194, 314)], 'pk', None),
+               ('Allee du jardin : la boucle du parterre bas', [(291, 328), (276, 331), (258, 332), (243, 330), (238, 323), (249, 318), (265, 320), (281, 322), (289, 321)], 'm2', 'm2'),
                ('Allee du jardin : au sud du ruisseau, jusqu au moulin', [(136, 338), (150, 346), (160, 358), (176, 362), (196, 352), (216, 350), (234, 356), (248, 366), (255, 380), (266.5, 386.5)], 'Allee pk-wl2', 'Venelle maison')]
 JARDIN_ALLEES = []
 if ENTREES:
@@ -1145,7 +1153,8 @@ if ENTREES:
         P = arrondi(vias, 3); pts = resample(P, 1.0)
         ends = []
         for (x_, y_), q_ in ((pts[0], da), (pts[-1], db)):
-            if q_ in ZS: ends.append(ZS[q_] - 0.18)
+            if q_ is None: ends.append(None)                       # un bout d'allée dans le jardin, pas sur un chemin : sa hauteur suit l'allée
+            elif q_ in ZS: ends.append(ZS[q_] - 0.18)
             else: ends.append(h_chemin(x_, y_, next((p_['name'] for p_ in PATHS if p_['name'].startswith(q_) and np.hypot(p_['pts'][:, 0] - x_, p_['pts'][:, 1] - y_).min() < 9), None)) - 0.18)
         t_, h_ = jardin_profil(pts, 0.12, ends[0], ends[1])
         i0 = max(0, int((pts[:, 0].min() - 20 - X0) / ST)); i1 = min(NX - 1, int((pts[:, 0].max() + 20 - X0) / ST) + 1)
@@ -1158,6 +1167,7 @@ if ENTREES:
         w_ = w_ * (PD_[j0:j1 + 1, i0:i1 + 1] > 0.8) * (STREAM_D[j0:j1 + 1, i0:i1 + 1] > 3.0)
         Z[j0:j1 + 1, i0:i1 + 1] = cur * (1 - w_) + cible * w_
         JARDIN_ALLEES.append(dict(nom=nom, P=pts, h=h_))
+        k_c = int(np.argmax(t_ - h_)); print('   (la plus forte taille en', [round(float(v)) for v in pts[k_c]], ')')
         print(nom, ':', round(len(pts) * SX, 1), 'm ; de', round(h_[0], 2), 'a', round(h_[-1], 2), 'm ; pente max', round(float(np.max(np.abs(np.diff(h_)) / (np.hypot(np.diff(pts[:, 0]), np.diff(pts[:, 1])) * SX + 1e-9))), 3),
               '; taille', round(float((t_ - h_).max()), 2), 'm, remblai', round(float((h_ - t_).max()), 2), 'm')
 
@@ -2157,7 +2167,8 @@ def giant_pillar(name, px, py, lit, collection):
         a = k * math.pi / 3
         if CRISTAUX: spike(name + (' cristal allume' if lit else ' cristal eteint'), X + math.cos(a) * 3.6, Y + math.sin(a) * 3.6, z + 7.5, 0.55, 3.2, M['allume'] if lit else M['pilier'], collection, tilt=(math.sin(a) * 0.5, -math.cos(a) * 0.5))
 for i, (px, py, lit) in enumerate(D['pillars']): giant_pillar(f'Pilier de la voute {i+1}', px, py, lit, C_BAT)
-# (plus de piliers « au loin » : la caverne se referme autour de la ville)
+for i, (px, py) in enumerate([(-120, 120), (-150, 480), (100, -140), (420, -170), (800, 60), (830, 420), (780, 760), (380, 860), (60, 840), (-190, 760), (232, 800), (462, 800)]):
+    if mont_d(px, py) <= 0 and bool(cave_dedans(px, py)): giant_pillar(f'Pilier de la voute au loin {i+1}', px, py, False, C_LOIN)
 # L'ARCHE DU FOND : derrière le temple, deux grands piliers de roche nue (5,6 m de large en bas, qui s'évasent en haut), et la voûte qui descend sur eux en arche :
 # une bande de roche en demi-cercle d'un pilier à l'autre (22 m d'écartement), et la roche qui la relie à la voûte ; derrière, l'alcôve se referme.
 B_ROC = Batch("L'arche du fond : piliers et arche de roche", M['paroi'], C_TER)
@@ -2349,10 +2360,11 @@ print('sol libre meuble :', cnt)
 
 # ---------- ville au loin (hors du quartier visité) : des boîtes, des dômes, des tours ----------
 rng = random.Random(3); n = 0
-for gy in (range(-228, 930, 33) if False else ()):          # plus de ville au loin : la caverne se referme autour de la ville (Romain, 3 h 07)
+for gy in range(-228, 930, 33):
     for gx in range(-228, 910, 37):
         x = gx + rng.uniform(-9, 9); y = gy + rng.uniform(-8, 8)
         if 6 < x < 674 and 10 < y < 690: continue
+        if not bool(cave_dedans(x, y)) or (240 < x < 450 and y < 830): continue          # pas dans la roche, pas dans l'alcôve de l'arche (Romain, 3 h 07 – 3 h 17)
         if 255 < x < 435 and y < 760: continue          # Romain, 2 h 56 : « deux carrés posés dans l'entrée du temple, en plein milieu », « un autre carré un peu derrière, sur la gauche » : des boîtes de la ville au loin, dans le temple
         if mont_d(x, y) > 0 or mont_d(x, y + 22) > 0 or mont_d(x - 20, y + 10) > 0 or mont_d(x + 20, y + 10) > 0: continue      # plus de ville derrière le belvédère : la montagne
         if dist1(CANAL, x, y) < 26: continue
