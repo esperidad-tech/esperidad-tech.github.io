@@ -2,6 +2,11 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**11 décembre, 12 h 20 — LA VILLE D'EN BAS : TOITS VÉGÉTALISÉS, JARDINS DU BELVÉDÈRE, BALUSTRADES JUSQU'AU PALAIS, PLAFOND PLUS BAS ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Toits végétalisés… plafond plus bas », à lire en premier).**
+- **Fait** : `toit_jardin` (maisons, `building()`), `BELV_JARDINS`, `PALAIS_ARRETS`, `ge_balu`, `PLAFOND_BAS` (`CEIL_F`, `cristal_bas`, piliers refaits) ; **nouveau** : `profondeur_combat.py` → `vue_combats_profondeur.npz`, et `vu_combat()` (ce qui se verrait sur l'image des combats). Vérifié : règles, vue des combats identique au pixel près.
+- **Pas fait** : les toits des bâtiments à part (thermes, observatoire, hangar, tour…) ; les escaliers du parvis visibles sur l'image des combats (pas de balustrade : l'image ne doit pas changer).
+- **En attente de Romain** : les jardins suspendus (essai, pas dans la maquette) ; murets hauts des terrasses ; utilité des bâtiments.
+
 **11 décembre, 11 h 50 — LA VILLE D'EN BAS : BALUSTRADES SUR LES ESCALIERS, TOUT DU LONG ; PONTS À ARCHES ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Balustrades posées sur les escaliers… ponts à arches », à lire en premier).**
 - **Règles de Romain (11 h 36)** : une balustrade est posée sur l'escalier (jamais au sol) et va jusqu'à la prochaine jonction, jamais toute petite ; chaque pont a des arches dessous et une balustrade de chaque côté.
 - **Fait** : `tracer`, `arcade`, `barr`, colonnade sous la place du kiosque ; vieux parapets des ruisseaux enlevés. Vérifié : règles, vue des combats identique au pixel près.

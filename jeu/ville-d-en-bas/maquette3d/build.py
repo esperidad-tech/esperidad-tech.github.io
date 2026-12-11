@@ -246,6 +246,22 @@ for key, (x, y) in SP.items():
 STOPS = np.array(list(SPX.values()), dtype=float)
 
 zb = LV['belv']; zo = LV['obs']; za = LV['amph']; zm = LV['marche']; ze = LV['etoile']; zcour = LV['cour']
+# ce que voit la caméra de l'image des combats (la même que plus bas, « Camera de l image des combats ») : pour ne rien poser qui s'y verrait
+from mathutils import Euler
+CAMC_LOC = Vector((wx(345.0), wy(651 - 17 * 1.2 - 42.76 / 0.2), zcour + 0.15 + 12.2))
+CAMC_RT = Euler((math.pi / 2 - math.radians(15.6), 0, math.pi), 'XYZ').to_matrix().transposed()
+CAMC_P = np.load(HERE + '/vue_combats_profondeur.npz')['P'] if os.path.exists(HERE + '/vue_combats_profondeur.npz') else None      # (profondeur_combat.py)
+def vu_combat(x, y, z, marge=0.1):
+    """vrai si le point (x, y du plan, z en mètres) se verrait sur l'image des combats : dans son cadre (avec une marge) et pas caché derrière ce qui est déjà
+    sur l'image (la carte de profondeur, à 1 m près, sur 5 x 5 pixels autour) ; dans la marge, hors du cadre : vu, par prudence"""
+    p_ = CAMC_RT @ (Vector((wx(x), wy(y), z)) - CAMC_LOC)
+    if p_.z > -0.5: return False
+    k_ = 28.8 / 36.0; u_, v_ = k_ * p_.x / -p_.z, k_ * p_.y / -p_.z
+    if abs(u_) > 0.5 + marge or abs(v_) > 0.28125 + marge: return False
+    if CAMC_P is None or abs(u_) > 0.5 or abs(v_) > 0.28125: return True
+    NH_, NW_ = CAMC_P.shape; i_ = int((u_ + 0.5) * NW_); j_ = int((0.28125 - v_) / 0.5625 * NH_)
+    win_ = CAMC_P[max(0, j_ - 2):j_ + 3, max(0, i_ - 2):i_ + 3]
+    return bool((win_ >= p_.length - 1.0).any())
 zt2 = zcour + 2.55       # le dessus du socle du temple = zt2 + 0.6 = le parvis + 3 m (17 marches : Romain, 10 décembre, « il est plus en hauteur »)
 zh = LV['hangar']; zt = LV['thermes']; zs = LV['serre']
 zp = max(hz(338, 262), hz(378, 262), 1.2) + 0.1          # la place du pont
@@ -1785,7 +1801,17 @@ def building(name, x0, y0, x1, y1, h, material=None, roof=True, collection=None,
         else: dome_on(cx, cy, r * 1.15, top + 0.5)
     BAT_COTE[name] = side or nearest_side(x0, y0, x1, y1)
     portico(x0, y0, x1, y1, lo, min(top - 0.8, hi + 6.0), BAT_COTE[name])
+    if TOITS_VERTS:                                                      # LES TOITS VÉGÉTALISÉS : le toit plat autour des dômes
+        ev_ = []
+        if dome:
+            r = 0.27 * min(w, d)
+            if w > 1.7 * d: ev_ += [(sx * w / 4, 0.0, r + 1.4) for sx in (-1, 1)]
+            elif d > 1.7 * w: ev_ += [(0.0, sy * d / 4, r + 1.4) for sy in (-1, 1)]
+            else: ev_.append((0.0, 0.0, r * 1.15 + 1.4))
+        for (hx_, hy_, hr_) in CHEMINEES.get(name, []): ev_.append((hx_ - cx, hy_ - cy, hr_ + 1.5))
+        toit_jardin(cx, cy, 0.0, w / 2 + 0.6, d / 2 + 0.6, top + 0.5, ev_, int(x0 * 3 + y0))
     return lo, hi, top
+CHEMINEES = {'Forge': [(400.6, 100.2, 4.0)]}
 
 # ---------- terrain : le plat = jardins (vert) ; ce qui monte = petits jardins creusés dans la pente, en espalier (vert foncé). Jamais de roche nue. ----------
 def grid_mesh(name, Zg, collection):
@@ -2048,6 +2074,49 @@ if GRAND_ESCALIER:
     B_LANT.rect(382.6, 402.5, 383.0, 406.5, zm + 0.15, zm + 2.3)
     print('grand escalier :', nm, 'marches,', nmur, 'morceaux de mur,', njar, 'jardinieres ; une marche =', round(GE_R * 100, 1), 'cm ; niveaux', [round(z, 2) for z in GL])
 
+# ---------- LES TOITS VÉGÉTALISÉS — Romain, 11 décembre, 11 h 54 : « on va végétaliser absolument tous les toits… toute la terrasse ouverte, je veux
+# qu'elle soit remplie de petits arbres, de petits buissons, de fleurs… on met rien sur le dôme, bien sûr, mais tout ce qui est autour du dôme… dès qu'on
+# peut poser sur un bâtiment, sur un truc plat, tu poses dessus ». La règle, sur chaque toit plat (maisons et grands bâtiments) : contre la balustrade, une
+# bande de fleurs (une couleur par côté) ; à chaque coin, un petit arbre ; partout ailleurs, en quinconce, des buissons et des touffes de fleurs ; rien sur
+# un dôme, un étage, une tourelle, une pergola, une jardinière déjà là ; rien sur un toit qui se voit sur l'image des combats.
+TOITS_VERTS = True; NT_ = dict(toits=0, fleurs=0, arbres=0, buissons=0)
+def toit_jardin(cx, cy, ang, hw, hd, z, evite, graine):
+    """un toit plat : le rectangle (±hw, ±hd) autour de (cx, cy), tourné de ang, son sol à z ; evite : des ronds (u, v, r) et des rectangles (u0, v0, u1, v1)"""
+    c_, s_ = math.cos(ang), math.sin(ang)
+    def P(u, v): return cx + u * c_ - v * s_, cy + u * s_ + v * c_
+    if any(vu_combat(*P(u, v), z + 1.0, 0.15) for u in (-hw, 0, hw) for v in (-hd, 0, hd)): return
+    def libre(u, v, r):
+        if abs(u) > hw - r or abs(v) > hd - r: return False
+        for e_ in evite:
+            if len(e_) == 3 and math.hypot(u - e_[0], v - e_[1]) < e_[2] + r: return False
+            if len(e_) == 4 and e_[0] - r < u < e_[2] + r and e_[1] - r < v < e_[3] + r: return False
+        return True
+    rr = random.Random(graine); NT_['toits'] += 1
+    for k_, (u0, v0, u1, v1) in enumerate(((-hw + 1.0, -hd + 1.0, hw - 1.0, -hd + 1.0), (-hw + 1.0, hd - 1.0, hw - 1.0, hd - 1.0),
+                                          (-hw + 1.0, -hd + 2.4, -hw + 1.0, hd - 2.4), (hw - 1.0, -hd + 2.4, hw - 1.0, hd - 2.4))):
+        Bf_ = B_TFL[(graine + k_) % len(B_TFL)]; L_ = math.hypot(u1 - u0, v1 - v0); n_ = max(1, int(L_ / 1.25))
+        for i in range(n_ + 1):                                                    # la bande de fleurs contre la balustrade
+            u, v = u0 + (u1 - u0) * i / n_, v0 + (v1 - v0) * i / n_
+            if not libre(u, v, 0.6): continue
+            x, y = P(u, v); Bf_.cyl(x, y, 0.62, z, z + 0.22 + 0.06 * (i % 2), 6, r_top=0.4); NT_['fleurs'] += 1
+    coins_ = []
+    for su_ in (-1, 1):                                                            # un petit arbre à chaque coin
+        for sv_ in (-1, 1):
+            u, v = su_ * (hw - 3.2), sv_ * (hd - 3.2)
+            if libre(u, v, 2.0):
+                x, y = P(u, v); B_JTRO.cyl(x, y, 0.45, z, z + 1.1, 6); boule(B_PARB, x, y, z + 1.55, 0.75, 0.9); coins_.append((u, v, 2.6)); NT_['arbres'] += 1
+    for j_, v in enumerate(np.arange(-hd + 3.2, hd - 3.1, 2.6)):                  # ailleurs, en quinconce : des buissons et des touffes de fleurs
+        for i_, u in enumerate(np.arange(-hw + 3.2 + (j_ % 2) * 1.6, hw - 3.1, 3.2)):
+            if not libre(u, v, 1.2) or any(math.hypot(u - a_, v - b_) < r_ for a_, b_, r_ in coins_): continue
+            x, y = P(u, v)
+            if (i_ + j_) % 3 == 0:
+                boule(B_BUIS, x, y, z + 0.32, 0.42, 0.85); NT_['buissons'] += 1
+            else:
+                Bf_ = B_TFL[(graine + i_ + 2 * j_) % len(B_TFL)]
+                for (du, dv) in ((-0.5, -0.3), (0.5, -0.3), (0.0, 0.45)):
+                    x2, y2 = P(u + du, v + dv); Bf_.cyl(x2, y2, 0.55, z, z + 0.24, 6, r_top=0.36)
+                NT_['fleurs'] += 1
+
 # ---------- maisons : boîte + corniche + balustrade de toit + dôme, étage, tourelle ou jardin de toit + colonnade ----------
 n_toits = 0; MAISON_COL = {}
 for k, (x, y, a, kind, t, v) in enumerate(LOTS):
@@ -2089,6 +2158,19 @@ for k, (x, y, a, kind, t, v) in enumerate(LOTS):
                 if vv < 0.80 and vv >= 0.60 and sw == sv: u0_, u1_ = (-12.0, 3.5) if su > 0 else (-3.5, 12.0)
                 px, py = L2W((u0_ + u1_) / 2, sw * 9.4)
                 B_MARB.box(px, py, u1_ - u0_, 2.0, top + 0.3, top + 0.75, a); B_FLEURB.box(px, py, u1_ - u0_ - 0.6, 1.4, top + 0.75, top + 0.98, a); n_toits += 1
+        if TOITS_VERTS:                                                  # LES TOITS VÉGÉTALISÉS : tout le reste du toit
+            ev_ = []
+            if vv < 0.34: ev_.append((0.0, 0.0, 8.7))                    # le dôme
+            else:
+                if JARDINS_PARTOUT:                                      # les jardinières déjà là, le long des grands côtés
+                    for sw in (-1, 1):
+                        u0_, u1_ = -12.0, 12.0
+                        if 0.60 <= vv < 0.80 and sw == sv: u0_, u1_ = (-12.0, 3.5) if su > 0 else (-3.5, 12.0)
+                        ev_.append((u0_ - 0.3, (8.3 if sw > 0 else -10.6), u1_ + 0.3, (10.6 if sw > 0 else -8.3)))
+                if vv < 0.60: ev_.append((-12.8, -7.3, 5.8, 7.3))         # l'étage
+                elif vv < 0.80: ev_.append((su * 10.0, sv * 7.0, 5.8))   # la tourelle
+                else: ev_ += [(-10.2, -7.0, 6.2, 7.0), (9.0, 6.0, 1.6), (9.0, -6.0, 1.6)]          # la pergola, ses deux buissons
+            toit_jardin(x, y, a, 13.6, 10.6, top + 0.3, ev_, k * 7 + 3)
         seule = sum(1 for q in BLOC.values() if q == BLOC.get(k)) <= 1
         if rr.random() < 0.62 and (seule or (ent and ent[0] in (0, 1))):          # colonnade à fronton, côté bas de la pente (une maison collée à une autre : seulement du côté de sa porte)
             n1, n2 = L2W(0, 15), L2W(0, -15); sgn = 1 if hz(*n1) <= hz(*n2) else -1
@@ -2167,7 +2249,8 @@ for (x0, y0, x1, y1) in ((277, 29, 278.5, 80), (391.5, 29, 393, 80), (277, 78.5,
     B_MARB.rect(x0, y0, x1, y1, zb + 0.3, zb + 1.3)
 colonnade(282, 33, 388, 33, zb + 0.3, h=4.2, step=9.0)
 def gs(lx, ly, cx, cy, k): return cx + (lx - cx) * k, cy + (ly - cy) * k
-for bx0 in (299, 343):
+BELV_JARDINS = True                     # Romain, 11 décembre, 11 h 54 : les jardins du belvédère sont refaits (« LES JARDINS DU BELVÉDÈRE », plus bas)
+for bx0 in (299, 343) if not BELV_JARDINS else ():
     for i in range(2):
         for j in range(2):
             x0, y0 = gs(bx0 + i * 15, 43 + j * 11, 335, 55, 1.35); x1, y1 = gs(bx0 + i * 15 + 13, 43 + j * 11 + 9, 335, 55, 1.35)
@@ -2615,7 +2698,9 @@ for (x, y) in ((296, 522), (394, 541), (303, 642), (387, 642), (281, 613), (436,
     cyl("Petit golem d'Elyra corps", x, y, 1.6, z, z + 1.5, 8, M['golemE'], C_DIV, r_top=1.2); cyl("Petit golem d'Elyra tete", x, y, .9, z + 1.5, z + 2.0, 8, M['golemE'], C_DIV)
 
 # ---------- piliers géants qui portent la voûte (les 4 du plan + d'autres au loin) et cristaux géants ----------
-def ceil_z(X, Y): return 62 - 74.8 * max(0.0, math.hypot(X, Y) / 180.0 - 0.55) ** 1.6
+CEIL_F = None                    # le plafond plus bas (« LE PLAFOND PLUS BAS », à la fin) : une fois calculé, ceil_z le suit
+def ceil_z0(X, Y): return 62 - 74.8 * max(0.0, math.hypot(X, Y) / 180.0 - 0.55) ** 1.6
+def ceil_z(X, Y): return CEIL_F(X, Y) if CEIL_F else ceil_z0(X, Y)
 def spike(name, X, Y, Zs, r, h, material, collection, down=False, tilt=(0.0, 0.0)):
     """cristal : pointe à 6 côtés ; (X, Y, Zs) en mètres = le pied (ou l'attache au plafond si down)"""
     bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=r, radius2=r * 0.12, depth=h)
@@ -2639,13 +2724,15 @@ def giant_pillar(name, px, py, lit, collection):
     X, Y = wx(px), wy(py); z = hz(px, py); top = ceil_z(X, Y)
     cyl(name + ' socle', px, py, 26, z - 2, z + 1.2, 28, M['marbre'], collection); cyl(name + ' base', px, py, 20, z + 1.2, z + 3.2, 28, M['marbre'], collection, r_top=15)
     cyl(name + ' fut', px, py, 15, z + 3.2, top - 9, 28, M['marbre'], collection, r_top=13)
-    for zz in (z + 12, z + 24, z + 36): cyl(name + ' anneau dore', px, py, 16.5, zz, zz + 0.9, 28, M['gold'], collection)
+    for zz in (z + 12, z + 24, z + 36):
+        if zz < top - 10: cyl(name + ' anneau dore', px, py, 16.5, zz, zz + 0.9, 28, M['gold'], collection)
     cyl(name + ' chapiteau', px, py, 13, top - 9, top + 4, 28, M['marbre'], collection, r_top=34)
     for k in range(6):
         a = k * math.pi / 3
         if CRISTAUX: spike(name + (' cristal allume' if lit else ' cristal eteint'), X + math.cos(a) * 3.6, Y + math.sin(a) * 3.6, z + 7.5, 0.55, 3.2, M['allume'] if lit else M['pilier'], collection, tilt=(math.sin(a) * 0.5, -math.cos(a) * 0.5))
 for i, (px, py, lit) in enumerate(D['pillars']): giant_pillar(f'Pilier de la voute {i+1}', px, py, lit, C_BAT)
-for i, (px, py) in enumerate([(-120, 120), (-150, 480), (100, -140), (420, -170), (800, 60), (830, 420), (780, 760), (380, 860), (60, 840), (-190, 760), (232, 800), (462, 800)]):
+PIL_LOIN = [(-120, 120), (-150, 480), (100, -140), (420, -170), (800, 60), (830, 420), (780, 760), (380, 860), (60, 840), (-190, 760), (232, 800), (462, 800)]
+for i, (px, py) in enumerate(PIL_LOIN):
     if mont_d(px, py) <= 0 and bool(cave_dedans(px, py)): giant_pillar(f'Pilier de la voute au loin {i+1}', px, py, False, C_LOIN)
 # L'ARCHE DU FOND : derrière le temple, deux grands piliers de roche nue (5,6 m de large en bas, qui s'évasent en haut), et la voûte qui descend sur eux en arche :
 # une bande de roche en demi-cercle d'un pilier à l'autre (22 m d'écartement), et la roche qui la relie à la voûte ; derrière, l'alcôve se referme.
@@ -2997,6 +3084,7 @@ if JARDINS_PARTOUT:
         # canal ou d'un ruisseau, une arcade : des arches en plein cintre (moins hautes s'il n'y a pas la place) entre des piles faites de colonnes à base et
         # chapiteau (une pile pleine au bord, sur la berge) ; sous la place ronde du pont, une colonnade en cercle ; sur chaque pont, une balustrade de chaque côté.
         BALU_BORNES = set(); BALU_TRONCONS = []; nj['arches'] = nj['colonnes_ponts'] = 0
+        PALAIS_ARRETS = {'k', 'gA', 'y1', 'y2', 's1', 's2', 's4', 's5', 'sE', 'sT'}      # les arrêts du haut, autour du palais d'Elyra
         def tracer(ip_, cote, sa_, sb_, ss_, bx, by, bh, tx, ty, vl_, coudes_, bornes_, nom, quoi):
             """une balustrade sur le bord du chemin, de sa_ à sb_ ; les bornes de ce côté qui tombent dessus deviennent ses piliers (le cristal dessus)"""
             bs_ = []
@@ -3085,7 +3173,7 @@ if JARDINS_PARTOUT:
                 for i in range(len(ss_)):
                     s = ss_[i]; xl, yl = pt(i, W / 2 + 0.6)
                     if (s < 4.0 or s > L1 - 4.0 or any(a0 - 1.0 <= s <= a1 + 1.0 for a0, a1 in sauf_) or any(a0 - 1.0 <= s <= a1 + 1.0 for a0, a1 in ruis_)
-                            or not (0 <= xl < W1_ and 0 <= yl < H1_) or combat_(xl, yl) or dans_(ETAL_M, xl, yl) or dans_(ETAL_M, *pt(i, W / 2 + 1.5))
+                            or not (0 <= xl < W1_ and 0 <= yl < H1_) or vu_combat(xl, yl, bh[i] + 0.5, 0.15) or dans_(ETAL_M, xl, yl) or dans_(ETAL_M, *pt(i, W / 2 + 1.5))
                             or maison_(*pt(i, W / 2 + 1.5)) or autre_chemin(xl, yl, ip_, 1.0)):
                         barr[i] = True; continue
                     ob_ = W / 2                                                # un parterre entre le chemin et le vide : on regarde le vide derrière lui
@@ -3096,6 +3184,8 @@ if JARDINS_PARTOUT:
                     if not any(h_ - h1(*pt(i, ob_ + d_)) - d_ * SX > 0.3 for d_ in (1.5, 3.0, 5.0)): continue      # plus bas qu'une pente à 45° partant du bord
                     if h_ - min(h1(*pt(i, ob_ + d_)) for d_ in (8.0, 10.0)) < 1.0: continue                         # et plus d'1 m plus bas à 2 m du bord
                     raide[i] = True
+                if PALAIS_ARRETS & set(p_['name'].replace('Allee ', '').split('-')) and not p_.get('venelle'):
+                    raide = ~barr                                              # Romain, 11 h 54 : « tous les escaliers pour monter jusqu'au palais » : tout du long
                 garde = np.zeros(len(ss_), bool)                              # tout le long, jusqu'à la prochaine jonction
                 for i in np.nonzero(raide)[0]:
                     if garde[i]: continue
@@ -3113,11 +3203,35 @@ if JARDINS_PARTOUT:
                     i = j + 1
                 for (a_, b_) in ponts_ + ruis_:                                # sur chaque pont : une balustrade de chaque côté
                     xm_, ym_ = pt(int(round((a_ + b_) / 2)), W / 2)
-                    if combat_(xm_, ym_): continue
+                    if vu_combat(xm_, ym_, float(np.interp((a_ + b_) / 2, ss_, bh)) + 0.5, 0.15): continue
                     a2_, b2_ = max(0.0, a_ - 1.0), min(L1, b_ + 1.0)
                     if b2_ - a2_ >= 2.0: tracer(ip_, cote, a2_, b2_, ss_, bx, by, bh, tx, ty, vl_, coudes_, bornes_, p_['name'], 'pont')
             for (a_, b_) in ponts_: arcade(ss_, bx, by, bh, tx, ty, W, a_, b_, 0.8)                  # sous le pont du canal
             for (a_, b_) in ruis_: arcade(ss_, bx, by, bh, tx, ty, W, a_ + 1.0, b_ - 1.0, 0.55)        # sous le petit pont du ruisseau
+        # LE GRAND ESCALIER ET L'ESCALIER DE L'EST (jusqu'au palais d'Elyra) — Romain, 11 h 54 : « des rambardes sur toute la montée pour aller au palais…
+        # sur tout l'escalier qui monte » : une balustrade sur les deux grands côtés de chaque volée (posée sur les marches), et sur le bord du vide des deux
+        # grands paliers tournants (le canal, le cratère) ; rien de ce qui se voit sur l'image des combats.
+        if GRAND_ESCALIER:
+            def ge_balu(xa, ya, za, xb, yb, zb):
+                n_ = max(1, int(math.hypot(xb - xa, yb - ya) / 12.5 + 0.999))
+                for k_ in range(n_):
+                    t0, t1 = k_ / n_, (k_ + 1) / n_
+                    pa = (xa + (xb - xa) * t0, ya + (yb - ya) * t0, za + (zb - za) * t0); pb = (xa + (xb - xa) * t1, ya + (yb - ya) * t1, za + (zb - za) * t1)
+                    if any(vu_combat(*q_[:2], q_[2] + z_, 0.15) for q_ in (pa, pb) for z_ in (0.0, 1.0)): continue
+                    balustre_seg(*pa, *pb, min(pa[2], pb[2]) - 0.5, pil=(True, True))
+                BALU_TRONCONS.append(('Grand escalier', 0, 0, 0, 'escalier du palais'))
+            for e in GE:
+                if e[0] == 'volee':
+                    x0, y0, x1, y1, zb_, zh_, sens = e[1:8]; zlo, zhi = zb_ + 0.12, zh_ + 0.12
+                    if sens in ('o', 'e'):                                   # elle monte vers l'ouest ou l'est : ses grands côtés sont nord et sud
+                        za, zbb = (zhi, zlo) if sens == 'o' else (zlo, zhi)
+                        for yy in (y0 + 0.45, y1 - 0.45): ge_balu(x0, yy, za, x1, yy, zbb)
+                    else:
+                        za, zbb = (zhi, zlo) if sens == 'n' else (zlo, zhi)
+                        for xx in (x0 + 0.45, x1 - 0.45): ge_balu(xx, y0, za, xx, y1, zbb)
+                elif e[0] == 'palier' and e[6] in ('Palier du canal', 'Palier du cratere'):
+                    x0, y0, x1, y1, z_ = e[1:6]; xx = x0 + 0.45 if e[6] == 'Palier du canal' else x1 - 0.45
+                    ge_balu(xx, y0, z_ + 0.12, xx, y1, z_ + 0.12)
         # sous la place ronde du pont (le kiosque) : une colonnade en cercle et une poutre de marbre
         n_kc_ = 0
         for k in range(16):
@@ -3259,7 +3373,7 @@ if JARDINS_PARTOUT:
         # les petits piliers des coins : le long d'un chemin, aux deux coins du fond, et devant là où il n'y a pas de borne ; contre une façade, aux deux coins
         # du devant (pas contre le mur)
         if chemin_: av_ = -q['cote'] * (D / 2 - 0.55); ar_ = q['cote'] * (D / 2 - 0.55); coins_ = [(-1, ar_), (1, ar_)] + [(sg_, av_) for sg_, b_ in ((-1, q['borne'][0]), (1, q['borne'][1])) if not b_]
-        else: coins_ = [(-1, D / 2 - 0.55), (1, D / 2 - 0.55)]
+        else: coins_ = [(-1, D / 2 - 0.55), (1, D / 2 - 0.55)] + ([(-1, -(D / 2 - 0.55)), (1, -(D / 2 - 0.55))] if q['sorte'] == 'belv' else [])
         for (sg_, v) in coins_:
             u = sg_ * (L / 2 - 0.55); z_ = zg(u) + haut_
             B_MARB.box(*P(u, v), 1.1, 1.1, z_ - 0.1, z_ + 0.22, ang); B_MARB.box(*P(u, v), 1.35, 1.35, z_ + 0.22, z_ + 0.28, ang)
@@ -3267,6 +3381,39 @@ if JARDINS_PARTOUT:
         nj['parterres_chemins' if chemin_ else 'parterres_facades'] += 1
     for q in PARTERRES:
         if q['sorte'] in ('chemin', 'facade'): grand_parterre(q)
+    # LES JARDINS DU BELVÉDÈRE — Romain, 11 décembre, 11 h 54 : « pareil sur le belvédère : là, tu me fais plein de jardins avec des jardinières, tu fais un truc
+    # joli, un peu symétrique ». Symétrique autour de l'axe du belvédère (x = 335 : la fontaine, l'arrêt, l'escalier qui descend) : de chaque côté, des
+    # parterres bordés d'un petit muret à piliers (une couleur par rang, la même des deux côtés) ; le passage en biais qui arrive du
+    # coin nord-est (le chemin de la cascade) est laissé libre, et le même passage est laissé libre en miroir à l'ouest (une grille de 4 x 4 parterres
+    # de chaque côté, moins ceux du passage, comme une allée en diagonale) ; devant, contre la balustrade, une
+    # rangée de petits arbres et de jardinières ; au fond, entre les colonnes, des buissons.
+    if BELV_JARDINS:
+        z0b_ = zb + 0.3; nj['belvedere'] = 0
+        pbel_ = next((p_ for p_ in PATHS if p_['name'] == 'Allee pR-b1'), None)
+        def couloir_(x, y, m):                                                # sur le chemin de la cascade, ou sur son miroir
+            if pbel_ is None: return False
+            P_ = [tuple(q) for q in pbel_['P']]
+            return min(dist1(P_, x, y), dist1(P_, 670.0 - x, y)) < pbel_['w'] / 2 + m
+        def libre_belv(x0, y0, x1, y1, m):
+            return not any(couloir_(x0 + (x1 - x0) * a, y0 + (y1 - y0) * b, m) for a in (0, 0.25, 0.5, 0.75, 1) for b in (0, 0.5, 1))
+        for ci_, (bx0, bx1) in enumerate(((317.0, 326.0), (306.4, 315.4), (295.8, 304.8), (285.2, 294.2))):      # de l'axe vers le bord
+            for ri_, (by0, by1) in enumerate(((37.5, 44.0), (45.6, 52.1), (53.7, 60.2), (61.8, 68.3))):
+                if not (libre_belv(bx0, by0, bx1, by1, 1.0) and libre_belv(670.0 - bx1, by0, 670.0 - bx0, by1, 1.0)): continue      # symétrique : les deux, ou aucun
+                for (x0, x1) in ((bx0, bx1), (670.0 - bx1, 670.0 - bx0)):
+                    grand_parterre(dict(sorte='belv', x=(x0 + x1) / 2, y=(by0 + by1) / 2, ang=0.0, L=x1 - x0, D=by1 - by0, us=[-(x1 - x0) / 2, (x1 - x0) / 2],
+                                        gs=[z0b_, z0b_], coul=40 + ri_ * 3 + ci_)); nj['belvedere'] += 1
+        for xt_ in (288.0, 303.0, 318.0):                                     # devant : petits arbres et jardinières contre la balustrade
+            for x_ in (xt_, 670.0 - xt_):
+                if couloir_(x_, 73.5, 2.5): continue
+                B_JTRO.cyl(x_, 73.5, 0.5, z0b_, z0b_ + 1.4, 6); boule(B_PARB, x_, 73.5, z0b_ + 1.95, 0.9, 0.9)
+        for (xa_, xb_) in ((280.0, 286.0), (290.0, 301.0), (305.0, 316.0), (320.0, 325.5)):
+            for (x0, x1) in ((xa_, xb_), (670.0 - xb_, 670.0 - xa_)):
+                if not libre_belv(x0, 75.5, x1, 77.8, 0.8): continue
+                B_MARB.rect(x0, 75.5, x1, 77.8, z0b_, z0b_ + 0.5); B_TERRE.rect(x0 + 0.4, 75.9, x1 - 0.4, 77.4, z0b_, z0b_ + 0.42)
+                for u_ in np.arange(x0 + 1.0, x1 - 0.6, 1.4): B_TFL[(int(abs(u_ - 335.0) / 1.4) % 2) * 4].cyl(u_, 76.65, 0.55, z0b_ + 0.42, z0b_ + 0.66, 6, r_top=0.35)
+        for xc_ in np.arange(286.5, 335.0, 9.0):                              # au fond, entre les colonnes : des buissons
+            for x_ in (xc_, 670.0 - xc_):
+                if not couloir_(x_, 35.6, 1.5): boule(B_BUIS, x_, 35.6, z0b_ + 0.35, 0.45, 0.85)
     for k_, sg_ in MAISON_COL.items():                                                   # la colonnade est-elle bien là où on l'avait prévue ?
         if MAISON_SGN.get(k_) != sg_: print('ATTENTION : maison', k_, 'colonnade', sg_, 'prevue', MAISON_SGN.get(k_))
     for k_, sg_ in MAISON_SGN.items():
@@ -3451,6 +3598,67 @@ print('maisons au loin', n)
 
 for b in Batch.ALL: b.flush()
 
+# ---------- LE PLAFOND PLUS BAS — Romain, 11 décembre, 11 h 54 : « j'aimerais aussi que tu me baisses le plafond, qu'il soit beaucoup plus bas, qu'on ait
+# vraiment l'impression que le plafond soit beaucoup plus proche, et les cristaux, ils sont presque au niveau des bâtiments. Fais bien attention à ce
+# qu'aucun cristal ne soit rentré à l'intérieur d'un bâtiment. » Le plafond (la voûte) suit maintenant la ville : on mesure la hauteur de tout ce qui est
+# posé (bâtiments, dômes, toits, arbres, ponts, ville au loin ; pas la roche des parois ni de la montagne, qui montent jusqu'à lui), sur une grille de 4 m ;
+# le plafond passe 9 m au-dessus de cette hauteur lissée, jamais à moins de 5 m de ce qui est dessous, jamais plus haut qu'avant. Les cristaux du plafond
+# pendent jusqu'à 1,5 m au-dessus de ce qui est dessous (dans tout leur rayon) : aucun n'entre dans un bâtiment. Les grands piliers vont jusqu'au nouveau
+# plafond.
+PLAFOND_BAS = True
+if PLAFOND_BAS:
+    from scipy import ndimage as ndi_c
+    PB_N, PB_S, PB_0 = 136, 4.0, -272.0                                 # la grille : 136 x 136 cases de 4 m, de -272 m à +272 m
+    HM_ = np.full((PB_N, PB_N), -1e9)
+    def pb_ij(X, Y): return np.clip(((X - PB_0) / PB_S).astype(int), 0, PB_N - 1), np.clip(((Y - PB_0) / PB_S).astype(int), 0, PB_N - 1)
+    for ob_ in bpy.data.objects:
+        if ob_.type != 'MESH' or any(c_.name.startswith('07') for c_ in ob_.users_collection): continue
+        if ob_.name.startswith(('Pilier de la voute', "L'arche du fond", 'Terrain', 'Cristal geant du plafond')): continue
+        me_ = ob_.data; nvx_ = len(me_.vertices)
+        if not nvx_: continue
+        co_ = np.empty(nvx_ * 3); me_.vertices.foreach_get('co', co_); co_ = co_.reshape(-1, 3)
+        M_ = np.array(ob_.matrix_world); co_ = co_ @ M_[:3, :3].T + M_[:3, 3]
+        i_, j_ = pb_ij(co_[:, 0], co_[:, 1]); np.maximum.at(HM_, (j_, i_), co_[:, 2])
+    roc_ = (MONT_D > 0) | (CAVE_D > 0)                                   # le terrain, sauf la roche des parois et de la montagne
+    i_, j_ = pb_ij(((GX - CX) * SX)[~roc_], (-(GY - CY) * SX)[~roc_]); np.maximum.at(HM_, (j_, i_), ZC[~roc_])
+    HMD_ = ndi_c.maximum_filter(HM_, size=3)                              # ce qui est dessous, à 4 m près
+    vide_ = HMD_ < -1e8
+    HMS_ = ndi_c.gaussian_filter(np.where(vide_, 0.0, HMD_), 4.0) / np.maximum(ndi_c.gaussian_filter((~vide_).astype(float), 4.0), 1e-3)
+    PXc_ = PB_0 + (np.arange(PB_N) + 0.5) * PB_S
+    CEIL0_ = np.array([[ceil_z0(X, Y) for X in PXc_] for Y in PXc_])
+    CEIL_ = np.maximum(HMS_ + 9.0, HMD_ + 5.0); CEIL_ = ndi_c.gaussian_filter(CEIL_, 1.0); CEIL_ = np.maximum(CEIL_, HMD_ + 5.0)
+    CEIL_ = np.where(vide_, CEIL0_, np.minimum(CEIL_, CEIL0_))
+    def CEIL_F(X, Y):
+        fi = min(max((X - PB_0) / PB_S - 0.5, 0.0), PB_N - 1.001); fj = min(max((Y - PB_0) / PB_S - 0.5, 0.0), PB_N - 1.001); i, j = int(fi), int(fj); u, v = fi - i, fj - j
+        return float(CEIL_[j, i] * (1 - u) * (1 - v) + CEIL_[j, i + 1] * u * (1 - v) + CEIL_[j + 1, i] * (1 - u) * v + CEIL_[j + 1, i + 1] * u * v)
+    def dessous_(X, Y, R):                                                # le plus haut de ce qui est dessous, dans un rond de R mètres
+        i0, i1 = int((X - R - PB_0) / PB_S), int((X + R - PB_0) / PB_S) + 1; j0, j1 = int((Y - R - PB_0) / PB_S), int((Y + R - PB_0) / PB_S) + 1
+        sub_ = HM_[max(0, j0):min(PB_N, j1 + 1), max(0, i0):min(PB_N, i1 + 1)]; return float(sub_.max()) if sub_.size else -1e9
+    # les grands piliers jusqu'au nouveau plafond, les cristaux du plafond refaits (mêmes places, plus courts)
+    for ob_ in [o_ for o_ in bpy.data.objects if o_.name.startswith(('Pilier de la voute', 'Cristal geant du plafond'))]: bpy.data.objects.remove(ob_, do_unlink=True)
+    for i, (px, py, lit) in enumerate(D['pillars']): giant_pillar(f'Pilier de la voute {i+1}', px, py, lit, C_BAT)
+    for i, (px, py) in enumerate(PIL_LOIN if 'PIL_LOIN' in globals() else []):
+        if mont_d(px, py) <= 0 and bool(cave_dedans(px, py)): giant_pillar(f'Pilier de la voute au loin {i+1}', px, py, False, C_LOIN)
+    n_cr_ = 0; n_cr_court_ = 0
+    def cristal_bas(name, X, Y, q_):
+        global n_cr_, n_cr_court_
+        def place_(X_, Y_): return ceil_z(X_, Y_) - max(dessous_(X_, Y_, q_ * 0.45 + 4.0), -50.0) - 1.5
+        libre_ = place_(X, Y)
+        if libre_ < 4.0:                                                 # pas la place juste là (un bâtiment dessous) : le plus près, à 40 m au plus, où il y en a
+            cands_ = [(math.hypot(dx_, dy_), X + dx_, Y + dy_) for dx_ in np.arange(-40, 41, 8.0) for dy_ in np.arange(-40, 41, 8.0)]
+            for d_, X2, Y2 in sorted(cands_):
+                if place_(X2, Y2) >= 4.0 and mont_d(340 + X2 / SX, 350 - Y2 / SX) <= 0 and bool(cave_dedans(340 + X2 / SX, 350 - Y2 / SX)): X, Y = X2, Y2; libre_ = place_(X, Y); n_cr_court_ += 1; break
+            else: return
+        cluster_down(name, X, Y, min(q_, libre_), C_VOUTE); n_cr_ += 1
+    rngc = random.Random(11)
+    if CRISTAUX_PLAFOND: cristal_bas('Cristal geant du plafond (centre)', -4.0, -6.0, 30.0)
+    for k in range(34):
+        X, Y = rngc.uniform(-120, 120), rngc.uniform(-120, 120); q_ = rngc.uniform(9, 20)
+        if CRISTAUX_PLAFOND and mont_d(340 + X / SX, 350 - Y / SX) <= 0: cristal_bas('Cristal geant du plafond', X, Y, q_)
+    print('les toits vegetalises :', NT_)
+    print('le plafond plus bas :', round(float(CEIL_[~vide_].min()), 1), 'a', round(float(CEIL_[~vide_].max()), 1), 'm (avant : jusqu a 62) ; au-dessus du centre :',
+          round(CEIL_F(0.0, 0.0), 1), 'm ;', n_cr_, 'cristaux du plafond, dont', n_cr_court_, 'deplaces (pas la place juste au-dessus d un batiment)')
+
 # ---------- voûte de la caverne ----------
 nv = 60; vs = []; fs = []; rng = random.Random(5)
 for j in range(nv + 1):
@@ -3458,6 +3666,7 @@ for j in range(nv + 1):
         x = -420 + i * 14; y = -410 + j * 14
         d = math.hypot((x) / 300, (y) / 300)
         z = 62 - 34 * max(0, d - 0.55) ** 1.6 * 2.2 + 5 * math.sin(x * .031) * math.cos(y * .027) + rng.uniform(-1.5, 1.5)
+        if PLAFOND_BAS: z = min(z, CEIL_F(x * 0.6, y * 0.6) + rng.uniform(-0.8, 0.8))
         vs.append((x * 0.6, y * 0.6, z))
 for j in range(nv):
     for i in range(nv):

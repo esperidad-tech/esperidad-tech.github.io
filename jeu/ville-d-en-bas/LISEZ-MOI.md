@@ -89,7 +89,38 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Balustrades posées sur les escaliers, tout du long ; les ponts à arches (11 décembre, 11 h 36 → 11 h 50) — À LIRE EN PREMIER
+## Toits végétalisés, jardins du belvédère, balustrades jusqu'au palais, plafond plus bas (11 décembre, 11 h 54 → 12 h 20) — À LIRE EN PREMIER
+- **Romain (11 h 54)** : **« on va végétaliser absolument tous les toits… toute la terrasse ouverte, je veux qu'elle soit remplie de petits arbres, de petits
+  buissons, de fleurs. On met rien sur le dôme, bien sûr, mais tout ce qui est autour du dôme… dès qu'on peut poser sur un bâtiment, sur un truc plat, tu
+  poses dessus. Pareil sur le belvédère : là, tu me fais plein de jardins avec des jardinières, tu fais un truc joli, un peu symétrique. J'aimerais que tu
+  mettes aussi des rambardes sur toute la montée pour aller au palais d'Elyra, sur tout l'escalier qui monte… un peu tous les escaliers pour monter jusqu'au
+  palais. J'aimerais aussi que tu me baisses le plafond, qu'il soit beaucoup plus bas… les cristaux, ils sont presque au niveau des bâtiments. Fais bien
+  attention à ce qu'aucun cristal ne soit rentré à l'intérieur d'un bâtiment. »**
+- **Fait (`build.py`)** :
+  - **« LES TOITS VÉGÉTALISÉS »** (`toit_jardin`, avant les maisons ; appelé pour chaque maison et dans `building()`) : sur chaque toit plat, une bande de
+    fleurs contre la balustrade, un petit arbre à chaque coin, des buissons et des touffes de fleurs en quinconce partout ailleurs ; rien sur un dôme, un étage,
+    une tourelle, une pergola, une jardinière déjà là, la cheminée de la forge. **50 toits (43 maisons, 9 grands bâtiments, sauf 2 qui se voient sur l'image des
+    combats) : 80 petits arbres, 394 buissons, 3 313 touffes de fleurs.** Pas encore les toits des bâtiments à part (thermes, observatoire, hangar, tour…).
+  - **« LES JARDINS DU BELVÉDÈRE »** (`BELV_JARDINS`, les anciens massifs enlevés) : symétriques autour de l'axe (fontaine, arrêt, escalier) : de chaque côté une
+    grille de 4 x 4 parterres à petits murets et piliers (une couleur par rang, la même des deux côtés) ; le chemin de la cascade traverse en diagonale : son
+    passage est laissé libre, et le même en miroir de l'autre côté (une allée en diagonale) — 16 parterres ; devant, contre la balustrade, 6 petits arbres et des
+    jardinières ; au fond, entre les colonnes, des buissons.
+  - **les balustrades jusqu'au palais** : sur les chemins autour du palais (arrêts k, gA, y1, y2, s1, s2, s4, s5, sE, sT), la balustrade court tout du long, vide
+    ou pas ; **le grand escalier et l'escalier de l'est** : une balustrade sur les deux grands côtés de chaque volée, et sur le bord du vide des paliers du canal
+    et du cratère (45 bouts ; 11 enlevés parce qu'ils se verraient sur l'image des combats). 801 m de balustrades en tout.
+  - **ce qui se voit sur l'image des combats** est maintenant calculé pour de bon : `profondeur_combat.py` (une fois, sur la maquette de référence) fait
+    `vue_combats_profondeur.npz`, la distance jusqu'à ce qu'on voit, pixel par pixel ; `vu_combat(x, y, z)` dit si un point serait dans le cadre et pas caché.
+    Les escaliers du parvis qu'on voit sur l'image des combats (devant le temple, à gauche, à droite) n'ont donc pas de balustrade.
+  - **« LE PLAFOND PLUS BAS »** (à la fin, avant la voûte) : on mesure la hauteur de tout ce qui est posé, sur une grille de 4 m (pas la roche des parois ni
+    de la montagne, qui montent jusqu'à lui) ; la voûte passe 9 m au-dessus de cette hauteur lissée, jamais à moins de 5 m, jamais plus haut qu'avant : **de
+    20,6 m à 48,5 m (avant : 62 m au centre ; maintenant 24 m au-dessus du centre de la ville)**. Les 4 grands piliers vont jusqu'à elle (`ceil_z` la suit).
+    Les cristaux du plafond pendent jusqu'à 3,5 m au moins au-dessus de ce qui est dessous, dans tout leur rayon : **aucun n'entre dans un bâtiment** ; 15 ont été
+    déplacés (à 40 m au plus) parce qu'il n'y avait pas la place juste là. 33 cristaux.
+  - pour voir la voûte : `render_trajet.py … voute=oui` (sans les ombres, sinon la voûte assombrit tout).
+- **Vérifié** : 61 chemins, tout dans les règles sauf l'escalier du temple (à part) ; rien en travers ; 60 chemins d'entrée, tous bons ; vue des combats
+  identique au pixel près. Images : `essais-peinture/Toits belvedere escaliers plafond - vues.jpg`.
+
+## Balustrades posées sur les escaliers, tout du long ; les ponts à arches (11 décembre, 11 h 36 → 11 h 50)
 - **Romain (11 h 36)** : **« les petites barrières de colonnade aux abords des escaliers… il faut qu'elles soient collées à l'escalier et pas posées au sol,
   parce que ça crée des bugs : des fois, il y a les piliers qui descendent très bas »** ; **« la création de tout ce qui est pont : sous l'escalier, tu vas créer
   des jolies arches élégantes pour faire des ponts ; tout ce qui passe au-dessus de l'eau, tu fais des jolies colonnades pour tenir le pont ; et sur chaque

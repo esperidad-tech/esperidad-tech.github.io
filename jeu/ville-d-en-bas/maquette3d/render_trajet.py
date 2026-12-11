@@ -10,10 +10,11 @@ OUT, X, Y, T = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), float(sys.ar
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=HERE + '/Brumeval ville d en bas maquette.blend')
 sc = bpy.context.scene
-bpy.data.collections['07 Voute de la caverne'].hide_render = True
+bpy.data.collections['07 Voute de la caverne'].hide_render = 'voute=oui' not in sys.argv      # voute=oui : avec la voûte et les cristaux du plafond
 sc.render.engine = 'BLENDER_WORKBENCH'
 sh = sc.display.shading; sh.light = 'STUDIO'; sh.color_type = 'MATERIAL'; sh.show_shadows = True; sh.show_cavity = True; sh.cavity_type = 'BOTH'; sh.shadow_intensity = 0.55
 sc.display.light_direction = (0.45, 0.5, 0.74); sc.world.color = (0.05, 0.055, 0.07)
+if 'voute=oui' in sys.argv: sh.show_shadows = False                  # (sinon la voûte fait de l'ombre sur toute la ville)
 P = lambda x, y: ((x - 340) * 0.2, -(y - 350) * 0.2)
 def rendre(nom, loc, rot, lens=24, w=1600, h=1000, ortho=None):
     cam = bpy.data.cameras.new(nom); cam.lens = lens; cam.clip_start = 0.05; cam.clip_end = 3000

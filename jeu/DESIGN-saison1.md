@@ -10069,6 +10069,12 @@ lance tout de suite »]**
   l'escalier jusqu'à la prochaine jonction »** → fait : balustrades posées sur le bord des chemins et des escaliers, tout le long jusqu'à la prochaine
   jonction (rien de moins de 3 m) ; sous chaque passage au-dessus de l'eau, des arches sur des colonnes de marbre ; sous la place du kiosque, une colonnade en
   cercle ; une balustrade de chaque côté de chaque pont (704 m de balustrades en tout).
+  **Puis (11 h 54)** : [Romain] **« végétaliser absolument tous les toits… rien sur le dôme… tout ce qui est autour » ; « pareil sur le belvédère… plein de
+  jardins avec des jardinières… un peu symétrique » ; « des rambardes sur toute la montée pour aller au palais d'Elyra » ; « baisse le plafond, beaucoup plus
+  bas… les cristaux presque au niveau des bâtiments… aucun cristal à l'intérieur d'un bâtiment »** → fait : 50 toits plantés (arbres aux coins, bande de
+  fleurs, buissons) ; le belvédère en jardin symétrique (16 parterres, une allée en diagonale, arbres et jardinières) ; des balustrades sur tous les escaliers du
+  palais (grand escalier, escalier de l'est, chemins du haut), sauf ce qui se voit sur l'image des combats ; la voûte suit maintenant la ville, 9 m au-dessus
+  (24 m au-dessus du centre au lieu de 62 m), les cristaux pendent jusqu'à 3,5 m au-dessus des toits, jamais dedans.
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit
