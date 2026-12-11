@@ -2941,7 +2941,9 @@ if JARDINS_PARTOUT:
         #    - la balustrade comme sur l'image de référence : un socle de marbre (qui descend jusqu'au sol, en petit mur), des balustres en forme de petites colonnes
         #      renflées, une main courante à 90 cm, un pilier tous les 2,5 m (là où tombe une borne : la borne devient ce pilier, son cristal posé dessus) ;
         #    - elle suit le chemin (à plat le long d'un palier, en pente le long d'une volée) ; elle s'ouvre là où part un autre chemin ;
-        #    - là où il y a un grand parterre entre le chemin et le vide : la balustrade passe derrière le parterre, sur son bord du fond ;
+        #    - Romain, 11 h 22 : « il faut qu'elles soient toujours au bord d'un escalier, et pas derrière une jardinière… jamais derrière un petit parterre…
+        #      tu les remets devant le parterre, contre l'escalier » : là où un grand parterre est entre le chemin et le vide, la balustrade reste au bord du
+        #      chemin (son socle prend la place du petit trottoir du parterre), le parterre derrière elle ;
         #    - rien dans ce que voit l'image des combats.
         nj['balustrades_m'] = 0.0; nj['balustres'] = 0
         def balustre_seg(xa, ya, za, xb, yb, zb, zbas, pil=(True, True), crist=(False, False)):
@@ -2962,10 +2964,12 @@ if JARDINS_PARTOUT:
                     B_BCRI.cyl(x, y, 0.3, z + 1.0, z + 1.09, 6, r_top=0.62); B_BCRI.cyl(x, y, 0.62, z + 1.09, z + 1.37, 6); B_BCRI.cyl(x, y, 0.62, z + 1.37, z + 1.61, 6, r_top=0.03)
             nj['balustrades_m'] += L * SX
         def combat_(x, y): return 200 < x < 470 and y > 470
-        PRT_M = np.zeros(OGX.shape, bool)                                     # là où il y a un grand parterre ou un étal des routes (et 12 cm autour)
+        PRT_M = np.zeros(OGX.shape, bool); ETAL_M = np.zeros(OGX.shape, bool)  # là où il y a un grand parterre, un étal des routes (et 12 cm autour)
         for q in PARTERRES:
             r_ = rect_masque(q['x'], q['y'], q['ang'], q['L'] / 2 + 0.6, q['D'] / 2 + 0.6)
-            if r_ is not None: PRT_M[r_[0]] |= r_[1]
+            if r_ is not None: (ETAL_M if q['sorte'] == 'etal' else PRT_M)[r_[0]] |= r_[1]
+        def dans_(M_, x, y):
+            i, j = int(round(x)), int(round(y)); return 0 <= i < W1_ and 0 <= j < H1_ and bool(M_[j, i])
         MAIS_M = (LAB1 >= 1000)                                               # les maisons et les bâtiments : le sol dessous ne compte pas pour « le vide »
         for L_ in LOTS:
             if L_[3] == 'retire': continue
@@ -3004,11 +3008,16 @@ if JARDINS_PARTOUT:
                     if any(a0 - 1.0 <= s * Lp / L1 <= a1 + 1.0 for a0, a1 in sauf_): continue
                     xl, yl = pt(i, vl_)
                     if not (0 <= xl < W1_ and 0 <= yl < H1_) or combat_(xl, yl): continue
-                    if PRT_M[int(round(yl)), int(round(xl))] or PRT_M[int(round(pt(i, W / 2 + 1.5)[1])), int(round(pt(i, W / 2 + 1.5)[0]))]: continue
+                    if dans_(ETAL_M, xl, yl) or dans_(ETAL_M, *pt(i, W / 2 + 1.5)): continue                        # un étal : il est ouvert sur le chemin
+                    # Romain, 11 h 22 : la balustrade est toujours au bord du chemin, jamais derrière un parterre : s'il y a un parterre entre le chemin et
+                    # le vide, on regarde le vide derrière lui (ob_ : là où il finit), et la balustrade reste au bord du chemin, devant le parterre
+                    ob_ = W / 2
+                    if dans_(PRT_M, xl, yl) or dans_(PRT_M, *pt(i, W / 2 + 1.5)):
+                        ob_ = next((W / 2 + d_ for d_ in np.arange(1.5, 14.0, 0.5) if not dans_(PRT_M, *pt(i, W / 2 + d_))), W / 2 + 14.0) - 0.5
                     h_ = bh[i]
-                    if any(maison_(*pt(i, W / 2 + d_)) for d_ in (1.5, 3.0, 5.0, 8.0)): continue          # une maison juste à côté : ce n'est pas le vide
-                    if not any(h_ - h1(*pt(i, W / 2 + d_)) - d_ * SX > 0.3 for d_ in (1.5, 3.0, 5.0)): continue      # plus bas qu'une pente à 45° partant du bord
-                    if h_ - min(h1(*pt(i, W / 2 + d_)) for d_ in (8.0, 10.0)) < 1.0: continue                       # et plus d'1 m plus bas à 2 m du bord
+                    if any(maison_(*pt(i, ob_ + d_)) for d_ in (1.5, 3.0, 5.0, 8.0)): continue            # une maison juste à côté : ce n'est pas le vide
+                    if not any(h_ - h1(*pt(i, ob_ + d_)) - d_ * SX > 0.3 for d_ in (1.5, 3.0, 5.0)): continue      # plus bas qu'une pente à 45° partant du bord
+                    if h_ - min(h1(*pt(i, ob_ + d_)) for d_ in (8.0, 10.0)) < 1.0: continue                         # et plus d'1 m plus bas à 2 m du bord
                     raide[i] = True
                 for i in range(1, len(raide) - 1):                            # les petits trous (moins de 60 cm) sont bouchés ; les bouts de moins d'1 m, enlevés
                     if not raide[i]:
@@ -3172,8 +3181,6 @@ if JARDINS_PARTOUT:
                 zb_ = min(h1(*P(u, dos_ + math.copysign(e_, dos_))) for u in np.linspace(a_, b_, max(2, int(b_ - a_) + 1)) for e_ in (1.2, 2.4)) - 0.1
                 if zb_ < min(zg(a_), zg(b_)) - 0.2:
                     B_MARB.pente(*P((a_ + b_) / 2, dos_), b_ - a_ + 0.01, kw_, zb_, zg(a_) - 0.1, zb_, zg(b_) - 0.1, ang); nj['murets_parterres'] = nj.get('murets_parterres', 0) + 1
-                if chemin_ and zb_ < min(zg(a_), zg(b_)) - 1.0:                # au bord du vide (plus d'1 m sous le parterre) : une balustrade sur le bord du fond
-                    balustre_seg(*P(a_, dos_), zg(a_) + haut_ - 0.1, *P(b_, dos_), zg(b_) + haut_ - 0.1, None)
         for u in (-(L / 2 - kw_ / 2), L / 2 - kw_ / 2):                                   # les deux bouts
             B_MARB.box(*P(u, 0), kw_, D - 2 * kw_ + 0.02, zg(u) - 0.15, zg(u) + haut_, ang)
         Li_, Di_ = L - 2 * kw_, D - 2 * kw_

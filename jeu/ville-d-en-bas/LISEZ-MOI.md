@@ -89,7 +89,21 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## ESSAI : les jardins suspendus sur les pentes raides (11 décembre, 11 h 30) — PAS DANS LA MAQUETTE — À LIRE EN PREMIER
+## Les balustrades toujours au bord de l'escalier, jamais derrière un parterre (11 décembre, 11 h 22 → 11 h 45) — À LIRE EN PREMIER
+- **Romain (11 h 22)** : **« nouvelle règle pour les petites rambardes en colonnade : il faut qu'elles soient toujours au bord d'un escalier et pas derrière une
+  jardinière… vraiment toujours collées à un escalier, sur le bord d'un escalier. Et la jardinière, elle est derrière les colonnes. Il faut jamais qu'elle
+  soit derrière un petit parterre. Donc tu me modifies toutes celles qui sont derrière un parterre, tu les enlèves et tu les remets devant le parterre, contre
+  l'escalier »**.
+- **Fait (`build.py`, « LES BALUSTRADES AU BORD DU VIDE »)** : plus aucune balustrade sur le bord du fond d'un parterre (`grand_parterre`). Le long d'un chemin
+  ou d'un escalier, quand un grand parterre est entre le chemin et le vide, on regarde le vide derrière le parterre (`ob_` : là où il finit) ; la balustrade
+  reste **au bord du chemin, contre l'escalier**, devant le parterre (son socle prend la place du petit trottoir du parterre). Ailleurs, rien ne change.
+  **77 tronçons, 255 m de balustrades, toutes au bord des chemins ; 23 bornes devenues piliers.** Le bord du fond d'un parterre au-dessus d'un sol plus bas
+  reste un petit muret blanc (sans balustrade).
+- **Vérifié** : 61 chemins, tout dans les règles sauf l'escalier du temple (à part) ; rien en travers ; 60 chemins d'entrée, tous bons ; vue des combats
+  identique au pixel près. Images : `essais-peinture/Balustrades au bord des escaliers - avant apres.jpg`.
+- L'essai des jardins suspendus (ci-dessous) attend toujours l'avis de Romain ; il n'est pas dans la maquette.
+
+## ESSAI : les jardins suspendus sur les pentes raides (11 décembre, 11 h 30) — PAS DANS LA MAQUETTE
 - **Romain, à la voix** : les zones vertes où il n'y a rien, « qu'est-ce qu'on fait là ? » ; Claude a proposé des jardins suspendus sur les pentes trop raides
   pour des terrasses ; **Romain : « tu peux me montrer ce que ça pourrait donner ? Tu peux faire un essai ? »**.
 - **Fait (`build.py`, règle 7 bis, seulement avec `ESSAI_SUSPENDUS=1 python3 build.py`)** : sur les pentes raides libres (plus de 40°, pas sur les terrasses,

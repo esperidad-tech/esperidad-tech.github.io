@@ -10061,6 +10061,9 @@ lance tout de suite »]**
   as fait »**. Demandé ensuite : un essai pour les zones vertes vides (« jardins suspendus » proposés par Claude).
   **Puis** : [Romain] **« tu peux me montrer ce que ça pourrait donner ? Tu peux faire un essai ? »** → essai fait, hors de la maquette livrée : sur les pentes
   raides libres, des rangs de plantes retombantes et de fleurs qui suivent les courbes de niveau (une couleur par rang). En attente de son avis.
+  **Puis (11 h 22)** : [Romain] **« nouvelle règle pour les petites rambardes en colonnade : toujours au bord d'un escalier, pas derrière une jardinière…
+  jamais derrière un petit parterre… tu les remets devant le parterre, contre l'escalier »** → fait : toutes les balustrades sont au bord des chemins et des
+  escaliers ; là où un parterre est entre le chemin et le vide, la balustrade est devant lui, contre l'escalier (255 m en tout).
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit
