@@ -10132,6 +10132,10 @@ lance tout de suite »]**
   podium qui descend vers le marché en **deux gradins en arc de cercle, deux rangées d'arcades avec un jardin sur chacune** ; **les balcons du marché** : la
   colonnade est du marché remplacée, des deux côtés de l'escalier de la voie sacrée, par des petites arcades qui portent un balcon fleuri au niveau de la
   route, où l'on entre de plain-pied ; **sous la petite maison à dôme**, un mur à arcades. **Pour l'histoire : plus de cratère dans la ville d'en bas.**
+  **Puis (17 h 01 – 17 h 33)** : (4) **l'observatoire** : la butte abaissée, le parvis porté par un socle rond à deux rangées d'arcades ; (5) **le grand
+  bassin d'Elyra** sur la colline au-dessus de la grande grotte : une paroi de roche rapprochée d'où sort une cascade, un bassin à margelle, une arcade le long
+  de l'escalier, une galerie à arcades à l'est ; son canal passe sous l'escalier et tombe devant la grotte aux stalactites. Rien de ce qui se verrait sur
+  l'image des combats.
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

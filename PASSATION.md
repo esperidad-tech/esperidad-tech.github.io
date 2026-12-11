@@ -2,6 +2,10 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**11 décembre, 17 h 33 — LA VILLE D'EN BAS : L'OBSERVATOIRE SUR SON SOCLE À ARCADES ; LE GRAND BASSIN D'ELYRA (CASCADE, ARCADES, CHUTE DEVANT LA GROTTE) ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« L'observatoire sur son socle… », à lire en premier).**
+- **Fait** : `OBS_ARCADES` (butte abaissée de 5,6 m, socle à deux rangées d'arcades) ; `LAC_ELYRA` (bassin, paroi et cascade à l'ouest, arcade le long de l'escalier, galerie à l'est, canal sous l'escalier et chute devant la grotte). Vérifié : règles des chemins, vue des combats identique.
+- **À faire ensuite** : les couleurs codes de chaque bâtiment, avec une image code pour la peinture (la liste de 14 h 30 est finie sinon).
+
 **11 décembre, 17 h 01 — LA VILLE D'EN BAS : LE CRATÈRE ENLEVÉ, LA MAISON RONDE AUX ARCADES, LES BALCONS DU MARCHÉ, SOUS LA PETITE MAISON ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Le cratère enlevé… », à lire en premier).**
 - **Fait** : `CRATERE_ENLEVE`, `MAISON_RONDE` (podium au niveau du palier du cratère, deux gradins à arcades en arc de cercle avec jardins, la maison ronde), `BALCONS_MARCHE` (la colonnade est du marché enlevée), `ARCADES_MAISON101`. Vérifié : règles des chemins, vue des combats identique.
 - **À faire ensuite** : (4) l'observatoire (montagne plus basse, une rangée d'arcades) ; (5) le grand lac à droite du palais, bordé d'arcades, avec la nouvelle cascade ; puis les couleurs codes. **Pour l'histoire** : le cratère n'existe plus (Romain : « on trouvera autre chose dans l'histoire »).

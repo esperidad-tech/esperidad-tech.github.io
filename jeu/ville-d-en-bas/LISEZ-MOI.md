@@ -89,7 +89,28 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Le cratère enlevé : la maison ronde aux arcades ; les balcons du marché ; sous la petite maison (11 décembre, 16 h 37 → 17 h 01) — À LIRE EN PREMIER
+## L'observatoire sur son socle à arcades ; le grand bassin d'Elyra, sa cascade et ses arcades (11 décembre, 17 h 01 → 17 h 33) — À LIRE EN PREMIER
+- **Romain** : (14 h 30) **« sous l'observatoire, dans la montagne, au lieu d'avoir une montagne aussi haute, on pourrait y avoir aussi une rangée de
+  balustrades… comme ça »** ; (13 h 46) **« rapprocher un petit peu la paroi de la montagne et faire sortir une cascade de là… tout l'espace à droite, au lieu
+  de la colline, un grand espace d'eau bien délimité avec des rebords… elle passe sous l'escalier et ensuite elle tombe en cascade là où il y a la grotte
+  ouverte avec les stalactites »** ; (14 h 30) **« là où tu vas faire le grand lac, à la droite du palais… une sorte de balustrade… tout arcadé comme sur
+  l'image »**.
+- **Fait (`build.py`)** :
+  - **« L'OBSERVATOIRE : LE SOCLE »** (`OBS_ARCADES`, `OBS_SOCLE`) : **la butte sous le parvis est abaissée de 5,6 m tout autour** ; le parvis est porté par
+    **un socle rond à deux rangées d'arcades l'une sur l'autre** (54 arches en relief, comme un petit Colisée) ; les chemins qui montent au parvis passent.
+  - **« LE GRAND BASSIN D'ELYRA »** (`LAC_ELYRA`, `LAC_P`, `LAC_Z`, `LAC_X`, `in_poly()`) : **sur la colline au-dessus de la grande grotte, au sud du long
+    escalier** (à droite du temple quand on le regarde du belvédère), **un grand bassin** (12 m sur 8 à 15 m, l'eau à 19 m) bordé d'une margelle ;
+    **à l'ouest, une paroi de roche rapprochée** d'où **la cascade sort d'une bouche noire** et tombe dans le bassin ; **le long de l'escalier, une arcade à
+    jour avec sa balustrade** ; **à l'est, une galerie à arcades** contre la pente de la terrasse ouest du temple (son toit au niveau de la terrasse) ;
+    **au nord, le canal de sortie passe sous l'escalier** (deux arches dans l'ombre, de chaque côté) **et tombe devant la grotte ouverte aux stalactites**,
+    jusque dans le grand canal.
+  - **Ce qui se voyait sur l'image des combats n'est pas fait** : la paroi était d'abord au sud du bassin (elle se voyait : passée à l'ouest) ; pas d'arcade au
+    bord sud, pas de balustrade sur le toit de la galerie de l'est.
+- **Vérifié** : 61 chemins, tout dans les règles sauf l'escalier du temple (à part ; la paroi ne touche pas le long escalier) ; **vue des combats identique au
+  pixel près**. Images : `essais-peinture/Observatoire a arcades et grand bassin d Elyra - vues.jpg`.
+- **Reste de la liste** : les couleurs codes des bâtiments (et une image code pour la peinture).
+
+## Le cratère enlevé : la maison ronde aux arcades ; les balcons du marché ; sous la petite maison (11 décembre, 16 h 37 → 17 h 01)
 - **Romain** (14 h 30 et 14 h 34, avec une capture vue du marché vers l'est ; le texte exact plus bas, « Demandé ensuite ») : enlever le cratère, une maison
   très originale à sa place, des arcades en arrondi dessous avec des jardins et une deuxième rangée ; les arcades aussi sous la petite maison ; à la place de
   la colonnade est du marché, des petites arcades dans la pente qui portent un balcon fleuri qu'on rejoint depuis la route, des deux côtés de l'escalier.
