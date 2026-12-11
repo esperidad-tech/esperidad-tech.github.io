@@ -89,7 +89,7 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Les balustrades au bord du vide (11 décembre, 10 h 40 → 11 h 05) — À LIRE EN PREMIER
+## Les balustrades au bord du vide (11 décembre, 10 h 40 → 10 h 50) — À LIRE EN PREMIER
 - **Romain, à la voix (10 h 40)**, après les grands parterres (« bon, c'est pas mal ») : **« on va établir une nouvelle règle : toutes les routes qui donnent sur
   une pente très escarpée, ou voire carrément une falaise, tu mets les petites rambardes en forme de colonnes, comme sur l'image de référence »**. (Le 10 décembre,
   22 h 57, il avait fait enlever les parapets de TOUS les chemins : cette règle ne les remet qu'au bord du vide.)

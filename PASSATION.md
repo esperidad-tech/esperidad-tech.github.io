@@ -2,7 +2,7 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
-**11 décembre, 11 h 05 — LA VILLE D'EN BAS : BALUSTRADES AU BORD DU VIDE ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les balustrades au bord du vide », à lire en premier).**
+**11 décembre, 10 h 50 — LA VILLE D'EN BAS : BALUSTRADES AU BORD DU VIDE ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les balustrades au bord du vide », à lire en premier).**
 - **Fait** : règle 1 bis 0 (`balustre_seg`, `autre_chemin`, `BALU_BORNES`, `PRT_M`) et une balustrade derrière les parterres qui dominent le vide (dans `grand_parterre`). 282 m de balustrades, 21 bornes devenues piliers. Vérifié : règles, vue des combats identique au pixel près.
 - **En attente de Romain** : des balustrades sur les ponts ? ses parterres en pente le long des escaliers (ou des terrasses à plat) ; les murets hauts des terrasses ; l'utilité des bâtiments.
 
