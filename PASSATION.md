@@ -2,6 +2,10 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**11 décembre, 4 h 25 — LA VILLE D'EN BAS : LES JARDINS PARTOUT (RÈGLES STRICTES, UNE COULEUR PAR SORTE DE PLANTE) ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les jardins partout », à lire en premier).**
+- **Fait (`maquette3d/build.py`)** : « LES JARDINS PARTOUT » (`JARDINS_PARTOUT`, `JARDIN_REPERES`, `JARDIN_ZONE`, `VOCC`/`FOCC` = ce qui est pris, `boule()`), les jardinières des toits dans la boucle des maisons (`n_toits`), les couleurs `M['fleur']`, `massif_or`, `haie`, `buisson`, `petit_arbre`, `arbre_rep`. Vérifié : tout dans les règles, rien en travers, la vue de la caméra des combats identique.
+- **À faire confirmer par Romain** : les rangées de buissons sur les pentes (ajout de Claude) ; la lavande le long des escaliers (de loin, des lignes violettes). Toujours en attente : son avis sur l'utilité des bâtiments ; regarnir en maisons ; plan 2D ; vues à 360°.
+
 **11 décembre, 3 h 55 — LA VILLE D'EN BAS : LA ROUTE DROITE DE LA SERRE AU MOULIN (UNE DES DEUX MAISONS ENLEVÉE, PORTE DU MOULIN CÔTÉ SERRE) ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« La route de la serre au moulin », à lire en premier).**
 - **Romain (3 h 43)** : « tu peux enlever une des deux maisons » ; « l'entrée est côté serre ». **Fait** : lot maison vers (262,8 ; 404,3) retiré ; `if nom == 'Moulin'` dans la boucle des entrées (porte sud à (292 ; 379), « Allee de Moulin » droite jusqu'à l'arrêt `c`). Vérifié : tout dans les règles, 43 maisons, 60 chemins d'entrée.
 - **Prochain chantier (go donné à 3 h 19)** : la végétation partout, « vraiment partout, mais pas désordonné… proprement », même sur les toits plats (pas sur les dômes ni les toits pointus) : bordures fleuries le long de chaque chemin, un massif sur chaque terrasse libre, haies basses au bord des pentes, quelques grands arbres repères toujours aux mêmes endroits, petits arbres et buissons du moulin à l'amphithéâtre, une couleur fixe par sorte de plante. Toujours en attente : son avis sur l'utilité des bâtiments.

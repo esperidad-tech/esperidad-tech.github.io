@@ -10016,6 +10016,11 @@ lance tout de suite »]**
   Jardins partout : go donné (« vraiment partout, mais pas désordonné, proprement », même sur les toits plats), à faire après.
   **Puis (3 h 43)** : [Romain] **« tu peux enlever une des deux maisons, oui. Et la porte du moulin… l'entrée est côté serre »** → fait : la maison sur la ligne
   enlevée, la porte du moulin sur sa face sud (côté serre), une route droite de 11 m en marches douces jusqu'au bout de la place de la serre ; tout dans les règles.
+  **Puis les jardins partout (go de 3 h 19, fait vers 4 h 25)** : [Claude] des règles strictes et une couleur fixe par sorte de plante : 8 grands arbres repères
+  nommés par quartier (vert bleuté) ; une bordure de lavande le long de chaque chemin et escalier, une haie basse (vert sombre) là où le sol tombe à côté d'un
+  chemin plat ; au jardin du moulin, une allée de petits arbres et de buissons, un petit verger ; des massifs fleuris (jaune d'or, cadre de buis) en rangées le
+  long des chemins et sur le plat libre ; sur les pentes douces, des rangées de buissons en courbes de niveau (ajout de Claude, à confirmer) ; des jardinières
+  fleuries sur les toits plats (pas sur les dômes). Rien dans ce que voit l'image des combats. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les jardins partout »).
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

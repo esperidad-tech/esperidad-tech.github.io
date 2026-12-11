@@ -89,7 +89,36 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## La route de la serre au moulin (11 décembre, vers 3 h 50) — À LIRE EN PREMIER
+## Les jardins partout (11 décembre, vers 4 h 25) — À LIRE EN PREMIER
+- **Romain, à la voix** : (2 h 00) **« pour les jardins, tu peux remettre des petits arbres… tu mets plein de petits buissons, de petits arbres »** ; (2 h 04)
+  **« il va falloir commencer à fabriquer les jardins, mais absolument partout sur la carte »**, « fais ça en dernier » ; (3 h 19) **« Ouais, tu peux lancer, mais
+  essaye de m'en mettre vraiment partout, mais pas désordonné. Tu essaies de me les mettre proprement, quoi »**, même sur les toits.
+- **Fait (`build.py`, « LES JARDINS PARTOUT », `JARDINS_PARTOUT = True`)** : rien n'est posé au hasard, chaque plante suit une règle, et chaque sorte de plante a
+  **sa couleur fixe** (pour que le peintre la retrouve d'une vue à l'autre) :
+  1. **8 grands arbres repères** (vert bleuté), toujours aux mêmes endroits, chacun avec un nom (`JARDIN_REPERES`) : l'arbre de la Fonderie, de l'Amphithéâtre,
+     de l'Observatoire, du Parc, du Moulin, du Canal, de l'Étoile, de la Serre (choisis parmi les endroits les plus dégagés de chaque quartier :
+     `REPERES=1 python3 build.py` les liste) ;
+  2. **une bordure de lavande** (violet clair : une touffe tous les 30 cm) des deux côtés de chaque chemin et de chaque escalier, là où le sol est de plain-pied
+     (pas sur les ponts ni sur les places ; pas de bout de moins d'un mètre) ;
+  3. **une haie basse taillée** (vert sombre) à la place de la lavande, là où le sol tombe à côté d'un chemin plat, par morceaux d'au moins 4 m (pas le long des
+     escaliers) ;
+  4. **le jardin du moulin** (`JARDIN_ZONE`, du moulin à l'amphithéâtre) : une allée de petits arbres (vert moyen, tronc brun) et de buissons (vert tendre) en
+     alternance le long des allées du jardin, des buissons le long des ruisseaux, un petit verger en quinconce dans le reste ;
+  5. **des massifs fleuris** (jaune d'or, cadre de buis vert sombre : 2,2 m sur 1,2 m) en rangées le long des chemins (trois rangées au plus), et sur le plat
+     libre loin des chemins, sur un quadrillage fixe ;
+  6. **sur les pentes douces** : des rangées de buissons (vert tendre) qui suivent la pente (une courbe de niveau tous les 1,2 m de hauteur) ; pas sur les murs
+     trop raides ;
+  7. **sur les toits plats des maisons** : une jardinière de marbre fleurie (lavande) le long de chaque grand côté ; rien sur les maisons à dôme.
+  Rien sur les places, les chemins, l'eau, les étals, ni dans ce que voit l'image des combats (vérifié : la vue de la caméra des combats n'a pas changé d'un pixel).
+- **Ajouté par Claude, à faire confirmer** : la règle 6 (rangées sur les pentes) n'était pas dans la liste proposée à Romain ; sans elle, les pentes (la plus
+  grande partie de la ville) restaient vides. Si ça ne lui plaît pas : `RANG_OK` (ou enlever le bloc « 7. les pentes »).
+- **Vérifié** : 61 chemins, 51 arrêts, tout dans les règles sauf l'escalier du temple (à part) ; rien en travers d'un chemin ; 60 chemins d'entrée, tous bons.
+  Compte : 8 grands arbres, ~3 000 touffes de lavande, 57 morceaux de haie, 20 petits arbres, 48 buissons, 50 massifs, ~4 500 buissons en rangées, 64 jardinières.
+  Le fichier .glb passe de 23 à 31 Mo. Images : `essais-peinture/Jardins partout - vues.jpg`.
+- **Franchement** : les bordures de lavande sont partout le long des escaliers : de loin, ça fait des lignes violettes qui peuvent rappeler les petites rambardes
+  enlevées le 10 décembre. Si ça gêne : les garder seulement le long des chemins plats (les volées d'escalier sont déjà repérées dans le code).
+
+## La route de la serre au moulin (11 décembre, vers 3 h 50)
 - **Romain, à la voix (3 h 43)**, à la question posée plus bas : **« si tu veux, tu peux enlever une des deux maisons, oui. Et la porte du moulin, ouais, c'est tourné
   vers la serre. Enfin, l'entrée est côté serre. »**
 - **Fait (`build.py`)** : des deux maisons entre la serre et le moulin, celle qui était sur la ligne (vers 262,8 ; 404,3) est enlevée, l'autre reste ; la porte du
