@@ -10083,6 +10083,11 @@ lance tout de suite »]**
   qu'on voie bien le temple d'Elyra »** → fait : +7 m en moyenne partout ; la ligne de vue vise 10 m au-dessus de l'arche : 41 m au-dessus du centre de la
   ville, 64 m au-dessus du temple ; on voit le temple, l'arche et la roche qui descend sur elle. Les escaliers qu'on voit sur l'image des combats restent
   sans balustrade : [12 h 39] **« Non, non, ne change pas ça. »**
+  **Puis (12 h 45 – 12 h 49)** : [Romain] **« les rambardes, tu les mets même sur le sol plat, pour éviter que les personnes qui montent tombent » ; « tu fais
+  arriver la rambarde jusqu'en haut » ; « pour le belvédère, tu remplaces les murets par une rambarde avec des colonnes… qu'elles arrivent bien jusqu'à
+  l'escalier, que ça soit symétrique à l'escalier »** → fait : les paliers des deux escaliers du palais ont leur balustrade ; l'escalier de l'est en a jusqu'en
+  haut ; le grand escalier jusqu'à 4,8 m du haut (le dernier bout se voit tout en bas de l'image des combats : question posée) ; le belvédère entouré d'une
+  balustrade qui s'arrête pile sur celles de l'escalier, des deux côtés.
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

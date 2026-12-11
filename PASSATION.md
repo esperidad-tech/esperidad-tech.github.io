@@ -2,6 +2,11 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**11 décembre, 13 h 05 — LA VILLE D'EN BAS : BALUSTRADES SUR LES PALIERS DES ESCALIERS DU PALAIS, JUSQU'EN HAUT ; BALUSTRADE DU BELVÉDÈRE ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Balustrades sur les paliers… », à lire en premier).**
+- **Fait** : `GE_PALIERS_BALU` (les paliers), le test de l'image des combats sans marge (l'escalier de l'est vérifié au rendu, entier), `BELV_BALU` (le belvédère, la balustrade s'arrête sur celles de l'escalier b1-b2). Vérifié : règles, vue des combats identique au pixel près.
+- **Question posée à Romain** : le dernier bout du grand escalier côté vide (dernière volée et palier du haut, 4,8 m) se voit tout en bas de l'image des combats (654 pixels) : `GE_HAUT_COMBAT` (False = pas posé). Image : `essais-peinture/QUESTION haut du grand escalier sur l image des combats.jpg`.
+- **En attente de Romain** : jardins suspendus (essai) ; murets hauts des terrasses ; utilité des bâtiments.
+
 **11 décembre, 12 h 42 — LA VILLE D'EN BAS : PLAFOND REMONTÉ, VUE DÉGAGÉE DU BELVÉDÈRE SUR LE TEMPLE ET SON ARCHE ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Le plafond remonté… », à lire en premier).**
 - **Fait** : dans « LE PLAFOND PLUS BAS » : `PB_PLUS` (7 m), `PB_BOSSES`, le couloir de vue `VUE_E` → `VUE_T` (10 m au-dessus de l'arche, `vue_req`, la voûte le suit aussi), `vue_min` pour les cristaux. Vérifié : règles, vue des combats identique au pixel près.
 - **Romain (12 h 38 – 12 h 39)** : « je préfère garder l'arche visible » ; « remonte un petit peu le plafond pour que depuis le belvédère, on voie bien l'arche » (fait) ; pas de balustrades sur les escaliers visibles sur l'image des combats (« Non, non, ne change pas ça »).

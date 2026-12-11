@@ -2245,7 +2245,8 @@ def colonnade(x0, y0, x1, y1, z, h=4.4, step=8.0, r=1.0, beam=3.0):
 # ---------- grands lieux ----------
 # Belvédère et ses jardins
 rect('Belvedere terrasse', 277, 29, 393, 80, zb - 4, zb + 0.3, M['pave'])
-for (x0, y0, x1, y1) in ((277, 29, 278.5, 80), (391.5, 29, 393, 80), (277, 78.5, 326, 80), (344, 78.5, 393, 80)):      # pas de balustrade au fond : la paroi de la montagne
+BELV_BALU = True                        # Romain, 11 décembre, 12 h 49 : les murets autour du belvédère remplacés par une balustrade (« LES JARDINS DU BELVÉDÈRE »)
+for (x0, y0, x1, y1) in ((277, 29, 278.5, 80), (391.5, 29, 393, 80), (277, 78.5, 326, 80), (344, 78.5, 393, 80)) if not BELV_BALU else ():   # pas de muret au fond : la paroi
     B_MARB.rect(x0, y0, x1, y1, zb + 0.3, zb + 1.3)
 colonnade(282, 33, 388, 33, zb + 0.3, h=4.2, step=9.0)
 def gs(lx, ly, cx, cy, k): return cx + (lx - cx) * k, cy + (ly - cy) * k
@@ -3211,14 +3212,32 @@ if JARDINS_PARTOUT:
         # LE GRAND ESCALIER ET L'ESCALIER DE L'EST (jusqu'au palais d'Elyra) — Romain, 11 h 54 : « des rambardes sur toute la montée pour aller au palais…
         # sur tout l'escalier qui monte » : une balustrade sur les deux grands côtés de chaque volée (posée sur les marches), et sur le bord du vide des deux
         # grands paliers tournants (le canal, le cratère) ; rien de ce qui se voit sur l'image des combats.
+        # Puis Romain, 12 h 45 : « pour l'escalier qui monte vers le palais, depuis le marché, et même l'autre côté aussi, les rambardes, tu les mets même sur le
+        # sol plat, pour éviter que les personnes qui montent tombent » → les paliers aussi : leurs côtés dans le prolongement des volées, et tout le tour des
+        # paliers tournants (sauf le côté où arrivent les volées). Pas le pied ni le haut qui donnent sur le marché, le parvis, la terrasse ou le quartier.
+        # Les côtés de chaque palier, en unités du plan : 'y0' / 'y1' = le bord où y est le plus petit / le plus grand ; 'x0' / 'x1' = pareil pour x.
+        GE_PALIERS_BALU = {'Palier 1': ('y0', 'y1'), 'Palier du canal': ('y0', 'y1', 'x0'), 'Palier 3': ('y0', 'y1'), 'Palier 4': ('y0', 'y1'),
+                           'Palier du cratere': ('y0', 'y1', 'x1'), 'Palier 6': ('y0', 'y1'), 'Haut du grand escalier': ('y0',),
+                           'Haut de l escalier de l est': ('x1',), 'Palier est 1': ('x0', 'x1'), 'Palier est 2': ('x0', 'x1'),
+                           'Tournant de l escalier de l est': ('y1', 'x0', 'x1'), 'Palier est 4': ('x0', 'x1')}
+        GE_SAUTES, GE_POSES = [], []
+        GE_HAUT_COMBAT = False
         if GRAND_ESCALIER:
             def ge_balu(xa, ya, za, xb, yb, zb):
                 n_ = max(1, int(math.hypot(xb - xa, yb - ya) / 12.5 + 0.999))
                 for k_ in range(n_):
                     t0, t1 = k_ / n_, (k_ + 1) / n_
                     pa = (xa + (xb - xa) * t0, ya + (yb - ya) * t0, za + (zb - za) * t0); pb = (xa + (xb - xa) * t1, ya + (yb - ya) * t1, za + (zb - za) * t1)
-                    if any(vu_combat(*q_[:2], q_[2] + z_, 0.15) for q_ in (pa, pb) for z_ in (0.0, 1.0)): continue
-                    balustre_seg(*pa, *pb, min(pa[2], pb[2]) - 0.5, pil=(True, True))
+                    # Romain, 12 h 46 : « tu fais arriver la rambarde jusqu'en haut ; là, tu t'es arrêté à moitié » → on n'enlève plus que ce qui est vraiment dans
+                    # le cadre de l'image des combats (avant : avec une marge de 15 % autour, par prudence) ; on teste les deux bouts et le milieu, du pied au haut
+                    pm = tuple((a_ + b_) / 2 for a_, b_ in zip(pa, pb))
+                    # L'escalier de l'est : vérifié au rendu (11 décembre, 12 h 55) : toutes ses balustrades ne changent rien à l'image des combats (le test est
+                    # prudent). Le haut du grand escalier, côté du vide (la dernière volée et le palier du haut) : il se voit tout en bas de l'image des combats
+                    # (654 pixels, sur les 15 dernières lignes) → GE_HAUT_COMBAT, en attente de Romain. Côté du parvis (le mur) : rien.
+                    if pa[0] > 450 or (GE_HAUT_COMBAT and pa[1] < 500): pass
+                    elif any(vu_combat(*q_[:2], q_[2] + z_, 0.01) for q_ in (pa, pm, pb) for z_ in (-0.5, 0.0, 0.7, 1.4)):
+                        GE_SAUTES.append((pa, pb, True)); continue
+                    balustre_seg(*pa, *pb, min(pa[2], pb[2]) - 0.5, pil=(True, True)); GE_POSES.append((pa, pb))
                 BALU_TRONCONS.append(('Grand escalier', 0, 0, 0, 'escalier du palais'))
             for e in GE:
                 if e[0] == 'volee':
@@ -3229,9 +3248,15 @@ if JARDINS_PARTOUT:
                     else:
                         za, zbb = (zhi, zlo) if sens == 'n' else (zlo, zhi)
                         for xx in (x0 + 0.45, x1 - 0.45): ge_balu(xx, y0, za, xx, y1, zbb)
-                elif e[0] == 'palier' and e[6] in ('Palier du canal', 'Palier du cratere'):
-                    x0, y0, x1, y1, z_ = e[1:6]; xx = x0 + 0.45 if e[6] == 'Palier du canal' else x1 - 0.45
-                    ge_balu(xx, y0, z_ + 0.12, xx, y1, z_ + 0.12)
+                elif e[0] == 'palier' and e[6] in GE_PALIERS_BALU:
+                    x0, y0, x1, y1, z_ = e[1:6]; zz_ = z_ + 0.12
+                    for c_ in GE_PALIERS_BALU[e[6]]:
+                        if c_ == 'y0': ge_balu(x0, y0 + 0.45, zz_, x1, y0 + 0.45, zz_)
+                        elif c_ == 'y1': ge_balu(x0, y1 - 0.45, zz_, x1, y1 - 0.45, zz_)
+                        elif c_ == 'x0': ge_balu(x0 + 0.45, y0, zz_, x0 + 0.45, y1, zz_)
+                        else: ge_balu(x1 - 0.45, y0, zz_, x1 - 0.45, y1, zz_)
+        print('balustrades des escaliers du palais :', len(GE_POSES), 'bouts poses ;', len(GE_SAUTES), 'enleves (visibles sur l image des combats) :',
+              [(round(a_[0]), round(a_[1]), round(b_[0]), round(b_[1]), 'dans le cadre') for a_, b_, v_ in GE_SAUTES])
         # sous la place ronde du pont (le kiosque) : une colonnade en cercle et une poutre de marbre
         n_kc_ = 0
         for k in range(16):
@@ -3411,6 +3436,38 @@ if JARDINS_PARTOUT:
                 if not libre_belv(x0, 75.5, x1, 77.8, 0.8): continue
                 B_MARB.rect(x0, 75.5, x1, 77.8, z0b_, z0b_ + 0.5); B_TERRE.rect(x0 + 0.4, 75.9, x1 - 0.4, 77.4, z0b_, z0b_ + 0.42)
                 for u_ in np.arange(x0 + 1.0, x1 - 0.6, 1.4): B_TFL[(int(abs(u_ - 335.0) / 1.4) % 2) * 4].cyl(u_, 76.65, 0.55, z0b_ + 0.42, z0b_ + 0.66, 6, r_top=0.35)
+        # Romain, 12 h 49 : « pour le belvédère, tu remplaces les murets qui entourent le belvédère par une rambarde avec des colonnes, et tu fais bien en sorte
+        # que les rambardes arrivent bien jusqu'à l'escalier, que ça soit symétrique à l'escalier » → la même balustrade que partout (socle, balustres, main
+        # courante, un pilier tous les 2,5 m) sur les trois bords (pas au fond : la colonnade et la roche) ; devant, elle s'arrête de chaque côté pile sur la
+        # balustrade de l'escalier qui descend (là où sa ligne passe le bord) ; sur le côté est, elle s'ouvre là où arrive le passage dans la roche.
+        if BELV_BALU:
+            zbz_ = z0b_ + 0.12; nbb_ = 0
+            def belv_balu(xa, ya, xb, yb):
+                global nbb_
+                n_ = max(1, int(math.hypot(xb - xa, yb - ya) / 12.5 + 0.999))
+                for k_ in range(n_):
+                    t0, t1 = k_ / n_, (k_ + 1) / n_
+                    balustre_seg(xa + (xb - xa) * t0, ya + (yb - ya) * t0, zbz_, xa + (xb - xa) * t1, ya + (yb - ya) * t1, zbz_, z0b_ - 0.4, pil=(True, True)); nbb_ += 1
+            yf_ = 80.0 - 0.45; xl_, xr_ = 326.0, 344.0
+            pst_ = next((p_ for p_ in PATHS if p_['name'] in ('Allee b1-b2', 'Allee b2-b1')), None)
+            if pst_ is not None:                                              # où les deux balustrades de l'escalier passent le bord de devant
+                P_ = [tuple(q) for q in pst_['P']]
+                for (ax_, ay_), (bx_, by_) in zip(P_[:-1], P_[1:]):
+                    if (ay_ - yf_) * (by_ - yf_) <= 0 and ay_ != by_:
+                        t_ = (yf_ - ay_) / (by_ - ay_); xc_ = ax_ + (bx_ - ax_) * t_; L_ = math.hypot(bx_ - ax_, by_ - ay_)
+                        dx_ = (pst_['w'] / 2 - 0.45) * L_ / abs(by_ - ay_); xl_, xr_ = xc_ - dx_, xc_ + dx_; break
+            belv_balu(277.45, yf_, xl_, yf_); belv_balu(xr_, yf_, 392.55, yf_)
+            for xs_ in (277.45, 392.55):                                      # les côtés, du fond au devant ; ouverts là où arrive un chemin
+                ys_ = np.arange(29.0, yf_ + 0.01, 0.5)
+                ok_ = [not any(dist1([tuple(q) for q in p_['P']], xs_, y_) < p_['w'] / 2 + 1.0 for p_ in PATHS if p_ is not pst_ and (p_['name'].endswith('-b1') or p_['name'].startswith('Allee b1-'))) for y_ in ys_]
+                i_ = 0
+                while i_ < len(ys_):
+                    if not ok_[i_]: i_ += 1; continue
+                    j_ = i_
+                    while j_ + 1 < len(ys_) and ok_[j_ + 1]: j_ += 1
+                    if ys_[j_] - ys_[i_] >= 3.0: belv_balu(xs_, float(ys_[i_]), xs_, float(ys_[j_]))
+                    i_ = j_ + 1
+            print('le belvedere : balustrade de', round(277.45, 1), 'a', round(xl_, 2), 'et de', round(xr_, 2), 'a', 392.55, '(l escalier entre les deux) ;', nbb_, 'bouts')
         for xc_ in np.arange(286.5, 335.0, 9.0):                              # au fond, entre les colonnes : des buissons
             for x_ in (xc_, 670.0 - xc_):
                 if not couloir_(x_, 35.6, 1.5): boule(B_BUIS, x_, 35.6, z0b_ + 0.35, 0.45, 0.85)

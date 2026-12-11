@@ -89,7 +89,29 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Le plafond remonté ; la vue dégagée du belvédère sur le temple et son arche (11 décembre, 12 h 23 → 12 h 42) — À LIRE EN PREMIER
+## Balustrades sur les paliers des escaliers du palais, jusqu'en haut ; la balustrade du belvédère (11 décembre, 12 h 45 → 13 h 05) — À LIRE EN PREMIER
+- **Romain (12 h 45)** : **« pour l'escalier qui monte vers le palais, depuis le marché, et même l'autre côté aussi, les rambardes, tu les mets même sur le sol
+  plat, pour éviter que les personnes qui montent tombent »** ; **(12 h 46)** : **« et tu fais arriver la rambarde jusqu'en haut ; là, tu t'es arrêté à
+  moitié »** ; **(12 h 49)** : **« pour le belvédère, tu remplaces les murets qui entourent le belvédère par une rambarde avec des colonnes, et tu fais bien en
+  sorte que les rambardes arrivent bien jusqu'à l'escalier, que ça soit symétrique à l'escalier »**.
+- **Fait (`build.py`)** :
+  - **les paliers** (`GE_PALIERS_BALU`, dans le bloc des balustrades du grand escalier) : pour chaque palier, ses côtés qui ont une balustrade, dans le
+    prolongement de celles des volées : les paliers droits des deux côtés ; les paliers tournants (canal, cratère, tournant de l'escalier de l'est) tout le tour
+    sauf le côté où arrivent les volées ; le haut de l'escalier de l'est côté vide ; le haut du grand escalier côté vide. Pas le pied ni ce qui donne de plain-pied
+    sur le marché, le parvis, la terrasse ou le quartier.
+  - **jusqu'en haut** : avant, on enlevait tout bout de balustrade qui tombait dans le cadre de l'image des combats **avec une marge de 15 % autour** : 17 bouts
+    enlevés, la balustrade s'arrêtait bien avant le haut. Maintenant : le cadre seul (on teste les deux bouts, le milieu, du pied au haut de la balustrade) ;
+    **l'escalier de l'est entier est vérifié au rendu (aucun pixel changé) et va jusqu'en haut** ; il reste 4 bouts enlevés, tous en haut du grand escalier :
+    2 côté parvis (le mur ; ils changeraient 8 900 pixels) et 2 côté vide (la dernière volée et le palier du haut, 4,8 m) : **ceux-là changent 654 pixels tout en
+    bas de l'image des combats** (deux bouts de pilier dans l'ouverture du muret du parvis) → `GE_HAUT_COMBAT = False`, **question posée à Romain**
+    (`essais-peinture/QUESTION haut du grand escalier sur l image des combats.jpg`). `True` les pose.
+  - **le belvédère** (`BELV_BALU`) : les murets pleins enlevés ; la même balustrade que partout (socle, balustres, main courante, un pilier tous les 2,5 m) sur
+    les trois bords (pas au fond : la colonnade et la roche) ; devant, elle s'arrête de chaque côté **pile sur la balustrade de l'escalier qui descend** (calculé
+    sur le chemin b1-b2 : x 330,25 et 343,43, à 6,59 de son axe des deux côtés) ; sur le côté est, elle s'ouvre là où arrive le passage dans la roche. 18 bouts.
+- **Vérifié** : 61 chemins, tout dans les règles sauf l'escalier du temple (à part) ; rien en travers ; 60 chemins d'entrée, tous bons ; vue des combats
+  identique au pixel près. Images : `essais-peinture/Balustrades belvedere et paliers du palais - vues.jpg`.
+
+## Le plafond remonté ; la vue dégagée du belvédère sur le temple et son arche (11 décembre, 12 h 23 → 12 h 42)
 - **Romain (12 h 23)** : **« Remonte un petit peu le plafond quand même. Mais laisse le côté vraiment irrégulier par certains endroits. L'idée, c'est que du
   belvédère jusqu'au palais d'Elyra, on ait vraiment la vue dégagée. »** Première version (12 h 30), puis **(12 h 38)** à la question « garder l'arche visible
   en entier, ou baisser le centre ? » : **« je préfère garder l'arche visible »** ; et **(12 h 39)** : **« ce que j'aimerais, c'est que tu remontes un petit
