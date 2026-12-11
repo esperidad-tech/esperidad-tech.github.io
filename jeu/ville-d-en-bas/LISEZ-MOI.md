@@ -89,7 +89,7 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Les couleurs codes des bâtiments et l'image code pour la peinture (11 décembre, 17 h 33 → 17 h 40) — À LIRE EN PREMIER
+## Les couleurs codes des bâtiments et l'image code pour la peinture (11 décembre, 17 h 33 → 17 h 37) — À LIRE EN PREMIER
 - **Romain (à la voix, vers 13 h 11)** : **« chaque bâtiment ait une identité… la liste des bâtiments… des couleurs un peu différentes, parce que Nano Banana
   va avoir du mal à différencier… ça aidera à la description »** ; d'accord pour une couleur code par bâtiment et **une deuxième image, l'image code**.
 - **Fait** : **`maquette3d/image_code.py`** — la liste `BATIMENTS` (35 : le nom, ce qu'on cherche dans le nom des objets, la couleur, ce que c'est) ; il ouvre

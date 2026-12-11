@@ -10136,7 +10136,7 @@ lance tout de suite »]**
   bassin d'Elyra** sur la colline au-dessus de la grande grotte : une paroi de roche rapprochée d'où sort une cascade, un bassin à margelle, une arcade le long
   de l'escalier, une galerie à arcades à l'est ; son canal passe sous l'escalier et tombe devant la grotte aux stalactites. Rien de ce qui se verrait sur
   l'image des combats.
-  **Puis (17 h 33 – 17 h 40)** : **les couleurs codes** : une couleur par bâtiment (35, dont « les maisons » ensemble) et une **image code** de chaque vue à
+  **Puis (17 h 33 – 17 h 37)** : **les couleurs codes** : une couleur par bâtiment (35, dont « les maisons » ensemble) et une **image code** de chaque vue à
   donner au peintre avec l'image en blocs (`maquette3d/image_code.py`, `essais-peinture/codes/`). La liste demandée à 14 h 30 est finie.
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google

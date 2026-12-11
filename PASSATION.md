@@ -2,7 +2,7 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
-**11 décembre, 17 h 40 — LA VILLE D'EN BAS : LES COULEURS CODES DES BÂTIMENTS ET L'IMAGE CODE ; FICHIERS ENVOYÉS — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les couleurs codes… », à lire en premier).**
+**11 décembre, 17 h 37 — LA VILLE D'EN BAS : LES COULEURS CODES DES BÂTIMENTS ET L'IMAGE CODE ; FICHIERS ENVOYÉS — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les couleurs codes… », à lire en premier).**
 - **Fait** : `maquette3d/image_code.py` (la liste `BATIMENTS` : 35 bâtiments, leur couleur, ce que c'est ; l'image code de n'importe quelle vue, la légende, le tableau `couleurs-codes.md`) ; rendu dans `essais-peinture/codes/`.
 - **La liste de Romain (14 h 30 – 14 h 34) est finie.** En attente de Romain : ses retours sur tout ça ; les 20 petits jardins gardés sur les bords de l'image des combats (les enlever changerait l'image) ; jardins suspendus (essai) ; murets hauts des terrasses ; utilité des bâtiments.
 
