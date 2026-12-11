@@ -89,7 +89,48 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Jardins enlevés, grande grotte, rue de la tour, lavoir, bassin de l'Étoile, ruisseaux, piliers (11 décembre, 0 h 43 → 1 h 26) — À LIRE EN PREMIER
+## Marché étalé, pont du marché, passage dans la roche, allées du jardin (11 décembre, 1 h 50 → 2 h 45) — À LIRE EN PREMIER
+- **Romain, à la voix (1 h 50 – 1 h 56), en regardant la maquette** : l'amphithéâtre : **« enlève les 4 colonnes avec le panneau. Mets juste la scène et c'est
+  tout »** ; **« au niveau de la cascade à côté du belvédère, je t'avais dit de me faire un petit chemin qui passe à l'intérieur de la roche »** ;
+  **« l'observatoire est encore un peu trop large… il dépasse encore un peu trop de la montagne. Donc réduis-le encore un peu »** ; le marché « un peu petit » :
+  **« étaler les étals sur toute la zone… qu'il soit pas juste sur une place »**, **« peut-être même qu'il aille jusqu'à la serre »** ; le pont « qui passe
+  devant la serre… et qui donne sur rien » : **« tu peux l'enlever »** ; **« tu fais juste un pont… il partirait du milieu du marché et il irait tout droit
+  jusqu'à la serre »** ; **« les 4 côtés du marché, il y a un escalier qui part »** ; **« tu mets des étals un peu partout… sur la route à côté de la serre,
+  un petit peu au-dessus, en dessous du cratère, sur les hauteurs, à droite à gauche… tu agrandis vraiment la zone du marché »** ; **« à côté du moulin… un
+  escalier qui sert un peu à rien, derrière le moulin. Il passe au-dessus de l'eau de façon bizarre… enlève-le tout simplement »** ; **« derrière le moulin…
+  du moulin jusqu'à l'amphithéâtre, tout ça c'est les jardins. Des petits chemins secondaires, pas avec des escaliers… qui se promènent dans le jardin »**.
+- **Fait (`maquette3d/build.py`)** :
+  - **La scène de l'amphithéâtre** seule (les 4 colonnes, le linteau et le fronton enlevés).
+  - **Le passage dans la roche** (`pR`–`b1`, `ROCHE`, `carve(roche=True)`) : un nouvel arrêt `pR` « Entrée du passage de la roche », sur le chemin de la chute
+    d'eau au hangar (`w1`–`ne1` passe par lui) ; de là, un escalier de 1,2 m de large entre dans la paroi à l'est de la cascade, passe derrière le haut de la
+    chute, et débouche au coin nord-est du belvédère. C'est une fente taillée à pic, à ciel ouvert (le terrain ne sait pas faire de vrai tunnel) : vue de la
+    ville, une fissure discrète dans la roche. L'arrêt `w1` garde sa hauteur (`ZS_TENUS`).
+  - **L'observatoire** : son parvis passe de 9 m à 7,4 m de rayon (`OBS_R` 37), la tour, les colonnes et le dôme réduits d'autant.
+  - **Le pont qui ne menait à rien enlevé** (`c`–`s3`, et l'arrêt `s3`), **et l'escalier en biais sur le canal derrière le moulin aussi** (`c`–`v`, l'ancien chemin
+    du moulin à la voie sacrée).
+  - **Le pont du marché** (`mk`–`sr`) : du milieu du marché, tout droit vers l'ouest (2,4 m de large), il passe le canal et arrive à l'arrêt `sr`, devant la porte est
+    de la serre, dans son axe (la porte est forcée là). La barque a descendu le canal de quelques mètres.
+  - **Le marché ouvert sur ses quatre côtés** : à l'ouest le pont, au nord un escalier tout droit entre la halle et le four à pain jusqu'à l'arrêt `mN` (« Haut du
+    marché », sur l'ancienne ligne `c`–`v`, d'où l'on continue vers la voie sacrée), à l'est l'escalier de la voie sacrée, au sud le grand escalier.
+  - **Le marché étalé** (« LE MARCHÉ ÉTALÉ ») : 7 étals sur la grande place (autour de la fontaine, hors des quatre allées) ; **une petite place pavée devant la
+    serre** (`PSERRE`, 7,2 m × 10,8 m, « Petit marché de la serre ») avec 4 étals ; et 11 étals tout autour, chacun tourné vers la rue la plus proche (sur la
+    route de la serre, au-dessus du marché, le long de la voie sacrée…), avec un socle de pierre quand le sol penche. Franchement : **le quartier est déjà plein**
+    (chemins, maisons, canal, pentes) ; pour beaucoup plus d'étals, il faudrait enlever des maisons ou faire d'autres petites places.
+  - **Les allées du jardin** (« LES ALLÉES DU JARDIN », `JARDIN_VIAS`) : trois allées de gravier d'1 m, sans une marche (12 % au plus), le sol taillé dessous : du parc de
+    la Lyre vers l'est le long du ruisseau ; une boucle autour du parterre bas (depuis l'arrêt `m2`) ; au sud du ruisseau jusqu'à la maison voisine du moulin. Ce ne
+    sont pas des chemins du trajet (pas d'arrêt).
+- **Vérifié** (`mesure_chemins.py tout`) : 62 chemins, 50 arrêts ; tous dans les règles sauf l'escalier du temple (l'image des combats, à part) ; rien en travers ;
+  59 chemins d'entrée dans les règles ; 42 maisons. Images : `essais-peinture/Marche etale, passage dans la roche, allees du jardin - vues.jpg`.
+- **Demandé ensuite à la voix (vers 2 h), PAS ENCORE FAIT, dans cet ordre** : la grotte beaucoup plus profonde (« qu'on voie qu'elle se prolonge beaucoup plus
+  loin… ça finira en fondu au noir ») ; une utilité pour chaque maison et chaque bâtiment (« la plupart, il faut qu'ils aient vraiment une utilité dans le village »,
+  quelques simples maisons) ; devant le temple, les trois « carrés de travers » à enlever (ils ne viennent pas de l'image des combats, d'après Romain) ; derrière la
+  scène de l'amphithéâtre, une grosse fontaine dont l'eau part d'un côté sous l'escalier (le ruisseau) et de l'autre se déverse dans le lac du parc par de petites
+  cascades (« qu'on voie bien la liaison ») ; l'escalier qui arrive de face sur la scène enlevé, remplacé par un escalier sur le côté de la scène, entre la scène et le
+  bâtiment, qui rejoint l'escalier qui monte d'en bas ; un bassin miroir au pied de l'observatoire, d'où part la rivière (proposé par Claude, Romain : « ouais, ok ») ;
+  **en tout dernier** : des petits arbres, des buissons, des jardins « absolument partout sur la carte » (« fais ça en dernier, ça va être très compliqué »), posés
+  par des règles strictes pour que le peintre ne les invente pas différemment d'une vue à l'autre.
+
+## Jardins enlevés, grande grotte, rue de la tour, lavoir, bassin de l'Étoile, ruisseaux, piliers (11 décembre, 0 h 43 → 1 h 26)
 - **Romain, à la voix (0 h 43 – 0 h 59), en regardant la maquette dans Blender** : les jardins (« carrés verts ») : **« on va les enlever »** ; **« les cristaux du
   plafond, il faut les remettre »** ; la serre « pas bien placée », **« enlève la maison à côté de la serre et mets la serre sur toute la zone »** ; deux grands piliers
   « sur la route » (entre l'observatoire et l'Étoile, et à droite du temple) ; **la tour des guetteurs « un peu en dehors » : « un accès direct à la place de

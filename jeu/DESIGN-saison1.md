@@ -9970,6 +9970,22 @@ lance tout de suite »]**
   22 m, stalagmites et stalactites ; la rue de la tour : 5 maisons collées le long du chemin e3–e4, la tour au bout (porte sud avec perron) et ouverte sur la place
   (porte ouest) ; `mesure_chemins.py` vérifie aussi que rien ne barre un chemin (aucun). 41 maisons. Fichier Blender envoyé à 1 h 26 ; **son avis n'est pas connu.**
   Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Jardins enlevés, grande grotte… »).
+- **Marché étalé, pont du marché, passage dans la roche, allées du jardin (1 h 50 – 2 h 45, le 11)** : **[Romain] l'amphithéâtre : « enlève les 4 colonnes avec
+  le panneau, mets juste la scène » ; « un petit chemin qui passe à l'intérieur de la roche » à côté de la cascade ; l'observatoire « réduis-le encore un peu » ;
+  le marché « un peu petit » : « étaler les étals sur toute la zone », « qu'il aille jusqu'à la serre » ; le pont devant la serre « qui donne sur rien » : l'enlever ;
+  « un pont… du milieu du marché… tout droit jusqu'à la serre » ; « les 4 côtés du marché, il y a un escalier qui part » ; « tu agrandis vraiment la zone du marché » ;
+  l'escalier « derrière le moulin… au-dessus de l'eau de façon bizarre » : « enlève-le » ; « du moulin jusqu'à l'amphithéâtre, c'est les jardins… des petits chemins
+  secondaires, pas avec des escaliers, qui se promènent ».** [Claude] tout fait : la scène seule ; le passage dans la roche (nouvel arrêt `pR` sur le chemin de la
+  chute d'eau au hangar ; une fente taillée à pic, à ciel ouvert, 1,2 m de large, derrière le haut de la cascade jusqu'au coin du belvédère) ; l'observatoire à 7,4 m
+  de rayon ; `c`–`s3` et `c`–`v` enlevés ; le pont du marché (`mk`–`sr`), tout droit jusqu'à la porte est de la serre ; l'escalier nord du marché jusqu'à `mN`
+  (nouvel arrêt « Haut du marché ») ; une petite place pavée devant la serre ; 22 étals (7 sur la grande place, 4 devant la serre, 11 autour, tournés vers les rues) —
+  le quartier est plein, pour beaucoup plus il faudrait enlever des maisons ; trois allées de gravier sans marches dans les jardins. Vérifié : 62 chemins, 50 arrêts,
+  tout dans les règles (sauf l'escalier du temple, à part) ; 42 maisons. Fichier Blender envoyé vers 2 h 45 ; **son avis n'est pas connu.**
+  **Demandé ensuite (vers 2 h), pas encore fait, dans l'ordre** : la grotte beaucoup plus profonde, qui finit dans le noir ; une utilité pour chaque maison et chaque
+  bâtiment ; les trois « carrés de travers » devant le temple à enlever ; une grosse fontaine derrière la scène (d'un côté le ruisseau sous l'escalier, de l'autre de
+  petites cascades jusqu'au lac du parc) ; l'escalier de face sur la scène remplacé par un escalier sur le côté (entre la scène et le bâtiment, qui rejoint celui
+  d'en bas) ; un bassin miroir au pied de l'observatoire, d'où part la rivière ; **en tout dernier** : arbres, buissons, jardins partout, posés par des règles strictes.
+  Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Marché étalé… »).
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

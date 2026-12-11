@@ -1,7 +1,7 @@
 # Maquette en blocs du quartier de la ville d'en bas (Brumeval) — construite dans Blender (module bpy)
 # Tout ce qui doit rester pareil d'une vue à l'autre est DANS la maquette : bâtiments, dômes, colonnades, balustrades,
 # allées, escaliers, ponts, piliers de la voûte, cristaux géants, massifs. Les couleurs sont un code (voir LISEZ-MOI.md).
-import os, json, math, random
+import os, sys, json, math, random
 import bpy, bmesh
 import numpy as np
 from mathutils import Vector
@@ -92,7 +92,9 @@ LV = {}
 LV['belv'] = flatten_rect(277, 29, 393, 80, mode='max')
 # Romain, 10 décembre, 23 h 41 : « l'observatoire est plus grand que la montagne […] tu peux réduire un peu l'observatoire pour qu'il rentre bien sur la montagne ».
 # Son parvis fait 9 m de rayon (il en faisait 12) ; la tour, les colonnes et le dôme sont réduits d'autant (OBS_K).
-OBS_R = 45.0; OBS_K = OBS_R / 60.0
+# Romain, 11 décembre, 1 h 51 : « l'observatoire est encore un peu trop large […] il dépasse encore un peu trop de la montagne. Donc réduis-le encore un peu » :
+# 7,4 m de rayon (OBS_R 37).
+OBS_R = 37.0; OBS_K = OBS_R / 60.0
 LV['obs'] = flatten_disc(509, 184, OBS_R)
 LV['amph'] = flatten_disc(140, 194, 64, level=hz(140, 230))
 LV['marche'] = flatten_rect(332, 396, 400, 468, level=max(hz(366, 432), 1.2))
@@ -110,6 +112,10 @@ LV['thermes'] = flatten_rect(30, 150, 70, 228, mode='mid')
 # de la maison (12,6 m × 10,8 m au lieu de 12,6 × 8,4), et le chemin g2–t est enlevé (on passe par le grand laboratoire : g2–lb–t).
 SERRE = (148.0, 425.0, 211.0, 479.0)
 LV['serre'] = flatten_rect(SERRE[0] - 0.5, SERRE[1], SERRE[2] + 0.5, SERRE[3], mode='mid')
+# LE PETIT MARCHÉ DE LA SERRE — Romain, 11 décembre, 1 h 54 : le marché « peut-être même qu'il aille jusqu'à la serre » ; « tu agrandis vraiment la zone du
+# marché ». Au bout du pont du marché, devant la porte est de la serre : une petite place pavée (7,2 m × 10,8 m) avec des étals ; la route c–t la traverse.
+PSERRE = (212.0, 426.0, 248.0, 480.0)
+LV['pserre'] = flatten_rect(*PSERRE, level=LV['serre'] + 0.30)
 # ---------- LA PENTE DOUCE À DROITE DU TEMPLE ET LA GROTTE DU CANAL — Romain, 10 décembre, 23 h 51 – 23 h 53, à la voix : « quand on est de face au palais
 # d'Elyra, le côté droit, j'aimerais bien que la montagne descende doucement, qu'elle soit pas abrupte comme les autres faces […] et que l'eau qui passe soit
 # sous la colline et que ça fasse une sorte de grotte » ; « ça va éliminer pas mal d'immeubles, mais c'est pas grave, tu les enlèves » ; « on écrème un petit
@@ -192,7 +198,8 @@ zp = max(hz(338, 262), hz(378, 262), 1.2) + 0.1          # la place du pont
 PLAT = [('r', (277, 29, 393, 80), zb + 0.3), ('r', (332, 396, 400, 468), zm + 0.15), ('r', (285, 507, 405, 630), zcour + 0.15), ('r', (285, 633, 334, 651), zcour + 0.15), ('r', (356, 633, 405, 651), zcour + 0.15), ('r', (319, 651, 371, 726), zt2 + 0.6),
         ('r', (285, 651, 319, 703), zcour + 1.55), ('r', (371, 651, 405, 703), zcour + 1.55), ('r', (250, 518, 261, 648), zcour + 2.95), ('r', (261, 518, 285, 545), zcour + 2.95), ('r', (261, 571, 285, 648), zcour + 2.95),
         ('r', (429, 540, 462, 705), zcour + 2.95), ('r', (405, 540, 429, 545), zcour + 2.95), ('r', (405, 571, 429, 705), zcour + 2.95),      # les deux encoches des escaliers de côté restent libres
-        ('d', (530, 360, 42), ze + 0.12), ('d', (509, 184, OBS_R), zo + 0.3), ('r', (108, 198, 172, 220), za + 1.0), ('l', (358, 262, 24), zp)]
+        ('d', (530, 360, 42), ze + 0.12), ('d', (509, 184, OBS_R), zo + 0.3), ('r', (108, 198, 172, 220), za + 1.0), ('l', (358, 262, 24), zp),
+        ('r', PSERRE, LV['pserre'] + 0.15)]
 def plat_top(x, y):
     top = None
     for kind, p, t in PLAT:
@@ -314,20 +321,38 @@ REG_ENLEVES = {('b1', 'n1'),      # du belvédère (16,6 m) au quartier nord-oue
                ('s2', 's3'),      # il passait à travers le coin de la terrasse ouest du temple
                ('p1', 'a2'),      # il passait par-dessus le mur du fond de l'amphithéâtre ; pas la place de passer entre ce mur et les thermes
                ('g2', 't'),       # il traversait la serre ; on passe par le grand laboratoire (g2–lb–t)
-               ('e', 'v2')}       # de la place de l'Étoile (13 m) au bas de la voie sacrée (4,9 m) : trop court ; on passe par v
+               ('e', 'v2'),       # de la place de l'Étoile (13 m) au bas de la voie sacrée (4,9 m) : trop court ; on passe par v
+               # Romain, 11 décembre, 1 h 52 – 1 h 56 : « un pont qui passe devant la serre […] il passe au-dessus de l'eau de façon bizarre et il sert à rien.
+               # Peut-être enlève-le tout simplement » (c–s3, et l'arrêt s3 au bout) ; « le pont, il partirait du milieu du marché et il irait tout droit
+               # jusqu'à la serre » ; « les 4 côtés du marché, il y a un escalier qui part » : c–t passe maintenant par l'arrêt sr (au bout du pont, devant la
+               # serre) ; c–v est enlevé (voir plus bas) et l'arrêt mN, sur son ancienne ligne, au-dessus du marché, est le haut de l'escalier nord du marché
+               ('c', 's3'), ('c', 't'), ('v', 'c'),
+               # Romain, 1 h 50 : « au niveau de la cascade à côté du belvédère, je t'avais dit de me faire un petit chemin qui passe à l'intérieur de la roche » :
+               # w1–ne1 passe par l'arrêt pR, à l'entrée du passage
+               ('w1', 'ne1')}
 REG_AJOUTES = [['s1', 's2'],      # de la terrasse ouest, on descend maintenant la pente douce à pied
                ['s2', 'g4'],      # le pied de la cascade se rejoint par un pont sur le canal, depuis la rive sud-ouest
-               ['s4', 'sE'], ['s5', 'sE']]      # sur la terrasse est : vers le haut de l'escalier de l'est
+               ['s4', 'sE'], ['s5', 'sE'],      # sur la terrasse est : vers le haut de l'escalier de l'est
+               ['c', 'sr'], ['sr', 't'], ['mk', 'sr'],          # le pont droit du marché à la serre
+               ['mN', 'v'], ['mk', 'mN'],                        # l'escalier nord du marché, jusqu'à la voie sacrée
+               # (c–mN, l'ancien c–v, n'est pas remis : Romain, 1 h 56 : « à côté du moulin, il y a un escalier qui sert un peu à rien, derrière le moulin.
+               # Il passe au-dessus de l'eau de façon bizarre […] enlève-le tout simplement » — c'était lui, en biais sur le canal ; on passe le canal par le
+               # pont du marché)
+               ['w1', 'pR'], ['pR', 'ne1'], ['pR', 'b1']]       # le passage dans la roche, de la cascade au belvédère
 for key, (x, y) in (('s1', (255.5, 558)),       # en haut de l'escalier de la terrasse ouest, dans son axe (il était au milieu de la terrasse : le chemin traversait le mur)
                     ('e', (498, 372)),          # SUR la place de l'Étoile (il était au pied, 6 m plus bas : deux chemins passaient par-dessus la place)
                     ('a', (206, 250)),          # à 3 m du ruisseau (il était dans son lit)
                     ('a2', (139, 213)),         # au milieu de la scène de l'amphithéâtre (il était au bord, sous le linteau)
                     ('p3', (118, 598)), ('p4', (571, 599)),      # Romain, 11 décembre, 0 h 45 : deux grands piliers de la voûte étaient sur un chemin (le pilier
                     # est, entre l'observatoire et la place de l'Étoile, et celui à droite du temple) : les arrêts « au pied du pilier » s'en écartent un peu, et deux chemins font le tour du socle (REG_LIGNES)
-                    ('s3', (272, 499))):        # sur la rive, hors du lit du canal
+                    ('sr', (242.8, 452)),       # au bout du pont du marché, sur la route de la serre (sur la ligne c–t), dans l'axe de la porte est de la serre
+                    ('mN', (384, 353.87)),      # sur la ligne c–v, au-dessus du marché, à 2,9 m du ruisseau
+                    ('pR', (467, 104.8))):      # sur la ligne w1–ne1, à l'entrée du passage dans la roche
     SP[key] = [x, y]; SPX[key] = (float(x), float(y))
+for key in ('s3',):                             # l'arrêt au bout du pont qui ne menait à rien (Romain, 1 h 56)
+    SP.pop(key, None); SPX.pop(key, None)
 STOPS = np.array(list(SPX.values()), dtype=float)
-D['edges'] = [e for e in D['edges'] if tuple(e) not in REG_ENLEVES and tuple(e[::-1]) not in REG_ENLEVES] + REG_AJOUTES
+D['edges'] = [e for e in D['edges'] if tuple(e) not in REG_ENLEVES and tuple(e[::-1]) not in REG_ENLEVES and e[0] in SPX and e[1] in SPX] + REG_AJOUTES
 REG_LIGNES = {('e2', 'e'): [(592, 290), (545, 322), (498, 372)],                       # il frôlait le bassin de l'Étoile, agrandi : il entre sur la place un peu plus au nord
               ('o2', 'e2'): [(592, 215), (574, 262), (592, 290)],                       # il fait le tour du socle du pilier est (il était coupé par lui)
               ('p3', 'g4'): [(118, 598), (126, 626), (118, 655)],                       # il fait le tour du socle du pilier sud-ouest
@@ -335,8 +360,15 @@ REG_LIGNES = {('e2', 'e'): [(592, 290), (545, 322), (498, 372)],                
               ('a2', 'a'): [(139, 213), (176, 262), (206, 250)],                       # il suivait le lit du ruisseau : il le longe puis le traverse
               ('n4', 'a2'): [(255, 185), (206, 208), (139, 213)],                      # il arrive sur la scène par le côté, sans mordre sur les gradins
               ('s4', 'sE'): [(440, 566), (442, 590), (469, 592)],
-              ('s5', 'sE'): [(448, 676), (454, 662), (454, 598), (462, 592), (469, 592)]}
+              ('s5', 'sE'): [(448, 676), (454, 662), (454, 598), (462, 592), (469, 592)],
+              ('mk', 'sr'): [(374, 434), (372, 452), (242.8, 452)],       # du milieu du marché, tout droit vers l'ouest : il passe le canal et arrive devant la serre
+              ('mk', 'mN'): [(374, 434), (384, 353.87)],                  # vers le nord, tout droit, entre la halle et le four à pain
+              # le passage dans la roche : il entre dans la paroi à l'est de la cascade, passe derrière elle (à 4 m derrière le haut de la chute) et
+              # débouche au coin nord-est du belvédère ; une fente à ciel ouvert de 1,2 m de large, taillée à pic (carve(roche=True))
+              ('pR', 'b1'): [(467, 104.8), (467, 2), (404, 2), (390, 30), (335, 62)]}
+ROCHE = {frozenset(('pR', 'b1'))}
 REG_LARGES = {frozenset(k): 14.0 for k in (('b1', 'b2'), ('b2', 'b4'), ('b4', 'v'), ('v', 'v2'))}      # la voie sacrée : 2,8 m de large
+REG_LARGES[frozenset(('mk', 'sr'))] = 12.0; REG_LARGES[frozenset(('pR', 'b1'))] = 6.0                       # le pont du marché : 2,4 m ; le passage dans la roche : 1,2 m
 REG_R, REG_T, REG_N, REG_PAL, REG_STOP, REG_PONT = 0.16, 1.5, 17, 7.5, 6.0, 1.35
 REG_RMAX, REG_VOL = 0.18, 2.9      # quand la place manque : des marches jusqu'à 18 cm (31°), jamais plus de 2,9 m de montée par volée      # marche 16 cm, giron 30 cm, 17 marches par volée, palier 1,5 m au moins, palier d'arrêt 1,2 m de rayon
 ESC_A_PART = [(332, 628, 358, 692), (259, 543, 287, 573), (403, 542, 431, 574)]      # l'escalier du temple, celui de la terrasse ouest, celui de la terrasse est : construits à part (image des combats)
@@ -348,8 +380,9 @@ def resample(P, step=1.5):
         for k in range(n): pts.append((a + (c - a) * k / n, b + (d - b) * k / n))
     pts.append((P[-1][0], P[-1][1])); return np.array(pts, dtype=float)
 
-def carve(path, coeur=False):
-    """le sol suit le chemin ; à côté, un talus d'autant plus large que le chemin est loin du sol d'origine (jamais un mur) ; coeur : seulement sous le chemin"""
+def carve(path, coeur=False, roche=False):
+    """le sol suit le chemin ; à côté, un talus d'autant plus large que le chemin est loin du sol d'origine (jamais un mur) ; coeur : seulement sous le chemin ;
+    roche : dans la montagne, seulement sous le chemin (une fente à pic), dehors comme d'habitude"""
     global Z
     pts, h, half = path['pts'], path['h'], path['w'] / 2
     i0 = max(0, int((pts[:, 0].min() - 36 - X0) / ST)); i1 = min(NX - 1, int((pts[:, 0].max() + 36 - X0) / ST) + 1)
@@ -363,6 +396,7 @@ def carve(path, coeur=False):
     else: w = np.clip(1 - (dmin - (half + 0.5)) / np.clip(5.0 + 5.0 * np.abs(cur - (hh - 0.25)), 5.0, 30.0), 0, 1)
     w = w * (dc[j0:j1 + 1, i0:i1 + 1] > 13.5)
     if not coeur: w = w * (STREAM_D[j0:j1 + 1, i0:i1 + 1] > 3.5)        # sous le chemin, le lit du ruisseau suit le chemin (sinon il reste une crête en travers)
+    if roche: w = np.where(MONT_D[j0:j1 + 1, i0:i1 + 1] > 0, (dmin <= half + 0.5).astype(float), w)
     Z[j0:j1 + 1, i0:i1 + 1] = cur * (1 - w) + (hh - 0.25) * w
 
 def ge_poser_terrain():
@@ -521,16 +555,17 @@ for a, b in REG_EDGES:
         for k in (a, b):
             if LIBRE[k]: ZS[k] = max(ZS[k], REG_PONT + 0.05)
 ZS0 = dict(ZS)
+ZS_TENUS = {'w1'}         # au pied de la cascade : il garde la hauteur du bassin (c'est le passage dans la roche, pR, qui s'ajuste)
 for tour in range(4000):
     pire = 0.0
     for (a, b), (cap, pont, interieur) in REG_CAP.items():
         if interieur: continue
         ex = abs(ZS[a] - ZS[b]) - cap * 0.97
         if ex <= 0: continue
-        pire = max(pire, ex); sg = 1 if ZS[a] > ZS[b] else -1
-        if LIBRE[a] and LIBRE[b]: ZS[a] -= sg * ex / 2; ZS[b] += sg * ex / 2
-        elif LIBRE[a]: ZS[a] -= sg * ex
-        elif LIBRE[b]: ZS[b] += sg * ex
+        pire = max(pire, ex); sg = 1 if ZS[a] > ZS[b] else -1; la = LIBRE[a] and a not in ZS_TENUS; lb_ = LIBRE[b] and b not in ZS_TENUS
+        if la and lb_: ZS[a] -= sg * ex / 2; ZS[b] += sg * ex / 2
+        elif la: ZS[a] -= sg * ex
+        elif lb_: ZS[b] += sg * ex
     if pire < 0.01: break
 print('hauteurs des arrets ajustees (', tour, 'tours ) :', {k: (round(ZS0[k], 1), round(ZS[k], 1)) for k in ZS if abs(ZS[k] - ZS0[k]) > 0.3})
 print('chemins qui ne tiennent pas entre deux places :', [(a, b, round(abs(ZS[a] - ZS[b]), 1), round(c[0], 1)) for (a, b), c in REG_CAP.items() if not c[2] and abs(ZS[a] - ZS[b]) > c[0] + 0.05])
@@ -543,7 +578,9 @@ for k, (x, y) in SPX.items():
 # 3. chaque chemin est dessiné, puis le sol est taillé le long
 PATHS = []
 for a, b in REG_EDGES:
-    p = reg_profil(f'Allee {a}-{b}', reg_ligne(a, b), ZS[a], ZS[b], REG_LARGES.get(frozenset((a, b)), 9.0), REG_ARR[(a, b)], REG_ARR[(b, a)]); carve(p); PATHS.append(p)
+    p = reg_profil(f'Allee {a}-{b}', reg_ligne(a, b), ZS[a], ZS[b], REG_LARGES.get(frozenset((a, b)), 9.0), REG_ARR[(a, b)], REG_ARR[(b, a)])
+    if frozenset((a, b)) in ROCHE: p['roche'] = True
+    carve(p, roche=p.get('roche', False)); PATHS.append(p)
 for p in PATHS: carve(p, coeur=True)
 for kind, q, t in PLAT:                                   # le sol ne dépasse jamais d'une place
     if kind == 'r': m = (GX >= q[0]) & (GX <= q[2]) & (GY >= q[1]) & (GY <= q[3])
@@ -932,6 +969,9 @@ if ENTREES:
             if not ent_maison(k): ENT_SANS.append(k)
         elif quoi == 1:
             nom, x0, y0, x1, y1, pref = BATS[k]; lo, hi = ground_minmax((x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0); serre = nom == 'Serre'
+            if serre and 'sr' in SPX:          # la porte est de la serre, au bout du pont du marché, dans son axe : le marché, le pont, l'arrêt sr et la porte sont sur une ligne
+                ent_pose('Allee de Serre', (0.0, 0, [(x1, SPX['sr'][1]), SPX['sr']], LV['pserre'] + 0.15, ZS['sr'], 3.0, 3.0), 9.0, 1000 + k); ENT_BAT[nom] = ('e', x1, SPX['sr'][1], LV['pserre'] + 0.15)
+                continue
             cotes = [(px, py) + COTES[sd] + (pr + (0.0 if pref in (None, sd) else 40.0), sd) for sd in 'nsoe' for (px, py, pr) in portes_bat(x0, y0, x1, y1, sd, not serre)]
             r = ent_cherche('Allee de ' + nom, [c_[:5] for c_ in cotes], 1000 + k, 5.0 if serre else 9.0, 9.0, lo - 0.2, hi + 1.2, zfix=(zs + 0.25) if serre else None, devmax=2.0)
             if r is None: print('PAS D ENTREE POUR', nom, ENT_POURQUOI['Allee de ' + nom]); continue
@@ -997,7 +1037,65 @@ if ENTREES:
                    ven=[dict(nom=v_['name'], P=v_['P'], pieces=[list(pc[:5]) for pc in v_['pieces']]) for v_ in VENELLES],
                    chemins=[dict(P=p['P'], pieces=[list(pc[:5]) for pc in p.get('pieces', [])]) for p in PATHS if not p.get('venelle')], cand=[list(map(float, c_)) for c_ in ENT_C]), open(HERE + '/entrees.json', 'w'))
 print('niveaux : observatoire', round(zo, 2), 'hangar', round(zh, 2), 'thermes', round(zt, 2), 'tour', round(ENT_ZTW, 2), 'serre', round(zs, 2))
+if os.environ.get('DUMP_JARDIN'):          # pour dessiner hors de Blender (allées du jardin, étals) : DUMP_JARDIN=<fichier> python3 build.py s'arrête ici
+    np.savez(os.environ['DUMP_JARDIN'], Z=Z, LAB=LAB, STREAM_D=STREAM_D, dc=dc, MONT_D=MONT_D)
+    json.dump(dict(paths=[dict(name=p['name'], P=[list(map(float, q)) for q in p['P']], w=float(p['w']), pts=p['pts'].tolist(), h=p['h'].tolist(), pieces=[list(pc[:5]) for pc in p.get('pieces', [])]) for p in PATHS],
+                   lots=[[float(v) if not isinstance(v, str) else v for v in L_[:4]] for L_ in LOTS], bats=[list(b_[:5]) for b_ in BATS], streams=D['streams'], grid=[X0, Y0, ST, NX, NY],
+                   zs={k: float(v) for k, v in ZS.items()}, spx={k: list(v) for k, v in SPX.items()}), open(os.environ['DUMP_JARDIN'] + '.json', 'w'))
+    sys.exit(0)
 
+
+# ---------- LES ALLÉES DU JARDIN — Romain, 11 décembre, 1 h 56 : « derrière le moulin, toute cette zone-là, enfin du moulin jusqu'à l'amphithéâtre, tout ça,
+# c'est les jardins. Donc là, si tu peux faire des petits chemins secondaires, pas avec des escaliers, mais plus pour qu'on voit que c'est des chemins un
+# petit peu qui se promènent dans le jardin. » Trois allées de gravier (1 m de large), sans une marche (12 % au plus), qui partent des chemins et y reviennent :
+#   - du parc de la Lyre (arrêt pk) vers l'est, sur la grande terrasse puis le long du ruisseau, jusqu'au chemin a–m2 ;
+#   - une boucle autour du parterre bas, depuis l'arrêt m2 (au nord du moulin, de l'autre côté du ruisseau) ;
+#   - au sud du ruisseau : du chemin pk–wl2 jusqu'à la venelle de la maison voisine du moulin.
+# Ce ne sont pas des chemins du trajet (pas d'arrêt) : c'est le jardin. Le sol est taillé sous chacune (pente douce, un petit talus de chaque côté).
+def h_chemin(x, y, nom=None):
+    best = (1e9, 0.0)
+    for p_ in PATHS:
+        if nom and p_['name'] != nom: continue
+        d_ = np.hypot(p_['pts'][:, 0] - x, p_['pts'][:, 1] - y); i_ = int(d_.argmin())
+        if d_[i_] < best[0]: best = (float(d_[i_]), float(p_['h'][i_]))
+    return best[1]
+def jardin_profil(pts, g, za, zb):
+    t = np.array([hz(*q) for q in pts]); n = len(t); ds = np.hypot(np.diff(pts[:, 0]), np.diff(pts[:, 1])) * SX
+    k = 15; h = np.convolve(np.pad(t, k, mode='edge'), np.ones(2 * k + 1) / (2 * k + 1), mode='valid'); h[0] = za; h[-1] = zb
+    for it in range(4000):
+        dd = np.diff(h); lim = g * ds; ex = np.sign(dd) * np.maximum(np.abs(dd) - lim, 0)
+        if np.abs(ex).max() < 1e-4: break
+        a_ = np.full(n - 1, 0.5); b_ = np.full(n - 1, 0.5); a_[0] = 0.0; b_[0] = 1.0; b_[-1] = 0.0; a_[-1] = 1.0
+        mv = np.zeros(n); mv[:-1] += ex * a_ * 0.5; mv[1:] -= ex * b_ * 0.5; h += mv; h[0] = za; h[-1] = zb
+    return t, h
+JARDIN_VIAS = [('Allee du jardin : du parc de la Lyre au chemin du moulin', [(151, 307), (170, 318), (190, 315), (204, 307), (222, 303), (242, 306), (256, 307), (267, 303)], 'pk', 'Allee m2-a'),
+               ('Allee du jardin : la boucle du parterre bas', [(291, 328), (276, 331), (256, 333), (234, 331), (221, 324), (228, 316), (246, 317), (264, 320), (281, 322), (289, 321)], 'm2', 'm2'),
+               ('Allee du jardin : au sud du ruisseau, jusqu au moulin', [(136, 338), (150, 346), (160, 358), (176, 362), (196, 352), (216, 350), (234, 356), (248, 366), (255, 380), (266.5, 386.5)], 'Allee pk-wl2', 'Venelle maison')]
+JARDIN_ALLEES = []
+if ENTREES:
+    PD_ = np.full(GX.shape, 1e9)
+    for p_ in PATHS:
+        if p_['pts'][:, 0].min() > 330 or p_['pts'][:, 1].min() > 420 or p_['pts'][:, 1].max() < 270: continue
+        PD_ = np.minimum(PD_, dist_poly([tuple(q) for q in p_['P']], GX, GY) - p_['w'] / 2)
+    for nom, vias, da, db in JARDIN_VIAS:
+        P = arrondi(vias, 3); pts = resample(P, 1.0)
+        ends = []
+        for (x_, y_), q_ in ((pts[0], da), (pts[-1], db)):
+            if q_ in ZS: ends.append(ZS[q_] - 0.18)
+            else: ends.append(h_chemin(x_, y_, next((p_['name'] for p_ in PATHS if p_['name'].startswith(q_) and np.hypot(p_['pts'][:, 0] - x_, p_['pts'][:, 1] - y_).min() < 9), None)) - 0.18)
+        t_, h_ = jardin_profil(pts, 0.12, ends[0], ends[1])
+        i0 = max(0, int((pts[:, 0].min() - 20 - X0) / ST)); i1 = min(NX - 1, int((pts[:, 0].max() + 20 - X0) / ST) + 1)
+        j0 = max(0, int((pts[:, 1].min() - 20 - Y0) / ST)); j1 = min(NY - 1, int((pts[:, 1].max() + 20 - Y0) / ST) + 1)
+        gx = GX[j0:j1 + 1, i0:i1 + 1]; gy = GY[j0:j1 + 1, i0:i1 + 1]; dmin = np.full(gx.shape, 1e9); hh = np.zeros(gx.shape)
+        for k_ in range(len(pts)):
+            d_ = np.hypot(gx - pts[k_, 0], gy - pts[k_, 1]); m_ = d_ < dmin; dmin[m_] = d_[m_]; hh[m_] = h_[k_]
+        cur = Z[j0:j1 + 1, i0:i1 + 1]; cible = hh - 0.04
+        w_ = np.where(dmin <= 3.5, 1.0, np.clip(1 - (dmin - 3.5) / np.clip(3.0 + 4.0 * np.abs(cur - cible), 3.0, 14.0), 0, 1))
+        w_ = w_ * (PD_[j0:j1 + 1, i0:i1 + 1] > 0.8) * (STREAM_D[j0:j1 + 1, i0:i1 + 1] > 3.0)
+        Z[j0:j1 + 1, i0:i1 + 1] = cur * (1 - w_) + cible * w_
+        JARDIN_ALLEES.append(dict(nom=nom, P=pts, h=h_))
+        print(nom, ':', round(len(pts) * SX, 1), 'm ; de', round(h_[0], 2), 'a', round(h_[-1], 2), 'm ; pente max', round(float(np.max(np.abs(np.diff(h_)) / (np.hypot(np.diff(pts[:, 0]), np.diff(pts[:, 1])) * SX + 1e-9))), 3),
+              '; taille', round(float((t_ - h_).max()), 2), 'm, remblai', round(float((h_ - t_).max()), 2), 'm')
 
 # ---------- scène ----------
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -1021,7 +1119,7 @@ M = dict(
     paroi=mat('roche nue (la montagne derriere le belvedere)', (0.40, 0.37, 0.34)), roche=mat('sol : jardins en terrasses', (0.36, 0.48, 0.30)), mur=mat('mur de terrasse (marbre)', (0.80, 0.78, 0.72)), espalier=mat('pente et mur : petits jardins creuses, en espalier', (0.22, 0.40, 0.21)),
     maison=mat('muret', (0.78, 0.74, 0.66)), propre=mat('maison (marbre)', (0.85, 0.80, 0.68)),
     bat=mat('grand batiment', (0.80, 0.73, 0.58)), toit=mat('toit, corniche', (0.68, 0.63, 0.54)), eau=mat('eau', (0.16, 0.42, 0.62), rough=0.25),
-    voie=mat('allee, escalier (dalles)', (0.74, 0.69, 0.58)), pave=mat('place pavee', (0.64, 0.60, 0.52)), temple=mat('marbre blanc (colonnes, balustrades)', (0.95, 0.93, 0.88)),
+    voie=mat('allee, escalier (dalles)', (0.74, 0.69, 0.58)), pave=mat('place pavee', (0.64, 0.60, 0.52)), gravier=mat('allee du jardin (gravier)', (0.70, 0.64, 0.50)), temple=mat('marbre blanc (colonnes, balustrades)', (0.95, 0.93, 0.88)),
     dome=mat('dome', (0.14, 0.24, 0.50)), gold=mat('dorure', (0.95, 0.72, 0.20)), massif=mat('massif fleuri', (0.86, 0.42, 0.62)),
     v0=mat('arbre', (0.16, 0.42, 0.20)), v1=mat('arbre (2)', (0.16, 0.42, 0.20)), v2=mat('arbre (3)', (0.16, 0.42, 0.20)), vert=mat('buisson, haie', (0.20, 0.50, 0.22)),
     cx1=mat('cristal geant turquoise', (0.10, 0.85, 1.0), emit=0.9), cx2=mat('cristal geant violet', (0.55, 0.25, 1.0), emit=0.9), cx3=mat('cristal geant ambre', (1.0, 0.62, 0.15), emit=0.9),
@@ -1259,6 +1357,13 @@ for (x, y) in ((206.0, 560.0), (232.0, 572.0), (214.0, 582.0)):      # trois col
     B_STAL.cyl(x, y, 3.0, fond - 0.2, mil, 9, r_top=1.1); B_STAL.cyl(x, y, 1.1, mil - 0.1, haut_ + 0.3, 9, r_top=3.4)
 print('la grande grotte :', n_vt, 'carreaux de voute,', n_sg, 'stalagmites,', n_st, 'stalactites, 3 colonnes ; plafond jusqu a', round(float(np.max(np.where(GR_VOUTE, Z - GR_EP, -9))), 1), 'm')
 grid_mesh('Terrain', ZC, C_TER)
+for a_ in JARDIN_ALLEES:                              # les allées du jardin : une bande de gravier de 1 m, posée sur le sol taillé
+    pts, h_ = a_['P'], a_['h']; tx_ = np.gradient(pts[:, 0]); ty_ = np.gradient(pts[:, 1]); tn = np.hypot(tx_, ty_) + 1e-9; vs = []; fs = []
+    for k_ in range(len(pts)):
+        nx_, ny_ = -ty_[k_] / tn[k_] * 2.5, tx_[k_] / tn[k_] * 2.5
+        vs += [(wx(pts[k_, 0] + nx_), wy(pts[k_, 1] + ny_), h_[k_] + 0.03), (wx(pts[k_, 0] - nx_), wy(pts[k_, 1] - ny_), h_[k_] + 0.03)]
+        if k_: fs.append((2 * k_ - 2, 2 * k_ - 1, 2 * k_ + 1, 2 * k_))
+    add_mesh(a_['nom'], vs, fs, M['gravier'], C_CHE)
 
 # ---------- eau ----------
 def ribbon(name, P, width, zfun, material, collection, step=2.0, lift=0.0):
@@ -1584,8 +1689,8 @@ for k in range(15):
     a = math.pi + math.pi * (k + .5) / 15; cyl('Amphitheatre colonne', 140 + math.cos(a) * 61.5, 196 + math.sin(a) * 61.5, 1.2, za + 6.5, za + 10.0, 8, M['temple'])
 ring('Amphitheatre entablement', 140, 196, 59.5, 63.5, za + 10.0, za + 10.6, M['temple'], n=28, a0=math.pi, a1=2 * math.pi)
 rect('Amphitheatre scene', 108, 198, 172, 220, za - 1, za + 1.0, M['pave'])
-for xx in (110, 126, 154, 170): cyl('Scene colonne', xx, 221.5, 1.3, za + 1.0, za + 6.0, 8, M['temple'])
-rect('Scene linteau', 108, 220, 172, 223, za + 6.0, za + 6.7, M['temple']); B_MARB.prism(140, 221.5, 64, 3, za + 6.7, 2.2, 0.0)
+# Romain, 11 décembre, 1 h 50 : « l'amphithéâtre, il y a une sorte de scène avec des arches devant. Enlève les 4 colonnes avec le panneau. Mets juste la scène
+# et c'est tout. » (les 4 colonnes, le linteau et le fronton devant la scène sont enlevés)
 
 # Parc de la Lyre : kiosque à musique
 zk = ENT_ZK
@@ -1599,20 +1704,14 @@ rect('Marche dalle', 332, 396, 400, 468, zm - 3, zm + 0.15, M['pave'])
 for (px, py) in ((338, 400), (350, 400), (362, 400), (338, 410), (350, 410), (362, 410)): cyl('Halle colonne', px, py, .9, zm, zm + 4.5, 8, M['temple'])
 rect('Halle toit', 335.5, 397.5, 364.5, 412.5, zm + 4.5, zm + 5.1, M['toit']); B_MARB.prism(350, 405, 29, 15, zm + 5.1, 2.0, 0.0)
 rect('Four a pain', 383, 399, 396, 410, zm, zm + 2.6, M['bat']); cyl('Four a pain dome', 389.5, 404.5, 5.2, zm + 2.6, zm + 4.2, 12, M['toit'], r_top=1.2); cyl('Four a pain feu', 389.5, 411, 1.5, zm + 0.4, zm + 1.2, 8, M['feu'])
-em = [M['etal1'], M['etal2'], M['etal3']]; n = 0
-for y in (418, 431, 444, 457):
-    for x in (338, 351, 374, 387):
-        if y == 431 and x in (351, 374): continue
-        if GRAND_ESCALIER and y == 431 and x == 387: continue          # l'allée de la voie sacrée traverse le marché d'est en ouest jusqu'à la fontaine
-        rect('Etal comptoir', x, y + 2, x + 10, y + 5.5, zm + 0.15, zm + 1.05, M['bois'])
-        for (px, py) in ((x + .5, y + .5), (x + 9.5, y + .5), (x + .5, y + 6.5), (x + 9.5, y + 6.5)): cyl('Etal poteau', px, py, .3, zm + 0.15, zm + 2.4, 5, M['bois'])
-        rect('Etal toile', x - .5, y - .5, x + 10.5, y + 7.5, zm + 2.4, zm + 2.5, em[n % 3]); n += 1
+# les étals : plus bas (LE MARCHÉ ÉTALÉ), sur la place et le long des rues autour
 cyl('Marche fontaine', 366, 434, 5, zm + 0.15, zm + 0.9, 16, M['temple']); cyl('Marche fontaine eau', 366, 434, 4.2, zm + 0.9, zm + 0.95, 16, M['eau'], C_EAU)
 colonnade(401.5, 398, 401.5, 466, zm + 0.15, h=4.4)
 if not GRAND_ESCALIER: colonnade(334, 469.5, 398, 469.5, zm + 0.15, h=4.4)      # le grand escalier monte juste derrière : le marché s'ouvre au sud sur son esplanade
 balu_line(332, 396, 400, 396, zm + 0.15)
 rect('Ponton', 304, 426, 333, 433, -0.1, 0.15, M['bois'], C_DIV)
-box('Barque', 294, 444, 18, 6, -0.45, 0.05, math.radians(124), M['bois'], C_DIV)
+rect('Petit marche de la serre', *PSERRE, LV['pserre'] - 2.5, LV['pserre'] + 0.15, M['pave'])
+box('Barque', 271, 472, 18, 6, -0.45, 0.05, math.radians(124), M['bois'], C_DIV)       # elle descend un peu le canal : le pont du marché passe là où elle était
 
 # bâtiments du village
 building('Auberge', 272, 211, 328, 247, 9.0)
@@ -1979,8 +2078,97 @@ for (x, y, a, kind, t, v) in LOTS:
 OCC |= np.hypot((OGX - 108) / 26, (OGY - 272) / 14) < 1; OCC |= np.hypot(OGX - 172, OGY - 298) < 13; OCC |= np.hypot(OGX - 615, OGY - 351) < 26
 OCC |= gr_dans(OGX, OGY) & (OGY <= gr_front(OGX) + 2.0)                  # l'entaille ouverte de l'entrée de la grande grotte
 OCC |= np.hypot(OGX - 430, OGY - 298) < 12; OCC |= np.hypot(OGX - 413, OGY - 585) < 7
+OCC_SANS_ARBRES = OCC.copy()                     # (les arbres du plan ne sont plus posés, mais leur place reste libre pour les massifs ; pas pour les étals)
 for (x, y, s, t) in D['trees']:
     if s >= 3.2: OCC |= np.hypot(OGX - x, OGY - y) < 3.0
+for a_ in JARDIN_ALLEES: OCC |= dist_poly([tuple(q) for q in a_['P'][::3]] + [tuple(a_['P'][-1])], OGX, OGY) < 4.5
+
+# ---------- LE MARCHÉ ÉTALÉ — Romain, 11 décembre, 1 h 53 – 1 h 55 : « étaler les étals sur toute la zone […] que le marché, il soit pas juste sur une place,
+# qu'il soit un peu plus étalé » ; « tu mets sur la route à côté de la serre, t'en mets un petit peu au-dessus, en dessous du cratère, sur les hauteurs, à
+# droite à gauche » ; « tu agrandis vraiment la zone du marché ». Des étals sur la place (autour de la fontaine, hors des quatre allées qui en partent : le pont
+# à l'ouest, l'escalier nord, l'escalier de l'est, le grand escalier au sud) et le long des rues tout autour : un étal tous les 3 m environ, de chaque côté,
+# là où le sol est plat et libre (pas sur un escalier, un pont, un ruisseau, une maison, une entrée).
+B_ECOM = Batch('Etals du marche : comptoirs et poteaux', M['bois'], C_BAT)
+B_ETOI = [Batch('Etals du marche : toiles ' + c_, M[m_], C_BAT) for c_, m_ in (('rouges', 'etal1'), ('bleues', 'etal2'), ('ocre', 'etal3'))]
+ETALS = []
+def etal_cases(cx, cy, ang, mu=6.0, mv=4.6):
+    i0_, i1_, j0_, j1_ = int(cx - 10), int(cx + 11), int(cy - 10), int(cy + 11)
+    if i0_ < 0 or j0_ < 0 or i1_ >= OGX.shape[1] or j1_ >= OGX.shape[0]: return None
+    gx_ = OGX[j0_:j1_, i0_:i1_]; gy_ = OGY[j0_:j1_, i0_:i1_]; c_, s_ = math.cos(ang), math.sin(ang)
+    u_ = (gx_ - cx) * c_ + (gy_ - cy) * s_; v_ = -(gx_ - cx) * s_ + (gy_ - cy) * c_
+    return (slice(j0_, j1_), slice(i0_, i1_)), (np.abs(u_) <= mu) & (np.abs(v_) <= mv)
+def etal_pose(cx, cy, ang, cote, sol=None):
+    """un étal de 2,2 m sur 1,6 m : une toile sur quatre poteaux, un comptoir du côté de l'allée (cote : de quel côté est l'allée, +1 ou -1 selon la normale)"""
+    c_, s_ = math.cos(ang), math.sin(ang); nx_, ny_ = -s_, c_
+    if sol is None:
+        hs = [hz(cx + u * c_ + v * nx_, cy + u * s_ + v * ny_) for u in (-5.5, 0, 5.5) for v in (-4, 0, 4)]; z0, z1 = min(hs) - 0.15, max(hs)
+    else: z0, z1 = sol, sol
+    B_ECOM.box(cx - cote * 2.2 * nx_, cy - cote * 2.2 * ny_, 10.0, 2.6, z0, z1 + 0.95, ang)
+    for u in (-5.0, 5.0):
+        for v in (-3.5, 3.5): B_ECOM.cyl(cx + u * c_ + v * nx_, cy + u * s_ + v * ny_, 0.3, z0, z1 + 2.3, 5)
+    B_ETOI[len(ETALS) % 3].box(cx, cy, 11.0, 8.0, z1 + 2.3, z1 + 2.42, ang); ETALS.append((cx, cy, ang))
+# ce qui est déjà pris : les chemins et les venelles (un étal peut border l'allée, à 16 cm du bord), les ruisseaux, les maisons, les bâtiments, les places,
+# le canal, le cratère, la montagne, la grotte, le grand escalier, les allées du jardin
+ETAL_OCC = (LAB[:OCC.shape[0], :OCC.shape[1]] != 0) | (np.hypot(OGX - CRAT[0], OGY - CRAT[1]) < 37) | mont_dedans(OGX, OGY) | gr_dans(OGX, OGY)
+for p_ in PATHS: ETAL_OCC |= dist_poly([tuple(q) for q in p_['P']], OGX, OGY) < p_['w'] / 2 + 0.8
+for S_ in D['streams']: ETAL_OCC |= dist_poly(S_, OGX, OGY) < 4.5
+for (x, y, a, kind, t, v) in LOTS:
+    if kind == 'retire': continue
+    c, s_ = math.cos(a), math.sin(a); u = (OGX - x) * c + (OGY - y) * s_; w_ = -(OGX - x) * s_ + (OGY - y) * c
+    ETAL_OCC |= (np.abs(u) < 16.5) & (np.abs(w_) < 13.5)
+for (zx0, zy0, zx1, zy1) in (GE_ZONE if GRAND_ESCALIER else []): ETAL_OCC |= (OGX > zx0 - 3) & (OGX < zx1 + 3) & (OGY > zy0 - 3) & (OGY < zy1 + 3)
+for a_ in JARDIN_ALLEES: ETAL_OCC |= dist_poly([tuple(q) for q in a_['P'][::3]] + [tuple(a_['P'][-1])], OGX, OGY) < 4.5
+B_SOCLE = Batch('Etals du marche : socles de pierre', M['pave'], C_BAT)
+def etal_place(rect_, top_, exclus, pas=(9.5, 8.5)):
+    """des étals sur une place : de haut en bas, de gauche à droite, au premier endroit libre (en long ou en travers), hors des allées qui la traversent"""
+    PL = np.zeros(OCC.shape, bool); PL[int(rect_[1]) + 1:int(rect_[3]), int(rect_[0]) + 1:int(rect_[2])] = True
+    PL &= ~exclus
+    for p_ in PATHS:
+        if p_.get('venelle') and not p_['name'].startswith('Allee de Serre'): continue
+        if dist1([tuple(q) for q in p_['P']], (rect_[0] + rect_[2]) / 2, (rect_[1] + rect_[3]) / 2) > 80: continue
+        PL &= dist_poly([tuple(q) for q in p_['P']], OGX, OGY) > p_['w'] / 2 + 1.0
+    n0 = len(ETALS)
+    for cy_ in np.arange(rect_[1] + 5.0, rect_[3] - 4.0, 1.0):
+        for cx_ in np.arange(rect_[0] + 6.0, rect_[2] - 5.0, 1.0):
+            for ang_ in (0.0, math.pi / 2):
+                r_ = etal_cases(cx_, cy_, ang_, 5.8, 4.2)
+                if r_ is None or not PL[r_[0]][r_[1]].all(): continue
+                etal_pose(cx_, cy_, ang_, 1, top_); r2 = etal_cases(cx_, cy_, ang_, *pas); PL[r2[0]][r2[1]] = False
+                ETAL_OCC[np.hypot(OGX - cx_, OGY - cy_) < 8] = True; break
+    return len(ETALS) - n0
+# 1. sur la grande place : autour de la fontaine, en dehors des quatre allées (le pont, l'escalier nord, l'escalier de l'est, le grand escalier)
+ex_ = ((OGX >= 334) & (OGX <= 366) & (OGY >= 396) & (OGY <= 414)) | ((OGX >= 381) & (OGY <= 413)) | (np.hypot(OGX - 366, OGY - 434) <= 7.0)   # la halle, le four, la fontaine
+n_grande = etal_place((332, 396, 400, 468), zm + 0.15, ex_)
+# 2. sur la petite place devant la serre, au bout du pont
+n_serre = etal_place(PSERRE, LV['pserre'] + 0.15, np.zeros(OCC.shape, bool))
+# 3. tout autour, là où il reste de la place : de la serre à la voie sacrée, du dessus du marché au cratère ; chaque étal tourné vers la rue la plus proche
+#    (à 5 m au plus), sur un sol presque plat (1,2 m d'écart au plus sous l'étal : un socle de pierre rattrape la pente)
+ZONE_M = (198, 338, 500, 548)
+segs_ = []
+for p_ in PATHS:
+    if not p_.get('regle') or p_.get('venelle') or p_.get('roche'): continue
+    for (a, b), (c, e) in zip(p_['P'][:-1], p_['P'][1:]): segs_.append((a, b, c, e, p_['w'], p_))
+re_ = random.Random(5); cands_ = [(x, y) for y in np.arange(ZONE_M[1], ZONE_M[3], 3.0) for x in np.arange(ZONE_M[0], ZONE_M[2], 3.0)]; re_.shuffle(cands_)
+n_rues = 0
+for (x, y) in cands_:
+    if ETAL_OCC[int(y), int(x)]: continue
+    best = None
+    for (a, b, c, e, w, p_) in segs_:
+        vx, vy = c - a, e - b; L2 = vx * vx + vy * vy + 1e-9; t = max(0.0, min(1.0, ((x - a) * vx + (y - b) * vy) / L2)); dd = math.hypot(x - a - t * vx, y - b - t * vy) - w / 2
+        if best is None or dd < best[0]: best = (dd, math.atan2(vy, vx), p_, a + t * vx, b + t * vy, (x - a - t * vx, y - b - t * vy))
+    dd, ang, p_, px, py, (nx_, ny_) = best
+    if not (5.4 <= dd <= 31.6): continue
+    r_ = etal_cases(x, y, ang)
+    if r_ is None or ETAL_OCC[r_[0]][r_[1]].any(): continue
+    c_, s_ = math.cos(ang), math.sin(ang); hs = [hz(x + u * c_ - v * s_, y + u * s_ + v * c_) for u in (-5.5, 0, 5.5) for v in (-4, 0, 4)]
+    hp = float(p_['h'][int(np.argmin(np.hypot(p_['pts'][:, 0] - px, p_['pts'][:, 1] - py)))])
+    if max(hs) - min(hs) > 1.2 or not (hp - 2.5 <= max(hs) <= hp + 1.0): continue
+    cote = 1 if (-s_ * nx_ + c_ * ny_) > 0 else -1                 # de quel côté de la rue est l'étal (le comptoir regarde la rue)
+    if max(hs) - min(hs) > 0.15: B_SOCLE.box(x, y, 11.6, 8.6, min(hs) - 0.2, max(hs), ang)
+    etal_pose(x, y, ang, cote, max(hs)); ETAL_OCC[np.hypot(OGX - x, OGY - y) < 10.5] = True; n_rues += 1
+for (cx_, cy_, a_) in ETALS: OCC |= np.hypot(OGX - cx_, OGY - cy_) < 7.5
+print('le marche etale :', n_grande, 'etals sur la grande place,', n_serre, 'sur la place de la serre,', n_rues, 'autour, dans les rues')
+
 rs = random.Random(21); cnt = dict(massif=0, buisson=0, arbre=0, lanterne=0, cristal=0, banc=0)
 for gy in range(34, 668, 6):
     for gx in range(30, 652, 6):
@@ -2061,7 +2249,8 @@ NOMS = dict(b1='Belvedere', b2='Escalier du belvedere', w1="Chute d'eau", b4='Pl
             e2='Pilier est', e3='Sous la tour des guetteurs', e4='Arsenal', ne1='Porte du hangar', ne2='Atelier des golems', o2="Derriere l'observatoire", m2='Rive ouest',
             v2='Voie sacree bas', m4='Quai du marche', pk='Parc de la Lyre', ab='Auberge', fg='Forge et fonderie', mk='Grand marche', lb='Grand laboratoire')
 if GRAND_ESCALIER: NOMS.update(sE="Haut de l'escalier de l'est", sT="Tournant de l'escalier de l'est", s6="Pied de l'escalier de l'est", m4='Pied du grand escalier', gW='Grand escalier, palier du canal', k='Grand escalier, palier du cratere', gA='Haut du grand escalier')
-GE_NOUVEAUX = ['gW', 'gA', 'sE', 'sT'] if GRAND_ESCALIER else []                    # numérotés après les 44 anciens : les numéros des autres ne bougent pas
+NOMS.update(sr='Bout du pont du marche', mN='Haut du marche', pR='Entree du passage de la roche')
+GE_NOUVEAUX = (['gW', 'gA', 'sE', 'sT'] if GRAND_ESCALIER else []) + ['sr', 'mN', 'pR']       # numérotés après les anciens (s3 enlevé le 11 décembre : les numéros après lui reculent d'un)
 for i, key in enumerate(sorted(k for k in SP if k not in GE_NOUVEAUX) + GE_NOUVEAUX):
     x, y = SPX[key]; z = ZS[key]
     cam = bpy.data.cameras.new(f'Arret {key}'); cam.type = 'PANO'; cam.panorama_type = 'EQUIRECTANGULAR'; cam.clip_start = 0.05; cam.clip_end = 2000
