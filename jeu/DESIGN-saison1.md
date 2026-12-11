@@ -10088,6 +10088,15 @@ lance tout de suite »]**
   l'escalier, que ça soit symétrique à l'escalier »** → fait : les paliers des deux escaliers du palais ont leur balustrade ; l'escalier de l'est en a jusqu'en
   haut ; le grand escalier jusqu'à 4,8 m du haut (le dernier bout se voit tout en bas de l'image des combats : question posée) ; le belvédère entouré d'une
   balustrade qui s'arrête pile sur celles de l'escalier, des deux côtés.
+  **Puis (13 h 05 – 13 h 11, à la voix)** : [Romain] **la balustrade jusqu'en haut du grand escalier, « on la met quand même, c'est pas grave »** → faite (654 pixels
+  tout en bas de l'image des combats). [Romain] **au bout du chemin du kiosque vers le moulin, « entre les 2 rivières… un petit truc joli »** → la pointe des deux
+  ruisseaux : une terrasse en pointe vers le canal, fontaine et statue, parterres, banc, balustrade. [Romain] **le hangar des golems sous le palais : une petite
+  arche de pierres, ouverte, sur un endroit plat du grand escalier, qui mène à « une immense grotte avec plein de golems » ; l'intérieur, « on le dira dans le
+  prompt » ; « là où il y a le hangar, tu mets autre chose »** → l'arche est sur le palier 3 du grand escalier (1,3 m sur 2,4 m, le noir derrière) ; à la place
+  de l'ancien hangar, **la bibliothèque d'Elyra** (choix de Claude). **Pour la peinture : derrière l'arche, une immense grotte sous le palais, de la roche, pas
+  une salle carrée, pleine de golems d'Elyra endormis marqués du corbeau.** [Romain] **la grande mare du parc, « très pauvre… des décos dignes des plus grands
+  jardins »** → un bassin en ellipse sur une esplanade à plat, margelle de marbre, fontaine à deux vasques et grand jet, petits jets, nénuphars, statues et vases
+  Médicis fleuris sur piédestaux, ifs en cône et buis en boule, bancs.
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

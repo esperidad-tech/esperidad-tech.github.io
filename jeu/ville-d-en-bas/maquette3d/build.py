@@ -181,6 +181,23 @@ Z = np.where(dcr < 22, Z - 4.0 * np.clip(1 - (dcr / 22) ** 2, 0, 1), Z)
 dpo = np.hypot((GX - 108) / 24, (GY - 272) / 12)
 pond_level = hz(108, 272)
 Z = np.where(dpo < 1.15, np.minimum(Z, pond_level - 0.5 * np.clip(1.15 - dpo, 0, 1) * 2), Z)
+# LE GRAND BASSIN DU PARC — Romain, 11 décembre, 13 h 11 : « dans la partie jardin, là où il y a la grande mare, je trouve que c'est très pauvre ce qu'on a
+# fait là. J'aimerais bien qu'on mette des décos dignes des plus grands jardins. Tu mets un peu tout ce qu'on peut trouver dans des jardins luxueux » ; « voilà,
+# fais ça ». La mare devient un grand bassin en ellipse (8,8 m sur 5,6 m), creusé ici ; ses décors sont posés plus bas (« LE GRAND BASSIN DU PARC : LES DÉCORS »).
+BASSIN_LUXE = True
+BP_C, BP_A, BP_B = (108.0, 272.0), 22.0, 14.0
+if BASSIN_LUXE:
+    ebp_ = np.hypot((GX - BP_C[0]) / BP_A, (GY - BP_C[1]) / BP_B)
+    Z = np.where(ebp_ < 1.04, np.minimum(Z, pond_level - 0.7), Z)
+    # autour, comme dans les grands jardins, le sol est mis à plat (« les gens modifient leur terrain pour poser de jolis parterres ») : une esplanade de
+    # 1,8 m tout autour de l'eau, 15 cm sous la margelle ; au-delà, le terrain rejoint l'ancien sur 1,6 m
+    eout_ = np.hypot((GX - BP_C[0]) / (BP_A + 9.0), (GY - BP_C[1]) / (BP_B + 9.0)); ebord_ = np.hypot((GX - BP_C[0]) / (BP_A + 17.0), (GY - BP_C[1]) / (BP_B + 17.0))
+    tb_ = np.clip((1.0 - ebord_) / (1.0 - (BP_A + 9.0) / (BP_A + 17.0)), 0.0, 1.0)
+    Z = np.where((ebp_ >= 1.04) & (eout_ < 1.0), pond_level + 0.15, np.where((eout_ >= 1.0) & (ebord_ < 1.0), Z + (pond_level + 0.15 - Z) * tb_, Z))
+# LA POINTE DES DEUX RUISSEAUX — Romain, 13 h 05 : le chemin tout droit du kiosque vers le moulin « sert à rien » : « on peut mettre quelque chose entre les
+# 2 rivières, au bout du chemin, que ça mène à quelque chose… un petit truc joli » ; d'accord (13 h 06) pour une petite pointe en terrasse avec une fontaine et
+# une statue, des parterres et un banc, d'où on regarde les deux ruisseaux rejoindre le canal (« LA POINTE DES DEUX RUISSEAUX », plus bas).
+POINTE = True
 
 # ---------- LA MONTAGNE DERRIÈRE LE BELVÉDÈRE — Romain, 10 décembre, vers 23 h 50, à la voix : « le belvédère, je voudrais qu'il soit un peu intégré dans
 # une montagne. Tout ce qui est derrière le belvédère, tu m'as fait une continuité de ville : tu peux enlever tous les bâtiments et faire en sorte que c'est
@@ -1039,7 +1056,7 @@ ENT_ZK = hz(172, 298); ENT_ZL = hz(156, 592)
 # la pente douce) ; « l'enlève pas, fais en sorte de l'adapter un petit peu et comme ça, on mettra des jardins autour ». Il est posé sur une terrasse taillée dans la
 # pente, plus grande que lui (11,6 m sur 9,6 m) : la place des jardins ; il descend un peu (jusqu'à 3 m) pour que son chemin rejoigne les autres (plus bas : LAVOIR).
 # les bâtiments à part : (nom, les portes possibles (x, y, nx, ny, prime), sa marque sur la carte, longueur du palier de porte, largeur du chemin, hauteur de la porte)
-SPEC = [('Hangar', [(556, 59, -1, 0, 0.0)], 2000, 6.0, 9.0, zh + 0.1), ('Thermes', [(70, 159.1, 1, 0, 0.0)], 2001, 6.0, 6.0, zt + 0.3), 
+SPEC = [('Bibliotheque', [(556, 59, -1, 0, 0.0)], 2000, 6.0, 9.0, zh + 0.1), ('Thermes', [(70, 159.1, 1, 0, 0.0)], 2001, 6.0, 6.0, zt + 0.3), 
         ('Observatoire', [(509 + OBS_R * math.cos(t_), 184 + OBS_R * math.sin(t_), math.cos(t_), math.sin(t_), 0.0) for t_ in [math.radians(9 + 18 * k_) for k_ in range(20)]], 2003, 6.5, 9.0, zo + 0.3),
         ('Kiosque', [(172 + 10 * math.cos(t_), 298 + 10 * math.sin(t_), math.cos(t_), math.sin(t_), 0.0) for t_ in [k_ * math.pi / 4 for k_ in range(8)]], 2004, 3.0, 6.0, ENT_ZK + 0.5),
         ('Lavoir', [(156, 581, 0, -1, 0.0), (156, 604, 0, 1, 0.0), (139, 592.5, -1, 0, 0.0), (173, 592.5, 1, 0, 0.0)], 2005, 12.0, 6.0, None)]      # l'entrée du dédale (un trou dans le sol, au pied de la tour) n'est pas un bâtiment : pas de porte
@@ -1254,6 +1271,7 @@ for bb_ in BATS:                                                          # le c
     else:
         mids_ = {'n': ((x0 + x1) / 2, y0 - 8), 's': ((x0 + x1) / 2, y1 + 8), 'o': (x0 - 8, (y0 + y1) / 2), 'e': (x1 + 8, (y0 + y1) / 2)}
         BAT_COTE_PREVU[nom_b] = min(mids_, key=lambda q: float(np.hypot(STOPS[:, 0] - mids_[q][0], STOPS[:, 1] - mids_[q][1]).min()))
+BAT_COTE_PREVU['Bibliotheque'] = 'o'                                    # la bibliothèque (à la place de l'ancien hangar) : sa colonnade à l'ouest
 if GRANDS_PARTERRES:
     from scipy import ndimage as ndi_
     PFW, PFH = 681, 701
@@ -1289,6 +1307,10 @@ if GRANDS_PARTERRES:
     POCC |= (MONT_D[cj_, ci_] > 0) | (CAVE_D[cj_, ci_] > 0) | gr_dans(PFX, PFY) | (dc[cj_, ci_] < 14.5)
     POCC |= (PFX > 200) & (PFX < 470) & (PFY > 470)                      # ce que voit l image des combats, avec une bonne marge (les ombres) : on n y touche pas
     POCC |= (PFX < 4) | (PFY < 4) | (PFX > PFW - 5) | (PFY > PFH - 5)
+    DECO_ZONE = np.zeros(PFX.shape, bool)                                 # le grand bassin du parc et la pointe des deux ruisseaux : réservés à leurs décors
+    if BASSIN_LUXE: DECO_ZONE |= np.hypot((PFX - BP_C[0]) / (BP_A + 10.0), (PFY - BP_C[1]) / (BP_B + 10.0)) < 1.0
+    if POINTE: DECO_ZONE |= (PFX > 300) & (PFX < 336) & (PFY > 316) & (PFY < 352)
+    POCC |= DECO_ZONE
     PNOLEV = POCC.copy()                                                  # là où on ne taille jamais le sol (même pas le talus)
     POCC |= COLM_                                                         # sous une colonnade : pas de parterre, mais le sol y est mis à plat (« porche »)
     PZONE = np.zeros(PFX.shape, bool)                                     # les parterres et leurs abords (pour les terrasses, le reste du jardin)
@@ -1500,6 +1522,7 @@ if TERRASSES_PARTOUT:
     TOCC |= (TFX >= JARDIN_ZONE[0]) & (TFX <= JARDIN_ZONE[2]) & (TFY >= JARDIN_ZONE[1]) & (TFY <= JARDIN_ZONE[3])
     TOCC |= (TFX > 200) & (TFX < 470) & (TFY > 470)                      # l image des combats (avec une bonne marge : un bout de muret se voyait au fond, à droite)
     TOCC |= (TFX < 4) | (TFY < 4) | (TFX > TFW - 5) | (TFY > TFH - 5)
+    if GRANDS_PARTERRES: PZONE |= DECO_ZONE                               # (rien d'autre sur les décors du bassin et de la pointe)
     if GRANDS_PARTERRES: TOCC |= PZONE[:TFH, :TFW]                      # les grands parterres et leurs abords
     ZF = ndi_.map_coordinates(Z, [(TFY - Y0) / ST, (TFX - X0) / ST], order=1, mode='nearest')
     # à quel chemin appartient chaque bout de terrain : le plus proche (les grands chemins et escaliers, pas les petits chemins d'entrée)
@@ -1922,7 +1945,10 @@ ribbon('Cascade sur la paroi', [(447, 22), (447, 67.5)], 16, lambda x, y: hz(x, 
 top_fall = hz(447, 67.5) + 0.6
 add_mesh("Chute d'eau", [(wx(431), wy(79), -0.4), (wx(451), wy(79), -0.4), (wx(455), wy(67.5), top_fall), (wx(439), wy(67.5), top_fall)], [(0, 1, 2, 3)], M['eau'], C_EAU)
 cyl('Bassin de la chute', 440, 84, 13, -0.5, -0.4, 24, M['eau'], C_EAU)
-cyl('Bassin du parc', 108, 272, 20, pond_level - 0.5, pond_level - 0.25, 28, M['eau'], C_EAU)
+if BASSIN_LUXE:
+    n_ = 64; vs_ = [(wx(BP_C[0]), wy(BP_C[1]), pond_level - 0.25)] + [(wx(BP_C[0] + (BP_A + 0.6) * math.cos(2 * math.pi * k / n_)), wy(BP_C[1] + (BP_B + 0.6) * math.sin(2 * math.pi * k / n_)), pond_level - 0.25) for k in range(n_)]
+    add_mesh('Bassin du parc', vs_, [(0, 1 + k, 1 + (k + 1) % n_) for k in range(n_)], M['eau'], C_EAU)
+else: cyl('Bassin du parc', 108, 272, 20, pond_level - 0.5, pond_level - 0.25, 28, M['eau'], C_EAU)
 # Romain, 11 décembre, 9 h 07 : « une sorte de carré au-dessus de l'eau » à la croisée des chemins : « j'aimerais bien peut-être qu'il soit un peu rond, pas
 # carré » : la place du pont est ronde (8,4 m de diamètre) ; son kiosque est posé plus bas (« LE KIOSQUE DE LA PLACE DU PONT »)
 KQ_Z = zp
@@ -2018,7 +2044,18 @@ for k, (x, y) in SPX.items():                                        # un palier
 print('chemins regles :', sum(1 for p_ in PATHS if p_.get('regle')), '; volees', n_vol, '; marches', n_mar)
 
 # ---------- le grand escalier du temple : les marches, les paliers, les murs (petits jardins en espalier), le jardin du haut ----------
+# LE HANGAR DES GOLEMS SOUS LE PALAIS — Romain, 11 décembre, 13 h 08 – 13 h 09 : « je l'aurais bien mis dans l'escalier qui part du marché et qui monte vers
+# le palais. Là, tu ouvres un trou sur un endroit où c'est plat, et tu fais une sorte de porte qui va sous le palais, et là, il y a le hangar qui est sous le
+# palais ; et sous le palais, c'est pas une pièce carrée… l'intérieur, c'est un peu de la grotte » ; « la porte de l'entrée, tu la fais un petit peu en pierre,
+# en forme d'arche en pierre, une porte assez petite… c'est ouvert… juste l'arche d'entrée, plein de morceaux de pierre, et là on peut rentrer là-dedans et on
+# rentre dans une immense grotte avec plein de golems » ; l'intérieur : « on le dira dans le prompt, je pense que ça suffit » (il n'est pas dans la maquette) ;
+# « et du coup, là où il y a le hangar, tu mets autre chose » (« LA BIBLIOTHÈQUE D'ELYRA »).
+# La porte : sur le palier 3 du grand escalier (le palier droit de la rampe du milieu, presque dans l'axe du temple), dans le mur du fond (qui monte de 10 m
+# jusqu'au jardin du haut) : une arche en plein cintre de grosses pierres (1,3 m de large, 2,35 m de haut), ouverte, le noir derrière.
+HANGAR_SOUS_PALAIS = True
 if GRAND_ESCALIER:
+    HG_X, HG_Y, HG_R = 336.25, 495.0, 3.25                               # le milieu de la porte, le mur (en unités du plan), la demi-largeur de l'ouverture
+    HG_Z = next(e[5] for e in GE if e[0] == 'palier' and e[6] == 'Palier 3'); HG_PIED = 1.7; HG_HAUT = HG_Z + HG_PIED + HG_R * SX + 0.05
     B_GEMUR = Batch('Grand escalier : murs (petits jardins en espalier)', M['espalier'], C_CHE)
     JARDINIERES_ESCALIER = False      # essayé : des rangs de jardinières blanches sur les murs, ça écrasait l'escalier ; le vert foncé dit déjà « petits jardins »
     nm = nmur = njar = 0
@@ -2062,7 +2099,9 @@ if GRAND_ESCALIER:
                 if abs(h_in - h_out) < 0.25: continue
                 lo, hi = min(h_in, h_out), max(h_in, h_out); sg = 1 if h_out < h_in else -1      # +1 : le mur est dehors ; -1 : dedans
                 if ny:
-                    ya, yb = sorted((my, my + sg * ny * 0.8)); B_GEMUR.rect(ax + (bx - ax) * t0, ya, ax + (bx - ax) * t1, yb, lo - 0.4, hi - 0.02)
+                    ya, yb = sorted((my, my + sg * ny * 0.8)); lo_m = lo - 0.4
+                    if HANGAR_SOUS_PALAIS and ny == -1 and abs(ay - HG_Y) < 0.01 and abs(mx - HG_X) < HG_R + 0.6 and lo < HG_Z + 1.0: lo_m = HG_HAUT      # la porte : le mur s'ouvre
+                    B_GEMUR.rect(ax + (bx - ax) * t0, ya, ax + (bx - ax) * t1, yb, lo_m, hi - 0.02)
                 else:
                     xa, xb = sorted((mx, mx + sg * nx * 0.8)); B_GEMUR.rect(xa, ay + (by - ay) * t0, xb, ay + (by - ay) * t1, lo - 0.4, hi - 0.02)
                 nmur += 1; jar += L / n
@@ -2073,6 +2112,31 @@ if GRAND_ESCALIER:
     # règle 9 : une entrée à chaque bâtiment du trajet — le four à pain du marché (la halle est ouverte)
     B_LANT.rect(382.6, 402.5, 383.0, 406.5, zm + 0.15, zm + 2.3)
     print('grand escalier :', nm, 'marches,', nmur, 'morceaux de mur,', njar, 'jardinieres ; une marche =', round(GE_R * 100, 1), 'cm ; niveaux', [round(z, 2) for z in GL])
+    if HANGAR_SOUS_PALAIS:                                               # l'arche de pierre de l'entrée du hangar des golems
+        M['pierre_arche'] = mat("pierre (l arche du hangar des golems)", (0.52, 0.47, 0.40))
+        yf_, yb_ = HG_Y - 1.3, HG_Y - 0.35                                # les pierres dépassent un peu du mur (son devant : HG_Y - 0.8)
+        rect('Hangar des golems : le noir de l entree', HG_X - HG_R - 1.2, HG_Y - 1.2, HG_X + HG_R + 1.2, HG_Y + 6.0, HG_Z - 0.1, HG_HAUT + 0.15, M['noir'], C_CHE)
+        rect('Hangar des golems : le seuil', HG_X - HG_R - 0.6, HG_Y - 2.2, HG_X + HG_R + 0.6, HG_Y - 0.3, HG_Z - 0.1, HG_Z + 0.04, M['pierre_arche'], C_CHE)
+        rjp_ = random.Random(31)
+        for sg_ in (-1, 1):                                              # les piédroits : des blocs empilés, un large, un étroit
+            z_ = HG_Z + 0.04
+            for k_, hk_ in enumerate((0.62, 0.55, 0.53)):
+                w_ = 2.4 if (k_ + (sg_ > 0)) % 2 == 0 else 1.9
+                xa_ = HG_X + sg_ * HG_R; xb_ = HG_X + sg_ * (HG_R + w_)
+                rect('Hangar des golems : piedroit', min(xa_, xb_), yf_ + rjp_.uniform(0, 0.15), max(xa_, xb_), yb_, z_, z_ + hk_ - 0.03, M['pierre_arche'], C_CHE); z_ += hk_
+        zs_ = HG_Z + 0.04 + HG_PIED; r0_ = HG_R * SX; NV_ = 9; vs_, fs_ = [], []
+        for k_ in range(NV_):                                            # les claveaux (la clé au milieu, un peu plus grande)
+            a0_, a1_ = math.pi * k_ / NV_ + 0.022, math.pi * (k_ + 1) / NV_ - 0.022
+            r1_ = r0_ + (0.52 if k_ == NV_ // 2 else 0.42) + rjp_.uniform(-0.03, 0.05); dy_ = 0.25 if k_ == NV_ // 2 else rjp_.uniform(0.0, 0.12)
+            b_ = len(vs_)
+            for (yy_) in (yf_ - dy_, yb_):
+                for (a_, r_) in ((a0_, r0_), (a1_, r0_), (a1_, r1_), (a0_, r1_)):
+                    vs_.append((wx(HG_X) - r_ * math.cos(a_), wy(yy_), zs_ + r_ * math.sin(a_)))
+            fs_ += [(b_, b_ + 1, b_ + 2, b_ + 3), (b_ + 4, b_ + 7, b_ + 6, b_ + 5), (b_, b_ + 4, b_ + 5, b_ + 1), (b_ + 1, b_ + 5, b_ + 6, b_ + 2), (b_ + 2, b_ + 6, b_ + 7, b_ + 3), (b_ + 3, b_ + 7, b_ + 4, b_)]
+        add_mesh('Hangar des golems : les claveaux de l arche', vs_, fs_, M['pierre_arche'], C_CHE)
+        for sg_ in (-1, 1):                                              # les écoinçons : deux pierres qui ferment les coins au-dessus des piédroits
+            rect('Hangar des golems : pierre d angle', min(HG_X + sg_ * (HG_R + 0.3), HG_X + sg_ * (HG_R + 3.0)), yf_ + 0.1, max(HG_X + sg_ * (HG_R + 0.3), HG_X + sg_ * (HG_R + 3.0)), yb_, zs_ + 0.3, zs_ + 0.85, M['pierre_arche'], C_CHE)
+        print('le hangar des golems sous le palais : la porte sur le palier 3 (', HG_X, ',', HG_Y, '), seuil a', round(HG_Z, 2), 'm, arche de', round(2 * HG_R * SX, 2), 'm sur', round(HG_HAUT - HG_Z, 2), 'm')
 
 # ---------- LES TOITS VÉGÉTALISÉS — Romain, 11 décembre, 11 h 54 : « on va végétaliser absolument tous les toits… toute la terrasse ouverte, je veux
 # qu'elle soit remplie de petits arbres, de petits buissons, de fleurs… on met rien sur le dôme, bien sûr, mais tout ce qui est autour du dôme… dès qu'on
@@ -2432,17 +2496,22 @@ for (x0, y0, x1, y1) in ((30, 150, 70, 152), (30, 226, 70, 228), (30, 150, 32, 2
 for k in range(8): cyl('Thermes colonne', 69, 154 + k * 10.3, 1.2, zt + 0.3, zt + 4.5, 8, M['temple'])
 rect('Thermes linteau', 67.5, 150, 70.5, 228, zt + 4.5, zt + 5.1, M['temple']); dome_on(50, 152, 6, zt + 4.5); dome_on(50, 226, 6, zt + 4.5)
 for py in (156, 192): rect('Thermes bassin', 35, py, 65, py + 30, zt + 0.3, zt + 0.42, M['eau'], C_EAU)
-# Hangar : les golems d'Elyra endormis, marqués du corbeau de Grosbec (Bible 0b.7 quater)
-for (x0, y0, x1, y1) in ((556, 34, 650, 36), (648, 34, 650, 84), (556, 82, 650, 84), (556, 34, 558, 51), (556, 67, 558, 84)): rect('Hangar mur', x0, y0, x1, y1, zh - 1.5, zh + 10, M['bat'])
-rect('Hangar linteau', 556, 51, 558, 67, zh + 7, zh + 10, M['bat']); rect('Hangar toit', 554, 32, 652, 86, zh + 10, zh + 10.6, M['toit']); rect('Hangar sol', 556, 34, 650, 84, zh - 1.5, zh + 0.1, M['pave'])
-roof_balustrade(554, 32, 652, 86, zh + 10.6)
-for yy in (46, 72): B_MARB.cyl(552.5, yy, 1.6, zh - 1.0, zh + 10, 10)
-B_MARB.prism(553, 59, 30, 5, zh + 10.6, 2.6, math.pi / 2)
-for i in range(6):
-    x = 570 + i * 14
-    for gy in (40, 54, 68):
-        cyl("Golem d'Elyra endormi corps", x, gy, 4.6, zh + 0.1, zh + 2.6, 10, M['golemE'], C_DIV, r_top=3.6); cyl("Golem d'Elyra endormi tete", x, gy, 2.0, zh + 2.6, zh + 3.4, 8, M['golemE'], C_DIV)
-        box('Corbeau peint', x, gy + 4.2, 3, 0.4, zh + 1.4, zh + 2.2, 0, M['noir'], C_DIV)
+# Hangar : les golems d'Elyra endormis, marqués du corbeau de Grosbec (Bible 0b.7 quater) — jusqu'au 11 décembre, 13 h 09 : le hangar est maintenant sous le
+# palais (« LE HANGAR DES GOLEMS SOUS LE PALAIS ») ; à sa place, LA BIBLIOTHÈQUE D'ELYRA (le savoir de la cité ; la guilde de l'Oeil) : un grand bâtiment à deux
+# dômes, sa colonnade à l'ouest, sa porte là où était celle du hangar, un jardin sur le toit.
+if HANGAR_SOUS_PALAIS:
+    building('Bibliotheque', 556, 34, 650, 84, 8.5, side='o'); porte(556, 59, -1, 0, zh + 0.1, larg=8.0, haut=2.8)
+else:
+    for (x0, y0, x1, y1) in ((556, 34, 650, 36), (648, 34, 650, 84), (556, 82, 650, 84), (556, 34, 558, 51), (556, 67, 558, 84)): rect('Hangar mur', x0, y0, x1, y1, zh - 1.5, zh + 10, M['bat'])
+    rect('Hangar linteau', 556, 51, 558, 67, zh + 7, zh + 10, M['bat']); rect('Hangar toit', 554, 32, 652, 86, zh + 10, zh + 10.6, M['toit']); rect('Hangar sol', 556, 34, 650, 84, zh - 1.5, zh + 0.1, M['pave'])
+    roof_balustrade(554, 32, 652, 86, zh + 10.6)
+    for yy in (46, 72): B_MARB.cyl(552.5, yy, 1.6, zh - 1.0, zh + 10, 10)
+    B_MARB.prism(553, 59, 30, 5, zh + 10.6, 2.6, math.pi / 2)
+    for i in range(6):
+        x = 570 + i * 14
+        for gy in (40, 54, 68):
+            cyl("Golem d'Elyra endormi corps", x, gy, 4.6, zh + 0.1, zh + 2.6, 10, M['golemE'], C_DIV, r_top=3.6); cyl("Golem d'Elyra endormi tete", x, gy, 2.0, zh + 2.6, zh + 3.4, 8, M['golemE'], C_DIV)
+            box('Corbeau peint', x, gy + 4.2, 3, 0.4, zh + 1.4, zh + 2.2, 0, M['noir'], C_DIV)
 # Tour des guetteurs
 ztw = ENT_ZTW                                    # le socle fait 1,55 m (il en faisait 2,5) : la porte de la tour se rejoint par une seule volée de marches depuis l'arrêt
 ztp = ENT_SPEC['Tour des guetteurs'][4] if 'Tour des guetteurs' in ENT_SPEC else ztw + 1.6      # le seuil de la tour = le niveau de la place de l'Étoile
@@ -3216,12 +3285,12 @@ if JARDINS_PARTOUT:
         # sol plat, pour éviter que les personnes qui montent tombent » → les paliers aussi : leurs côtés dans le prolongement des volées, et tout le tour des
         # paliers tournants (sauf le côté où arrivent les volées). Pas le pied ni le haut qui donnent sur le marché, le parvis, la terrasse ou le quartier.
         # Les côtés de chaque palier, en unités du plan : 'y0' / 'y1' = le bord où y est le plus petit / le plus grand ; 'x0' / 'x1' = pareil pour x.
-        GE_PALIERS_BALU = {'Palier 1': ('y0', 'y1'), 'Palier du canal': ('y0', 'y1', 'x0'), 'Palier 3': ('y0', 'y1'), 'Palier 4': ('y0', 'y1'),
+        GE_PALIERS_BALU = {'Palier 1': ('y0', 'y1'), 'Palier du canal': ('y0', 'y1', 'x0'), 'Palier 3': ('y0',), 'Palier 4': ('y0', 'y1'),
                            'Palier du cratere': ('y0', 'y1', 'x1'), 'Palier 6': ('y0', 'y1'), 'Haut du grand escalier': ('y0',),
                            'Haut de l escalier de l est': ('x1',), 'Palier est 1': ('x0', 'x1'), 'Palier est 2': ('x0', 'x1'),
                            'Tournant de l escalier de l est': ('y1', 'x0', 'x1'), 'Palier est 4': ('x0', 'x1')}
         GE_SAUTES, GE_POSES = [], []
-        GE_HAUT_COMBAT = False
+        GE_HAUT_COMBAT = True                  # Romain, 13 h 06 : « ouais, on la met quand même, c'est pas grave » (654 pixels tout en bas de l'image des combats)
         if GRAND_ESCALIER:
             def ge_balu(xa, ya, za, xb, yb, zb):
                 n_ = max(1, int(math.hypot(xb - xa, yb - ya) / 12.5 + 0.999))
@@ -3471,6 +3540,159 @@ if JARDINS_PARTOUT:
         for xc_ in np.arange(286.5, 335.0, 9.0):                              # au fond, entre les colonnes : des buissons
             for x_ in (xc_, 670.0 - xc_):
                 if not couloir_(x_, 35.6, 1.5): boule(B_BUIS, x_, 35.6, z0b_ + 0.35, 0.45, 0.85)
+
+    # ---------- LE GRAND BASSIN DU PARC : LES DÉCORS (Romain, 13 h 11 : « des décos dignes des plus grands jardins… tout ce qu'on peut trouver dans des jardins
+    # luxueux ») : une margelle de marbre tout autour (ouverte là où arrivent les petites cascades et là où part le ruisseau) ; au milieu, une fontaine à deux
+    # vasques et un grand jet, et quatre petits jets autour ; des nénuphars ; sur la rive, des statues et des vases Médicis fleuris sur leurs piédestaux, en
+    # alternance ; entre eux, des ifs taillés en cône et des buis en boule sur tige ; des bancs de marbre face à l'eau. Rien sur un chemin, une allée, un ruisseau.
+    if BASSIN_LUXE:
+        M['nenuphar'] = mat('nenuphars', (0.28, 0.46, 0.20)); B_NEN = Batch('Bassin du parc : nenuphars', M['nenuphar'], C_JAR)
+        zbp_ = pond_level - 0.25; zmg_ = pond_level + 0.3; nd_ = dict(statues=0, vases=0, ifs=0, bancs=0, nenuphars=0)
+        S_PARC = next((S_ for S_ in D['streams'] if math.hypot(S_[0][0] - 100, S_[0][1] - 284) < 3), None)
+        def ell_(t, da=0.0): return BP_C[0] + (BP_A + da) * math.cos(t), BP_C[1] + (BP_B + da) * math.sin(t)
+        def ouvert_(x, y, m):                                             # là où l'eau entre ou sort : la margelle s'ouvre
+            if dist1([tuple(q) for q in FONT_CASC], x, y) < m: return True
+            return S_PARC is not None and dist1([tuple(q) for q in S_PARC], x, y) < m
+        def libre_deco(x, y, r):                                          # rien sur un chemin, une allée, un ruisseau, une cascade ; sur du sol presque plat
+            global POURQUOI_
+            for p_ in PATHS:
+                b_ = (min(q_[0] for q_ in p_['P']) - 40, max(q_[0] for q_ in p_['P']) + 40, min(q_[1] for q_ in p_['P']) - 40, max(q_[1] for q_ in p_['P']) + 40)
+                if b_[0] <= x <= b_[1] and b_[2] <= y <= b_[3] and dist1([tuple(q) for q in p_['P']], x, y) - p_['w'] / 2 < r + 1.0: POURQUOI_ = 'chemin ' + p_['name']; return False
+            for a_ in JARDIN_ALLEES:
+                if dist1([tuple(q) for q in a_['P'][::2]], x, y) < r + 3.4: POURQUOI_ = 'allee ' + str(a_.get('name', a_.get('nom', '?'))); return False
+            for S_ in D['streams']:
+                if dist1([tuple(q) for q in S_], x, y) < r + 3.5: POURQUOI_ = 'ruisseau'; return False
+            if dist1([tuple(q) for q in FONT_CASC], x, y) < r + 4.0: POURQUOI_ = 'cascade'; return False
+            hs_ = [h1(x + u, y + v) for u in (-r, 0, r) for v in (-r, 0, r)]
+            POURQUOI_ = 'pente ' + str(round(max(hs_) - min(hs_), 2))
+            return max(hs_) - min(hs_) < 0.7
+        # la margelle
+        NMG_ = 120; vs_, fs_ = [], []
+        for k_ in range(NMG_):
+            t0_, t1_ = 2 * math.pi * k_ / NMG_, 2 * math.pi * (k_ + 1) / NMG_
+            xm_, ym_ = ell_((t0_ + t1_) / 2, 1.1)
+            if ouvert_(xm_, ym_, 4.0): continue
+            bas_ = min(min(h1(*ell_(t_, d_)) for t_ in (t0_, t1_) for d_ in (0.0, 2.2)) - 0.4, zbp_ - 0.4)
+            b_ = len(vs_)
+            for z_ in (bas_, zmg_):
+                for (t_, d_) in ((t0_, 0.0), (t1_, 0.0), (t1_, 2.2), (t0_, 2.2)):
+                    x_, y_ = ell_(t_, d_); vs_.append((wx(x_), wy(y_), z_))
+            fs_ += [(b_ + 4, b_ + 5, b_ + 6, b_ + 7), (b_, b_ + 1, b_ + 5, b_ + 4), (b_ + 2, b_ + 3, b_ + 7, b_ + 6), (b_ + 1, b_ + 2, b_ + 6, b_ + 5), (b_ + 3, b_, b_ + 4, b_ + 7)]
+        add_mesh('Bassin du parc : margelle de marbre', vs_, fs_, M['temple'], C_DEC)
+        # la fontaine du milieu : deux vasques, un grand jet ; quatre petits jets autour
+        cx_, cy_ = BP_C
+        B_MARB.cyl(cx_, cy_, 4.2, zbp_ - 0.4, zbp_ + 0.3, 20); B_MARB.cyl(cx_, cy_, 4.6, zbp_ + 0.3, zbp_ + 0.42, 20)
+        B_MARB.cyl(cx_, cy_, 1.0, zbp_ + 0.42, zbp_ + 1.35, 10, r_top=0.8)
+        B_MARB.cyl(cx_, cy_, 1.2, zbp_ + 1.35, zbp_ + 1.62, 16, r_top=3.4); B_EAU.cyl(cx_, cy_, 3.1, zbp_ + 1.56, zbp_ + 1.63, 16)
+        B_MARB.cyl(cx_, cy_, 0.55, zbp_ + 1.62, zbp_ + 2.4, 8, r_top=0.45)
+        B_MARB.cyl(cx_, cy_, 0.7, zbp_ + 2.4, zbp_ + 2.6, 12, r_top=2.0); B_EAU.cyl(cx_, cy_, 1.8, zbp_ + 2.55, zbp_ + 2.61, 12)
+        B_GOLD.cyl(cx_, cy_, 0.45, zbp_ + 2.6, zbp_ + 2.95, 8, r_top=0.2)
+        B_EAU.cyl(cx_, cy_, 0.32, zbp_ + 2.95, zbp_ + 5.6, 8, r_top=0.06)                  # le grand jet
+        for t_ in (0.0, math.pi / 2, math.pi, 3 * math.pi / 2):
+            x_, y_ = cx_ + 0.6 * BP_A * math.cos(t_), cy_ + 0.6 * BP_B * math.sin(t_)
+            B_MARB.cyl(x_, y_, 0.9, zbp_ - 0.3, zbp_ + 0.12, 8); B_EAU.cyl(x_, y_, 0.22, zbp_ + 0.12, zbp_ + 1.7, 6, r_top=0.04)
+        # les nénuphars
+        rn_ = random.Random(37)
+        for k_ in range(60):
+            if nd_['nenuphars'] >= 22: break
+            t_ = rn_.uniform(0, 2 * math.pi); e_ = rn_.uniform(0.62, 0.9); x_, y_ = cx_ + e_ * BP_A * math.cos(t_), cy_ + e_ * BP_B * math.sin(t_)
+            if ouvert_(x_, y_, 5.0) or min(math.hypot(x_ - (cx_ + 0.6 * BP_A * math.cos(a_)), y_ - (cy_ + 0.6 * BP_B * math.sin(a_))) for a_ in (0.0, math.pi / 2, math.pi, 3 * math.pi / 2)) < 3.0: continue
+            r_ = rn_.uniform(0.9, 1.6); B_NEN.cyl(x_, y_, r_, zbp_ + 0.01, zbp_ + 0.05, 9); nd_['nenuphars'] += 1
+            if rn_.random() < 0.45: B_TFL[rn_.choice((1, 4, 6))].cyl(x_ + 0.3, y_ - 0.2, 0.42, zbp_ + 0.05, zbp_ + 0.32, 6, r_top=0.16)
+        # sur la rive : statues et vases, en alternance ; entre eux, des ifs en cône et des buis en boule ; des bancs
+        def statue(x, y, g, ang):
+            B_MARB.box(x, y, 3.4, 3.4, g - 0.3, g + 0.95, ang); B_MARB.box(x, y, 3.9, 3.9, g + 0.95, g + 1.1, ang)
+            B_MARB.cyl(x, y, 1.3, g + 1.1, g + 1.28, 10)
+            B_MARB.cyl(x, y, 0.95, g + 1.28, g + 2.45, 10, r_top=0.6); B_MARB.cyl(x, y, 0.62, g + 2.45, g + 2.85, 10, r_top=0.45)
+            boule(B_MARB, x, y, g + 3.02, 0.13, 1.1)
+            c_, s_ = math.cos(ang), math.sin(ang); B_MARB.box(x + 0.55 * c_, y + 0.55 * s_, 0.4, 0.4, g + 2.55, g + 3.35, ang)       # le bras levé
+            nd_['statues'] += 1
+        def vase(x, y, g, ang, coul):
+            B_MARB.box(x, y, 3.0, 3.0, g - 0.3, g + 0.85, ang); B_MARB.box(x, y, 3.4, 3.4, g + 0.85, g + 1.0, ang)
+            B_MARB.cyl(x, y, 0.75, g + 1.0, g + 1.2, 10, r_top=0.4); B_MARB.cyl(x, y, 0.4, g + 1.2, g + 1.38, 8)
+            B_MARB.cyl(x, y, 0.75, g + 1.38, g + 1.95, 12, r_top=1.45); B_MARB.cyl(x, y, 1.55, g + 1.95, g + 2.05, 12)
+            B_TERRE.cyl(x, y, 1.35, g + 1.95, g + 2.08, 10)
+            for k_ in range(5):
+                a_ = 2 * math.pi * k_ / 5; boule(B_TFL[(coul + k_) % 7] if k_ % 2 else B_BUIS, x + 0.7 * math.cos(a_), y + 0.7 * math.sin(a_), g + 2.22, 0.17, 0.9)
+            boule(B_TFL[coul % 7], x, y, g + 2.35, 0.2, 0.9); nd_['vases'] += 1
+        def if_cone(x, y, g):
+            B_MARB.box(x, y, 2.6, 2.6, g - 0.2, g + 0.45); B_TERRE.box(x, y, 2.2, 2.2, g + 0.45, g + 0.5)
+            B_CYP.cyl(x, y, 1.55, g + 0.5, g + 3.3, 10, r_top=0.05); nd_['ifs'] += 1
+        def buis_tige(x, y, g):
+            B_MARB.box(x, y, 2.4, 2.4, g - 0.2, g + 0.45); B_TERRE.box(x, y, 2.0, 2.0, g + 0.45, g + 0.5)
+            B_JTRO.cyl(x, y, 0.25, g + 0.5, g + 1.7, 6); boule(B_BUIS, x, y, g + 1.95, 0.42, 1.0); nd_['ifs'] += 1
+        NR_ = 14
+        for k_ in range(NR_):
+            t_ = 2 * math.pi * (k_ + 0.5) / NR_; x_, y_ = ell_(t_, 5.2)
+            ang_ = math.atan2(y_ - BP_C[1], x_ - BP_C[0])
+            if ouvert_(x_, y_, 6.0) or not libre_deco(x_, y_, 2.0):
+                if os.environ.get('DBG_BASSIN'): print('  bassin : refuse', k_, round(x_, 1), round(y_, 1), 'ouvert' if ouvert_(x_, y_, 6.0) else POURQUOI_)
+                continue
+            g_ = h1(x_, y_)
+            (statue if k_ % 2 == 0 else (lambda a, b, c, d: vase(a, b, c, d, k_)))(x_, y_, g_, ang_ + math.pi)
+            for dt_ in (-1, 1):                                            # de chaque côté : un if (côté statue) ou un buis (côté vase)
+                x2_, y2_ = ell_(t_ + dt_ * math.pi / NR_ * 0.55, 6.2)
+                if ouvert_(x2_, y2_, 5.0) or not libre_deco(x2_, y2_, 1.4): continue
+                (if_cone if k_ % 2 == 0 else buis_tige)(x2_, y2_, h1(x2_, y2_))
+        for t_ in (0.0, math.pi * 0.5, math.pi, math.pi * 1.5):            # les bancs, face à l'eau, plus loin
+            for dt_ in (0.0, 0.12, -0.12, 0.24, -0.24):
+                x_, y_ = ell_(t_ + dt_, 7.6)
+                if ouvert_(x_, y_, 6.0) or not libre_deco(x_, y_, 2.6): continue
+                g_ = h1(x_, y_); a_ = math.atan2(y_ - BP_C[1], x_ - BP_C[0]) + math.pi / 2; c_, s_ = math.cos(a_), math.sin(a_)
+                B_BANC.box(x_, y_, 8.0, 2.2, g_ + 0.42, g_ + 0.56, a_)
+                for u_ in (-3.0, 3.0): B_BANC.box(x_ + u_ * c_, y_ + u_ * s_, 1.2, 1.8, g_ - 0.1, g_ + 0.42, a_)
+                nd_['bancs'] += 1; break
+        print('le grand bassin du parc :', nd_)
+    # ---------- LA POINTE DES DEUX RUISSEAUX (Romain, 13 h 05 – 13 h 06) : au bout du chemin qui vient du kiosque, une terrasse de plain-pied avec lui, entre
+    # les deux ruisseaux qui vont au canal, en pointe vers le canal ; au milieu une petite fontaine ronde et sa statue ; deux parterres ; un banc tourné vers la
+    # pointe ; une balustrade tout autour, sauf du côté du chemin.
+    if POINTE:
+        zpt_ = ZS['m2']
+        def axe_(pt):
+            return min(D['streams'], key=lambda S_: dist1([tuple(q) for q in S_], *pt))
+        SN_, SS_ = axe_((312, 322)), axe_((312, 344))
+        def y_sur(S_, x):
+            P_ = [tuple(q) for q in S_]
+            for (ax_, ay_), (bx_, by_) in zip(P_[:-1], P_[1:]):
+                if min(ax_, bx_) <= x <= max(ax_, bx_) and ax_ != bx_: return ay_ + (by_ - ay_) * (x - ax_) / (bx_ - ax_)
+            return None
+        bord_n, bord_s = [], []
+        for x_ in np.arange(303.0, 336.0, 1.0):
+            yn_, ys_ = y_sur(SN_, x_), y_sur(SS_, x_)
+            if yn_ is None or ys_ is None: break
+            yn_ += 4.6; ys_ -= 4.6
+            if ys_ - yn_ < 5.0 or dist1(CANAL_LONG, x_, (yn_ + ys_) / 2) < 15.5: break
+            bord_n.append((float(x_), yn_)); bord_s.append((float(x_), ys_))
+        if len(bord_n) >= 8:
+            x_tip = bord_n[-1][0] + 2.5; y_tip = (bord_n[-1][1] + bord_s[-1][1]) / 2
+            for (xa_, ya_), (_, yb_) in zip(bord_n, bord_s):                # la terrasse : des bandes d'1 unité, posées sur un mur de marbre
+                g_ = min(h1(xa_, ya_), h1(xa_, yb_), h1(xa_, (ya_ + yb_) / 2))
+                B_MURET.rect(xa_ - 0.5, ya_, xa_ + 0.5, yb_, min(g_, zpt_) - 0.6, zpt_ - 0.3); B_WALK.rect(xa_ - 0.5, ya_, xa_ + 0.5, yb_, zpt_ - 0.3, zpt_)
+            xl_ = bord_n[-1][0] + 0.5                                       # la pointe (un triangle)
+            vs_ = [(wx(xl_), wy(bord_n[-1][1]), zpt_), (wx(x_tip), wy(y_tip), zpt_), (wx(xl_), wy(bord_s[-1][1]), zpt_)]
+            add_mesh('La pointe des deux ruisseaux : la pointe', vs_ + [(v_[0], v_[1], min(h1(x_tip, y_tip), zpt_) - 0.6) for v_ in vs_],
+                     [(0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], M['voie'], C_CHE)
+            xc_ = (bord_n[0][0] + x_tip) / 2 + 1.5; yc_ = y_sur(SN_, xc_) + 4.6; yc_ = (yc_ + y_sur(SS_, xc_) - 4.6) / 2
+            B_MARB.cyl(xc_, yc_, 3.4, zpt_, zpt_ + 0.45, 20); B_EAU.cyl(xc_, yc_, 3.0, zpt_ + 0.37, zpt_ + 0.42, 20)       # la fontaine ronde
+            B_MARB.cyl(xc_, yc_, 0.8, zpt_ + 0.42, zpt_ + 1.15, 8)
+            boule(B_MARB, xc_, yc_, zpt_ + 1.3, 0.16, 1.0)
+            B_MARB.cyl(xc_, yc_, 0.55, zpt_ + 1.15, zpt_ + 1.35, 8); B_MARB.cyl(xc_, yc_, 0.62, zpt_ + 1.35, zpt_ + 2.35, 8, r_top=0.38)       # la statue
+            boule(B_MARB, xc_, yc_, zpt_ + 2.52, 0.12, 1.1); B_MARB.box(xc_ + 0.45, yc_, 0.32, 0.32, zpt_ + 2.1, zpt_ + 2.85)
+            for k_ in range(6):                                              # les petits jets autour de la statue
+                a_ = 2 * math.pi * k_ / 6; B_EAU.cyl(xc_ + 1.9 * math.cos(a_), yc_ + 1.9 * math.sin(a_), 0.12, zpt_ + 0.42, zpt_ + 1.0, 5, r_top=0.03)
+            for (yy_, sg_) in ((bord_n[2][1], 1), (bord_s[2][1], -1)):       # deux parterres, contre les bords, du côté du chemin
+                grand_parterre(dict(sorte='belv', x=bord_n[0][0] + 5.5, y=yy_ + sg_ * 3.0, ang=0.0, L=7.0, D=3.6, us=[-3.5, 3.5], gs=[zpt_, zpt_], coul=44 + (sg_ > 0)))
+            B_BANC.box(x_tip - 6.5, y_tip, 2.2, 7.0, zpt_ + 0.42, zpt_ + 0.56, 0.0)                                           # le banc, tourné vers la pointe
+            for v_ in (-2.6, 2.6): B_BANC.box(x_tip - 6.5, y_tip + v_, 1.8, 1.2, zpt_ - 0.05, zpt_ + 0.42, 0.0)
+            zbz_ = zpt_ + 0.12
+            def pt_balu(P_):
+                for (xa_, ya_), (xb_, yb_) in zip(P_[:-1], P_[1:]):
+                    balustre_seg(xa_, ya_, zbz_, xb_, yb_, zbz_, zpt_ - 0.4, pil=(True, True))
+            nb_ = [(bord_n[0][0] + 2.0, bord_n[2][1] + 0.45)] + [(x_, y_ + 0.45) for (x_, y_) in bord_n[4::5]] + [(xl_, bord_n[-1][1] + 0.45), (x_tip - 0.6, y_tip)]
+            sb_ = [(bord_s[0][0] + 2.0, bord_s[2][1] - 0.45)] + [(x_, y_ - 0.45) for (x_, y_) in bord_s[4::5]] + [(xl_, bord_s[-1][1] - 0.45), (x_tip - 0.6, y_tip)]
+            pt_balu(nb_); pt_balu(sb_)
+            print('la pointe des deux ruisseaux : de x', bord_n[0][0], 'a', round(x_tip, 1), '; a', round(zpt_, 2), 'm ; la fontaine en', (round(xc_, 1), round(yc_, 1)))
+        else: print('ATTENTION : la pointe des deux ruisseaux n a pas la place', len(bord_n))
     for k_, sg_ in MAISON_COL.items():                                                   # la colonnade est-elle bien là où on l'avait prévue ?
         if MAISON_SGN.get(k_) != sg_: print('ATTENTION : maison', k_, 'colonnade', sg_, 'prevue', MAISON_SGN.get(k_))
     for k_, sg_ in MAISON_SGN.items():
@@ -3766,7 +3988,7 @@ NOMS = dict(b1='Belvedere', b2='Escalier du belvedere', w1="Chute d'eau", b4='Pl
             e="Place de l'Etoile", c='Jardins du Chaudron', t='Serres', k='Cratere', y1="Cour d'Elyra", y2='Dans le temple', n1='Quartier nord-ouest', p1='Pilier nord-ouest',
             n4='Ruelle haute', a2='Gradins de la Lyre', wl1='Parc cote ouest', wl2='Sous le parc', g2='Jardins hauts', g3='Jardins bas', p3='Pilier sud-ouest', g4='Rive sud-ouest',
             s1='Jardins du temple ouest', s2='Derriere le temple ouest', s3='Rive du temple', s4='Entree de la cour', s5='Derriere le temple est', s6='Quartier du temple', p4='Pilier allume',
-            e2='Pilier est', e3='Sous la tour des guetteurs', e4='Arsenal', ne1='Porte du hangar', ne2='Atelier des golems', o2="Derriere l'observatoire", m2='Rive ouest',
+            e2='Pilier est', e3='Sous la tour des guetteurs', e4='Arsenal', ne1='Porte de la bibliotheque', ne2='Atelier des golems', o2="Derriere l'observatoire", m2='Rive ouest',
             v2='Voie sacree bas', m4='Quai du marche', pk='Parc de la Lyre', ab='Auberge', fg='Forge et fonderie', mk='Grand marche', lb='Grand laboratoire')
 if GRAND_ESCALIER: NOMS.update(sE="Haut de l'escalier de l'est", sT="Tournant de l'escalier de l'est", s6="Pied de l'escalier de l'est", m4='Pied du grand escalier', gW='Grand escalier, palier du canal', k='Grand escalier, palier du cratere', gA='Haut du grand escalier')
 NOMS.update(sr='Bout du pont du marche', mN='Haut du marche', pR='Entree du passage de la roche', aS='A cote de la scene')

@@ -2,6 +2,11 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**11 décembre, 13 h 35 — LA VILLE D'EN BAS : HAUT DU GRAND ESCALIER, POINTE DES DEUX RUISSEAUX, HANGAR DES GOLEMS SOUS LE PALAIS (L'ARCHE), BIBLIOTHÈQUE, GRAND BASSIN DU PARC ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Le haut du grand escalier… », à lire en premier).**
+- **Fait** : `GE_HAUT_COMBAT = True` (l'image des combats change de 654 pixels tout en bas : accepté par Romain ; nouvelle référence de la vérification) ; `POINTE` ; `HANGAR_SOUS_PALAIS` (l'arche sur le palier 3 ; l'intérieur n'est pas modélisé : « on le dira dans le prompt ») ; la bibliothèque à la place de l'ancien hangar (arrêt ne1 renommé) ; `BASSIN_LUXE` (bassin en ellipse, esplanade, margelle, fontaine, nénuphars, statues, vases, ifs, bancs) ; `DECO_ZONE`. Vérifié : règles des chemins, vue des combats.
+- **Pour la peinture** : derrière l'arche du palier 3, une immense grotte sous le palais (pas une salle carrée), pleine de golems d'Elyra endormis marqués du corbeau.
+- **En attente de Romain** : son avis sur la bibliothèque (choix de Claude) et sur le mur de la pointe vu du canal (un bastion de 3 m) ; jardins suspendus (essai) ; murets hauts des terrasses ; utilité des bâtiments.
+
 **11 décembre, 13 h 05 — LA VILLE D'EN BAS : BALUSTRADES SUR LES PALIERS DES ESCALIERS DU PALAIS, JUSQU'EN HAUT ; BALUSTRADE DU BELVÉDÈRE ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Balustrades sur les paliers… », à lire en premier).**
 - **Fait** : `GE_PALIERS_BALU` (les paliers), le test de l'image des combats sans marge (l'escalier de l'est vérifié au rendu, entier), `BELV_BALU` (le belvédère, la balustrade s'arrête sur celles de l'escalier b1-b2). Vérifié : règles, vue des combats identique au pixel près.
 - **Question posée à Romain** : le dernier bout du grand escalier côté vide (dernière volée et palier du haut, 4,8 m) se voit tout en bas de l'image des combats (654 pixels) : `GE_HAUT_COMBAT` (False = pas posé). Image : `essais-peinture/QUESTION haut du grand escalier sur l image des combats.jpg`.

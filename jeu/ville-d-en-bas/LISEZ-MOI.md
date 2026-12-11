@@ -89,7 +89,47 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Balustrades sur les paliers des escaliers du palais, jusqu'en haut ; la balustrade du belvédère (11 décembre, 12 h 45 → 13 h 05) — À LIRE EN PREMIER
+## Le haut du grand escalier ; la pointe des deux ruisseaux ; le hangar des golems sous le palais ; la bibliothèque ; le grand bassin du parc (11 décembre, 13 h 06 → 13 h 35) — À LIRE EN PREMIER
+- **Romain (à la voix, 13 h 05 – 13 h 11)** :
+  - sur le dernier bout du grand escalier (visible tout en bas de l'image des combats) : **« ouais, on la met quand même, c'est pas grave »** ;
+  - le chemin tout droit du kiosque de la place du pont vers le moulin « sert à rien » : **« on peut mettre quelque chose entre les 2 rivières, au bout du chemin,
+    que ça mène à quelque chose… un petit truc joli »** ; d'accord pour ce que Claude a proposé à la voix : une petite pointe en terrasse, avec une fontaine et
+    une statue, des parterres et un banc, d'où on regarde les ruisseaux rejoindre le canal ;
+  - **« je l'aurais bien mis dans l'escalier qui part du marché et qui monte vers le palais. Là, tu ouvres un trou sur un endroit où c'est plat, et tu fais
+    une sorte de porte qui va sous le palais, et là il y a le hangar qui est sous le palais… c'est pas une pièce carrée… l'intérieur, c'est un peu de la
+    grotte »** ; **« la porte de l'entrée, tu la fais un petit peu en pierre, en forme d'arche en pierre, une porte assez petite… c'est ouvert… juste l'arche
+    d'entrée, plein de morceaux de pierre, et là on peut rentrer là-dedans et on rentre dans une immense grotte avec plein de golems »** ; l'intérieur :
+    **« on le dira dans le prompt, je pense que ça suffit »** ; **« et du coup, là où il y a le hangar, tu mets autre chose »** ;
+  - **« dans la partie jardin, là où il y a la grande mare, je trouve que c'est très pauvre… j'aimerais bien qu'on mette des décos dignes des plus grands
+    jardins, tout ce qu'on peut trouver dans des jardins luxueux »** ; **« voilà, fais ça »**.
+- **Fait (`build.py`)** :
+  - **le haut du grand escalier** : `GE_HAUT_COMBAT = True` : la balustrade côté vide va jusqu'au parvis. **L'image des combats change de 654 pixels, tout en bas**
+    (accepté par Romain) : la nouvelle image de référence de la vérification est celle-là (`scratchpad/combat_avant.png` refait ; l'ancienne :
+    `combat_avant_jusqu_a_13h.png`). Côté parvis (le mur), toujours rien (8 900 pixels).
+  - **« LA POINTE DES DEUX RUISSEAUX »** (`POINTE`) : au bout du chemin b4-m2, de plain-pied avec lui (3,18 m), entre le ruisseau du nord et celui du parc :
+    une terrasse dallée calculée bande par bande entre les deux ruisseaux (à 4,6 unités de leur axe), posée sur un mur de marbre, qui finit en pointe vers le
+    canal (de x 303 à 326,5) ; au milieu, une fontaine ronde, sa statue et six petits jets ; deux parterres du côté du chemin ; un banc tourné vers la pointe ;
+    une balustrade tout autour, sauf du côté du chemin. Vue du canal, son mur fait un bastion de 3 m : à revoir si Romain le trouve trop massif.
+  - **« LE HANGAR DES GOLEMS SOUS LE PALAIS »** (`HANGAR_SOUS_PALAIS`) : la porte est sur le **palier 3** du grand escalier (le palier droit de la rampe du milieu,
+    à 10,38 m, presque dans l'axe du temple), dans le mur du fond qui monte de 10 m jusqu'au jardin du haut : une arche en plein cintre de grosses pierres
+    (`pierre_arche`) — des piédroits en blocs empilés, neuf claveaux dont la clé, deux pierres d'angle —, **1,3 m de large, 2,4 m de haut, ouverte, le noir
+    derrière**. Le mur s'ouvre là (`HG_*`), la balustrade du fond de ce palier est enlevée. **L'intérieur n'est pas dans la maquette** (Romain : « on le dira
+    dans le prompt ») : pour la peinture, derrière l'arche, **une immense grotte sous le palais, pas une salle carrée, de la roche, et plein de golems d'Elyra
+    endormis, marqués du corbeau de Grosbec**.
+  - **« LA BIBLIOTHÈQUE D'ELYRA »** : à la place de l'ancien hangar (choix de Claude, Romain a dit « tu mets autre chose ») : un grand bâtiment à deux dômes, sa
+    colonnade à l'ouest, sa porte là où était celle du hangar (la même allée), un jardin sur le toit. L'arrêt ne1 s'appelle « Porte de la bibliothèque ».
+    Les golems de l'ancien hangar sont enlevés.
+  - **« LE GRAND BASSIN DU PARC »** (`BASSIN_LUXE`) : la mare devient un bassin en ellipse (8,8 m sur 5,6 m) ; autour, le sol est mis à plat sur 1,8 m (une
+    esplanade 15 cm sous la margelle), puis rejoint l'ancien sur 1,6 m ; une **margelle de marbre** tout autour, ouverte là où arrivent les petites cascades et
+    là où part le ruisseau ; au milieu, **une fontaine à deux vasques, un grand jet doré au sommet, quatre petits jets autour** ; **22 nénuphars** (certains
+    fleuris) ; sur la rive, **6 statues et 4 vases Médicis fleuris** sur leurs piédestaux, en alternance ; entre eux, **19 ifs taillés en cône et buis en boule
+    sur tige** ; **3 bancs de marbre** face à l'eau. Rien sur un chemin, une allée, un ruisseau ; deux places de la rive sud-ouest (en pente, près du ruisseau)
+    sont restées vides. `DECO_ZONE` : le bassin et la pointe sont réservés (pas de parterre, de terrasse, d'étal ni de jardin dessus).
+- **Vérifié** : 61 chemins, tout dans les règles sauf l'escalier du temple (à part) ; rien en travers ; 60 chemins d'entrée, tous bons ; vue des combats :
+  654 pixels changés tout en bas (accepté), puis identique à la nouvelle référence. Images :
+  `essais-peinture/Bassin pointe porte du hangar bibliotheque - vues.jpg`.
+
+## Balustrades sur les paliers des escaliers du palais, jusqu'en haut ; la balustrade du belvédère (11 décembre, 12 h 45 → 13 h 05)
 - **Romain (12 h 45)** : **« pour l'escalier qui monte vers le palais, depuis le marché, et même l'autre côté aussi, les rambardes, tu les mets même sur le sol
   plat, pour éviter que les personnes qui montent tombent »** ; **(12 h 46)** : **« et tu fais arriver la rambarde jusqu'en haut ; là, tu t'es arrêté à
   moitié »** ; **(12 h 49)** : **« pour le belvédère, tu remplaces les murets qui entourent le belvédère par une rambarde avec des colonnes, et tu fais bien en
