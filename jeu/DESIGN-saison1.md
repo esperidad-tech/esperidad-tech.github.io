@@ -10064,6 +10064,11 @@ lance tout de suite »]**
   **Puis (11 h 22)** : [Romain] **« nouvelle règle pour les petites rambardes en colonnade : toujours au bord d'un escalier, pas derrière une jardinière…
   jamais derrière un petit parterre… tu les remets devant le parterre, contre l'escalier »** → fait : toutes les balustrades sont au bord des chemins et des
   escaliers ; là où un parterre est entre le chemin et le vide, la balustrade est devant lui, contre l'escalier (255 m en tout).
+  **Puis (11 h 36)** : [Romain] **« collées à l'escalier et pas posées au sol » ; « sous l'escalier… des jolies arches élégantes pour faire des ponts… des jolies
+  colonnades pour tenir le pont… et sur chaque pont, de chaque côté, des barrières en colonnade » ; « pas de toutes petites barrières… tout le long de
+  l'escalier jusqu'à la prochaine jonction »** → fait : balustrades posées sur le bord des chemins et des escaliers, tout le long jusqu'à la prochaine
+  jonction (rien de moins de 3 m) ; sous chaque passage au-dessus de l'eau, des arches sur des colonnes de marbre ; sous la place du kiosque, une colonnade en
+  cercle ; une balustrade de chaque côté de chaque pont (704 m de balustrades en tout).
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

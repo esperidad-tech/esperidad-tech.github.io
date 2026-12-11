@@ -1933,7 +1933,7 @@ for path in PATHS:
         ux, uy = math.cos(ang), math.sin(ang)
         for sgn in (-1, 1):
             lx, ly = mx - uy * (W / 2 + 2.5) * sgn, my + ux * (W / 2 + 2.5) * sgn
-            if bridge or strm or (MURETS_DES_ALLEES and q - hz(lx, ly) > 0.9):
+            if ((bridge or strm) and not GRANDS_PARTERRES) or (MURETS_DES_ALLEES and q - hz(lx, ly) > 0.9):     # (avec les grands parterres : les ponts ont des balustrades, plus bas)
                 B_PONT.box(mx - uy * (W / 2 - 0.4) * sgn, my + ux * (W / 2 - 0.4) * sgn, L + 0.25, 0.8, q, q + 0.95, ang)
         if bridge or strm: n_ponts += 1
         k = j + 1
@@ -2987,31 +2987,108 @@ if JARDINS_PARTOUT:
                 if not (b_[0] <= x <= b_[1] and b_[2] <= y <= b_[3]): continue
                 if dist1([tuple(q) for q in p_['P']], x, y) - p_['w'] / 2 < marge: return True
             return False
-        BALU_BORNES = set()                                                   # les bornes devenues piliers de balustrade : (x, y)
-        BALU_TRONCONS = []
+        # Romain, 11 h 36 : « il faut qu'elles soient collées à l'escalier et pas posées au sol… des fois, il y a les piliers qui descendent très bas et ça fait
+        # des bugs » → la balustrade est posée SUR le chemin, à son bord (son socle sur les marches, rien ne descend plus bas) ; « il peut pas y avoir de toutes
+        # petites barrières… à chaque fois qu'il y a une barrière, il faut que ça soit tout le long de l'escalier jusqu'à la prochaine jonction » → dès qu'un bout
+        # du bord donne sur le vide, la balustrade court tout le long de ce côté du chemin, jusqu'à la prochaine jonction (un autre chemin, une place, un pont,
+        # un étal, une maison, le bout du chemin) ; rien de moins de 3 m.
+        # Et LES PONTS : « sous l'escalier, tu vas créer des jolies arches élégantes pour faire des ponts… tout ce qui passe au-dessus de l'eau, tu fais des jolies
+        # colonnades pour tenir le pont… et sur chaque pont, de chaque côté, des barrières en colonnade, toujours les mêmes » → sous chaque passage au-dessus du
+        # canal ou d'un ruisseau, une arcade : des arches en plein cintre (moins hautes s'il n'y a pas la place) entre des piles faites de colonnes à base et
+        # chapiteau (une pile pleine au bord, sur la berge) ; sous la place ronde du pont, une colonnade en cercle ; sur chaque pont, une balustrade de chaque côté.
+        BALU_BORNES = set(); BALU_TRONCONS = []; nj['arches'] = nj['colonnes_ponts'] = 0
+        def tracer(ip_, cote, sa_, sb_, ss_, bx, by, bh, tx, ty, vl_, coudes_, bornes_, nom, quoi):
+            """une balustrade sur le bord du chemin, de sa_ à sb_ ; les bornes de ce côté qui tombent dessus deviennent ses piliers (le cristal dessus)"""
+            bs_ = []
+            for b_ in bornes_:
+                x_, y_, _, s0, _, _ = b_; i0_ = min(int(round(s0)), len(ss_) - 1)
+                if not (sa_ - 2.0 <= s0 <= sb_ + 2.0): continue
+                if ((x_ - bx[i0_]) * (-ty[i0_]) + (y_ - by[i0_]) * tx[i0_]) * cote > 0:
+                    BALU_BORNES.add((round(x_, 2), round(y_, 2))); bs_.append(min(max(s0, sa_), sb_))
+            cuts = {sa_, sb_} | set(bs_) | {q for q in coudes_ if sa_ + 0.5 < q < sb_ - 0.5}
+            cuts |= {12.5 * k for k in range(int(sa_ / 12.5) + 1, int(sb_ / 12.5) + 1) if sa_ + 2.0 < 12.5 * k < sb_ - 2.0}
+            cuts = sorted(cuts); fin_ = []
+            for a_, b_ in zip(cuts[:-1], cuts[1:]):
+                if b_ - a_ < 0.8: continue
+                ia_, ib_ = int(round(a_)), int(round(b_))
+                if abs(math.atan2(ty[ib_], tx[ib_]) - math.atan2(ty[ia_], tx[ia_])) > 0.12 and b_ - a_ > 3.0:      # dans un tournant : en deux
+                    m_ = (a_ + b_) / 2; fin_ += [(a_, m_), (m_, b_)]
+                else: fin_.append((a_, b_))
+            for k_, (a_, b_) in enumerate(fin_):
+                xa, ya = (np.interp(a_, ss_, bx) - np.interp(a_, ss_, ty) * vl_ * cote, np.interp(a_, ss_, by) + np.interp(a_, ss_, tx) * vl_ * cote)
+                xb, yb = (np.interp(b_, ss_, bx) - np.interp(b_, ss_, ty) * vl_ * cote, np.interp(b_, ss_, by) + np.interp(b_, ss_, tx) * vl_ * cote)
+                za, zb = float(np.interp(a_, ss_, bh)) + 0.12, float(np.interp(b_, ss_, bh)) + 0.12
+                balustre_seg(xa, ya, za, xb, yb, zb, min(za, zb) - 0.5, pil=(True, k_ == len(fin_) - 1),          # le socle posé sur les marches
+                             crist=(any(abs(a_ - q) < 0.6 for q in bs_), any(abs(b_ - q) < 0.6 for q in bs_)))
+            BALU_TRONCONS.append((nom, cote, round(sa_), round(sb_), quoi))
+        def arcade(ss_, bx, by, bh, tx, ty, W, sa_, sb_, ep_):
+            """sous le chemin, de sa_ à sb_ (au-dessus de l'eau) : des arches entre des piles ; ep_ : l'épaisseur du dallage (le dessous du chemin)"""
+            Lb = sb_ - sa_
+            if Lb < 2.0: return
+            n_ = max(1, int(round(Lb / 10.0))); sk_ = [sa_ + Lb * k / n_ for k in range(n_ + 1)]; pw_ = 2.6
+            def F(s):
+                x, y = float(np.interp(s, ss_, bx)), float(np.interp(s, ss_, by)); t1, t2 = float(np.interp(s, ss_, tx)), float(np.interp(s, ss_, ty)); tn_ = math.hypot(t1, t2) + 1e-9
+                return x, y, t1 / tn_, t2 / tn_, float(np.interp(s, ss_, bh)) - ep_
+            def sol(s): x, y, t1, t2, _ = F(s); return min(h1(x - t2 * v, y + t1 * v) for v in (-W / 2, 0.0, W / 2))
+            zs_pile = {}
+            for k in range(n_):
+                A_, B_ = sk_[k] + (pw_ / 2 if k > 0 or n_ == 1 else pw_ / 2), sk_[k + 1] - pw_ / 2; c_ = B_ - A_
+                if c_ < 1.5: continue
+                xa, ya, t1, t2, zda = F(A_); _, _, _, _, zdb = F(B_); zd_ = min(zda, zdb)
+                gmin_ = min(sol(A_ + c_ * q) for q in (0.0, 0.5, 1.0)); gpile_ = max(sol(A_), sol(B_))
+                rise = min(c_ / 2 * SX, zd_ - 0.15 - (gpile_ + 0.4))
+                if rise < 0.2: continue
+                zsp = zd_ - 0.15 - rise; zs_pile[k] = min(zs_pile.get(k, 9e9), zsp); zs_pile[k + 1] = min(zs_pile.get(k + 1, 9e9), zsp)
+                ang = math.atan2(t2, t1); nx_, ny_ = -t2, t1; V_ = W / 2 + 0.15; vs = []; fs = []; N_ = 12
+                for sg_ in (1, -1):
+                    for i in range(N_ + 1):
+                        th = math.pi * i / N_; u = c_ / 2 * (1 - math.cos(th)); z = zsp + rise * math.sin(th)
+                        x, y = xa + t1 * u + nx_ * V_ * sg_, ya + t2 * u + ny_ * V_ * sg_
+                        vs.append((wx(x), wy(y), z)); vs.append((wx(x), wy(y), zd_ + 0.05))
+                o_ = 2 * (N_ + 1)
+                for i in range(N_):
+                    a_, b_ = 2 * i, 2 * (i + 1)
+                    fs.append((a_, b_, b_ + 1, a_ + 1)); fs.append((o_ + a_ + 1, o_ + b_ + 1, o_ + b_, o_ + a_)); fs.append((o_ + a_, o_ + b_, b_, a_))
+                B_MARB._add(vs, fs); nj['arches'] += 1
+            for k, zsp in zs_pile.items():                                # les piles : des colonnes à base et chapiteau ; une pile pleine sur la berge
+                x, y, t1, t2, zd_ = F(sk_[k]); g_ = sol(sk_[k]); ang = math.atan2(t2, t1); nx_, ny_ = -t2, t1
+                B_MARB.box(x, y, pw_, W + 0.3, zsp - 0.12, zd_ + 0.05, ang)                                   # l'imposte, d'où partent les arches
+                if zsp - g_ < 1.2 or k in (0, n_):
+                    B_MARB.box(x, y, pw_, W + 0.3, g_ - 0.3, zsp - 0.12, ang); continue
+                vv_ = [-(W / 2 - 1.1), W / 2 - 1.1] + ([0.0] if W >= 12 else [])
+                for v in vv_:
+                    cx_, cy_ = x + nx_ * v, y + ny_ * v
+                    B_MARB.box(cx_, cy_, 2.4, 2.4, g_ - 0.3, g_ + 0.25, ang); B_MARB.cyl(cx_, cy_, 0.95, g_ + 0.25, zsp - 0.4, 12)
+                    B_MARB.box(cx_, cy_, 2.6, 2.6, zsp - 0.4, zsp - 0.12, ang); nj['colonnes_ponts'] += 1
         for ip_, p_ in enumerate(PATHS):
             if not p_.get('regle') or p_.get('roche') or 'pieces' not in p_: continue
             pts, hh, W = p_['pts'], p_['h'], p_['w']
             S1 = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(pts[:, 0]), np.diff(pts[:, 1])))]); L1 = S1[-1]
             if L1 < 6: continue
-            Lp = p_['S'][-1]; sauf_ = [(pc[1], pc[2]) for pc in p_['pieces'] if pc[0] in ('pont', 'place', 'ext')]
+            Lp = p_['S'][-1]; sauf_ = [(pc[1] * L1 / Lp, pc[2] * L1 / Lp) for pc in p_['pieces'] if pc[0] in ('pont', 'place', 'ext')]
+            ponts_ = [(pc[1] * L1 / Lp, pc[2] * L1 / Lp) for pc in p_['pieces'] if pc[0] == 'pont']
             coudes_ = sorted({pc[k] * L1 / Lp for pc in p_['pieces'] for k in (1, 2)})
             ss_ = np.arange(0.0, L1 + 1e-6, 1.0); bx = np.interp(ss_, S1, pts[:, 0]); by = np.interp(ss_, S1, pts[:, 1]); bh = np.interp(ss_, S1, hh)
             tx = np.gradient(bx); ty = np.gradient(by); tn = np.hypot(tx, ty) + 1e-9; tx = tx / tn; ty = ty / tn
             bornes_ = [b_ for b_ in BORNES_PREVUES if b_[2] == ip_]
+            # là où le chemin passe sur un ruisseau (un petit pont)
+            sur_ = [0 <= int(round(x)) < W1_ and 0 <= int(round(y)) < H1_ and RUIS_D[int(round(y)), int(round(x))] < 4.5 for x, y in zip(bx, by)]
+            ruis_ = []
+            for i, v in enumerate(sur_):
+                if v and (not ruis_ or i - ruis_[-1][1] > 2): ruis_.append([i, i])
+                elif v: ruis_[-1][1] = i
+            ruis_ = [(max(0.0, a - 1.5), min(L1, b + 1.5)) for a, b in ruis_]
             for cote in (-1, 1):
-                vl_ = W / 2 + 0.6                                              # la ligne de la balustrade, juste au bord du chemin
+                vl_ = W / 2 - 0.45                                             # la ligne de la balustrade : SUR le chemin, à son bord
                 def pt(i, d): return bx[i] - ty[i] * d * cote, by[i] + tx[i] * d * cote
-                raide = np.zeros(len(ss_), bool)
+                raide = np.zeros(len(ss_), bool); barr = np.zeros(len(ss_), bool)
                 for i in range(len(ss_)):
-                    s = ss_[i]
-                    if any(a0 - 1.0 <= s * Lp / L1 <= a1 + 1.0 for a0, a1 in sauf_): continue
-                    xl, yl = pt(i, vl_)
-                    if not (0 <= xl < W1_ and 0 <= yl < H1_) or combat_(xl, yl): continue
-                    if dans_(ETAL_M, xl, yl) or dans_(ETAL_M, *pt(i, W / 2 + 1.5)): continue                        # un étal : il est ouvert sur le chemin
-                    # Romain, 11 h 22 : la balustrade est toujours au bord du chemin, jamais derrière un parterre : s'il y a un parterre entre le chemin et
-                    # le vide, on regarde le vide derrière lui (ob_ : là où il finit), et la balustrade reste au bord du chemin, devant le parterre
-                    ob_ = W / 2
+                    s = ss_[i]; xl, yl = pt(i, W / 2 + 0.6)
+                    if (s < 4.0 or s > L1 - 4.0 or any(a0 - 1.0 <= s <= a1 + 1.0 for a0, a1 in sauf_) or any(a0 - 1.0 <= s <= a1 + 1.0 for a0, a1 in ruis_)
+                            or not (0 <= xl < W1_ and 0 <= yl < H1_) or combat_(xl, yl) or dans_(ETAL_M, xl, yl) or dans_(ETAL_M, *pt(i, W / 2 + 1.5))
+                            or maison_(*pt(i, W / 2 + 1.5)) or autre_chemin(xl, yl, ip_, 1.0)):
+                        barr[i] = True; continue
+                    ob_ = W / 2                                                # un parterre entre le chemin et le vide : on regarde le vide derrière lui
                     if dans_(PRT_M, xl, yl) or dans_(PRT_M, *pt(i, W / 2 + 1.5)):
                         ob_ = next((W / 2 + d_ for d_ in np.arange(1.5, 14.0, 0.5) if not dans_(PRT_M, *pt(i, W / 2 + d_))), W / 2 + 14.0) - 0.5
                     h_ = bh[i]
@@ -3019,50 +3096,38 @@ if JARDINS_PARTOUT:
                     if not any(h_ - h1(*pt(i, ob_ + d_)) - d_ * SX > 0.3 for d_ in (1.5, 3.0, 5.0)): continue      # plus bas qu'une pente à 45° partant du bord
                     if h_ - min(h1(*pt(i, ob_ + d_)) for d_ in (8.0, 10.0)) < 1.0: continue                         # et plus d'1 m plus bas à 2 m du bord
                     raide[i] = True
-                for i in range(1, len(raide) - 1):                            # les petits trous (moins de 60 cm) sont bouchés ; les bouts de moins d'1 m, enlevés
-                    if not raide[i]:
-                        j = i
-                        while j < len(raide) and not raide[j]: j += 1
-                        if j < len(raide) and j - i <= 3 and raide[i - 1]: raide[i:j] = True
-                ouvert = np.array([raide[i] and autre_chemin(*pt(i, vl_), ip_, 1.0) for i in range(len(ss_))])
-                raide &= ~ouvert                                              # elle s'ouvre là où part un autre chemin
+                garde = np.zeros(len(ss_), bool)                              # tout le long, jusqu'à la prochaine jonction
+                for i in np.nonzero(raide)[0]:
+                    if garde[i]: continue
+                    a_ = i
+                    while a_ - 1 >= 0 and not barr[a_ - 1]: a_ -= 1
+                    b_ = i
+                    while b_ + 1 < len(ss_) and not barr[b_ + 1]: b_ += 1
+                    garde[a_:b_ + 1] = True
                 i = 0
-                while i < len(raide):
-                    if not raide[i]: i += 1; continue
+                while i < len(garde):
+                    if not garde[i]: i += 1; continue
                     j = i
-                    while j + 1 < len(raide) and raide[j + 1]: j += 1
-                    if j - i >= 5:
-                        sa_, sb_ = float(ss_[i]), float(ss_[j])
-                        # les bornes de ce côté qui tombent dans la balustrade : elles deviennent ses piliers
-                        bs_ = []
-                        for b_ in bornes_:
-                            x_, y_, _, s0, _, _ = b_; i0_ = int(round(s0))
-                            if i0_ >= len(ss_) or not (sa_ - 2.0 <= s0 <= sb_ + 2.0): continue
-                            if (x_ - bx[i0_]) * (-ty[i0_]) + (y_ - by[i0_]) * tx[i0_] > 0 if cote > 0 else (x_ - bx[i0_]) * (-ty[i0_]) + (y_ - by[i0_]) * tx[i0_] < 0:
-                                BALU_BORNES.add((round(x_, 2), round(y_, 2))); bs_.append(min(max(s0, sa_), sb_))
-                        # les coupures : les piliers tous les 2,5 m (sur les bornes), les coudes du chemin, les tournants
-                        cuts = {sa_, sb_} | set(bs_) | {q for q in coudes_ if sa_ + 0.5 < q < sb_ - 0.5}
-                        cuts |= {12.5 * k for k in range(int(sa_ / 12.5) + 1, int(sb_ / 12.5) + 1) if sa_ + 2.0 < 12.5 * k < sb_ - 2.0}
-                        cuts = sorted(cuts); fin_ = []
-                        for a_, b_ in zip(cuts[:-1], cuts[1:]):
-                            if b_ - a_ < 0.8: continue
-                            ia_, ib_ = int(round(a_)), int(round(b_))
-                            if abs(math.atan2(ty[ib_], tx[ib_]) - math.atan2(ty[ia_], tx[ia_])) > 0.12 and b_ - a_ > 3.0:      # dans un tournant : en deux
-                                m_ = (a_ + b_) / 2; fin_ += [(a_, m_), (m_, b_)]
-                            else: fin_.append((a_, b_))
-                        for k_, (a_, b_) in enumerate(fin_):
-                            xa, ya = (np.interp(a_, ss_, bx) - np.interp(a_, ss_, ty) * vl_ * cote, np.interp(a_, ss_, by) + np.interp(a_, ss_, tx) * vl_ * cote)
-                            xb, yb = (np.interp(b_, ss_, bx) - np.interp(b_, ss_, ty) * vl_ * cote, np.interp(b_, ss_, by) + np.interp(b_, ss_, tx) * vl_ * cote)
-                            za, zb = float(np.interp(a_, ss_, bh)) + 0.1, float(np.interp(b_, ss_, bh)) + 0.1
-                            zs_ = [h1(xa + (xb - xa) * t, ya + (yb - ya) * t) for t in np.linspace(0, 1, max(2, int(b_ - a_) + 1))]
-                            zbas = max(min(zs_) - 0.1, min(za, zb) - 5.0)
-                            balustre_seg(xa, ya, za, xb, yb, zb, zbas, pil=(True, k_ == len(fin_) - 1),
-                                         crist=(any(abs(a_ - q) < 0.6 for q in bs_), any(abs(b_ - q) < 0.6 for q in bs_)))
-                            r_ = rect_masque((xa + xb) / 2, (ya + yb) / 2, math.atan2(yb - ya, xb - xa), math.hypot(xb - xa, yb - ya) / 2 + 0.8, 1.0)
-                            if r_ is not None: FOCC[r_[0]] |= r_[1]
-                        BALU_TRONCONS.append((p_['name'], cote, round(sa_), round(sb_)))
+                    while j + 1 < len(garde) and garde[j + 1]: j += 1
+                    if j - i >= 15: tracer(ip_, cote, float(ss_[i]), float(ss_[j]), ss_, bx, by, bh, tx, ty, vl_, coudes_, bornes_, p_['name'], 'vide')   # rien de moins de 3 m
                     i = j + 1
-        print('balustrades au bord du vide :', len(BALU_TRONCONS), 'troncons,', round(nj['balustrades_m']), 'm,', len(BALU_BORNES), 'bornes devenues piliers')
+                for (a_, b_) in ponts_ + ruis_:                                # sur chaque pont : une balustrade de chaque côté
+                    xm_, ym_ = pt(int(round((a_ + b_) / 2)), W / 2)
+                    if combat_(xm_, ym_): continue
+                    a2_, b2_ = max(0.0, a_ - 1.0), min(L1, b_ + 1.0)
+                    if b2_ - a2_ >= 2.0: tracer(ip_, cote, a2_, b2_, ss_, bx, by, bh, tx, ty, vl_, coudes_, bornes_, p_['name'], 'pont')
+            for (a_, b_) in ponts_: arcade(ss_, bx, by, bh, tx, ty, W, a_, b_, 0.8)                  # sous le pont du canal
+            for (a_, b_) in ruis_: arcade(ss_, bx, by, bh, tx, ty, W, a_ + 1.0, b_ - 1.0, 0.55)        # sous le petit pont du ruisseau
+        # sous la place ronde du pont (le kiosque) : une colonnade en cercle et une poutre de marbre
+        n_kc_ = 0
+        for k in range(16):
+            a = 2 * math.pi * k / 16; x, y = PONT_ROND[0] + math.cos(a) * 17.5, PONT_ROND[1] + math.sin(a) * 17.5; g_ = h1(x, y)
+            if KQ_Z - 0.6 - g_ < 1.2: continue
+            B_MARB.box(x, y, 2.6, 2.6, g_ - 0.3, g_ + 0.25, a); B_MARB.cyl(x, y, 1.0, g_ + 0.25, KQ_Z - 0.95, 12); B_MARB.box(x, y, 2.8, 2.8, KQ_Z - 0.95, KQ_Z - 0.62, a); n_kc_ += 1
+        if n_kc_: ring('Place du pont : poutre sous la place', PONT_ROND[0], PONT_ROND[1], 16.0, 19.0, KQ_Z - 0.75, KQ_Z - 0.55, M['temple'], n=48)
+        nj['colonnes_ponts'] += n_kc_
+        print('balustrades :', sum(1 for t_ in BALU_TRONCONS if t_[4] == 'vide'), 'le long du vide,', sum(1 for t_ in BALU_TRONCONS if t_[4] == 'pont'), 'sur les ponts ;',
+              round(nj['balustrades_m']), 'm,', len(BALU_BORNES), 'bornes devenues piliers ;', nj['arches'], 'arches,', nj['colonnes_ponts'], 'colonnes sous les ponts')
     if GRANDS_PARTERRES:                                                 # les bornes sont placées plus haut (« LES GRANDS PARTERRES ») : entre deux parterres
         for (x, y, ip_, s0, h0_, ang_) in BORNES_PREVUES:
             if (round(x, 2), round(y, 2)) in BALU_BORNES: continue          # devenue un pilier de balustrade (son cristal est dessus)

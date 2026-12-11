@@ -89,7 +89,28 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Les balustrades toujours au bord de l'escalier, jamais derrière un parterre (11 décembre, 11 h 22 → 11 h 30) — À LIRE EN PREMIER
+## Balustrades posées sur les escaliers, tout du long ; les ponts à arches (11 décembre, 11 h 36 → 11 h 50) — À LIRE EN PREMIER
+- **Romain (11 h 36)** : **« les petites barrières de colonnade aux abords des escaliers… il faut qu'elles soient collées à l'escalier et pas posées au sol,
+  parce que ça crée des bugs : des fois, il y a les piliers qui descendent très bas »** ; **« la création de tout ce qui est pont : sous l'escalier, tu vas créer
+  des jolies arches élégantes pour faire des ponts ; tout ce qui passe au-dessus de l'eau, tu fais des jolies colonnades pour tenir le pont ; et sur chaque
+  pont, de chaque côté, des barrières en colonnade, toujours les mêmes »** ; **« il peut pas y avoir de toutes petites barrières… à chaque fois qu'il y a une
+  barrière, il faut que ça soit tout le long de l'escalier jusqu'à la prochaine jonction »** ; « ok, fais-moi ça ».
+- **Fait (`build.py`, « LES BALUSTRADES AU BORD DU VIDE »)** :
+  - **posées sur le chemin** : la balustrade est maintenant SUR le bord du chemin ou de l'escalier (`vl_ = W / 2 - 0.45`), son socle sur les marches ; plus rien
+    ne descend jusqu'au sol (avant, son socle et ses piliers descendaient jusqu'à 5 m plus bas) ;
+  - **tout du long** : dès qu'un bout du bord donne sur le vide, la balustrade court sur tout ce côté du chemin, jusqu'à la prochaine jonction (`barr` : un autre
+    chemin, une place, un pont, un étal, une maison, à 80 cm du bout du chemin) ; rien de moins de 3 m ;
+  - **les ponts** (`arcade`) : sous chaque passage au-dessus du canal ou d'un ruisseau, des arches en plein cintre (moins hautes s'il n'y a pas la place)
+    entre des piles ; une pile au milieu de l'eau = des colonnes de marbre à base et chapiteau (deux, trois si le chemin est large) sous une imposte ; sur la
+    berge, une pile pleine ; sous la place ronde du kiosque, 16 colonnes en cercle et une poutre de marbre ; **sur chaque pont, une balustrade de chaque côté**
+    (les vieux parapets pleins au-dessus des ruisseaux sont enlevés) ;
+  - **105 tronçons de balustrade (77 au bord du vide, 28 sur les ponts), 704 m ; 107 bornes devenues piliers ; 15 arches, 24 colonnes sous les ponts.**
+- **Vérifié** : 61 chemins, tout dans les règles sauf l'escalier du temple (à part) ; rien en travers ; 60 chemins d'entrée, tous bons ; vue des combats
+  identique au pixel près. Images : `essais-peinture/Ponts a arches et balustrades - vues.jpg`.
+- **Franchement** : sous le grand pont du canal, comme le chemin passe en biais au-dessus de l'eau, les colonnes font une longue rangée dans le canal (on dirait
+  un aqueduc) ; les balustrades posées sur le bord rétrécissent un peu le chemin (18 cm de chaque côté).
+
+## Les balustrades toujours au bord de l'escalier, jamais derrière un parterre (11 décembre, 11 h 22 → 11 h 30)
 - **Romain (11 h 22)** : **« nouvelle règle pour les petites rambardes en colonnade : il faut qu'elles soient toujours au bord d'un escalier et pas derrière une
   jardinière… vraiment toujours collées à un escalier, sur le bord d'un escalier. Et la jardinière, elle est derrière les colonnes. Il faut jamais qu'elle
   soit derrière un petit parterre. Donc tu me modifies toutes celles qui sont derrière un parterre, tu les enlèves et tu les remets devant le parterre, contre

@@ -2,6 +2,11 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**11 décembre, 11 h 50 — LA VILLE D'EN BAS : BALUSTRADES SUR LES ESCALIERS, TOUT DU LONG ; PONTS À ARCHES ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Balustrades posées sur les escaliers… ponts à arches », à lire en premier).**
+- **Règles de Romain (11 h 36)** : une balustrade est posée sur l'escalier (jamais au sol) et va jusqu'à la prochaine jonction, jamais toute petite ; chaque pont a des arches dessous et une balustrade de chaque côté.
+- **Fait** : `tracer`, `arcade`, `barr`, colonnade sous la place du kiosque ; vieux parapets des ruisseaux enlevés. Vérifié : règles, vue des combats identique au pixel près.
+- **En attente de Romain** : les jardins suspendus (essai, pas dans la maquette) ; murets hauts des terrasses ; utilité des bâtiments.
+
 **11 décembre, 11 h 30 — LA VILLE D'EN BAS : BALUSTRADES TOUJOURS AU BORD DE L'ESCALIER ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les balustrades toujours au bord de l'escalier », à lire en premier).**
 - **Règle de Romain (11 h 22)** : une balustrade est toujours au bord d'un chemin ou d'un escalier, jamais derrière un parterre ; le parterre est derrière elle.
 - **Fait** : plus de balustrade au fond des parterres ; `ob_` (le vide est cherché derrière le parterre). Vérifié : règles, vue des combats identique au pixel près.
