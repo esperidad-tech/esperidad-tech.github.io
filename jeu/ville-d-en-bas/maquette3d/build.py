@@ -205,6 +205,13 @@ if JARDIN_THERMES:
 # 2 rivières, au bout du chemin, que ça mène à quelque chose… un petit truc joli » ; d'accord (13 h 06) pour une petite pointe en terrasse avec une fontaine et
 # une statue, des parterres et un banc, d'où on regarde les deux ruisseaux rejoindre le canal (« LA POINTE DES DEUX RUISSEAUX », plus bas).
 POINTE = True
+# L'HORLOGE DES DEUX ROUES À EAU — Romain, 11 décembre, 14 h 30 : « pour le clocher avec les moulins, on a eu une petite incompréhension. Moi je voulais le faire
+# derrière, là où il y a le bâtiment avec le moulin à eau… une sorte de petite zone un peu vide, une colline un peu vide… entre deux petites rivières… un bâtiment
+# un peu original avec une grosse horloge et de chaque côté 2 moulins à eau. Pas des moulins à vent. Mais ce que t'as fait là, tu peux le laisser, c'est joli » ;
+# (à la voix) « entre les 2 rivières… le petit chemin fait une sorte de U et derrière le U… une grande colline toute verte… vraiment rien dessus ». Le bâtiment
+# suit le ruisseau du sud, sur la colline entre les deux ruisseaux (à l'ouest de la boucle du jardin) : HE_O = son milieu, HE_TH = l'angle du ruisseau.
+HORLOGE_EAU = True
+HE_O, HE_TH = (211.2, 329.3), math.atan2(9.0, 76.0)
 # LE HANGAR DES GOLEMS SOUS LE PALAIS (« LE HANGAR DES GOLEMS SOUS LE PALAIS », plus bas) : la porte (HG_*), et la grotte sous le parvis (GROTTE_G)
 HANGAR_SOUS_PALAIS = True
 GROTTE_C, GROTTE_A, GROTTE_B = (345.0, 618.0), 76.0, 98.0          # 11 décembre, 14 h 20 (« la salle est toute petite… il me faut vraiment le triple ») : tout le dessous du parvis et
@@ -1323,6 +1330,9 @@ if GRANDS_PARTERRES:
     DECO_ZONE = np.zeros(PFX.shape, bool)                                 # le grand bassin du parc et la pointe des deux ruisseaux : réservés à leurs décors
     if BASSIN_LUXE: DECO_ZONE |= np.hypot((PFX - BP_C[0]) / (BP_A + 10.0), (PFY - BP_C[1]) / (BP_B + 10.0)) < 1.0
     if POINTE: DECO_ZONE |= (PFX > 300) & (PFX < 336) & (PFY > 316) & (PFY < 352)
+    if HORLOGE_EAU:
+        uu_ = (PFX - HE_O[0]) * math.cos(HE_TH) + (PFY - HE_O[1]) * math.sin(HE_TH); vv_ = -(PFX - HE_O[0]) * math.sin(HE_TH) + (PFY - HE_O[1]) * math.cos(HE_TH)
+        DECO_ZONE |= (np.abs(uu_) < 28.0) & (vv_ > -11.0) & (vv_ < 8.0)
     DECO_ZONE |= dist_poly([(404.0, 321.0), (430.0, 298.0)], PFX, PFY) < 5.5           # le chemin de la citerne
     if JARDIN_THERMES: DECO_ZONE |= (PFX > JT_X0 - 4) & (PFX < JT_X1 + 6) & (PFY > JT_Y0 - 4) & (PFY < JT_Y1 + 12)
     POCC |= DECO_ZONE
@@ -1734,6 +1744,103 @@ def porte(x, y, nx, ny, z, larg=5.0, haut=2.1):
     """une porte sur une façade : (x, y) = le milieu du seuil, (nx, ny) = vers dehors ; un cadre de marbre, un battant de bois sombre"""
     ang = math.atan2(ny, nx) + math.pi / 2
     B_MARB.box(x + nx * 0.3, y + ny * 0.3, larg + 2.2, 0.9, z, z + haut + 0.35, ang); B_PORTE.box(x + nx * 0.7, y + ny * 0.7, larg, 0.5, z, z + haut, ang)
+def arcades(B, xa, ya, xb, yb, z_sol, h_pile, n, ep=2.0, z_haut=None, z_bas=None, fond=None, plafond=True):
+    """UNE ARCADE (Romain, 11 décembre, 14 h 30, avec son image de référence : « des sortes de balustrades, comme des arcades… tout arcadé ») : n arches en plein
+    cintre de (xa, ya) à (xb, yb) (unités du plan), le sol à z_sol (m), des piliers de h_pile m jusqu'à la naissance des arches ; au-dessus, le mur plein (les
+    écoinçons) jusqu'à z_haut, et une corniche. ep : l'épaisseur (unités). z_bas : jusqu'où descendent les piliers. fond : une galerie derrière (côté gauche du
+    sens a → b), de cette profondeur (unités) : son sol, son mur du fond, et son plafond (plafond=False : à ciel ouvert). Rend (z de la corniche, angle)."""
+    L = math.hypot(xb - xa, yb - ya); ang = math.atan2(yb - ya, xb - xa); dx, dy = (xb - xa) / L, (yb - ya) / L; nx, ny = -dy, dx
+    b = L / n; pw = max(1.2, b * 0.2); r = (b - pw) / 2; zs = z_sol + h_pile; za = zs + r * SX
+    z_haut = za + 0.5 if z_haut is None else max(z_haut, za + 0.3); zb = z_sol - 0.5 if z_bas is None else z_bas
+    def Q(s, o, z): return (wx(xa + dx * s + nx * o), wy(ya + dy * s + ny * o), z)
+    for k in range(n + 1):                                                 # les piliers, leur chapiteau, leur base
+        s = k * b; cx, cy = xa + dx * s, ya + dy * s
+        B.box(cx, cy, pw, ep, zb, zs, ang); B.box(cx, cy, pw + 0.7, ep + 0.5, zs - 0.28, zs, ang); B.box(cx, cy, pw + 0.6, ep + 0.4, z_sol, z_sol + 0.25, ang)
+    NA = 10
+    for k in range(n):                                                     # le mur au-dessus de chaque arche (une face devant, une derrière) et le dessous de l'arche
+        s0, s1 = k * b + pw / 2, (k + 1) * b - pw / 2; sc = (s0 + s1) / 2
+        arc = [(sc + r * math.cos(math.pi - math.pi * j / NA), zs + r * SX * math.sin(math.pi - math.pi * j / NA)) for j in range(NA + 1)]
+        for o in (ep / 2, -ep / 2):                                         # (en triangles, depuis les coins du haut)
+            vs = [Q(s_, o, z_) for (s_, z_) in arc] + [Q(s0, o, z_haut), Q(sc, o, z_haut), Q(s1, o, z_haut)]
+            B._add(vs, [(11, j, j + 1) for j in range(5)] + [(11, 5, 12)] + [(13, j, j + 1) for j in range(5, 10)] + [(13, 12, 5)])
+        vs = []
+        for (s_, z_) in arc: vs += [Q(s_, ep / 2, z_), Q(s_, -ep / 2, z_)]
+        B._add(vs, [(2 * j, 2 * j + 2, 2 * j + 3, 2 * j + 1) for j in range(NA)])
+    mx, my = (xa + xb) / 2, (ya + yb) / 2
+    B.box(mx, my, L + 1.0, ep + 0.9, z_haut - 0.05, z_haut + 0.35, ang)    # la corniche
+    if fond:
+        fx, fy = mx + nx * (ep / 2 + fond / 2), my + ny * (ep / 2 + fond / 2)
+        B.box(fx, fy, L, fond, zb, z_sol, ang)                             # le sol de la galerie
+        B.box(mx + nx * (ep / 2 + fond + 0.5), my + ny * (ep / 2 + fond + 0.5), L, 1.0, zb, z_haut, ang)     # le mur du fond
+        if plafond: B.box(fx, fy, L, fond, z_haut - 0.35, z_haut, ang)
+    return z_haut + 0.35, ang
+B_NICHE = Batch("Arcades : le fond des arches (l'ombre)", mat("ombre des arcades", (0.15, 0.13, 0.11)), C_DEC)
+ARC_REF, ARC_H = 2.35, 2.72                     # les rangs d'arcades des murs : le niveau de départ et la hauteur d'un rang (= une volée du grand escalier)
+def mur_arcades(xa, ya, xb, yb, nx, ny, top, sol, baie=8.0, evite=None, d=0.8):
+    """LES ARCADES SUR LES MURS (Romain, 11 décembre, 14 h 30 : « des arcades qui s'empilent les unes sur les autres tout le long ») : sur la face d'un mur, de
+    (xa, ya) à (xb, yb), (nx, ny) vers dehors, des rangs d'arcades en relief (piliers, arches, fond d'ombre, un bandeau par rang), à des niveaux communs à
+    toute la ville (ARC_REF + k ARC_H) pour que les rangs se suivent d'un mur à l'autre. top(t), sol(t) : le haut du mur et le sol devant, t de 0 à 1."""
+    L = math.hypot(xb - xa, yb - ya)
+    if L < 5.0: return 0
+    nb = max(1, int(round(L / baie))); b = L / nb; dx, dy = (xb - xa) / L, (yb - ya) / L; ang = math.atan2(dy, dx); pw = 1.4; r = (b - pw) / 2; n_t = 0
+    def Q(s_, o_, z_): return (wx(xa + dx * s_ + nx * o_), wy(ya + dy * s_ + ny * o_), z_)
+    for i in range(nb):
+        ts = np.linspace(i / nb, (i + 1) / nb, 5); hi_b = min(top(t) for t in ts); lo_b = max(sol(t) for t in ts); lo_min = min(sol(t) for t in ts)
+        s0, s1 = i * b, (i + 1) * b; sc = (s0 + s1) / 2
+        if evite and evite(xa + dx * sc + nx * 1.5, ya + dy * sc + ny * 1.5): continue
+        k = int(math.ceil((lo_b - 1.0 - ARC_REF) / ARC_H)); premier = True
+        while ARC_REF + (k + 1) * ARC_H <= hi_b - 0.2:
+            zb = ARC_REF + k * ARC_H; zt = zb + ARC_H; zs = zt - 0.35 - r * SX - 0.15; k += 1
+            if zs - max(zb, lo_b) < 0.7: continue
+            if any(vu_combat(xa + dx * s_ + nx * d, ya + dy * s_ + ny * d, z_, 0.02) for s_ in (s0, sc, s1) for z_ in (max(zb, lo_b), zs, zt)): continue    # (l'image des combats ne change pas)
+            zpb = min(zb, lo_min - 0.3) if premier else zb; premier = False
+            for s_ in (s0, s1):                                            # les piliers (partagés avec la baie voisine), leur chapiteau
+                px_, py_ = xa + dx * s_ + nx * (d + 0.2) / 2, ya + dy * s_ + ny * (d + 0.2) / 2
+                B_MARB.box(px_, py_, pw, d + 0.2, zpb, zs, ang); B_MARB.box(px_ + nx * 0.1, py_ + ny * 0.1, pw + 0.5, d + 0.4, zs - 0.22, zs, ang)
+            arc = [(sc + r * math.cos(math.pi - math.pi * j / 10), zs + r * SX * math.sin(math.pi - math.pi * j / 10)) for j in range(11)]
+            vs = [Q(s_, d, z_) for (s_, z_) in arc] + [Q(s0 + pw / 2, d, zt - 0.35), Q(sc, d, zt - 0.35), Q(s1 - pw / 2, d, zt - 0.35)]      # le mur au-dessus de l'arche :
+            B_MARB._add(vs, [(11, j, j + 1) for j in range(5)] + [(11, 5, 12)] + [(13, j, j + 1) for j in range(5, 10)] + [(13, 12, 5)])        # en triangles, depuis ses coins
+            vs = []
+            for (s_, z_) in arc: vs += [Q(s_, d, z_), Q(s_, 0.2, z_)]
+            B_MARB._add(vs, [(2 * j, 2 * j + 2, 2 * j + 3, 2 * j + 1) for j in range(10)])        # le dessous de l'arche
+            nb_x_, nb_y_ = xa + dx * sc + nx * 0.3, ya + dy * sc + ny * 0.3                      # le fond de l'arche, dans l'ombre : un panneau et son demi-rond
+            B_NICHE.box(nb_x_, nb_y_, 2 * r + 0.1, 0.2, max(zb, lo_min - 0.3), zs + 0.02, ang)
+            vs = [Q(sc, 0.38, zs)] + [Q(s_, 0.38, z_) for (s_, z_) in arc]; B_NICHE._add(vs, [(0, j + 1, j + 2) for j in range(10)])
+            mx_, my_ = xa + dx * sc + nx * (d + 0.5) / 2, ya + dy * sc + ny * (d + 0.5) / 2
+            B_MARB.box(mx_, my_, b + 0.02, d + 0.5, zt - 0.35, zt, ang); n_t += 1        # le bandeau du rang
+    return n_t
+def roue_a_eau(name, x, y, zc, R, ang_axe, larg, mat, coll):
+    """une roue à eau : (x, y) le milieu (unités du plan), zc la hauteur de l'axe, R le rayon et larg la largeur (m), ang_axe : la direction de l'axe (plan)"""
+    ea = Vector((math.cos(ang_axe), -math.sin(ang_axe), 0.0)); eh = Vector((-math.sin(ang_axe), -math.cos(ang_axe), 0.0)); ez = Vector((0.0, 0.0, 1.0))
+    C = Vector((wx(x), wy(y), zc)); vs, fs = [], []
+    def boite(phi, p0, p1, q, t0, t1):                                    # une planche : de p0 à p1 le long du rayon d'angle phi, épaisseur q, de t0 à t1 le long de l'axe
+        er = eh * math.cos(phi) + ez * math.sin(phi); et = -eh * math.sin(phi) + ez * math.cos(phi); b = len(vs)
+        for (pp, qq, tt) in ((p0, -q, t0), (p1, -q, t0), (p1, q, t0), (p0, q, t0), (p0, -q, t1), (p1, -q, t1), (p1, q, t1), (p0, q, t1)):
+            vs.append(tuple(C + er * pp + et * qq + ea * tt))
+        fs.extend([(b, b + 1, b + 2, b + 3), (b + 7, b + 6, b + 5, b + 4), (b, b + 4, b + 5, b + 1), (b + 1, b + 5, b + 6, b + 2), (b + 2, b + 6, b + 7, b + 3), (b + 3, b + 7, b + 4, b)])
+    NJ = 28
+    for side in (-1, 1):                                                   # les deux jantes et leurs rayons
+        t0, t1 = side * larg / 2 - 0.06, side * larg / 2 + 0.06
+        for k in range(NJ):
+            a0 = 2 * math.pi * k / NJ; L_ = 2 * R * math.sin(math.pi / NJ) / 2 + 0.02
+            er_ = (a0 + math.pi / NJ); boite(er_, R - 0.16, R, L_, t0, t1)
+        for k in range(8): boite(2 * math.pi * k / 8 + 0.2, 0.15, R - 0.1, 0.05, t0, t1)
+    for k in range(16): boite(2 * math.pi * k / 16, R - 0.5, R + 0.08, 0.035, -larg / 2, larg / 2)      # les aubes
+    boite(0.0, -0.18, 0.18, 0.18, -larg / 2 - 0.5, larg / 2 + 0.5)        # l'axe
+    me = bpy.data.meshes.new(name); me.from_pydata(vs, [], fs); me.update(); me.materials.append(mat)
+    o = bpy.data.objects.new(name, me); coll.objects.link(o); return o
+def engrenage(xf, yf, nx, ny, zc, R, nom, dents=14, coll=None):
+    """une grande roue dentée dorée, posée à plat sur une façade : (xf, yf) le pied du mur, (nx, ny) vers dehors ; R en unités du plan"""
+    px_, py_ = -ny, nx; vs = [(wx(xf + nx * 0.25), wy(yf + ny * 0.25), zc)]
+    for k in range(dents * 4):
+        a = 2 * math.pi * k / (dents * 4); rr = R if (k % 4) in (1, 2) else R - 0.9
+        vs.append((wx(xf + nx * 0.25 + px_ * rr * math.cos(a)), wy(yf + ny * 0.25 + py_ * rr * math.cos(a)), zc + rr * math.sin(a) * SX))
+    n_ = dents * 4; fs = [(0, 1 + k, 1 + (k + 1) % n_) for k in range(n_)]
+    b = len(vs)
+    for k in range(16):
+        a = 2 * math.pi * k / 16; vs.append((wx(xf + nx * 0.35 + px_ * R * 0.35 * math.cos(a)), wy(yf + ny * 0.35 + py_ * R * 0.35 * math.cos(a)), zc + R * 0.35 * math.sin(a) * SX))
+    fs.append(tuple(range(b, b + 16)))
+    add_mesh(nom, vs, fs, M['gold'], coll or C_DEC)
 B_ETAG = Batch('Etages et tourelles des maisons', M['propre'], C_MAI)
 B_WALK = Batch('Allees et escaliers', M['voie'], C_CHE)
 B_PONT = Batch('Ponts et parapets', M['temple'], C_CHE)
@@ -2108,6 +2215,7 @@ if GRAND_ESCALIER:
     B_GEMUR = Batch('Grand escalier : murs (petits jardins en espalier)', M['espalier'], C_CHE)
     JARDINIERES_ESCALIER = False      # essayé : des rangs de jardinières blanches sur les murs, ça écrasait l'escalier ; le vert foncé dit déjà « petits jardins »
     nm = nmur = njar = 0
+    MURS_ARCADES = True; GE_MURS = {}; ARC_REF, ARC_H = GE_H0, GE_F       # les rangs d'arcades : alignés sur les paliers du grand escalier
     for e in GE:
         kind, x0, y0, x1, y1 = e[:5]
         if kind == 'palier':
@@ -2154,8 +2262,23 @@ if GRAND_ESCALIER:
                 else:
                     xa, xb = sorted((mx, mx + sg * nx * 0.8)); B_GEMUR.rect(xa, ay + (by - ay) * t0, xb, ay + (by - ay) * t1, lo - 0.4, hi - 0.02)
                 nmur += 1; jar += L / n
+                if MURS_ARCADES and sg > 0 and hi - lo > 2.2: GE_MURS.setdefault((x0, y0, x1, y1, nx, ny), []).append((k, n, t0, t1, mx + nx * 0.8, my + ny * 0.8, lo, hi))
                 if JARDINIERES_ESCALIER and hi - lo > 3.0 and jar >= 9.0 and sg > 0:      # des jardinières sur les grands murs (côté bas = dehors)
                     jar = 0.0; njar += ge_jardinieres(mx + nx * 0.8, my + ny * 0.8, nx, ny, hi, lo, quoi == 'escalier')
+    n_arc_ = 0
+    for (x0, y0, x1, y1, nx, ny), segs_ in GE_MURS.items():             # les arcades sur les grands murs du dehors : par morceaux qui se suivent
+        segs_.sort(); runs_ = [[segs_[0]]]
+        for q_ in segs_[1:]:
+            if q_[0] == runs_[-1][-1][0] + 1: runs_[-1].append(q_)
+            else: runs_.append([q_])
+        for run_ in runs_:
+            if len(run_) < 4: continue
+            P0 = (run_[0][4] - (x1 - x0) * (run_[0][3] - run_[0][2]) / 2, run_[0][5] - (y1 - y0) * (run_[0][3] - run_[0][2]) / 2)
+            P1 = (run_[-1][4] + (x1 - x0) * (run_[-1][3] - run_[-1][2]) / 2, run_[-1][5] + (y1 - y0) * (run_[-1][3] - run_[-1][2]) / 2)
+            def seg_(t, run_=run_): return run_[min(len(run_) - 1, int(t * len(run_)))]
+            def pres_porte(x, y): return HANGAR_SOUS_PALAIS and abs(x - HG_X) < HG_R + 4.5 and abs(y - HG_Y) < 4.0
+            n_arc_ += mur_arcades(P0[0], P0[1], P1[0], P1[1], nx, ny, lambda t, f=seg_: f(t)[7] - 0.02, lambda t, f=seg_: f(t)[6], evite=pres_porte)
+    print('grand escalier : les arcades des murs,', n_arc_, 'arches')
     # le jardin du haut (entre la rampe 2 et le parvis, à l'ouest de l'arrivée) : une haie basse, sous la balustrade (rien qui dépasse dans l'image des combats)
     B_BUSH.rect(286, 497, 338, 506.5, GE_HP - 0.9, GE_HP - 0.55)
     # règle 9 : une entrée à chaque bâtiment du trajet — le four à pain du marché (la halle est ouverte)
@@ -2861,29 +2984,48 @@ for k, (x0, y0, x1, y1) in enumerate(((408, 624, 427, 644), (432, 544, 444, 554)
     B_MARB.rect(x0, y0, x1, y1, zs2, zs2 + 0.4); B_MASS.rect(x0 + 0.7, y0 + 0.7, x1 - 0.7, y1 - 0.7, zs2 + 0.4, zs2 + 0.7)
     if y1 - y0 > 8: (ARBRES and (B_TRNK.cyl((x0 + x1) / 2, (y0 + y1) / 2, 0.45, zs2 + 0.4, zs2 + 1.8, 6), B_BUSH.blob((x0 + x1) / 2, (y0 + y1) / 2, zs2 + 2.5, 0.95)))
 # les murs de la colline du temple : des petits jardins creusés dans le mur, en rangs décalés (rien de nu)
-def wall_garden(x, y, nx, ny, z_top):
-    """(nx, ny) = vers l'extérieur du mur. On descend tant qu'on est au-dessus du sol."""
-    ang = math.atan2(ny, nx) + math.pi / 2; g = hz(x + nx * 4.0, y + ny * 4.0); r_ = 0
+def wall_garden(x, y, nx, ny, z_top, vus_seulement=False):
+    """(nx, ny) = vers l'extérieur du mur. On descend tant qu'on est au-dessus du sol. vus_seulement : seulement ceux qui se voient sur l'image des combats"""
+    ang = math.atan2(ny, nx) + math.pi / 2; g = hz(x + nx * 4.0, y + ny * 4.0); r_ = 0; n_ = 0
     while z_top - 1.0 - 1.5 * r_ - 0.6 > g + 0.4 and r_ < 14:
         zt = z_top - 1.0 - 1.5 * r_; off = 2.0 if r_ % 2 else -2.0
         px, py = x + nx * 0.9 - ny * off, y + ny * 0.9 + nx * off
+        if vus_seulement and not any(vu_combat(px + ex_, py + ey_, z_, 0.03) for ex_ in (-3.2, 0.0, 3.2) for ey_ in (-3.2, 0.0, 3.2) for z_ in (zt - 0.6, zt + 0.6)): r_ += 1; continue
+        n_ += 1
         B_MARB.box(px, py, 6.0, 2.6, zt - 0.6, zt, ang); B_BUSH.box(px, py, 5.2, 2.0, zt, zt + 0.4, ang)
         if r_ % 2 == 0: B_MASS.box(px, py, 3.0, 1.4, zt + 0.4, zt + 0.6, ang)
         r_ += 1
-    return r_
+    return n_
 nwg = 0
-for x in range(290, 402, 8):
+MURS_ARCADES_TEMPLE = True          # 11 décembre, 14 h 30 : Romain, « des sortes de jardinières horribles… tu pourrais les enlever et mettre des arcades qui s'empilent »
+if MURS_ARCADES_TEMPLE:
+    def sol_mur_(x, y):
+        g_ = hz(x, y); s_ = ge_sol(x, y) if GRAND_ESCALIER else None; return g_ if s_ is None else max(g_, s_)
+    def mur_(xa, ya, xb, yb, nx, ny, z_top):
+        def sol_(t): x_, y_ = xa + (xb - xa) * t, ya + (yb - ya) * t; return sol_mur_(x_ + nx * 4.0, y_ + ny * 4.0)
+        return mur_arcades(xa, ya, xb, yb, nx, ny, lambda t: z_top, sol_, evite=lambda x, y: near_path(x, y, 3.5))
+    # (les deux petits murs de chaque côté du parvis, x = 285 et x = 405, gardent leurs petits jardins : ils sont au bas de l'image des combats)
+    for (xa, ya, xb, yb, nx, ny, zt_) in ((285, 518, 250, 518, 0, -1, zs2), (462, 540, 405, 540, 0, -1, zs2),
+                                          (405, 705, 462, 705, 0, 1, zs2), (462, 705, 462, 540, 1, 0, zs2), (285, 703, 405, 703, 0, 1, zsd)):
+        nwg += mur_(xa, ya, xb, yb, nx, ny, zt_)
+    print('les murs de la colline du temple : des arcades,', nwg, 'arches (a la place des petits jardins)')
+    n_vus_ = 0                                                             # les petits jardins qui se voient sur l'image des combats restent (elle ne change pas)
+    for x in range(255, 284, 8): n_vus_ += wall_garden(x, 518, 0, -1, zs2, vus_seulement=True)
+    for x in range(410, 460, 8):
+        if not near_path(x, 539, 7.5): n_vus_ += wall_garden(x, 540, 0, -1, zs2, vus_seulement=True)
+    print('   (gardes, parce qu ils se voient sur l image des combats :', n_vus_, 'petits jardins)')
+for x in range(290, 402, 8) if not MURS_ARCADES_TEMPLE else []:
     if not near_path(x, 506, 7.5): nwg += wall_garden(x, 507, 0, -1, zc)                 # le grand mur nord du parvis
 for y in range(512, 518, 8): nwg += wall_garden(285, y, -1, 0, zc)
 for y in range(512, 538, 8):
     if not near_path(406, y, 7.5): nwg += wall_garden(405, y, 1, 0, zc)
-for x in range(255, 284, 8): nwg += wall_garden(x, 518, 0, -1, zs2)      # la terrasse ouest : son mur nord (à l'ouest et au sud, plus de mur : la pente douce)
-for x in range(410, 460, 8):
+for x in (range(255, 284, 8) if not MURS_ARCADES_TEMPLE else []): nwg += wall_garden(x, 518, 0, -1, zs2)      # la terrasse ouest : son mur nord (à l'ouest et au sud, plus de mur : la pente douce)
+for x in (range(410, 460, 8) if not MURS_ARCADES_TEMPLE else []):
     if not near_path(x, 539, 7.5): nwg += wall_garden(x, 540, 0, -1, zs2)                 # la terrasse est : nord (côté cratère)
     nwg += wall_garden(x, 705, 0, 1, zs2)
-for y in range(545, 705, 8):
+for y in (range(545, 705, 8) if not MURS_ARCADES_TEMPLE else []):
     if not near_path(463, y, 7.5): nwg += wall_garden(462, y, 1, 0, zs2)
-for x in range(290, 402, 8): nwg += wall_garden(x, 703, 0, 1, zsd)                        # derrière le temple
+for x in (range(290, 402, 8) if not MURS_ARCADES_TEMPLE else []): nwg += wall_garden(x, 703, 0, 1, zsd)                        # derrière le temple
 print('petits jardins dans les murs du temple :', nwg)
 for x in range(290, 404, 9):                                              # au pied du mur, derrière le temple
     if near_path(x, 708, 9): continue
@@ -3955,6 +4097,55 @@ if JARDINS_PARTOUT:
             print('la pointe des deux ruisseaux : un rectangle de', L_, 'sur', 2 * H_, 'unites, tourne de', round(math.degrees(th_), 1), 'degres, et sa pointe de', T_,
                   '; a', round(zpt_, 2), 'm ;', n_prt_, 'parterres')
         else: print('ATTENTION : la pointe des deux ruisseaux n a pas la place', len(mids_))
+    # ---------- L'HORLOGE DES DEUX ROUES À EAU (Romain, 11 décembre, 14 h 30 — voir HORLOGE_EAU, au début) : sur la colline entre les deux ruisseaux, le long
+    # du ruisseau du sud. Au milieu, une tour carrée à grosse horloge (un cadran au nord, un au sud), deux grandes roues dentées dorées à l'est et à l'ouest,
+    # un clocheton à dôme ; de chaque côté une aile basse à arcades, puis un moulin : une maison à toit d'ardoise, et sa grande roue à eau dans le ruisseau.
+    if HORLOGE_EAU:
+        ce_, se_ = math.cos(HE_TH), math.sin(HE_TH)
+        def HP(u, v): return HE_O[0] + u * ce_ - v * se_, HE_O[1] + u * se_ + v * ce_
+        def sol_min_max(u0, v0, u1, v1):
+            zs_ = [h1(*HP(u_, v_)) for u_ in np.linspace(u0, u1, 5) for v_ in np.linspace(v0, v1, 4)]; return min(zs_), max(zs_)
+        def eau_ici(x, y):                                                # le niveau de l'eau du ruisseau le plus proche
+            best_ = (1e9, None)
+            for ob_ in bpy.data.objects:
+                if not ob_.name.startswith('Ruisseau') or ob_.type != 'MESH': continue
+                for v_ in ob_.data.vertices:
+                    d_ = math.hypot(v_.co.x / SX + CX - x, CY - v_.co.y / SX - y)
+                    if d_ < best_[0]: best_ = (d_, v_.co.z)
+            return best_[1]
+        def bloc(nom, u0, v0, u1, v1, z0, z1, mat_):
+            cx_, cy_ = HP((u0 + u1) / 2, (v0 + v1) / 2); box(nom, cx_, cy_, u1 - u0, v1 - v0, z0, z1, HE_TH, mat_, C_BAT)
+        # la tour de l'horloge
+        lo_t, hi_t = sol_min_max(-8, -8, 8, 6); zt_ = hi_t; zT_ = zt_ + 8.0
+        bloc("L horloge des deux roues : la tour", -8, -8, 8, 6, lo_t - 0.8, zT_, M['bat'])
+        bloc("L horloge des deux roues : la tour, corniche", -9, -9, 9, 7, zT_, zT_ + 0.6, M['temple'])
+        for (u_, v_) in ((-7.5, -7.5), (7.5, -7.5), (-7.5, 5.5), (7.5, 5.5)): B_MARB.cyl(*HP(u_, v_), 0.9, zT_ + 0.6, zT_ + 2.6, 8)
+        bloc("L horloge des deux roues : le clocheton, corniche", -8.5, -8.5, 8.5, 6.5, zT_ + 2.6, zT_ + 3.1, M['temple']); dome_on(*HP(0, -1), 6.0, zT_ + 3.1)
+        bloc("L horloge des deux roues : la tour, bandeau", -8.4, -8.4, 8.4, 6.4, zt_ + 3.6, zt_ + 3.95, M['temple'])
+        zc_ = zt_ + 5.7
+        cadran(*HP(0, -8), se_, -ce_, zc_, 5.6, "L horloge des deux roues : l horloge nord")
+        cadran(*HP(0, 6), -se_, ce_, zc_, 5.6, "L horloge des deux roues : l horloge sud")
+        engrenage(*HP(8, -1), ce_, se_, zc_ + 0.2, 4.6, "L horloge des deux roues : la roue dentee est")
+        engrenage(*HP(-8, -1), -ce_, -se_, zc_ + 0.2, 4.6, "L horloge des deux roues : la roue dentee ouest")
+        porte(*HP(0, -8), se_, -ce_, h1(*HP(0, -9)), larg=4.4, haut=2.4)
+        # les deux ailes à arcades et les deux moulins
+        for sg_ in (-1, 1):
+            nom_ = 'est' if sg_ > 0 else 'ouest'; ua_, ub_ = sorted((sg_ * 8.0, sg_ * 13.0)); um0_, um1_ = sorted((sg_ * 13.0, sg_ * 26.0))
+            lo_a, hi_a = sol_min_max(ua_, -5, ub_, 5); lo_m, hi_m = sol_min_max(um0_, -7, um1_, 6)
+            za_ = max(hi_a, min(zt_, hi_m)) ; bloc(f"L horloge des deux roues : l aile {nom_}", ua_, -5, ub_, 0.5, lo_a - 0.8, za_ + 3.0, M['bat'])
+            xa_, ya_ = HP(ub_ if sg_ < 0 else ua_, 4.5); xb_, yb_ = HP(ua_ if sg_ < 0 else ub_, 4.5)
+            if sg_ > 0: xa_, ya_, xb_, yb_ = xb_, yb_, xa_, ya_
+            arcades(B_MARB, xa_, ya_, xb_, yb_, za_, 1.5, 1, ep=1.6, z_haut=za_ + 3.0, z_bas=lo_a - 0.8, fond=3.3)
+            B_ARD.prism(*HP((ua_ + ub_) / 2, -0.25), ub_ - ua_ + 0.4, 11.5, za_ + 3.35, 1.0, HE_TH)
+            zm_ = hi_m + 4.0
+            bloc(f"L horloge des deux roues : le moulin {nom_}", um0_, -7, um1_, 6, lo_m - 0.8, zm_, M['bat'])
+            B_ARD.prism(*HP((um0_ + um1_) / 2, -0.5), 15.0, um1_ - um0_ + 1.4, zm_, 2.0, HE_TH + math.pi / 2)
+            xw_, yw_ = HP(sg_ * 19.5, 9.0); ze_ = eau_ici(xw_, yw_); ze_ = h1(xw_, yw_) if ze_ is None else ze_; Rr_ = 1.4
+            roue_a_eau(f"L horloge des deux roues : la roue a eau {nom_}", xw_, yw_, ze_ + Rr_ - 0.45, Rr_, HE_TH + math.pi / 2, 0.85, M['bois'], C_BAT)
+            B_MARB.box(*HP(sg_ * 19.5, 6.4), 3.0, 1.0, ze_ + Rr_ - 0.85, ze_ + Rr_ - 0.05, HE_TH)          # le palier de l'axe, contre le mur
+            print(f"l horloge des deux roues : le moulin {nom_}, sol", round(lo_m, 2), '-', round(hi_m, 2), "m, l'eau a", round(ze_, 2), 'm')
+        porte(*HP(26, 0), ce_, se_, h1(*HP(27.5, 0)), larg=3.6, haut=2.2)
+        print("l horloge des deux roues : la tour de", round(lo_t, 2), 'a', round(zT_ + 3.1 + 6.0 * SX + 2.2, 1), 'm ; le cadran a', round(zc_, 1), 'm')
     for k_, sg_ in MAISON_COL.items():                                                   # la colonnade est-elle bien là où on l'avait prévue ?
         if MAISON_SGN.get(k_) != sg_: print('ATTENTION : maison', k_, 'colonnade', sg_, 'prevue', MAISON_SGN.get(k_))
     for k_, sg_ in MAISON_SGN.items():

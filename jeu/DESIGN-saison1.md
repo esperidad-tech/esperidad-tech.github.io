@@ -10124,6 +10124,10 @@ lance tout de suite »]**
   enlevée pour y aller, des deux côtés de l'escalier** ; (4) **l'observatoire : la montagne moins haute, une rangée d'arcades** ; (5) **le grand lac à droite
   du palais, bordé d'arcades**. Puis les couleurs codes. [Claude] annoncé dans cet ordre, un à la fois. **Pour l'histoire : le cratère n'est plus dans la
   maquette — ce qu'il racontait est à retrouver.**
+  **Puis (15 h 26 – 16 h 37)** : [Romain] **« allez, au travail… lance toute cette liste »** → (1) **l'horloge des deux roues à eau** sur la colline entre les
+  deux ruisseaux : une tour à grosse horloge et deux roues dentées dorées, deux ailes à arcade, deux moulins dont les roues tournent dans le ruisseau ;
+  (2) **les arcades de la grande falaise** : sur les grands murs du grand escalier et sur ceux de la colline du temple, des rangs d'arcades empilés, à la même
+  hauteur partout (un rang = une volée de l'escalier) ; les petits jardins accrochés aux murs enlevés, sauf ceux qui se voient sur l'image des combats.
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

@@ -89,7 +89,28 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Le hangar des golems agrandi ; les cristaux des deux piliers ; la bouche de la cascade ; le chemin de la citerne (11 décembre, 14 h 17 → 14 h 58) — À LIRE EN PREMIER
+## L'horloge des deux roues à eau ; les arcades de la grande falaise (11 décembre, 15 h 26 → 16 h 37) — À LIRE EN PREMIER
+- **Romain (à la voix, 15 h 26)** : **« allez, au travail alors. Si tu as des questions, n'hésite pas, et vas-y, lance toute cette liste »** (la liste de 14 h 30 –
+  14 h 34, plus bas). Fait ici les points 1 et 2 ; les points 3, 4, 5 et les couleurs codes suivent, dans cet ordre.
+- **Fait (`build.py`)** :
+  - **« L'HORLOGE DES DEUX ROUES À EAU »** (`HORLOGE_EAU`, `HE_O`, `HE_TH`) : sur la colline vide entre les deux ruisseaux, à l'ouest de la boucle du jardin
+    (« derrière le U »), le long du ruisseau du sud : au milieu **une tour carrée à grosse horloge** (un cadran au nord, un au sud), **deux grandes roues
+    dentées dorées** à l'est et à l'ouest, un clocheton à dôme ; de chaque côté **une petite aile à arcade**, puis **un moulin** (une maison à toit d'ardoise)
+    avec **sa grande roue à eau dans le ruisseau** (3 m de diamètre, aubes, rayons, axe). La porte du moulin de l'est donne sur la boucle du jardin. La place
+    est réservée (`DECO_ZONE`). L'atelier à l'horloge et aux moulins à vent reste (« c'est joli »).
+  - **Trois outils pour toutes les arcades à venir** : `arcades()` (une arcade libre, avec ou sans galerie derrière), `mur_arcades()` (des rangs d'arcades en
+    relief sur un mur), `roue_a_eau()` et `engrenage()`.
+  - **« LES ARCADES SUR LES MURS »** : **sur les grands murs du grand escalier** (`MURS_ARCADES`, `GE_MURS`) et **sur les murs de la colline du temple**
+    (`MURS_ARCADES_TEMPLE` : la terrasse ouest, la terrasse est au nord, au sud et à l'est, derrière le temple), **des rangs d'arcades empilés** : piliers à
+    chapiteau, arches en plein cintre, le fond de chaque arche dans l'ombre, un bandeau par rang. **Les rangs sont à la même hauteur partout (un rang = une
+    volée du grand escalier, 2,72 m)** : ils se suivent d'un mur à l'autre, et l'escalier les longe (l'escalier de l'est passe devant eux). **Les petits jardins
+    accrochés aux murs (les « jardinières ») sont enlevés**, sauf **20 qui se voient sur les bords de l'image des combats** (les murs nord des deux terrasses,
+    et les deux petits murs de chaque côté du parvis) : l'image ne doit pas changer, ils restent, et aucune arcade ne s'y voit. 154 arches.
+- **Vérifié** : 61 chemins, tout dans les règles sauf l'escalier du temple (à part) ; **vue des combats identique au pixel près**. Images :
+  `essais-peinture/Horloge des deux roues et arcades de la falaise - vues.jpg`.
+- **À dire à Romain** : les 20 petits jardins gardés (sur les bords de l'image des combats) : s'il les veut partis aussi, l'image des combats changera.
+
+## Le hangar des golems agrandi ; les cristaux des deux piliers ; la bouche de la cascade ; le chemin de la citerne (11 décembre, 14 h 17 → 14 h 58)
 - **Romain (à la voix)** :
   - 14 h 20 : **« pour le hangar sous le palais d'Elyra… la salle est toute petite et il n'y a pas assez de golems, et il me faut vraiment le triple de ça. Et
     l'échelle aussi des golems : les gros, ils sont 10 fois plus hauts normalement »** ;
