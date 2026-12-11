@@ -89,7 +89,35 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Les jardins partout (11 décembre, vers 4 h 25) — À LIRE EN PREMIER
+## Les bornes à cristal et les terrasses (11 décembre, 8 h 17 → 8 h 50) — À LIRE EN PREMIER
+- **Romain, à la voix** : (8 h 17) **« au bord de tes routes… on va établir la règle que tu vas mettre un petit pylône avec un joli cristal, un peu comme sur la
+  photo de référence… un petit piquet le long des routes, tous les 5 mètres »** ; (8 h 19) **« tu n'as qu'à mettre des petits ronds de toutes les couleurs »**
+  (pour les fleurs), structurer toutes les zones vides en terrasses avec des petits murets ; **« pour pas que tu mettes des terrasses n'importe comment, n'importe
+  où, peut-être qu'il faut établir quelques règles »** ; (8 h 22) **« OK, vas-y, fais avec ces règles, on verra bien »**. Règles validées à la voix : terrasses
+  à niveau qui suivent la pente ; environ 1 m de haut entre deux, au moins 2 à 3 m de profondeur ; murets tous pareils, alignés sur le chemin ou les maisons ;
+  jamais en travers d'un chemin ou d'une porte ; fleurs en bandes, une couleur par terrasse, pas au hasard ; pas de terrasses sur les pentes trop raides.
+- **Les bornes (`build.py`, « LES BORNES À CRISTAL », dans « LES JARDINS PARTOUT »)** : comme sur son image de référence (`reference-style-romain.jpg`) : un
+  pilier carré de marbre blanc (socle, fût, chapiteau, 1,07 m) et un cristal ambre lumineux à six pans, en pointe (55 cm). Des deux côtés de chaque chemin et
+  escalier, face à face, tous les 5 m ; pas sur les ponts ni les places ; pas à moins de 2,4 m d'une borne d'un autre chemin. **202 bornes.** La lavande
+  s'interrompt à leur pied.
+- **Les terrasses (`build.py`, « LES TERRASSES », juste avant la scène ; murets et fleurs dans « LES JARDINS PARTOUT », règle 8)** : chaque bout de terrain libre
+  appartient au chemin le plus proche ; il est découpé en cases alignées sur ce chemin : des bandes de 2 m parallèles au chemin (`TER_PROF`), coupées en tronçons
+  de 3,2 m au plus le long du chemin (`TER_SEG`, et un nouveau tronçon chaque fois que le chemin a monté de 1 m). Chaque case est mise à niveau, à un nombre
+  entier de mètres (`TER_PAS`) : deux terrasses voisines sont au même niveau ou à 1 m l'une de l'autre, et entre elles, **un muret de pierre claire, toujours le
+  même** (44 cm d'épaisseur, une couvertine à 20 cm au-dessus de la terrasse du haut), parallèle ou perpendiculaire au chemin. **Les fleurs** : sur chaque
+  terrasse, deux bandes de petits ronds parallèles au chemin (deux rangs en quinconce chacune), **toute la terrasse d'une seule couleur** (rouge, jaune, bleu,
+  blanc, orange, rose, violet : la couleur suit la bande et le tronçon, deux terrasses voisines n'ont jamais la même). Pas de terrasse : sur les chemins et leur
+  bord, les places, les maisons et leur devant, l'eau, le jardin du moulin, ce que voit l'image des combats ; ni là où il faudrait creuser ou remblayer de plus
+  de 1,3 m (trop raide, règle 6) ; ni en petit groupe isolé (moins de 24 m²). Les massifs jaunes et les rangées de buissons ne vont plus sur les terrasses.
+- **Vérifié** : 61 chemins, 51 arrêts, tout dans les règles sauf l'escalier du temple (à part) ; rien en travers ; 60 chemins d'entrée, tous bons ; la vue de la
+  caméra des combats n'a pas changé d'un pixel. Compte : 202 bornes, 836 morceaux de muret, ~2 150 petits ronds de fleurs. Le .glb fait 35 Mo.
+  Images : `essais-peinture/Bornes a cristal et terrasses - vues.jpg`.
+- **Franchement** : avec ces règles, **seulement un cinquième environ du terrain libre devient des terrasses** (729 m² sur 4 377 m²) : la ville est en pente
+  presque partout, et sur les pentes plus raides que 27° une terrasse de 2 m de profondeur demanderait plus de 1 m de muret (règle 6 : on n'y touche pas, elles
+  gardent leurs rangées de buissons). Là où les terrasses sont petites, des murets ressortent comme des dalles plantées dans la pente : pas beau. À décider avec
+  Romain : des murets plus hauts (1,5 m) pour faire des terrasses aussi sur les pentes raides, ou adoucir les collines, ou garder comme ça.
+
+## Les jardins partout (11 décembre, vers 4 h 25)
 - **Romain, à la voix** : (2 h 00) **« pour les jardins, tu peux remettre des petits arbres… tu mets plein de petits buissons, de petits arbres »** ; (2 h 04)
   **« il va falloir commencer à fabriquer les jardins, mais absolument partout sur la carte »**, « fais ça en dernier » ; (3 h 19) **« Ouais, tu peux lancer, mais
   essaye de m'en mettre vraiment partout, mais pas désordonné. Tu essaies de me les mettre proprement, quoi »**, même sur les toits.

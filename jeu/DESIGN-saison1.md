@@ -10021,6 +10021,12 @@ lance tout de suite »]**
   chemin plat ; au jardin du moulin, une allée de petits arbres et de buissons, un petit verger ; des massifs fleuris (jaune d'or, cadre de buis) en rangées le
   long des chemins et sur le plat libre ; sur les pentes douces, des rangées de buissons en courbes de niveau (ajout de Claude, à confirmer) ; des jardinières
   fleuries sur les toits plats (pas sur les dômes). Rien dans ce que voit l'image des combats. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les jardins partout »).
+  **Puis (8 h 17 – 8 h 22, à la voix)** : [Romain] **« au bord de tes routes… un petit pylône avec un joli cristal, un peu comme sur la photo de référence…
+  tous les 5 mètres »** → fait : 202 bornes (pilier de marbre d'1 m, cristal ambre en pointe), des deux côtés des chemins, face à face, tous les 5 m.
+  [Romain] des terrasses avec des petits murets sur toutes les zones vides, des « petits ronds de toutes les couleurs » pour les fleurs, avec des règles ;
+  **« fais avec ces règles, on verra bien »** → fait : cases alignées sur le chemin le plus proche (2 m de profondeur), mises à niveau au mètre près, un muret
+  tout pareil entre deux niveaux, deux bandes de fleurs par terrasse, une couleur par terrasse ; pas sur les pentes trop raides. Résultat : un cinquième du
+  terrain libre seulement (la ville est très en pente) ; question posée à Romain : murets plus hauts, collines adoucies, ou garder.
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

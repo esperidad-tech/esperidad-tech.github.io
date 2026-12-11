@@ -2,6 +2,10 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**11 décembre, 8 h 50 — LA VILLE D'EN BAS : BORNES À CRISTAL LE LONG DES CHEMINS (TOUS LES 5 M) ET TERRASSES À MURETS AVEC FLEURS EN BANDES ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les bornes à cristal et les terrasses », à lire en premier).**
+- **Fait (`maquette3d/build.py`)** : « LES TERRASSES » (avant la scène : `TOCC`, `TPATHS`, `TBD/TBS/TBC/TBP`, `TBAND`, `TSEG`, `TLAB`, `TOK`, `TFL`, `TWF` ; `TER_PAS`, `TER_PROF`, `TER_SEG`) ; dans « LES JARDINS PARTOUT » : les bornes (`BORNES`, `PMASK`), les murets (règle 8, `B_MURET`), les fleurs des terrasses (`B_TFL`, `TER_COULEURS`). Vérifié : tout dans les règles, vue des combats identique.
+- **Question posée à Romain** : avec ses règles, un cinquième seulement du terrain libre devient des terrasses (pentes trop raides ailleurs) ; des murets ressortent comme des dalles là où les terrasses sont petites. Choix : murets plus hauts (1,5 m) sur les pentes raides, adoucir les collines, ou garder. Toujours en attente : la lavande le long des escaliers ; son avis sur l'utilité des bâtiments.
+
 **11 décembre, 4 h 25 — LA VILLE D'EN BAS : LES JARDINS PARTOUT (RÈGLES STRICTES, UNE COULEUR PAR SORTE DE PLANTE) ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les jardins partout », à lire en premier).**
 - **Fait (`maquette3d/build.py`)** : « LES JARDINS PARTOUT » (`JARDINS_PARTOUT`, `JARDIN_REPERES`, `JARDIN_ZONE`, `VOCC`/`FOCC` = ce qui est pris, `boule()`), les jardinières des toits dans la boucle des maisons (`n_toits`), les couleurs `M['fleur']`, `massif_or`, `haie`, `buisson`, `petit_arbre`, `arbre_rep`. Vérifié : tout dans les règles, rien en travers, la vue de la caméra des combats identique.
 - **À faire confirmer par Romain** : les rangées de buissons sur les pentes (ajout de Claude) ; la lavande le long des escaliers (de loin, des lignes violettes). Toujours en attente : son avis sur l'utilité des bâtiments ; regarnir en maisons ; plan 2D ; vues à 360°.

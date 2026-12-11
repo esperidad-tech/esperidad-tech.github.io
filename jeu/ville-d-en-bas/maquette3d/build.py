@@ -1191,6 +1191,111 @@ for k_ in range(4):
     m2_ = (np.hypot(GX - bx, GY - by) < 7.5) & ~m_
     Z = np.where(m2_, np.minimum(Z, bz + 0.6), Z)
 
+# ---------- LES TERRASSES — Romain, 11 décembre, à la voix (8 h 19 – 8 h 22) : « on va faire des trucs un peu plus ambitieux » : structurer toutes les zones vides
+# en terrasses avec des petits murets, et y mettre « des petits ronds de toutes les couleurs pour dire qu'il y a des fleurs » ; « pour pas que tu mettes des
+# terrasses n'importe comment, n'importe où, peut-être qu'il faut établir quelques règles » ; puis : « OK, vas-y, fais avec ces règles, on verra bien ». Les règles :
+#   1. des terrasses à niveau, qui suivent la pente ;
+#   2. environ 1 m de haut entre deux (TER_PAS), au moins 2 à 3 m de profondeur (TER_PROF : 2 m ; TER_SEG : 3,2 m le long du chemin, au plus) ;
+#   3. des murets tous pareils, alignés sur le chemin (ou les maisons) ;
+#   4. jamais en travers d'un chemin ou d'une porte (rien sur les chemins, les places, les maisons et leur devant, l'eau) ;
+#   5. les fleurs en bandes, une couleur par terrasse (TER_COULEURS), pas au hasard ;
+#   6. pas de terrasses sur les pentes trop raides : elles restent des jardins en espalier.
+# Comment : chaque bout de terrain libre appartient au chemin le plus proche ; on le découpe en bandes parallèles à ce chemin (TER_PROF de profondeur : les
+# murets sont donc parallèles au chemin), et chaque bande en tronçons le long du chemin (un nouveau tronçon chaque fois que le chemin a monté de TER_PAS, au plus
+# TER_SEG de long : les murets en travers sont donc perpendiculaires au chemin). Chaque case est mise à niveau, à un nombre entier de TER_PAS (les terrasses
+# voisines sont au même niveau, ou à 1 m l'une de l'autre). Une case où il faudrait creuser ou remblayer de plus de 1,3 m est trop raide : on n'y touche pas.
+# Ici, le sol est taillé (Z) ; les murets et les fleurs sont posés plus bas, dans « LES JARDINS PARTOUT ». Pas de terrasses dans le jardin du moulin (ses allées,
+# ses arbres) ni dans ce que voit l'image des combats.
+TERRASSES_PARTOUT = True
+TER_PAS, TER_PROF, TER_SEG = 1.0, 10.0, 16.0
+JARDIN_ZONE = (95, 205, 302, 398)                 # le jardin du moulin, du moulin à l'amphithéâtre
+if TERRASSES_PARTOUT:
+    from scipy import ndimage as ndi_
+    TFW, TFH = 681, 701
+    TFX, TFY = np.meshgrid(np.arange(TFW, dtype=float), np.arange(TFH, dtype=float))
+    LABf = LAB[:TFH, :TFW]
+    TOCC = (LABf == -1) | ndi_.binary_dilation(LABf >= 1000, iterations=7)
+    for L_ in LOTS:
+        if L_[3] == 'retire': continue
+        x, y, a = L_[0], L_[1], L_[2]; c, s_ = math.cos(a), math.sin(a); u = (TFX - x) * c + (TFY - y) * s_; w_ = -(TFX - x) * s_ + (TFY - y) * c
+        TOCC |= (np.abs(u) < 16.0) & (np.abs(w_) < 16.0)
+    def tfen(P, m):
+        P = np.asarray(P, float); x0 = max(0, int(P[:, 0].min() - m)); x1 = min(TFW, int(P[:, 0].max() + m) + 1)
+        y0 = max(0, int(P[:, 1].min() - m)); y1 = min(TFH, int(P[:, 1].max() + m) + 1)
+        return (slice(y0, y1), slice(x0, x1)) if x1 > x0 and y1 > y0 else None
+    for p_ in PATHS:
+        sl_ = tfen(p_['P'], p_['w'] / 2 + 4)
+        if sl_: TOCC[sl_] |= dist_poly([tuple(q) for q in p_['P']], TFX[sl_], TFY[sl_]) < p_['w'] / 2 + 2.6
+    for a_ in JARDIN_ALLEES:
+        sl_ = tfen(a_['P'], 6)
+        if sl_: TOCC[sl_] |= dist_poly([tuple(q) for q in a_['P'][::3]], TFX[sl_], TFY[sl_]) < 5.0
+    for S_ in D['streams']:
+        sl_ = tfen(S_, 7)
+        if sl_: TOCC[sl_] |= dist_poly(S_, TFX[sl_], TFY[sl_]) < 6.0
+    ci_ = np.clip(np.round((TFX - X0) / ST).astype(int), 0, NX - 1); cj_ = np.clip(np.round((TFY - Y0) / ST).astype(int), 0, NY - 1)
+    TOCC |= (MONT_D[cj_, ci_] > 0) | (CAVE_D[cj_, ci_] > 0) | gr_dans(TFX, TFY)
+    TOCC |= (TFX >= JARDIN_ZONE[0]) & (TFX <= JARDIN_ZONE[2]) & (TFY >= JARDIN_ZONE[1]) & (TFY <= JARDIN_ZONE[3])
+    TOCC |= (TFX > 262) & (TFX < 428) & (TFY > 495)                      # l'image des combats
+    TOCC |= (TFX < 4) | (TFY < 4) | (TFX > TFW - 5) | (TFY > TFH - 5)
+    ZF = ndi_.map_coordinates(Z, [(TFY - Y0) / ST, (TFX - X0) / ST], order=1, mode='nearest')
+    # à quel chemin appartient chaque bout de terrain : le plus proche (les grands chemins et escaliers, pas les petits chemins d'entrée)
+    TPATHS = [p_ for p_ in PATHS if p_.get('regle') and not p_.get('roche') and not p_.get('venelle') and 'pieces' in p_]
+    TBD = np.full(TFX.shape, 1e9); TBS = np.zeros(TFX.shape); TBC = np.zeros(TFX.shape, np.int8); TBP = np.full(TFX.shape, -1, int)
+    for ip_, p_ in enumerate(TPATHS):
+        P_ = np.asarray(p_['P'], float); SP_ = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(P_[:, 0]), np.diff(P_[:, 1])))])
+        sl_ = tfen(P_, p_['w'] / 2 + 70)
+        if not sl_: continue
+        X_, Y_ = TFX[sl_], TFY[sl_]; dm_ = np.full(X_.shape, 1e9); sm_ = np.zeros(X_.shape); cm_ = np.zeros(X_.shape, np.int8)
+        for k_ in range(len(P_) - 1):
+            ax, ay = P_[k_]; dx, dy = P_[k_ + 1] - P_[k_]; L2 = dx * dx + dy * dy + 1e-9
+            t_ = np.clip(((X_ - ax) * dx + (Y_ - ay) * dy) / L2, 0, 1); d_ = np.hypot(ax + t_ * dx - X_, ay + t_ * dy - Y_)
+            m_ = d_ < dm_; dm_[m_] = d_[m_]; sm_[m_] = (SP_[k_] + t_ * math.sqrt(L2))[m_]; cm_[m_] = np.where(dx * (Y_ - ay) - dy * (X_ - ax) >= 0, 1, -1)[m_]
+        b_ = dm_ - p_['w'] / 2 < TBD[sl_]
+        for A_, V_ in ((TBD, dm_ - p_['w'] / 2), (TBS, sm_), (TBC, cm_), (TBP, np.full(X_.shape, ip_))): sub_ = A_[sl_]; sub_[b_] = V_[b_]
+    # les bandes (parallèles au chemin) et les tronçons (le long du chemin)
+    TBAND = np.floor((TBD - 3.0) / TER_PROF).astype(int)
+    TCUT = []                                                             # pour chaque chemin, où commence chaque tronçon
+    for p_ in TPATHS:
+        P_ = np.asarray(p_['P'], float); Lp_ = float(np.hypot(np.diff(P_[:, 0]), np.diff(P_[:, 1])).sum())
+        sp_ = np.linspace(0, Lp_, len(p_['h'])); lv_ = np.floor(np.asarray(p_['h']) / TER_PAS)
+        cuts = [0.0]
+        for k_ in range(1, len(sp_)):
+            if lv_[k_] != lv_[k_ - 1] and sp_[k_] - cuts[-1] >= 8.0: cuts.append(float(sp_[k_]))
+        plein = []
+        for a0_, a1_ in zip(cuts, cuts[1:] + [Lp_]):
+            n_ = max(1, int(math.ceil((a1_ - a0_) / TER_SEG))); plein += [a0_ + (a1_ - a0_) * q / n_ for q in range(n_)]
+        TCUT.append(np.array(plein[1:]))
+    TSEG = np.zeros(TFX.shape, int)
+    for ip_ in range(len(TPATHS)):
+        m_ = TBP == ip_
+        if m_.any(): TSEG[m_] = np.searchsorted(TCUT[ip_], TBS[m_])
+    TVAL = ~TOCC & (TBP >= 0) & (TBD >= 3.0) & (TBAND < 6)
+    TKEY = np.where(TVAL, ((TBP * 2 + (TBC > 0)) * 8 + TBAND) * 1024 + TSEG, -1)
+    cles_, inv_ = np.unique(TKEY[TVAL], return_inverse=True)
+    TLAB = np.zeros(TFX.shape, int); TLAB[TVAL] = inv_ + 1
+    idx_ = np.arange(1, len(cles_) + 1)
+    med_ = np.asarray(ndi_.median(ZF, TLAB, idx_)); zmin_ = np.asarray(ndi_.minimum(ZF, TLAB, idx_)); zmax_ = np.asarray(ndi_.maximum(ZF, TLAB, idx_))
+    aire_ = np.asarray(ndi_.sum(np.ones_like(ZF), TLAB, idx_))
+    sol_ = np.round(med_ / TER_PAS) * TER_PAS
+    bon_ = (aire_ >= 40) & (np.maximum(zmax_ - sol_, sol_ - zmin_) <= 1.3)        # règle 6 : trop raide (plus de 1,3 m à creuser ou à remblayer) : pas de terrasse
+    bon_l = np.concatenate([[False], bon_]); sol_l = np.concatenate([[np.nan], sol_])
+    TOK = bon_l[TLAB]
+    grp_, ng_ = ndi_.label(TOK, structure=np.ones((3, 3)))          # pas de terrasse isolée : un groupe de terrasses fait au moins 24 m² (sinon, des murets tout seuls)
+    if ng_:
+        ag_ = np.asarray(ndi_.sum(np.ones_like(ZF), grp_, np.arange(1, ng_ + 1))); okg_ = np.concatenate([[False], ag_ >= 600.0]); TOK = TOK & okg_[grp_]
+    TFL = np.where(TOK, sol_l[TLAB], np.nan)
+    TWF = np.clip((ndi_.distance_transform_edt(~TOCC) - 1.0) / 2.5, 0, 1) * TOK
+    TWF = np.where(TOK, np.minimum(TWF, np.clip((ndi_.distance_transform_edt(TOK) - 0.5) / 2.0, 0, 1)), 0.0)     # au bord d'une case trop raide aussi : en pente douce
+    # le sol (grille du terrain) : mis au niveau de sa terrasse
+    gi_ = np.clip(np.round(GX).astype(int), 0, TFW - 1); gj_ = np.clip(np.round(GY).astype(int), 0, TFH - 1)
+    dedans_ = (GX >= 0) & (GX < TFW) & (GY >= 0) & (GY < TFH)
+    wg_ = np.where(dedans_, TWF[gj_, gi_], 0.0); fg_ = np.where(dedans_, np.nan_to_num(TFL[gj_, gi_]), 0.0)
+    Z = Z + wg_ * (fg_ - Z)
+    _a = SX * SX
+    cf_ = np.maximum(zmax_ - sol_, sol_ - zmin_); print('   cases refusees : petites', int((aire_ < 40).sum()), '; trop raides', int(((aire_ >= 40) & (cf_ > 1.3)).sum()), '; ecart (quantiles) :', [round(float(v), 2) for v in np.quantile(cf_[aire_ >= 40], [0.25, 0.5, 0.75, 0.9])], '; aire refusee raide', int(aire_[(aire_ >= 40) & (cf_ > 1.3)].sum() * SX * SX), 'm2')
+    bb_ = (cles_ // 1024) % 8; print('   par bande (acceptees/total) :', [(int((bon_ & (bb_ == q)).sum()), int((bb_ == q).sum())) for q in range(6)])
+    print('les terrasses :', int(bon_.sum()), 'cases sur', len(cles_), ';', int((TWF > 0.95).sum() * _a), 'm2 taillés sur', int((~TOCC).sum() * _a), 'm2 libres')
+
 # ---------- scène ----------
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -1229,7 +1334,11 @@ M = dict(
 M.update(fleur=mat('fleurs (bordures des chemins, jardinieres des toits) : lavande', (0.60, 0.46, 0.80)), massif_or=mat('massif fleuri (jaune d or)', (0.90, 0.70, 0.22)),
          haie=mat('haie basse taillee (vert sombre)', (0.06, 0.24, 0.11)), buisson=mat('buisson (vert tendre)', (0.34, 0.60, 0.22)),
          petit_arbre=mat('petit arbre (vert moyen)', (0.18, 0.46, 0.16)), arbre_rep=mat('grand arbre repere (vert bleute)', (0.09, 0.34, 0.30)),
-         rangee=mat('rangees des pentes (cultures en espalier) : vert olive', (0.42, 0.48, 0.14)))
+         rangee=mat('rangees des pentes (cultures en espalier) : vert olive', (0.42, 0.48, 0.14)), muret=mat('muret des terrasses (pierre claire)', (0.80, 0.77, 0.70)))
+# les fleurs des terrasses : une couleur par terrasse, dans cet ordre (Romain : « des petits ronds de toutes les couleurs »)
+TER_COULEURS = [('rouge', (0.86, 0.16, 0.14)), ('jaune', (0.96, 0.84, 0.18)), ('bleu', (0.22, 0.42, 0.92)), ('blanc', (0.95, 0.95, 0.92)),
+                ('orange', (0.96, 0.50, 0.10)), ('rose', (0.96, 0.46, 0.66)), ('violet', (0.56, 0.28, 0.82))]
+for nom_c, col_c in TER_COULEURS: M['ter_' + nom_c] = mat('fleurs des terrasses : ' + nom_c, col_c)
 
 def add_mesh(name, verts, faces, material, collection, smooth=False):
     me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.update()
@@ -1351,6 +1460,9 @@ B_GARB = Batch('Jardins : grands arbres reperes', M['arbre_rep'], C_JAR, smooth=
 B_JTRO = Batch('Jardins : troncs', M['tronc'], C_JAR)
 B_RANG = Batch('Jardins : rangees des pentes', M['rangee'], C_JAR)
 B_BCRI = Batch('Bornes : cristaux', M['lant'], C_JAR)
+B_MURET = Batch('Terrasses : murets', M['muret'], C_JAR)
+B_TFL = [Batch('Terrasses : fleurs ' + nom_c, M['ter_' + nom_c], C_JAR) for nom_c, col_c in TER_COULEURS]
+B_TMA = [Batch('Terrasses : massifs ' + nom_c, M['ter_' + nom_c], C_JAR) for nom_c, col_c in TER_COULEURS]
 def _ico(n_):
     bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=n_, radius=1.0); bm.verts.index_update()
     V_ = [tuple(v_.co) for v_ in bm.verts]; F_ = [tuple(v_.index for v_ in f_.verts) for f_ in bm.faces]; bm.free(); return V_, F_
@@ -2411,7 +2523,6 @@ print('sol libre meuble :', cnt)
 #   5. des massifs fleuris (jaune d'or) en rangées le long des chemins, sur le plat libre (hors du jardin du moulin) ;
 #   6. sur les toits plats des maisons : des jardinières de fleurs (voir les maisons ; pas sur les dômes).
 # Rien sur les places, les chemins, l'eau, les étals, ni dans ce que voit l'image des combats (le parvis, la cour, le grand escalier).
-JARDIN_ZONE = (95, 205, 302, 398)                 # du moulin à l'amphithéâtre
 # les grands arbres repères : choisis le 11 décembre parmi les endroits les plus dégagés de chaque quartier (REPERES=1 python3 build.py les liste),
 # hors de ce que voit l'image des combats ; leur nom = le quartier, pour en parler et pour le peintre
 JARDIN_REPERES = [("l'arbre de la Fonderie", 276, 101), ("l'arbre de l'Amphitheatre", 216, 181), ("l'arbre de l'Observatoire", 483, 130),
@@ -2507,6 +2618,46 @@ if JARDINS_PARTOUT:
                 i0b, i1b, j0b, j1b = int(x - 2), int(x + 2) + 1, int(y - 2), int(y + 2) + 1
                 PMASK[j0b:j1b, i0b:i1b] |= np.hypot(OGX[j0b:j1b, i0b:i1b] - x, OGY[j0b:j1b, i0b:i1b] - y) <= 1.8
     nj['bornes'] = len(BORNES)
+    # 8. LES TERRASSES (le sol est taillé plus haut, « LES TERRASSES ») : un muret de pierre claire entre deux terrasses de niveaux différents, tous pareils
+    #    (0,44 m d'épaisseur, une couvertine à 20 cm au-dessus de la terrasse du haut) ; les cases étant alignées sur le chemin, les murets sont parallèles au
+    #    chemin ou perpendiculaires à lui
+    nj['murets'] = nj['fleurs_terrasses'] = 0
+    if TERRASSES_PARTOUT:
+        from skimage import measure as skm_
+        def ter_id(x, y):
+            i, j = int(round(x)), int(round(y))
+            if 0 <= i < TFW and 0 <= j < TFH and TOK[j, i] and TWF[j, i] > 0.9: return int(TLAB[j, i]), int(round(TFL[j, i] / TER_PAS))
+            return 0, -9999
+        def tbil(A, x, y):
+            fi = min(max(x, 0.0), TFW - 1.001); fj = min(max(y, 0.0), TFH - 1.001); i, j = int(fi), int(fj); u, v = fi - i, fj - j
+            return A[j, i] * (1 - u) * (1 - v) + A[j, i + 1] * u * (1 - v) + A[j + 1, i] * (1 - u) * v + A[j + 1, i + 1] * u * v
+        def rond(x, y, z, coul):
+            B_TFL[coul % len(B_TFL)].cyl(x, y, 0.8, z - 0.06, z + 0.16, 8, r_top=0.45); prendre(x, y, 0.8); nj['fleurs_terrasses'] += 1
+        FLz = np.where(TOK, TFL, ZF); FLs = ndi_.gaussian_filter(FLz, 1.0); GXH_ = np.gradient(FLs, axis=1); GYH_ = np.gradient(FLs, axis=0)
+        for k_lv in range(int(np.nanmin(TFL) / TER_PAS) - 1, int(np.nanmax(TFL) / TER_PAS) + 1):
+            for C_ in skm_.find_contours(FLz, (k_lv + 0.5) * TER_PAS):
+                if len(C_) < 3: continue
+                R_ = resample([(float(q[1]), float(q[0])) for q in C_], 1.5)
+                if len(R_) >= 5:                                         # lissé : un muret droit, pas en marches d'escalier
+                    Rs_ = R_.copy(); Rs_[2:-2] = sum(R_[k:len(R_) - 4 + k] for k in range(5)) / 5.0; R_ = Rs_
+                N_ = []
+                for (x, y) in R_:
+                    gx_, gy_ = tbil(GXH_, x, y), tbil(GYH_, x, y); gn_ = math.hypot(gx_, gy_) + 1e-9; N_.append((gx_ / gn_, gy_ / gn_))     # vers le haut
+                ok_ = []; Hs_ = []
+                for (x, y), (nx_, ny_) in zip(R_, N_):
+                    (ih_, lh_), (ib_, lb_) = ter_id(x + nx_ * 2.5, y + ny_ * 2.5), ter_id(x - nx_ * 2.5, y - ny_ * 2.5)
+                    ok_.append(ih_ > 0 and ib_ > 0 and lb_ == k_lv and lh_ > k_lv and not pris(x, y, 1.2)); Hs_.append((lb_ * TER_PAS, lh_ * TER_PAS))
+                i = 0
+                while i < len(ok_):
+                    if not ok_[i]: i += 1; continue
+                    j = i
+                    while j + 1 < len(ok_) and ok_[j + 1]: j += 1
+                    if j - i + 1 >= 5:                                       # un muret fait au moins 1,5 m
+                        for k in range(i, j + 1):
+                            a0_, a1_ = R_[max(k - 1, i)], R_[min(k + 1, j)]; ang = math.atan2(a1_[1] - a0_[1], a1_[0] - a0_[0]); x, y = R_[k]; zb_, zh_ = Hs_[k]
+                            B_MURET.box(x, y, 1.9, 2.2, zb_ - 0.15, zh_ + 0.12, ang); B_MURET.box(x, y, 1.9, 2.6, zh_ + 0.12, zh_ + 0.2, ang); nj['murets'] += 1
+                        for k in range(i, j + 1): prendre(R_[k][0], R_[k][1], 1.5)
+                    i = j + 1
     # 2. les bordures de fleurs le long des chemins
     for p_ in PATHS:
         if not p_.get('regle') or p_.get('roche') or 'pieces' not in p_: continue
@@ -2588,6 +2739,30 @@ if JARDINS_PARTOUT:
                 blk = DL_[by_:by_ + 110, bx_:bx_ + 110]
                 if blk.size and blk.max() >= 9: j_, i_ = np.unravel_index(int(np.argmax(blk)), blk.shape); print('REPERE possible', bx_ + i_, by_ + j_, round(float(blk.max()), 1), round(h1(bx_ + i_, by_ + j_), 1))
     RJ_ = dict(zone=0, pris=0, pente=0, pentes=[]); RJ_['autre chemin'] = 0
+    if TERRASSES_PARTOUT:
+        # les fleurs des terrasses : des bandes parallèles au chemin, deux par terrasse (à 0,5 m et à 1,2 m de son bord côté chemin), chaque bande faite de deux
+        # rangs de petits ronds en quinconce (un tous les 32 cm) ; une couleur par terrasse : la couleur suit la bande et le tronçon (deux terrasses voisines
+        # n'ont jamais la même)
+        for ip_, p_ in enumerate(TPATHS):
+            P_ = np.asarray(p_['P'], float); SP_ = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(P_[:, 0]), np.diff(P_[:, 1])))]); W = p_['w']
+            for cote in (-1, 1):
+                for b in range(6):
+                    for (off_, dec_) in ((2.4, 0.0), (3.5, 0.8), (6.0, 0.0), (7.1, 0.8)):
+                        de_ = W / 2 + 3.0 + b * TER_PROF + off_
+                        for k, s0 in enumerate(np.arange(0.8 + dec_, SP_[-1], 1.6)):
+                            i_ = min(max(int(np.searchsorted(SP_, s0)) - 1, 0), len(P_) - 2); dx, dy = P_[i_ + 1] - P_[i_]; Ls_ = math.hypot(dx, dy) + 1e-9
+                            t_ = (s0 - SP_[i_]) / Ls_; nx_, ny_ = -dy / Ls_ * cote, dx / Ls_ * cote
+                            x, y = P_[i_, 0] + dx * t_ + nx_ * de_, P_[i_, 1] + dy * t_ + ny_ * de_
+                            ix, iy = int(round(x)), int(round(y))
+                            if not (0 <= ix < TFW and 0 <= iy < TFH) or not TOK[iy, ix] or TWF[iy, ix] < 0.95: continue
+                            if TBP[iy, ix] != ip_ or TBC[iy, ix] != cote or TBAND[iy, ix] != b: continue
+                            lab_ = TLAB[iy, ix]
+                            if any(ter_id(x + dx / Ls_ * e_, y + dy / Ls_ * e_)[0] != lab_ for e_ in (-2.2, 2.2)): continue     # pas contre un muret en travers
+                            if pris(x, y, 0.75): continue
+                            rond(x, y, float(TFL[iy, ix]), b + 3 * int(TSEG[iy, ix]))
+    def massif_coeur(x, y, w, d, z0, z1, a):           # sur une terrasse, le massif prend la couleur de la terrasse (une couleur par terrasse) ; ailleurs, jaune d'or
+        tid_ = ter_id(x, y)[0] if TERRASSES_PARTOUT else 0
+        (B_TMA[tid_ % len(B_TMA)] if tid_ else B_MASOR).box(x, y, w, d, z0, z1, a)
     # 5. les massifs fleuris : en rangées le long des chemins (3 rangées au plus), sur le plat libre ; un massif de 2,2 m sur 1,2 m tous les 3 m
     for p_ in PATHS:
         if not p_.get('regle') or p_.get('roche') or p_.get('venelle'): continue
@@ -2600,32 +2775,33 @@ if JARDINS_PARTOUT:
                     x0_, y0_ = np.interp(s0, S1, pts[:, 0]), np.interp(s0, S1, pts[:, 1]); i_ = min(int(np.searchsorted(S1, s0)), len(pts) - 1); i0_ = max(i_ - 1, 0)
                     tx_, ty_ = pts[i_, 0] - pts[i0_, 0], pts[i_, 1] - pts[i0_, 1]; tn_ = math.hypot(tx_, ty_) + 1e-9; tx_, ty_ = tx_ / tn_, ty_ / tn_
                     x, y = x0_ - ty_ * off * cote, y0_ + tx_ * off * cote
-                    if dans_zone(x, y): RJ_['zone'] += 1; continue
+                    if dans_zone(x, y) or (TERRASSES_PARTOUT and ter_id(x, y)[0]): RJ_['zone'] += 1; continue
                     if pris_rect(x, y, math.atan2(ty_, tx_), 6.5, 4.0): RJ_['pris'] += 1; continue
                     if CHEM_D[int(round(y)), int(round(x))] < off - W / 2 - 3.0: RJ_['autre chemin'] += 1; continue          # plus près d'un autre chemin : ce n'est plus sa rangée
                     hs_ = [h1(x + u * tx_ - v * ty_, y + u * ty_ + v * tx_) for u in (-5.5, 0, 5.5) for v in (-3, 0, 3)]
                     if max(hs_) - min(hs_) > 0.45: RJ_['pente'] += 1; RJ_['pentes'].append(round(max(hs_) - min(hs_), 1)); continue
-                    a_ = math.atan2(ty_, tx_); B_HAIE.box(x, y, 11.0, 6.0, min(hs_) - 0.12, max(hs_) + 0.2, a_); B_MASOR.box(x, y, 9.4, 4.4, min(hs_) - 0.12, max(hs_) + 0.26, a_); prendre_rect(x, y, math.atan2(ty_, tx_), 7.0, 4.5); nj['massifs'] += 1
+                    a_ = math.atan2(ty_, tx_); B_HAIE.box(x, y, 11.0, 6.0, min(hs_) - 0.12, max(hs_) + 0.2, a_); massif_coeur(x, y, 9.4, 4.4, min(hs_) - 0.12, max(hs_) + 0.26, a_); prendre_rect(x, y, math.atan2(ty_, tx_), 7.0, 4.5); nj['massifs'] += 1
     # 5 bis. le plat libre loin des chemins : des massifs sur un quadrillage fixe (tous les 3 m d'est en ouest, tous les 2 m du nord au sud), en long ou en
     #        travers selon le chemin le plus proche : vus de haut, ils s'alignent
     gcy_, gcx_ = np.gradient(np.minimum(CHEM_D, 200.0))
     for y in np.arange(36.0, H1_ - 36, 10.0):
         for x in np.arange(32.0, W1_ - 32, 15.0):
             ix, iy = int(x), int(y)
-            if dans_zone(x, y) or VOCC[iy, ix] or FOCC[iy, ix] or CHEM_D[iy, ix] < 12.0 or PENTE1[iy, ix] > 0.05: continue
+            if dans_zone(x, y) or VOCC[iy, ix] or FOCC[iy, ix] or CHEM_D[iy, ix] < 12.0 or PENTE1[iy, ix] > 0.05 or (TERRASSES_PARTOUT and ter_id(x, y)[0]): continue
             a_ = 0.0 if abs(gcy_[iy, ix]) >= abs(gcx_[iy, ix]) else math.pi / 2          # le chemin le plus proche court plutôt d'est en ouest : massif en long
             if a_: x = x - 2.5                                                         # (en travers : 10 unités de large, sur le même quadrillage)
             ca_, sa_ = math.cos(a_), math.sin(a_)
             if pris_rect(x, y, a_, 6.5, 4.0): continue
             hs_ = [h1(x + u * ca_ - v * sa_, y + u * sa_ + v * ca_) for u in (-5.5, 0, 5.5) for v in (-3, 0, 3)]
             if max(hs_) - min(hs_) > 0.35: continue
-            B_HAIE.box(x, y, 11.0, 6.0, min(hs_) - 0.12, max(hs_) + 0.2, a_); B_MASOR.box(x, y, 9.4, 4.4, min(hs_) - 0.12, max(hs_) + 0.26, a_)
+            B_HAIE.box(x, y, 11.0, 6.0, min(hs_) - 0.12, max(hs_) + 0.2, a_); massif_coeur(x, y, 9.4, 4.4, min(hs_) - 0.12, max(hs_) + 0.26, a_)
             prendre_rect(x, y, a_, 8.0, 5.5); nj['massifs'] += 1; nj['massifs_loin'] = nj.get('massifs_loin', 0) + 1
     # 7. les pentes : des rangées de plantes qui suivent la pente (une courbe de niveau tous les 0,8 m de hauteur), comme des cultures en espalier ;
     #    pas sur le plat (les massifs), ni sur les murs (trop raide), ni dans le jardin du moulin (les arbres)
     from skimage import measure as skm_
     HL_ = ndi_.gaussian_filter(HZ1, 3.0); gyl_, gxl_ = np.gradient(HL_); PL_ = np.hypot(gxl_, gyl_)
     RANG_OK = ~VOCC & (PL_ > 0.03) & (PL_ < 0.16)
+    if TERRASSES_PARTOUT: RANG_OK &= ~(TWF > 0.3)          # pas sur les terrasses
     nj['rangees'] = 0
     for lev in np.arange(math.floor(float(HL_.min())), float(HL_.max()), 1.2):
         for C_ in skm_.find_contours(HL_, lev):
