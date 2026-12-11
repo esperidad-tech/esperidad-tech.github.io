@@ -9996,6 +9996,15 @@ lance tout de suite »]**
   ses maisons servent à son métier (lanternier, souffleur de verre, tailleur de cristaux, fondeur de cloches, luthier, conteurs, herboriste, apothicaire, distillerie,
   bibliothèque, archives, scribes, école des runes, cartographe, cordier, cantine des guetteurs, armurier, maître des golems…), 8 maisons sur 42 sont de simples
   maisons d'habitation. **En attente de son avis.** Détail : `jeu/ville-d-en-bas/UTILITE-DES-BATIMENTS.md` et son plan numéroté.
+- **Fontaine de la scène, escaliers de la scène, thermes, entrée du temple, bassin miroir (2 h – 3 h 40, le 11)** : **[Romain] une grosse fontaine derrière la scène,
+  « d'un côté sous l'escalier », « de l'autre… dans le lac… des petites cascades » ; « la liaison » du lac au ruisseau ; l'escalier du milieu de la scène enlevé, un
+  escalier « sur le côté droit, vers la maison voisine » ; « un escalier qui parte du côté gauche de la scène pour aller vers les thermes » ; « les thermes… il vole » ;
+  « deux carrés… en plein milieu de l'entrée » du temple, « un autre… derrière, sur la gauche » ; un bassin miroir au pied de l'observatoire (« ouais, ok »).**
+  [Claude] tout fait : fontaine à vasques et quatre bassins en cascade jusqu'au lac ; le ruisseau du sud part du bord du lac ; nouvel arrêt `aS` à droite de la scène ;
+  les thermes posés sur le plateau (un calcul les faisait flotter), reliés au côté gauche de la scène ; les trois « carrés » étaient des boîtes du décor lointain
+  tombées dans le temple : enlevées ; le bassin miroir. Vérifié : tout dans les règles. **Demandé ensuite, pas fait** : derrière le temple, la roche — « une arche de
+  roche naturelle… qui fait la symétrie avec le temple », la caverne qui « se resserre », « la fin de la grotte », à la place du « fouillis de bâtiments » qu'on ne
+  visite pas. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Fontaine de la scène… »).
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

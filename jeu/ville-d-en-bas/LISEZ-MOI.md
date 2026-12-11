@@ -89,7 +89,34 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## L'utilité de chaque bâtiment — PROPOSITION (11 décembre, vers 3 h 30) — À LIRE EN PREMIER
+## Fontaine de la scène, escaliers de la scène, thermes, entrée du temple, bassin miroir (11 décembre, vers 3 h 40) — À LIRE EN PREMIER
+- **Romain, à la voix (2 h – 2 h 59)** : **« derrière la scène, une grosse fontaine… elle part d'un côté sous l'escalier comme tu as fait et de l'autre elle peut se
+  déverser dans le lac… des petites cascades »** ; **« l'eau qui vient du lac, qu'on voie bien la liaison jusqu'au ruisseau »** ; **« l'escalier qui mène à la scène,
+  c'est un peu bizarre… enlever cet escalier-là »**, **« un escalier sur le côté de la scène… entre la scène et le bâtiment… qui rejoint l'autre escalier qui monte
+  depuis en bas »**, **« sur le côté droit, vers la maison voisine »** ; **« un escalier qui parte du côté gauche de la scène pour aller vers les thermes, parce que les
+  thermes, ils ont pas vraiment de chemin propre à eux »** ; **« les thermes, le bâtiment, il vole »** ; devant le temple : **« deux carrés posés dans l'entrée du
+  temple, vraiment en plein milieu de l'entrée »**, **« un autre carré un peu derrière, sur la gauche »** ; **« la rivière qui part de l'observatoire… une petite zone
+  d'eau »** → bassin miroir proposé, **« ouais, ok »**.
+- **Fait (`build.py`)** :
+  - **La fontaine de la scène** (`FONT_C`, `FONT_CASC`, `CASC`) : derrière la scène, un grand bassin rond (4,4 m), une vasque à deux étages et un jet ; à l'est part le
+    ruisseau (il passe sous l'escalier de la sortie de la Lyre) ; au sud-ouest, quatre petits bassins en cascade descendent jusqu'au lac du parc.
+  - **Le lac relié au ruisseau** : le ruisseau du sud part maintenant du bord du lac (il commençait 3 m plus loin).
+  - **Les escaliers de la scène** : celui qui partait du milieu de la scène par derrière (`a2`–`a`) est enlevé ; un nouvel arrêt `aS` (« À côté de la scène »), entre la
+    scène et la maison voisine, d'où un escalier descend vers la sortie de la Lyre ; le chemin qui arrivait par le côté (`n4`–`a2`) y passe.
+  - **Les thermes** : ils « volaient » à cause d'un calcul (la variable de leur hauteur était réutilisée ailleurs) ; ils sont maintenant posés sur le plateau de
+    l'amphithéâtre, et leur porte est reliée au côté gauche de la scène par une allée (leur ancien chemin vers le nord est remplacé).
+  - **L'entrée du temple dégagée** : les trois « carrés » étaient des boîtes de la ville au loin (le décor lointain) tombées dans le temple ; plus aucune n'est posée
+    autour du temple.
+  - **Le bassin miroir** (`MIROIR`) au pied de l'observatoire, 4,4 m sur 2,8 m, eau lisse ; le ruisseau de l'observatoire en part (il partait de dessous son parvis).
+  - Le boyau de la grotte a un plafond voûté (plus naturel).
+- **Vérifié** : 63 chemins, 51 arrêts, tout dans les règles (sauf l'escalier du temple, à part) ; 60 chemins d'entrée ; 43 maisons. Images :
+  `essais-peinture/Fontaine de la scene, thermes, entree du temple - vues.jpg`.
+- **Demandé ensuite (2 h 58 – 2 h 59), PAS ENCORE FAIT** : derrière le temple, **« la roche, elle est pas juste derrière, il y a une sorte d'arche de roche naturelle,
+  une arche qui fait bien la symétrie avec le temple, qui passe derrière ; et après, plus loin, la grotte se resserre et c'est la fin de la grotte »** ; **« tout
+  l'arrière du temple, il faut prolonger le caillou pour que ce soit la fin de la grotte »**, **« dans les parois de la grotte »**, **« parce qu'il y a tous les
+  bâtiments qu'on peut pas visiter là, le fouillis de bâtiments »**.
+
+## L'utilité de chaque bâtiment — PROPOSITION (11 décembre, vers 3 h 30)
 - **Romain, à la voix (1 h 58)** : **« à chaque maison une utilité… des fois il y a des maisons juste parce que c'est des maisons… la plupart, il faut qu'ils aient
   vraiment une utilité dans le village »**, puis **« une utilité à chaque bâtiment »**.
 - **Proposé, rien de construit** : `UTILITE-DES-BATIMENTS.md` (les grands bâtiments et les 42 maisons, quartier par quartier, autour des quatre guildes — Oeil,

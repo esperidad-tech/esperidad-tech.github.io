@@ -2,6 +2,10 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**11 décembre, 3 h 40 — LA VILLE D'EN BAS : FONTAINE DERRIÈRE LA SCÈNE (CASCADES JUSQU'AU LAC), ESCALIERS DE LA SCÈNE REFAITS (ARRÊT `aS`), THERMES POSÉS ET RELIÉS À LA SCÈNE, ENTRÉE DU TEMPLE DÉGAGÉE, BASSIN MIROIR DE L'OBSERVATOIRE ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Fontaine de la scène… », à lire en premier).**
+- **Attention (bug trouvé)** : dans `build.py`, `zt` (hauteur des thermes) est réutilisé par d'autres calculs ; le dessin des thermes reprend `LV['thermes']`.
+- **Prochain chantier demandé (2 h 58)** : derrière le temple, la paroi de la caverne avec une arche de roche naturelle symétrique au temple, la caverne qui se resserre et finit là, à la place des boîtes du décor lointain. Toujours en attente : avis sur l'utilité des bâtiments ; en tout dernier, la végétation partout.
+
 **11 décembre, 3 h 30 — LA VILLE D'EN BAS : PROPOSITION D'UNE UTILITÉ POUR CHAQUE BÂTIMENT (RIEN DE CONSTRUIT, EN ATTENTE DE SON AVIS). Détail : `jeu/ville-d-en-bas/UTILITE-DES-BATIMENTS.md` (et le plan numéroté `essais-peinture/Utilite des maisons - plan numerote.jpg`) ; copie dans le projet : `claude/utilite-des-batiments.md`.**
 
 **11 décembre, 3 h 10 — LA VILLE D'EN BAS : LA GROTTE PLUS PROFONDE (UN BOYAU DE 16 M QUI S'ENFONCE DANS LE NOIR) ; FICHIER BLENDER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« La grotte plus profonde », à lire en premier).**

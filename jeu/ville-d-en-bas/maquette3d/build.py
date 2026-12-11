@@ -24,7 +24,11 @@ def arrondi(P, tours=2):
     return P
 ET_R = 11.5; ET_A = math.radians(117.0); ET_SORTIE = [530 + 43.0 * math.cos(ET_A), 360 + 43.0 * math.sin(ET_A)]      # le bassin de l'Étoile, la rigole, l'endroit où l'eau quitte la place
 for S in D['streams']:
-    if list(S[0]) == [86, 300]: S[-1] = [329, 348]; S.insert(-1, [290, 342])
+    if list(S[0]) == [86, 300]:
+        S[-1] = [329, 348]; S.insert(-1, [290, 342])
+        S[0] = [100, 284]          # Romain, 11 décembre, 2 h : « l'eau qui vient du lac, qu'on voie bien la liaison jusqu'au ruisseau » : il part du bord du bassin du parc
+    if list(S[0]) == [146, 214]: S[0] = [151, 243]       # il part de la grande fontaine derrière la scène de l'amphithéâtre (« LA FONTAINE DE LA SCÈNE »)
+    if list(S[0]) == [514, 204]: S[:] = [[446, 220], [420, 216], [386, 212]]      # il part du bassin miroir au pied de l'observatoire (il partait de dessous son parvis)
     if list(S[0]) == [522, 374]: S[0] = list(ET_SORTIE)                  # Romain, 0 h 49 : l'eau « passe un peu au milieu de nulle part » : elle part du bassin
 D['streams'] = [arrondi(S) for S in D['streams']]
 G = D['grid']; X0, Y0, ST, NX, NY = G['x0'], G['y0'], G['step'], G['nx'], G['ny']
@@ -106,7 +110,20 @@ flatten_rect(405, 540, 462, 705, level=LV['cour'] + 2.8)             # la terras
 flatten_rect(285, 507, 405, 651, level=LV['cour'])                   # en dernier : le parvis des combats, 24 m x 25 m (calé sur l'image des combats), et les massifs au pied du temple
 flatten_rect(261, 545, 285, 571, level=LV['cour'] - 0.4, margin=1); flatten_rect(405, 545, 429, 571, level=LV['cour'] - 0.4, margin=1)      # sous les deux grands escaliers de côté
 LV['hangar'] = flatten_rect(552, 30, 654, 88, mode='mid')
-LV['thermes'] = flatten_rect(30, 150, 70, 228, mode='mid')
+# Romain, 11 décembre, 2 h 55 : « les thermes, le bâtiment, il vole » (il était dessiné à la hauteur d'un autre calcul : zt était réutilisé plus bas) ; « un escalier
+# qui parte du côté gauche de la scène pour aller vers les thermes, parce que les thermes, ils ont pas vraiment de chemin propre à eux » : les thermes sont posés
+# sur le plateau de l'amphithéâtre (13 m), et leur porte est reliée au côté gauche de la scène (« Allee de Thermes », plus bas).
+LV['thermes'] = flatten_rect(30, 150, 70, 228, level=LV['amph'], margin=4)
+# LA FONTAINE DE LA SCÈNE — Romain, 2 h : « derrière la scène, une grosse fontaine ; la fontaine, elle part d'un côté sous l'escalier comme tu as fait et de l'autre
+# elle peut se déverser dans le lac, avec des petites cascades ». Un grand bassin rond (4,4 m de large) derrière la scène, une vasque à deux étages au milieu ;
+# à l'est part le ruisseau (il passe sous l'escalier de la sortie de la Lyre) ; au sud-ouest, quatre petits bassins en cascade descendent jusqu'au lac du parc.
+FONT_C = (140.0, 240.0); FONT_R = 11.0
+LV['fontaine'] = flatten_disc(FONT_C[0], FONT_C[1], FONT_R + 2.0, level=LV['amph'])
+FONT_CASC = [(131.0, 248.0), (117.0, 263.0)]          # du bord du bassin au bord du lac
+# LE BASSIN MIROIR — Romain, 2 h 04 : « la rivière qui part de l'observatoire, faudrait trouver un endroit où il y a une petite zone d'eau » ; d'accord (« ouais, ok »)
+# pour un bassin miroir au pied de l'observatoire, où se reflètent les cristaux de la voûte : 4,4 m sur 2,8 m, d'où part le ruisseau.
+MIROIR = (447.0, 214.0, 469.0, 228.0)
+LV['miroir'] = flatten_rect(*MIROIR, level=7.2, margin=3)
 # Romain, 11 décembre, 0 h 43 : « la serre est pas bien placée. Tu peux enlever la maison qui est à côté de la serre et tu mets la serre bien sur toute la zone. »
 # Elle était traversée par un chemin (g2–t) et un autre lui coupait un coin (c–t) : elle glisse de 2,7 m vers l'ouest, s'agrandit vers le nord sur la place
 # de la maison (12,6 m × 10,8 m au lieu de 12,6 × 8,4), et le chemin g2–t est enlevé (on passe par le grand laboratoire : g2–lb–t).
@@ -343,7 +360,12 @@ REG_ENLEVES = {('b1', 'n1'),      # du belvédère (16,6 m) au quartier nord-oue
                ('c', 's3'), ('c', 't'), ('v', 'c'),
                # Romain, 1 h 50 : « au niveau de la cascade à côté du belvédère, je t'avais dit de me faire un petit chemin qui passe à l'intérieur de la roche » :
                # w1–ne1 passe par l'arrêt pR, à l'entrée du passage
-               ('w1', 'ne1')}
+               ('w1', 'ne1'),
+               # Romain, 2 h 01 : « l'escalier qui mène à la scène, c'est un peu bizarre… enlever cet escalier-là » ; « mieux que l'escalier vienne sur le côté de la
+               # scène… la jonction entre la scène et le bâtiment là, tu mets un escalier, qui rejoint l'autre escalier qui monte depuis en bas » ; 2 h 54 : « sur le côté
+               # droit, vers la maison voisine ». a2–a (du milieu de la scène, par derrière) est enlevé ; n4–a2 passe par un arrêt aS, entre la scène et la maison
+               # voisine, d'où un escalier descend vers a (la sortie de la Lyre). Le derrière de la scène est libre pour la fontaine.
+               ('a2', 'a'), ('n4', 'a2')}
 REG_AJOUTES = [['s1', 's2'],      # de la terrasse ouest, on descend maintenant la pente douce à pied
                ['s2', 'g4'],      # le pied de la cascade se rejoint par un pont sur le canal, depuis la rive sud-ouest
                ['s4', 'sE'], ['s5', 'sE'],      # sur la terrasse est : vers le haut de l'escalier de l'est
@@ -352,7 +374,8 @@ REG_AJOUTES = [['s1', 's2'],      # de la terrasse ouest, on descend maintenant 
                # (c–mN, l'ancien c–v, n'est pas remis : Romain, 1 h 56 : « à côté du moulin, il y a un escalier qui sert un peu à rien, derrière le moulin.
                # Il passe au-dessus de l'eau de façon bizarre […] enlève-le tout simplement » — c'était lui, en biais sur le canal ; on passe le canal par le
                # pont du marché)
-               ['w1', 'pR'], ['pR', 'ne1'], ['pR', 'b1']]       # le passage dans la roche, de la cascade au belvédère
+               ['w1', 'pR'], ['pR', 'ne1'], ['pR', 'b1'],       # le passage dans la roche, de la cascade au belvédère
+               ['n4', 'aS'], ['aS', 'a2'], ['aS', 'a']]         # l'escalier du côté droit de la scène
 for key, (x, y) in (('s1', (255.5, 558)),       # en haut de l'escalier de la terrasse ouest, dans son axe (il était au milieu de la terrasse : le chemin traversait le mur)
                     ('e', (498, 372)),          # SUR la place de l'Étoile (il était au pied, 6 m plus bas : deux chemins passaient par-dessus la place)
                     ('a', (206, 250)),          # à 3 m du ruisseau (il était dans son lit)
@@ -361,7 +384,8 @@ for key, (x, y) in (('s1', (255.5, 558)),       # en haut de l'escalier de la te
                     # est, entre l'observatoire et la place de l'Étoile, et celui à droite du temple) : les arrêts « au pied du pilier » s'en écartent un peu, et deux chemins font le tour du socle (REG_LIGNES)
                     ('sr', (242.8, 452)),       # au bout du pont du marché, sur la route de la serre (sur la ligne c–t), dans l'axe de la porte est de la serre
                     ('mN', (384, 353.87)),      # sur la ligne c–v, au-dessus du marché, à 2,9 m du ruisseau
-                    ('pR', (467, 104.8))):      # sur la ligne w1–ne1, à l'entrée du passage dans la roche
+                    ('pR', (467, 104.8)),       # sur la ligne w1–ne1, à l'entrée du passage dans la roche
+                    ('aS', (206, 208))):        # à côté de la scène, à droite, entre elle et la maison voisine (l'ancien coude du chemin n4–a2)
     SP[key] = [x, y]; SPX[key] = (float(x), float(y))
 for key in ('s3',):                             # l'arrêt au bout du pont qui ne menait à rien (Romain, 1 h 56)
     SP.pop(key, None); SPX.pop(key, None)
@@ -371,8 +395,8 @@ REG_LIGNES = {('e2', 'e'): [(592, 290), (545, 322), (498, 372)],                
               ('o2', 'e2'): [(592, 215), (574, 262), (592, 290)],                       # il fait le tour du socle du pilier est (il était coupé par lui)
               ('p3', 'g4'): [(118, 598), (126, 626), (118, 655)],                       # il fait le tour du socle du pilier sud-ouest
               ('o', 'o2'): [(458, 240), (480, 256), (560, 250), (592, 215)],          # par le sud du bastion de l'observatoire (il passait par-dessus : 13 m de bosse)
-              ('a2', 'a'): [(139, 213), (176, 262), (206, 250)],                       # il suivait le lit du ruisseau : il le longe puis le traverse
-              ('n4', 'a2'): [(255, 185), (206, 208), (139, 213)],                      # il arrive sur la scène par le côté, sans mordre sur les gradins
+              # (a2–a : enlevé)                       # il suivait le lit du ruisseau : il le longe puis le traverse
+              # (n4–a2 : coupé en n4–aS et aS–a2)                      # il arrive sur la scène par le côté, sans mordre sur les gradins
               ('s4', 'sE'): [(440, 566), (442, 590), (469, 592)],
               ('s5', 'sE'): [(448, 676), (454, 662), (454, 598), (462, 592), (469, 592)],
               ('mk', 'sr'): [(374, 434), (372, 452), (242.8, 452)],       # du milieu du marché, tout droit vers l'ouest : il passe le canal et arrive devant la serre
@@ -693,6 +717,7 @@ for k_ in range(4): lab_disc(42 + k_ * 15.6, 518, 4.5, -1)
 for (px, py) in ((592, 142), (604, 146), (636, 141), (645, 146)): lab_disc(px, py, 3.6, -1)
 lab_rect(505, 484, 565, 498, -1); lab_rect(304, 426, 333, 433, -1)                 # la baliste, le ponton
 for i_, b_ in enumerate(BATS): lab_rect(b_[1], b_[2], b_[3], b_[4], 1000 + i_, 1.0)
+lab_disc(FONT_C[0], FONT_C[1], FONT_R + 2.0, -1); lab_rect(MIROIR[0] - 1, MIROIR[1] - 1, MIROIR[2] + 1, MIROIR[3] + 1, -1)      # la fontaine de la scène, le bassin miroir
 lab_rect(554, 32, 652, 86, 2000); lab_rect(30, 150, 70, 228, 2001); lab_disc(615, 351, 25, 2002)                    # le hangar, les thermes, la tour des guetteurs
 lab_disc(509, 184, OBS_R + 1, 2003); lab_disc(172, 298, 11.5, 2004); lab_rect(128, 568.5, 186, 616.5, 2005); lab_disc(588, 368, 7, 2006)      # l'observatoire, le kiosque, le lavoir, l'entrée du dédale
 LAB[gr_dans(LGX, LGY, boyau=False)] = -1           # la grande grotte (et le dessus de la colline qui la couvre) : rien de posé (au-dessus du boyau, si : la roche y est épaisse)
@@ -993,6 +1018,9 @@ if ENTREES:
             if not serre: TERRASSES.append(((x0 + x1) / 2, (y0 + y1) / 2, 0.0, (x1 - x0) / 2, (y1 - y0) / 2, r[3])); terrasse(*TERRASSES[-1])
         else:
             nom, cotes, own, a_, W_, zf = SPEC[k]
+            if nom == 'Thermes':           # la porte des thermes, côté est, reliée au côté gauche de la scène de l'amphithéâtre (Romain, 2 h 54)
+                ent_pose('Allee de Thermes', (0.0, 0, [(70.0, 210.0), (109.0, 210.0)], LV['thermes'] + 0.3, za + 1.0, 3.0, 3.0), 6.0, own); ENT_SPEC[nom] = (70.0, 210.0, 1, 0, LV['thermes'] + 0.3)
+                continue
             if nom == 'Lavoir': g_ = ENT_ZL; r = ent_cherche('Allee de ' + nom, cotes, own, a_, W_, g_ - 3.0, g_ + 0.3, cosmin=-0.3, ecrase='tout', chez_soi=25.0, cotemax=0.92, devmax=3.0)      # LAVOIR
             elif zf is None: g_ = hz(cotes[0][0], cotes[0][1]); r = ent_cherche('Allee de ' + nom, cotes, own, a_, W_, g_ - 0.1, g_ + 0.6, cosmin=-0.3, ecrase='tout', chez_soi=4.0, cotemax=0.92)
             else: r = ent_cherche('Allee de ' + nom, cotes, own, a_, W_, zf, zf, zfix=zf, cosmin=-0.3, cutmax=6.0, ecrase='tout', chez_soi=4.0, cotemax=0.92)
@@ -1111,6 +1139,17 @@ if ENTREES:
         print(nom, ':', round(len(pts) * SX, 1), 'm ; de', round(h_[0], 2), 'a', round(h_[-1], 2), 'm ; pente max', round(float(np.max(np.abs(np.diff(h_)) / (np.hypot(np.diff(pts[:, 0]), np.diff(pts[:, 1])) * SX + 1e-9))), 3),
               '; taille', round(float((t_ - h_).max()), 2), 'm, remblai', round(float((h_ - t_).max()), 2), 'm')
 
+# les petites cascades de la fontaine de la scène jusqu'au lac : le sol est taillé en quatre marches sous les quatre bassins
+CASC = []
+(cx0, cy0), (cx1, cy1) = FONT_CASC; z_haut = LV['fontaine'] + 0.45; z_bas = pond_level - 0.25
+for k_ in range(4):
+    t_ = (k_ + 0.5) / 4.0; bx, by = cx0 + (cx1 - cx0) * t_, cy0 + (cy1 - cy0) * t_; bz = z_haut - (z_haut - z_bas) * (k_ + 1) / 4.0
+    CASC.append((bx, by, bz))
+    m_ = np.hypot(GX - bx, GY - by) < 4.2
+    Z = np.where(m_, np.minimum(Z, bz - 0.35), Z)
+    m2_ = (np.hypot(GX - bx, GY - by) < 7.5) & ~m_
+    Z = np.where(m2_, np.minimum(Z, bz + 0.6), Z)
+
 # ---------- scène ----------
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -1132,7 +1171,7 @@ def mat(name, col, emit=0.0, rough=0.9):
 M = dict(
     paroi=mat('roche nue (la montagne derriere le belvedere)', (0.40, 0.37, 0.34)), paroi_sombre=mat('roche du fond de la grotte (dans l ombre)', (0.13, 0.12, 0.11)), roche=mat('sol : jardins en terrasses', (0.36, 0.48, 0.30)), mur=mat('mur de terrasse (marbre)', (0.80, 0.78, 0.72)), espalier=mat('pente et mur : petits jardins creuses, en espalier', (0.22, 0.40, 0.21)),
     maison=mat('muret', (0.78, 0.74, 0.66)), propre=mat('maison (marbre)', (0.85, 0.80, 0.68)),
-    bat=mat('grand batiment', (0.80, 0.73, 0.58)), toit=mat('toit, corniche', (0.68, 0.63, 0.54)), eau=mat('eau', (0.16, 0.42, 0.62), rough=0.25),
+    bat=mat('grand batiment', (0.80, 0.73, 0.58)), toit=mat('toit, corniche', (0.68, 0.63, 0.54)), eau=mat('eau', (0.16, 0.42, 0.62), rough=0.25), miroir=mat('eau du bassin miroir (lisse : la voute s y reflete)', (0.10, 0.20, 0.30), rough=0.02),
     voie=mat('allee, escalier (dalles)', (0.74, 0.69, 0.58)), pave=mat('place pavee', (0.64, 0.60, 0.52)), gravier=mat('allee du jardin (gravier)', (0.70, 0.64, 0.50)), temple=mat('marbre blanc (colonnes, balustrades)', (0.95, 0.93, 0.88)),
     dome=mat('dome', (0.14, 0.24, 0.50)), gold=mat('dorure', (0.95, 0.72, 0.20)), massif=mat('massif fleuri', (0.86, 0.42, 0.62)),
     v0=mat('arbre', (0.16, 0.42, 0.20)), v1=mat('arbre (2)', (0.16, 0.42, 0.20)), v2=mat('arbre (3)', (0.16, 0.42, 0.20)), vert=mat('buisson, haie', (0.20, 0.50, 0.22)),
@@ -1337,7 +1376,9 @@ def grid_mesh(name, Zg, collection):
 GR_DANS = gr_dans(GX, GY); GR_VOUTE = GR_DANS & (GY > gr_front(GX))
 GR_SALLE = gr_dans(GX, GY, boyau=False); gr_db, gr_tb = gr_tunnel(GX, GY)
 GR_BOYAU = GR_DANS & ~GR_SALLE                                   # le boyau : son plafond descend de 14 m à 5 m (la roche au-dessus s'épaissit)
-GR_EPZ = np.where(GR_BOYAU, np.maximum(GR_EP, Z - (0.3 + 14.0 - 9.0 * gr_tb)), GR_EP)
+# le plafond du boyau est voûté (plus haut au milieu, plus bas sur les côtés) : une roche plus naturelle qu'un plafond plat
+gr_hw = np.maximum(16.0 - 8.0 * gr_tb, 1.0); gr_arche = 0.45 + 0.55 * np.sqrt(np.clip(1.0 - (gr_db / gr_hw) ** 2, 0.0, 1.0))
+GR_EPZ = np.where(GR_BOYAU, np.maximum(GR_EP, Z - (0.3 + (14.0 - 9.0 * gr_tb) * gr_arche)), GR_EP)
 GR_NOIR = np.where(GR_BOYAU, np.clip((gr_tb - 0.25) / 0.6, 0, 1), 0.0)       # 0 : roche ; 1 : noir
 dgi = dist_poly(GR_LIGNE, GX, GY); gr_sol = 0.3 + 0.25 * np.sin(GX * 0.37) * np.cos(GY * 0.29)
 ZC = np.where(GR_DANS, np.where(dgi < 11, -1.3, np.where(dgi < 13.5, -1.3 + (dgi - 11) / 2.5 * (gr_sol + 1.3), gr_sol)), Z)
@@ -1713,6 +1754,27 @@ for k in range(15):
     a = math.pi + math.pi * (k + .5) / 15; cyl('Amphitheatre colonne', 140 + math.cos(a) * 61.5, 196 + math.sin(a) * 61.5, 1.2, za + 6.5, za + 10.0, 8, M['temple'])
 ring('Amphitheatre entablement', 140, 196, 59.5, 63.5, za + 10.0, za + 10.6, M['temple'], n=28, a0=math.pi, a1=2 * math.pi)
 rect('Amphitheatre scene', 108, 198, 172, 220, za - 1, za + 1.0, M['pave'])
+# la fontaine de la scène (« LA FONTAINE DE LA SCÈNE ») : un grand bassin rond, une vasque à deux étages, un jet ; puis les quatre bassins en cascade jusqu'au lac
+zf_ = LV['fontaine']
+ring('Fontaine de la scene, margelle', FONT_C[0], FONT_C[1], FONT_R - 1.0, FONT_R, zf_ - 0.2, zf_ + 0.65, M['temple'])
+cyl('Fontaine de la scene, eau', FONT_C[0], FONT_C[1], FONT_R - 1.0, zf_ - 0.2, zf_ + 0.45, 32, M['eau'], C_EAU)
+cyl('Fontaine de la scene, pied', FONT_C[0], FONT_C[1], 1.6, zf_ + 0.45, zf_ + 1.9, 12, M['temple'])
+cyl('Fontaine de la scene, grande vasque', FONT_C[0], FONT_C[1], 5.0, zf_ + 1.9, zf_ + 2.3, 20, M['temple'], r_top=6.0)
+cyl('Fontaine de la scene, eau de la grande vasque', FONT_C[0], FONT_C[1], 5.6, zf_ + 2.25, zf_ + 2.32, 20, M['eau'], C_EAU)
+cyl('Fontaine de la scene, colonnette', FONT_C[0], FONT_C[1], 0.8, zf_ + 2.3, zf_ + 3.4, 10, M['temple'])
+cyl('Fontaine de la scene, petite vasque', FONT_C[0], FONT_C[1], 2.2, zf_ + 3.4, zf_ + 3.7, 16, M['temple'], r_top=2.8)
+cyl('Fontaine de la scene, jet', FONT_C[0], FONT_C[1], 0.35, zf_ + 3.7, zf_ + 5.2, 8, M['eau'], C_EAU)
+pr_ = (z_haut + 0.25)
+for k_, (bx, by, bz) in enumerate(CASC):
+    ang_ = math.atan2(cy1 - cy0, cx1 - cx0)
+    box(f'Fontaine de la scene, cascade {k_ + 1} (bassin)', bx, by, 7.2, 6.0, bz - 0.9, bz + 0.25, ang_, M['temple'])
+    box(f'Fontaine de la scene, cascade {k_ + 1} (eau)', bx, by, 6.0, 4.8, bz + 0.2, bz + 0.27, ang_, M['eau'], C_EAU)
+    ux_, uy_ = math.cos(ang_), math.sin(ang_); fx_, fy_ = bx - ux_ * 3.4, by - uy_ * 3.4          # la chute d'eau qui y tombe, depuis le bassin d'au-dessus
+    box(f'Fontaine de la scene, cascade {k_ + 1} (chute)', fx_, fy_, 0.5, 3.2, bz + 0.25, pr_ - 0.02, ang_, M['eau'], C_EAU); pr_ = bz + 0.27
+# le bassin miroir au pied de l'observatoire (« LE BASSIN MIROIR »), d'où part le ruisseau
+zmi_ = LV['miroir']
+rect('Bassin miroir, margelle', MIROIR[0] - 1.0, MIROIR[1] - 1.0, MIROIR[2] + 1.0, MIROIR[3] + 1.0, zmi_ - 0.6, zmi_ + 0.4, M['temple'])
+rect('Bassin miroir, eau', MIROIR[0], MIROIR[1], MIROIR[2], MIROIR[3], zmi_ + 0.35, zmi_ + 0.42, M['miroir'], C_EAU)
 # Romain, 11 décembre, 1 h 50 : « l'amphithéâtre, il y a une sorte de scène avec des arches devant. Enlève les 4 colonnes avec le panneau. Mets juste la scène
 # et c'est tout. » (les 4 colonnes, le linteau et le fronton devant la scène sont enlevés)
 
@@ -1768,7 +1830,8 @@ if 'Serre' in ENT_BAT: e = ENT_BAT['Serre']; porte(e[1], e[2], COTES[e[0]][0], C
 rect('Serre', SERRE[0], SERRE[1], SERRE[2], SERRE[3], zs - 0.4, zs + 3.6, M['verre']); rect('Serre faite', SERRE[0], (SERRE[1] + SERRE[3]) / 2 - 6, SERRE[2], (SERRE[1] + SERRE[3]) / 2 + 6, zs + 3.6, zs + 5.0, M['verre'])
 for xx in np.linspace(SERRE[0] + 0.5, SERRE[2] - 0.5, 8):
     for yy in (SERRE[1] - 0.8, SERRE[3] + 0.8): B_MARB.cyl(xx, yy, 0.6, zs - 0.4, zs + 3.8, 6)
-# Thermes
+# Thermes (zt reprend la hauteur des thermes : la variable sert à d'autres calculs plus haut — c'est pour ça qu'ils « volaient »)
+zt = LV['thermes']
 rect('Thermes sol', 30, 150, 70, 228, zt - 2, zt + 0.3, M['pave'])
 for (x0, y0, x1, y1) in ((30, 150, 70, 152), (30, 226, 70, 228), (30, 150, 32, 228)): rect('Thermes mur', x0, y0, x1, y1, zt + 0.3, zt + 4.5, M['bat'])
 for k in range(8): cyl('Thermes colonne', 69, 154 + k * 10.3, 1.2, zt + 0.3, zt + 4.5, 8, M['temple'])
@@ -2106,6 +2169,8 @@ OCC_SANS_ARBRES = OCC.copy()                     # (les arbres du plan ne sont p
 for (x, y, s, t) in D['trees']:
     if s >= 3.2: OCC |= np.hypot(OGX - x, OGY - y) < 3.0
 for a_ in JARDIN_ALLEES: OCC |= dist_poly([tuple(q) for q in a_['P'][::3]] + [tuple(a_['P'][-1])], OGX, OGY) < 4.5
+OCC |= np.hypot(OGX - FONT_C[0], OGY - FONT_C[1]) < FONT_R + 3; OCC |= dist_poly(FONT_CASC, OGX, OGY) < 7
+OCC |= (OGX > MIROIR[0] - 3) & (OGX < MIROIR[2] + 3) & (OGY > MIROIR[1] - 3) & (OGY < MIROIR[3] + 3)
 
 # ---------- LE MARCHÉ ÉTALÉ — Romain, 11 décembre, 1 h 53 – 1 h 55 : « étaler les étals sur toute la zone […] que le marché, il soit pas juste sur une place,
 # qu'il soit un peu plus étalé » ; « tu mets sur la route à côté de la serre, t'en mets un petit peu au-dessus, en dessous du cratère, sur les hauteurs, à
@@ -2238,6 +2303,7 @@ for gy in range(-228, 930, 33):
     for gx in range(-228, 910, 37):
         x = gx + rng.uniform(-9, 9); y = gy + rng.uniform(-8, 8)
         if 6 < x < 674 and 10 < y < 690: continue
+        if 255 < x < 435 and y < 760: continue          # Romain, 2 h 56 : « deux carrés posés dans l'entrée du temple, en plein milieu », « un autre carré un peu derrière, sur la gauche » : des boîtes de la ville au loin, dans le temple
         if mont_d(x, y) > 0 or mont_d(x, y + 22) > 0 or mont_d(x - 20, y + 10) > 0 or mont_d(x + 20, y + 10) > 0: continue      # plus de ville derrière le belvédère : la montagne
         if dist1(CANAL, x, y) < 26: continue
         w, d = rng.uniform(24, 34), rng.uniform(20, 28); a = rng.uniform(0, 3.14)
@@ -2273,8 +2339,8 @@ NOMS = dict(b1='Belvedere', b2='Escalier du belvedere', w1="Chute d'eau", b4='Pl
             e2='Pilier est', e3='Sous la tour des guetteurs', e4='Arsenal', ne1='Porte du hangar', ne2='Atelier des golems', o2="Derriere l'observatoire", m2='Rive ouest',
             v2='Voie sacree bas', m4='Quai du marche', pk='Parc de la Lyre', ab='Auberge', fg='Forge et fonderie', mk='Grand marche', lb='Grand laboratoire')
 if GRAND_ESCALIER: NOMS.update(sE="Haut de l'escalier de l'est", sT="Tournant de l'escalier de l'est", s6="Pied de l'escalier de l'est", m4='Pied du grand escalier', gW='Grand escalier, palier du canal', k='Grand escalier, palier du cratere', gA='Haut du grand escalier')
-NOMS.update(sr='Bout du pont du marche', mN='Haut du marche', pR='Entree du passage de la roche')
-GE_NOUVEAUX = (['gW', 'gA', 'sE', 'sT'] if GRAND_ESCALIER else []) + ['sr', 'mN', 'pR']       # numérotés après les anciens (s3 enlevé le 11 décembre : les numéros après lui reculent d'un)
+NOMS.update(sr='Bout du pont du marche', mN='Haut du marche', pR='Entree du passage de la roche', aS='A cote de la scene')
+GE_NOUVEAUX = (['gW', 'gA', 'sE', 'sT'] if GRAND_ESCALIER else []) + ['sr', 'mN', 'pR', 'aS']       # numérotés après les anciens (s3 enlevé le 11 décembre : les numéros après lui reculent d'un)
 for i, key in enumerate(sorted(k for k in SP if k not in GE_NOUVEAUX) + GE_NOUVEAUX):
     x, y = SPX[key]; z = ZS[key]
     cam = bpy.data.cameras.new(f'Arret {key}'); cam.type = 'PANO'; cam.panorama_type = 'EQUIRECTANGULAR'; cam.clip_start = 0.05; cam.clip_end = 2000
