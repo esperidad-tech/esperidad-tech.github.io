@@ -198,6 +198,9 @@ if BASSIN_LUXE:
 # 2 rivières, au bout du chemin, que ça mène à quelque chose… un petit truc joli » ; d'accord (13 h 06) pour une petite pointe en terrasse avec une fontaine et
 # une statue, des parterres et un banc, d'où on regarde les deux ruisseaux rejoindre le canal (« LA POINTE DES DEUX RUISSEAUX », plus bas).
 POINTE = True
+# LE HANGAR DES GOLEMS SOUS LE PALAIS (« LE HANGAR DES GOLEMS SOUS LE PALAIS », plus bas) : la porte (HG_*), et la grotte sous le parvis (GROTTE_G)
+HANGAR_SOUS_PALAIS = True
+GROTTE_G = dict(cx=336.25, cy=568.0, a=46.0, b=52.0, H=8.6)
 
 # ---------- LA MONTAGNE DERRIÈRE LE BELVÉDÈRE — Romain, 10 décembre, vers 23 h 50, à la voix : « le belvédère, je voudrais qu'il soit un peu intégré dans
 # une montagne. Tout ce qui est derrière le belvédère, tu m'as fait une continuité de ville : tu peux enlever tous les bâtiments et faire en sorte que c'est
@@ -1056,7 +1059,7 @@ ENT_ZK = hz(172, 298); ENT_ZL = hz(156, 592)
 # la pente douce) ; « l'enlève pas, fais en sorte de l'adapter un petit peu et comme ça, on mettra des jardins autour ». Il est posé sur une terrasse taillée dans la
 # pente, plus grande que lui (11,6 m sur 9,6 m) : la place des jardins ; il descend un peu (jusqu'à 3 m) pour que son chemin rejoigne les autres (plus bas : LAVOIR).
 # les bâtiments à part : (nom, les portes possibles (x, y, nx, ny, prime), sa marque sur la carte, longueur du palier de porte, largeur du chemin, hauteur de la porte)
-SPEC = [('Bibliotheque', [(556, 59, -1, 0, 0.0)], 2000, 6.0, 9.0, zh + 0.1), ('Thermes', [(70, 159.1, 1, 0, 0.0)], 2001, 6.0, 6.0, zt + 0.3), 
+SPEC = [('Atelier des golems : la grande horloge', [(556, 59, -1, 0, 0.0)], 2000, 6.0, 9.0, zh + 0.1), ('Thermes', [(70, 159.1, 1, 0, 0.0)], 2001, 6.0, 6.0, zt + 0.3), 
         ('Observatoire', [(509 + OBS_R * math.cos(t_), 184 + OBS_R * math.sin(t_), math.cos(t_), math.sin(t_), 0.0) for t_ in [math.radians(9 + 18 * k_) for k_ in range(20)]], 2003, 6.5, 9.0, zo + 0.3),
         ('Kiosque', [(172 + 10 * math.cos(t_), 298 + 10 * math.sin(t_), math.cos(t_), math.sin(t_), 0.0) for t_ in [k_ * math.pi / 4 for k_ in range(8)]], 2004, 3.0, 6.0, ENT_ZK + 0.5),
         ('Lavoir', [(156, 581, 0, -1, 0.0), (156, 604, 0, 1, 0.0), (139, 592.5, -1, 0, 0.0), (173, 592.5, 1, 0, 0.0)], 2005, 12.0, 6.0, None)]      # l'entrée du dédale (un trou dans le sol, au pied de la tour) n'est pas un bâtiment : pas de porte
@@ -1271,7 +1274,6 @@ for bb_ in BATS:                                                          # le c
     else:
         mids_ = {'n': ((x0 + x1) / 2, y0 - 8), 's': ((x0 + x1) / 2, y1 + 8), 'o': (x0 - 8, (y0 + y1) / 2), 'e': (x1 + 8, (y0 + y1) / 2)}
         BAT_COTE_PREVU[nom_b] = min(mids_, key=lambda q: float(np.hypot(STOPS[:, 0] - mids_[q][0], STOPS[:, 1] - mids_[q][1]).min()))
-BAT_COTE_PREVU['Bibliotheque'] = 'o'                                    # la bibliothèque (à la place de l'ancien hangar) : sa colonnade à l'ouest
 if GRANDS_PARTERRES:
     from scipy import ndimage as ndi_
     PFW, PFH = 681, 701
@@ -1913,6 +1915,13 @@ for (x, y) in ((206.0, 560.0), (232.0, 572.0), (214.0, 582.0)):      # trois col
     B_STAL.cyl(x, y, 3.0, fond - 0.2, mil, 9, r_top=1.1); B_STAL.cyl(x, y, 1.1, mil - 0.1, haut_ + 0.3, 9, r_top=3.4)
 print('la grande grotte :', n_vt, 'carreaux de voute,', n_sg, 'stalagmites,', n_st, 'stalactites, 3 colonnes ; plafond jusqu a', round(float(np.max(np.where(GR_VOUTE, Z - GR_EP, -9))), 1), 'm')
 grid_mesh('Terrain', ZC, C_TER)
+if HANGAR_SOUS_PALAIS:          # le couloir et la grotte du hangar passent sous la rampe du haut du grand escalier et sous le parvis : le terrain (caché sous eux) y est
+    import bmesh as bmt_        # percé — pas abaissé : sinon ses pentes traversent la salle, et ses bords se voient à côté du parvis sur l'image des combats
+    ot_ = bpy.data.objects['Terrain']; bm_ = bmesh.new(); bm_.from_mesh(ot_.data); sup_ = []
+    for f_ in bm_.faces:
+        c_ = f_.calc_center_median(); x_, y_ = c_.x / SX + CX, CY - c_.y / SX
+        if (329.5 <= x_ <= 343.5 and 493.5 <= y_ <= 524.0) or math.hypot((x_ - GROTTE_G['cx']) / (GROTTE_G['a'] + 4.0), (y_ - GROTTE_G['cy']) / (GROTTE_G['b'] + 4.0)) < 1.0: sup_.append(f_)
+    bmesh.ops.delete(bm_, geom=sup_, context='FACES_ONLY'); bm_.to_mesh(ot_.data); bm_.free(); print('le terrain perce sous le hangar :', len(sup_), 'carreaux')
 for a_ in JARDIN_ALLEES:                              # les allées du jardin : une bande de gravier de 1 m, posée sur le sol taillé
     pts, h_ = a_['P'], a_['h']; tx_ = np.gradient(pts[:, 0]); ty_ = np.gradient(pts[:, 1]); tn = np.hypot(tx_, ty_) + 1e-9; vs = []; fs = []
     for k_ in range(len(pts)):
@@ -2052,7 +2061,6 @@ print('chemins regles :', sum(1 for p_ in PATHS if p_.get('regle')), '; volees',
 # « et du coup, là où il y a le hangar, tu mets autre chose » (« LA BIBLIOTHÈQUE D'ELYRA »).
 # La porte : sur le palier 3 du grand escalier (le palier droit de la rampe du milieu, presque dans l'axe du temple), dans le mur du fond (qui monte de 10 m
 # jusqu'au jardin du haut) : une arche en plein cintre de grosses pierres (1,3 m de large, 2,35 m de haut), ouverte, le noir derrière.
-HANGAR_SOUS_PALAIS = True
 if GRAND_ESCALIER:
     HG_X, HG_Y, HG_R = 336.25, 495.0, 3.25                               # le milieu de la porte, le mur (en unités du plan), la demi-largeur de l'ouverture
     HG_Z = next(e[5] for e in GE if e[0] == 'palier' and e[6] == 'Palier 3'); HG_PIED = 1.7; HG_HAUT = HG_Z + HG_PIED + HG_R * SX + 0.05
@@ -2115,7 +2123,6 @@ if GRAND_ESCALIER:
     if HANGAR_SOUS_PALAIS:                                               # l'arche de pierre de l'entrée du hangar des golems
         M['pierre_arche'] = mat("pierre (l arche du hangar des golems)", (0.52, 0.47, 0.40))
         yf_, yb_ = HG_Y - 1.3, HG_Y - 0.35                                # les pierres dépassent un peu du mur (son devant : HG_Y - 0.8)
-        rect('Hangar des golems : le noir de l entree', HG_X - HG_R - 1.2, HG_Y - 1.2, HG_X + HG_R + 1.2, HG_Y + 6.0, HG_Z - 0.1, HG_HAUT + 0.15, M['noir'], C_CHE)
         rect('Hangar des golems : le seuil', HG_X - HG_R - 0.6, HG_Y - 2.2, HG_X + HG_R + 0.6, HG_Y - 0.3, HG_Z - 0.1, HG_Z + 0.04, M['pierre_arche'], C_CHE)
         rjp_ = random.Random(31)
         for sg_ in (-1, 1):                                              # les piédroits : des blocs empilés, un large, un étroit
@@ -2497,10 +2504,62 @@ for k in range(8): cyl('Thermes colonne', 69, 154 + k * 10.3, 1.2, zt + 0.3, zt 
 rect('Thermes linteau', 67.5, 150, 70.5, 228, zt + 4.5, zt + 5.1, M['temple']); dome_on(50, 152, 6, zt + 4.5); dome_on(50, 226, 6, zt + 4.5)
 for py in (156, 192): rect('Thermes bassin', 35, py, 65, py + 30, zt + 0.3, zt + 0.42, M['eau'], C_EAU)
 # Hangar : les golems d'Elyra endormis, marqués du corbeau de Grosbec (Bible 0b.7 quater) — jusqu'au 11 décembre, 13 h 09 : le hangar est maintenant sous le
-# palais (« LE HANGAR DES GOLEMS SOUS LE PALAIS ») ; à sa place, LA BIBLIOTHÈQUE D'ELYRA (le savoir de la cité ; la guilde de l'Oeil) : un grand bâtiment à deux
-# dômes, sa colonnade à l'ouest, sa porte là où était celle du hangar, un jardin sur le toit.
+# palais (« LE HANGAR DES GOLEMS SOUS LE PALAIS »). À sa place (Romain, 13 h 40 : « un atelier des golems, pourquoi pas » ; 13 h 42 : « un bâtiment un petit peu
+# original, avec une horloge, et 2 moulins de chaque côté, ça peut être sympa ») : LA GRANDE HORLOGE DE L'ATELIER DES GOLEMS (l'atelier des golems voisin,
+# au sud, en fait partie) : une longue halle basse, au milieu de sa façade ouest une tour carrée à grande horloge dorée et clocheton à dôme (la porte est à
+# son pied, là où était celle du hangar), et à chaque bout de la façade un moulin : une tour ronde, son toit en cône, ses quatre ailes de bois tournées vers
+# l'ouest. Un jardin sur le toit de la halle.
 if HANGAR_SOUS_PALAIS:
-    building('Bibliotheque', 556, 34, 650, 84, 8.5, side='o'); porte(556, 59, -1, 0, zh + 0.1, larg=8.0, haut=2.8)
+    zg_ = zh + 0.1
+    rect("Atelier des golems : la halle", 566, 36, 648, 82, zh - 1.0, zg_ + 7.0, M['bat']); rect("Atelier des golems : la halle, toit", 564.5, 34.5, 649.5, 83.5, zg_ + 7.0, zg_ + 7.5, M['toit'])
+    roof_balustrade(564.5, 34.5, 649.5, 83.5, zg_ + 7.5)
+    for yy_ in (47.0, 71.0):                                          # deux grandes portes d'atelier, de chaque côté de la tour
+        porte(566, yy_, -1, 0, zg_, larg=7.0, haut=3.4)
+    rect("Atelier des golems : la tour de l horloge", 556, 52, 570, 66, zh - 1.0, zg_ + 14.5, M['bat'])
+    rect("Atelier des golems : la tour, corniche", 555, 51, 571, 67, zg_ + 14.5, zg_ + 15.1, M['temple'])
+    for (cx_, cy_) in ((557.2, 53.2), (568.8, 53.2), (557.2, 64.8), (568.8, 64.8)): cyl("Atelier des golems : le clocheton, colonne", cx_, cy_, 0.8, zg_ + 15.1, zg_ + 18.0, 8, M['temple'])
+    rect("Atelier des golems : le clocheton, corniche", 555.5, 51.5, 570.5, 66.5, zg_ + 18.0, zg_ + 18.5, M['temple']); dome_on(563, 59, 6.0, zg_ + 18.5)
+    porte(556, 59, -1, 0, zg_, larg=6.0, haut=3.2)
+    # l'horloge : un cadran sur la face ouest de la tour (et un plus petit au nord et au sud), un anneau doré, deux aiguilles
+    def cadran(xf, yf, nx, ny, zc, R, nom):
+        px_, py_ = -ny, nx                                              # la direction « à droite » sur la face
+        def P(u, v, d=0.0): return (wx(xf + nx * d + px_ * u), wy(yf + ny * d + py_ * u), zc + v * SX)
+        n_ = 32; vs_ = [P(0, 0, 0.15)] + [P(R * math.cos(2 * math.pi * k / n_), R * math.sin(2 * math.pi * k / n_), 0.15) for k in range(n_)]
+        add_mesh(nom + " : cadran", vs_, [(0, 1 + k, 1 + (k + 1) % n_) for k in range(n_)], M['temple'], C_DEC)
+        vs_, fs_ = [], []
+        for k in range(n_):
+            a0, a1 = 2 * math.pi * k / n_, 2 * math.pi * (k + 1) / n_; b_ = len(vs_)
+            vs_ += [P(R * math.cos(a0), R * math.sin(a0), 0.25), P(R * math.cos(a1), R * math.sin(a1), 0.25), P((R + 0.9) * math.cos(a1), (R + 0.9) * math.sin(a1), 0.25), P((R + 0.9) * math.cos(a0), (R + 0.9) * math.sin(a0), 0.25)]
+            fs_.append((b_, b_ + 1, b_ + 2, b_ + 3))
+        for k in range(12):                                             # les douze heures
+            a_ = 2 * math.pi * k / 12; b_ = len(vs_); c_, s_ = math.cos(a_), math.sin(a_)
+            vs_ += [P((R - 0.9) * c_ - 0.2 * s_, (R - 0.9) * s_ + 0.2 * c_, 0.22), P((R - 0.2) * c_ - 0.2 * s_, (R - 0.2) * s_ + 0.2 * c_, 0.22), P((R - 0.2) * c_ + 0.2 * s_, (R - 0.2) * s_ - 0.2 * c_, 0.22), P((R - 0.9) * c_ + 0.2 * s_, (R - 0.9) * s_ - 0.2 * c_, 0.22)]
+            fs_.append((b_, b_ + 1, b_ + 2, b_ + 3))
+        for (a_, l_, w_) in ((math.radians(60), R * 0.55, 0.35), (math.radians(-80), R * 0.85, 0.25)):     # les aiguilles (dix heures moins dix… à peu près)
+            b_ = len(vs_); c_, s_ = math.cos(a_), math.sin(a_)
+            vs_ += [P(-w_ * s_, w_ * c_, 0.3), P(l_ * c_ - w_ * s_, l_ * s_ + w_ * c_, 0.3), P(l_ * c_ + w_ * s_, l_ * s_ - w_ * c_, 0.3), P(w_ * s_, -w_ * c_, 0.3)]
+            fs_.append((b_, b_ + 1, b_ + 2, b_ + 3))
+        add_mesh(nom + " : anneau, heures et aiguilles", vs_, fs_, M['gold'], C_DEC)
+    cadran(556, 59, -1, 0, zg_ + 10.5, 5.2, "Atelier des golems : la grande horloge")
+    cadran(563, 52, 0, -1, zg_ + 10.5, 3.6, "Atelier des golems : l horloge nord"); cadran(563, 66, 0, 1, zg_ + 10.5, 3.6, "Atelier des golems : l horloge sud")
+    # les deux moulins
+    for (my_, nom_) in ((38.0, 'nord'), (80.0, 'sud')):
+        cyl(f"Atelier des golems : le moulin {nom_}", 564, my_, 7.5, zh - 1.0, zg_ + 10.0, 16, M['bat'], r_top=6.2)
+        cyl(f"Atelier des golems : le moulin {nom_}, toit", 564, my_, 7.0, zg_ + 10.0, zg_ + 13.0, 16, M['toit'], r_top=0.4)
+        porte(556.6, my_, -1, 0, zg_, larg=3.2, haut=2.4)
+        hx_, hz_ = 556.0, zg_ + 9.0; cyl(f"Atelier des golems : le moulin {nom_}, moyeu", hx_ + 0.6, my_, 0.9, hz_ - 0.18, hz_ + 0.18, 8, M['bois'])
+        vs_, fs_ = [], []
+        for k in range(4):                                              # quatre ailes en croix de Saint-André, dans le plan de la façade
+            a_ = math.radians(45 + 90 * k); c_, s_ = math.cos(a_), math.sin(a_); b_ = len(vs_)
+            for (r_, w_) in ((1.4, -0.4), (12.0, -0.4), (12.0, 2.6), (1.4, 2.6)):
+                vs_.append((wx(hx_), wy(my_ + r_ * c_ - w_ * s_), hz_ + (r_ * s_ + w_ * c_) * SX))
+            fs_.append((b_, b_ + 1, b_ + 2, b_ + 3))
+            b_ = len(vs_)                                               # le bras de l'aile (la vergue)
+            for (r_, w_) in ((0.0, -0.25), (12.4, -0.25), (12.4, 0.25), (0.0, 0.25)):
+                vs_.append((wx(hx_ - 0.05), wy(my_ + r_ * c_ - w_ * s_), hz_ + (r_ * s_ + w_ * c_) * SX))
+            fs_.append((b_, b_ + 1, b_ + 2, b_ + 3))
+        add_mesh(f"Atelier des golems : le moulin {nom_}, ailes", vs_, fs_, M['bois'], C_DEC)
+    if TOITS_VERTS: toit_jardin(607.0, 59.0, 0.0, 40.5, 22.0, zg_ + 7.5, [(-44.0, -21.0, 9.0), (-44.0, 21.0, 9.0), (-44.0, 0.0, 9.0)], 607)
 else:
     for (x0, y0, x1, y1) in ((556, 34, 650, 36), (648, 34, 650, 84), (556, 82, 650, 84), (556, 34, 558, 51), (556, 67, 558, 84)): rect('Hangar mur', x0, y0, x1, y1, zh - 1.5, zh + 10, M['bat'])
     rect('Hangar linteau', 556, 51, 558, 67, zh + 7, zh + 10, M['bat']); rect('Hangar toit', 554, 32, 652, 86, zh + 10, zh + 10.6, M['toit']); rect('Hangar sol', 556, 34, 650, 84, zh - 1.5, zh + 0.1, M['pave'])
@@ -2560,7 +2619,93 @@ for k in range(40):
 # (l'image de Romain : jeu/maquettes/combat-barde/images/temple.jpg ; debout : jeu/maquettes/essai-3d/origine/salle-barde/temple-romain/).
 # On regarde le temple vers le sud : la droite de l'image = l'ouest du plan (x plus petit). Le temple est agrandi de 13 % par rapport à l'image.
 TX = 345.0; zc = zcour + 0.15; zp = zt2 + 0.6; zsd = zc + 1.4; zs2 = zc + 2.8; HT = 6.1   # axe ; dessus du parvis, du socle, des terrasses de côté ; hauteur des colonnes
-rect("Cour d'Elyra (parvis des combats, 24 m x 25 m)", 285, 507, 405, 651, zcour - 24, zc, M['pave'])
+if not HANGAR_SOUS_PALAIS: rect("Cour d'Elyra (parvis des combats, 24 m x 25 m)", 285, 507, 405, 651, zcour - 24, zc, M['pave'])
+else:
+    # LE HANGAR DES GOLEMS SOUS LE PALAIS : LA GROTTE — Romain, 13 h 39 : « modélise-la, parce qu'après c'est là où on va faire les effets de lumière… tu fais
+    # vraiment la salle sous le palais… et tu prends les modèles 3D existants et tu les ranges bien » ; « tu as qu'à mettre les petits devant et les gros derrière ».
+    # Le parvis n'est plus un bloc plein : une dalle de 1,7 m sur le dessus (le même dessus, au même endroit : l'image des combats ne change pas), et dessous,
+    # tout autour, des blocs ; au milieu, la grotte : une salle ronde (18,4 m sur 20,8 m, 8,6 m sous la voûte), en roche, la voûte irrégulière, des
+    # stalactites ; le couloir de l'entrée (de la porte du palier 3, sous la rampe du haut, 4,4 m, de plus en plus large et haut) ; les golems d'Elyra en rangs,
+    # face à l'entrée, une allée au milieu : les petits devant, les gros derrière (les vrais modèles 3D, allégés : prepare_golems.py → golems_maquette.blend).
+    G_ = GROTTE_G; zf_ = HG_Z; zsl_ = zf_ + G_['H'] + 0.6
+    gx0_, gx1_, gy0_, gy1_ = G_['cx'] - G_['a'] - 3, G_['cx'] + G_['a'] + 3, G_['cy'] - G_['b'] - 3, G_['cy'] + G_['b'] + 3
+    rect("Cour d'Elyra (parvis des combats, 24 m x 25 m)", 285, 507, 405, 651, zsl_, zc, M['pave'])
+    for (nom_, x0_, y0_, x1_, y1_) in (('ouest', 285, 507, gx0_, 651), ('est', gx1_, 507, 405, 651), ('fond', gx0_, gy1_, gx1_, 651)):
+        rect(f"Cour d'Elyra : dessous ({nom_})", x0_, y0_, x1_, y1_, zcour - 24, zsl_, M['pave'])
+    TW_ = 6.6                                                                       # le couloir passe par le devant : trois blocs autour
+    rect("Cour d'Elyra : dessous (devant, ouest)", gx0_, 507, HG_X - TW_, gy0_, zcour - 24, zsl_, M['pave'])
+    rect("Cour d'Elyra : dessous (devant, est)", HG_X + TW_, 507, gx1_, gy0_, zcour - 24, zsl_, M['pave'])
+    rect("Cour d'Elyra : dessous (devant, au-dessus du couloir)", HG_X - TW_, 507, HG_X + TW_, gy0_, zf_ + 4.2, zsl_, M['pave'])
+    rect("Cour d'Elyra : dessous (devant, sous le couloir)", HG_X - TW_, 507, HG_X + TW_, gy0_, zcour - 24, zf_ - 0.4, M['pave'])
+    rg_ = random.Random(53)
+    def bruit_(t, f):                                                                # des bosses de roche, régulières pour ne pas faire de trous
+        return 0.07 * math.sin(3 * t + 1.3 + 2 * f) + 0.05 * math.sin(7 * t + 0.5 + 3 * f) + 0.035 * math.sin(13 * t + 2.0 - 5 * f) + 0.02 * math.sin(23 * t + 4 * f)
+    # la salle : le sol plat, les parois qui montent en voûte
+    NT_, NP_ = 72, 14; vs_, fs_ = [], []
+    def gpt(t, f):
+        rr_ = math.cos(f) ** 0.55 * (1 + bruit_(t, f)); zz_ = zf_ + G_['H'] * math.sin(f) ** 0.9 * (1 + 0.6 * bruit_(t + 1.7, f))
+        return (G_['cx'] + G_['a'] * rr_ * math.cos(t), G_['cy'] + G_['b'] * rr_ * math.sin(t), min(zz_, zf_ + G_['H']) if f > 0 else zf_)
+    for j in range(NP_):
+        for i in range(NT_):
+            x_, y_, z_ = gpt(2 * math.pi * i / NT_, (math.pi / 2) * j / NP_); vs_.append((wx(x_), wy(y_), z_))
+    top_ = len(vs_); vs_.append((wx(G_['cx']), wy(G_['cy']), zf_ + G_['H'])); bas_ = len(vs_); vs_.append((wx(G_['cx']), wy(G_['cy']), zf_))
+    n_trou_ = 0
+    for j in range(NP_ - 1):
+        for i in range(NT_):
+            a_, b_ = j * NT_ + i, j * NT_ + (i + 1) % NT_
+            xm_, ym_, zm_ = gpt(2 * math.pi * (i + 0.5) / NT_, (math.pi / 2) * (j + 0.5) / NP_)
+            if ym_ < G_['cy'] and abs(xm_ - HG_X) < TW_ - 0.3 and zm_ < zf_ + 3.9: n_trou_ += 1; continue          # là où arrive le couloir
+            fs_.append((a_, b_, b_ + NT_, a_ + NT_))
+    for i in range(NT_): fs_.append(((NP_ - 1) * NT_ + i, (NP_ - 1) * NT_ + (i + 1) % NT_, top_))
+    add_mesh('Hangar des golems : la grotte (parois et voute)', vs_, fs_, M['paroi'], C_TER, smooth=True)
+    add_mesh('Hangar des golems : le sol', [vs_[bas_]] + [vs_[i] for i in range(NT_)], [(0, 1 + i, 1 + (i + 1) % NT_) for i in range(NT_)], M['pave'], C_TER)
+    # le couloir : de la porte (3,4 unités de demi-largeur, 2,45 m) à la salle (6 unités, 3,6 m), le haut en arc, de la roche
+    vs_, fs_ = [], []; NS_ = 14; y_a, y_b = HG_Y - 0.6, G_['cy'] - G_['b'] + 4.0; NL_ = int(y_b - y_a) + 1
+    for k in range(NL_):
+        y_ = y_a + (y_b - y_a) * k / (NL_ - 1); f_ = k / (NL_ - 1); w_ = 3.4 + 2.6 * f_ ** 1.5; h_ = 2.45 + 1.15 * f_ ** 1.5
+        for q in range(NS_ + 1):                                                   # de la gauche, au sol, par le haut en arc, jusqu'à la droite, au sol
+            a_ = math.pi * q / NS_; n_ = 1 + (0.08 * math.sin(5 * a_ + 0.7 * y_) if 0 < q < NS_ else 0)
+            xx_ = HG_X - w_ * math.cos(a_) * n_; zz_ = zf_ + (h_ - w_ * SX) + w_ * SX * math.sin(a_) * n_ if 0 < q < NS_ else zf_
+            if 0 < q < NS_ and a_ < 0.35: zz_ = zf_ + (h_ - w_ * SX) * (a_ / 0.35)
+            if 0 < q < NS_ and a_ > math.pi - 0.35: zz_ = zf_ + (h_ - w_ * SX) * ((math.pi - a_) / 0.35)
+            vs_.append((wx(xx_), wy(y_), zz_))
+    for k in range(NL_ - 1):
+        for q in range(NS_): a_, b_ = k * (NS_ + 1) + q, (k + 1) * (NS_ + 1) + q; fs_.append((a_, a_ + 1, b_ + 1, b_))
+    add_mesh('Hangar des golems : le couloir', vs_, fs_, M['paroi'], C_TER, smooth=True)
+    vs_ = [(wx(HG_X - 3.4), wy(y_a), zf_ + 0.01), (wx(HG_X + 3.4), wy(y_a), zf_ + 0.01), (wx(HG_X + 6.0), wy(y_b), zf_ + 0.01), (wx(HG_X - 6.0), wy(y_b), zf_ + 0.01)]
+    add_mesh('Hangar des golems : le sol du couloir', vs_, [(0, 1, 2, 3)], M['pave'], C_TER)
+    # des stalactites à la voûte, quelques stalagmites au pied des parois (pas dans l'allée ni devant l'entrée)
+    for k in range(34):
+        t_ = rg_.uniform(0, 2 * math.pi); e_ = rg_.uniform(0.15, 0.85); x_, y_ = G_['cx'] + G_['a'] * e_ * math.cos(t_), G_['cy'] + G_['b'] * e_ * math.sin(t_)
+        f_ = math.acos(min(1.0, e_ ** (1 / 0.55))); zt_ = zf_ + G_['H'] * math.sin(f_) ** 0.9 - 0.2; l_ = rg_.uniform(0.8, 2.4)
+        B_STAL.cyl(x_, y_, 0.05, zt_ - l_, zt_ + 0.3, 6, r_top=rg_.uniform(0.9, 1.8))
+    for k in range(18):
+        t_ = rg_.uniform(0, 2 * math.pi)
+        if math.sin(t_) < -0.6: continue
+        x_, y_ = G_['cx'] + G_['a'] * 0.9 * math.cos(t_), G_['cy'] + G_['b'] * 0.9 * math.sin(t_); B_STAL.cyl(x_, y_, rg_.uniform(1.0, 2.0), zf_, zf_ + rg_.uniform(0.5, 1.6), 6, r_top=0.1)
+    # les golems
+    GOLEMS_LIB = os.path.join(HERE, 'golems_maquette.blend'); n_g_ = {}
+    if os.path.exists(GOLEMS_LIB):
+        with bpy.data.libraries.load(GOLEMS_LIB, link=False) as (src_, dst_): dst_.objects = [n for n in src_.objects if n.startswith('Golem ')]
+        GM_ = {}
+        for o_ in dst_.objects:
+            GM_[o_.name[6:]] = o_.data; o_.data.materials.clear(); o_.data.materials.append(M['golemE']); bpy.data.objects.remove(o_, do_unlink=True)
+        C_GOL = bpy.data.collections.new('13 Hangar des golems (sous le palais)'); sc.collection.children.link(C_GOL)
+        RANGS = [(527.0, ('rodeur',), 6.5), (536.0, ('rodeur',), 6.5), (546.0, ('tourbillon',), 8.0), (555.5, ('frondeur',), 7.5), (565.0, ('porte-dalle',), 8.0),
+                 (575.5, ('faucheur',), 8.5), (587.5, ('belier',), 12.0), (601.5, ('colosse',), 11.5)]
+        for (gy_, sortes_, pas_) in RANGS:
+            dy_ = (gy_ - G_['cy']) / G_['b']; demi_ = G_['a'] * math.sqrt(max(0.0, 1 - dy_ * dy_)) * 0.97 - 6.5
+            k_ = 0
+            while 6.0 + pas_ / 2 + k_ * pas_ <= demi_:
+                for sg_ in (-1, 1):
+                    nom_ = sortes_[(k_ + (sg_ > 0)) % len(sortes_)]
+                    if nom_ not in GM_: continue
+                    o_ = bpy.data.objects.new(f'Golem d Elyra endormi : {nom_}', GM_[nom_]); C_GOL.objects.link(o_)
+                    o_.location = (wx(G_['cx'] + sg_ * (6.0 + pas_ / 2 + k_ * pas_)), wy(gy_ + rg_.uniform(-0.6, 0.6)), zf_); o_.rotation_euler = (0, 0, math.radians(rg_.uniform(-4, 4)))
+                    n_g_[nom_] = n_g_.get(nom_, 0) + 1
+                k_ += 1
+    print('le hangar des golems sous le palais : la grotte de', round(2 * G_['a'] * SX, 1), 'm sur', round(2 * G_['b'] * SX, 1), 'm,', G_['H'], 'm de haut ;', n_trou_,
+          'carreaux ouverts pour le couloir ; golems :', sum(n_g_.values()), n_g_)
 if GRAND_ESCALIER:                                                            # le bord nord : fermé, sauf l'arrivée du grand escalier (dans l'axe du temple)
     for k in range(30):
         mx = 285 + 4 * (k + 0.5)
@@ -2832,6 +2977,42 @@ for (px_, py_) in ARCHE_P:                                                      
     for k_ in range(4):
         a_ = rroc.uniform(0, 2 * math.pi); zz_ = rroc.uniform(z_pied + 4, z_naiss - 6)
         B_ROC.cyl(px_ + math.cos(a_) * 11.0, py_ + math.sin(a_) * 11.0, rroc.uniform(4.0, 6.5), zz_ - rroc.uniform(4, 8), zz_ + rroc.uniform(4, 8), 6, r_top=rroc.uniform(2.0, 4.0))
+# LES CRISTAUX DE L'ARCHE — Romain, 11 décembre, 13 h 49 : « l'arche que tu as faite derrière le temple… est-ce que tu peux mettre des énormes cristaux là, qui
+# soient jolis, un peu en forme d'arche, pour que vraiment on mette en valeur encore plus le temple d'Elyra » ; « ils sont derrière… là où il y a les 2 piliers ».
+# Une couronne de grands cristaux qui suit l'arche par-dessus, tournés vers l'extérieur (comme des rayons), les plus grands en haut, par grappes de trois ; et
+# deux gerbes au pied des deux piliers. Rien de ce qui se verrait sur l'image des combats (testé cristal par cristal : la pointe, le milieu, le pied).
+ARCHE_CRISTAUX = True
+if ARCHE_CRISTAUX:
+    n_ac_ = [0, 0]; rac_ = random.Random(61); CXA_ = [M['cx1'], M['cx2'], M['cx3']]
+    def cristal_dirige(name, X, Y, Z, r, h, mat_, th, coll):
+        """un cristal (pointe à 6 côtés) de pied (X, Y, Z) en mètres, tourné dans le plan de l'arche : th = l'angle depuis l'horizontale vers l'est"""
+        bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=r, radius2=r * 0.1, depth=h)
+        for v in bm.verts: v.co.z += h / 2
+        me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.materials.append(mat_)
+        o = bpy.data.objects.new(name, me); o.location = (X, Y, Z); o.rotation_euler = (0.0, math.pi / 2 - th, 0.0); coll.objects.link(o); return o
+    def vu_cristal(X, Y, Z, h, th):
+        for f_ in (0.0, 0.5, 1.0):
+            x_, z_ = X + math.cos(th) * h * f_, Z + math.sin(th) * h * f_
+            if vu_combat(340 + x_ / SX, 350 - Y / SX, z_, 0.03): return True
+        return False
+    xca_, yca_ = wx(xc_arc), wy(y_arc - prof_ / 2 - 1.0)
+    rext_ = (R_arc - 6.0 + ep_) * SX                                                     # le rayon du dessus de l'arche (en mètres, l'arche est écrasée de 0,9 en hauteur)
+    for k_ in range(13):
+        th_ = math.pi * (k_ + 0.5) / 13
+        for (dth_, fh_, fr_) in ((0.0, 1.0, 1.0), (-0.16, 0.62, 0.75), (0.16, 0.62, 0.75)):
+            t2_ = th_ + dth_ + rac_.uniform(-0.04, 0.04)
+            X_ = xca_ + (rext_ - 0.4) * math.cos(th_); Z_ = z_naiss + (rext_ - 0.4) * math.sin(th_) * 0.9
+            h_ = (4.0 + 5.0 * math.sin(th_) ** 2) * fh_ * rac_.uniform(0.85, 1.1); r_ = h_ * 0.16 * fr_
+            Y_ = yca_ + rac_.uniform(-0.8, 0.8)
+            if vu_cristal(X_, Y_, Z_, h_, t2_): n_ac_[1] += 1; continue
+            cristal_dirige("Cristaux de l'arche", X_, Y_, Z_, r_, h_, CXA_[(k_ + int(dth_ * 10)) % 3], t2_, C_DIV); n_ac_[0] += 1
+    for (px_, py_) in ARCHE_P:                                                            # au pied des deux piliers, une gerbe de cristaux
+        for k_ in range(6):
+            a_ = 2 * math.pi * k_ / 6 + 0.3; X_, Y_ = wx(px_) + math.cos(a_) * 3.2, wy(py_ - 14.0) + math.sin(a_) * 1.2
+            Z_ = hz(px_, py_ - 14.0) - 0.3; h_ = rac_.uniform(3.0, 6.5); t2_ = math.pi / 2 + rac_.uniform(-0.35, 0.35)
+            if vu_cristal(X_, Y_, Z_, h_, t2_): n_ac_[1] += 1; continue
+            cristal_dirige("Cristaux de l'arche (pied des piliers)", X_, Y_, Z_, h_ * 0.18, h_, CXA_[k_ % 3], t2_, C_DIV); n_ac_[0] += 1
+    print("les cristaux de l'arche :", n_ac_[0], 'poses,', n_ac_[1], "enleves (ils se verraient sur l'image des combats)")
 rngc = random.Random(11)
 if CRISTAUX_PLAFOND: cluster_down('Cristal geant du plafond (centre)', -4.0, -6.0, 30.0, C_VOUTE)
 for k in range(34):
@@ -3656,43 +3837,61 @@ if JARDINS_PARTOUT:
             for (ax_, ay_), (bx_, by_) in zip(P_[:-1], P_[1:]):
                 if min(ax_, bx_) <= x <= max(ax_, bx_) and ax_ != bx_: return ay_ + (by_ - ay_) * (x - ax_) / (bx_ - ax_)
             return None
-        bord_n, bord_s = [], []
-        for x_ in np.arange(303.0, 336.0, 1.0):
+        # Romain, 13 h 37 : « c'est pas droit et les éléments, ils se rentrent l'un dans l'autre » ; 13 h 40 : « c'est pas trop massif, c'est juste que les
+        # barrières au-dessus, elles étaient pas droites » → la terrasse est maintenant un rectangle droit, dans l'axe de la vallée entre les deux ruisseaux, et
+        # une pointe symétrique ; chaque chose a sa place, rien ne se touche : la fontaine au milieu, le banc devant la pointe, deux parterres à l'entrée
+        # (s'il y a la place), la balustrade en lignes droites sur les deux grands côtés et la pointe.
+        xs_ = np.arange(304.0, 323.0, 1.0); mids_, ecarts_ = [], []
+        for x_ in xs_:
             yn_, ys_ = y_sur(SN_, x_), y_sur(SS_, x_)
-            if yn_ is None or ys_ is None: break
-            yn_ += 4.6; ys_ -= 4.6
-            if ys_ - yn_ < 5.0 or dist1(CANAL_LONG, x_, (yn_ + ys_) / 2) < 15.5: break
-            bord_n.append((float(x_), yn_)); bord_s.append((float(x_), ys_))
-        if len(bord_n) >= 8:
-            x_tip = bord_n[-1][0] + 2.5; y_tip = (bord_n[-1][1] + bord_s[-1][1]) / 2
-            for (xa_, ya_), (_, yb_) in zip(bord_n, bord_s):                # la terrasse : des bandes d'1 unité, posées sur un mur de marbre
-                g_ = min(h1(xa_, ya_), h1(xa_, yb_), h1(xa_, (ya_ + yb_) / 2))
-                B_MURET.rect(xa_ - 0.5, ya_, xa_ + 0.5, yb_, min(g_, zpt_) - 0.6, zpt_ - 0.3); B_WALK.rect(xa_ - 0.5, ya_, xa_ + 0.5, yb_, zpt_ - 0.3, zpt_)
-            xl_ = bord_n[-1][0] + 0.5                                       # la pointe (un triangle)
-            vs_ = [(wx(xl_), wy(bord_n[-1][1]), zpt_), (wx(x_tip), wy(y_tip), zpt_), (wx(xl_), wy(bord_s[-1][1]), zpt_)]
-            add_mesh('La pointe des deux ruisseaux : la pointe', vs_ + [(v_[0], v_[1], min(h1(x_tip, y_tip), zpt_) - 0.6) for v_ in vs_],
+            if yn_ is None or ys_ is None: continue
+            mids_.append((x_, (yn_ + ys_) / 2)); ecarts_.append(ys_ - yn_)
+        if len(mids_) >= 8:
+            A_ = np.polyfit([m_[0] for m_ in mids_], [m_[1] for m_ in mids_], 1); th_ = math.atan(A_[0]); dx_, dy_ = math.cos(th_), math.sin(th_); nx_, ny_ = -dy_, dx_
+            H_ = math.floor((min(ecarts_) - 2 * 4.6) * math.cos(th_) / 2 * 2) / 2                  # la demi-largeur, au demi-pas
+            x0_ = 300.5; O_ = (x0_, float(np.polyval(A_, x0_)))                                     # l'entrée (s = 0) : elle mord sur le rond du bout du chemin
+            def P_(s, u): return (O_[0] + s * dx_ + u * nx_, O_[1] + s * dy_ + u * ny_)
+            L_ = 0.0
+            while L_ < 30 and dist1(CANAL_LONG, *P_(L_ + 1.0, 0.0)) > 15.5 + H_ * 0.5: L_ += 1.0
+            T_ = min(7.0, H_); L_ -= T_                                                             # le rectangle, puis la pointe
+            cx_, cy_ = P_(L_ / 2, 0.0)
+            g_ = min(h1(*P_(s_, u_)) for s_ in (0, L_ / 2, L_) for u_ in (-H_, 0, H_))
+            B_MURET.box(cx_, cy_, L_, 2 * H_, min(g_, zpt_) - 0.6, zpt_ - 0.3, th_); B_WALK.box(cx_, cy_, L_, 2 * H_, zpt_ - 0.3, zpt_, th_)
+            vs_ = [P_(L_, -H_), P_(L_ + T_, 0.0), P_(L_, H_)]; gt_ = min(min(h1(*v_) for v_ in vs_), zpt_) - 0.6
+            add_mesh('La pointe des deux ruisseaux : la pointe', [(wx(v_[0]), wy(v_[1]), zpt_) for v_ in vs_] + [(wx(v_[0]), wy(v_[1]), gt_) for v_ in vs_],
                      [(0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], M['voie'], C_CHE)
-            xc_ = (bord_n[0][0] + x_tip) / 2 + 1.5; yc_ = y_sur(SN_, xc_) + 4.6; yc_ = (yc_ + y_sur(SS_, xc_) - 4.6) / 2
-            B_MARB.cyl(xc_, yc_, 3.4, zpt_, zpt_ + 0.45, 20); B_EAU.cyl(xc_, yc_, 3.0, zpt_ + 0.37, zpt_ + 0.42, 20)       # la fontaine ronde
-            B_MARB.cyl(xc_, yc_, 0.8, zpt_ + 0.42, zpt_ + 1.15, 8)
-            boule(B_MARB, xc_, yc_, zpt_ + 1.3, 0.16, 1.0)
-            B_MARB.cyl(xc_, yc_, 0.55, zpt_ + 1.15, zpt_ + 1.35, 8); B_MARB.cyl(xc_, yc_, 0.62, zpt_ + 1.35, zpt_ + 2.35, 8, r_top=0.38)       # la statue
-            boule(B_MARB, xc_, yc_, zpt_ + 2.52, 0.12, 1.1); B_MARB.box(xc_ + 0.45, yc_, 0.32, 0.32, zpt_ + 2.1, zpt_ + 2.85)
-            for k_ in range(6):                                              # les petits jets autour de la statue
-                a_ = 2 * math.pi * k_ / 6; B_EAU.cyl(xc_ + 1.9 * math.cos(a_), yc_ + 1.9 * math.sin(a_), 0.12, zpt_ + 0.42, zpt_ + 1.0, 5, r_top=0.03)
-            for (yy_, sg_) in ((bord_n[2][1], 1), (bord_s[2][1], -1)):       # deux parterres, contre les bords, du côté du chemin
-                grand_parterre(dict(sorte='belv', x=bord_n[0][0] + 5.5, y=yy_ + sg_ * 3.0, ang=0.0, L=7.0, D=3.6, us=[-3.5, 3.5], gs=[zpt_, zpt_], coul=44 + (sg_ > 0)))
-            B_BANC.box(x_tip - 6.5, y_tip, 2.2, 7.0, zpt_ + 0.42, zpt_ + 0.56, 0.0)                                           # le banc, tourné vers la pointe
-            for v_ in (-2.6, 2.6): B_BANC.box(x_tip - 6.5, y_tip + v_, 1.8, 1.2, zpt_ - 0.05, zpt_ + 0.42, 0.0)
+            add_mesh('La pointe des deux ruisseaux : le mur de la pointe', [(wx(v_[0]), wy(v_[1]), zpt_ - 0.3) for v_ in vs_] + [(wx(v_[0]), wy(v_[1]), gt_) for v_ in vs_],
+                     [(0, 3, 4, 1), (1, 4, 5, 2)], M['muret'], C_CHE)
+            sf_ = L_ * 0.5; xc_, yc_ = P_(sf_, 0.0); rf_ = min(3.2, H_ - 2.4)                    # la fontaine ronde et sa statue
+            B_MARB.cyl(xc_, yc_, rf_, zpt_, zpt_ + 0.45, 20); B_EAU.cyl(xc_, yc_, rf_ - 0.4, zpt_ + 0.37, zpt_ + 0.42, 20)
+            B_MARB.cyl(xc_, yc_, 0.8, zpt_ + 0.42, zpt_ + 1.15, 8); B_MARB.cyl(xc_, yc_, 0.55, zpt_ + 1.15, zpt_ + 1.35, 8)
+            B_MARB.cyl(xc_, yc_, 0.62, zpt_ + 1.35, zpt_ + 2.35, 8, r_top=0.38); boule(B_MARB, xc_, yc_, zpt_ + 2.52, 0.12, 1.1)
+            for k_ in range(6):
+                a_ = 2 * math.pi * k_ / 6; B_EAU.cyl(xc_ + (rf_ - 1.3) * math.cos(a_), yc_ + (rf_ - 1.3) * math.sin(a_), 0.12, zpt_ + 0.42, zpt_ + 1.0, 5, r_top=0.03)
+            sb2_ = L_ - 1.8; bx_, by_ = P_(sb2_, 0.0)                                                # le banc, en travers, tourné vers la pointe
+            B_BANC.box(bx_, by_, 2.2, 2 * H_ - 4.0, zpt_ + 0.42, zpt_ + 0.56, th_)
+            for v_ in (-(H_ - 3.0), H_ - 3.0): B_BANC.box(*P_(sb2_, v_), 1.8, 1.2, zpt_ - 0.05, zpt_ + 0.42, th_)
+            n_prt_ = 0
+            if H_ >= 6.5 and sf_ - rf_ > 7.5:                                                       # deux parterres à l'entrée, entre l'allée et la balustrade
+                for sg_ in (-1, 1):
+                    qx_, qy_ = P_(1.5 + (sf_ - rf_ - 2.5) / 2, sg_ * (2.4 + (H_ - 1.4 - 2.4) / 2))
+                    grand_parterre(dict(sorte='belv', x=qx_, y=qy_, ang=th_, L=sf_ - rf_ - 2.5 - 1.5, D=H_ - 1.4 - 2.4, us=[-(sf_ - rf_ - 4.0) / 2, (sf_ - rf_ - 4.0) / 2],
+                                        gs=[zpt_, zpt_], coul=44 + (sg_ > 0))); n_prt_ += 1
             zbz_ = zpt_ + 0.12
-            def pt_balu(P_):
-                for (xa_, ya_), (xb_, yb_) in zip(P_[:-1], P_[1:]):
-                    balustre_seg(xa_, ya_, zbz_, xb_, yb_, zbz_, zpt_ - 0.4, pil=(True, True))
-            nb_ = [(bord_n[0][0] + 2.0, bord_n[2][1] + 0.45)] + [(x_, y_ + 0.45) for (x_, y_) in bord_n[4::5]] + [(xl_, bord_n[-1][1] + 0.45), (x_tip - 0.6, y_tip)]
-            sb_ = [(bord_s[0][0] + 2.0, bord_s[2][1] - 0.45)] + [(x_, y_ - 0.45) for (x_, y_) in bord_s[4::5]] + [(xl_, bord_s[-1][1] - 0.45), (x_tip - 0.6, y_tip)]
-            pt_balu(nb_); pt_balu(sb_)
-            print('la pointe des deux ruisseaux : de x', bord_n[0][0], 'a', round(x_tip, 1), '; a', round(zpt_, 2), 'm ; la fontaine en', (round(xc_, 1), round(yc_, 1)))
-        else: print('ATTENTION : la pointe des deux ruisseaux n a pas la place', len(bord_n))
+            def pt_balu(Q_):
+                for (xa_, ya_), (xb_, yb_) in zip(Q_[:-1], Q_[1:]):
+                    n_ = max(1, int(math.hypot(xb_ - xa_, yb_ - ya_) / 12.5 + 0.999))
+                    for k_ in range(n_):
+                        t0, t1 = k_ / n_, (k_ + 1) / n_
+                        balustre_seg(xa_ + (xb_ - xa_) * t0, ya_ + (yb_ - ya_) * t0, zbz_, xa_ + (xb_ - xa_) * t1, ya_ + (yb_ - ya_) * t1, zbz_, zpt_ - 0.4, pil=(True, True))
+            pch_ = next((p_ for p_ in PATHS if p_['name'] in ('Allee b4-m2', 'Allee m2-b4')), None)
+            for sg_ in (-1, 1):
+                s0_ = 0.6
+                while pch_ is not None and s0_ < 4.0 and dist1([tuple(q) for q in pch_['P']], *P_(s0_, sg_ * (H_ - 0.45))) - pch_['w'] / 2 < 1.2: s0_ += 0.5
+                pt_balu([P_(s0_, sg_ * (H_ - 0.45)), P_(L_, sg_ * (H_ - 0.45)), P_(L_ + T_ - 0.7, 0.0)])
+            print('la pointe des deux ruisseaux : un rectangle de', L_, 'sur', 2 * H_, 'unites, tourne de', round(math.degrees(th_), 1), 'degres, et sa pointe de', T_,
+                  '; a', round(zpt_, 2), 'm ;', n_prt_, 'parterres')
+        else: print('ATTENTION : la pointe des deux ruisseaux n a pas la place', len(mids_))
     for k_, sg_ in MAISON_COL.items():                                                   # la colonnade est-elle bien là où on l'avait prévue ?
         if MAISON_SGN.get(k_) != sg_: print('ATTENTION : maison', k_, 'colonnade', sg_, 'prevue', MAISON_SGN.get(k_))
     for k_, sg_ in MAISON_SGN.items():
@@ -3988,7 +4187,7 @@ NOMS = dict(b1='Belvedere', b2='Escalier du belvedere', w1="Chute d'eau", b4='Pl
             e="Place de l'Etoile", c='Jardins du Chaudron', t='Serres', k='Cratere', y1="Cour d'Elyra", y2='Dans le temple', n1='Quartier nord-ouest', p1='Pilier nord-ouest',
             n4='Ruelle haute', a2='Gradins de la Lyre', wl1='Parc cote ouest', wl2='Sous le parc', g2='Jardins hauts', g3='Jardins bas', p3='Pilier sud-ouest', g4='Rive sud-ouest',
             s1='Jardins du temple ouest', s2='Derriere le temple ouest', s3='Rive du temple', s4='Entree de la cour', s5='Derriere le temple est', s6='Quartier du temple', p4='Pilier allume',
-            e2='Pilier est', e3='Sous la tour des guetteurs', e4='Arsenal', ne1='Porte de la bibliotheque', ne2='Atelier des golems', o2="Derriere l'observatoire", m2='Rive ouest',
+            e2='Pilier est', e3='Sous la tour des guetteurs', e4='Arsenal', ne1='La grande horloge des golems', ne2='Atelier des golems', o2="Derriere l'observatoire", m2='Rive ouest',
             v2='Voie sacree bas', m4='Quai du marche', pk='Parc de la Lyre', ab='Auberge', fg='Forge et fonderie', mk='Grand marche', lb='Grand laboratoire')
 if GRAND_ESCALIER: NOMS.update(sE="Haut de l'escalier de l'est", sT="Tournant de l'escalier de l'est", s6="Pied de l'escalier de l'est", m4='Pied du grand escalier', gW='Grand escalier, palier du canal', k='Grand escalier, palier du cratere', gA='Haut du grand escalier')
 NOMS.update(sr='Bout du pont du marche', mN='Haut du marche', pR='Entree du passage de la roche', aS='A cote de la scene')

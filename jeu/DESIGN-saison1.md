@@ -10097,6 +10097,13 @@ lance tout de suite »]**
   une salle carrée, pleine de golems d'Elyra endormis marqués du corbeau.** [Romain] **la grande mare du parc, « très pauvre… des décos dignes des plus grands
   jardins »** → un bassin en ellipse sur une esplanade à plat, margelle de marbre, fontaine à deux vasques et grand jet, petits jets, nénuphars, statues et vases
   Médicis fleuris sur piédestaux, ifs en cône et buis en boule, bancs.
+  **Puis (13 h 37 – 13 h 49, à la voix)** : la pointe redressée (« les barrières au-dessus, elles étaient pas droites ») ; [Romain] **la grotte du hangar
+  « modélise-la… c'est là où on va faire les effets de lumière… tu prends les modèles 3D existants et tu les ranges bien… les petits devant et les gros
+  derrière »** → une grotte de 18 m sur 21 m sous le parvis, 48 golems d'Elyra (les sept modèles 3D de l'essai, allégés) en rangs face à l'entrée ; [Romain]
+  **à la place du hangar, « un atelier des golems… un bâtiment un petit peu original, avec une horloge, et 2 moulins de chaque côté »** → la grande horloge de
+  l'atelier des golems (la bibliothèque est enlevée) ; [Romain] **« des énormes cristaux… en forme d'arche… derrière le temple, là où il y a les 2 piliers »** →
+  une couronne de grands cristaux sur l'arche, invisibles sur l'image des combats. **Encore à faire** : le chemin du petit kiosque, le parc de la mare et le
+  jardin sous les thermes, les deux cascades, les couleurs codes des bâtiments.
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

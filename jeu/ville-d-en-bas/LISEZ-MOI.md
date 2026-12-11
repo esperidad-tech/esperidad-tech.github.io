@@ -89,7 +89,44 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Le haut du grand escalier ; la pointe des deux ruisseaux ; le hangar des golems sous le palais ; la bibliothèque ; le grand bassin du parc (11 décembre, 13 h 06 → 13 h 35) — À LIRE EN PREMIER
+## La pointe redressée ; la grande horloge de l'atelier des golems ; la grotte des golems sous le palais ; les cristaux de l'arche (11 décembre, 13 h 37 → 14 h 05) — À LIRE EN PREMIER
+- **Romain (à la voix, 13 h 37 – 13 h 49)** :
+  - la pointe : **« c'est pas droit et les éléments, ils se rentrent l'un dans l'autre »** ; **« c'est pas trop massif, c'est juste que les barrières au-dessus,
+    elles étaient pas droites »** ;
+  - la grotte du hangar : **« modélise-la, parce qu'après c'est là où on va faire les effets de lumière… tu fais vraiment la salle sous le palais… tu prends les
+    modèles 3D existants et tu les ranges bien »** ; **« tu as qu'à mettre les petits devant et les gros derrière »** ;
+  - à la place de l'ancien hangar : **« un atelier des golems, pourquoi pas »** ; **« tu me fais un bâtiment un petit peu original, avec une horloge, et 2 moulins
+    de chaque côté, ça peut être sympa »** (la bibliothèque est remplacée) ;
+  - **« l'arche derrière le temple… est-ce que tu peux mettre des énormes cristaux là, qui soient jolis, un peu en forme d'arche, pour que vraiment on mette en
+    valeur encore plus le temple d'Elyra »** ; **« ils sont derrière… là où il y a les 2 piliers »**.
+- **Fait (`build.py`)** :
+  - **la pointe** refaite : un rectangle droit dans l'axe de la vallée entre les deux ruisseaux (calculé sur eux : 13 x 15 unités, tourné de 11,4°), et une pointe
+    symétrique (7 unités) ; elle mord sur le rond du bout du chemin ; la fontaine ronde et sa statue au milieu, le banc en travers devant la pointe ; les
+    balustrades en lignes droites sur les deux grands côtés et la pointe ; plus de parterres (pas la place sans qu'ils touchent la balustrade). Rien ne se touche.
+  - **« LA GRANDE HORLOGE DE L'ATELIER DES GOLEMS »** (à la place de la bibliothèque, l'arrêt ne1 s'appelle « La grande horloge des golems ») : une longue halle
+    basse (son toit en jardin), au milieu de sa façade ouest une tour carrée de 14,5 m à grande horloge dorée (cadran, anneau, douze heures, deux aiguilles ;
+    deux petites horloges au nord et au sud), un clocheton à colonnes et un dôme ; à chaque bout de la façade, un moulin : tour ronde, toit en cône, quatre
+    ailes de bois tournées vers l'ouest ; deux grandes portes d'atelier. L'atelier des golems voisin, au sud, en fait partie.
+  - **« LE HANGAR DES GOLEMS SOUS LE PALAIS : LA GROTTE »** : le parvis n'est plus un bloc plein : une dalle de 1,7 m dessus (le même dessus, au même endroit),
+    des blocs autour ; dessous, **une grotte de 18,4 m sur 20,8 m et 8,6 m sous la voûte** (`GROTTE_G`), parois et voûte irrégulières en roche, 34 stalactites,
+    des stalagmites au pied des parois ; **le couloir** de la porte du palier 3 à la salle (sous la rampe du haut, 5 m, de 1,3 à 2,4 m de large, de 2,45 à
+    3,6 m de haut, en arc) ; le terrain caché dessous est **percé** (pas abaissé : ses pentes traversaient la salle et ses bords se voyaient à côté du parvis).
+    **48 golems d'Elyra, les vrais modèles 3D** (`prepare_golems.py` → `golems_maquette.blend` : les sept modèles Meshy de l'essai 3D, allégés à 2 500 faces,
+    sans texture, à leur vraie taille, tournés vers l'entrée ; chaque fichier contenait une « Icosphere » en trop, laissée de côté), **en rangs face à l'entrée,
+    une allée au milieu, les petits devant, les gros derrière** : rôdeurs (1,6 m, deux rangs), tourbillons, frondeurs (1,9 m), porte-dalles (2 m), faucheurs,
+    béliers (2,4 m), colosses (3 m) au fond. Collection « 13 Hangar des golems (sous le palais) ».
+  - **« LES CRISTAUX DE L'ARCHE »** : une couronne de 39 grands cristaux (turquoise, violets, dorés) sur le dessus de l'arche derrière le temple, par grappes de
+    trois, tournés vers l'extérieur comme des rayons, les plus grands en haut (jusqu'à 9 m) ; une gerbe de six au pied de chacun des deux piliers. Testés un
+    par un : aucun ne se voit sur l'image des combats.
+- **Vérifié** : 61 chemins, tout dans les règles sauf l'escalier du temple (à part) ; rien en travers ; 60 chemins d'entrée, tous bons ; vue des combats :
+  686 pixels qui changent d'au plus 7 sur 255, invisibles, tout en bas (le terrain percé sous le haut du grand escalier) : nouvelle référence de la vérification.
+  Images : `essais-peinture/Pointe horloge grotte des golems cristaux de l arche - vues.jpg`.
+- **Encore à faire (demandé à la voix)** : le chemin bordé de cailloux vers le petit kiosque (question posée : lequel ?) ; le parc de la mare (petit temple,
+  gloriette, petite île, allées d'arbres taillés) et le jardin sous les thermes ; le trou dans la roche de la cascade principale ; la nouvelle cascade à droite
+  du palais (la paroi rapprochée, un grand bassin à rebords à la place de la colline, l'eau sous l'escalier, la chute dans la grotte aux stalactites) ; une
+  couleur code par bâtiment.
+
+## Le haut du grand escalier ; la pointe des deux ruisseaux ; le hangar des golems sous le palais ; la bibliothèque ; le grand bassin du parc (11 décembre, 13 h 06 → 13 h 35)
 - **Romain (à la voix, 13 h 05 – 13 h 11)** :
   - sur le dernier bout du grand escalier (visible tout en bas de l'image des combats) : **« ouais, on la met quand même, c'est pas grave »** ;
   - le chemin tout droit du kiosque de la place du pont vers le moulin « sert à rien » : **« on peut mettre quelque chose entre les 2 rivières, au bout du chemin,
