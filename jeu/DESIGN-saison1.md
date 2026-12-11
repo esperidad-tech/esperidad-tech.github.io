@@ -9986,6 +9986,10 @@ lance tout de suite »]**
   petites cascades jusqu'au lac du parc) ; l'escalier de face sur la scène remplacé par un escalier sur le côté (entre la scène et le bâtiment, qui rejoint celui
   d'en bas) ; un bassin miroir au pied de l'observatoire, d'où part la rivière ; **en tout dernier** : arbres, buissons, jardins partout, posés par des règles strictes.
   Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Marché étalé… »).
+- **La grotte plus profonde (vers 3 h 10, le 11)** : **[Romain] « augmente la profondeur de la grotte, qu'on voie qu'elle se prolonge beaucoup plus loin… ça finira en
+  fondu au noir » ; « on voit que ça s'arrête tout de suite devant l'entrée ».** [Claude] un boyau de 16 m de plus au fond de la grande salle, de plus en plus étroit
+  et bas, le canal dedans, la roche et l'eau de plus en plus sombres jusqu'au noir. Fichier envoyé vers 3 h 10. **Questions posées** : les « trois carrés de travers »
+  devant le temple (image numérotée) ; « le bâtiment » à côté de la scène de l'amphithéâtre. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« La grotte plus profonde »).
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

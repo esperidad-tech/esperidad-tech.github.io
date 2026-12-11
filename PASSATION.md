@@ -2,6 +2,11 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**11 décembre, 3 h 10 — LA VILLE D'EN BAS : LA GROTTE PLUS PROFONDE (UN BOYAU DE 16 M QUI S'ENFONCE DANS LE NOIR) ; FICHIER BLENDER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« La grotte plus profonde », à lire en premier).**
+- **Fait** : `GR_TUNNEL`, `gr_tunnel`, `gr_dans(boyau=…)`, `GR_EPZ` (plafond du boyau), `GR_NOIR` (roche et eau qui noircissent) ; chemins vérifiés (rien n'a bougé).
+- **Questions posées à Romain, sans réponse** : quels « trois carrés de travers » devant le temple (image numérotée `essais-peinture/Devant le temple - quels carres.jpg`) ; quel « bâtiment » à côté de la scène pour l'escalier de côté.
+- **Reste à faire, dans l'ordre (voir l'entrée de 2 h 45)** : les carrés du temple (après sa réponse) ; la fontaine derrière la scène, le lac relié au ruisseau, l'escalier de côté ; le bassin miroir de l'observatoire ; une utilité pour chaque maison et bâtiment ; en tout dernier, la végétation partout.
+
 **11 décembre, 2 h 45 — LA VILLE D'EN BAS : MARCHÉ ÉTALÉ (UNE PETITE PLACE DEVANT LA SERRE), PONT DROIT DU MARCHÉ À LA SERRE, MARCHÉ OUVERT SUR SES 4 CÔTÉS, PASSAGE DANS LA ROCHE JUSQU'AU BELVÉDÈRE, OBSERVATOIRE RÉDUIT, SCÈNE SEULE, ALLÉES DU JARDIN ; DEUX CHEMINS ENLEVÉS (LE PONT DEVANT LA SERRE, L'ESCALIER EN BIAIS DERRIÈRE LE MOULIN) ; FICHIER BLENDER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Marché étalé… », à lire en premier) ; Bible § 18.52.**
 - **Romain (voix, 1 h 50 – 1 h 56)** : ses mots exacts : LISEZ-MOI et Bible.
 - **Fait (`maquette3d/build.py`)** : `REG_ENLEVES`/`REG_AJOUTES`/`REG_LIGNES` (arrêts `sr`, `mN`, `pR` ; `s3` enlevé), `ROCHE` et `carve(roche=True)`, `ZS_TENUS`, `OBS_R` 37, `PSERRE`, la porte est de la serre forcée dans l'axe du pont, « LE MARCHÉ ÉTALÉ » (`etal_place`, étals tournés vers la rue, socles), « LES ALLÉES DU JARDIN » (`JARDIN_VIAS`, `jardin_profil`). `DUMP_JARDIN=<fichier>` arrête le calcul avant Blender et écrit le terrain (pour dessiner à côté).

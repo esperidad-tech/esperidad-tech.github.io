@@ -136,9 +136,23 @@ D['canal'] = D['canal'][:7] + [list(GROTTE)]; CANAL_IN = D['canal']; CANAL_LONG 
 GR_C = (218.0, 552.0); GR_R = (30.0, 34.0); GR_EP = 1.2
 GR_LIGNE = [(258, 490), list(GROTTE), (228, 540), (218, 562), (210, 578)]
 def gr_front(x): return 540.0 - 14.0 * ((np.asarray(x, dtype=float) - 222.0) / 28.0) ** 2      # le bord de la voûte côté entrée : un arc (haut au milieu)
-def gr_dans(X, Y):
+# Romain, 11 décembre, vers 2 h : « augmente la profondeur de la grotte, qu'on voie que la grotte, elle se prolonge beaucoup plus loin. Et comme ça, ça finira
+# en fondu au noir » ; « on voit que ça s'arrête tout de suite devant l'entrée ». Au fond de la grande salle, un boyau continue sous la colline, dans l'axe
+# de l'arrivée du canal puis en s'écartant un peu (GR_TUNNEL, 16 m de plus) : de plus en plus étroit (6,4 m → 3,2 m) et de plus en plus bas (14 m → 5 m sous
+# plafond), le canal dedans jusqu'au bout ; sa roche devient de plus en plus sombre, jusqu'au noir (le fondu au noir).
+GR_TUNNEL = [(210, 578), (200, 600), (192, 625), (186, 650)]
+GR_LIGNE = GR_LIGNE + [list(q) for q in GR_TUNNEL[1:]]
+def gr_tunnel(X, Y):
+    """(distance au boyau, t de 0 à l'entrée du boyau à 1 au fond) pour chaque point"""
+    X = np.asarray(X, dtype=float); Y = np.asarray(Y, dtype=float); dm = np.full(X.shape, 1e9); sm = np.zeros(X.shape); acc = 0.0
+    for (a, b), (c, e) in zip(GR_TUNNEL[:-1], GR_TUNNEL[1:]):
+        vx, vy = c - a, e - b; L = math.hypot(vx, vy); t = np.clip(((X - a) * vx + (Y - b) * vy) / (L * L), 0, 1); d = np.hypot(X - a - t * vx, Y - b - t * vy)
+        m = d < dm; dm[m] = d[m]; sm[m] = acc + t[m] * L; acc += L
+    return dm, sm / acc
+def gr_dans(X, Y, boyau=True):
     X = np.asarray(X, dtype=float); Y = np.asarray(Y, dtype=float)
     m = (((X - GR_C[0]) / GR_R[0]) ** 2 + ((Y - GR_C[1]) / GR_R[1]) ** 2 < 1.0) | ((np.abs(X - 224.0) < 24.0) & (Y > 505.0) & (Y < 545.0))
+    if boyau: d, t = gr_tunnel(X, Y); m = m | (d < 16.0 - 8.0 * t)
     return m & (X < 248.5)
 
 # cratère
@@ -681,7 +695,7 @@ lab_rect(505, 484, 565, 498, -1); lab_rect(304, 426, 333, 433, -1)              
 for i_, b_ in enumerate(BATS): lab_rect(b_[1], b_[2], b_[3], b_[4], 1000 + i_, 1.0)
 lab_rect(554, 32, 652, 86, 2000); lab_rect(30, 150, 70, 228, 2001); lab_disc(615, 351, 25, 2002)                    # le hangar, les thermes, la tour des guetteurs
 lab_disc(509, 184, OBS_R + 1, 2003); lab_disc(172, 298, 11.5, 2004); lab_rect(128, 568.5, 186, 616.5, 2005); lab_disc(588, 368, 7, 2006)      # l'observatoire, le kiosque, le lavoir, l'entrée du dédale
-LAB[gr_dans(LGX, LGY)] = -1                         # la grande grotte (et le dessus de la colline qui la couvre) : rien de posé
+LAB[gr_dans(LGX, LGY, boyau=False)] = -1           # la grande grotte (et le dessus de la colline qui la couvre) : rien de posé (au-dessus du boyau, si : la roche y est épaisse)
 LAB[mont_dedans(LGX, LGY)] = -1                     # la montagne derrière le belvédère : rien dessus
 LAB_PLACE = (LAB != 0) & ~LAB_BORD                 # tout ce qui est construit ou réservé (places, grands bâtiments, tour, piliers...) : aucune parcelle à cheval dessus
 def lot_masque(L_, m=0.5):
@@ -1116,7 +1130,7 @@ def mat(name, col, emit=0.0, rough=0.9):
         b.inputs['Emission Color'].default_value = (*col, 1); b.inputs['Emission Strength'].default_value = emit
     m.diffuse_color = (*col, 1); return m
 M = dict(
-    paroi=mat('roche nue (la montagne derriere le belvedere)', (0.40, 0.37, 0.34)), roche=mat('sol : jardins en terrasses', (0.36, 0.48, 0.30)), mur=mat('mur de terrasse (marbre)', (0.80, 0.78, 0.72)), espalier=mat('pente et mur : petits jardins creuses, en espalier', (0.22, 0.40, 0.21)),
+    paroi=mat('roche nue (la montagne derriere le belvedere)', (0.40, 0.37, 0.34)), paroi_sombre=mat('roche du fond de la grotte (dans l ombre)', (0.13, 0.12, 0.11)), roche=mat('sol : jardins en terrasses', (0.36, 0.48, 0.30)), mur=mat('mur de terrasse (marbre)', (0.80, 0.78, 0.72)), espalier=mat('pente et mur : petits jardins creuses, en espalier', (0.22, 0.40, 0.21)),
     maison=mat('muret', (0.78, 0.74, 0.66)), propre=mat('maison (marbre)', (0.85, 0.80, 0.68)),
     bat=mat('grand batiment', (0.80, 0.73, 0.58)), toit=mat('toit, corniche', (0.68, 0.63, 0.54)), eau=mat('eau', (0.16, 0.42, 0.62), rough=0.25),
     voie=mat('allee, escalier (dalles)', (0.74, 0.69, 0.58)), pave=mat('place pavee', (0.64, 0.60, 0.52)), gravier=mat('allee du jardin (gravier)', (0.70, 0.64, 0.50)), temple=mat('marbre blanc (colonnes, balustrades)', (0.95, 0.93, 0.88)),
@@ -1304,18 +1318,27 @@ def grid_mesh(name, Zg, collection):
     me.loops.add(F.size); me.loops.foreach_set('vertex_index', F.ravel())
     me.polygons.add(len(F)); me.polygons.foreach_set('loop_start', np.arange(0, F.size, 4, dtype=np.int32)); me.polygons.foreach_set('loop_total', np.full(len(F), 4, dtype=np.int32))
     me.update(calc_edges=True); me.validate()
-    ob = bpy.data.objects.new(name, me); collection.objects.link(ob); me.materials.append(M['roche']); me.materials.append(M['espalier']); me.materials.append(M['paroi'])
+    ob = bpy.data.objects.new(name, me); collection.objects.link(ob)
+    for m_ in (M['roche'], M['espalier'], M['paroi'], M['paroi_sombre'], M['noir']): me.materials.append(m_)
     z00, z01, z10, z11 = Zg[:-1, :-1], Zg[:-1, 1:], Zg[1:, :-1], Zg[1:, 1:]
     rise = np.maximum(np.maximum(np.abs(z00 - z01), np.abs(z00 - z10)), np.maximum(np.abs(z11 - z01), np.abs(z11 - z10))) / (ST * SX)
     mont = (MONT_D[:-1, :-1] > 0) | (MONT_D[:-1, 1:] > 0) | (MONT_D[1:, :-1] > 0) | (MONT_D[1:, 1:] > 0)
     if 'GR_DANS' in globals(): mont = mont | GR_DANS[:-1, :-1] | GR_DANS[:-1, 1:] | GR_DANS[1:, :-1] | GR_DANS[1:, 1:]          # la grande grotte : sol et parois de roche nue          # la paroi nue de la montagne du belvédère
-    me.polygons.foreach_set('material_index', np.where(mont, 2, (rise > 0.7).astype(np.int32)).astype(np.int32).ravel()); me.update()
+    idx_ = np.where(mont, 2, (rise > 0.7).astype(np.int32))
+    if 'GR_NOIR' in globals():                     # le fond du boyau de la grotte : de plus en plus sombre, jusqu'au noir
+        nr = np.maximum(np.maximum(GR_NOIR[:-1, :-1], GR_NOIR[:-1, 1:]), np.maximum(GR_NOIR[1:, :-1], GR_NOIR[1:, 1:]))
+        idx_ = np.where(nr >= 0.75, 4, np.where(nr >= 0.35, 3, idx_))
+    me.polygons.foreach_set('material_index', idx_.astype(np.int32).ravel()); me.update()
     return ob
 # ---------- LA GRANDE GROTTE (sa forme : GR_C, GR_R, gr_front, gr_dans, plus haut). Le terrain est une simple nappe de hauteurs, il ne sait pas faire de plafond :
 # le sol est creusé sous la colline (ZC, pour le dessin du terrain seulement : hz() garde le dessus de la colline, où tout le reste est posé), et le dessus de la colline
 # devient une dalle à part, épaisse de 1,2 m (« Grotte : la voûte »), posée au niveau exact du sol d'avant. Côté entrée, la dalle s'arrête en arc : l'entrée fait 10 m de
 # large, 17 m de haut au milieu ; dedans, le plafond monte jusqu'à 23 m. Le canal continue dedans jusqu'au fond. Pas de chemin dedans (Romain : « non »). ----------
 GR_DANS = gr_dans(GX, GY); GR_VOUTE = GR_DANS & (GY > gr_front(GX))
+GR_SALLE = gr_dans(GX, GY, boyau=False); gr_db, gr_tb = gr_tunnel(GX, GY)
+GR_BOYAU = GR_DANS & ~GR_SALLE                                   # le boyau : son plafond descend de 14 m à 5 m (la roche au-dessus s'épaissit)
+GR_EPZ = np.where(GR_BOYAU, np.maximum(GR_EP, Z - (0.3 + 14.0 - 9.0 * gr_tb)), GR_EP)
+GR_NOIR = np.where(GR_BOYAU, np.clip((gr_tb - 0.25) / 0.6, 0, 1), 0.0)       # 0 : roche ; 1 : noir
 dgi = dist_poly(GR_LIGNE, GX, GY); gr_sol = 0.3 + 0.25 * np.sin(GX * 0.37) * np.cos(GY * 0.29)
 ZC = np.where(GR_DANS, np.where(dgi < 11, -1.3, np.where(dgi < 13.5, -1.3 + (dgi - 11) / 2.5 * (gr_sol + 1.3), gr_sol)), Z)
 def hz_de(Zg, x, y):
@@ -1329,28 +1352,28 @@ def gr_voute():
     cells = {(j, i) for (j, i) in cells if not (ouvert[j, i] or ouvert[j + 1, i] or ouvert[j, i + 1] or ouvert[j + 1, i + 1])}
     vs, fs, mi, idx = [], [], [], {}
     def v(j, i, bas):
-        if (j, i, bas) not in idx: idx[(j, i, bas)] = len(vs); vs.append((float((GX[j, i] - CX) * SX), float(-(GY[j, i] - CY) * SX), float(Z[j, i] + 0.02 - (GR_EP if bas else 0.0))))
+        if (j, i, bas) not in idx: idx[(j, i, bas)] = len(vs); vs.append((float((GX[j, i] - CX) * SX), float(-(GY[j, i] - CY) * SX), float(Z[j, i] + 0.02 - (GR_EPZ[j, i] if bas else 0.0))))
         return idx[(j, i, bas)]
     for (j, i) in cells:
         a, b, c, d = (j, i), (j + 1, i), (j + 1, i + 1), (j, i + 1)
         zz = [Z[q] for q in (a, b, c, d)]; raide = (max(zz) - min(zz)) / (ST * SX) > 0.7
         fs.append(tuple(v(*q, False) for q in (a, b, c, d))); mi.append(1 if raide else 0)
-        fs.append(tuple(v(*q, True) for q in (d, c, b, a))); mi.append(2)
+        fs.append(tuple(v(*q, True) for q in (d, c, b, a))); mi.append(2 if GR_NOIR[j, i] < 0.35 else (3 if GR_NOIR[j, i] < 0.75 else 4))
         for (p_, q_, nb) in ((a, b, (j, i - 1)), (b, c, (j + 1, i)), (c, d, (j, i + 1)), (d, a, (j - 1, i))):
-            if nb not in cells: fs.append((v(*p_, False), v(*q_, False), v(*q_, True), v(*p_, True))); mi.append(2)
+            if nb not in cells: fs.append((v(*p_, False), v(*q_, False), v(*q_, True), v(*p_, True))); mi.append(2 if GR_NOIR[j, i] < 0.35 else (3 if GR_NOIR[j, i] < 0.75 else 4))
     me = bpy.data.meshes.new('Grotte : la voute (le dessus de la colline)'); me.from_pydata(vs, [], fs); me.update()
-    for m_ in (M['roche'], M['espalier'], M['paroi']): me.materials.append(m_)
+    for m_ in (M['roche'], M['espalier'], M['paroi'], M['paroi_sombre'], M['noir']): me.materials.append(m_)
     me.polygons.foreach_set('material_index', np.array(mi, dtype=np.int32)); me.update()
     ob = bpy.data.objects.new('Grotte : la voute (le dessus de la colline)', me); C_TER.objects.link(ob); return len(cells)
 n_vt = gr_voute()
 B_STAL = Batch('Grotte : stalagmites et stalactites', M['paroi'], C_TER); rgr = random.Random(17); n_sg = n_st = 0
-for essai in range(900):
-    x = rgr.uniform(GR_C[0] - GR_R[0], GR_C[0] + GR_R[0]); y = rgr.uniform(512.0, GR_C[1] + GR_R[1]); r = rgr.uniform(0.7, 2.3); L = rgr.uniform(0.25, 1.0)
+for essai in range(1600):
+    x = rgr.uniform(GR_C[0] - GR_R[0] - 14, GR_C[0] + GR_R[0]); y = rgr.uniform(512.0, 662.0); r = rgr.uniform(0.7, 2.3); L = rgr.uniform(0.25, 1.0)
     if not bool(gr_dans(x, y)) or not bool(gr_dans(x + 3, y)) or not bool(gr_dans(x - 3, y)) or not bool(gr_dans(x, y + 3)) or not bool(gr_dans(x, y - 3)): continue
-    sous_voute = y > float(gr_front(x)) + 12.0; dl = dist1(GR_LIGNE, x, y); fond = hz_de(ZC, x, y); haut_ = hz(x, y) - GR_EP
-    if essai % 2 == 0 and n_sg < 24 and dl > 14.0 and y > float(gr_front(x)) + 6.0:              # une stalagmite : du sol vers le haut
+    sous_voute = y > float(gr_front(x)) + 12.0; dl = dist1(GR_LIGNE, x, y); fond = hz_de(ZC, x, y); haut_ = hz(x, y) - hz_de(GR_EPZ, x, y)
+    if essai % 2 == 0 and n_sg < 30 and dl > 12.0 and y > float(gr_front(x)) + 6.0:              # une stalagmite : du sol vers le haut
         B_STAL.cyl(x, y, r * 1.3, fond - 0.2, fond + min(1.0 + L * 4.5, (haut_ - fond) * 0.45), 7, r_top=0.12); n_sg += 1
-    elif essai % 2 == 1 and n_st < 30 and sous_voute and haut_ - fond > 5.0:          # une stalactite : de la voûte vers le bas
+    elif essai % 2 == 1 and n_st < 40 and sous_voute and haut_ - fond > 4.0:          # une stalactite : de la voûte vers le bas
         B_STAL.cyl(x, y, 0.1, haut_ - min(1.2 + L * 4.5, (haut_ - fond) * 0.4), haut_ + 0.3, 7, r_top=r * 1.2); n_st += 1
 for (x, y) in ((206.0, 560.0), (232.0, 572.0), (214.0, 582.0)):      # trois colonnes : une stalagmite et une stalactite qui se sont rejointes
     fond = hz_de(ZC, x, y); haut_ = hz(x, y) - GR_EP; mil = fond + (haut_ - fond) * 0.55
@@ -1379,7 +1402,8 @@ def ribbon(name, P, width, zfun, material, collection, step=2.0, lift=0.0):
         vs.append((wx(x + nxn * width / 2), wy(y + nyn * width / 2), z)); vs.append((wx(x - nxn * width / 2), wy(y - nyn * width / 2), z))
     for k in range(len(pts) - 1): fs.append((2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2))
     return add_mesh(name, vs, fs, material, collection)
-ribbon('Grand canal', CANAL_LONG + [list(q) for q in GR_LIGNE[2:]], 24, lambda x, y: -0.45, M['eau'], C_EAU)                 # l'eau continue dans la grande grotte, jusqu'au fond
+ribbon('Grand canal', CANAL_LONG + [list(q) for q in GR_LIGNE[2:6]], 24, lambda x, y: -0.45, M['eau'], C_EAU)                 # l'eau continue dans la grande grotte
+ribbon('Grand canal, au fond du boyau (dans le noir)', [list(q) for q in GR_LIGNE[5:]], 24, lambda x, y: -0.45, M['noir'], C_EAU)       # puis dans le boyau, jusqu'au noir
 # (l'ancienne petite grotte, un trou noir en arche, est remplacée par la grande grotte)
 for i, S in enumerate(D['streams']):
     ribbon(f'Ruisseau {i+1}', S, 5.5, lambda x, y: hz(x, y), M['eau'], C_EAU, step=1.0, lift=0.2)

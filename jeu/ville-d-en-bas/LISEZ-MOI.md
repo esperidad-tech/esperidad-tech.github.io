@@ -89,7 +89,19 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Marché étalé, pont du marché, passage dans la roche, allées du jardin (11 décembre, 1 h 50 → 2 h 45) — À LIRE EN PREMIER
+## La grotte plus profonde (11 décembre, vers 3 h 10) — À LIRE EN PREMIER
+- **Romain, à la voix (vers 2 h)** : **« augmente la profondeur de la grotte, qu'on voie que la grotte, elle se prolonge beaucoup plus loin. Et comme ça, ça finira en
+  fondu au noir »** ; **« on voit que ça s'arrête tout de suite devant l'entrée. Le trou. »**
+- **Fait (`build.py`, `GR_TUNNEL`, `gr_tunnel`, `GR_EPZ`, `GR_NOIR`)** : au fond de la grande salle, un boyau continue sous la colline, dans l'axe de l'arrivée du
+  canal puis en s'écartant un peu, 16 m de plus (la grotte fait maintenant environ 35 m de profondeur depuis l'entrée) ; il rétrécit (6,4 m → 3,2 m de large) et son
+  plafond descend (14 m → 5 m) ; le canal continue dedans jusqu'au bout ; sa roche et son eau deviennent de plus en plus sombres, jusqu'au noir. Au-dessus du boyau,
+  la roche est épaisse : on peut y poser des choses (seule la grande salle reste interdite). 30 stalagmites, 40 stalactites. Chemins : rien n'a bougé (vérifié).
+- Images : `essais-peinture/Grotte plus profonde - vues.jpg`.
+- **Question posée à Romain** : devant le temple, quels sont les « trois carrés de travers » ? (image numérotée `essais-peinture/Devant le temple - quels carres.jpg` :
+  1 et 2 = les deux pavillons tournés à 45° sur les terrasses — mis là d'après l'image des combats —, 3 et 4 = les rangées de blocs carrés le long du parvis, 5 = les
+  socles, 6 = les jardinières au pied de l'escalier du temple.) Et à l'amphithéâtre, quel est « le bâtiment » à côté de la scène, pour l'escalier sur le côté ?
+
+## Marché étalé, pont du marché, passage dans la roche, allées du jardin (11 décembre, 1 h 50 → 2 h 45)
 - **Romain, à la voix (1 h 50 – 1 h 56), en regardant la maquette** : l'amphithéâtre : **« enlève les 4 colonnes avec le panneau. Mets juste la scène et c'est
   tout »** ; **« au niveau de la cascade à côté du belvédère, je t'avais dit de me faire un petit chemin qui passe à l'intérieur de la roche »** ;
   **« l'observatoire est encore un peu trop large… il dépasse encore un peu trop de la montagne. Donc réduis-le encore un peu »** ; le marché « un peu petit » :
