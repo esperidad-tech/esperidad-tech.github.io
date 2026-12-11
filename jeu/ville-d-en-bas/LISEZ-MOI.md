@@ -89,7 +89,19 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## L'observatoire sur son socle à arcades ; le grand bassin d'Elyra, sa cascade et ses arcades (11 décembre, 17 h 01 → 17 h 33) — À LIRE EN PREMIER
+## Les couleurs codes des bâtiments et l'image code pour la peinture (11 décembre, 17 h 33 → 17 h 40) — À LIRE EN PREMIER
+- **Romain (à la voix, vers 13 h 11)** : **« chaque bâtiment ait une identité… la liste des bâtiments… des couleurs un peu différentes, parce que Nano Banana
+  va avoir du mal à différencier… ça aidera à la description »** ; d'accord pour une couleur code par bâtiment et **une deuxième image, l'image code**.
+- **Fait** : **`maquette3d/image_code.py`** — la liste `BATIMENTS` (35 : le nom, ce qu'on cherche dans le nom des objets, la couleur, ce que c'est) ; il ouvre
+  la maquette, **peint chaque bâtiment à plat dans sa couleur** (le reste en gris, le sol en gris foncé, l'eau en bleu sombre ; les dômes, colonnes et
+  balustrades partagés restent en gris), et rend les vues demandées, à la même place que l'image en blocs :
+  `python3 image_code.py <dossier> "camera=Vue ensemble" "camera=Camera de l image des combats" "vue=nom:x,y,z,vx,vy,vz" "dessus=x,y,taille_m"`.
+  Il écrit aussi **`legende.png`** et **`couleurs-codes.md`** (le tableau, pour la demande au peintre : « sur l'image code, chaque couleur est un bâtiment »).
+- **Rendu** dans `essais-peinture/codes/` : la vue d'ensemble, l'image des combats, la vue depuis le belvédère, la vue de dessus, la légende, le tableau ;
+  la planche : `essais-peinture/Couleurs codes des batiments - planche.jpg`.
+- **La liste de 14 h 30 – 14 h 34 est finie.**
+
+## L'observatoire sur son socle à arcades ; le grand bassin d'Elyra, sa cascade et ses arcades (11 décembre, 17 h 01 → 17 h 33)
 - **Romain** : (14 h 30) **« sous l'observatoire, dans la montagne, au lieu d'avoir une montagne aussi haute, on pourrait y avoir aussi une rangée de
   balustrades… comme ça »** ; (13 h 46) **« rapprocher un petit peu la paroi de la montagne et faire sortir une cascade de là… tout l'espace à droite, au lieu
   de la colline, un grand espace d'eau bien délimité avec des rebords… elle passe sous l'escalier et ensuite elle tombe en cascade là où il y a la grotte
