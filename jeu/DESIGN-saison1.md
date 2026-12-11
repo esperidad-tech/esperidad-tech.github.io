@@ -6063,10 +6063,10 @@ Détail, réglages et choix à valider : `jeu/maquettes/combat-sage/LISEZ-MOI.md
 
 **Où on en est** : c'est une **maquette de test**, pas le vrai jeu. Rien n'est construit dans Brumeval. Elle se joue ici : https://claude.ai/artifact/5vCVNgJnhYV3aRgUY2ttT1 (version 11, en ligne depuis le 24 novembre, 23 h 59). Tout le détail, version par version, est dans le document du projet `claude/maquette-combat-du-barde.md`.
 
-**⚠️ Pas encore sur GitHub ni sur le site.** La conversation qui a fait les versions 8 à 11 n'a pas eu le droit d'écrire dans le dépôt (refusé deux fois). Romain a demandé (19 h 12) que ce soit **mis en ligne pour l'enquête 10, pour ne pas le perdre** : c'est à faire par la prochaine conversation qui a GitHub (voir PASSATION.md, paragraphe du 24 novembre au soir). En attendant, **toutes les sources sont rangées avec la maquette** (fichiers `sources/…` du canevas : `list_files` puis `read_file` ; les fichiers Python y portent un `.txt` en plus à la fin du nom, à enlever ; `sources/LISEZ-MOI.md` dit quoi est quoi).
+**⚠️ Pas encore sur GitHub ni sur le site.** La conversation qui a fait les versions 8 à 11 n'a pas eu le droit d'écrire dans le dépôt (refusé deux fois). Romain a demandé (19 h 11) que ce soit **mis en ligne pour l'enquête 10, pour ne pas le perdre** : c'est à faire par la prochaine conversation qui a GitHub (voir PASSATION.md, paragraphe du 24 novembre au soir). En attendant, **toutes les sources sont rangées avec la maquette** (fichiers `sources/…` du canevas : `list_files` puis `read_file` ; les fichiers Python y portent un `.txt` en plus à la fin du nom, à enlever ; `sources/LISEZ-MOI.md` dit quoi est quoi).
 
 ### 16.1 Ce que Romain a dit
-**24 nov., 19 h 12 (version 8, « le jeu est bien, maintenant l'esthétique »)** : la ville sous terre en fond, des structures « un peu atlantes », très détaillé, de jolis effets de lumière ; le maire dans une **armure magnifique**, très grand, qui émet de la lumière, **épaulières en forme de lanterne**, **casque à bec qui fait peur**, animé en volume, un gros travail d'animation (**ce modèle sera repris**) ; des **golems** : yeux rouges, énergie rouge dans la poitrine, veines rouges, grands pieds, **un pas par battement de musique** ; Grosbec = le mélange de Raban et d'Elyra (du rouge et de la lumière) ; un sol en perspective ; aux refrains, des **spots intégrés dans l'image** ; **jamais sous 25 images par seconde**, même sur une vieille tablette.
+**24 nov., 19 h 11 (version 8, « le jeu est bien, maintenant l'esthétique »)** : la ville sous terre en fond, des structures « un peu atlantes », très détaillé, de jolis effets de lumière ; le maire dans une **armure magnifique**, très grand, qui émet de la lumière, **épaulières en forme de lanterne**, **casque à bec qui fait peur**, animé en volume, un gros travail d'animation (**ce modèle sera repris**) ; des **golems** : yeux rouges, énergie rouge dans la poitrine, veines rouges, grands pieds, **un pas par battement de musique** ; Grosbec = le mélange de Raban et d'Elyra (du rouge et de la lumière) ; un sol en perspective ; aux refrains, des **spots intégrés dans l'image** ; **jamais sous 25 images par seconde**, même sur une vieille tablette.
 
 **24 nov., 21 h 01 (version 9, après avoir vu la version 8)** :
 - **L'armure de Grosbec : « vraiment magnifique ».** → On n'y touche plus.
@@ -9839,7 +9839,7 @@ lance tout de suite »]**
 - **⚠ SHARP d'Apple est exclu** : [Romain, 18 h 38] « vas-y, essaye ». [Claude] la licence du modèle le réserve à la recherche (pas d'usage
   commercial, pas dans un produit) : pas lancé, **à ne pas utiliser pour le jeu, qui doit être vendu**. De même, seul le modèle « small » de Depth
   Anything V2 est libre pour un jeu vendu.
-- **Du vrai décor net derrière les objets (19 h 12), même adresse** : [Romain] « quand on décale, on voit l'arrière de l'image flou… t'as pas pu
+- **Du vrai décor net derrière les objets (19 h 11), même adresse** : [Romain] « quand on décale, on voit l'arrière de l'image flou… t'as pas pu
   faire un truc net ? », puis « vas-y, tente pour voir ce que ça donne ». [Claude] une image demandée à Google (la même peinture sans les cristaux
   pendus, le phare et le grand arbre, environ 4 centimes) + l'image que Romain avait fait retoucher : la page met ce vrai décor à la place du
   flou sur 58 % de la zone cachée ; ailleurs, encore du flou. [Romain] « sur l'iPhone, il revient automatiquement » → la vue revient au centre
@@ -10148,6 +10148,10 @@ lance tout de suite »]**
   **un étage** (une terrasse à 8 m) dont les faces qui donnent sur le marché ont **un rang d'alcôves alignées sur le 2e rang du grand escalier** (7,65 m).
   L'image des combats change seulement dans le fond en haut à droite (la falaise et sa cascade) : accepté par Romain. Attendus de Romain : ses images de
   référence pour refaire le clocher (l'horloge des deux roues, un moulin sur chaque rivière) et pour élargir l'atelier d'alchimie derrière la serre.
+  **Puis (vers 18 h – 19 h 11)** : sous la petite maison (la maison 101), les alcôves dégagées du talus qui les cachait, et deux de plus ; la rangée d'alcôves
+  continue le long du marché et du balcon sud, puis **un petit quart de cercle la fait rejoindre le grand mur du grand escalier, aux mêmes niveaux** ; la maison
+  ronde un peu décalée sur sa terrasse, les murs autour en petits jardins en espalier. La tour de l'eau monte sur toute sa largeur jusqu'à 21,4 m (Romain
+  accepte que son toit se voie dans le coin en bas à droite de l'image des combats).
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

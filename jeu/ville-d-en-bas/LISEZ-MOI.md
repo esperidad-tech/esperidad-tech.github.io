@@ -89,7 +89,32 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## La grande falaise jusqu'au bassin, sa cascade, le petit pont, l'eau par-dessus la grotte ; la tour de l'eau ; la maison ronde sur son étage ; moins d'alcôves ; les cristaux jusqu'au plafond (11 décembre, 17 h 43 → 18 h 54) — À LIRE EN PREMIER
+## L'étage de la maison ronde : les alcôves de la petite maison jusqu'au grand mur, le petit arc de cercle ; la tour de l'eau sur toute sa hauteur (11 décembre, vers 18 h → 19 h 11) — À LIRE EN PREMIER
+- **Romain (à la voix, vers 18 h, avec l'image « question_pente »)** : **« les arcades, elles doivent partir du bâtiment au-dessus des 3 arbres… il y a déjà les
+  3 fenêtres de dessinées, mais elles sont cachées par la texture du terrain… il faut que tu enlèves la texture du terrain »** ; **« tu les prolonges un petit
+  peu plus sur la gauche, au moins une arcade de plus, voire 2 »** ; **« tu la fais prolonger pour qu'elle rejoigne les arcades du deuxième étage du grand
+  mur… pour que les 2 se rejoignent, il faut faire un petit arc de cercle… qu'elles soient à peu près au même niveau »** ; **« au-dessus de cette arcade, une
+  surface plane, et tu viens poser le grand bâtiment rond… tu le décales un petit peu »** ; **« fais gaffe aux bugs de terrain… que les abords soient propres…
+  la règle des jardins autour du bâtiment »** ; pour la falaise, la cascade **et la tour**, que le bord droit de l'image des combats change : **« oui, j'accepte »**.
+- **Fait (`build.py`)** :
+  - **Sous la petite maison** (la maison 101, au-dessus des 3 arbres du balcon) : le talus qui cachait ses alcôves est enlevé (le sol au niveau de la voie
+    sacrée, jusque sous le plein de marbre) ; **le mur à alcôves est prolongé de 2 baies vers le nord** (de y = 380 à 432 : 5 alcôves en tout).
+  - **L'étage de la maison ronde** (`MR_ARC`) : la rangée d'alcôves continue de la petite maison, le long du marché et du balcon sud, puis **tourne en un petit
+    quart de cercle** (rayon 3 m, trois alcôves) **et rejoint le bout du grand mur du grand escalier** ; dans le quart de cercle, devant l'esplanade, **les deux
+    rangs, comme sur le grand mur, aux mêmes niveaux** (2,21 → 4,93 → 7,65 m) ; balustrade tout du long. Devant le quart de cercle, l'esplanade du pied du grand
+    escalier continue ; le balcon sud a son bord et sa balustrade de ce côté.
+  - **La maison ronde un peu décalée vers les alcôves** (`MR_C` = (452, 492)), posée sur la terrasse à 8 m ; sous le dallage, un plein de marbre (le terrain ne
+    perce plus) ; **les murs de soutènement autour sont des petits jardins en espalier** (vert, la règle des pentes) avec une couvertine de marbre ; des
+    jardinières et des petits arbres autour de la maison.
+  - **La tour de l'eau** : plus d'aile basse ; **le bâtiment entier monte jusqu'à 21,4 m** (x 252 → 283, cinq étages, quatre fenêtres par étage).
+- **Vérifié** : règles des chemins (comme avant). **L'image des combats** : changent seulement le fond en haut à droite (la falaise et sa cascade) et, dans le
+  coin en bas à droite, **le toit de la tour de l'eau** : accepté par Romain ; **nouvelle référence : `combat_apres52`**.
+- **Planche** : `essais-peinture/Etage de la maison ronde arc vers le grand mur tour de l eau - vues.jpg`.
+- **En attente de Romain** : **son image de référence du clocher** (pas encore reçue : seule l'image « question_pente » est arrivée) pour refaire l'horloge des
+  deux roues (un moulin à eau sur la rivière de droite, un sur celle de gauche ; le bâtiment tout en largeur là où il y a la porte ; le moulin presque collé
+  au bâtiment juste à côté, un peu au-dessus ; une nouvelle entrée et un escalier jusqu'à la porte) ; son image de l'atelier d'alchimie (à élargir).
+
+## La grande falaise jusqu'au bassin, sa cascade, le petit pont, l'eau par-dessus la grotte ; la tour de l'eau ; la maison ronde sur son étage ; moins d'alcôves ; les cristaux jusqu'au plafond (11 décembre, 17 h 43 → 18 h 54)
 - **Romain (à la voix, 17 h 43 – 17 h 51)** : **« les cristaux… fais-les arriver jusqu'en haut, jusqu'au plafond »** ; **« le bassin d'eau, je voulais qu'il soit relié
   à une cascade qui sortait de la falaise… tu rapproches la falaise, quitte à enlever certains bâtiments… tu fais attention à ne pas toucher aux piliers et au
   temple… le bassin, je veux qu'il soit beaucoup plus grand »** ; **« un petit bout de falaise… qui sort de nulle part, c'était pas ça que je voulais, c'était la
