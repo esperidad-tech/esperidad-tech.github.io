@@ -82,14 +82,50 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
   Les grands bâtiments sont écrits deux fois : leur dessin dans `plan.html` et leur volume dans `build.py` (mêmes coordonnées du plan).
 - `build.py` pousse tout seul les maisons qui gênent un chemin ou un arrêt, et enlève les arbres plantés dessus.
 - **Les couleurs de la maquette sont un code**, pas des couleurs à peindre : boîtes beiges = bâtiments ; blanc = marbre (colonnes, balustrades,
-  jardinières, le temple) ; **vert foncé sur ce qui monte (pentes, murs) = des petits jardins creusés dans la pente, en espalier — jamais de roche nue** ;
-  cônes verts = cyprès et arbres en pointe ; toits bleu nuit = ardoise ; jaune pâle qui brille = lanternes, braseros, portes éclairées ; bleu foncé = dômes ; jaune d'or = dorures ; sol vert = jardins ; boules vert foncé = arbres et buissons ; petits blocs
+  jardinières, le temple) ; **sol gris = du rocher ; gris foncé sur ce qui monte (pentes, murs) = du rocher en pente** (jusqu'au 11 décembre, 18 h 09, c'était
+  du vert, des jardins en terrasses et en espalier ; Romain : « je veux pas que Nano Banana il prenne ça pour de l'herbe… c'est des rochers… mets-moi du gris ») ;
+  cônes verts = cyprès et arbres en pointe ; toits bleu nuit = ardoise ; jaune pâle qui brille = lanternes, braseros, portes éclairées ; bleu foncé = dômes ; jaune d'or = dorures ; boules vert foncé = arbres et buissons ; petits blocs
   roses = massifs fleuris ; pointes turquoise, violettes, ambre = cristaux ; petites boules jaunes = lanternes ; dalles beige clair = allées et
   escaliers ; grandes colonnes à anneaux dorés = piliers de la voûte ; bleu = eau.
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## L'étage de la maison ronde : les alcôves de la petite maison jusqu'au grand mur, le petit arc de cercle ; la tour de l'eau sur toute sa hauteur (11 décembre, vers 18 h → 19 h 11) — À LIRE EN PREMIER
+## L'horloge des deux roues refaite ; le grand laboratoire élargi et refait ; les golems du Pisteur dans le hangar ; le sol en gris (11 décembre, 18 h 03 → 20 h 18) — À LIRE EN PREMIER
+- **Romain (à la voix)** :
+  - **l'horloge** (17 h 52, puis son image « Creating_watermill_clock_building » à 18 h 03) : **« un clocher… pas du tout dans le bon style »** ; **« les moulins à eau,
+    qu'il y en ait un sur la rivière de droite et un autre sur la rivière de gauche »** ; **« le bâtiment tout en largeur… là où il y a la porte »** ; **« le moulin…
+    quasiment collé au bâtiment qui est juste à côté de lui… un petit peu au-dessus »** ; **« créer sans doute une entrée, avec un nouvel escalier qui mène à la porte »** ;
+  - **l'atelier d'alchimie** (17 h 54, puis son image « Creating_large_alchemist_building ») : **« que tu élargisses l'atelier d'alchimie… qui est derrière la serre…
+    jusqu'à ce qu'il touche quasiment les autres bâtiments qui sont à sa droite et à sa gauche »** ;
+  - **les golems** (18 h 05 et 18 h 07) : **« tu t'étais trompé de modèle de golem… les nouveaux modèles… on les avait utilisés pour la phase 1 et 2 du Pisteur de
+    l'enquête 10 »** ; **« que tu mettes les grands de part et d'autre de l'escalier. Et plus on va au fond de la salle, plus c'est les petits »** ;
+  - **le sol** (18 h 09) : **« une autre couleur que le vert pour tout ce qui est au niveau du sol… je veux pas que Nano Banana il prenne ça pour de l'herbe… c'est
+    des rochers… mets-moi du gris plutôt »**.
+- **Fait (`build.py`, `prepare_golems.py`, `mesure_chemins.py`, `image_code.py`)** :
+  - **L'horloge des deux roues** (`HORLOGE_EAU`, `HE_X0…`) : un bâtiment tout en largeur entre les deux ruisseaux (x 220 → 240, y 304 → 332), à colonnes et fenêtres
+    cintrées (30 fenêtres), sa porte à l'est sous un fronton, **un perron et un escalier de 11 marches** jusqu'à l'allée en boucle (refaite pour finir au pied de
+    l'escalier) ; la tour à deux grosses horloges dorées (est et ouest) et à engrenages, pinacles d'or, dôme ; deux ailes ; **une roue à eau sur chaque ruisseau**
+    (nord, collée à la maison voisine du dessus ; sud), avec leur axe et leur engrenage contre le pignon. De 3,25 à 25 m.
+  - **Le grand laboratoire** : **élargi du nord au sud** (y 447 → 513 au lieu de 465 → 504, x 31 → 99), presque jusqu'à ses deux voisins ; **refait d'après
+    l'image** : marbre blanc et or ; **une galerie de 5 arches** au rez-de-chaussée et une **terrasse à balustres** dessus ; un étage à fenêtres cintrées (clés
+    d'or) ; **un avant-corps à deux colonnes, médaillon d'or et fronton** au milieu ; un grand toit d'ardoise bleu-gris ; **un grand dôme sur un tambour à
+    12 colonnes** ; deux tourelles à dôme aux coins ; **la grande cheminée de marbre à trois anneaux d'or, sa lueur verte et sa fumée** (28 m) ; trois petites
+    cheminées de laiton ; **une cour à balustres devant, avec quatre alambics**. Sa porte est au milieu de la façade est (vers la serre), sous l'arche du
+    milieu ; son chemin d'entrée traverse la cour (`LAB_COUR`) et rejoint l'allée. La maison qui s'était collée devant sa façade se colle maintenant au sud.
+  - **Les golems du hangar** : ce sont maintenant **les neuf golems de Tripo du combat du Pisteur** (rôdeur, bélier, réparateur, porte-dalle, mortier, javelot,
+    cuirassé, faucheur, colosse : `prepare_golems.py`, tournés pour regarder l'entrée — vérifié sur une image de face ; leur peau refaite fermée, sinon leur
+    ombre faisait des traînées sur le parvis des combats). **Les deux colosses (13 m) de chaque côté de l'escalier, puis des rangs de plus en plus petits jusqu'au
+    fond** : faucheurs (3,6 m), cuirassés et javelots (3,2 m), mortiers et porte-dalles (2,9 et 2,7 m), béliers et réparateurs (2,1 et 1,9 m), rôdeurs (1,45 m).
+    Chaque golem est vérifié point par point sous la voûte (40 cm de marge). **70 golems** (avant : 156 ; les nouveaux modèles sont bien plus massifs).
+  - **Le sol en gris** : le terrain plat en **gris rocher**, ce qui monte (pentes, murs en espalier) en **gris foncé** — plus de vert au sol (les arbres, les
+    buissons et les massifs restent verts).
+- **Vérifié** : règles des chemins (comme avant : 1 seul passage trop raide, connu ; 60 chemins d'entrée, tous bons). **L'image des combats** : rendue avec les
+  anciennes couleurs, **pas un pixel ne bouge** ; seule la couleur du sol change (gris) : **nouvelle référence : `combat_apres53`**. Les images codes
+  (« Vue ensemble », « Camera de l image des combats ») refaites.
+- **Planche** : `essais-peinture/Horloge labo golems du Pisteur sol gris - vues.jpg`.
+- À savoir : le `.glb` fait maintenant 75 Mo (la limite de GitHub est 100 Mo par fichier).
+
+## L'étage de la maison ronde : les alcôves de la petite maison jusqu'au grand mur, le petit arc de cercle ; la tour de l'eau sur toute sa hauteur (11 décembre, vers 18 h → 19 h 11)
 - **Romain (à la voix, vers 18 h, avec l'image « question_pente »)** : **« les arcades, elles doivent partir du bâtiment au-dessus des 3 arbres… il y a déjà les
   3 fenêtres de dessinées, mais elles sont cachées par la texture du terrain… il faut que tu enlèves la texture du terrain »** ; **« tu les prolonges un petit
   peu plus sur la gauche, au moins une arcade de plus, voire 2 »** ; **« tu la fais prolonger pour qu'elle rejoigne les arcades du deuxième étage du grand

@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); MAXI = float(sys.argv[1]) if 
 bpy.ops.wm.open_mainfile(filepath=HERE + '/Brumeval ville d en bas maquette.blend')
 sc = bpy.context.scene; dg = bpy.context.evaluated_depsgraph_get()
 C = json.load(open(HERE + '/chemins.json')); wx = lambda x: (x - 340) * 0.2; wy = lambda y: -(y - 350) * 0.2
-MARCHE = {'allee, escalier (dalles)', 'place pavee', 'sol : jardins en terrasses', 'pente et mur : petits jardins creuses, en espalier', 'marbre blanc (colonnes, balustrades)', 'bois'}
+MARCHE = {'allee, escalier (dalles)', 'place pavee', 'sol : rocher gris', 'pente et mur : rocher gris fonce', 'marbre blanc (colonnes, balustrades)', 'bois'}
 QUI = None
 def sol(x, y, encore=True):
     """le sol où l'on marche en (x, y) du plan : on traverse les arbres, les jardinières, les toits, les poutres"""

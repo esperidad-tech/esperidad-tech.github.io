@@ -12,12 +12,12 @@
 | `#42d4f4` | L'école des apprentis | l'école où l'on apprenait les runes et la mécanique |
 | `#f032e6` | La maison du conseil | là où les Fondateurs et Elyra se réunissaient |
 | `#bfef45` | L'atelier des golems et sa grande horloge | la longue halle, la tour à grande horloge dorée, deux moulins à vent |
-| `#fabed4` | Le grand laboratoire | le laboratoire des alchimistes, sa cheminée et sa lueur |
+| `#fabed4` | Le grand laboratoire | le palais des alchimistes, blanc et or : une galerie d'arches, un étage à fenêtres cintrées, un fronton, un grand dôme sur colonnes, une haute cheminée de marbre à anneaux d'or qui fume, une cour à alambics devant |
 | `#469990` | L'auberge | l'auberge, près de la sortie de la Lyre |
 | `#dcbeff` | La forge | la forge et sa cheminée |
 | `#9a6324` | La fonderie | la fonderie et son grand four |
 | `#fffac8` | Le moulin | le moulin à eau du canal, sa roue |
-| `#800000` | L'horloge des deux roues | entre les deux ruisseaux : la tour à grosse horloge, deux moulins à roue à eau |
+| `#800000` | L'horloge des deux roues | un bâtiment tout en largeur entre les deux ruisseaux, à colonnes et fenêtres cintrées, sa tour à grosse horloge dorée et à engrenages, une roue à eau sur chaque ruisseau, un escalier jusqu'à sa porte |
 | `#aaffc3` | La maison ronde aux arcades | à la place de l'ancien cratère : la maison ronde à dôme, posée sur une terrasse à alcôves au-dessus du marché |
 | `#ff1493` | La tour de l'eau | contre le mur de la terrasse ouest du temple, au-dessus du canal : un haut bâtiment à fenêtres et une tour ronde à dôme, les pieds dans l'eau |
 | `#808000` | La salle des cartes | la salle des cartes de la ville |
