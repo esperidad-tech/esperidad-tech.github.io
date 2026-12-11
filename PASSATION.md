@@ -2,6 +2,10 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**11 décembre, 18 h 54 — LA VILLE D'EN BAS : LA GRANDE FALAISE JUSQU'AU BASSIN (CASCADE), LE BASSIN DEUX FOIS PLUS GRAND, LE PETIT PONT, L'EAU PAR-DESSUS LA GROTTE ; LA TOUR DE L'EAU ; LA MAISON RONDE SUR SON ÉTAGE À ALCÔVES ; MOINS D'ALCÔVES ; CRISTAUX JUSQU'AU PLAFOND ; FICHIERS ENVOYÉS — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« La grande falaise jusqu'au bassin… », à lire en premier).**
+- **Fait** : `CAVE` avancé et plus raide (`CAVE_K`), `LOIN_VIEUX` (la ville au loin ne bouge pas ailleurs) ; `LAC_ELYRA` refait (`LAC_P`, `LAC_Z = 17,8`, `lac_pt`, `LAC_PONT`, `LAC_CANAL`, `LAC_FALAISE` ; le sol recreusé après les chemins) ; `TOUR_EAU` ; `MAISON_RONDE` refait (`MR_Z`, `mr_terrasse`) ; `mur_arcades(…, n_rangs=)` ; `GE_ARC_KMAX`, `GE_ARC_X0`. Vérifié : règles des chemins ; l'image des combats ne change que dans le fond en haut à droite (accepté par Romain, 17 h 49) : **nouvelle référence `combat_apres50`**.
+- **En attente de Romain** : ses images de référence pour (B) refaire le clocher (l'horloge des deux roues : un moulin à eau sur chaque rivière, le bâtiment en largeur là où il y a la porte, les moulins presque collés au bâtiment voisin, une nouvelle entrée et un escalier) et (C) élargir l'atelier d'alchimie derrière la serre (jusqu'à toucher presque ses voisins) ; ses retours sur tout ça.
+
 **11 décembre, 17 h 37 — LA VILLE D'EN BAS : LES COULEURS CODES DES BÂTIMENTS ET L'IMAGE CODE ; FICHIERS ENVOYÉS — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les couleurs codes… », à lire en premier).**
 - **Fait** : `maquette3d/image_code.py` (la liste `BATIMENTS` : 35 bâtiments, leur couleur, ce que c'est ; l'image code de n'importe quelle vue, la légende, le tableau `couleurs-codes.md`) ; rendu dans `essais-peinture/codes/`.
 - **La liste de Romain (14 h 30 – 14 h 34) est finie.** En attente de Romain : ses retours sur tout ça ; les 20 petits jardins gardés sur les bords de l'image des combats (les enlever changerait l'image) ; jardins suspendus (essai) ; murets hauts des terrasses ; utilité des bâtiments.

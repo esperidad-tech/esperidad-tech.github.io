@@ -10138,6 +10138,16 @@ lance tout de suite »]**
   l'image des combats.
   **Puis (17 h 33 – 17 h 37)** : **les couleurs codes** : une couleur par bâtiment (35, dont « les maisons » ensemble) et une **image code** de chaque vue à
   donner au peintre avec l'image en blocs (`maquette3d/image_code.py`, `essais-peinture/codes/`). La liste demandée à 14 h 30 est finie.
+  **Puis (17 h 43 – 18 h 54)** : les cristaux des deux piliers partent du plafond ; **moins d'alcôves** : au grand escalier, seulement les deux rangs du bas, à
+  l'est du premier palier ; sur les murs de la colline du temple, seulement les deux rangs du bas ; plus rien sur le mur nord de la terrasse ouest. **La grande
+  falaise de derrière le temple avance sur le côté ouest jusqu'au grand bassin d'Elyra** (le temple et ses deux piliers ne bougent pas ; le petit bout de roche
+  enlevé) ; **le bassin, deux fois plus grand** (l'eau à 17,8 m) ; **la cascade sort d'une bouche noire 17 m haut dans la falaise et glisse le long de la roche
+  jusqu'au bassin** ; **le long escalier passe au-dessus de l'eau sur un petit pont en arche** ; l'eau suit un canal taillé dans le dessus de la colline et
+  **tombe en rideau par-dessus le bord de la grotte**. **La tour de l'eau** (nouvelle) : contre le mur nord de la terrasse ouest, au-dessus du canal, un haut
+  bâtiment à fenêtres, une aile plus basse et une tour ronde à dôme, les pieds dans l'eau. **La maison ronde** : plus de gradins ni de pente ; elle est posée sur
+  **un étage** (une terrasse à 8 m) dont les faces qui donnent sur le marché ont **un rang d'alcôves alignées sur le 2e rang du grand escalier** (7,65 m).
+  L'image des combats change seulement dans le fond en haut à droite (la falaise et sa cascade) : accepté par Romain. Attendus de Romain : ses images de
+  référence pour refaire le clocher (l'horloge des deux roues, un moulin sur chaque rivière) et pour élargir l'atelier d'alchimie derrière la serre.
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

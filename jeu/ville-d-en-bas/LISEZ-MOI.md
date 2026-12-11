@@ -89,7 +89,59 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Les couleurs codes des bâtiments et l'image code pour la peinture (11 décembre, 17 h 33 → 17 h 37) — À LIRE EN PREMIER
+## La grande falaise jusqu'au bassin, sa cascade, le petit pont, l'eau par-dessus la grotte ; la tour de l'eau ; la maison ronde sur son étage ; moins d'alcôves ; les cristaux jusqu'au plafond (11 décembre, 17 h 43 → 18 h 54) — À LIRE EN PREMIER
+- **Romain (à la voix, 17 h 43 – 17 h 51)** : **« les cristaux… fais-les arriver jusqu'en haut, jusqu'au plafond »** ; **« le bassin d'eau, je voulais qu'il soit relié
+  à une cascade qui sortait de la falaise… tu rapproches la falaise, quitte à enlever certains bâtiments… tu fais attention à ne pas toucher aux piliers et au
+  temple… le bassin, je veux qu'il soit beaucoup plus grand »** ; **« un petit bout de falaise… qui sort de nulle part, c'était pas ça que je voulais, c'était la
+  grande falaise qui est derrière le temple… tu la fais venir jusqu'au bassin »** ; **« elle vient glisser le long de la falaise jusqu'au bassin… il est censé
+  passer sous l'escalier… via une sorte de petit pont… et l'eau tombe par-dessus la grotte, pas par en dessous »** ; **« enlève toutes les galeries… garde juste
+  les 2 premières, du bas… arrête-les au premier palier de l'escalier »**, **« les alcôves en bas, près de la rivière, tu les enlèves, et celles sur le côté
+  droit »** ; **« une tour ou un bâtiment qui vient du bas, de là où il y a l'eau, jusqu'en quasiment en haut… ça comblerait tout le mur »** ; (la maison ronde)
+  **« c'est pas du tout ce que je voulais… au pied de ce bâtiment-là, des alcôves… il y a une descente escarpée, enlève-la… qu'elles aillent jusqu'au deuxième
+  étage des alcôves du mur, avec le grand escalier… il faut que tu crées un étage, et la tour ronde tu peux la poser sur cet étage »**. À voice-Claude :
+  « même chose » sur les murs des terrasses du temple et le long de l'escalier de l'est : **« oui »** ; l'image des combats qui change sur son bord droit,
+  pour la falaise et sa cascade : **« oui, c'est bon »**.
+- **Fait (`build.py`)** :
+  - **Les cristaux des deux piliers** partent du plafond (`PILIERS_CRISTAUX` : leur point d'attache = `CEIL_F` + 1,5 m).
+  - **Le grand escalier du temple** : seulement les deux rangs d'alcôves du bas (`GE_ARC_KMAX = 1`), et seulement à l'est du premier palier (`GE_ARC_X0 = 338`) ;
+    plus d'alcôves sur le mur nord de la terrasse ouest. **Les murs de la colline du temple** (terrasse est, mur est le long de l'escalier de l'est, mur sud,
+    derrière le temple) : seulement les deux rangs du bas (`mur_arcades(…, n_rangs=2)`) : 40 → 25 arches.
+  - **« LE GRAND BASSIN D'ELYRA », refait** (`LAC_ELYRA` ; `LAC_P`, `LAC_Z = 17,8 m`, `lac_pt(s, o)` le long de l'escalier s2 → g4, `LAC_PONT`, `LAC_CANAL`,
+    `LAC_FALAISE`) :
+    - **La grande falaise de derrière le temple avance**, sur le côté ouest, jusqu'au bord sud du bassin (`CAVE` passe par (257, 752), (251, 704), (244, 668),
+      (150, 702) ; plus raide : `CAVE_K` 0,9 m par unité au lieu de 0,55). Le temple et les deux piliers ne bougent pas. **Le petit bout de roche de l'ouest est
+      enlevé.** Les 5 maisons « au loin » qui étaient dans la nouvelle roche sont enlevées ; **le reste de la ville au loin ne bouge pas** (`LOIN_VIEUX` : le
+      hasard est tiré comme avant dans ce coin, sinon toute la ville au loin d'après bougeait, jusque sur le bord gauche de l'image des combats).
+    - **Le bassin, deux fois plus grand** (environ 18 m sur 17 m) : du long escalier à la falaise, jusqu'à x = 150 ; l'eau baissée à 17,8 m pour que l'escalier
+      passe au-dessus. **La cascade sort d'une bouche noire, 17 m haut dans la falaise** (34,8 m), entourée de blocs de roche, **et glisse le long de la roche
+      jusque dans le bassin**. Au nord et à l'ouest, là où le sol est plus bas, le mur du bassin a deux rangs d'alcôves (25) ; une balustrade sur la margelle
+      (pas là où elle se verrait sur l'image des combats) ; la galerie à arcades de l'est est gardée.
+    - **Le petit pont** : l'escalier s2 → g4 passe au-dessus de l'eau sur une arche en plein cintre (2,4 m d'ouverture, de 2 à 14 unités après l'arrêt s2), ses
+      deux faces, sa clé, ses culées ; **l'eau passe dessous** et suit **un canal à ciel ouvert, taillé dans le dessus de la colline** (au-dessus de la grande
+      grotte), entre deux murs de marbre, **puis tombe en rideau par-dessus le bord de la voûte de la grotte**, devant la droite de son entrée, jusque dans le grand
+      canal. L'ancien passage dans l'ombre sous l'escalier et l'ancienne chute sont enlevés. Le sol sous le pont, dans le canal et dans le bassin est recreusé
+      après les chemins (`LE CANAL DU BASSIN`, juste avant la grotte) : les talus de l'escalier l'avaient repris.
+  - **« LA TOUR DE L'EAU »** (`TOUR_EAU`, nouveau) : contre le mur nord de la terrasse ouest du temple (y = 518), au-dessus du canal qui entre dans la grotte :
+    **un haut bâtiment de cinq étages** (x 252 → 270, fenêtres en plein cintre, bandeaux, corniche à 21,4 m, balustrade), **une aile de quatre étages** (x 270 → 283,
+    toit-terrasse à 17,9 m, la porte sur le quai) et **une tour ronde à dôme, les pieds dans le canal** (une porte sur l'eau). L'aile est plus basse parce
+    qu'au-dessus de 19,25 m, à l'est de x = 271, elle se verrait sur l'image des combats (dans le coin en bas à droite : mesuré).
+  - **« L'ÉTAGE DE LA MAISON RONDE »** (`MAISON_RONDE`, refait ; `MR_Z = GL[2] + 0,35 = 8,0 m`, `mr_terrasse()`) : **plus de gradins ni de pente** : une terrasse
+    à 8 m (le haut du 2e rang d'alcôves du grand escalier est à 7,65 m), du pied de la maison 101 jusqu'après la maison ronde, et sur le talus raide entre le
+    balcon sud du marché et le palier du cratère ; **sur ses faces qui donnent sur le marché et sur le balcon sud : un rang d'alcôves (aux niveaux du grand
+    escalier, 4,93 → 7,65 m) et une balustrade** ; ailleurs, des murs de soutènement ; **la maison ronde posée dessus**, des jardins autour. Le pont vers le palier
+    du cratère est enlevé (le palier retrouve sa balustrade côté est).
+  - `image_code.py` : la tour de l'eau a sa couleur (`#ff1493`) ; la maison ronde, sa nouvelle description. Images codes refaites : la vue d'ensemble et l'image
+    des combats (pas la vue depuis le belvédère ni la vue de dessus).
+- **Vérifié** : règles des chemins (1 défaut connu, y1 → y2, comme avant ; règle 2 : 0 ; 60 chemins d'entrée bons). **L'image des combats** : seul le fond en
+  haut à droite change (la falaise et sa cascade à la place de la ville au loin) : accepté par Romain (17 h 49) ; **nouvelle référence : `combat_apres50`**.
+- **Planche** : `essais-peinture/Grande falaise bassin pont tour de l eau maison ronde sur son etage - vues.jpg`.
+- **Pas joli, à revoir si Romain le dit** : à l'ouest du pont, entre l'escalier et le mur du bassin, le sol est en dents de scie ; les murs de soutènement
+  derrière la maison ronde sont nus.
+- **En attente de Romain** : **ses images de référence** pour (B) **refaire le clocher** (l'horloge des deux roues : un moulin à eau sur la rivière de droite, un
+  sur celle de gauche ; le bâtiment tout en largeur là où il y a la porte ; les moulins presque collés au bâtiment juste à côté, un peu au-dessus ; une nouvelle
+  entrée et un escalier jusqu'à la porte) et (C) **élargir l'atelier d'alchimie** derrière la serre jusqu'à toucher presque ses voisins.
+
+## Les couleurs codes des bâtiments et l'image code pour la peinture (11 décembre, 17 h 33 → 17 h 37)
 - **Romain (à la voix, vers 13 h 11)** : **« chaque bâtiment ait une identité… la liste des bâtiments… des couleurs un peu différentes, parce que Nano Banana
   va avoir du mal à différencier… ça aidera à la description »** ; d'accord pour une couleur code par bâtiment et **une deuxième image, l'image code**.
 - **Fait** : **`maquette3d/image_code.py`** — la liste `BATIMENTS` (35 : le nom, ce qu'on cherche dans le nom des objets, la couleur, ce que c'est) ; il ouvre
