@@ -104,8 +104,8 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
     3,5 m au moins au-dessus de ce qui est dessous.
 - **Vérifié** : 61 chemins, tout dans les règles sauf l'escalier du temple (à part) ; 60 chemins d'entrée, tous bons ; vue des combats identique au pixel près
   (la voûte n'y est pas). Images : `essais-peinture/Plafond remonte vue du belvedere - avant apres.jpg`.
-- **Romain (12 h 37)**, à la question « des balustrades aussi sur les escaliers qu'on voit sur l'image des combats ? » : **« Non, je regardais les marches
-  visibles. »** → ces escaliers (devant le temple, de chaque côté du parvis) restent sans balustrade ; l'image des combats ne change pas.
+- **Romain (12 h 38)**, à la question « garder l'arche visible en entier, ou baisser le centre en cachant le haut de l'arche ? » : **« Je préfère garder
+  l'arche visible. »** → le plafond reste comme ça. (Pas encore de réponse sur les balustrades des escaliers qu'on voit sur l'image des combats.)
 
 ## Toits végétalisés, jardins du belvédère, balustrades jusqu'au palais, plafond plus bas (11 décembre, 11 h 54 → 12 h 20)
 - **Romain (11 h 54)** : **« on va végétaliser absolument tous les toits… toute la terrasse ouverte, je veux qu'elle soit remplie de petits arbres, de petits
