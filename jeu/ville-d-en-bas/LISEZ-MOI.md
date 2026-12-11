@@ -89,7 +89,23 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Toits végétalisés, jardins du belvédère, balustrades jusqu'au palais, plafond plus bas (11 décembre, 11 h 54 → 12 h 20) — À LIRE EN PREMIER
+## Le plafond un peu remonté ; la vue dégagée du belvédère au palais (11 décembre, 12 h 23 → 12 h 30) — À LIRE EN PREMIER
+- **Romain (12 h 23)** : **« Remonte un petit peu le plafond quand même. Mais laisse le côté vraiment irrégulier par certains endroits. L'idée, c'est que du
+  belvédère jusqu'au palais d'Elyra, on ait vraiment la vue dégagée. »**
+- **Fait (`build.py`, dans « LE PLAFOND PLUS BAS »)** :
+  - le plafond remonte de `PB_PLUS` = 5 m en moyenne ; des bosses et des creux en plus (`PB_BOSSES` = 3 m : un bruit d'une douzaine de mètres de large, fort
+    par endroits, presque rien ailleurs) ; jamais à moins de 7 m de ce qui est dessous (avant : 5 m), jamais plus haut que l'ancien plafond. **De 24,5 m à
+    59,3 m.**
+  - **la vue du belvédère** : de l'arrêt b1 (à hauteur d'yeux, 18,2 m) jusqu'au haut de l'arche du fond derrière le temple (57 m), le plafond reste au moins
+    2,5 m au-dessus de la ligne de vue, dans un couloir qui s'élargit (4 m + 11° de chaque côté : le temple, ses terrasses et un peu plus) ; hors du couloir,
+    il redescend doucement (0,45 m par mètre) ; derrière l'arche, il redescend vers le fond de la grotte. Ça fait une grande nef qui monte vers le palais :
+    **36,7 m au-dessus du centre de la ville, 55,7 m au-dessus du temple.** On voit le palais et son arche en entier, du belvédère et de l'escalier du belvédère.
+  - les cristaux du plafond ne descendent pas sous la ligne de vue dans ce couloir (`vue_min`) ; 6 ont été déplacés (à 40 m au plus). Toujours 33 ; toujours
+    3,5 m au moins au-dessus de ce qui est dessous.
+- **Vérifié** : 61 chemins, tout dans les règles sauf l'escalier du temple (à part) ; 60 chemins d'entrée, tous bons ; vue des combats identique au pixel près
+  (la voûte n'y est pas). Images : `essais-peinture/Plafond remonte vue du belvedere - avant apres.jpg`.
+
+## Toits végétalisés, jardins du belvédère, balustrades jusqu'au palais, plafond plus bas (11 décembre, 11 h 54 → 12 h 20)
 - **Romain (11 h 54)** : **« on va végétaliser absolument tous les toits… toute la terrasse ouverte, je veux qu'elle soit remplie de petits arbres, de petits
   buissons, de fleurs. On met rien sur le dôme, bien sûr, mais tout ce qui est autour du dôme… dès qu'on peut poser sur un bâtiment, sur un truc plat, tu
   poses dessus. Pareil sur le belvédère : là, tu me fais plein de jardins avec des jardinières, tu fais un truc joli, un peu symétrique. J'aimerais que tu

@@ -10075,6 +10075,10 @@ lance tout de suite »]**
   fleurs, buissons) ; le belvédère en jardin symétrique (16 parterres, une allée en diagonale, arbres et jardinières) ; des balustrades sur tous les escaliers du
   palais (grand escalier, escalier de l'est, chemins du haut), sauf ce qui se voit sur l'image des combats ; la voûte suit maintenant la ville, 9 m au-dessus
   (24 m au-dessus du centre au lieu de 62 m), les cristaux pendent jusqu'à 3,5 m au-dessus des toits, jamais dedans.
+  **Puis (12 h 23)** : [Romain] **« remonte un petit peu le plafond quand même. Mais laisse le côté vraiment irrégulier par certains endroits. L'idée, c'est
+  que du belvédère jusqu'au palais d'Elyra, on ait vraiment la vue dégagée »** → fait : le plafond remonte de 5 m en moyenne, avec des bosses et des creux
+  plus forts par endroits ; du belvédère, une grande nef qui monte vers le palais : le plafond reste au-dessus de la ligne de vue jusqu'au haut de l'arche du
+  fond (37 m au-dessus du centre de la ville, 56 m au-dessus du temple) ; aucun cristal ne pend dans cette vue.
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit
