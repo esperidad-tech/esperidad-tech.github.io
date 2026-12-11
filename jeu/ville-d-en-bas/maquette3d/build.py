@@ -2462,6 +2462,10 @@ def etal_pose(cx, cy, ang, cote, sol=None):
         hs = [hz(cx + u * c_ + v * nx_, cy + u * s_ + v * ny_) for u in (-5.5, 0, 5.5) for v in (-4, 0, 4)]; z0, z1 = min(hs) - 0.15, max(hs)
     else: z0, z1 = sol, sol
     B_ECOM.box(cx - cote * 2.2 * nx_, cy - cote * 2.2 * ny_, 10.0, 2.6, z0, z1 + 0.95, ang)
+    FRUITS_ = [B_TFL[0], B_TFL[4], B_TFL[1], B_PARB, B_TFL[6], B_TFL[0]]          # Romain : « des petits étals avec plein de fruits » : des petits tas en rangs
+    for iu_, u in enumerate(np.arange(-4.2, 4.3, 1.4)):
+        Bf_ = FRUITS_[(iu_ + len(ETALS)) % len(FRUITS_)]
+        for v in (-0.6, 0.6): Bf_.cyl(cx - cote * 2.2 * nx_ + u * c_ + v * nx_, cy - cote * 2.2 * ny_ + u * s_ + v * ny_, 0.55, z1 + 0.95, z1 + 1.18, 8, r_top=0.25)
     for u in (-5.0, 5.0):
         for v in (-3.5, 3.5): B_ECOM.cyl(cx + u * c_ + v * nx_, cy + u * s_ + v * ny_, 0.3, z0, z1 + 2.3, 5)
     B_ETOI[len(ETALS) % 3].box(cx, cy, 11.0, 8.0, z1 + 2.3, z1 + 2.42, ang); ETALS.append((cx, cy, ang))
@@ -2712,6 +2716,54 @@ if JARDINS_PARTOUT:
                             B_MURET.box(x, y, 1.9, 2.2, zb_ - 0.15, zh_ + 0.12, ang); B_MURET.box(x, y, 1.9, 2.6, zh_ + 0.12, zh_ + 0.2, ang); nj['murets'] += 1
                         for k in range(i, j + 1): prendre(R_[k][0], R_[k][1], 1.5)
                     i = j + 1
+    # 1 ter. LES ÉTALS AU BORD DES ROUTES — Romain, 11 décembre, à la voix : « sur l'image de référence, des petits étals avec plein de fruits et tout ça, il y
+    #    en a un peu partout » ; « au bord des routes, quoi ». La règle : le long de chaque chemin (pas les ponts, les places), un petit étal (1,6 m sur 1,2 m) tous les
+    #    10 m de chaque côté, en quinconce (un étal tous les 5 m en tout), collé au chemin, son comptoir face au chemin, entre deux bornes, à la place de deux
+    #    jardinières ; le long d'un escalier aussi, sur la terrasse d'à côté ; seulement là où le sol est assez plat (50 cm), à moins de 80 cm de la hauteur du
+    #    chemin, et où il y a la place.
+    n_er = 0; ER_ = dict(escalier=0, vocc=0, focc=0, pente=0)
+    OCC_E = (LAB1 == -1) | (CHEM_D < 0.4) | (RUIS_D < 4.5) | (ALLEE_D < 3.2) | ((OGX > 248) & (OGX < 440) & (OGY > 490))      # un étal peut être contre un mur
+    for (cx_, cy_, a_) in ETALS: OCC_E |= np.hypot(OGX - cx_, OGY - cy_) < 7.0
+    for k_, L_ in enumerate(LOTS):
+        if L_[3] == 'retire': continue
+        c_, s_ = math.cos(L_[2]), math.sin(L_[2]); u = (OGX - L_[0]) * c_ + (OGY - L_[1]) * s_; w_ = -(OGX - L_[0]) * s_ + (OGY - L_[1]) * c_
+        OCC_E |= (np.abs(u) < 14.5) & (np.abs(w_) < (16.0 if MAISON_COL.get(k_) else 11.5))
+    for bb_ in BATS:
+        x0, y0, x1, y1 = bb_[1:5]; m7_ = {'n': (0, 7, 0, 0), 's': (0, 0, 0, 7), 'o': (7, 0, 0, 0), 'e': (0, 0, 7, 0)}.get(BAT_COTE.get(bb_[0]), (0, 0, 0, 0))
+        OCC_E |= (OGX > x0 - 0.5 - m7_[0]) & (OGX < x1 + 0.5 + m7_[2]) & (OGY > y0 - 0.5 - m7_[1]) & (OGY < y1 + 0.5 + m7_[3])
+    def petit_etal(cx, cy, ang, cote, z0, z1):
+        """un petit étal de 1,6 m sur 1,2 m : une toile sur quatre poteaux, un comptoir de fruits du côté du chemin"""
+        c_, s_ = math.cos(ang), math.sin(ang); nx_, ny_ = -s_, c_; kx, ky = cx - cote * 1.6 * nx_, cy - cote * 1.6 * ny_
+        B_ECOM.box(kx, ky, 7.0, 2.2, z0, z1 + 0.95, ang)
+        for u in (-3.5, 3.5):
+            for v in (-2.6, 2.6): B_ECOM.cyl(cx + u * c_ + v * nx_, cy + u * s_ + v * ny_, 0.28, z0, z1 + 2.2, 5)
+        B_ETOI[len(ETALS) % 3].box(cx, cy, 8.0, 6.0, z1 + 2.2, z1 + 2.3, ang); ETALS.append((cx, cy, ang))
+        FR_ = [B_TFL[0], B_TFL[4], B_TFL[1], B_PARB, B_TFL[6]]
+        for iu_, u in enumerate(np.arange(-2.8, 2.9, 1.4)):
+            for v in (-0.5, 0.5): FR_[(iu_ + len(ETALS)) % len(FR_)].cyl(kx + u * c_ + v * nx_, ky + u * s_ + v * ny_, 0.5, z1 + 0.95, z1 + 1.16, 8, r_top=0.22)
+    for p_ in PATHS:
+        if not p_.get('regle') or p_.get('roche') or p_.get('venelle') or 'pieces' not in p_: continue
+        pts, hh, W = p_['pts'], p_['h'], p_['w']
+        S1 = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(pts[:, 0]), np.diff(pts[:, 1])))]); L1 = S1[-1]; Lp = p_['S'][-1]
+        evite_ = [(pc[1], pc[2]) for pc in p_['pieces'] if pc[0] in ('pont', 'place', 'ext')]
+        for cote, s_dep in ((1, 25.0), (-1, 50.0)):
+            dernier_ = -1e9
+            for s0 in np.arange(s_dep - 18.75, L1 - 6.0, 12.5):          # à chaque place de jardinière ; un étal tous les 10 m au plus de ce côté
+                if s0 < 6.0 or s0 - dernier_ < 50.0: continue
+                if any(a0 - 7.0 <= s0 * Lp / L1 <= a1 + 7.0 for a0, a1 in evite_): ER_['escalier'] += 1; continue
+                x0_, y0_, h0_ = np.interp(s0, S1, pts[:, 0]), np.interp(s0, S1, pts[:, 1]), np.interp(s0, S1, hh)
+                i_ = min(int(np.searchsorted(S1, s0)), len(pts) - 1); i0_ = max(i_ - 1, 0)
+                tx_, ty_ = pts[i_, 0] - pts[i0_, 0], pts[i_, 1] - pts[i0_, 1]; tn_ = math.hypot(tx_, ty_) + 1e-9; tx_, ty_ = tx_ / tn_, ty_ / tn_
+                ang = math.atan2(ty_, tx_); off = W / 2 + 3.9
+                x, y = x0_ - ty_ * off * cote, y0_ + tx_ * off * cote
+                rm_ = rect_masque(x, y, ang, 4.3, 3.3)
+                if rm_ is None: continue
+                if bool((OCC_E[rm_[0]] & rm_[1]).any()): ER_['vocc'] += 1; continue
+                if bool((FOCC[rm_[0]] & rm_[1]).any()): ER_['focc'] += 1; continue
+                hs_ = [h1(x + u * tx_ - v * ty_ * cote, y + u * ty_ + v * tx_ * cote) for u in (-4, 0, 4) for v in (-3, 0, 3)]
+                if max(hs_) - min(hs_) > 0.5 or abs(h1(x, y) - h0_) > 0.8: ER_['pente'] += 1; continue
+                petit_etal(x, y, ang, cote, min(hs_) - 0.15, max(hs_)); prendre_rect(x, y, ang, 4.8, 3.6); n_er += 1; dernier_ = s0
+    nj['etals_des_routes'] = n_er; print('etals des routes refuses :', ER_)
     # 2. LES JARDINIÈRES LE LONG DES CHEMINS — Romain, 11 décembre, 9 h 04 : « comme sur l'image de référence… vraiment entourée de petits jardins… même quand il
     #    y a des pentes et des creux, des bosses, ils ont tout mis un peu droit et ils ont fait en sorte de mettre des petites jardinières un peu partout collées
     #    aux routes » ; « c'est des tout petits murets avec des petits piliers à chaque bord, et là ils ont mis toute une variété de légumes ». (Elles remplacent

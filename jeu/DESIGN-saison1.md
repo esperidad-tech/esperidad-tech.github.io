@@ -10037,6 +10037,8 @@ lance tout de suite »]**
   routes.
   **Puis** : [Romain] **« autour de tous les bâtiments… des jardinières » ; « adaptées un peu à la pente »** → fait : 313 jardinières contre les façades
   (pas sous les colonnades ni devant les portiques, les portes, les chemins), à plat, coupées en deux gradins sur la pente ; rien là où c'est trop raide.
+  **Puis** : [Romain] **« des petits étals avec plein de fruits… un peu partout » ; « au bord des routes »** → fait : 22 petits étals à toile au bord des routes
+  (au plus un tous les 10 m de chaque côté, en quinconce, là où c'est plat et libre), des fruits sur le comptoir de tous les étals.
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

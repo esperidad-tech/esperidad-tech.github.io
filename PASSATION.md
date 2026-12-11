@@ -2,6 +2,10 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**11 décembre, 11 h 10 — LA VILLE D'EN BAS : ÉTALS AU BORD DES ROUTES ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les étals au bord des routes », à lire en premier).**
+- **Fait** : règle 1 ter (`petit_etal`, `OCC_E`, avant les jardinières des chemins) ; des fruits sur le comptoir de `etal_pose`. 22 étals au bord des routes. Vérifié : règles, vue des combats identique.
+- **En attente de Romain** : jardinières des escaliers (en marches, « créneaux », ou les enlever) ; son avis sur les terrasses (murets hauts sur les pentes) ; l'utilité des bâtiments.
+
 **11 décembre, 10 h 40 — LA VILLE D'EN BAS : JARDINIÈRES AUTOUR DES BÂTIMENTS ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les jardinières autour des bâtiments », à lire en premier).**
 - **Fait** : règle 2 bis (`FACADES`, `OCC_B`, `MAISON_COL`, `BAT_COTE`, `jardiniere(D=3.0)`). Vérifié : règles, vue des combats identique.
 - **À faire ensuite** : étals au bord des routes (comme sur l'image de référence). En attente : jardinières des escaliers (garder en marches ou enlever).

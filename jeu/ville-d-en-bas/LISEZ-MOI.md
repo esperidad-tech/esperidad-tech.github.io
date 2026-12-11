@@ -89,7 +89,19 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Les jardinières autour des bâtiments (11 décembre, vers 10 h 40) — À LIRE EN PREMIER
+## Les étals au bord des routes (11 décembre, vers 11 h 10) — À LIRE EN PREMIER
+- **Romain, à la voix** : **« sur l'image de référence, des petits étals avec plein de fruits et tout ça, il y en a un peu partout »** ; **« au bord des routes,
+  quoi »**.
+- **Fait (`build.py`, « LES ÉTALS AU BORD DES ROUTES », règle 1 ter, avant les jardinières)** : le long de chaque chemin et escalier (pas sur les ponts ni les
+  places), un petit étal de 1,6 m sur 1,2 m (`petit_etal` : une toile sur quatre poteaux, un comptoir de fruits face au chemin), collé au chemin, à la place
+  d'une jardinière, au plus un tous les 10 m de chaque côté (les deux côtés en quinconce) ; seulement sur un sol assez plat (50 cm), à moins de 80 cm de la
+  hauteur du chemin, et où il y a la place (un étal peut être contre un mur). **22 étals au bord des routes**, en plus des 22 du marché ; tous ont maintenant
+  des petits tas de fruits de couleur sur leur comptoir.
+- **Vérifié** : chemins dans les règles (sauf l'escalier du temple), rien en travers ; vue des combats identique ; .glb : 49 Mo.
+  Images : `essais-peinture/Etals au bord des routes - vues.jpg`.
+- **Franchement** : 22, c'est peu pour « un peu partout » : la plupart des bords de route sont en pente, ou déjà pris par une maison, un autre chemin, l'eau.
+
+## Les jardinières autour des bâtiments (11 décembre, vers 10 h 40)
 - **Romain, à la voix** : **« autour de tous les bâtiments, j'aimerais bien qu'il y ait des jardinières »** ; **« même quand c'est dans une pente, il faut faire
   en sorte que les jardinières, elles soient adaptées un peu à la pente »**.
 - **Fait (`build.py`, « LES JARDINIÈRES AUTOUR DES BÂTIMENTS », règle 2 bis)** : contre chaque façade des maisons et des grands bâtiments (sauf la façade à
@@ -101,7 +113,6 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
   Images : `essais-peinture/Jardinieres autour des batiments - vues.jpg`.
 - **Franchement** : là où la pente est forte, beaucoup de façades n'ont rien (194 places refusées : plus de 80 cm de pente) ; et quand une jardinière descend
   jusqu'au sol sur une pente, son côté bas fait un petit mur sombre.
-- **À faire ensuite** : les étals au bord des routes.
 
 ## La place du pont ronde et son kiosque (11 décembre, 9 h 07 → 10 h 10)
 - **Romain, à la voix (9 h 07)** : à la croisée des chemins, « une sorte de carré au-dessus de l'eau » : **« j'aimerais bien peut-être qu'il soit un peu rond,
