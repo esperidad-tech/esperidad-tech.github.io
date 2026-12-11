@@ -1829,7 +1829,7 @@ def arcades(B, xa, ya, xb, yb, z_sol, h_pile, n, ep=2.0, z_haut=None, z_bas=None
     return z_haut + 0.35, ang
 B_NICHE = Batch("Arcades : le fond des arches (l'ombre)", mat("ombre des arcades", (0.15, 0.13, 0.11)), C_DEC)
 ARC_REF, ARC_H = 2.35, 2.72                     # les rangs d'arcades des murs : le niveau de départ et la hauteur d'un rang (= une volée du grand escalier)
-def mur_arcades(xa, ya, xb, yb, nx, ny, top, sol, baie=8.0, evite=None, d=0.8):
+def mur_arcades(xa, ya, xb, yb, nx, ny, top, sol, baie=8.0, evite=None, d=0.8, k_max=None):
     """LES ARCADES SUR LES MURS (Romain, 11 décembre, 14 h 30 : « des arcades qui s'empilent les unes sur les autres tout le long ») : sur la face d'un mur, de
     (xa, ya) à (xb, yb), (nx, ny) vers dehors, des rangs d'arcades en relief (piliers, arches, fond d'ombre, un bandeau par rang), à des niveaux communs à
     toute la ville (ARC_REF + k ARC_H) pour que les rangs se suivent d'un mur à l'autre. top(t), sol(t) : le haut du mur et le sol devant, t de 0 à 1."""
@@ -1842,7 +1842,7 @@ def mur_arcades(xa, ya, xb, yb, nx, ny, top, sol, baie=8.0, evite=None, d=0.8):
         s0, s1 = i * b, (i + 1) * b; sc = (s0 + s1) / 2
         if evite and evite(xa + dx * sc + nx * 1.5, ya + dy * sc + ny * 1.5): continue
         k = int(math.ceil((lo_b - 1.0 - ARC_REF) / ARC_H)); premier = True
-        while ARC_REF + (k + 1) * ARC_H <= hi_b - 0.2:
+        while ARC_REF + (k + 1) * ARC_H <= hi_b - 0.2 and (k_max is None or k <= k_max):
             zb = ARC_REF + k * ARC_H; zt = zb + ARC_H; zs = zt - 0.35 - r * SX - 0.15; k += 1
             if zs - max(zb, lo_b) < 0.7: continue
             if any(vu_combat(xa + dx * s_ + nx * d, ya + dy * s_ + ny * d, z_, 0.02) for s_ in (s0, sc, s1) for z_ in (max(zb, lo_b), zs, zt)): continue    # (l'image des combats ne change pas)
@@ -2284,6 +2284,11 @@ if GRAND_ESCALIER:
     JARDINIERES_ESCALIER = False      # essayé : des rangs de jardinières blanches sur les murs, ça écrasait l'escalier ; le vert foncé dit déjà « petits jardins »
     nm = nmur = njar = 0
     MURS_ARCADES = True; GE_MURS = {}; ARC_REF, ARC_H = GE_H0, GE_F       # les rangs d'arcades : alignés sur les paliers du grand escalier
+    # Romain, 11 décembre, 17 h 46 : « enlève-moi toutes les galeries, à la limite tu peux garder juste les 2 premières, du bas… et tu les fais arrêter au premier
+    # palier de l'escalier » ; « tu enlèves tous les étages… le troisième, quatrième, cinquième, sixième… et le deuxième étage, tu enlèves juste une alcôve pour
+    # que ça se finisse sur le premier palier de l'escalier » ; « les alcôves en bas, près de la rivière, tu les enlèves » : seulement les deux rangs du bas
+    # (k = 0 et 1), et seulement à l'est du palier 1 (x ≥ 338)
+    GE_ARC_KMAX, GE_ARC_X0 = 1, 338.0
     for e in GE:
         kind, x0, y0, x1, y1 = e[:5]
         if kind == 'palier':
@@ -2344,8 +2349,8 @@ if GRAND_ESCALIER:
             P0 = (run_[0][4] - (x1 - x0) * (run_[0][3] - run_[0][2]) / 2, run_[0][5] - (y1 - y0) * (run_[0][3] - run_[0][2]) / 2)
             P1 = (run_[-1][4] + (x1 - x0) * (run_[-1][3] - run_[-1][2]) / 2, run_[-1][5] + (y1 - y0) * (run_[-1][3] - run_[-1][2]) / 2)
             def seg_(t, run_=run_): return run_[min(len(run_) - 1, int(t * len(run_)))]
-            def pres_porte(x, y): return HANGAR_SOUS_PALAIS and abs(x - HG_X) < HG_R + 4.5 and abs(y - HG_Y) < 4.0
-            n_arc_ += mur_arcades(P0[0], P0[1], P1[0], P1[1], nx, ny, lambda t, f=seg_: f(t)[7] - 0.02, lambda t, f=seg_: f(t)[6], evite=pres_porte)
+            def pres_porte(x, y): return (HANGAR_SOUS_PALAIS and abs(x - HG_X) < HG_R + 4.5 and abs(y - HG_Y) < 4.0) or x < GE_ARC_X0
+            n_arc_ += mur_arcades(P0[0], P0[1], P1[0], P1[1], nx, ny, lambda t, f=seg_: f(t)[7] - 0.02, lambda t, f=seg_: f(t)[6], evite=pres_porte, k_max=GE_ARC_KMAX)
     print('grand escalier : les arcades des murs,', n_arc_, 'arches')
     # le jardin du haut (entre la rampe 2 et le parvis, à l'ouest de l'arrivée) : une haie basse, sous la balustrade (rien qui dépasse dans l'image des combats)
     B_BUSH.rect(286, 497, 338, 506.5, GE_HP - 0.9, GE_HP - 0.55)
@@ -3083,7 +3088,8 @@ if MURS_ARCADES_TEMPLE:
         def sol_(t): x_, y_ = xa + (xb - xa) * t, ya + (yb - ya) * t; return sol_mur_(x_ + nx * 4.0, y_ + ny * 4.0)
         return mur_arcades(xa, ya, xb, yb, nx, ny, lambda t: z_top, sol_, evite=lambda x, y: near_path(x, y, 3.5))
     # (les deux petits murs de chaque côté du parvis, x = 285 et x = 405, gardent leurs petits jardins : ils sont au bas de l'image des combats)
-    for (xa, ya, xb, yb, nx, ny, zt_) in ((285, 518, 250, 518, 0, -1, zs2), (462, 540, 405, 540, 0, -1, zs2),
+    # (11 décembre, 17 h 48 — Romain : « et celles qui sont sur les côtés aussi… celles qui sont sur le côté droit » : plus d'arcades sur le mur nord de la terrasse ouest)
+    for (xa, ya, xb, yb, nx, ny, zt_) in ((462, 540, 405, 540, 0, -1, zs2),
                                           (405, 705, 462, 705, 0, 1, zs2), (462, 705, 462, 540, 1, 0, zs2), (285, 703, 405, 703, 0, 1, zsd)):
         nwg += mur_(xa, ya, xb, yb, nx, ny, zt_)
     print('les murs de la colline du temple : des arcades,', nwg, 'arches (a la place des petits jardins)')
