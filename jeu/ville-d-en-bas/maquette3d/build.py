@@ -172,11 +172,19 @@ def gr_dans(X, Y, boyau=True):
     if boyau: d, t = gr_tunnel(X, Y); m = m | (d < 16.0 - 8.0 * t)
     return m & (X < 248.5)
 
+# LE CRATÈRE ENLEVÉ, LA MAISON RONDE AUX ARCADES, LES BALCONS DU MARCHÉ — Romain, 11 décembre, 14 h 30 et 14 h 34 (avec une capture) : « on va enlever cette
+# histoire de cratère, on trouvera autre chose dans l'histoire… mettre une jolie maison très originale là… et en dessous de la maison, il y a toutes des
+# arcades jolies, avec des jardins » ; « sous le cratère… un côté un petit peu arrondi… des arcades en arrondi, en épousant bien la zone » ; « tu peux les faire
+# aussi continuer sous la petite maison… et après tu peux en mettre une autre rangée. Tu enlèves les arcades du marché… et à la place tu incrustes dans le sol
+# des jolies petites arcades, de sorte que ça fasse un balcon… sur l'arcade un espace où on peut marcher avec des fleurs… tu peux enlever la barrière au bord
+# de la route… qu'on puisse accéder au balcon qui donne sur le marché. Et tu fais ça des deux côtés de l'escalier ».
+CRATERE_ENLEVE = True; MAISON_RONDE = True; MR_C = (458.0, 500.0); MR_SECT = (206.0, 334.0)      # le milieu, et le côté arrondi (angles du plan, y vers le bas)
+BALCONS_MARCHE = True; ARCADES_MAISON101 = True
 # cratère
 # Romain, 23 h 43 : « le cratère, faut que ça soit plus clair que c'est un cratère » : sa forme est posée plus bas, à la fin du bloc des entrées (une cuvette
 # bien ronde à fond plat, un bourrelet tout autour, un fond brûlé) ; ici, seulement un premier creux pour que les chemins l'évitent.
 CRAT = (456.0, 500.0); dcr = np.hypot(GX - CRAT[0], GY - CRAT[1])
-Z = np.where(dcr < 22, Z - 4.0 * np.clip(1 - (dcr / 22) ** 2, 0, 1), Z)
+if not CRATERE_ENLEVE: Z = np.where(dcr < 22, Z - 4.0 * np.clip(1 - (dcr / 22) ** 2, 0, 1), Z)
 # bassin du parc
 dpo = np.hypot((GX - 108) / 24, (GY - 272) / 12)
 pond_level = hz(108, 272)
@@ -372,6 +380,15 @@ if GRAND_ESCALIER:
            ('volee', 475, 632, 487, 656, EL[5], EL[4], 's'),
            ('palier', 475, 612, 487, 632, EL[5], "Pied de l escalier de l est")]
     GE_ZONE = [(285, 466, 430, 507), (398, 430, 443, 449), (461, 584, 490, 704)]            # là où rien d'autre ne se pose (maisons, arbres, massifs, gravats)
+    if MAISON_RONDE:                                                   # le sol de la maison ronde (au niveau du palier du cratère) et de ses deux gradins à arcades
+        MR_Z = GL[5]; rr_ = np.hypot(GX - MR_C[0], GY - MR_C[1]); th_ = np.degrees(np.arctan2(GY - MR_C[1], GX - MR_C[0])) % 360.0
+        sect_ = (th_ >= MR_SECT[0]) & (th_ <= MR_SECT[1]) & (GX >= 430.0)
+        w_ = np.clip((27.0 - rr_) / 2.0, 0, 1) * (~sect_); Z = Z * (1 - w_) + (MR_Z - 0.05) * w_
+        Z = np.where(sect_ & (rr_ < 36.0), 8.6, Z)
+        w_ = np.clip((48.0 - rr_) / 5.0, 0, 1) * sect_ * (rr_ >= 36.0); Z = Z * (1 - w_) + 9.0 * w_
+    if BALCONS_MARCHE:                                                 # sous les balcons du marché : la galerie au niveau du marché, le reste juste sous le balcon
+        for (bx0_, by0_, bx1_, by1_) in ((400.0, 397.0, 427.0, 432.0), (400.0, 448.0, 441.0, 467.0)):
+            m_ = (GX >= bx0_) & (GX <= bx1_) & (GY >= by0_) & (GY <= by1_); Z = np.where(m_, np.where(GX < 410.0, GL[0] - 0.05, GL[1] - 0.35), Z)
     def in_ge_zone(x, y, m=0.0): return any(x0 - m <= x <= x1 + m and y0 - m <= y <= y1 + m for (x0, y0, x1, y1) in GE_ZONE)
     def ge_find(x, y):
         for e in GE:
@@ -1134,8 +1151,8 @@ if ENTREES:
     print('venelles :', len(VENELLES), '; longueur moyenne', round(float(np.mean([v_['S'][-1] for v_ in VENELLES])) * SX, 1), 'm ; la plus longue', round(max(v_['S'][-1] for v_ in VENELLES) * SX, 1), 'm')
     # le sol sous les venelles, puis de nouveau sous les chemins et les paliers d'arrêt (ils passent avant)
     # le cratère : une cuvette ronde de 4,4 m de rayon et 6 m de creux, à fond plat, et un bourrelet de 1,4 m tout autour ; là où il n'y a ni escalier ni place
-    dcr = np.hypot(GX - CRAT[0], GY - CRAT[1]); libre_ = np.array([[not in_ge_zone(GX[j_, i_], GY[j_, i_], 2.0) and plat_top(GX[j_, i_], GY[j_, i_]) is None if dcr[j_, i_] < 34 else False for i_ in range(NX)] for j_ in range(NY)])
-    CRAT_Z = float(np.median(Z[(dcr > 30) & (dcr < 36) & libre_]))
+    dcr = np.hypot(GX - CRAT[0], GY - CRAT[1]) + (1e6 if CRATERE_ENLEVE else 0.0); libre_ = np.array([[not in_ge_zone(GX[j_, i_], GY[j_, i_], 2.0) and plat_top(GX[j_, i_], GY[j_, i_]) is None if dcr[j_, i_] < 34 else False for i_ in range(NX)] for j_ in range(NY)])
+    CRAT_Z = float(np.median(Z[(dcr > 30) & (dcr < 36) & libre_])) if libre_.any() else 0.0
     forme = np.where(dcr < 8, -6.0, np.where(dcr < 22, -6.0 * (1 - ((dcr - 8) / 14) ** 2), 1.4 * np.clip(1 - np.abs(dcr - 26) / 5.0, 0, 1)))
     fond_ = np.clip((33 - dcr) / 4.0, 0, 1)                      # au bord, on rejoint le sol d'autour en douceur
     Z = np.where(libre_ & (dcr < 33), Z * (1 - fond_) + (CRAT_Z + forme) * fond_, Z)
@@ -1330,6 +1347,11 @@ if GRANDS_PARTERRES:
     DECO_ZONE = np.zeros(PFX.shape, bool)                                 # le grand bassin du parc et la pointe des deux ruisseaux : réservés à leurs décors
     if BASSIN_LUXE: DECO_ZONE |= np.hypot((PFX - BP_C[0]) / (BP_A + 10.0), (PFY - BP_C[1]) / (BP_B + 10.0)) < 1.0
     if POINTE: DECO_ZONE |= (PFX > 300) & (PFX < 336) & (PFY > 316) & (PFY < 352)
+    if MAISON_RONDE:                                                     # (et, du côté arrondi, jusqu'au bas de la pente : plus les anciennes terrasses en arc)
+        th_p_ = np.degrees(np.arctan2(PFY - MR_C[1], PFX - MR_C[0])) % 360.0; rr_p_ = np.hypot(PFX - MR_C[0], PFY - MR_C[1])
+        DECO_ZONE |= (rr_p_ < 50.0) | ((th_p_ >= MR_SECT[0] - 4) & (th_p_ <= MR_SECT[1] + 4) & (rr_p_ < 74.0) & (PFX >= 428.0))
+    if BALCONS_MARCHE: DECO_ZONE |= ((PFX > 398) & (PFX < 430) & (PFY > 394) & (PFY < 434)) | ((PFX > 398) & (PFX < 444) & (PFY > 446) & (PFY < 470))
+    if ARCADES_MAISON101: DECO_ZONE |= (PFX > 438) & (PFX < 449) & (PFY > 393) & (PFY < 435)
     if HORLOGE_EAU:
         uu_ = (PFX - HE_O[0]) * math.cos(HE_TH) + (PFY - HE_O[1]) * math.sin(HE_TH); vv_ = -(PFX - HE_O[0]) * math.sin(HE_TH) + (PFY - HE_O[1]) * math.cos(HE_TH)
         DECO_ZONE |= (np.abs(uu_) < 28.0) & (vv_ > -11.0) & (vv_ < 8.0)
@@ -1809,6 +1831,21 @@ def mur_arcades(xa, ya, xb, yb, nx, ny, top, sol, baie=8.0, evite=None, d=0.8):
             mx_, my_ = xa + dx * sc + nx * (d + 0.5) / 2, ya + dy * sc + ny * (d + 0.5) / 2
             B_MARB.box(mx_, my_, b + 0.02, d + 0.5, zt - 0.35, zt, ang); n_t += 1        # le bandeau du rang
     return n_t
+def secteur(B, C, ri, ro, t0, t1, z0, z1):
+    """un morceau de couronne plein : du rayon ri à ro (unités), des angles t0 à t1 (degrés du plan), de z0 à z1 (m)"""
+    vs = []
+    for (z_) in (z0, z1):
+        for (r_, t_) in ((ri, t0), (ro, t0), (ro, t1), (ri, t1)):
+            a_ = math.radians(t_); vs.append((wx(C[0] + r_ * math.cos(a_)), wy(C[1] + r_ * math.sin(a_)), z_))
+    B._add(vs, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)])
+def jardiniere_fleurs(x, y, ang, L, z, graine, larg=2.4):
+    """une jardinière de marbre pleine de fleurs : longueur L (unités), posée à z"""
+    B_MARB.box(x, y, L, larg, z, z + 0.45, ang); B_BUIS.box(x, y, L - 0.5, larg - 0.6, z + 0.45, z + 0.62, ang)
+    c_, s_ = math.cos(ang), math.sin(ang); n_ = max(2, int(L / 1.3))
+    for k in range(n_):
+        u_ = -L / 2 + 0.7 + (L - 1.4) * k / (n_ - 1)
+        for v_ in (-0.45, 0.45):
+            B_TFL[(graine + k + (v_ > 0)) % len(B_TFL)].box(x + u_ * c_ - v_ * s_, y + u_ * s_ + v_ * c_, 0.7, 0.7, z + 0.6, z + 0.9, ang)
 def roue_a_eau(name, x, y, zc, R, ang_axe, larg, mat, coll):
     """une roue à eau : (x, y) le milieu (unités du plan), zc la hauteur de l'axe, R le rayon et larg la largeur (m), ang_axe : la direction de l'axe (plan)"""
     ea = Vector((math.cos(ang_axe), -math.sin(ang_axe), 0.0)); eh = Vector((-math.sin(ang_axe), -math.cos(ang_axe), 0.0)); ez = Vector((0.0, 0.0, 1.0))
@@ -2623,7 +2660,7 @@ rect('Halle toit', 335.5, 397.5, 364.5, 412.5, zm + 4.5, zm + 5.1, M['toit']); B
 rect('Four a pain', 383, 399, 396, 410, zm, zm + 2.6, M['bat']); cyl('Four a pain dome', 389.5, 404.5, 5.2, zm + 2.6, zm + 4.2, 12, M['toit'], r_top=1.2); cyl('Four a pain feu', 389.5, 411, 1.5, zm + 0.4, zm + 1.2, 8, M['feu'])
 # les étals : plus bas (LE MARCHÉ ÉTALÉ), sur la place et le long des rues autour
 cyl('Marche fontaine', 366, 434, 5, zm + 0.15, zm + 0.9, 16, M['temple']); cyl('Marche fontaine eau', 366, 434, 4.2, zm + 0.9, zm + 0.95, 16, M['eau'], C_EAU)
-colonnade(401.5, 398, 401.5, 466, zm + 0.15, h=4.4)
+if not BALCONS_MARCHE: colonnade(401.5, 398, 401.5, 466, zm + 0.15, h=4.4)      # (11 décembre : remplacée par les balcons du marché)
 if not GRAND_ESCALIER: colonnade(334, 469.5, 398, 469.5, zm + 0.15, h=4.4)      # le grand escalier monte juste derrière : le marché s'ouvre au sud sur son esplanade
 balu_line(332, 396, 400, 396, zm + 0.15)
 rect('Ponton', 304, 426, 333, 433, -0.1, 0.15, M['bois'], C_DIV)
@@ -2804,7 +2841,7 @@ if CHEMIN_CITERNE:
                     tt_ += rcl_.uniform(0.6, 0.85)
         print('le chemin de la citerne :', round(L_ * SX, 1), 'm,', n_cl_, 'petits cailloux')
 # Cratère : le fond brûlé (les gravats sont enlevés)
-cyl('Cratere : fond brule', CRAT[0], CRAT[1], 7.5, hz(*CRAT) - 0.4, hz(*CRAT) + 0.06, 24, mat('fond brule du cratere', (0.10, 0.08, 0.08)), C_DIV)
+if not CRATERE_ENLEVE: cyl('Cratere : fond brule', CRAT[0], CRAT[1], 7.5, hz(*CRAT) - 0.4, hz(*CRAT) + 0.06, 24, mat('fond brule du cratere', (0.10, 0.08, 0.08)), C_DIV)
 for k in range(40):
     a = random.random() * 6.283; q = 27 + random.random() * 14; x, y = 452 + math.cos(a) * q, 500 + math.sin(a) * q; s = 2 + random.random() * 5
     hh, rot = random.random() * 1.5, random.random() * 3          # tirés même quand on ne pose rien : le hasard qui suit ne se décale plus quand un chemin change
@@ -3595,7 +3632,7 @@ if JARDINS_PARTOUT:
         # paliers tournants (sauf le côté où arrivent les volées). Pas le pied ni le haut qui donnent sur le marché, le parvis, la terrasse ou le quartier.
         # Les côtés de chaque palier, en unités du plan : 'y0' / 'y1' = le bord où y est le plus petit / le plus grand ; 'x0' / 'x1' = pareil pour x.
         GE_PALIERS_BALU = {'Palier 1': ('y0', 'y1'), 'Palier du canal': ('y0', 'y1', 'x0'), 'Palier 3': ('y0',), 'Palier 4': ('y0', 'y1'),
-                           'Palier du cratere': ('y0', 'y1', 'x1'), 'Palier 6': ('y0', 'y1'), 'Haut du grand escalier': ('y0',),
+                           'Palier du cratere': ('y0', 'y1') if MAISON_RONDE else ('y0', 'y1', 'x1'), 'Palier 6': ('y0', 'y1'), 'Haut du grand escalier': ('y0',),
                            'Haut de l escalier de l est': ('x1',), 'Palier est 1': ('x0', 'x1'), 'Palier est 2': ('x0', 'x1'),
                            'Tournant de l escalier de l est': ('y1', 'x0', 'x1'), 'Palier est 4': ('x0', 'x1')}
         GE_SAUTES, GE_POSES = [], []
@@ -4146,6 +4183,96 @@ if JARDINS_PARTOUT:
             print(f"l horloge des deux roues : le moulin {nom_}, sol", round(lo_m, 2), '-', round(hi_m, 2), "m, l'eau a", round(ze_, 2), 'm')
         porte(*HP(26, 0), ce_, se_, h1(*HP(27.5, 0)), larg=3.6, haut=2.2)
         print("l horloge des deux roues : la tour de", round(lo_t, 2), 'a', round(zT_ + 3.1 + 6.0 * SX + 2.2, 1), 'm ; le cadran a', round(zc_, 1), 'm')
+    # ---------- LA MAISON RONDE AUX ARCADES (à la place du cratère), SES DEUX GRADINS EN ARRONDI ; LES BALCONS DU MARCHÉ ; SOUS LA PETITE MAISON (voir
+    # CRATERE_ENLEVE, au début). La maison est au niveau du palier du cratère (le grand escalier y donne, de plain-pied) ; du côté du marché, son podium descend
+    # en deux gradins en arc de cercle : deux rangées d'arcades l'une au-dessus de l'autre, une galerie derrière chaque arche, un jardin sur chaque gradin.
+    if MAISON_RONDE:
+        C_ = MR_C; ZP_ = MR_Z; t0_, t1_ = MR_SECT[0] + 6.0, MR_SECT[1] - 6.0; n_mr_ = 0
+        def anneau(R, n, z_sol, z_top, z_bas, fond, graine):
+            """une rangée d'arcades en arc de cercle (rayon R), la galerie vers l'intérieur ; le gradin derrière plein jusqu'à son dessus"""
+            nb = 0
+            for k in range(n):
+                a0, a1 = t0_ + (t1_ - t0_) * k / n, t0_ + (t1_ - t0_) * (k + 1) / n
+                xa_, ya_ = C_[0] + R * math.cos(math.radians(a0)), C_[1] + R * math.sin(math.radians(a0)); xb_, yb_ = C_[0] + R * math.cos(math.radians(a1)), C_[1] + R * math.sin(math.radians(a1))
+                arcades(B_MARB, xa_, ya_, xb_, yb_, z_sol, max(0.8, z_top - 0.35 - 0.5 - math.hypot(xb_ - xa_, yb_ - ya_) * 0.4 * SX - z_sol), 1, ep=1.6, z_haut=z_top - 0.35, z_bas=z_bas, fond=fond)
+                nb += 1
+            for a_ in (t0_, t1_):                                         # les deux bouts : fermés
+                secteur(B_MARB, C_, R - 0.8 - fond - 1.0, R + 0.8, a_ - (0.9 if a_ == t0_ else 0.0), a_ + (0.0 if a_ == t0_ else 0.9), z_bas, z_top)
+            return nb
+        # le gradin du bas (rayon 34) : du jardin du bas (9 m) au jardin du milieu (12,5 m) ; le gradin du haut (rayon 24) : du jardin du milieu au podium
+        ZM_ = 12.5
+        n_mr_ += anneau(34.0, 10, 9.2, ZM_, 8.6, 4.0, 1)
+        for k in range(10):
+            a0, a1 = t0_ + (t1_ - t0_) * k / 10, t0_ + (t1_ - t0_) * (k + 1) / 10
+            secteur(B_MARB, C_, 24.6, 28.3, a0, a1, 8.6, ZM_ - 0.4)                       # le plein du gradin
+            secteur(B_WALK, C_, 23.4, 34.8, a0, a1, ZM_ - 0.4, ZM_)                        # le jardin du milieu : son sol
+        n_mr_ += anneau(24.0, 8, ZM_, ZP_, ZM_ - 0.4, 4.0, 5)
+        for k in range(8):
+            a0, a1 = t0_ + (t1_ - t0_) * k / 8, t0_ + (t1_ - t0_) * (k + 1) / 8
+            secteur(B_MARB, C_, 0.0, 18.3, a0, a1, 8.6, ZP_ - 0.4)                         # le plein du podium
+        n_ = 48; vs_ = [(wx(C_[0]), wy(C_[1]), ZP_)] + [(wx(C_[0] + 24.7 * math.cos(2 * math.pi * k / n_)), wy(C_[1] + 24.7 * math.sin(2 * math.pi * k / n_)), ZP_) for k in range(n_)]
+        add_mesh('La maison ronde : le podium (dessus)', vs_, [(0, 1 + k, 1 + (k + 1) % n_) for k in range(n_)], M['pave'], C_CHE)
+        for k in range(20):                                               # le bord du podium, côté colline
+            secteur(B_MARB, C_, 23.4, 24.9, t1_ + (t0_ + 360.0 - t1_) * k / 20, t1_ + (t0_ + 360.0 - t1_) * (k + 1) / 20, ZP_ - 1.6, ZP_)
+        # les jardins des deux gradins : des jardinières, des petits arbres, et des balustrades au bord
+        rmr_ = random.Random(7)
+        for (R_, z_, n_j) in ((29.5, ZM_, 9), (39.0, 9.0, 11)):
+            for k in range(n_j):
+                a_ = math.radians(t0_ + (t1_ - t0_) * (k + 0.5) / n_j); x_, y_ = C_[0] + R_ * math.cos(a_), C_[1] + R_ * math.sin(a_)
+                if k % 2 == 0: jardiniere_fleurs(x_, y_, a_ + math.pi / 2, 5.0, z_ if R_ < 35 else h1(x_, y_), 3 * k + int(R_))
+                else:
+                    zz_ = z_ if R_ < 35 else h1(x_, y_); B_JTRO.cyl(x_, y_, 0.5, zz_ - 0.2, zz_ + 1.4, 6); boule(B_PARB, x_, y_, zz_ + 2.0, 0.9, 0.9)
+        for (R_, z_) in ((24.6, ZP_), (34.6, ZM_)):
+            P_ = [(C_[0] + R_ * math.cos(math.radians(t0_ + (t1_ - t0_) * k / 12)), C_[1] + R_ * math.sin(math.radians(t0_ + (t1_ - t0_) * k / 12))) for k in range(13)]
+            for k in range(12): balustre_seg(P_[k][0], P_[k][1], z_, P_[k + 1][0], P_[k + 1][1], z_, None, pil=(k % 3 == 0, k == 11))
+        # le pont du palier du cratère au podium
+        B_WALK.rect(426.5, 491.0, 437.0, 506.0, ZP_ - 0.6, ZP_)
+        balustre_seg(427.0, 491.0, ZP_, 436.0, 491.0, ZP_, None); balustre_seg(427.0, 506.0, ZP_, 436.0, 506.0, ZP_, None)
+        # LA MAISON RONDE : une loggia de dix arches autour d'un noyau, un étage, une terrasse à balustrade, un dôme et sa lanterne ; une petite tour à côté
+        HC_ = (C_[0] + 1.0, C_[1] + 3.0)
+        cyl('La maison ronde : le noyau', *HC_, 8.0, ZP_ - 0.3, ZP_ + 3.3, 24, M['bat'])
+        for k in range(10):
+            a0, a1 = 2 * math.pi * k / 10, 2 * math.pi * (k + 1) / 10
+            xa_, ya_ = HC_[0] + 12.5 * math.cos(a0), HC_[1] + 12.5 * math.sin(a0); xb_, yb_ = HC_[0] + 12.5 * math.cos(a1), HC_[1] + 12.5 * math.sin(a1)
+            arcades(B_MARB, xa_, ya_, xb_, yb_, ZP_, 1.9, 1, ep=1.4, z_haut=ZP_ + 2.95, z_bas=ZP_ - 0.3, fond=3.2)
+        cyl("La maison ronde : l etage", *HC_, 11.6, ZP_ + 3.3, ZP_ + 6.2, 24, M['bat'])
+        cyl("La maison ronde : la corniche", *HC_, 13.2, ZP_ + 6.2, ZP_ + 6.7, 24, M['temple'])
+        for k in range(8):                                                  # des fenêtres rondes à l'étage (des hublots éclairés)
+            a_ = 2 * math.pi * (k + 0.5) / 8; cyl("La maison ronde : fenetre", HC_[0] + 11.75 * math.cos(a_), HC_[1] + 11.75 * math.sin(a_), 1.6, ZP_ + 4.4, ZP_ + 5.0, 8, M['lant'], C_DEC)
+        P_ = [(HC_[0] + 12.9 * math.cos(2 * math.pi * k / 16), HC_[1] + 12.9 * math.sin(2 * math.pi * k / 16)) for k in range(17)]
+        for k in range(16): balustre_seg(P_[k][0], P_[k][1], ZP_ + 6.7, P_[k + 1][0], P_[k + 1][1], ZP_ + 6.7, None, pil=(k % 4 == 0, False))
+        dome_on(*HC_, 8.5, ZP_ + 6.7)
+        cyl("La maison ronde : la lanterne", *HC_, 1.6, ZP_ + 6.7 + 1.1 + 8.5 * SX, ZP_ + 6.7 + 1.1 + 8.5 * SX + 1.3, 8, M['lant'], C_DEC)
+        porte(HC_[0] - 8.0, HC_[1], -1, 0, ZP_, larg=3.2, haut=2.2)
+        TT_ = (HC_[0] + 13.0, HC_[1] + 9.0)                                 # la petite tour du belvédère, à l'arrière
+        rect("La maison ronde : la petite tour", TT_[0] - 3.5, TT_[1] - 3.5, TT_[0] + 3.5, TT_[1] + 3.5, ZP_ - 0.5, ZP_ + 9.5, M['bat'])
+        for (dx_, dy_) in ((-2.8, -2.8), (2.8, -2.8), (-2.8, 2.8), (2.8, 2.8)): B_MARB.cyl(TT_[0] + dx_, TT_[1] + dy_, 0.6, ZP_ + 9.5, ZP_ + 11.3, 6)
+        rect("La maison ronde : la petite tour, toit", TT_[0] - 4.0, TT_[1] - 4.0, TT_[0] + 4.0, TT_[1] + 4.0, ZP_ + 11.3, ZP_ + 11.6, M['temple'])
+        cyl("La maison ronde : la petite tour, fleche", *TT_, 4.2, ZP_ + 11.6, ZP_ + 14.6, 4, M['dome'], r_top=0.2)
+        print('la maison ronde aux arcades : en', C_, 'a', round(ZP_, 2), 'm ;', n_mr_, 'arches sur ses deux gradins (12,5 m et 9 m)')
+    if BALCONS_MARCHE:                                                    # LES BALCONS DU MARCHÉ, des deux côtés de l'escalier de la voie sacrée
+        zb0_, zb1_ = GL[0], GL[1]; n_bal_ = 0
+        for (yN_, yS_, xE_, nb_) in ((397.5, 431.6, 427.0, 5), (448.4, 466.6, 441.0, 3)):
+            arcades(B_MARB, 402.6, yS_, 402.6, yN_, zb0_ + 0.15, 1.15, nb_, ep=1.6, z_haut=zb1_ - 0.35, z_bas=zb0_ - 0.5, fond=6.0)
+            B_MARB.rect(409.0, yN_, xE_, yS_, zb0_ - 0.5, zb1_ - 0.4)                    # le plein, derrière la galerie
+            B_WALK.rect(401.8, yN_, xE_, yS_, zb1_ - 0.4, zb1_)                           # le balcon
+            balustre_seg(402.2, yN_ + 0.3, zb1_, 402.2, yS_ - 0.3, zb1_, None)           # au bord, au-dessus du marché
+            ye_ = yS_ if yN_ < 432 else yN_                                             # du côté de l'escalier
+            balustre_seg(402.2, ye_, zb1_, 427.0, ye_, zb1_, None)
+            if yN_ < 432: balustre_seg(402.2, yN_ + 0.3, zb1_, xE_, yN_ + 0.3, zb1_, None)
+            else: balustre_seg(402.2, yS_ - 0.3, zb1_, 409.0, yS_ - 0.3, zb1_, None); B_MARB.rect(401.8, yS_ - 0.2, 409.0, yS_ + 0.6, zb0_ - 0.5, zb1_)
+            for k in range(3):                                                    # des jardinières de fleurs le long de la balustrade, des petits arbres
+                y_ = yN_ + (yS_ - yN_) * (k + 0.5) / 3
+                jardiniere_fleurs(406.0, y_, math.pi / 2, min(8.0, (yS_ - yN_) / 3 - 2.0), zb1_, 11 * k + nb_)
+                if xE_ - 412 > 6: B_JTRO.cyl(414.5, y_, 0.5, zb1_, zb1_ + 1.5, 6); boule(B_PARB, 414.5, y_, zb1_ + 2.1, 0.9, 0.9)
+            for y_e in (yN_, yS_): B_MARB.rect(402.6, y_e - 0.5, 410.4, y_e + 0.5, zb0_ - 0.5, zb1_ - 0.4)        # les deux bouts de la galerie : fermés
+            n_bal_ += nb_
+        print('les balcons du marche :', n_bal_, 'arches, au niveau de la voie sacree (', round(zb1_, 2), 'm )')
+    if ARCADES_MAISON101:                                                 # SOUS LA PETITE MAISON (à l'est de la voie sacrée) : un mur à arcades, sous son portique
+        B_MARB.rect(441.6, 396.0, 447.5, 432.0, 4.3, 8.85)
+        def sol101_(t): return h1(435.0, 432.0 - 36.0 * t)
+        n101_ = mur_arcades(441.6, 432.0, 441.6, 396.0, -1, 0, lambda t: 8.85, sol101_)
+        print('sous la petite maison : un mur de', n101_, 'arches')
     for k_, sg_ in MAISON_COL.items():                                                   # la colonnade est-elle bien là où on l'avait prévue ?
         if MAISON_SGN.get(k_) != sg_: print('ATTENTION : maison', k_, 'colonnade', sg_, 'prevue', MAISON_SGN.get(k_))
     for k_, sg_ in MAISON_SGN.items():

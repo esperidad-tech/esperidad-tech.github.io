@@ -10128,6 +10128,10 @@ lance tout de suite »]**
   deux ruisseaux : une tour à grosse horloge et deux roues dentées dorées, deux ailes à arcade, deux moulins dont les roues tournent dans le ruisseau ;
   (2) **les arcades de la grande falaise** : sur les grands murs du grand escalier et sur ceux de la colline du temple, des rangs d'arcades empilés, à la même
   hauteur partout (un rang = une volée de l'escalier) ; les petits jardins accrochés aux murs enlevés, sauf ceux qui se voient sur l'image des combats.
+  **Puis (16 h 37 – 17 h 01)** : (3) **le cratère enlevé** ; à sa place, **la maison ronde aux arcades** au niveau du palier du cratère (un pont y mène), sur un
+  podium qui descend vers le marché en **deux gradins en arc de cercle, deux rangées d'arcades avec un jardin sur chacune** ; **les balcons du marché** : la
+  colonnade est du marché remplacée, des deux côtés de l'escalier de la voie sacrée, par des petites arcades qui portent un balcon fleuri au niveau de la
+  route, où l'on entre de plain-pied ; **sous la petite maison à dôme**, un mur à arcades. **Pour l'histoire : plus de cratère dans la ville d'en bas.**
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

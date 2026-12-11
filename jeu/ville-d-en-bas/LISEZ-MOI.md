@@ -89,7 +89,28 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## L'horloge des deux roues à eau ; les arcades de la grande falaise (11 décembre, 15 h 26 → 16 h 37) — À LIRE EN PREMIER
+## Le cratère enlevé : la maison ronde aux arcades ; les balcons du marché ; sous la petite maison (11 décembre, 16 h 37 → 17 h 01) — À LIRE EN PREMIER
+- **Romain** (14 h 30 et 14 h 34, avec une capture vue du marché vers l'est ; le texte exact plus bas, « Demandé ensuite ») : enlever le cratère, une maison
+  très originale à sa place, des arcades en arrondi dessous avec des jardins et une deuxième rangée ; les arcades aussi sous la petite maison ; à la place de
+  la colonnade est du marché, des petites arcades dans la pente qui portent un balcon fleuri qu'on rejoint depuis la route, des deux côtés de l'escalier.
+- **Fait (`build.py`)** :
+  - **`CRATERE_ENLEVE`** : plus de cuvette (ni le premier creux, ni la forme, ni le fond brûlé). **Pour l'histoire : le cratère n'existe plus dans la maquette.**
+  - **« LA MAISON RONDE AUX ARCADES »** (`MAISON_RONDE`, `MR_C`, `MR_SECT`) : à la place du cratère, au niveau du **palier du cratère** du grand escalier
+    (15,8 m), qui y donne de plain-pied par un petit pont. Un podium rond ; du côté du marché (le « côté arrondi »), **deux gradins en arc de cercle : deux
+    rangées d'arcades l'une au-dessus de l'autre** (18 arches, une galerie derrière chacune), **un jardin sur chaque gradin** (jardinières fleuries, petits
+    arbres, balustrades). **La maison** : une loggia de dix arches autour d'un noyau, un étage rond à hublots éclairés, une terrasse à balustrade, un dôme et
+    sa lanterne, une petite tour à flèche derrière. Les anciennes terrasses en arc, au bas de la pente, sont enlevées.
+  - **« LES BALCONS DU MARCHÉ »** (`BALCONS_MARCHE`) : **la colonnade est du marché est enlevée** ; à sa place, **des deux côtés de l'escalier de la voie
+    sacrée, une rangée de petites arcades** (8 arches, une galerie au niveau du marché derrière) **qui porte un balcon au niveau de la route** (4,9 m) : des
+    jardinières fleuries, des petits arbres, une balustrade au-dessus du marché et du côté de l'escalier ; **on y entre de plain-pied depuis la voie sacrée**
+    (au nord) et depuis le palier du bas de la voie sacrée (au sud) : plus de barrière entre la route et le balcon.
+  - **`ARCADES_MAISON101`** : **sous la petite maison à dôme** (la maison 101, à l'est de la voie sacrée), un mur plein sous son portique, et une rangée
+    d'arcades en relief côté route (3 arches).
+  - Deux outils de plus : `secteur()` (un morceau de couronne), `jardiniere_fleurs()`.
+- **Vérifié** : 61 chemins, tout dans les règles sauf l'escalier du temple (à part) ; **vue des combats identique au pixel près**. Images :
+  `essais-peinture/Maison ronde aux arcades et balcons du marche - vues.jpg`.
+
+## L'horloge des deux roues à eau ; les arcades de la grande falaise (11 décembre, 15 h 26 → 16 h 37)
 - **Romain (à la voix, 15 h 26)** : **« allez, au travail alors. Si tu as des questions, n'hésite pas, et vas-y, lance toute cette liste »** (la liste de 14 h 30 –
   14 h 34, plus bas). Fait ici les points 1 et 2 ; les points 3, 4, 5 et les couleurs codes suivent, dans cet ordre.
 - **Fait (`build.py`)** :
