@@ -9990,6 +9990,12 @@ lance tout de suite »]**
   fondu au noir » ; « on voit que ça s'arrête tout de suite devant l'entrée ».** [Claude] un boyau de 16 m de plus au fond de la grande salle, de plus en plus étroit
   et bas, le canal dedans, la roche et l'eau de plus en plus sombres jusqu'au noir. Fichier envoyé vers 3 h 10. **Questions posées** : les « trois carrés de travers »
   devant le temple (image numérotée) ; « le bâtiment » à côté de la scène de l'amphithéâtre. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« La grotte plus profonde »).
+- **L'utilité de chaque bâtiment (proposition, vers 3 h 30, le 11)** : **[Romain] « à chaque maison une utilité… des fois il y a des maisons juste parce que c'est des
+  maisons… la plupart, il faut qu'ils aient vraiment une utilité dans le village » ; « une utilité à chaque bâtiment ».** [Claude] proposé, rien construit : chaque guilde
+  a son quartier autour de son grand bâtiment (Oeil : observatoire ; Chaudron : serre et grand laboratoire ; Lyre : amphithéâtre et parc ; Étoile : tour des guetteurs),
+  ses maisons servent à son métier (lanternier, souffleur de verre, tailleur de cristaux, fondeur de cloches, luthier, conteurs, herboriste, apothicaire, distillerie,
+  bibliothèque, archives, scribes, école des runes, cartographe, cordier, cantine des guetteurs, armurier, maître des golems…), 8 maisons sur 42 sont de simples
+  maisons d'habitation. **En attente de son avis.** Détail : `jeu/ville-d-en-bas/UTILITE-DES-BATIMENTS.md` et son plan numéroté.
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

@@ -89,7 +89,13 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## La grotte plus profonde (11 décembre, vers 3 h 10) — À LIRE EN PREMIER
+## L'utilité de chaque bâtiment — PROPOSITION (11 décembre, vers 3 h 30) — À LIRE EN PREMIER
+- **Romain, à la voix (1 h 58)** : **« à chaque maison une utilité… des fois il y a des maisons juste parce que c'est des maisons… la plupart, il faut qu'ils aient
+  vraiment une utilité dans le village »**, puis **« une utilité à chaque bâtiment »**.
+- **Proposé, rien de construit** : `UTILITE-DES-BATIMENTS.md` (les grands bâtiments et les 42 maisons, quartier par quartier, autour des quatre guildes — Oeil,
+  Chaudron, Lyre, Étoile ; 8 simples maisons d'habitation) et le plan numéroté `essais-peinture/Utilite des maisons - plan numerote.jpg`. **En attente de son avis.**
+
+## La grotte plus profonde (11 décembre, vers 3 h 10)
 - **Romain, à la voix (vers 2 h)** : **« augmente la profondeur de la grotte, qu'on voie que la grotte, elle se prolonge beaucoup plus loin. Et comme ça, ça finira en
   fondu au noir »** ; **« on voit que ça s'arrête tout de suite devant l'entrée. Le trou. »**
 - **Fait (`build.py`, `GR_TUNNEL`, `gr_tunnel`, `GR_EPZ`, `GR_NOIR`)** : au fond de la grande salle, un boyau continue sous la colline, dans l'axe de l'arrivée du

@@ -2,6 +2,8 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**11 décembre, 3 h 30 — LA VILLE D'EN BAS : PROPOSITION D'UNE UTILITÉ POUR CHAQUE BÂTIMENT (RIEN DE CONSTRUIT, EN ATTENTE DE SON AVIS). Détail : `jeu/ville-d-en-bas/UTILITE-DES-BATIMENTS.md` (et le plan numéroté `essais-peinture/Utilite des maisons - plan numerote.jpg`) ; copie dans le projet : `claude/utilite-des-batiments.md`.**
+
 **11 décembre, 3 h 10 — LA VILLE D'EN BAS : LA GROTTE PLUS PROFONDE (UN BOYAU DE 16 M QUI S'ENFONCE DANS LE NOIR) ; FICHIER BLENDER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« La grotte plus profonde », à lire en premier).**
 - **Fait** : `GR_TUNNEL`, `gr_tunnel`, `gr_dans(boyau=…)`, `GR_EPZ` (plafond du boyau), `GR_NOIR` (roche et eau qui noircissent) ; chemins vérifiés (rien n'a bougé).
 - **Questions posées à Romain, sans réponse** : quels « trois carrés de travers » devant le temple (image numérotée `essais-peinture/Devant le temple - quels carres.jpg`) ; quel « bâtiment » à côté de la scène pour l'escalier de côté.
