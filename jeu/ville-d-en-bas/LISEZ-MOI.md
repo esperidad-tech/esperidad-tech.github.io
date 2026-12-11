@@ -89,7 +89,21 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## La place du pont ronde et son kiosque (11 décembre, 9 h 07 → 10 h 10) — À LIRE EN PREMIER
+## Les jardinières autour des bâtiments (11 décembre, vers 10 h 40) — À LIRE EN PREMIER
+- **Romain, à la voix** : **« autour de tous les bâtiments, j'aimerais bien qu'il y ait des jardinières »** ; **« même quand c'est dans une pente, il faut faire
+  en sorte que les jardinières, elles soient adaptées un peu à la pente »**.
+- **Fait (`build.py`, « LES JARDINIÈRES AUTOUR DES BÂTIMENTS », règle 2 bis)** : contre chaque façade des maisons et des grands bâtiments (sauf la façade à
+  colonnade d'une maison, `MAISON_COL`, et celle du portique d'un grand bâtiment, `BAT_COTE` ; pas la serre), une rangée de jardinières pareilles à celles des
+  chemins (1,6 m sur 0,6 m, `jardiniere(..., D=3.0)`), à 4 cm du mur ; pas devant une porte, un chemin, une autre maison, l'eau. Chaque jardinière reste à plat :
+  si le sol penche de plus de 35 cm sous elle, elle est coupée en deux et les deux moitiés descendent en petits gradins (jusqu'à 80 cm de pente sous une moitié ;
+  au-delà, rien). **313 jardinières contre les bâtiments** (820 en tout avec celles des chemins).
+- **Vérifié** : chemins dans les règles (sauf l'escalier du temple), rien en travers ; vue des combats identique ; .glb : 48 Mo.
+  Images : `essais-peinture/Jardinieres autour des batiments - vues.jpg`.
+- **Franchement** : là où la pente est forte, beaucoup de façades n'ont rien (194 places refusées : plus de 80 cm de pente) ; et quand une jardinière descend
+  jusqu'au sol sur une pente, son côté bas fait un petit mur sombre.
+- **À faire ensuite** : les étals au bord des routes.
+
+## La place du pont ronde et son kiosque (11 décembre, 9 h 07 → 10 h 10)
 - **Romain, à la voix (9 h 07)** : à la croisée des chemins, « une sorte de carré au-dessus de l'eau » : **« j'aimerais bien peut-être qu'il soit un peu rond,
   pas carré, et mettre un grand kiosque dessus »** ; **« et tu vois, faire en sorte qu'il soit joli »**.
 - **Fait (`build.py`)** : la place du pont (l'arrêt `b4`, au-dessus du grand canal) est ronde : `PONT_ROND` (8,4 m de diamètre, pas plus grande que l'ancien

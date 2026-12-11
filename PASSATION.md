@@ -2,6 +2,10 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**11 décembre, 10 h 40 — LA VILLE D'EN BAS : JARDINIÈRES AUTOUR DES BÂTIMENTS ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les jardinières autour des bâtiments », à lire en premier).**
+- **Fait** : règle 2 bis (`FACADES`, `OCC_B`, `MAISON_COL`, `BAT_COTE`, `jardiniere(D=3.0)`). Vérifié : règles, vue des combats identique.
+- **À faire ensuite** : étals au bord des routes (comme sur l'image de référence). En attente : jardinières des escaliers (garder en marches ou enlever).
+
 **11 décembre, 10 h 10 — LA VILLE D'EN BAS : PLACE DU PONT RONDE ET SON KIOSQUE ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« La place du pont ronde et son kiosque », à lire en premier).**
 - **Fait** : `PONT_ROND` (PLAT 'd', rayon 21 : pas plus, sinon le chemin b4–ab devient trop raide) ; « LE KIOSQUE DE LA PLACE DU PONT » (`KQ`, `kq_dirs`, colonnes hors des chemins). Piège : un dessin à plat sur une place doit être 2 cm au-dessus, sinon `mesure_chemins.sol()` rate la place. Vérifié : règles, vue des combats identique.
 - **À faire ensuite (demandé à la voix, dans cet ordre)** : jardinières autour de tous les bâtiments, adaptées à la pente (petits gradins à plat) ; étals au bord des routes (comme sur l'image de référence). En attente : jardinières des escaliers (garder en marches ou enlever).

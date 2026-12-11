@@ -10035,6 +10035,8 @@ lance tout de suite »]**
   dessus », « faire en sorte qu'il soit joli »** → fait : place du pont ronde (8,4 m), kiosque de 6 m (colonnes entre les chemins, coupole bleue, lanterne,
   flèche dorée, étoile au sol, balustrade au bord de l'eau). Demandé ensuite : jardinières autour de tous les bâtiments (adaptées à la pente), étals au bord des
   routes.
+  **Puis** : [Romain] **« autour de tous les bâtiments… des jardinières » ; « adaptées un peu à la pente »** → fait : 313 jardinières contre les façades
+  (pas sous les colonnades ni devant les portiques, les portes, les chemins), à plat, coupées en deux gradins sur la pente ; rien là où c'est trop raide.
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

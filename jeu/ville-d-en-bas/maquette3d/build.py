@@ -1508,6 +1508,7 @@ def nearest_side(x0, y0, x1, y1):
     mids = {'n': ((x0 + x1) / 2, y0 - 8), 's': ((x0 + x1) / 2, y1 + 8), 'o': (x0 - 8, (y0 + y1) / 2), 'e': (x1 + 8, (y0 + y1) / 2)}
     return min(mids, key=lambda k: float(np.hypot(STOPS[:, 0] - mids[k][0], STOPS[:, 1] - mids[k][1]).min()))
 
+BAT_COTE = {}                                            # le côté du portique de chaque grand bâtiment (pour les jardinières autour)
 def building(name, x0, y0, x1, y1, h, material=None, roof=True, collection=None, dome=True, side=None):
     """grand bâtiment : enfoncé dans le sol, toit plat à balustrade, dôme(s), colonnade à fronton du côté des arrêts"""
     lo, hi = ground_minmax((x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0)
@@ -1526,7 +1527,8 @@ def building(name, x0, y0, x1, y1, h, material=None, roof=True, collection=None,
         elif d > 1.7 * w:
             for sy in (-1, 1): dome_on(cx, cy + sy * d / 4, r, top + 0.5)
         else: dome_on(cx, cy, r * 1.15, top + 0.5)
-    portico(x0, y0, x1, y1, lo, min(top - 0.8, hi + 6.0), side or nearest_side(x0, y0, x1, y1))
+    BAT_COTE[name] = side or nearest_side(x0, y0, x1, y1)
+    portico(x0, y0, x1, y1, lo, min(top - 0.8, hi + 6.0), BAT_COTE[name])
     return lo, hi, top
 
 # ---------- terrain : le plat = jardins (vert) ; ce qui monte = petits jardins creusés dans la pente, en espalier (vert foncé). Jamais de roche nue. ----------
@@ -1791,7 +1793,7 @@ if GRAND_ESCALIER:
     print('grand escalier :', nm, 'marches,', nmur, 'morceaux de mur,', njar, 'jardinieres ; une marche =', round(GE_R * 100, 1), 'cm ; niveaux', [round(z, 2) for z in GL])
 
 # ---------- maisons : boîte + corniche + balustrade de toit + dôme, étage, tourelle ou jardin de toit + colonnade ----------
-n_toits = 0
+n_toits = 0; MAISON_COL = {}
 for k, (x, y, a, kind, t, v) in enumerate(LOTS):
     if kind == 'retire': continue                                    # à cheval sur une place ou un bâtiment, ou sans entrée possible
     lo, hi = ground_minmax(x, y, 28, 22, a)
@@ -1838,7 +1840,7 @@ for k, (x, y, a, kind, t, v) in enumerate(LOTS):
             if ent and ent[0] in (0, 1): sgn = 1 if ent[0] == 0 else -1; top_col = min(top - 0.3, max(top_col, ent[1] + 2.7))      # la colonnade fait le porche de la porte
             for u in (-10.5, -3.5, 3.5, 10.5):
                 px, py = L2W(u, sgn * 13.6); B_MARB.cyl(px, py, 0.95, hz(px, py) - 0.3, top_col, 8)
-            px, py = L2W(0, sgn * 13.0); B_MARB.box(px, py, 25, 4.6, top_col, top_col + 0.5, a); B_MARB.prism(px, py, 25, 4.6, top_col + 0.5, 1.4, a)
+            px, py = L2W(0, sgn * 13.0); B_MARB.box(px, py, 25, 4.6, top_col, top_col + 0.5, a); B_MARB.prism(px, py, 25, 4.6, top_col + 0.5, 1.4, a); MAISON_COL[k] = sgn
     else:
         box(f'Jardin {k:03d} ({kind})', x, y, 28, 22, lo - 0.5, hi + 0.25, a, M['roche'], C_MAI)
         for (u, w_, ww, dd) in ((0, -11, 29, 1), (0, 11, 29, 1), (-14, 0, 1, 20.9), (14, 0, 1, 20.9)) if PETITS_MURETS else ():
@@ -2718,15 +2720,15 @@ if JARDINS_PARTOUT:
     #    deux jardinières entre deux bornes, de la même couleur de part et d'autre de la borne et des deux côtés du chemin ; une demi-jardinière s'il n'y a
     #    pas la place ; rien sur les ponts, les places, devant les portes.
     LEGUMES = [B_TFL[0], B_PARB, B_TFL[4], B_TFL[1], B_PARB, B_TFL[6], B_TFL[3], B_TFL[5]]
-    def jardiniere(x, y, L, z0, zt, ang, coul):
+    def jardiniere(x, y, L, z0, zt, ang, coul, D=4.0):
         c_, s_ = math.cos(ang), math.sin(ang)
         def P(u, v): return x + u * c_ - v * s_, y + u * s_ + v * c_
-        for (u, v, w_, d_) in ((0, -1.7, L, 0.6), (0, 1.7, L, 0.6), (-L / 2 + 0.3, 0, 0.6, 4.0), (L / 2 - 0.3, 0, 0.6, 4.0)):
+        for (u, v, w_, d_) in ((0, -(D / 2 - 0.3), L, 0.6), (0, D / 2 - 0.3, L, 0.6), (-L / 2 + 0.3, 0, 0.6, D), (L / 2 - 0.3, 0, 0.6, D)):
             B_MARB.box(*P(u, v), w_, d_, z0, zt + 0.40, ang)
-        for (u, v) in ((-L / 2 + 0.5, -1.5), (-L / 2 + 0.5, 1.5), (L / 2 - 0.5, -1.5), (L / 2 - 0.5, 1.5)):            # les petits piliers des coins
+        for (u, v) in ((-L / 2 + 0.5, -(D / 2 - 0.5)), (-L / 2 + 0.5, D / 2 - 0.5), (L / 2 - 0.5, -(D / 2 - 0.5)), (L / 2 - 0.5, D / 2 - 0.5)):     # les petits piliers des coins
             B_MARB.box(*P(u, v), 1.0, 1.0, zt + 0.40, zt + 0.62, ang); B_MARB.box(*P(u, v), 1.2, 1.2, zt + 0.62, zt + 0.68, ang)
-        B_TERRE.box(x, y, L - 1.2, 2.8, z0, zt + 0.30, ang)
-        for r_, v in enumerate((-0.75, 0.75)):                                                                  # deux rangs de légumes
+        B_TERRE.box(x, y, L - 1.2, D - 1.2, z0, zt + 0.30, ang)
+        for r_, v in enumerate((-(D - 1.2) / 4, (D - 1.2) / 4)):                                                 # deux rangs de légumes
             Bl = LEGUMES[(2 * coul + r_) % len(LEGUMES)]
             for u in np.arange(-L / 2 + 1.4, L / 2 - 1.2, 1.3):
                 Bl.cyl(*P(u, v), 0.55, zt + 0.28, zt + 0.46, 8, r_top=0.3)
@@ -2766,6 +2768,56 @@ if JARDINS_PARTOUT:
                     jardiniere(cx[k_], cy[k_], L_, zg_ - 0.15, hm_, math.atan2(ty[k_], tx[k_]), coul)
                     prendre_rect(cx[k_], cy[k_], math.atan2(ty[k_], tx[k_]), L_ / 2 + 0.3, 2.3)
                     if L_ == 9.0: placee_ = True
+    # 2 bis. LES JARDINIÈRES AUTOUR DES BÂTIMENTS — Romain, 11 décembre, à la voix : « autour de tous les bâtiments, j'aimerais bien qu'il y ait des
+    #    jardinières » ; « même quand c'est dans une pente, il faut faire en sorte que les jardinières, elles soient adaptées un peu à la pente ». La règle :
+    #    contre chaque façade (sauf celle de la colonnade ou du portique), une rangée de jardinières pareilles à celles des chemins (1,6 m sur 0,6 m), à 4 cm du
+    #    mur ; pas devant une porte, un chemin, une autre maison, l'eau ; chaque jardinière reste à plat : si le sol penche de plus de 35 cm sous elle, elle est
+    #    coupée en deux, et les deux moitiés descendent en petits gradins, leur muret descendant jusqu'au sol (jusqu'à 80 cm de pente sous une moitié ; au-delà, rien).
+    OCC_B = (LAB1 == -1) | (CHEM_D < 0.6) | (RUIS_D < 4.5) | (ALLEE_D < 3.2) | ((OGX > 248) & (OGX < 440) & (OGY > 490))
+    for (cx_, cy_, a_) in ETALS: OCC_B |= np.hypot(OGX - cx_, OGY - cy_) < 8.0
+    FACADES = []                                                         # (centre x, y, angle du mur, longueur, couleur)
+    for k_, L_ in enumerate(LOTS):
+        if L_[3] != 'maison': continue
+        x, y, a = L_[0], L_[1], L_[2]; c_, s_ = math.cos(a), math.sin(a)
+        u = (OGX - x) * c_ + (OGY - y) * s_; w_ = -(OGX - x) * s_ + (OGY - y) * c_
+        OCC_B |= (np.abs(u) < 14.0) & (np.abs(w_) < 11.0)
+        sg_ = MAISON_COL.get(k_)
+        if sg_: OCC_B |= (np.abs(u) < 13.0) & (w_ * sg_ > 10.5) & (w_ * sg_ < 16.0)
+        for (uc, wc, ang_off, Lf) in ((0, 12.7, 0.0, 28.0), (0, -12.7, 0.0, 28.0), (15.7, 0, math.pi / 2, 22.0), (-15.7, 0, math.pi / 2, 22.0)):
+            if sg_ and uc == 0 and wc * sg_ > 0: continue                # pas sous la colonnade
+            FACADES.append((x + uc * c_ - wc * s_, y + uc * s_ + wc * c_, a + ang_off, Lf, k_))
+    for ib_, bb_ in enumerate(BATS):
+        nom_b, x0, y0, x1, y1 = bb_[:5]
+        if nom_b == 'Serre': continue
+        OCC_B |= (OGX > x0) & (OGX < x1) & (OGY > y0) & (OGY < y1)
+        cote_ = BAT_COTE.get(nom_b)
+        for (cs_, fx, fy, ang_, Lf) in (('n', (x0 + x1) / 2, y0 - 1.7, 0.0, x1 - x0), ('s', (x0 + x1) / 2, y1 + 1.7, 0.0, x1 - x0),
+                                        ('o', x0 - 1.7, (y0 + y1) / 2, math.pi / 2, y1 - y0), ('e', x1 + 1.7, (y0 + y1) / 2, math.pi / 2, y1 - y0)):
+            if cs_ == cote_: continue                                    # pas devant le portique
+            FACADES.append((fx, fy, ang_, Lf, 500 + ib_))
+    JB_ = dict(occ=0, focc=0, pente=0, ecarts=[])
+    for (fx, fy, ang_, Lf, coul) in FACADES:
+        ca_, sa_ = math.cos(ang_), math.sin(ang_); n_ = int((Lf + 1.2) // 9.2)
+        for q_ in range(n_):
+            uc_ = (q_ - (n_ - 1) / 2) * 9.2
+            for (du_, Lj_) in ((0.0, 8.0), (-2.1, 3.8), (2.1, 3.8)):
+                if Lj_ < 8.0 and placee_: continue
+                if Lj_ == 8.0: placee_ = False; coupee_ = False
+                if Lj_ < 8.0 and not coupee_: continue
+                x, y = fx + (uc_ + du_) * ca_, fy + (uc_ + du_) * sa_
+                r_ = rect_masque(x, y, ang_, Lj_ / 2 + 0.3, 1.5)
+                if r_ is None: continue
+                if bool((OCC_B[r_[0]] & r_[1]).any()): JB_['occ'] += 1; continue
+                if bool((FOCC[r_[0]] & r_[1]).any()): JB_['focc'] += 1; continue
+                hs_ = [h1(x + e_ * ca_ - v_ * sa_, y + e_ * sa_ + v_ * ca_) for e_ in (-Lj_ / 2, 0, Lj_ / 2) for v_ in (-1.4, 0, 1.4)]
+                if max(hs_) - min(hs_) > (0.35 if Lj_ == 8.0 else 0.8):
+                    JB_['pente'] += 1; JB_['ecarts'].append(round(max(hs_) - min(hs_), 1))
+                    if Lj_ == 8.0: coupee_ = True
+                    continue
+                jardiniere(x, y, Lj_, min(hs_) - 0.15, max(hs_), ang_, coul, D=3.0); prendre_rect(x, y, ang_, Lj_ / 2 + 0.3, 1.8)
+                nj['jardinieres_batiments'] = nj.get('jardinieres_batiments', 0) + 1
+                if Lj_ == 8.0: placee_ = True
+    JB_['ecarts'] = sorted(JB_['ecarts'])[::10]; print('jardinieres des batiments refusees :', JB_, len(FACADES), 'facades')
     # 3. du moulin à l'amphithéâtre : une allée de petits arbres et de buissons le long des allées du jardin, des buissons le long des ruisseaux
     def dans_zone(x, y): return JARDIN_ZONE[0] <= x <= JARDIN_ZONE[2] and JARDIN_ZONE[1] <= y <= JARDIN_ZONE[3]
     def petit_arbre(x, y):
