@@ -3320,6 +3320,41 @@ if JARDINS_PARTOUT:
                         boule(B_BUIS, R_[k][0], R_[k][1], z + 0.12, 0.34, 0.8, fin=False); nj['rangees'] += 1
                     for k in range(i, j + 1): prendre(R_[k][0], R_[k][1], 1.5)
                 i = j + 1
+    # 7 bis. ESSAI (pas encore validé) — LES JARDINS SUSPENDUS. Romain, 11 décembre, à la voix : les zones vertes où il n'y a rien, « qu'est-ce qu'on fait
+    #    là ? » ; Claude propose des jardins suspendus sur les pentes trop raides pour des terrasses ; Romain : « tu peux me montrer ce que ça pourrait donner ?
+    #    tu peux faire un essai ? ». Seulement avec ESSAI_SUSPENDUS=1 (la maquette livrée n'en a pas). L'idée : sur les pentes raides libres (plus de 40°), des
+    #    rangs de plantes retombantes qui suivent les courbes de niveau, tous les 50 cm de hauteur : un petit rebord vert, des tiges qui pendent dessous, et
+    #    des fleurs dessus, une couleur par rang (en bandes, comme les terrasses).
+    if os.environ.get('ESSAI_SUSPENDUS'):
+        M['suspendu'] = mat('jardin suspendu : plantes retombantes (vert vif)', (0.26, 0.52, 0.18))
+        B_SUSP = Batch('Jardins suspendus : plantes retombantes (ESSAI)', M['suspendu'], C_JAR)
+        HS_ = ndi_.gaussian_filter(HZ1, 1.0); gys_, gxs_ = np.gradient(HS_); PS_ = np.hypot(gxs_, gys_)
+        SUSP_OK = ~VOCC & ~FOCC & (PS_ > 0.17) & ~((OGX > 200) & (OGX < 470) & (OGY > 470)) & (MAIS_M == False if GRANDS_PARTERRES else True)
+        if TERRASSES_PARTOUT: SUSP_OK &= ~(TWF > 0.5)
+        nj['suspendus'] = 0
+        for kl_, lev in enumerate(np.arange(math.floor(float(HS_.min())), float(HS_.max()), 0.5)):
+            for C_ in skm_.find_contours(HS_, lev):
+                if len(C_) < 4: continue
+                R_ = resample([(float(q[1]), float(q[0])) for q in C_], 1.5)
+                ok_ = [0 <= int(round(x)) < W1_ and 0 <= int(round(y)) < H1_ and bool(SUSP_OK[int(round(y)), int(round(x))]) for (x, y) in R_]
+                i = 0
+                while i < len(ok_):
+                    if not ok_[i]: i += 1; continue
+                    j = i
+                    while j + 1 < len(ok_) and ok_[j + 1]: j += 1
+                    if j - i + 1 >= 3:
+                        Bf_ = B_TFL[kl_ % len(B_TFL)]
+                        for k in range(i, j):
+                            (xa, ya), (xb, yb) = R_[k], R_[k + 1]; xm, ym = (xa + xb) / 2, (ya + yb) / 2; ang = math.atan2(yb - ya, xb - xa)
+                            ix, iy = int(round(xm)), int(round(ym)); gx_, gy_ = gxs_[iy, ix], gys_[iy, ix]; gn_ = math.hypot(gx_, gy_) + 1e-9
+                            dx_, dy_ = -gx_ / gn_, -gy_ / gn_                                  # vers le bas de la pente
+                            B_SUSP.box(xm, ym, math.hypot(xb - xa, yb - ya) + 0.2, 1.6, lev - 0.12, lev + 0.1, ang)          # le rebord vert
+                            for t_ in (-0.4, 0.3):                                            # des tiges qui pendent
+                                px_, py_ = xm + (xb - xa) * t_ + dx_ * 0.9, ym + (yb - ya) * t_ + dy_ * 0.9
+                                B_SUSP.box(px_, py_, 0.5, 0.35, lev - 0.55 - 0.12 * (k % 3), lev - 0.05, ang)
+                            if k % 2 == 0: Bf_.cyl(xm, ym, 0.55, lev + 0.06, lev + 0.24, 6, r_top=0.35)      # une fleur sur deux
+                            nj['suspendus'] += 1
+                    i = j + 1
     print('les jardins partout :', nj); RJ_['pentes'] = sorted(RJ_['pentes'])[::20]; print('massifs refuses :', RJ_)
 
 # ---------- ville au loin (hors du quartier visité) : des boîtes, des dômes, des tours ----------

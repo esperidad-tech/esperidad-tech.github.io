@@ -89,7 +89,17 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Derrière l'amphithéâtre : le sol devant les maisons ; les colonnes du kiosque (11 décembre, 10 h 41 → 11 h 10) — À LIRE EN PREMIER
+## ESSAI : les jardins suspendus sur les pentes raides (11 décembre, 11 h 30) — PAS DANS LA MAQUETTE — À LIRE EN PREMIER
+- **Romain, à la voix** : les zones vertes où il n'y a rien, « qu'est-ce qu'on fait là ? » ; Claude a proposé des jardins suspendus sur les pentes trop raides
+  pour des terrasses ; **Romain : « tu peux me montrer ce que ça pourrait donner ? Tu peux faire un essai ? »**.
+- **Fait (`build.py`, règle 7 bis, seulement avec `ESSAI_SUSPENDUS=1 python3 build.py`)** : sur les pentes raides libres (plus de 40°, pas sur les terrasses,
+  les parterres, les maisons, ni dans l'image des combats), des rangs qui suivent les courbes de niveau, tous les 50 cm de hauteur : un petit rebord vert vif,
+  des tiges qui pendent dessous, une fleur sur deux dessus, une couleur par rang (19 545 bouts de rang). **La maquette livrée n'en a pas** : rien n'est changé
+  tant que Romain n'a pas dit oui. Images (avant / essai) : `essais-peinture/ESSAI jardins suspendus - avant apres.jpg`.
+- **Franchement** : ça remplit bien le vert vide et ça ressemble à des cultures en terrasses étroites ; mais vu de près, ça fait plutôt des « rubans » de fleurs
+  que des plantes qui retombent ; il reste quelques petits bouts isolés au bord des chemins. Si Romain dit oui : nettoyer les bouts isolés, puis le mettre.
+
+## Derrière l'amphithéâtre : le sol devant les maisons ; les colonnes du kiosque (11 décembre, 10 h 41 → 11 h 10)
 - **Romain, à la voix** : (10 h 41) **« derrière l'amphithéâtre, dans les bâtiments qui sont en bas, il y a des bugs devant les bâtiments… le relief qui passe
   devant la maison. Donc ça, tu me répares et tu me mets des parterres à la place »** ; (10 h 42) sur le kiosque : **« j'aimerais qu'il y ait 2 colonnes sur
   chaque zone où il n'y a pas d'accès… devant chaque petit muret, il faut qu'il y ait des colonnes ; là, il y a un petit muret sans colonne… tu me mets

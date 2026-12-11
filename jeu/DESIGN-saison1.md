@@ -10059,6 +10059,8 @@ lance tout de suite »]**
   collée au mur d'une maison. **« 2 colonnes sur chaque zone où il n'y a pas d'accès… devant chaque petit muret »** → fait : deux colonnes devant chaque bout
   de balustrade du kiosque (deux colonnes jumelles devant le muret de l'est, trop étroit). Parterres en pente le long des escaliers : **« c'est bien ce que tu
   as fait »**. Demandé ensuite : un essai pour les zones vertes vides (« jardins suspendus » proposés par Claude).
+  **Puis** : [Romain] **« tu peux me montrer ce que ça pourrait donner ? Tu peux faire un essai ? »** → essai fait, hors de la maquette livrée : sur les pentes
+  raides libres, des rangs de plantes retombantes et de fleurs qui suivent les courbes de niveau (une couleur par rang). En attente de son avis.
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit
