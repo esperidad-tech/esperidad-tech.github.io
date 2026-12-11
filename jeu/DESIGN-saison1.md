@@ -10107,6 +10107,23 @@ lance tout de suite »]**
   **Puis (14 h 20)** : [Romain] **sous les thermes, « c'est vide et c'est pas très joli »** → un jardin à la française : buffet d'eau contre le mur des thermes,
   parterre de broderie autour d'un bassin à jet, miroir d'eau entre deux allées d'arbres taillés, gloriette au bout de l'axe ; au bassin du parc, la petite île
   fleurie sous la fontaine et le temple de l'amour au bord ouest.
+  **Puis (14 h 17 – 14 h 58)** : [Romain] **le hangar sous le palais, « la salle est toute petite… il me faut vraiment le triple… les gros, ils sont 10 fois plus
+  hauts »** → la salle prend tout le dessous du parvis et du temple (32 m sur 40 m, 18 m de haut ; les blocs pleins découpés, leur dessus inchangé) ; un balcon
+  de roche au bout du couloir et un grand escalier au milieu ; 156 golems (124 rôdeurs de 1,6 m… deux béliers de 7 m, deux colosses de 13 m — pas 30 m : la
+  salle ne monte pas plus haut que le dessous du parvis). [Romain] **les cristaux de l'arche : « toujours, les cristaux ils viennent du plafond… ils viennent se
+  poser contre les gros piliers… énormes… pas de couronne… qui débordent un peu, de façon naturelle »** → la couronne enlevée ; sur chaque pilier, 12 grands
+  cristaux qui sortent de la voûte, s'appuient sur le haut du pilier et débordent par-dessus le bord. Faits aussi : **le trou de la grande cascade** (la
+  montagne percée, une arche de rochers, l'eau qui sort du noir) ; **le petit chemin de gravier bordé de cailloux jusqu'à la rotonde de la citerne** (« le
+  petit kiosque » de Romain). Image des combats inchangée.
+  **Demandé ensuite (14 h 30 – 14 h 34, avec une image de référence : une galerie d'arcades à balustrade sur deux étages)** : [Romain] **« des sortes de
+  balustrades, comme des arcades. J'aimerais bien qu'on en rajoute »** : (1) **une horloge avec deux moulins À EAU** sur la colline vide entre les deux petites
+  rivières, derrière le moulin à eau (« une petite incompréhension » ; l'atelier à l'horloge et aux moulins à vent reste : « c'est joli ») ; (2) **la grande
+  falaise du marché au temple : les jardinières enlevées (« horribles »), des arcades empilées tout le long, l'escalier qui les rejoint** ; (3) **le cratère
+  enlevé** (« on trouvera autre chose dans l'histoire »), **une maison très originale à sa place, des arcades en arrondi dessous, avec des jardins, une deuxième
+  rangée** ; **les portiques à colonnes du marché enlevés, des arcades dans la pente qui portent un balcon fleuri sur le marché, la barrière du bord de la route
+  enlevée pour y aller, des deux côtés de l'escalier** ; (4) **l'observatoire : la montagne moins haute, une rangée d'arcades** ; (5) **le grand lac à droite
+  du palais, bordé d'arcades**. Puis les couleurs codes. [Claude] annoncé dans cet ordre, un à la fois. **Pour l'histoire : le cratère n'est plus dans la
+  maquette — ce qu'il racontait est à retrouver.**
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

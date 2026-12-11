@@ -89,7 +89,61 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Le jardin des thermes ; le temple de l'amour et la petite île du bassin du parc (11 décembre, 13 h 36 → 14 h 20) — À LIRE EN PREMIER
+## Le hangar des golems agrandi ; les cristaux des deux piliers ; la bouche de la cascade ; le chemin de la citerne (11 décembre, 14 h 17 → 14 h 58) — À LIRE EN PREMIER
+- **Romain (à la voix)** :
+  - 14 h 20 : **« pour le hangar sous le palais d'Elyra… la salle est toute petite et il n'y a pas assez de golems, et il me faut vraiment le triple de ça. Et
+    l'échelle aussi des golems : les gros, ils sont 10 fois plus hauts normalement »** ;
+  - 14 h 17 : **« il faut que les cristaux ils viennent du plafond. Toujours, les cristaux ils viennent du plafond… ils viennent se poser contre les gros piliers.
+    Et c'est des énormes cristaux, plus gros que la plupart des autres… je veux pas de couronne de cristaux comme t'as fait, je veux juste des énormes cristaux
+    qui sont posés sur les deux gros piliers, et qui débordent un peu, de façon naturelle »** ;
+  - 14 h 17 – 14 h 21 : le petit kiosque sans accès, **« celui qui est entre la place de l'Étoile et la rivière… il est tout petit »**, **« celui qui est au
+    centre de l'image »** (sa capture : c'est **la rotonde de la citerne**, en 430, 298) ; (13 h 43) **« juste un petit chemin… pas des escaliers »**, **« des
+    petits cailloux autour du petit chemin »** ;
+  - (13 h 06) **« un beau trou dans la roche pour la cascade principale, histoire que ça soit bien fait, logique, pour qu'ils comprennent mieux »**.
+- **Fait (`build.py`)** :
+  - **« LE HANGAR DES GOLEMS SOUS LE PALAIS (refait) »**, juste après la mise en objets (`for b in Batch.ALL: b.flush()`) : **la salle prend tout le dessous du
+    parvis et du temple** (`GROTTE_C`, `GROTTE_A`, `GROTTE_B` : un rectangle aux coins arrondis de **32 m sur 40 m, 18 m sous la voûte**, le sol au niveau du
+    marché, à 2,2 m). Les blocs pleins qui étaient là-dessous (le parvis, le socle et les terrasses du temple : ils descendaient jusqu'à -3 m) sont **découpés**
+    (`GROTTE_CUTS`, jusqu'à 20,5 m) : leur dessus et leurs côtés du dehors ne bougent pas ; les petits morceaux tout entiers sous la salle sont enlevés
+    (`dans_grotte` : pas au bord, où l'on voit la terre et les buissons). Le couloir part de la porte du palier 3 et arrive sur **un balcon de roche à 10,4 m**
+    (balustrades), puis **un grand escalier de 51 marches** descend au milieu. **156 golems** (il y en avait 48) en rangs face à l'entrée, une allée au milieu,
+    les petits devant, les gros derrière (`TAILLES_GOLEMS`) : **124 rôdeurs (1,6 m), 10 frondeurs (2,6 m), 8 tourbillons (3 m), 6 porte-dalles (4 m),
+    4 faucheurs (5,6 m), 2 béliers (7 m), 2 colosses (13 m)**. Le colosse n'est pas « 10 fois » (30 m) : la salle ne peut pas monter plus haut que le dessous
+    du parvis.
+  - `prepare_golems.py` : les modèles moins allégés (`FACES` : 3 000 faces pour le rôdeur… le colosse entier, 30 000) — à 13 m, trop allégés, ils se voyaient
+    en éclats.
+  - **« LES CRISTAUX DES DEUX PILIERS DE L'ARCHE »** (`PILIERS_CRISTAUX`, dans « LE PLAFOND PLUS BAS » : ils suivent le plafond) **à la place de la couronne**
+    (`ARCHE_CRISTAUX = False`) : sur chaque pilier, **12 cristaux à six pans qui sortent de la roche de la voûte** (vers 56-61 m) **et viennent s'appuyer sur le
+    haut du pilier** : trois très gros au milieu (3 m de rayon), d'autres qui **débordent par-dessus le bord** et pendent jusque vers 40 m. Testés un par un
+    contre l'image des combats (2 raccourcis, aucun enlevé).
+  - **« CASCADE_BOUCHE »** : **le trou de la grande cascade**, en (447, 21) : la montagne percée, du noir au fond, une arche de rochers autour, le seuil sous
+    l'eau ; l'eau en sort. (Un bout de rocher reste au milieu du ruisseau, juste devant.)
+  - **« CHEMIN_CITERNE »** : de l'allée b4-v à la rotonde de la citerne, **un petit chemin de gravier (2,9 m) bordé de petits cailloux** (81) ; la place est
+    réservée (`DECO_ZONE`).
+- **Vérifié** : 61 chemins, tout dans les règles sauf l'escalier du temple (à part) ; **vue des combats identique au pixel près** (la référence : celle de 14 h 45,
+    qui ne diffère de la précédente que d'un bord de 2 pixels, invisible) ; vu d'au-dessus, la ville ne change pas (une fente au-dessus de la porte du hangar,
+    qui laissait voir le couloir, est bouchée). Images : `essais-peinture/Hangar agrandi cristaux des piliers bouche de la cascade - vues.jpg`.
+- **Demandé ensuite (14 h 30 et 14 h 34, à faire dans cet ordre, annoncé à Romain)** — Romain, avec une image de référence (une galerie d'arcades à
+  balustrade, deux étages, des orangers) : **« dans l'image de référence, il y avait aussi des sortes de balustrades, comme des arcades. J'aimerais bien qu'on en
+  rajoute »** :
+  1. **l'horloge aux deux moulins à EAU** : **« une petite incompréhension : moi je voulais le faire derrière, là où il y a le bâtiment avec le moulin à eau…
+     une colline un peu vide… entre deux petites rivières… un bâtiment un peu original avec une grosse horloge et de chaque côté 2 moulins à eau. Pas des
+     moulins à vent. Mais ce que t'as fait là, tu peux le laisser, c'est joli »** ;
+  2. **la grande falaise du marché jusqu'au temple** (celle du grand escalier) : **« sur le côté gauche et le côté droit, il y a des sortes de jardinières
+     horribles… tu pourrais les enlever et peut-être mettre des arcades qui s'empilent les unes sur les autres tout le long… et peut-être que l'escalier, il
+     pourrait rejoindre ces sortes d'arcades »** ;
+  3. **le cratère** : **« on va enlever cette histoire de cratère, on trouvera autre chose dans l'histoire… mettre une jolie maison très originale là… et en
+     dessous de la maison, il y a toutes des arcades jolies, avec des jardins »** ; **« sous le cratère… un côté un petit peu arrondi… des arcades en arrondi,
+     en épousant bien la zone »** ; (14 h 34, avec une capture : la maison à colonnes au-dessus de la falaise, l'escalier qui monte du marché, deux portiques à
+     colonnes près des étals) **« tu peux les faire aussi continuer sous la petite maison… et après tu peux en mettre une autre rangée. Tu enlèves les arcades du
+     marché, les sortes de… colonnes du marché, et à la place tu incrustes dans le sol… des jolies petites arcades, de sorte que ça fasse un balcon… sur l'arcade
+     il y a un espace où on peut marcher avec des fleurs… tu peux enlever la barrière qu'il y a au bord de la route… qu'on puisse accéder au balcon qui donne
+     sur le marché. Et tu fais ça des deux côtés de l'escalier »** ;
+  4. **l'observatoire** : **« au lieu d'avoir une montagne aussi haute, on pourrait y avoir aussi une rangée de balustrades… comme ça »** ;
+  5. **le grand lac à droite du palais** (avec la nouvelle cascade de 13 h 46) : **« une sorte de balustrade… tout arcadé comme sur l'image »**.
+  Puis : les couleurs codes de chaque bâtiment.
+
+## Le jardin des thermes ; le temple de l'amour et la petite île du bassin du parc (11 décembre, 13 h 36 → 14 h 20)
 - **Romain (à la voix)** : **« sur la partie en dessous… il manque encore plein de trucs. C'est vide et c'est pas très joli »**, **« la partie qui est en dessous
   des thermes »** ; et (13 h 10, d'accord avec ce que Claude a proposé à la voix pour la mare) : **« ses statues, son petit temple au bord de l'eau, des allées
   d'arbres taillés, des bassins à jets, une gloriette et une petite île »**.

@@ -1,5 +1,5 @@
 # Prépare les golems d'Elyra pour la maquette de la ville d'en bas (le hangar sous le palais) : une seule fois, ou quand les modèles changent.
-# python3 prepare_golems.py → golems_maquette.blend (à côté) : un objet par golem, maillage allégé (environ 2 500 faces), sans texture, à sa vraie taille,
+# python3 prepare_golems.py → golems_maquette.blend (à côté) : un objet par golem, maillage allégé (FACES : moins pour les petits, entier pour le colosse), sans texture, à sa vraie taille,
 # les pieds au sol (z = 0), au milieu (x = y = 0), tourné vers +Y. Les modèles d'origine : jeu/maquettes/essai-3d/origine/golems/glb/<nom>-base.glb
 # (Meshy, 30 000 triangles, texturés ; ne pas les jeter) ; leurs tailles (README de l'essai 3D) : rôdeur 1,6 m, faucheur 2,4 m, porte-dalle 2 m,
 # colosse 3 m, bélier 2,4 m, tourbillon 1,9 m, frondeur 1,9 m.
@@ -8,7 +8,7 @@ from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', '..', 'maquettes', 'essai-3d', 'origine', 'golems', 'glb')
 TAILLES = {'rodeur': 1.6, 'tourbillon': 1.9, 'frondeur': 1.9, 'porte-dalle': 2.0, 'faucheur': 2.4, 'belier': 2.4, 'colosse': 3.0}
-FACES = 2500
+FACES = {'rodeur': 3000, 'tourbillon': 4500, 'frondeur': 4500, 'porte-dalle': 6000, 'faucheur': 9000, 'belier': 14000, 'colosse': 40000}   # 11 décembre : dans le hangar, les gros font 7 m et 13 m — trop allégés, ils se voyaient en éclats
 bpy.ops.wm.read_factory_settings(use_empty=True)
 mat = bpy.data.materials.new('golem d Elyra (maquette)'); mat.diffuse_color = (0.42, 0.40, 0.37, 1)
 gardes = []
@@ -37,7 +37,7 @@ for nom, h in TAILLES.items():
     me.materials.clear(); me.materials.append(mat)
     for att in [a.name for a in me.color_attributes]: me.color_attributes.remove(me.color_attributes[att])
     n0 = len(me.polygons)
-    dec = ob.modifiers.new('allege', 'DECIMATE'); dec.ratio = min(1.0, FACES / max(n0, 1))
+    dec = ob.modifiers.new('allege', 'DECIMATE'); dec.ratio = min(1.0, FACES[nom] / max(n0, 1))
     bpy.ops.object.modifier_apply(modifier='allege')
     # à sa taille, les pieds à z = 0, au milieu
     vs = [v.co for v in me.vertices]; zmin = min(v.z for v in vs); zmax = max(v.z for v in vs)
