@@ -194,6 +194,13 @@ if BASSIN_LUXE:
     eout_ = np.hypot((GX - BP_C[0]) / (BP_A + 9.0), (GY - BP_C[1]) / (BP_B + 9.0)); ebord_ = np.hypot((GX - BP_C[0]) / (BP_A + 17.0), (GY - BP_C[1]) / (BP_B + 17.0))
     tb_ = np.clip((1.0 - ebord_) / (1.0 - (BP_A + 9.0) / (BP_A + 17.0)), 0.0, 1.0)
     Z = np.where((ebp_ >= 1.04) & (eout_ < 1.0), pond_level + 0.15, np.where((eout_ >= 1.0) & (ebord_ < 1.0), Z + (pond_level + 0.15 - Z) * tb_, Z))
+# LE JARDIN DES THERMES — Romain, 11 décembre, 13 h 36 – 13 h 37 : « sur la partie en dessous… c'est pareil, il manque encore plein de trucs. C'est vide et c'est
+# pas très joli » ; « la partie qui est en dessous des thermes ». Un grand jardin à la française, à plat (5,8 m), entre le mur des thermes (au nord), la terrasse
+# du bassin du parc (à l'est) et le chemin du parc (au sud) ; ses décors plus bas (« LE JARDIN DES THERMES : LES DÉCORS »).
+JARDIN_THERMES = True
+JT_X0, JT_X1, JT_Y0, JT_Y1, JT_Z, JT_AXE = 22.0, 74.0, 232.0, 298.0, 5.8, 50.0
+if JARDIN_THERMES:
+    Z = np.where((GX >= JT_X0 - 1) & (GX <= JT_X1 + 1) & (GY >= JT_Y0 - 1) & (GY <= JT_Y1 + 1), JT_Z, Z)
 # LA POINTE DES DEUX RUISSEAUX — Romain, 13 h 05 : le chemin tout droit du kiosque vers le moulin « sert à rien » : « on peut mettre quelque chose entre les
 # 2 rivières, au bout du chemin, que ça mène à quelque chose… un petit truc joli » ; d'accord (13 h 06) pour une petite pointe en terrasse avec une fontaine et
 # une statue, des parterres et un banc, d'où on regarde les deux ruisseaux rejoindre le canal (« LA POINTE DES DEUX RUISSEAUX », plus bas).
@@ -1312,6 +1319,7 @@ if GRANDS_PARTERRES:
     DECO_ZONE = np.zeros(PFX.shape, bool)                                 # le grand bassin du parc et la pointe des deux ruisseaux : réservés à leurs décors
     if BASSIN_LUXE: DECO_ZONE |= np.hypot((PFX - BP_C[0]) / (BP_A + 10.0), (PFY - BP_C[1]) / (BP_B + 10.0)) < 1.0
     if POINTE: DECO_ZONE |= (PFX > 300) & (PFX < 336) & (PFY > 316) & (PFY < 352)
+    if JARDIN_THERMES: DECO_ZONE |= (PFX > JT_X0 - 4) & (PFX < JT_X1 + 6) & (PFY > JT_Y0 - 4) & (PFY < JT_Y1 + 12)
     POCC |= DECO_ZONE
     PNOLEV = POCC.copy()                                                  # là où on ne taille jamais le sol (même pas le talus)
     POCC |= COLM_                                                         # sous une colonnade : pas de parterre, mais le sol y est mis à plat (« porche »)
@@ -3729,6 +3737,7 @@ if JARDINS_PARTOUT:
     if BASSIN_LUXE:
         M['nenuphar'] = mat('nenuphars', (0.28, 0.46, 0.20)); B_NEN = Batch('Bassin du parc : nenuphars', M['nenuphar'], C_JAR)
         zbp_ = pond_level - 0.25; zmg_ = pond_level + 0.3; nd_ = dict(statues=0, vases=0, ifs=0, bancs=0, nenuphars=0)
+        TA_ = (BP_C[0] - BP_A - 6.6, BP_C[1])                                # le temple de l'amour, au bord ouest (au-dessus du jardin des thermes)
         S_PARC = next((S_ for S_ in D['streams'] if math.hypot(S_[0][0] - 100, S_[0][1] - 284) < 3), None)
         def ell_(t, da=0.0): return BP_C[0] + (BP_A + da) * math.cos(t), BP_C[1] + (BP_B + da) * math.sin(t)
         def ouvert_(x, y, m):                                             # là où l'eau entre ou sort : la margelle s'ouvre
@@ -3744,6 +3753,7 @@ if JARDINS_PARTOUT:
             for S_ in D['streams']:
                 if dist1([tuple(q) for q in S_], x, y) < r + 3.5: POURQUOI_ = 'ruisseau'; return False
             if dist1([tuple(q) for q in FONT_CASC], x, y) < r + 4.0: POURQUOI_ = 'cascade'; return False
+            if math.hypot(x - TA_[0], y - TA_[1]) < r + 9.5: POURQUOI_ = 'temple de l amour'; return False
             hs_ = [h1(x + u, y + v) for u in (-r, 0, r) for v in (-r, 0, r)]
             POURQUOI_ = 'pente ' + str(round(max(hs_) - min(hs_), 2))
             return max(hs_) - min(hs_) < 0.7
@@ -3772,6 +3782,11 @@ if JARDINS_PARTOUT:
         for t_ in (0.0, math.pi / 2, math.pi, 3 * math.pi / 2):
             x_, y_ = cx_ + 0.6 * BP_A * math.cos(t_), cy_ + 0.6 * BP_B * math.sin(t_)
             B_MARB.cyl(x_, y_, 0.9, zbp_ - 0.3, zbp_ + 0.12, 8); B_EAU.cyl(x_, y_, 0.22, zbp_ + 0.12, zbp_ + 1.7, 6, r_top=0.04)
+        # la petite île : la fontaine est posée sur un îlot de gazon cerclé de fleurs (Claude à la voix, 13 h 10 : « une petite île », d'accord de Romain)
+        M['pelouse'] = mat('gazon', (0.30, 0.50, 0.24)); B_GAZ = Batch('Jardins : gazon', M['pelouse'], C_JAR)
+        B_MARB.cyl(cx_, cy_, 7.4, zbp_ - 0.4, zbp_ + 0.12, 24); B_GAZ.cyl(cx_, cy_, 7.0, zbp_ + 0.12, zbp_ + 0.2, 24)
+        for k_ in range(28):
+            a_ = 2 * math.pi * k_ / 28; B_TFL[(k_ // 2) % 7].cyl(cx_ + 5.9 * math.cos(a_), cy_ + 5.9 * math.sin(a_), 0.5, zbp_ + 0.2, zbp_ + 0.48, 6, r_top=0.3)
         # les nénuphars
         rn_ = random.Random(37)
         for k_ in range(60):
@@ -3823,7 +3838,77 @@ if JARDINS_PARTOUT:
                 B_BANC.box(x_, y_, 8.0, 2.2, g_ + 0.42, g_ + 0.56, a_)
                 for u_ in (-3.0, 3.0): B_BANC.box(x_ + u_ * c_, y_ + u_ * s_, 1.2, 1.8, g_ - 0.1, g_ + 0.42, a_)
                 nd_['bancs'] += 1; break
-        print('le grand bassin du parc :', nd_)
+        # le temple de l'amour : une rotonde de huit colonnes sur trois marches, une coupole, l'Amour au milieu, au bord ouest de l'esplanade du bassin
+        zta_ = pond_level + 0.15
+        for k_, (r_, h_) in enumerate(((8.4, 0.16), (7.6, 0.32), (6.8, 0.48))): B_MARB.cyl(TA_[0], TA_[1], r_, zta_ - 0.3 if k_ == 0 else zta_, zta_ + h_, 24)
+        for k_ in range(8):
+            a_ = 2 * math.pi * k_ / 8 + math.pi / 8; xk_, yk_ = TA_[0] + 5.6 * math.cos(a_), TA_[1] + 5.6 * math.sin(a_)
+            B_MARB.cyl(xk_, yk_, 0.75, zta_ + 0.48, zta_ + 0.62, 8); B_MARB.cyl(xk_, yk_, 0.5, zta_ + 0.62, zta_ + 3.5, 10); B_GOLD.cyl(xk_, yk_, 0.62, zta_ + 3.5, zta_ + 3.7, 8, r_top=0.75)
+        B_MARB.cyl(TA_[0], TA_[1], 6.6, zta_ + 3.7, zta_ + 4.15, 24); B_GOLD.cyl(TA_[0], TA_[1], 6.7, zta_ + 3.82, zta_ + 3.94, 24)
+        B_DOME.dome(TA_[0], TA_[1], 6.4, zta_ + 4.15); B_GOLD.cyl(TA_[0], TA_[1], 0.5, zta_ + 4.15 + 6.4 * SX - 0.1, zta_ + 4.15 + 6.4 * SX + 0.9, 6, r_top=0.05)
+        statue(TA_[0], TA_[1], zta_ + 0.48 - 0.95 + 0.3, 0.0)                    # (sur un petit piédestal)
+        print('le grand bassin du parc :', nd_, '; la petite ile, le temple de l amour en', TA_)
+    # ---------- LE JARDIN DES THERMES : LES DÉCORS (Romain, 13 h 36 : « c'est vide et c'est pas très joli ») : un jardin à la française dans l'axe des thermes.
+    # Au nord, contre le mur des thermes, un buffet d'eau (trois filets d'eau dans un long bassin, deux vases) ; au milieu, un parterre de broderie (quatre
+    # carrés bordés de buis, un losange de buis dedans, des fleurs de deux couleurs) autour d'un bassin rond à jet ; au sud, un miroir d'eau à trois petits jets
+    # entre deux allées doubles d'arbres taillés ; au bout de l'axe, une gloriette (six colonnes, une coupole) ; des ifs en cône aux coins ; un escalier vers
+    # le chemin du parc. Le mur des thermes et celui de la terrasse du bassin en marbre ; une balustrade sur le bord sud.
+    if JARDIN_THERMES and BASSIN_LUXE:
+        zj_ = JT_Z; nj_t = dict(arbres=0)
+        for x_ in np.arange(JT_X0, JT_X1, 4.0):                              # le mur du nord (celui des thermes) et celui de l'est (la terrasse du bassin)
+            B_MURET.rect(x_, JT_Y0 - 1.5, min(x_ + 4.0, JT_X1 + 1.5), JT_Y0, zj_ - 0.5, max(zj_ + 0.6, max(hz(x_ + u_, JT_Y0 - 2.5) for u_ in (0.0, 2.0, 4.0))))
+        for y_ in np.arange(JT_Y0 - 1.5, JT_Y1, 4.0):
+            B_MURET.rect(JT_X1, y_, JT_X1 + 1.5, min(y_ + 4.0, JT_Y1), zj_ - 0.5, max(zj_ + 0.6, max(hz(JT_X1 + 2.5, y_ + v_) for v_ in (0.0, 2.0, 4.0))))
+        B_GAZ.rect(JT_X0, JT_Y0, JT_X1, JT_Y1, zj_ - 0.05, zj_ + 0.02)                          # le sol : du gazon, et les allées dallées dessus
+        B_WALK.rect(JT_AXE - 3.0, JT_Y0, JT_AXE + 3.0, JT_Y1, zj_ - 0.05, zj_ + 0.06)
+        B_WALK.rect(JT_X0, 239.0, JT_X1, 241.5, zj_ - 0.05, zj_ + 0.06); B_WALK.rect(JT_X0, 263.0, JT_X1, 265.5, zj_ - 0.05, zj_ + 0.06)
+        # le buffet d'eau
+        B_MARB.rect(36.0, JT_Y0, 64.0, 237.5, zj_, zj_ + 0.5); B_EAU.rect(36.6, JT_Y0 + 0.2, 63.4, 236.9, zj_ + 0.35, zj_ + 0.42)
+        for x_ in (43.0, 50.0, 57.0):
+            B_MARB.cyl(x_, JT_Y0 - 0.2, 1.4, zj_ + 2.8, zj_ + 3.2, 10, r_top=0.9); B_GOLD.cyl(x_, JT_Y0 - 0.4, 0.6, zj_ + 3.2, zj_ + 3.8, 8, r_top=0.2)
+            B_EAU.box(x_, JT_Y0 + 0.6, 1.0, 0.3, zj_ + 0.42, zj_ + 2.85)
+        vase(33.0, 234.8, zj_, 0.0, 2); vase(67.0, 234.8, zj_, 0.0, 5)
+        # le parterre de broderie et son bassin rond
+        cxp_, cyp_ = JT_AXE, 252.0
+        B_MARB.cyl(cxp_, cyp_, 6.4, zj_, zj_ + 0.45, 24); B_EAU.cyl(cxp_, cyp_, 5.8, zj_ + 0.35, zj_ + 0.41, 24)
+        B_MARB.cyl(cxp_, cyp_, 0.7, zj_ + 0.41, zj_ + 0.9, 8); B_EAU.cyl(cxp_, cyp_, 0.28, zj_ + 0.9, zj_ + 3.1, 8, r_top=0.05)
+        for (bx0, bx1) in ((26.0, 45.0), (55.0, 74.0 - 2.0)):
+            for (by0, by1) in ((242.5, 250.0), (254.0, 262.0)):
+                B_TERRE.rect(bx0, by0, bx1, by1, zj_, zj_ + 0.08)
+                for (ax_, ay_, bx_, by_) in ((bx0, by0, bx1, by0 + 0.7), (bx0, by1 - 0.7, bx1, by1), (bx0, by0, bx0 + 0.7, by1), (bx1 - 0.7, by0, bx1, by1)):
+                    B_HAIE.rect(ax_, ay_, bx_, by_, zj_, zj_ + 0.38)
+                mx_, my_ = (bx0 + bx1) / 2, (by0 + by1) / 2; hx_, hy_ = (bx1 - bx0) / 2 - 1.6, (by1 - by0) / 2 - 1.3
+                for (p0, p1) in (((mx_ - hx_, my_), (mx_, my_ - hy_)), ((mx_, my_ - hy_), (mx_ + hx_, my_)), ((mx_ + hx_, my_), (mx_, my_ + hy_)), ((mx_, my_ + hy_), (mx_ - hx_, my_))):
+                    L_ = math.hypot(p1[0] - p0[0], p1[1] - p0[1]); B_HAIE.box((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, L_ + 0.5, 0.6, zj_, zj_ + 0.34, math.atan2(p1[1] - p0[1], p1[0] - p0[0]))
+                for u_ in np.arange(bx0 + 1.4, bx1 - 1.0, 1.25):
+                    for v_ in np.arange(by0 + 1.3, by1 - 1.0, 1.25):
+                        dentro_ = abs(u_ - mx_) / hx_ + abs(v_ - my_) / hy_ < 0.82
+                        if abs(abs(u_ - mx_) / hx_ + abs(v_ - my_) / hy_ - 1.0) < 0.12: continue
+                        B_TFL[1 if dentro_ else 3].cyl(u_, v_, 0.42, zj_ + 0.08, zj_ + 0.3, 6, r_top=0.25)
+        for (x_, y_) in ((25.0, 240.2), (JT_X1 - 1.0, 240.2), (25.0, 264.3), (JT_X1 - 1.0, 264.3)): if_cone(x_, y_, zj_)
+        # le miroir d'eau et les allées d'arbres taillés
+        B_MARB.rect(JT_AXE - 4.0, 268.0, JT_AXE + 4.0, 284.0, zj_, zj_ + 0.32); B_EAU.rect(JT_AXE - 3.4, 268.6, JT_AXE + 3.4, 283.4, zj_ + 0.24, zj_ + 0.29)
+        for y_ in (271.0, 276.0, 281.0): B_EAU.cyl(JT_AXE, y_, 0.18, zj_ + 0.29, zj_ + 1.5, 6, r_top=0.03)
+        for x_ in (JT_AXE - 16.0, JT_AXE - 10.0, JT_AXE + 10.0, JT_AXE + 16.0):
+            for y_ in (268.5, 274.0, 279.5, 285.0, 290.5):
+                B_MARB.box(x_, y_, 2.2, 2.2, zj_, zj_ + 0.4); B_TERRE.box(x_, y_, 1.8, 1.8, zj_ + 0.4, zj_ + 0.45)
+                B_JTRO.cyl(x_, y_, 0.28, zj_ + 0.45, zj_ + 2.3, 6); boule(B_BUIS, x_, y_, zj_ + 2.75, 0.55, 1.0); boule(B_BUIS, x_, y_, zj_ + 1.35, 0.32, 1.0); nj_t['arbres'] += 1
+        # la gloriette, au bout de l'axe
+        gxc_, gyc_ = JT_AXE, 290.5
+        B_MARB.cyl(gxc_, gyc_, 6.6, zj_, zj_ + 0.3, 20)
+        for k_ in range(6):
+            a_ = 2 * math.pi * k_ / 6 + math.pi / 6; B_MARB.cyl(gxc_ + 5.2 * math.cos(a_), gyc_ + 5.2 * math.sin(a_), 0.45, zj_ + 0.3, zj_ + 2.8, 8)
+        B_MARB.cyl(gxc_, gyc_, 6.0, zj_ + 2.8, zj_ + 3.1, 20); B_DOME.dome(gxc_, gyc_, 5.8, zj_ + 3.1); B_GOLD.cyl(gxc_, gyc_, 0.4, zj_ + 3.0 + 5.8 * SX, zj_ + 3.9 + 5.8 * SX, 6, r_top=0.05)
+        B_BANC.box(gxc_, gyc_ + 2.2, 5.0, 1.6, zj_ + 0.72, zj_ + 0.82)
+        # la balustrade du sud, ouverte sur l'escalier vers le chemin du parc ; l'escalier
+        zbj_ = zj_ + 0.12; xe0_, xe1_ = 60.0, 67.0
+        for (xa_, xb_) in ((JT_X0 + 0.5, xe0_), (xe1_, JT_X1 - 0.5)):
+            n_ = max(1, int((xb_ - xa_) / 12.5 + 0.999))
+            for k_ in range(n_): balustre_seg(xa_ + (xb_ - xa_) * k_ / n_, JT_Y1 - 0.45, zbj_, xa_ + (xb_ - xa_) * (k_ + 1) / n_, JT_Y1 - 0.45, zbj_, zj_ - 0.4, pil=(True, True))
+        zb_esc_ = h1((xe0_ + xe1_) / 2, JT_Y1 + 9.0); ne_ = max(1, int(round((zj_ - zb_esc_) / 0.16)))
+        for k_ in range(ne_):
+            zt_ = zj_ - (zj_ - zb_esc_) * (k_ + 1) / ne_; B_WALK.rect(xe0_, JT_Y1 + k_ * 1.5, xe1_, JT_Y1 + (k_ + 1) * 1.5, min(zt_, h1((xe0_ + xe1_) / 2, JT_Y1 + (k_ + 1) * 1.5)) - 0.6, zt_)
+        print('le jardin des thermes :', nj_t['arbres'], 'arbres taillés ; escalier de', ne_, 'marches vers le chemin du parc (', round(zj_ - zb_esc_, 2), 'm )')
     # ---------- LA POINTE DES DEUX RUISSEAUX (Romain, 13 h 05 – 13 h 06) : au bout du chemin qui vient du kiosque, une terrasse de plain-pied avec lui, entre
     # les deux ruisseaux qui vont au canal, en pointe vers le canal ; au milieu une petite fontaine ronde et sa statue ; deux parterres ; un banc tourné vers la
     # pointe ; une balustrade tout autour, sauf du côté du chemin.

@@ -89,7 +89,26 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## La pointe redressée ; la grande horloge de l'atelier des golems ; la grotte des golems sous le palais ; les cristaux de l'arche (11 décembre, 13 h 37 → 14 h 05) — À LIRE EN PREMIER
+## Le jardin des thermes ; le temple de l'amour et la petite île du bassin du parc (11 décembre, 13 h 36 → 14 h 20) — À LIRE EN PREMIER
+- **Romain (à la voix)** : **« sur la partie en dessous… il manque encore plein de trucs. C'est vide et c'est pas très joli »**, **« la partie qui est en dessous
+  des thermes »** ; et (13 h 10, d'accord avec ce que Claude a proposé à la voix pour la mare) : **« ses statues, son petit temple au bord de l'eau, des allées
+  d'arbres taillés, des bassins à jets, une gloriette et une petite île »**.
+- **Fait (`build.py`)** :
+  - **« LE JARDIN DES THERMES »** (`JARDIN_THERMES`, `JT_*`) : sous le mur sud des thermes, un jardin à la française mis à plat (x 22-74, y 232-298, à 5,8 m),
+    sur l'axe des thermes (x 50) : le sol en gazon, une allée dallée sur l'axe et deux en travers ; **au nord, un buffet d'eau** contre le mur des thermes (un
+    long bassin, trois filets d'eau sous trois coquilles dorées, deux vases Médicis) ; **au milieu, un parterre de broderie** : quatre carrés bordés de buis,
+    un losange de buis dedans, des fleurs de deux couleurs, autour d'un **bassin rond à jet** ; des ifs en cône aux coins ; **au sud, un miroir d'eau à trois
+    petits jets entre deux allées doubles de 20 arbres taillés** (en boule sur tige, dans des bacs de marbre) ; **au bout de l'axe, une gloriette** (six
+    colonnes, une coupole, un banc) ; le mur des thermes et celui de la terrasse du bassin en pierre ; une balustrade sur le bord sud, ouverte sur **un escalier
+    de 7 marches vers le chemin du parc**.
+  - **au bassin du parc** : **la petite île** (la fontaine posée sur un îlot de gazon cerclé de fleurs) ; **le temple de l'amour** (une rotonde de huit colonnes
+    sur trois marches, une coupole, une statue de l'Amour au milieu) au bord ouest de l'esplanade, au-dessus du jardin des thermes ; les statues, ifs et bancs
+    trop près du temple sont enlevés.
+- **Vérifié** : 61 chemins, tout dans les règles sauf l'escalier du temple (à part) ; vue des combats identique au pixel près (à la référence de 14 h).
+  Images : `essais-peinture/Jardin des thermes temple de l amour petite ile - vues.jpg`.
+- **Encore à faire** : le chemin du petit kiosque (lequel ?) ; le trou de la cascade principale ; la cascade à droite du palais ; les couleurs codes.
+
+## La pointe redressée ; la grande horloge de l'atelier des golems ; la grotte des golems sous le palais ; les cristaux de l'arche (11 décembre, 13 h 37 → 14 h 05)
 - **Romain (à la voix, 13 h 37 – 13 h 49)** :
   - la pointe : **« c'est pas droit et les éléments, ils se rentrent l'un dans l'autre »** ; **« c'est pas trop massif, c'est juste que les barrières au-dessus,
     elles étaient pas droites »** ;

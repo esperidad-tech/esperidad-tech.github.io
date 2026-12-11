@@ -2,6 +2,10 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**11 décembre, 14 h 20 — LA VILLE D'EN BAS : JARDIN DES THERMES, TEMPLE DE L'AMOUR, PETITE ÎLE ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Le jardin des thermes… », à lire en premier).**
+- **Fait** : `JARDIN_THERMES` (buffet d'eau, broderie, bassin à jet, miroir d'eau, allées d'arbres taillés, gloriette, escalier) ; au bassin du parc, la petite île et le temple de l'amour. Vérifié : règles, vue des combats identique.
+- **À faire ensuite (demandé à la voix)** : le chemin bordé de cailloux vers le petit kiosque (Romain doit dire lequel) ; le trou de la cascade principale ; la cascade à droite du palais ; les couleurs codes des bâtiments.
+
 **11 décembre, 14 h 05 — LA VILLE D'EN BAS : POINTE REDRESSÉE, GRANDE HORLOGE DE L'ATELIER DES GOLEMS, GROTTE DES GOLEMS SOUS LE PALAIS (MODÉLISÉE), CRISTAUX DE L'ARCHE ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« La pointe redressée… », à lire en premier).**
 - **Fait** : la pointe (rectangle droit + pointe) ; la grande horloge et ses deux moulins (à la place de la bibliothèque) ; la grotte sous le parvis (`GROTTE_G`, le parvis en dalle + blocs, le terrain percé dessous) et ses 48 golems (`prepare_golems.py` → `golems_maquette.blend`, à garder) ; `ARCHE_CRISTAUX`. Vérifié : règles des chemins ; vue des combats (686 pixels invisibles, nouvelle référence).
 - **À faire ensuite (demandé à la voix, dans cet ordre)** : le chemin bordé de cailloux vers le petit kiosque (Romain doit dire lequel) ; le parc de la mare (petit temple, gloriette, île, allées d'arbres taillés) et le jardin sous les thermes ; le trou de la cascade principale ; la nouvelle cascade à droite du palais (paroi rapprochée, grand bassin à rebords à la place de la colline, l'eau sous l'escalier, la chute dans la grotte aux stalactites) ; les couleurs codes des bâtiments.

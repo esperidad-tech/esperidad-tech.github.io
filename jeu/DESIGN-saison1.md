@@ -10104,6 +10104,9 @@ lance tout de suite »]**
   l'atelier des golems (la bibliothèque est enlevée) ; [Romain] **« des énormes cristaux… en forme d'arche… derrière le temple, là où il y a les 2 piliers »** →
   une couronne de grands cristaux sur l'arche, invisibles sur l'image des combats. **Encore à faire** : le chemin du petit kiosque, le parc de la mare et le
   jardin sous les thermes, les deux cascades, les couleurs codes des bâtiments.
+  **Puis (14 h 20)** : [Romain] **sous les thermes, « c'est vide et c'est pas très joli »** → un jardin à la française : buffet d'eau contre le mur des thermes,
+  parterre de broderie autour d'un bassin à jet, miroir d'eau entre deux allées d'arbres taillés, gloriette au bout de l'axe ; au bassin du parc, la petite île
+  fleurie sous la fontaine et le temple de l'amour au bord ouest.
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit
