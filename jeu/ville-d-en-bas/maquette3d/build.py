@@ -4822,7 +4822,7 @@ if PLAFOND_BAS:
                 a_ = -math.pi / 2 + sg_ * (k_ * 2.399 % 4.2 - 1.75) + rpc_.uniform(-0.2, 0.2)     # de -100° à +140° autour de « vers le temple », plus vers le dehors
                 ca_, sa_ = math.cos(a_), math.sin(a_); da_ = a_ + rpc_.uniform(-0.35, 0.35)
                 A_ = (wx(px_ + math.cos(da_) * ra_), wy(py_ + math.sin(da_) * ra_), 0.0)
-                A_ = (A_[0], A_[1], min(CEIL_F(A_[0], A_[1]) + 1.5, rpc_.uniform(56.0, 61.0)))
+                A_ = (A_[0], A_[1], CEIL_F(A_[0], A_[1]) + 1.5)                     # 11 décembre, 17 h 43 (Romain) : « fais-les arriver jusqu'en haut, jusqu'au plafond »
                 B_ = (wx(px_ + ca_ * rt_), wy(py_ + sa_ * rt_), zt_ + rpc_.uniform(-0.6, 0.6))
                 for essai_ in range(5):
                     if not vu_axe(A_, B_, r_): break
