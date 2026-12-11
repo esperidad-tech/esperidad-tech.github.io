@@ -4,7 +4,8 @@
 
 **11 décembre, 12 h 30 — LA VILLE D'EN BAS : PLAFOND UN PEU REMONTÉ, VUE DÉGAGÉE DU BELVÉDÈRE AU PALAIS ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Le plafond un peu remonté… », à lire en premier).**
 - **Fait** : dans « LE PLAFOND PLUS BAS » : `PB_PLUS`, `PB_BOSSES`, le couloir de vue `VUE_E` → `VUE_T` (`REQ_`), `vue_min` pour les cristaux. Vérifié : règles, vue des combats identique au pixel près.
-- **En attente de Romain** : balustrades sur les escaliers visibles sur l'image des combats (elle changerait) ; jardins suspendus (essai) ; murets hauts des terrasses ; utilité des bâtiments.
+- **Romain (12 h 37)** : pas de balustrades sur les escaliers qu'on voit sur l'image des combats (« Non, je regardais les marches visibles ») : ils restent comme ils sont.
+- **En attente de Romain** : jardins suspendus (essai) ; murets hauts des terrasses ; utilité des bâtiments.
 
 **11 décembre, 12 h 20 — LA VILLE D'EN BAS : TOITS VÉGÉTALISÉS, JARDINS DU BELVÉDÈRE, BALUSTRADES JUSQU'AU PALAIS, PLAFOND PLUS BAS ; FICHIER ENVOYÉ — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Toits végétalisés… plafond plus bas », à lire en premier).**
 - **Fait** : `toit_jardin` (maisons, `building()`), `BELV_JARDINS`, `PALAIS_ARRETS`, `ge_balu`, `PLAFOND_BAS` (`CEIL_F`, `cristal_bas`, piliers refaits) ; **nouveau** : `profondeur_combat.py` → `vue_combats_profondeur.npz`, et `vu_combat()` (ce qui se verrait sur l'image des combats). Vérifié : règles, vue des combats identique au pixel près.
