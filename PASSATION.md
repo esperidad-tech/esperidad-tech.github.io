@@ -2,7 +2,7 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
-**12 décembre, 15 h 50 — LA VILLE D'EN BAS : LA MONTÉE EN DEUX ÉTAGES REFUSÉE (« la paroi est toujours trop haute… je veux vraiment un truc naturel ») → MAQUETTE REMISE À `e0f2448` ; À VENIR : RECULER LE PALAIS D'ENVIRON 25 M ET FAIRE UNE VRAIE PENTE DE MONTAGNE — EN ATTENTE DU « GO » DE ROMAIN. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Retour à la maquette d'avant… », à lire en premier).**
+**12 décembre, 15 h 23 — LA VILLE D'EN BAS : LA MONTÉE EN DEUX ÉTAGES REFUSÉE (« la paroi est toujours trop haute… je veux vraiment un truc naturel ») → MAQUETTE REMISE À `e0f2448` ; À VENIR : RECULER LE PALAIS D'ENVIRON 25 M ET FAIRE UNE VRAIE PENTE DE MONTAGNE — EN ATTENTE DU « GO » DE ROMAIN. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Retour à la maquette d'avant… », à lire en premier).**
 - **Ce que Romain veut** : reculer le palais, la grotte à sa droite et tout ce qui est à sa gauche, de « pas mal de mètres » ; combler la crevasse par une pente naturelle de montagne (pas de paroi droite), un escalier qui monte le long et dans la roche, plein de maisons, des kiosques, de petits monuments, **dans le style de son image de référence** (« c'est très important », sinon Nano Banana fait de mauvaises images).
 - **Proposé, à confirmer** : 25 m ; la caméra de l'image des combats recule avec (l'image ne change pas) ; le plateau de l'est reste ou recule ? Idée de méthode : décaler pour de bon toutes les coordonnées au sud de la falaise (`plan.json` et `build.py`), puis remplir la crevasse avec les outils de la maquette (arrêts, chemins, maisons, parterres), plutôt que de déformer la maquette finie.
 

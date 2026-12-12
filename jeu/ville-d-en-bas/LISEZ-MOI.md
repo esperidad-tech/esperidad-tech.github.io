@@ -90,7 +90,7 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Retour à la maquette d'avant la montée en deux étages ; à venir : reculer le palais et faire une vraie pente de montagne (12 décembre, 15 h 14 → 15 h 50) — À LIRE EN PREMIER
+## Retour à la maquette d'avant la montée en deux étages ; à venir : reculer le palais et faire une vraie pente de montagne (12 décembre, 15 h 14 → 15 h 23) — À LIRE EN PREMIER
 - **Romain (15 h 14, avec son image de référence de la ville d'Elyra)** : **« ça ne fonctionne pas. La paroi est toujours trop haute. Moi, je veux vraiment un
   truc naturel… La pierre, elle est jamais naturellement droite comme ça »** ; **« repartir sur la sauvegarde d'avant et vraiment élargir énormément pour faire
   une pente beaucoup plus douce… avec un escalier qui monte le long et l'escalier dans la roche. Après, il y a plein de maisons »** ; **« tu recules énormément
