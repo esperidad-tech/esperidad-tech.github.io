@@ -10191,6 +10191,12 @@ lance tout de suite »]**
   **trois terrasses descendent vers l'ouest au-dessus de la gorge du canal**, là où était l'entrée de la grotte : trois étages d'arcades, **le canal passe
   dessous**, **l'eau du bassin passe sous les terrasses et tombe en cascade** par une arche dans le canal ; le rocher de la grotte et le bassin restent plus au
   sud. Derrière le temple : la roche, comme demandé. L'image des combats ne change pas ; les règles des chemins passent (→ 21 h 43).
+  **Puis (21 h 47)** : « répare tous les bugs autour de la maison ronde… entourée de murs… enlève tout ça », « ce qui a été élargi, remets-le normalement »,
+  « toutes les zones où il n'y a rien, tu combles… des massifs de fleurs ». Fait (→ 22 h 30) : la maison ronde n'est plus étirée, ses murs de soutènement enlevés ;
+  au sud, un jardin au niveau de la terrasse 2 qui la relie aux terrasses (fontaine, parterres, arbres ; petits escaliers) ; des murs à arcades à l'est
+  et à l'ouest ; les décors étirés par le recul enlevés ; **partout où le sol était nu**, des jardins (une couleur de fleurs par jardin, des parterres en
+  rangs, des fontaines, de petits arbres ; sur les pentes, des socles de marbre), sauf là où on les verrait sur l'image des combats. Pas de maison (porte et
+  chemin obligatoires).
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

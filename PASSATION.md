@@ -2,6 +2,11 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**12 décembre, 22 h 30 — LA VILLE D'EN BAS : RÉPARATIONS AUTOUR DE LA MAISON RONDE, PLUS RIEN D'ÉTIRÉ, TOUS LES VIDES COMBLÉS DE JARDINS (Romain, 21 h 47) ; FICHIERS ENVOYÉS — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les réparations autour de la maison ronde… », à lire en premier).**
+- **Fait** : `build.py` : `RECUL_BANDE` revue autour de la maison ronde et du coin de la terrasse est ; `DECOR_COL_`, `DECOR_NOMS_` (dans « LE RECUL, APPLIQUÉ » : un décor que la bande étirerait est enlevé) ; les murs de soutènement de la maison ronde ne sont plus faits avec le recul ; « AUTOUR DE LA MAISON RONDE » (la bande S1, ses murs à arcades, ses jardins) ; « LES VIDES COMBLÉS » (regard d'en haut tous les 40 cm, jardins d'une couleur par coin, `vu_combat`). `ETIRES_DEBUG=1` liste ce qui s'étire.
+- **Vérifié** : `mesure_chemins.py tout` : tout passe sauf y1 → y2 ; l'image des combats : un trait fin le long du bord de la terrasse est (elle ne penche plus) — à montrer à Romain.
+- **En attente de Romain** : son avis sur les jardins (trop réguliers ? trop nombreux ?) ; des maisons au lieu de certains jardins (porte et chemin à faire).
+
 **12 décembre, 21 h 43 — LA VILLE D'EN BAS : LE TOUR DES TERRASSES (« fais en sorte que les terrasses, elles fassent le tour… à droite et à gauche du temple… l'eau, elle pourrait passer sous les terrasses », 21 h 03 ; « ouais, vas-y », 21 h 23) ; FICHIERS ENVOYÉS — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Le tour des terrasses… », à lire en premier).**
 - **Fait** : `build.py`, dans « LES TERRASSES DU PALAIS ET LE GRAND ESCALIER » : `E_RECTS` (à gauche, ajoutés à `T_RECTS` ; le terrain : pas de talus à l'est d'eux) ; « LE TOUR DES TERRASSES » (`vider_` enlève ce qui était là ; à gauche les murs, arcades, balustrades, jardins ; à droite `WX`, `WZ`, `W_RECTS` : trois terrasses sur la gorge du canal, arcades à trois étages, volées, balustrades, jardins, la cascade de l'eau du bassin).
 - **Vérifié** : image des combats identique ; `mesure_chemins.py tout` : tout passe sauf y1 → y2 (connu).

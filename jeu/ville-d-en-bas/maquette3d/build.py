@@ -60,8 +60,12 @@ RECUL = 100.0 if RECUL_PALAIS else 0.0                               # 20 m (un 
 BAISSE = 6.0 if RECUL_PALAIS else 0.0
 KZ = BAISSE / RECUL if RECUL else 0.0                                 # (m de descente par unité de recul)
 RECUL_BANDE = [(-260.0, 537.0, 558.0), (100.0, 537.0, 558.0), (118.0, 520.0, 548.0), (150.0, 510.0, 540.0), (185.0, 500.0, 517.0), (255.0, 497.0, 512.0),
-               (282.0, 492.0, 506.0), (300.0, 468.0, 506.0), (398.0, 468.0, 506.0), (405.0, 470.0, 506.0), (412.0, 485.0, 507.0), (430.0, 510.0, 530.0),
-               (436.0, 516.0, 534.0), (453.0, 522.0, 538.0), (461.0, 523.0, 539.0), (470.0, 524.0, 556.0), (490.0, 572.0, 610.0), (1060.0, 572.0, 610.0)]
+               (282.0, 492.0, 506.0), (300.0, 468.0, 506.0), (398.0, 468.0, 506.0), (405.0, 486.0, 506.0), (412.0, 487.0, 508.0), (430.0, 510.0, 530.0),
+               (436.0, 518.0, 534.0), (445.0, 523.0, 537.0), (453.0, 524.0, 539.0), (463.0, 524.0, 539.5), (470.0, 524.0, 556.0), (490.0, 572.0, 610.0),
+               (1060.0, 572.0, 610.0)]
+# (Romain, 21 h 47 : « répare tous les bugs autour de la maison ronde… il y a des trucs qui ont été élargis… remets-les normalement » : la bande passe
+# maintenant juste au sud de la maison ronde, de son coin arrondi et de ses balustrades, qui ne s'étirent plus ; et le coin nord-est de la terrasse est du
+# temple est tout entier au sud de la bande : son dessus ne penche plus)
 # (x, N, S) : au nord de N rien ne bouge (le marché, la maison ronde et sa terrasse, l'école…) ; au sud de S tout recule de RECUL (le parvis, ses balustrades,
 # la terrasse est, l'escalier de l'est, la grotte, le hangar…) ; vérifié sur les emprises : rien d'un seul tenant n'est à cheval
 _RB_X, _RB_N, _RB_S = (np.array([q[i] for q in RECUL_BANDE]) for i in range(3))
@@ -4595,13 +4599,13 @@ if JARDINS_PARTOUT:
         ARC_REF, ARC_H = ref_, h_
         # ailleurs, le sol d'à côté est plus haut (la pente de l'est, le palier du cratère, la terrasse est du temple) : un mur de soutènement, vu de la terrasse
         n_sout_ = 0
-        for k in range(64):
+        for k in (range(64) if not RECUL_PALAIS else ()):                # (avec le recul : plus de murs de soutènement, voir « AUTOUR DE LA MAISON RONDE »)
             a0_, a1_ = 360.0 * k / 64, 360.0 * (k + 1) / 64; am_ = math.radians((a0_ + a1_) / 2)
             xo_, yo_ = MR_HC[0] + 29.0 * math.cos(am_), MR_HC[1] + 29.0 * math.sin(am_)
             if bool(mr_terrasse(xo_, yo_)): continue
             zo_ = h1(xo_, yo_)
             if zo_ > ZP_ + 0.4: secteur(B_GEMUR, MR_HC, 26.0, 27.4, a0_, a1_, ZP_ - 0.6, zo_ + 0.1); secteur(B_MARB, MR_HC, 25.9, 27.5, a0_, a1_, zo_ + 0.1, zo_ + 0.35); n_sout_ += 1
-        for y_ in np.arange(432.0, 482.0, 5.0):                           # le bord est du rectangle
+        for y_ in (np.arange(432.0, 482.0, 5.0) if not RECUL_PALAIS else ()):     # le bord est du rectangle
             zo_ = max(h1(478.5, y_), h1(478.5, y_ + 5.0))
             if zo_ > ZP_ + 0.4 and not bool(mr_terrasse(478.5, y_ + 2.5)): B_GEMUR.rect(476.0, y_, 477.4, y_ + 5.0, ZP_ - 0.6, zo_ + 0.1); B_MARB.rect(475.9, y_, 477.5, y_ + 5.0, zo_ + 0.1, zo_ + 0.35); n_sout_ += 1
         # des jardins autour de la maison : des jardinières et des petits arbres en couronne
@@ -5335,6 +5339,7 @@ if RECUL_PALAIS:
     from scipy.spatial import cKDTree
     from mathutils import Matrix
     ETIRES_COL_ = {'02 Eau', '10 Allees, escaliers, ponts'}; ETIRES_OBJ_ = {'Terrain', 'Voute'}; BLOCS_COL_ = {'03 Maisons', '04 Grands batiments', '06 Ville au loin'}
+    DECOR_COL_ = {'05 Vegetation', '11 Colonnes, balustrades, domes', '12 Massifs et lanternes'}; DECOR_NOMS_ = ('Jardinieres', 'Jardins', 'Terrasses : ', 'Etals')
     n_r_ = dict(places=0, d_un_bloc=0, etires=0, batiments=0, par_morceaux=0, morceaux_lies=0, morceaux_etires=0)
     objs_ = []; EMP_ = []
     MT_X0, MT_X1 = 279.0, 492.0                                                   # la montagne (le plan d'après) : de la rive du canal au bout de l'escalier de l'est
@@ -5381,10 +5386,15 @@ if RECUL_PALAIS:
             if pres_.any(): lie_[pres_] = emprise_dy_(cx_[pres_], cy_[pres_])
             long_ = (np.maximum(x1_ - x0_, y1_ - y0_) > 4.0) & (b_ - a_ > 1.0) & np.isnan(lie_)      # (une rampe, un mur, une jardinière : s'étire, pour rester le long de son chemin)
             n_r_['morceaux_lies'] += int((~np.isnan(lie_)).sum()); n_r_['morceaux_etires'] += int(long_.sum())
+            if os.environ.get('ETIRES_DEBUG'):
+                for c_q in np.nonzero(long_)[0]: print('ETIRE', ob_.name[:40], round(x0_[c_q]), round(x1_[c_q]), round(y0_[c_q]), round(y1_[c_q]), '->', round(y0_[c_q] + a_[c_q]), round(y1_[c_q] + b_[c_q]))
             dv_ = np.where(long_[lab_], d_, np.where(np.isnan(lie_), dc_, lie_)[lab_]); co_[:, 1] -= dv_ * SX; co_[:, 2] -= dv_ * KZ
             # ce qui était dans la bande et se retrouve dans la montagne (des fleurs, des arbres, des jardinières du bord du cratère, étirés) : enlevé
             ny_ = np.full(nc_, np.inf); np.minimum.at(ny_, lab_, CY - co_[:, 1] / SX); my_ = np.full(nc_, -np.inf); np.maximum.at(my_, lab_, CY - co_[:, 1] / SX)
             sup_c_ = pres_ & mt_dans(cx_, (ny_ + my_) / 2)
+            # (21 h 47) un décor de jardin (jardinière, haie, petit arbre, balustrade, étal) que la bande étirerait de plus de 4 unités : enlevé, pas déformé (la
+            # place est regarnie après, dans le plan d'après : « LES VIDES COMBLÉS »)
+            if cols_ & DECOR_COL_ or ob_.name.startswith(DECOR_NOMS_): sup_c_ |= long_ & (b_ - a_ > 4.0)
             if sup_c_.any():
                 ob_.data.vertices.foreach_set('co', co_.ravel()); bm_ = bmesh.new(); bm_.from_mesh(ob_.data); bm_.verts.ensure_lookup_table()
                 bmesh.ops.delete(bm_, geom=[bm_.verts[i] for i in np.nonzero(sup_c_[lab_])[0]], context='VERTS'); bm_.to_mesh(ob_.data); bm_.free()
@@ -5664,8 +5674,9 @@ if RECUL_PALAIS:
         if k_ == 0 or (x0_, y0_, x1_, y1_, k_) in E_RECTS: continue
         z_ = TZ[k_] + 0.12
         t_balu(x0_ + 0.45, y0_ + 0.45, z_, x0_ + 0.45, y1_ - 0.45, z_)
-        if y0_ == 526.0: t_balu(404.5, 526.45, z_, x1_ - 0.45, 526.45, z_)
+        if y0_ == 526.0 and not MAISON_RONDE: t_balu(404.5, 526.45, z_, x1_ - 0.45, 526.45, z_)
         if x1_ == 460.0: continue                                                 # (à l'est : le tour continue)
+        if x1_ == 404.0 and MAISON_RONDE: continue                                # (à l'est : la bande au sud de la maison ronde, « AUTOUR DE LA MAISON RONDE »)
         if not (y1_ >= T_Y[5] - 0.5 and x1_ > 404.5) and x1_ < 461: t_balu(x1_ - 0.45, y0_ + 0.45, z_, x1_ - 0.45, y1_ - 0.45, z_)
         elif x1_ > 404.5: t_balu(x1_ - 0.45, y0_ + 0.45, z_, x1_ - 0.45, y1_ - 0.45, z_)
     # le portail : l'arche de pierre, et autour un portail de marbre (deux pilastres, un fronton) qui monte un peu au-dessus de la terrasse 1
@@ -5919,9 +5930,81 @@ if RECUL_PALAIS:
     B_MARB.rect(xc0 - 0.6, WY0 - 3.6, xc1 + 0.6, WY0 - 2.0, zc_h - 0.35, zc_h - 0.1)
     B_EAU.rect(xc0, WY0 - 3.5, xc1, WY0 - 2.0, zc_h - 0.15, zc_h)
     B_EAU.rect(xc0 + 0.2, WY0 - 3.9, xc1 - 0.2, WY0 - 3.5, -6.45, zc_h - 0.05)
+    # ---------- AUTOUR DE LA MAISON RONDE (Romain, 21 h 47 : « répare tous les bugs autour de la maison ronde… il est entouré de murs… enlève tout ça… il faut
+    # vraiment que tout soit comblé ») : plus de murs de soutènement (ils montaient jusqu'à 18 m, contre ce qui restait de l'ancienne falaise) ; au sud de la
+    # maison, la bande S1 (de x 404 à 480, jusqu'aux terrasses) est mise au niveau de la terrasse 2, qu'elle prolonge : des parterres, une fontaine, des arbres ;
+    # la maison ronde la domine de 66 cm (des balustrades, deux petits escaliers) ; à l'est, contre le plateau de la ville de l'est, un mur à arcades.
+    n_v_mr = 0
+    if MAISON_RONDE:
+        S1_Z = TZ[2]
+        def mr_garde_(cx, cy): return bool(mr_terrasse(cx, cy))
+        # ce qui était là (les murs, les rochers fleuris, les jardinières de l'ancienne falaise) — pas ce qui est sur la terrasse de la maison
+        for ob_ in list(bpy.data.objects):
+            if ob_.type != 'MESH' or ob_.name in ('Terrain', 'Voute') or ob_.name.startswith(('La maison ronde', 'Montee du palais', 'Maison ', 'Arsenal')): continue
+            if any(c_.name.startswith(('02', '07', '08')) for c_ in ob_.users_collection): continue
+            me_o = ob_.data; nv_o = len(me_o.vertices)
+            if not nv_o: continue
+            co_o = np.empty(nv_o * 3); me_o.vertices.foreach_get('co', co_o); co_o = co_o.reshape(-1, 3); px_o = co_o[:, 0] / SX + CX; py_o = CY - co_o[:, 1] / SX
+            if not (((px_o > 402) & (px_o < 484) & (py_o > 428) & (py_o < 528))).any(): continue
+            ed_o = np.empty(len(me_o.edges) * 2, dtype=np.int64); me_o.edges.foreach_get('vertices', ed_o); ed_o = ed_o.reshape(-1, 2)
+            nc_o, lab_o = connected_components(coo_matrix((np.ones(len(ed_o)), (ed_o[:, 0], ed_o[:, 1])), shape=(nv_o, nv_o)), directed=False)
+            nn_o = np.bincount(lab_o, minlength=nc_o).astype(float); cx_o = np.bincount(lab_o, px_o, nc_o) / nn_o; cy_o = np.bincount(lab_o, py_o, nc_o) / nn_o
+            ex_o = np.zeros(nc_o); np.maximum.at(ex_o, lab_o, np.abs(px_o - cx_o[lab_o]) + np.abs(py_o - cy_o[lab_o]))
+            dans_ = (((cx_o >= 404) & (cx_o <= 480) & (cy_o >= 483) & (cy_o <= 526)) | ((cx_o >= 476) & (cx_o <= 482) & (cy_o >= 430) & (cy_o <= 483))) & (ex_o < 40)
+            dans_ &= ~np.array([mr_garde_(cx_o[c_], cy_o[c_]) for c_ in range(nc_o)])
+            if not dans_.any(): continue
+            bm_o = bmesh.new(); bm_o.from_mesh(me_o); bm_o.verts.ensure_lookup_table()
+            bmesh.ops.delete(bm_o, geom=[bm_o.verts[i_] for i_ in np.nonzero(dans_[lab_o])[0]], context='VERTS'); bm_o.to_mesh(me_o); bm_o.free(); me_o.update(); n_v_mr += int(dans_.sum())
+        # le terrain : S1 au niveau de la terrasse 2 ; entre la maison et le mur est, au niveau de la maison
+        me_t = bpy.data.objects['Terrain'].data; co_t = np.empty(len(me_t.vertices) * 3); me_t.vertices.foreach_get('co', co_t); co_t = co_t.reshape(-1, 3)
+        zt_ = co_t[:, 2].reshape(NYT_, NXT_)
+        s1_ = (GXn_ >= 404.0) & (GXn_ <= 480.5) & (GYn_ >= 483.0) & (GYn_ <= 526.0) & ~mr_terrasse(GXn_, GYn_)
+        zt_[s1_] = S1_Z - 0.35
+        e0_ = (GXn_ >= 476.0) & (GXn_ <= 480.5) & (GYn_ >= 430.0) & (GYn_ < 483.0); zt_[e0_] = MR_Z - 0.4
+        co_t[:, 2] = zt_.ravel(); me_t.vertices.foreach_set('co', co_t.ravel()); me_t.update()
+        B_TW.rect(404.0, 483.0, 480.0, 526.0, S1_Z - 0.3, S1_Z)
+        # à l'ouest, au-dessus de la terrasse 1 : un mur à arcades, une balustrade
+        B_TMUR.rect(404.0, 483.0, 406.0, 511.0, TZ[1] - 0.3, S1_Z)
+        ARC_REF, ARC_H = TZ[1], S1_Z - TZ[1] - 0.25
+        n_arc_e += mur_arcades(404.0, 511.0, 404.0, 483.0, -1, 0, lambda t: S1_Z - 0.02, lambda t: TZ[1], baie=8.0, k_max=0)
+        balu_bord_(406.45, 483.45, 406.45, 510.55, S1_Z, coul_('rouge'))
+        # au nord-ouest, au-dessus de l'esplanade du marché (x 404 à 409) : un mur, une balustrade
+        B_TMUR.rect(404.0, 481.0, 409.0, 483.0, min(sol_terrain(x_, 480.0) for x_ in (404.0, 406.0, 408.0)) - 0.5, S1_Z)
+        balu_bord_(404.5, 483.45, 408.6, 483.45, S1_Z)
+        # la maison ronde domine S1 de 66 cm : des balustrades au bord de sa terrasse, deux petits escaliers (4 marches)
+        def petit_esc_(x0, x1, y_haut, sens):
+            for i_ in range(1, 4):
+                zm_ = MR_Z - (MR_Z - S1_Z) / 4 * i_; ya_ = y_haut + sens * (i_ - 1) * 1.5; yb_ = y_haut + sens * i_ * 1.5
+                B_TW.rect(x0, min(ya_, yb_), x1, max(ya_, yb_), S1_Z - 0.3, zm_)
+        petit_esc_(418.0, 424.0, 483.0, 1); petit_esc_(450.0, 456.0, 521.0, 1)
+        balu_bord_(409.5, 482.55, 417.5, 482.55, MR_Z); balu_bord_(424.5, 482.55, 429.5, 482.55, MR_Z); balu_bord_(429.55, 483.0, 429.55, 500.0, MR_Z)
+        arc_ = [a_ for a_ in np.linspace(math.radians(8.0), math.radians(166.0), 25)]
+        for a0_, a1_ in zip(arc_[:-1], arc_[1:]):
+            if abs(math.degrees((a0_ + a1_) / 2) - 90.0) < 8.0: continue                     # (l'escalier du sud)
+            xa_, ya_ = MR_HC[0] + 25.55 * math.cos(a0_), MR_HC[1] + 25.55 * math.sin(a0_); xb_, yb_ = MR_HC[0] + 25.55 * math.cos(a1_), MR_HC[1] + 25.55 * math.sin(a1_)
+            if min(xa_, xb_) < 429.5: continue
+            balustre_seg(xa_, ya_, MR_Z + 0.12, xb_, yb_, MR_Z + 0.12, MR_Z - 0.5, pil=(True, False)); nb_ += 1
+        # à l'est, contre le plateau de la ville de l'est : un mur à arcades (deux rangs), de y 430 à 526
+        for (xw_, ya_w, yb_w, zb_w) in ((476.0, 430.0, 483.0, MR_Z), (480.0, 483.0, 526.0, S1_Z)):
+            for ya_s in np.arange(ya_w, yb_w - 0.1, 6.0):
+                yb_s = min(ya_s + 6.0, yb_w); zh_s = max(sol_terrain(483.5, y_q) for y_q in np.linspace(ya_s, yb_s, 4))
+                if zh_s > zb_w + 0.3: B_TMUR.rect(xw_, ya_s, 482.0, yb_s, zb_w - 0.5, zh_s + 0.1); B_MARB.rect(xw_ - 0.1, ya_s, 482.2, yb_s, zh_s + 0.1, zh_s + 0.35)
+            ARC_REF, ARC_H = zb_w, 2.8
+            n_arc_e += mur_arcades(xw_, yb_w, xw_, ya_w, -1, 0, lambda t, ya_w=ya_w, yb_w=yb_w: sol_terrain(483.5, yb_w + (ya_w - yb_w) * t), lambda t, zb_w=zb_w: zb_w, baie=8.0)
+        # au nord de E2 (plus haut que S1) : un mur à arcades et une balustrade
+        B_TMUR.rect(462.0, 524.0, 480.0, 526.0, S1_Z - 0.3, TZ[3])
+        ARC_REF, ARC_H = S1_Z, TZ[3] - S1_Z - 0.25
+        n_arc_e += mur_arcades(462.0, 524.0, 480.0, 524.0, 0, -1, lambda t: TZ[3] - 0.02, lambda t: S1_Z, baie=8.0, k_max=0)
+        balu_bord_(462.45, 526.45, 479.5, 526.45, TZ[3], coul_('violet'))
+        # les jardins de S1 (des fleurs rouges, comme la terrasse 2) : à l'ouest, une fontaine entre quatre parterres ; des arbres, des bancs
+        z = S1_Z; c_s = coul_('rouge')
+        fontaine_(416.0, 505.0, z, R=3.5); n_f_ += 1
+        for (a_, b_, c_q, d_) in ((407.5, 490.0, 414.5, 498.0), (417.5, 490.0, 427.0, 498.0), (407.5, 512.0, 414.5, 522.0), (417.5, 512.0, 427.0, 522.0)):
+            parterre_(a_, b_, c_q, d_, z, c_s); n_p_ += 1
+        for (x_, y_q) in ((409.0, 505.0), (424.0, 505.0), (473.0, 512.0), (477.0, 519.0), (433.0, 512.0)): arbre_(x_, y_q, z); n_a_ += 1
     ARC_REF, ARC_H = ARC_AV_
     print('le tour des terrasses : a gauche', len(E_RECTS), 'terrasses (', n_v_e, 'morceaux enleves ) ; a droite 3 terrasses sur la gorge (', n_v_w,
-          'morceaux enleves ) ;', n_arc_e, 'arches')
+          'morceaux enleves ) ;', n_arc_e, 'arches ; autour de la maison ronde :', n_v_mr, 'morceaux enleves')
     for b_ in (B_TW, B_TMUR, B_MARB, B_NICHE, B_BUIS, B_BCRI, B_DOME, B_GOLD, B_PARB, B_JTRO, B_EAU) + tuple(B_TFL): b_.flush()
     B_MARB, B_NICHE, B_BUIS, B_TFL, B_BCRI, B_DOME, B_GOLD, B_PARB, B_JTRO, B_EAU, vu_combat = B_AV_
     # les arrêts de la montée : le pied (sur le marché, ne bouge pas), les deux grands paliers du milieu, le haut (au bord du parvis, reculé avec lui)
@@ -5931,6 +6014,93 @@ if RECUL_PALAIS:
     MT_CHEMINS = {('m4', 'gW'): [SPX['m4'], (TXA, TY0 - 5.0), (TXA, (T_PALIERS[1][0] + T_PALIERS[1][1]) / 2), SPX['gW']],
                   ('gW', 'k'): [SPX['gW'], (TXA, (T_PALIERS[1][0] + T_PALIERS[1][1]) / 2), (TXA, (T_PALIERS[3][0] + T_PALIERS[3][1]) / 2), SPX['k']],
                   ('k', 'gA'): [SPX['k'], (TXA, (T_PALIERS[3][0] + T_PALIERS[3][1]) / 2), SPX['gA']]}
+
+# ---------- LES VIDES COMBLÉS (Romain, 12 décembre, 21 h 47 : « toutes les zones où il n'y a rien, tu combles, tu mets des terrasses, des arcades, tu mets un
+# peu ce que tu veux… des massifs de fleurs. Et il faut que tous les trous soient comblés ») ----------
+# On regarde la maquette d'en haut, tous les 40 cm : là où l'on voit le sol nu (du rocher à plat ou en pente douce, pas une paroi), à au moins 40 cm de tout le
+# reste (chemins, maisons, murs, eau), on pose des jardins : de grands et petits parterres à bordure de marbre (des fleurs de toutes les couleurs), de petits
+# arbres en bac, des fontaines ; sur une pente, le parterre est posé sur un socle de marbre (une petite terrasse). Rien sur les parois ni sur la roche trop
+# raide. Rien de ce qu'on verrait sur l'image des combats (vu_combat). Pas de maison : chaque maison doit avoir sa porte et son chemin (règles 8 et 9).
+VIDES_COMBLES = RECUL_PALAIS
+if VIDES_COMBLES:
+    for c_ in bpy.data.collections:
+        if c_.name.startswith('07'): c_.hide_viewport = True
+    dg_v = bpy.context.evaluated_depsgraph_get(); dg_v.update()
+    PV = 2.0; vx_ = np.arange(-230.0, 910.0, PV); vy_ = np.arange(-230.0, Y0 + (NYT_ - 1) * ST - 6.0, PV)
+    KV = np.zeros((len(vy_), len(vx_)), np.int8); HV = np.zeros((len(vy_), len(vx_)))
+    for j_, y_ in enumerate(vy_):
+        for i_, x_ in enumerate(vx_):
+            ok_, loc_, nrm_, idx_, ob_, mtx_ = sc.ray_cast(dg_v, Vector((wx(x_), wy(y_), 300.0)), Vector((0, 0, -1)))
+            if not ok_: continue
+            ob_ = ob_.original if hasattr(ob_, 'original') else ob_
+            if ob_.name == 'Terrain':
+                mi_ = ob_.data.polygons[idx_].material_index; KV[j_, i_] = 1 if (mi_ == 0 and nrm_.z > 0.9) else 2; HV[j_, i_] = loc_.z
+            elif any(c_.name.startswith('02') for c_ in ob_.users_collection): KV[j_, i_] = 4
+            else: KV[j_, i_] = 3
+    for c_ in bpy.data.collections:
+        if c_.name.startswith('07'): c_.hide_viewport = False
+    from scipy import ndimage as ndi_v
+    LIBRE_V = (KV == 1) & ~ndi_v.binary_dilation((KV == 3) | (KV == 4), iterations=1)
+    PRIS_V = ~LIBRE_V
+    def v_pris(j0, i0, nj, ni):
+        if j0 < 0 or i0 < 0 or j0 + nj > PRIS_V.shape[0] or i0 + ni > PRIS_V.shape[1]: return True
+        return bool(PRIS_V[j0:j0 + nj, i0:i0 + ni].any())
+    def v_vu(x0, y0, x1, y1, z):
+        """est-ce qu'on le verrait sur l'image des combats (dans le plan d'avant, avec ce que le recul a fait)"""
+        for (x_, y_) in ((x0, y0), (x1, y0), (x0, y1), (x1, y1), ((x0 + x1) / 2, (y0 + y1) / 2)):
+            yo_ = float(recul_inv(x_, y_))
+            if vu_combat(x_, yo_, z + KZ * float(recul_dy(x_, yo_)), 0.05): return True
+        return False
+    B_AV_V = (B_MARB, B_BUIS, B_TFL, B_PARB, B_JTRO, B_EAU, B_GOLD)
+    B_MARB = Batch('Jardins des vides : bordures, socles, bacs (marbre)', M['temple'], C_DEC)
+    B_BUIS = Batch('Jardins des vides : buis', M['buisson'], C_JAR, smooth=True)
+    B_TFL = [Batch('Jardins des vides : fleurs ' + b_.name.split('fleurs ')[-1], b_.mat, C_JAR) for b_ in B_AV_V[2]]
+    B_PARB = Batch('Jardins des vides : petits arbres', M['petit_arbre'], C_JAR, smooth=True)
+    B_JTRO = Batch('Jardins des vides : troncs', M['tronc'], C_JAR)
+    B_EAU = Batch('Jardins des vides : eau des fontaines', M['eau'], C_EAU)
+    B_GOLD = Batch('Jardins des vides : dorures', M['gold'], C_DEC)
+    rv_ = random.Random(1212); n_vp = n_va = n_vf = n_vm = n_vs = n_vvu = 0
+    # chaque coin de jardin (un morceau d'un seul tenant du sol nu) a sa couleur de fleurs (comme les terrasses : une couleur par jardin ; ni bleu ni blanc) ;
+    # ses parterres sont tous pareils, en rangs (un jardin à la française), une fontaine au milieu s'il y a la place, de petits arbres dans les coins qui restent
+    COUL_V = [i_ for i_, b_ in enumerate(B_TFL) if b_.name.endswith(('rouge', 'jaune', 'orange', 'rose', 'violet'))]
+    ZONES_V, NZ_V = ndi_v.label(LIBRE_V, structure=np.ones((3, 3)))
+    TZ_V = ndi_v.find_objects(ZONES_V)
+    def v_pose(sorte_, j_, i_, nj_, ni_, c_):
+        global n_vp, n_va, n_vf, n_vm, n_vs, n_vvu
+        if v_pris(j_, i_, nj_, ni_): return False
+        hs_ = HV[j_:j_ + nj_, i_:i_ + ni_]; zmin_, zmax_ = float(hs_.min()), float(hs_.max())
+        if zmax_ - zmin_ > 1.0: return False
+        x0_, y0_ = vx_[i_] - PV / 2 + 0.2, vy_[j_] - PV / 2 + 0.2; x1_, y1_ = x0_ + ni_ * PV - 0.4, y0_ + nj_ * PV - 0.4; z_ = zmax_ + 0.02
+        if v_vu(x0_, y0_, x1_, y1_, z_ + {'fontaine': 1.9, 'arbre': 2.6, 'parterre': 0.6, 'massif': 0.5}[sorte_]): n_vvu += 1; return False
+        if zmax_ - zmin_ > 0.12: B_MARB.rect(x0_ - 0.1, y0_ - 0.1, x1_ + 0.1, y1_ + 0.1, zmin_ - 0.3, z_); n_vs += 1     # sur la pente : un socle (une petite terrasse)
+        cx_, cy_ = (x0_ + x1_) / 2, (y0_ + y1_) / 2
+        if sorte_ == 'fontaine': fontaine_(cx_, cy_, z_, R=min(x1_ - x0_, y1_ - y0_) / 2); n_vf += 1
+        elif sorte_ == 'arbre': arbre_(cx_, cy_, z_); n_va += 1
+        elif sorte_ == 'parterre': parterre_(x0_, y0_, x1_, y1_, z_, c_); n_vp += 1
+        else:
+            B_MARB.rect(x0_, y0_, x1_, y1_, z_ - 0.05, z_ + 0.15); B_BUIS.blob(cx_, cy_, z_ + 0.3, 0.32, 0.8)
+            for k_ in range(3): B_TFL[c_].blob(cx_ + rv_.uniform(-0.7, 0.7), cy_ + rv_.uniform(-0.7, 0.7), z_ + 0.35, 0.14, 0.8)
+            n_vm += 1
+        PRIS_V[max(0, j_ - 1):j_ + nj_ + 1, max(0, i_ - 1):i_ + ni_ + 1] = True           # (et une allée de 40 cm autour)
+        return True
+    for zi_, sl_ in enumerate(TZ_V):
+        if sl_ is None: continue
+        c_ = COUL_V[(zi_ * 7 + 3) % len(COUL_V)]; dj_, di_ = sl_[0].stop - sl_[0].start, sl_[1].stop - sl_[1].start
+        nb_ = (4, 3) if di_ >= dj_ else (3, 4)                                         # (les parterres dans le sens du jardin)
+        if (ZONES_V[sl_] == zi_ + 1).sum() > 180:                                     # une fontaine au milieu des grands jardins
+            jj_, ii_ = np.argwhere(ZONES_V[sl_] == zi_ + 1).mean(0).astype(int)
+            for (dj2, di2) in ((0, 0), (-3, 0), (3, 0), (0, -3), (0, 3), (-3, -3), (3, 3)):
+                if v_pose('fontaine', sl_[0].start + jj_ - 3 + dj2, sl_[1].start + ii_ - 3 + di2, 7, 7, c_): break
+        for (sorte_, nj_, ni_) in (('parterre',) + nb_, ('arbre', 2, 2), ('massif', 2, 2)):
+            for j_ in range(sl_[0].start, sl_[0].stop):
+                for i_ in range(sl_[1].start, sl_[1].stop):
+                    if ZONES_V[j_, i_] == zi_ + 1 and not PRIS_V[j_, i_]:
+                        if sorte_ == 'arbre' and (j_ // 3 + i_ // 3) % 2: continue
+                        v_pose(sorte_, j_, i_, nj_, ni_, c_)
+    for b_ in (B_MARB, B_BUIS, B_PARB, B_JTRO, B_EAU, B_GOLD) + tuple(B_TFL): b_.flush()
+    B_MARB, B_BUIS, B_TFL, B_PARB, B_JTRO, B_EAU, B_GOLD = B_AV_V
+    print('les vides combles : sol nu vu d en haut', int((KV == 1).sum()), 'cases de 40 cm ;', n_vp, 'parterres,', n_vm, 'petits massifs,', n_va, 'petits arbres,',
+          n_vf, 'fontaines ;', n_vs, 'sur un socle (en pente) ;', n_vvu, 'pas poses (on les verrait sur l image des combats)')
 
 # ---------- arrêts : une caméra panoramique par arrêt ----------
 NOMS = dict(b1='Belvedere', b2='Escalier du belvedere', w1="Chute d'eau", b4='Place du pont', a='Sortie de la Lyre', o="Pied de l'observatoire", v='Voie sacree haut',

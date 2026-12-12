@@ -90,7 +90,31 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Le tour des terrasses : à gauche, le ravin remplacé par leur prolongement ; à droite, trois terrasses sur la gorge du canal, l'eau passe dessous (12 décembre, 21 h 03 → 21 h 43) — À LIRE EN PREMIER
+## Les réparations autour de la maison ronde ; ce qui était étiré ; tous les vides comblés de jardins (12 décembre, 21 h 47 → 22 h 30) — À LIRE EN PREMIER
+- **Romain (21 h 47)** : « répare tous les bugs autour de la maison ronde… il est entouré de murs, je sais pas trop pourquoi… enlève tout ça » ; « quand tu as
+  reculé le palais, tu as élargi certains trucs, remets-les normalement » ; « toutes les zones où il n'y a rien, tu combles, tu mets des terrasses, des
+  arcades… des massifs de fleurs… il faut que tous les trous soient comblés ».
+- **La maison ronde** : la bande du recul (`RECUL_BANDE`) passe maintenant juste au sud d'elle (de son coin arrondi, de ses balustrades) : plus rien
+  d'étiré ; ses murs de soutènement (qui montaient jusqu'à 18 m contre ce qui restait de l'ancienne falaise) ne sont plus faits ; au sud, la bande S1
+  (x 404 à 480, jusqu'aux terrasses) est au niveau de la terrasse 2, qu'elle prolonge : une fontaine, des parterres rouges, des arbres ; la terrasse de la
+  maison la domine de 66 cm (balustrades, deux petits escaliers) ; à l'ouest, au-dessus de la terrasse 1, et au nord de E2 : des murs à arcades ; à l'est,
+  contre le plateau de la ville de l'est, un mur à arcades (« AUTOUR DE LA MAISON RONDE »).
+- **Ce qui était étiré** par le recul (des jardinières, des haies, de petits arbres, des balustrades, des étals, dans les bandes de l'ouest et de l'est) : ils
+  sont enlevés au lieu d'être déformés (`DECOR_COL_`, `DECOR_NOMS_`), et leur place est regarnie. La terrasse est du temple, dont le coin nord-est était
+  dans la bande, n'y est plus : son dessus ne penche plus.
+- **Les vides comblés** (« LES VIDES COMBLÉS », à la fin, avant les caméras) : la maquette est regardée d'en haut tous les 40 cm ; partout où l'on voit le sol nu
+  (rocher à plat ou en pente douce, pas une paroi), à 40 cm au moins de tout le reste, des jardins : chaque coin de jardin a sa couleur de fleurs (ni bleu ni
+  blanc) et des parterres tous pareils, en rangs, une fontaine au milieu s'il est grand, de petits arbres et de petits massifs dans ce qui reste ; sur une
+  pente, un socle de marbre (une petite terrasse). Environ 1 300 parterres, 860 petits arbres, 26 fontaines. Rien de ce qu'on verrait sur l'image des
+  combats. Pas de maison (chaque maison doit avoir sa porte et son chemin : règles 8 et 9).
+- **Vérifié** : les règles des chemins (tout passe sauf y1 → y2, connu) ; l'image des combats : un trait fin le long du bord de la terrasse est, à gauche
+  (son dessus ne penche plus) — `essais-peinture/Reparations - image des combats avant apres.jpg`.
+- **À voir avec Romain** : les jardins en rangs sont peut-être trop réguliers (ou trop nombreux) ; les parois et la roche trop raide restent nues ; des
+  maisons à la place de certains jardins (il faudrait leur faire une porte et un chemin).
+- **Fichiers** : `essais-peinture/Reparations et vides combles.jpg` ; `essais-peinture/codes/` ; la maquette (`.blend`, `.glb`). La construction prend
+  maintenant environ 2 min 40 (le regard d'en haut).
+
+## Le tour des terrasses : à gauche, le ravin remplacé par leur prolongement ; à droite, trois terrasses sur la gorge du canal, l'eau passe dessous (12 décembre, 21 h 03 → 21 h 43) — FAIT (voir au-dessus)
 - **Romain (21 h 03)** : « fais en sorte que les terrasses, elles fassent le tour. Carrément le tour, et qu'elles aillent à droite et à gauche du temple. Et
   pour le côté droit, c'est là où il y a l'eau. L'eau, elle pourrait passer sous les terrasses. » ; proposé (21 h 10) : à droite, remplacer la voûte de rocher
   au-dessus du canal (l'entrée de la grotte) par des terrasses sur des arches, le canal dessous ; à gauche, remplir le ravin de roche, sans toucher aux
