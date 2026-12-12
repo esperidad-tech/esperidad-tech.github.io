@@ -10164,6 +10164,10 @@ lance tout de suite »]**
   seul mur de 19 m, la rangée du bas monte du bout du marché jusqu'à **une petite place à mi-hauteur (10,4 m)**, puis la rangée du milieu et celle du haut
   comme avant ; **des maisons dans la pente** (sous l'escalier du bas, au fond de la petite place, une sur le canal) ; **la tour de l'eau enlevée** (« l'horrible
   bâtiment… avec tous les étages »), deux maisons du quai à sa place. L'image des combats ne change que dans son coin en bas à droite (plus de toit de la tour).
+  **Puis (15 h 14)** : « ça ne fonctionne pas. La paroi est toujours trop haute… je veux vraiment un truc naturel » → la montée en deux étages est enlevée
+  (maquette remise au 11 décembre, 20 h 19) ; demandé : **reculer de « pas mal de mètres » le palais, la grotte à sa droite et tout ce qui est à sa gauche**,
+  et combler la crevasse par **une pente naturelle de montagne** avec un escalier le long et dans la roche, plein de maisons, des kiosques et de petits monuments
+  **dans le style de l'image de référence** ; proposé : 25 m, la caméra de l'image des combats reculée avec (l'image ne change pas) ; en attente du « go ».
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

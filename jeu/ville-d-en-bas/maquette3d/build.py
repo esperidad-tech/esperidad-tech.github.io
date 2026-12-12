@@ -109,8 +109,7 @@ if OBS_ARCADES:
     w_o_ = np.clip((OBS_R + 18.0 - r_o_) / 10.0, 0, 1) * (r_o_ > OBS_R - 1.0)
     Z = np.where(w_o_ > 0, np.minimum(Z, Z * (1 - w_o_) + (z_ob_ - 0.1) * w_o_), Z)
 LV['amph'] = flatten_disc(140, 194, 64, level=hz(140, 230))
-MARCHE_Y1 = 458.0          # (le sud du marché : 468 avant le 12 décembre ; 2 m pris pour le nouveau grand escalier, « LA MONTÉE EN DEUX MURS », plus bas)
-LV['marche'] = flatten_rect(332, 396, 400, MARCHE_Y1, level=max(hz(366, 432), 1.2))
+LV['marche'] = flatten_rect(332, 396, 400, 468, level=max(hz(366, 432), 1.2))
 LV['etoile'] = flatten_disc(530, 360, 43)
 LV['cour'] = flatten_rect(295, 527, 395, 583, mode='mid')            # le niveau du parvis (calculé sur l'ancienne cour : il ne change pas)
 LV['temple'] = flatten_rect(285, 654, 405, 726, level=LV['cour'] + 1.4)   # les terrasses du temple (le socle est posé dessus)
@@ -370,7 +369,7 @@ zh = LV['hangar']; zt = LV['thermes']; zs = LV['serre']
 zp = max(hz(338, 262), hz(378, 262), 1.2) + 0.1          # la place du pont
 PONT_ROND = (358.0, 262.0, 21.0)       # Romain, 11 décembre, 9 h 07 : la place du pont, ronde (pas plus grande que l'ancien losange vers l'ouest : sinon le
 #                                        chemin de l'ouest raccourcit et son escalier devient trop raide)
-PLAT = [('r', (277, 29, 393, 80), zb + 0.3), ('r', (332, 396, 400, MARCHE_Y1), zm + 0.15), ('r', (285, 507, 405, 630), zcour + 0.15), ('r', (285, 633, 334, 651), zcour + 0.15), ('r', (356, 633, 405, 651), zcour + 0.15), ('r', (319, 651, 371, 726), zt2 + 0.6),
+PLAT = [('r', (277, 29, 393, 80), zb + 0.3), ('r', (332, 396, 400, 468), zm + 0.15), ('r', (285, 507, 405, 630), zcour + 0.15), ('r', (285, 633, 334, 651), zcour + 0.15), ('r', (356, 633, 405, 651), zcour + 0.15), ('r', (319, 651, 371, 726), zt2 + 0.6),
         ('r', (285, 651, 319, 703), zcour + 1.55), ('r', (371, 651, 405, 703), zcour + 1.55), ('r', (250, 518, 261, 648), zcour + 2.95), ('r', (261, 518, 285, 545), zcour + 2.95), ('r', (261, 571, 285, 648), zcour + 2.95),
         ('r', (429, 540, 462, 705), zcour + 2.95), ('r', (405, 540, 429, 545), zcour + 2.95), ('r', (405, 571, 429, 705), zcour + 2.95),      # les deux encoches des escaliers de côté restent libres
         ('d', (530, 360, 42), ze + 0.12), ('d', (509, 184, OBS_R), zo + 0.3), ('r', (108, 198, 172, 220), za + 1.0), ('d', PONT_ROND, zp),
@@ -405,24 +404,14 @@ if GRAND_ESCALIER:
     GE_R = (GE_HP - GE_H0) / (7 * GE_N)                                # la hauteur d'une marche (16,0 cm) ; 7 volées
     GE_T = 1.5                                                         # le giron (30 cm, en unités du plan)
     GE_F = GE_N * GE_R; GL = [GE_H0 + k * GE_F for k in range(8)]      # les niveaux des paliers ; GL[7] = le parvis
-    # LA MONTÉE EN DEUX MURS — Romain, 12 décembre, 13 h 07, à la voix (après ses essais de peinture avec Nano Banana) : « la falaise, là où il y a l'escalier pour
-    # monter au temple, la falaise droite comme ça, il n'arrive pas à me faire un truc joli… c'est vraiment très moche… que cet endroit soit plus large, qu'on puisse
-    # faire même un petit endroit intermédiaire, que ce soit une pente un peu plus douce… on pourra peut-être mettre des maisons » ; reculer le temple aurait changé
-    # l'image des combats : 13 h 20, « ok, vas-y, essaye la A » = le temple et le parvis ne bougent pas, la place est prise au sud du marché (2 m) et à la tour de
-    # l'eau (enlevée). Au lieu d'un seul mur de 19 m : trois rangées l'une au-dessus de l'autre, et entre elles LA PETITE PLACE, à mi-hauteur (GL[3] = 10,4 m).
-    #   la rangée du bas (y 458-470, contre le marché) : du pied (à l'est, au bout du marché) vers l'ouest, 3 volées → le haut de l'escalier du bas, sur la petite
-    #     place ; sous ses volées, côté marché et pont, deux maisons dans la pente (« MAISONS DE LA PENTE ») ;
-    #   la petite place (x 292-344,5, y 470-495) et sa terrasse (x 344,5-409, y 470-483) : à 10,4 m, deux maisons dans le mur du fond, la porte du hangar des golems ;
-    #   la rangée du milieu (y 483-495) : de la petite place vers l'est, 2 volées → le palier du cratère (comme avant) ;
-    #   la rangée du haut (y 495-507) : comme avant, 2 volées vers l'ouest → le haut du grand escalier, sur le parvis, dans l'axe du temple.
-    R1, R2, R3 = (458, 470), (483, 495), (495, 507); RT = (470, 483)          # la rangée du bas, celle du milieu, celle du haut ; la terrasse de la petite place
-    GE = [('palier', 392, R1[0], 400, R1[1], GL[0], 'Pied du grand escalier'),
-          ('volee', 368, R1[0], 392, R1[1], GL[0], GL[1], 'o'), ('palier', 358, R1[0], 368, R1[1], GL[1], 'Palier 1'),
-          ('volee', 334, R1[0], 358, R1[1], GL[1], GL[2], 'o'), ('palier', 324, R1[0], 334, R1[1], GL[2], 'Palier 2'),
-          ('volee', 300, R1[0], 324, R1[1], GL[2], GL[3], 'o'),
-          ('palier', 292, R1[0], 300, R1[1], GL[3], 'Haut de l escalier du bas'),
-          ('palier', 292, RT[0], 344.5, R2[1], GL[3], 'La petite place'),
-          ('palier', 344.5, RT[0], 409, RT[1], GL[3], 'La terrasse de la petite place'),
+    R1, R2, R3 = (471, 483), (483, 495), (495, 507)
+    # ('palier', x0, y0, x1, y1, z, nom) ; ('volee', x0, y0, x1, y1, z_bas, z_haut, sens = le côté vers lequel elle monte) ; ('jardin', …, z)
+    GE = [('palier', 332, 468, 409, 471, GL[0], 'Esplanade du marche (sous la colonnade)'),
+          ('palier', 362, R1[0], 409, R1[1], GL[0], 'Esplanade du marche (pied du grand escalier)'),
+          ('volee', 338, R1[0], 362, R1[1], GL[0], GL[1], 'o'), ('palier', 328, R1[0], 338, R1[1], GL[1], 'Palier 1'),
+          ('volee', 304, R1[0], 328, R1[1], GL[1], GL[2], 'o'),
+          ('palier', 292, R1[0], 304, R2[1], GL[2], 'Palier du canal'),
+          ('volee', 304, R2[0], 328, R2[1], GL[2], GL[3], 'e'), ('palier', 328, R2[0], 344.5, R2[1], GL[3], 'Palier 3'),
           ('volee', 344.5, R2[0], 368.5, R2[1], GL[3], GL[4], 'e'), ('palier', 368.5, R2[0], 385, R2[1], GL[4], 'Palier 4'),
           ('volee', 385, R2[0], 409, R2[1], GL[4], GL[5], 'e'),
           ('palier', 409, R2[0], 427, R3[1], GL[5], 'Palier du cratere'),
@@ -446,7 +435,7 @@ if GRAND_ESCALIER:
            ('volee', 475, 666, 487, 690, EL[4], EL[3], 's'), ('palier', 475, 656, 487, 666, EL[4], 'Palier est 4'),
            ('volee', 475, 632, 487, 656, EL[5], EL[4], 's'),
            ('palier', 475, 612, 487, 632, EL[5], "Pied de l escalier de l est")]
-    GE_ZONE = [(285, 455, 430, 507), (398, 430, 443, 449), (461, 584, 490, 704)]            # là où rien d'autre ne se pose (maisons, arbres, massifs, gravats)
+    GE_ZONE = [(285, 466, 430, 507), (398, 430, 443, 449), (461, 584, 490, 704)]            # là où rien d'autre ne se pose (maisons, arbres, massifs, gravats)
     if MAISON_RONDE:                                                   # le sol de la terrasse de la maison ronde (« L'ÉTAGE DE LA MAISON RONDE », plus bas)
         # Romain, 11 décembre, 17 h 50, à la voix : « le bâtiment qui est au-dessus du marché, et qui est un peu devant la tour ronde… au pied de ce bâtiment-là, je
         # voulais que tu mettes des alcôves… il y a une sorte de descente escarpée, je voudrais que tu l'enlèves et que tu mettes des alcôves… qu'elles aillent jusqu'au
@@ -496,7 +485,7 @@ if GRAND_ESCALIER:
     for e in GE:
         if e[0] == 'palier': PLAT.append(('r', (e[1], e[2], e[3] - 1e-6, e[4] - 1e-6), e[5]))
     # les arrêts du trajet : chacun sur un palier
-    for key, (x, y) in (('m4', (393, 453)), ('gW', (316, 480)), ('k', (418, 495)), ('gA', (345, 501)), ('v2', (434, 440)),
+    for key, (x, y) in (('m4', (368, 477)), ('gW', (298, 483)), ('k', (418, 495)), ('gA', (345, 501)), ('v2', (434, 440)),
                         ('sE', (469, 592)), ('sT', (475, 696)), ('s6', (481, 622))):
         SP[key] = [x, y]; SPX[key] = (float(x), float(y))
     STOPS = np.array(list(SPX.values()), dtype=float)
@@ -507,8 +496,8 @@ if GRAND_ESCALIER:
     GE_CHEMINS = {('mk', 'v2'): [(374, 434), (434, 440)],
                   ('sE', 'sT'): [(469, 592), (469, 690), (475, 696)],
                   ('sT', 's6'): [(475, 696), (481, 690), (481, 622)],
-                  ('m4', 'gW'): [(393, 453), (396, 464), (296, 464), (296, 476), (316, 480)],
-                  ('gW', 'k'): [(316, 480), (340, 489), (409, 489), (418, 495)],
+                  ('m4', 'gW'): [(368, 477), (304, 477), (298, 483)],
+                  ('gW', 'k'): [(298, 483), (304, 489), (409, 489), (418, 495)],
                   ('k', 'gA'): [(418, 495), (409, 501), (345, 501)]}
     D['edges'] = [e for e in D['edges'] if tuple(e) not in GE_CHEMINS and tuple(e[::-1]) not in GE_CHEMINS] + [list(k) for k in GE_CHEMINS] + [['gA', 'y1']]
     # la voie sacrée n'est plus un chemin à part : ce sont les chemins b1-b2-b4-v-v2 (plus larges), refaits avec les règles comme les autres
@@ -1275,11 +1264,6 @@ if ENTREES:
                    ven=[dict(nom=v_['name'], P=v_['P'], pieces=[list(pc[:5]) for pc in v_['pieces']]) for v_ in VENELLES],
                    chemins=[dict(P=p['P'], pieces=[list(pc[:5]) for pc in p.get('pieces', [])]) for p in PATHS if not p.get('venelle')], cand=[list(map(float, c_)) for c_ in ENT_C]), open(HERE + '/entrees.json', 'w'))
 print('niveaux : observatoire', round(zo, 2), 'hangar', round(zh, 2), 'thermes', round(zt, 2), 'tour', round(ENT_ZTW, 2), 'serre', round(zs, 2))
-# Sous le bord nord du parvis (y 508 à 522, caché sous le dallage) : le terrain d'avant le 12 décembre, remis tel quel. L'ancien pied du grand escalier et son
-# chemin y creusaient un talus ; les murs du haut du grand escalier (vus tout en bas de l'image des combats) en dépendent : sans lui, ils changeraient.
-if GRAND_ESCALIER and os.path.exists(HERE + '/terrain_bord_parvis.npz'):
-    _tb = np.load(HERE + '/terrain_bord_parvis.npz'); _i0, _j0 = int(_tb['i0']), int(_tb['j0'])
-    Z[_j0:_j0 + _tb['Z'].shape[0], _i0:_i0 + _tb['Z'].shape[1]] = _tb['Z']
 if os.environ.get('DUMP_JARDIN'):          # pour dessiner hors de Blender (allées du jardin, étals) : DUMP_JARDIN=<fichier> python3 build.py s'arrête ici
     np.savez(os.environ['DUMP_JARDIN'], Z=Z, LAB=LAB, STREAM_D=STREAM_D, dc=dc, MONT_D=MONT_D)
     json.dump(dict(paths=[dict(name=p['name'], P=[list(map(float, q)) for q in p['P']], w=float(p['w']), pts=p['pts'].tolist(), h=p['h'].tolist(), pieces=[list(pc[:5]) for pc in p.get('pieces', [])]) for p in PATHS],
@@ -2367,7 +2351,7 @@ print('chemins regles :', sum(1 for p_ in PATHS if p_.get('regle')), '; volees',
 # jusqu'au jardin du haut) : une arche en plein cintre de grosses pierres (1,3 m de large, 2,35 m de haut), ouverte, le noir derrière.
 if GRAND_ESCALIER:
     HG_X, HG_Y, HG_R = 336.25, 495.0, 3.25                               # le milieu de la porte, le mur (en unités du plan), la demi-largeur de l'ouverture
-    HG_Z = next(e[5] for e in GE if e[0] == 'palier' and e[6] == 'La petite place'); HG_PIED = 1.7; HG_HAUT = HG_Z + HG_PIED + HG_R * SX + 0.05
+    HG_Z = next(e[5] for e in GE if e[0] == 'palier' and e[6] == 'Palier 3'); HG_PIED = 1.7; HG_HAUT = HG_Z + HG_PIED + HG_R * SX + 0.05
     B_GEMUR = Batch('Grand escalier : murs (petits jardins en espalier)', M['espalier'], C_CHE)
     JARDINIERES_ESCALIER = False      # essayé : des rangs de jardinières blanches sur les murs, ça écrasait l'escalier ; le vert foncé dit déjà « petits jardins »
     nm = nmur = njar = 0
@@ -2376,7 +2360,7 @@ if GRAND_ESCALIER:
     # palier de l'escalier » ; « tu enlèves tous les étages… le troisième, quatrième, cinquième, sixième… et le deuxième étage, tu enlèves juste une alcôve pour
     # que ça se finisse sur le premier palier de l'escalier » ; « les alcôves en bas, près de la rivière, tu les enlèves » : seulement les deux rangs du bas
     # (k = 0 et 1), et seulement à l'est du palier 1 (x ≥ 338)
-    GE_ARC_KMAX, GE_ARC_X0 = 1, 347.0          # (12 décembre : à l'ouest de x = 347, les maisons de la pente)
+    GE_ARC_KMAX, GE_ARC_X0 = 1, 338.0
     for e in GE:
         kind, x0, y0, x1, y1 = e[:5]
         if kind == 'palier':
@@ -2440,58 +2424,6 @@ if GRAND_ESCALIER:
             def pres_porte(x, y): return (HANGAR_SOUS_PALAIS and abs(x - HG_X) < HG_R + 4.5 and abs(y - HG_Y) < 4.0) or x < GE_ARC_X0
             n_arc_ += mur_arcades(P0[0], P0[1], P1[0], P1[1], nx, ny, lambda t, f=seg_: f(t)[7] - 0.02, lambda t, f=seg_: f(t)[6], evite=pres_porte, k_max=GE_ARC_KMAX)
     print('grand escalier : les arcades des murs,', n_arc_, 'arches')
-    # LES MAISONS DE LA PENTE (12 décembre, « LA MONTÉE EN DEUX MURS ») : des façades de maisons dans les murs, leur corps dans la masse de l'escalier.
-    # Sous les volées de la rangée du bas, côté marché et pont du marché, deux maisons (leur porte sur le pont) ; au fond de la petite place, deux maisons
-    # dans le mur de la rangée du haut (de part et d'autre, la porte du hangar des golems reste libre). Façade, bandeau d'étage, fenêtres, balcon, toit d'ardoise.
-    def toit_appentis_(vs_):
-        """un petit toit d'ardoise en pente, fermé (une dalle de 25 cm : un toit ouvert ferait des traînées d'ombre sur l'image des combats)"""
-        v8_ = list(vs_) + [(x_, y_, z_ - 0.25) for (x_, y_, z_) in vs_]
-        B_ARD._add(v8_, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)])
-    def maison_pente_(nom_, x0_, x1_, yf_, z0_, z1_, xd_, toit_=True):
-        """une façade tournée vers le nord (y plus petit) contre le mur en yf_ : de x0_ à x1_, de z0_ à z1_ ; la porte en xd_"""
-        yv_ = yf_ - 0.9
-        rect(nom_, x0_, yv_, x1_, yf_, z0_ - 0.4, z1_, M['propre'], C_MAI)
-        B_MARB.rect(x0_ - 0.4, yv_ - 0.3, x0_ + 0.6, yf_, z0_ - 0.4, z1_); B_MARB.rect(x1_ - 0.6, yv_ - 0.3, x1_ + 0.4, yf_, z0_ - 0.4, z1_)      # les chaînes d'angle
-        ze_ = z0_ + min(2.9, (z1_ - z0_) * 0.52)                           # l'étage
-        B_MARB.rect(x0_ - 0.2, yv_ - 0.35, x1_ + 0.2, yf_, ze_ - 0.12, ze_ + 0.12)
-        B_MARB.rect(x0_ - 0.7, yv_ - 0.9, x1_ + 0.7, yf_, z1_, z1_ + 0.3)     # la corniche
-        vs_ = [(wx(x0_ - 0.9), wy(yf_), z1_ + 1.25), (wx(x1_ + 0.9), wy(yf_), z1_ + 1.25), (wx(x1_ + 0.9), wy(yv_ - 2.4), z1_ + 0.3), (wx(x0_ - 0.9), wy(yv_ - 2.4), z1_ + 0.3)]
-        if toit_: toit_appentis_(vs_)                                      # un petit toit d'ardoise, en appentis contre le mur
-        porte(xd_, yv_, 0, -1, z0_, larg=4.2, haut=min(2.2, ze_ - z0_ - 0.4))
-        L_ = x1_ - x0_; n_ = max(1, int(L_ / 8.0))
-        for k_ in range(n_):                                               # les fenêtres de l'étage, et un balcon devant
-            xf_ = x0_ + L_ * (k_ + 0.5) / n_
-            B_PORTE.box(xf_, yv_ - 0.15, 3.0, 0.3, ze_ + 0.5, min(z1_ - 0.35, ze_ + 2.0)); B_MARB.box(xf_, yv_ - 0.35, 4.0, 0.7, ze_ + 0.32, ze_ + 0.5)
-        B_MARB.rect(x0_ + 1.0, yv_ - 2.2, x1_ - 1.0, yv_, ze_ - 0.05, ze_ + 0.18); B_MARB.rect(x0_ + 1.0, yv_ - 2.2, x1_ - 1.0, yv_ - 1.8, ze_ + 0.18, ze_ + 1.05)
-        for xf_ in (x0_ + 2.5, x1_ - 2.5):                                  # au rez-de-chaussée : une fenêtre de chaque côté de la porte, si elle tient
-            if abs(xf_ - xd_) > 4.5: B_PORTE.box(xf_, yv_ - 0.15, 2.6, 0.3, z0_ + 0.9, z0_ + 2.1)
-    def maison_canal_(nom_, y0_, y1_, xf_, z0_, z1_, yd_):
-        """la même, tournée vers l'ouest (le canal) contre le mur en xf_ : de y0_ à y1_ ; une porte d'eau en yd_, deux étages de fenêtres à balcons"""
-        xv_ = xf_ - 0.9
-        rect(nom_, xv_, y0_, xf_, y1_, z0_ - 0.4, z1_, M['propre'], C_MAI)
-        B_MARB.rect(xv_ - 0.3, y0_ - 0.4, xf_, y0_ + 0.6, z0_ - 0.4, z1_); B_MARB.rect(xv_ - 0.3, y1_ - 0.6, xf_, y1_ + 0.4, z0_ - 0.4, z1_)
-        B_MARB.rect(xv_ - 0.6, y0_ - 0.2, xf_, y1_ + 0.2, z0_ - 0.4, z0_ + 0.9)                  # le soubassement, les pieds dans l'eau
-        e_ = [z0_ + (z1_ - z0_) * f_ for f_ in (0.36, 0.68)]
-        for ze_ in e_: B_MARB.rect(xv_ - 0.35, y0_ - 0.2, xf_, y1_ + 0.2, ze_ - 0.12, ze_ + 0.12)
-        B_MARB.rect(xv_ - 0.9, y0_ - 0.7, xf_, y1_ + 0.7, z1_, z1_ + 0.3)
-        vs_ = [(wx(xf_), wy(y0_ - 0.9), z1_ + 1.25), (wx(xf_), wy(y1_ + 0.9), z1_ + 1.25), (wx(xv_ - 2.4), wy(y1_ + 0.9), z1_ + 0.3), (wx(xv_ - 2.4), wy(y0_ - 0.9), z1_ + 0.3)]
-        toit_appentis_([vs_[0], vs_[3], vs_[2], vs_[1]])
-        B_PORTE.box(xv_ - 0.15, yd_, 0.3, 5.0, z0_ + 0.9, z0_ + 3.0)                             # la porte d'eau (une grande arche de bois sombre)
-        B_MARB.box(xv_ - 0.4, yd_, 0.8, 6.2, z0_ + 3.0, z0_ + 3.35)
-        L_ = y1_ - y0_; n_ = max(1, int(L_ / 8.0))
-        for ze_ in e_:
-            for k_ in range(n_):
-                yf_ = y0_ + L_ * (k_ + 0.5) / n_
-                B_PORTE.box(xv_ - 0.15, yf_, 0.3, 3.0, ze_ + 0.5, ze_ + 2.4); B_MARB.box(xv_ - 0.35, yf_, 0.7, 4.0, ze_ + 0.32, ze_ + 0.5)
-            B_MARB.rect(xv_ - 2.0, y0_ + 2.0, xv_, y1_ - 2.0, ze_ - 0.05, ze_ + 0.18); B_MARB.rect(xv_ - 2.0, y0_ + 2.0, xv_ - 1.6, y1_ - 2.0, ze_ + 0.18, ze_ + 1.05)
-    zpt_ = lambda x: min(hz(x, R1[0] - 3.0), hz(x, R1[0] - 6.0))         # le sol devant (le pont du marché, le bout du marché)
-    maison_pente_('Maison de la pente 1 (sous l escalier du bas)', 301.0, 322.5, R1[0] - 0.8, min(zpt_(304.0), zpt_(319.0)), GL[2] - 0.65, 311.5)
-    maison_pente_('Maison de la pente 2 (sous l escalier du bas)', 325.0, 341.0, R1[0] - 0.8, min(zpt_(327.0), zpt_(339.0)), GL[1] + 1.25, 333.0)
-    maison_canal_('Maison du canal (sous la petite place)', R1[0] + 2.0, R2[1] - 1.0, 291.2, 0.2, GL[3] - 0.75, 476.0)      # contre le mur ouest de la petite place, sur le canal
-    maison_pente_('Maison de la petite place 1', 294.0, 311.0, R2[1] - 0.8, GL[3], GL[3] + 5.8, 302.5)
-    maison_pente_('Maison de la petite place 2', 313.0, 330.0, R2[1] - 0.8, GL[3], GL[3] + 5.8, 321.5)
-    print('les maisons de la pente : sous l escalier du bas, de', round(min(zpt_(304.0), zpt_(319.0)), 2), 'a', round(GL[2] - 0.65, 2), 'm et de', round(min(zpt_(327.0), zpt_(339.0)), 2),
-          'a', round(GL[1] + 1.25, 2), 'm ; sur la petite place (', round(GL[3], 2), 'm ), deux maisons de 5,8 m')
     # le jardin du haut (entre la rampe 2 et le parvis, à l'ouest de l'arrivée) : une haie basse, sous la balustrade (rien qui dépasse dans l'image des combats)
     B_BUSH.rect(286, 497, 338, 506.5, GE_HP - 0.9, GE_HP - 0.55)
     # règle 9 : une entrée à chaque bâtiment du trajet — le four à pain du marché (la halle est ouverte)
@@ -2840,7 +2772,7 @@ for k in range(8):
 B_MARB.cyl(172, 298, 10.5, zk + 3.6, zk + 4.0, 8); B_DOME.dome(172, 298, 9.5, zk + 4.0, n=8, m=4, squash=0.8); B_GOLD.cyl(172, 298, 0.6, zk + 5.3, zk + 6.4, 5, r_top=0.08)
 
 # Grand marché
-rect('Marche dalle', 332, 396, 400, MARCHE_Y1, zm - 3, zm + 0.15, M['pave'])
+rect('Marche dalle', 332, 396, 400, 468, zm - 3, zm + 0.15, M['pave'])
 for (px, py) in ((338, 400), (350, 400), (362, 400), (338, 410), (350, 410), (362, 410)): cyl('Halle colonne', px, py, .9, zm, zm + 4.5, 8, M['temple'])
 rect('Halle toit', 335.5, 397.5, 364.5, 412.5, zm + 4.5, zm + 5.1, M['toit']); B_MARB.prism(350, 405, 29, 15, zm + 5.1, 2.0, 0.0)
 rect('Four a pain', 383, 399, 396, 410, zm, zm + 2.6, M['bat']); cyl('Four a pain dome', 389.5, 404.5, 5.2, zm + 2.6, zm + 4.2, 12, M['toit'], r_top=1.2); cyl('Four a pain feu', 389.5, 411, 1.5, zm + 0.4, zm + 1.2, 8, M['feu'])
@@ -3536,7 +3468,7 @@ def etal_place(rect_, top_, exclus, pas=(9.5, 8.5)):
     return len(ETALS) - n0
 # 1. sur la grande place : autour de la fontaine, en dehors des quatre allées (le pont, l'escalier nord, l'escalier de l'est, le grand escalier)
 ex_ = ((OGX >= 334) & (OGX <= 366) & (OGY >= 396) & (OGY <= 414)) | ((OGX >= 381) & (OGY <= 413)) | (np.hypot(OGX - 366, OGY - 434) <= 7.0)   # la halle, le four, la fontaine
-n_grande = etal_place((332, 396, 400, MARCHE_Y1), zm + 0.15, ex_)
+n_grande = etal_place((332, 396, 400, 468), zm + 0.15, ex_)
 # 2. sur la petite place devant la serre, au bout du pont
 n_serre = etal_place(PSERRE, LV['pserre'] + 0.15, np.zeros(OCC.shape, bool))
 # 3. tout autour, là où il reste de la place : de la serre à la voie sacrée, du dessus du marché au cratère ; chaque étal tourné vers la rue la plus proche
@@ -3894,8 +3826,7 @@ if JARDINS_PARTOUT:
         # sol plat, pour éviter que les personnes qui montent tombent » → les paliers aussi : leurs côtés dans le prolongement des volées, et tout le tour des
         # paliers tournants (sauf le côté où arrivent les volées). Pas le pied ni le haut qui donnent sur le marché, le parvis, la terrasse ou le quartier.
         # Les côtés de chaque palier, en unités du plan : 'y0' / 'y1' = le bord où y est le plus petit / le plus grand ; 'x0' / 'x1' = pareil pour x.
-        GE_PALIERS_BALU = {'Palier 1': ('y0',), 'Palier 2': ('y0',), 'Haut de l escalier du bas': ('y0', 'x0'), 'La petite place': ('x0',),
-                           'La terrasse de la petite place': ('y0', 'x1'), 'Palier 4': ('y0', 'y1'),
+        GE_PALIERS_BALU = {'Palier 1': ('y0', 'y1'), 'Palier du canal': ('y0', 'y1', 'x0'), 'Palier 3': ('y0',), 'Palier 4': ('y0', 'y1'),
                            'Palier du cratere': ('y0', 'y1', 'x1'), 'Palier 6': ('y0', 'y1'), 'Haut du grand escalier': ('y0',),
                            'Haut de l escalier de l est': ('x1',), 'Palier est 1': ('x0', 'x1'), 'Palier est 2': ('x0', 'x1'),
                            'Tournant de l escalier de l est': ('y1', 'x0', 'x1'), 'Palier est 4': ('x0', 'x1')}
@@ -3934,7 +3865,6 @@ if JARDINS_PARTOUT:
                         elif c_ == 'y1': ge_balu(x0, y1 - 0.45, zz_, x1, y1 - 0.45, zz_)
                         elif c_ == 'x0': ge_balu(x0 + 0.45, y0, zz_, x0 + 0.45, y1, zz_)
                         else: ge_balu(x1 - 0.45, y0, zz_, x1 - 0.45, y1, zz_)
-            ge_balu(300.0, RT[0] + 0.45, GL[3] + 0.12, 344.5, RT[0] + 0.45, GL[3] + 0.12)      # la petite place, au bord de la rangée du bas (pas devant le haut de l'escalier du bas)
         print('balustrades des escaliers du palais :', len(GE_POSES), 'bouts poses ;', len(GE_SAUTES), 'enleves (visibles sur l image des combats) :',
               [(round(a_[0]), round(a_[1]), round(b_[0]), round(b_[1]), 'dans le cadre') for a_, b_, v_ in GE_SAUTES])
         # sous la place ronde du pont (le kiosque) : une colonnade en cercle et une poutre de marbre
@@ -4685,9 +4615,7 @@ if JARDINS_PARTOUT:
     # bas, de là où il y a l'eau, jusqu'en quasiment en haut… ça comblerait tout le mur. » Contre le mur nord de la terrasse ouest du temple (y = 518), au-dessus du
     # canal qui entre dans la grotte : un haut bâtiment étroit de cinq étages (6 m de large) qui part du quai et de l'eau, et une tour ronde à dôme, les pieds dans
     # le canal ; leur toit juste sous la terrasse (la tour ronde la dépasse un peu, avec son dôme).
-    # Puis Romain, 12 décembre, 13 h 07 : « l'horrible bâtiment que tu m'as fait sur le côté, là. Celui avec tous les étages. Ça, c'est pas possible, c'est
-    # moche, il faut l'enlever » → enlevée ; à sa place, au pied du mur, deux maisons l'une sur l'autre (« LES MAISONS DU QUAI »).
-    TOUR_EAU = False
+    TOUR_EAU = True
     if TOUR_EAU:
         # (mesuré sur l'image des combats : à l'est de x = 271, tout ce qui dépasse 19,25 m s'y voit, dans le coin en bas à droite ; d'abord une aile plus basse ;
         # puis Romain accepte que ce bord change : le bâtiment entier, de x = 252 à 283, monte jusqu'à 21,4 m)
@@ -4726,14 +4654,6 @@ if JARDINS_PARTOUT:
         fen_(rcx_ - rr_ * 0.82, rcy_ - rr_ * 0.57, -0.82, -0.57, -0.4, 1.4, 2.0)
         vu_t_ = [(x_, round(z_, 1)) for (x_, z_) in ((271.0, ztop_ + 1.4), (283.6, ztop_ + 1.4), (rcx_, zrt_ + 3.5)) for y_ in (506.0, 512.0, 517.0) if vu_combat(x_, y_, z_, 0.0)]
         print("la tour de l eau :", n_fen_, "fenetres ; vue sur l image des combats :", vu_t_)
-    if not TOUR_EAU and GRAND_ESCALIER:                                   # LES MAISONS DU QUAI : à la place de la tour de l'eau, deux maisons l'une sur l'autre
-        rect('Maison du quai 1', 265.0, 503.0, 284.5, 516.9, -0.8, 6.6, M['propre'], C_MAI)
-        maison_pente_('Maison du quai 1', 265.0, 284.5, 503.0, 0.6, 6.6, 279.0, toit_=False)
-        for (a0_, b0_, a1_, b1_) in ((265.0, 502.4, 284.5, 503.0), (264.4, 502.4, 265.0, 509.4), (284.5, 502.4, 285.1, 509.4)): B_MARB.rect(a0_, b0_, a1_, b1_, 6.9, 7.85)   # la terrasse
-        rect('Maison du quai 2', 268.0, 509.4, 284.5, 516.9, 6.6, 11.8, M['propre'], C_MAI)
-        maison_pente_('Maison du quai 2', 268.0, 284.5, 509.4, 6.9, 11.8, 276.0, toit_=False)
-        B_ARD.prism(276.25, 513.2, 18.4, 8.8, 12.1, 1.8, 0.0)      # (y < 517 : derrière, la salle des golems)
-        print('les maisons du quai : vues sur l image des combats ?', [(x_, z_) for x_ in (268.0, 276.0, 284.5) for z_ in (7.85, 12.1, 13.9) if vu_combat(x_, 509.4, z_, 0.0)])
     if ARCADES_MAISON101:                                                 # SOUS LA PETITE MAISON (à l'est de la voie sacrée) : un mur à arcades, sous son portique
         B_MARB.rect(441.6, 380.0, 447.5, 432.0, 4.3, 8.85)               # (vers 18 h : « au moins une arcade de plus, voire 2 » : jusqu'à y = 380)
         def sol101_(t): return h1(435.0, 432.0 - 52.0 * t)
@@ -5275,7 +5195,7 @@ NOMS = dict(b1='Belvedere', b2='Escalier du belvedere', w1="Chute d'eau", b4='Pl
             s1='Jardins du temple ouest', s2='Derriere le temple ouest', s3='Rive du temple', s4='Entree de la cour', s5='Derriere le temple est', s6='Quartier du temple', p4='Pilier allume',
             e2='Pilier est', e3='Sous la tour des guetteurs', e4='Arsenal', ne1='La grande horloge des golems', ne2='Atelier des golems', o2="Derriere l'observatoire", m2='Rive ouest',
             v2='Voie sacree bas', m4='Quai du marche', pk='Parc de la Lyre', ab='Auberge', fg='Forge et fonderie', mk='Grand marche', lb='Grand laboratoire')
-if GRAND_ESCALIER: NOMS.update(sE="Haut de l'escalier de l'est", sT="Tournant de l'escalier de l'est", s6="Pied de l'escalier de l'est", m4='Pied du grand escalier', gW='La petite place du grand escalier', k='Grand escalier, palier du cratere', gA='Haut du grand escalier')
+if GRAND_ESCALIER: NOMS.update(sE="Haut de l'escalier de l'est", sT="Tournant de l'escalier de l'est", s6="Pied de l'escalier de l'est", m4='Pied du grand escalier', gW='Grand escalier, palier du canal', k='Grand escalier, palier du cratere', gA='Haut du grand escalier')
 NOMS.update(sr='Bout du pont du marche', mN='Haut du marche', pR='Entree du passage de la roche', aS='A cote de la scene')
 GE_NOUVEAUX = (['gW', 'gA', 'sE', 'sT'] if GRAND_ESCALIER else []) + ['sr', 'mN', 'pR', 'aS']       # numérotés après les anciens (s3 enlevé le 11 décembre : les numéros après lui reculent d'un)
 for i, key in enumerate(sorted(k for k in SP if k not in GE_NOUVEAUX) + GE_NOUVEAUX):

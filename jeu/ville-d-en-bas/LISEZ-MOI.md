@@ -90,7 +90,23 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## La montée du temple en deux étages : la petite place au milieu, des maisons dans la pente ; la tour de l'eau enlevée (12 décembre, 13 h 07 → 13 h 53) — À LIRE EN PREMIER
+## Retour à la maquette d'avant la montée en deux étages ; à venir : reculer le palais et faire une vraie pente de montagne (12 décembre, 15 h 14 → 15 h 50) — À LIRE EN PREMIER
+- **Romain (15 h 14, avec son image de référence de la ville d'Elyra)** : **« ça ne fonctionne pas. La paroi est toujours trop haute. Moi, je veux vraiment un
+  truc naturel… La pierre, elle est jamais naturellement droite comme ça »** ; **« repartir sur la sauvegarde d'avant et vraiment élargir énormément pour faire
+  une pente beaucoup plus douce… avec un escalier qui monte le long et l'escalier dans la roche. Après, il y a plein de maisons »** ; **« tu recules énormément
+  le palais. Tu pousses tout, ça va créer une sorte d'énorme crevasse à combler… on repousse aussi la grotte qui est à sa droite… de pas mal de mètres »** ;
+  **« sur la montagne que tu vas créer en pente douce… tu fais monter un escalier, tu mets encore des jolis monuments… des petits kiosques… toujours dans
+  l'architecture de l'image de référence, c'est très important »** ; **« le palais d'Elyra, la grotte qui est à droite et aussi tout ce qui est à gauche, tu le
+  gardes, c'est juste que tu le repousses. Et après tu combles. Mais je veux vraiment que ça soit une pente naturelle de montagne. »**
+- **Fait** : la maquette revient à celle du 11 décembre, 20 h 19 (commit `e0f2448` : `maquette3d/`, `essais-peinture/codes/`) ; la montée en deux étages est
+  enlevée (sa planche reste pour mémoire).
+- **Proposé à Romain, en attente de son « go »** (planche `essais-peinture/Recul du palais - plan.png`) : reculer d'environ 25 m tout ce qui est au-dessus de
+  la falaise (le parvis et le palais, la grotte et la colline de droite avec le bassin, la cascade et la grande falaise, la terrasse est et son escalier, et
+  tout ce qui est derrière jusqu'au fond de la caverne) ; la caméra de l'image des combats recule avec, donc l'image ne change pas ; combler la crevasse par
+  une pente de montagne (environ 30°, sans paroi droite), un escalier qui monte le long et dans la roche, des maisons, des kiosques et de petits monuments
+  dans le style de l'image de référence. Question : le plateau de l'est (les quartiers à gauche, après l'escalier est) recule-t-il aussi ?
+
+## La montée du temple en deux étages : la petite place au milieu, des maisons dans la pente ; la tour de l'eau enlevée (12 décembre, 13 h 07 → 13 h 53) — REFUSÉ, ENLEVÉ (voir au-dessus)
 - **Romain (à la voix, après ses essais de peinture avec Nano Banana)** : **« la falaise, là où il y a l'escalier pour monter au temple, la falaise droite comme ça,
   il n'arrive pas à me faire un truc joli… c'est vraiment très moche »** ; **« que cet endroit soit plus large, qu'on puisse faire même un petit endroit
   intermédiaire, que ce soit une pente un peu plus douce… on pourra peut-être mettre des maisons »** ; **« l'horrible bâtiment que tu m'as fait sur le côté…

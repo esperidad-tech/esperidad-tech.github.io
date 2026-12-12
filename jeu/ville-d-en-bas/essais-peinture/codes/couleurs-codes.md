@@ -19,6 +19,7 @@
 | `#fffac8` | Le moulin | le moulin à eau du canal, sa roue |
 | `#800000` | L'horloge des deux roues | un bâtiment tout en largeur entre les deux ruisseaux, à colonnes et fenêtres cintrées, sa tour à grosse horloge dorée et à engrenages, une roue à eau sur chaque ruisseau, un escalier jusqu'à sa porte |
 | `#aaffc3` | La maison ronde aux arcades | à la place de l'ancien cratère : la maison ronde à dôme, posée sur une terrasse à alcôves au-dessus du marché |
+| `#ff1493` | La tour de l'eau | contre le mur de la terrasse ouest du temple, au-dessus du canal : un haut bâtiment à fenêtres et une tour ronde à dôme, les pieds dans l'eau |
 | `#808000` | La salle des cartes | la salle des cartes de la ville |
 | `#ffd8b1` | La serre | la grande serre vitrée |
 | `#000075` | L'amphithéâtre de la Lyre | les gradins, la scène, le mur du fond |
