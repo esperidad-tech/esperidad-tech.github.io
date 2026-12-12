@@ -90,7 +90,31 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## L'horloge des deux roues refaite ; le grand laboratoire élargi et refait ; les golems du Pisteur dans le hangar ; le sol en gris (11 décembre, 18 h 03 → 20 h 18) — À LIRE EN PREMIER
+## La montée du temple en deux étages : la petite place au milieu, des maisons dans la pente ; la tour de l'eau enlevée (12 décembre, 13 h 07 → 13 h 53) — À LIRE EN PREMIER
+- **Romain (à la voix, après ses essais de peinture avec Nano Banana)** : **« la falaise, là où il y a l'escalier pour monter au temple, la falaise droite comme ça,
+  il n'arrive pas à me faire un truc joli… c'est vraiment très moche »** ; **« que cet endroit soit plus large, qu'on puisse faire même un petit endroit
+  intermédiaire, que ce soit une pente un peu plus douce… on pourra peut-être mettre des maisons »** ; **« l'horrible bâtiment que tu m'as fait sur le côté…
+  celui avec tous les étages… il faut l'enlever »**. Il proposait de reculer le temple ; ça aurait changé l'image des combats (son bas, c'est le bord du parvis) et
+  déplacé la moitié de la ville. Proposition A (le temple et le parvis ne bougent pas, la place est prise au sud du marché et à la tour) : **« ok, vas-y, essaye la A »** (13 h 20).
+- **Fait (`build.py`, « LA MONTÉE EN DEUX MURS », « LES MAISONS DE LA PENTE », « LES MAISONS DU QUAI »)** :
+  - **Le marché finit à y = 458** (`MARCHE_Y1`, avant 468 : 2 m de moins) ; plus d'esplanade sous la colonnade.
+  - **Trois rangées au lieu d'un seul mur de 19 m** : **la rangée du bas** (y 458 → 470), du pied (au bout du marché, à l'est) vers l'ouest, 3 volées jusqu'à
+    **la petite place, à 10,4 m** (x 292 → 344,5, y 470 → 495) et sa terrasse (jusqu'à x 409, le long de la rangée du milieu) ; **la rangée du milieu** (y 483 → 495),
+    de la petite place vers l'est, 2 volées jusqu'au palier du cratère ; **la rangée du haut** (y 495 → 507) : comme avant, jusqu'au parvis dans l'axe du temple.
+    Les murs : 8 m sous la petite place, 11 m au-dessus (au lieu de 19 d'un coup).
+  - **Des maisons dans la pente** : deux sous les volées de la rangée du bas (leur porte sur le pont du marché), deux dans le mur du fond de la petite place (de
+    part et d'autre, la porte du hangar des golems reste libre), une sur le canal contre le mur ouest de la petite place (sa porte d'eau) ; façades, bandeau
+    d'étage, fenêtres, balcon, petit toit d'ardoise.
+  - **La tour de l'eau est enlevée** (`TOUR_EAU = False`) ; à sa place, au pied du mur de la terrasse ouest, **deux maisons du quai** l'une sur l'autre (jusqu'à 13,9 m).
+  - Les arrêts : **`m4` (le pied) au bout du marché (393, 453)**, **`gW` sur la petite place (316, 480)** (« La petite place du grand escalier »), `k` et `gA` comme avant.
+  - Sous le bord du parvis (caché), le terrain d'avant est remis tel quel (`terrain_bord_parvis.npz`) : sans lui, les murs du haut du grand escalier changeaient
+    tout en bas de l'image des combats.
+- **Vérifié** : règles des chemins (1 seul passage trop raide, connu ; 60 chemins d'entrée bons ; tous les arrêts sur du plat). **L'image des combats** : ne
+  change que le coin en bas à droite (le toit de la tour de l'eau n'y est plus ; on voit la terrasse ouest derrière) ; **nouvelle référence : `combat_apres54`**.
+- **Planche** : `essais-peinture/Montee du temple en deux etages petite place - vues.jpg` (avant / après, et quatre vues).
+- **En attente de Romain** : son avis (et ses essais Nano Banana sur ces nouvelles vues) ; les maisons que Nano Banana copie-colle (« on verra ensemble plus tard »).
+
+## L'horloge des deux roues refaite ; le grand laboratoire élargi et refait ; les golems du Pisteur dans le hangar ; le sol en gris (11 décembre, 18 h 03 → 20 h 18)
 - **Romain (à la voix)** :
   - **l'horloge** (17 h 52, puis son image « Creating_watermill_clock_building » à 18 h 03) : **« un clocher… pas du tout dans le bon style »** ; **« les moulins à eau,
     qu'il y en ait un sur la rivière de droite et un autre sur la rivière de gauche »** ; **« le bâtiment tout en largeur… là où il y a la porte »** ; **« le moulin…

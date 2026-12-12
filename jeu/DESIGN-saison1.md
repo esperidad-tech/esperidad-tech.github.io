@@ -10159,6 +10159,11 @@ lance tout de suite »]**
   sa porte vers la serre ; **dans le hangar, les neuf golems de Tripo du combat du Pisteur** (« tu t'étais trompé de modèle »), **les deux colosses de chaque
   côté de l'escalier et de plus en plus petits vers le fond** (70 golems : les nouveaux sont bien plus massifs) ; **le sol en gris** (« je veux pas que Nano
   Banana il prenne ça pour de l'herbe… c'est des rochers ») : seule la couleur du sol change dans l'image des combats.
+  **Puis (12 décembre, 13 h 07 – 13 h 53)** : « la falaise droite… où il y a l'escalier pour monter au temple… c'est vraiment très moche » → **la montée en deux
+  étages** (proposition A, « ok, vas-y, essaye la A ») : le temple et le parvis ne bougent pas (l'image des combats), le marché perd 2 m au sud ; au lieu d'un
+  seul mur de 19 m, la rangée du bas monte du bout du marché jusqu'à **une petite place à mi-hauteur (10,4 m)**, puis la rangée du milieu et celle du haut
+  comme avant ; **des maisons dans la pente** (sous l'escalier du bas, au fond de la petite place, une sur le canal) ; **la tour de l'eau enlevée** (« l'horrible
+  bâtiment… avec tous les étages »), deux maisons du quai à sa place. L'image des combats ne change que dans son coin en bas à droite (plus de toit de la tour).
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit

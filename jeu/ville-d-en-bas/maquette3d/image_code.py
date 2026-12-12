@@ -25,7 +25,6 @@ BATIMENTS = [
     ('Le moulin', ('Moulin',), '#fffac8', "le moulin à eau du canal, sa roue"),
     ("L'horloge des deux roues", ('L horloge des deux roues',), '#800000', "un bâtiment tout en largeur entre les deux ruisseaux, à colonnes et fenêtres cintrées, sa tour à grosse horloge dorée et à engrenages, une roue à eau sur chaque ruisseau, un escalier jusqu'à sa porte"),
     ('La maison ronde aux arcades', ('La maison ronde',), '#aaffc3', "à la place de l'ancien cratère : la maison ronde à dôme, posée sur une terrasse à alcôves au-dessus du marché"),
-    ("La tour de l'eau", ('La tour de l eau',), '#ff1493', "contre le mur de la terrasse ouest du temple, au-dessus du canal : un haut bâtiment à fenêtres et une tour ronde à dôme, les pieds dans l'eau"),
     ('La salle des cartes', ('Salle des cartes',), '#808000', "la salle des cartes de la ville"),
     ('La serre', ('Serre',), '#ffd8b1', "la grande serre vitrée"),
     ("L'amphithéâtre de la Lyre", ('Amphitheatre',), '#000075', "les gradins, la scène, le mur du fond"),
