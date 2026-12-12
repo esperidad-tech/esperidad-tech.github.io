@@ -90,7 +90,30 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## La montée du palais en terrasses, comme l'image de référence : recul de 20 m, palais baissé de 6 m, quatre terrasses à arcades et un grand escalier droit (12 décembre, 18 h 28 → 20 h 27) — À LIRE EN PREMIER
+## Le tour des terrasses : à gauche, le ravin remplacé par leur prolongement ; à droite, trois terrasses sur la gorge du canal, l'eau passe dessous (12 décembre, 21 h 03 → 21 h 43) — À LIRE EN PREMIER
+- **Romain (21 h 03)** : « fais en sorte que les terrasses, elles fassent le tour. Carrément le tour, et qu'elles aillent à droite et à gauche du temple. Et
+  pour le côté droit, c'est là où il y a l'eau. L'eau, elle pourrait passer sous les terrasses. » ; proposé (21 h 10) : à droite, remplacer la voûte de rocher
+  au-dessus du canal (l'entrée de la grotte) par des terrasses sur des arches, le canal dessous ; à gauche, remplir le ravin de roche, sans toucher aux
+  maisons ni aux chemins ; rien ne change sur l'image des combats → **« ouais, vas-y »** (21 h 23).
+- **À gauche** (`E_RECTS`, ajoutés à `T_RECTS`) : les terrasses se prolongent jusqu'à x 496 : E2 (à côté de la terrasse 2, au niveau de la 3 : un mur à arcades
+  au-dessus de la 2), E3 (la 3 prolongée), E4 (la 4 prolongée jusqu'au mur nord de la terrasse est, y 640). Vers l'est, un mur à arcades descend vers la
+  ville de l'est (pas de talus : il monterait sur le chemin e4 → s6) ; au nord et au sud, la roche monte. Jardins : un kiosque et des parterres violets sur
+  E2 + E3, une fontaine, des statues et des parterres jaunes sur E4, de petits arbres. Ce qui était dans le ravin (murets, fleurs, petits arbres) est enlevé
+  (`vider_`).
+- **À droite, côté de l'eau** (`WX`, `WZ`, `W_RECTS`) : trois terrasses descendent vers l'ouest depuis la terrasse ouest du temple (18,07 m) : W1 au niveau
+  du parvis (15,27 m), W2 (12,63 m), W3 (9,99 m), de y 607 à 655, au-dessus de la gorge du canal, là où était l'entrée de la grotte (la voûte de rocher, les
+  stalactites, le petit canal du bassin et sa chute sont enlevés à cet endroit ; plus au sud, le rocher de la grotte reste, avec le grand bassin). Le mur
+  nord et le mur ouest de la plus basse : trois étages d'arcades (grandes en bas, les pieds dans la gorge) ; **le canal passe dessous** et sort par les grandes
+  arches ; **l'eau du bassin passe sous W2 et W1 et tombe en cascade** par une arche du mur nord, dans le canal. D'un niveau à l'autre : une volée de 17
+  marches le long du mur, un palier en haut (la balustrade de la terrasse ouest est ouverte en haut de la première). Jardins : parterres (orange, jaune,
+  violet), fontaines, une statue, de petits arbres ; pas de kiosque (il dépasserait le parvis).
+- **Vérifié** : l'image des combats ne change pas (identique à la livraison de 20 h 27) ; les règles des chemins : comme avant (tout passe sauf y1 → y2).
+- **Pas fait / à voir** : derrière le temple, rien (la roche monte jusqu'à la paroi, comme Romain l'a demandé à 18 h 29) ; entre E4 et la terrasse est, un coin
+  de rocher reste (x 405–460, y 607–640, tout près du parvis : pas touché, par prudence pour l'image des combats) ; le mur nord des terrasses
+  de l'eau est très haut (22 m depuis le fond de la gorge) : à voir si Romain le trouve trop massif.
+- **Fichiers** : `essais-peinture/Le tour des terrasses.jpg` (la planche) ; `essais-peinture/codes/` ; la maquette (`.blend`, `.glb`).
+
+## La montée du palais en terrasses, comme l'image de référence : recul de 20 m, palais baissé de 6 m, quatre terrasses à arcades et un grand escalier droit (12 décembre, 18 h 28 → 20 h 27) — FAIT (voir au-dessus)
 - **Romain (18 h 28 – 18 h 41, à la voix, au retour de l'étape 1)** : 25 m, « peut-être un peu trop reculé » → **20 m** ; **baisser le palais** (« ouais » à 6 m) ;
   « je veux pas qu'on ait l'impression que le palais soit posé sur un carré en hauteur », « pas de mur droit », « derrière le palais… ça continue de monter
   vers la roche du mur », à gauche et à droite « une descente douce de montagne », la grotte « plus loin… pas collée au palais » ; puis, sur son image de

@@ -5449,6 +5449,12 @@ if RECUL_PALAIS:
         ya_, yb_ = T_Y[k_], T_Y[k_ + 1]
         if ya_ < 526.0 < yb_: T_RECTS += [(t_xw(k_), ya_, 404.0, 526.0, k_), (t_xw(k_), 526.0, 460.0, yb_, k_)]
         else: T_RECTS.append((t_xw(k_), ya_, t_xe(ya_ + 0.5), yb_, k_))
+    # LE TOUR, À GAUCHE (Romain, 12 décembre, 21 h 03 : « fais en sorte que les terrasses, elles fassent le tour… à droite et à gauche du temple » ; 21 h 23 :
+    # « ouais, vas-y ») : le ravin de roche entre les terrasses et la ville de l'est est remplacé par leur prolongement, jusqu'à x 496 : au niveau de la terrasse 3
+    # (E2, E3 : à côté de la 2, plus haute qu'elle ; à côté de la 3, de plain-pied) et de la terrasse 4 (E4, jusqu'au mur nord de la terrasse est, y 640).
+    # Vers l'est, un mur à arcades descend vers la ville de l'est ; au nord et au sud, la roche monte.
+    E_RECTS = [(462.0, 526.0, 496.0, 543.0, 3), (460.0, 543.0, 496.0, 575.0, 3), (460.0, 575.0, 496.0, 640.0, 4)]
+    T_RECTS += E_RECTS
     def t_niveau(x, y):
         """le niveau du dessus (m) en (x, y) : une terrasse (TZ[k]) ou l'escalier ; None ailleurs"""
         if TX0 <= x <= TX1:
@@ -5460,18 +5466,19 @@ if RECUL_PALAIS:
         return None
     # le terrain sous les terrasses (35 cm sous leur dessus) ; autour, la montagne colle à leurs bords : au plus 0,2 m plus bas par unité (une pente de 45°),
     # au plus 0,6 m plus haut (la roche qui les borde) ; à l'ouest, pas plus loin que la rive du canal (x 262)
-    qx_, qy_, qz_ = [], [], []
+    qx_, qy_, qz_, qe_ = [], [], [], []
     for (x0_, y0_, x1_, y1_, k_) in T_RECTS:
         for x_ in np.arange(x0_, x1_ + 1e-6, 1.0):
             for y_q in np.arange(y0_, y1_ + 1e-6, 1.0):
-                h_q = t_niveau(x_, y_q); qx_.append(x_); qy_.append(y_q); qz_.append((TZ[k_] if h_q is None else h_q) - 0.35)
+                h_q = t_niveau(x_, y_q); qx_.append(x_); qy_.append(y_q); qz_.append((TZ[k_] if h_q is None else h_q) - 0.35); qe_.append(x0_ >= 460.0)
     for (ya_, yb_, za_, zb_) in T_VOL[:1]:                                       # (le bas de la première volée, dans le marché)
         for x_ in np.arange(TX0, TX1 + 1e-6, 1.0):
-            for y_q in np.arange(ya_, 466.0, 1.0): qx_.append(x_); qy_.append(y_q); qz_.append(za_ + (zb_ - za_) * (y_q - ya_) / MT_VOL - 0.35)
-    QX_, QY_, QZ_ = np.array(qx_), np.array(qy_), np.array(qz_); arb_ = cKDTree(np.stack([QX_, QY_], 1))
-    zone_ = (GXn_ > 262) & (GXn_ < 492) & (GYn_ > 440) & (GYn_ < 660)
+            for y_q in np.arange(ya_, 466.0, 1.0): qx_.append(x_); qy_.append(y_q); qz_.append(za_ + (zb_ - za_) * (y_q - ya_) / MT_VOL - 0.35); qe_.append(False)
+    QX_, QY_, QZ_, QE_ = np.array(qx_), np.array(qy_), np.array(qz_), np.array(qe_); arb_ = cKDTree(np.stack([QX_, QY_], 1))
+    zone_ = (GXn_ > 262) & (GXn_ < 512) & (GYn_ > 440) & (GYn_ < 660)
     dq_, iq_ = arb_.query(np.stack([GXn_[zone_], GYn_[zone_]], 1)); h_ = QZ_[iq_]; e_ = np.maximum(dq_ - 0.75, 0.0)
-    ancien_ = zt_[zone_]; nouv_ = np.where(dq_ <= 0.75, h_, np.clip(ancien_, np.where(ancien_ > -0.5, h_ - 0.2 * e_, -99.0), h_ + 0.6 * e_))      # (le lit du canal ne monte pas)
+    bas_e_ = np.where((ancien_ := zt_[zone_]) > -0.5, np.where(QE_[iq_], -99.0, h_ - 0.2 * e_), -99.0)       # (à l'est du tour : un mur, pas de talus qui monterait sur la ville)
+    nouv_ = np.where(dq_ <= 0.75, h_, np.clip(ancien_, bas_e_, h_ + 0.6 * e_))      # (le lit du canal ne monte pas)
     loin_ = (dq_ > 0.75) & ~((GYn_[zone_] >= np.interp(GXn_[zone_], _RB_X, _RB_N)) & (GYn_[zone_] <= np.interp(GXn_[zone_], _RB_X, _RB_S) + RECUL))
     zt_[zone_] = np.where(loin_, ancien_, nouv_)                                  # (hors de la bande : rien ne change, sauf sous les terrasses)
     # DERRIÈRE LE PALAIS (Romain, 18 h 29 : « derrière le palais, il y ait pas de descente… ça continue de monter vers la roche du mur ») : le creux entre l'arrière
@@ -5580,6 +5587,7 @@ if RECUL_PALAIS:
         k_ = next(k_ for (x0_, y0_, x1_, y1_, k_) in T_RECTS if y0_ == 526.0)
         B_TMUR.rect(404.0, 524.0, 462.0, 526.0, min(sol_terrain(x_, 523.0) for x_ in range(404, 463, 4)) - 0.5, TZ[k_])
     for (x0_, y0_, x1_, y1_, k_) in T_RECTS:                                     # les murs des côtés (ouest, est)
+        if (x0_, y0_, x1_, y1_, k_) in E_RECTS: continue
         for xs_, xm_ in ((x0_ - 2.0, x0_), (x1_, x1_ + 2.0)):
             bas_ = min(min(sol_terrain(xs_ - 1.0, y_q), sol_terrain(xs_ - 6.0, y_q)) if xs_ < x0_ else sol_terrain(xm_ + 1.0, y_q) for y_q in np.arange(y0_, y1_ + 0.1, 2.0))
             if bas_ < TZ[k_] - 0.4: B_TMUR.rect(xs_, y0_ - 1.0, xm_, y1_ + 1.0, bas_ - 0.5, TZ[k_])
@@ -5611,7 +5619,7 @@ if RECUL_PALAIS:
     # des rangs d'arcades comme sur les murs de devant (des arches de 3 m, la dernière juste sous la terrasse), au lieu d'un mur nu
     n_arc_c_ = 0
     for (x0_, y0_, x1_, y1_, k_) in T_RECTS:
-        if k_ == 0: continue
+        if k_ == 0 or (x0_, y0_, x1_, y1_, k_) in E_RECTS or x1_ == 460.0: continue
         faces_ = [(x1_ + 2.0, y0_ - 1.0, x1_ + 2.0, y1_ + 1.0, 1.0, 0.0, 3.0)]
         if k_ < 2: faces_.append((x0_ - 2.0, y1_ + 1.0, x0_ - 2.0, y0_ - 1.0, -1.0, 0.0, -3.0))
         if y0_ == 526.0: faces_.append((404.0, 524.0, 462.0, 524.0, 0.0, -1.0, None))
@@ -5653,12 +5661,13 @@ if RECUL_PALAIS:
         else: t_balu(TXW + 0.45, yb_, z_, TX0 - 0.5, yb_, z_, fleurs=c_v)
         t_balu(TX1 + 0.5, yb_, z_, xe_ - 0.45, yb_, z_, fleurs=c_v)
     for (x0_, y0_, x1_, y1_, k_) in T_RECTS:
-        if k_ == 0: continue
+        if k_ == 0 or (x0_, y0_, x1_, y1_, k_) in E_RECTS: continue
         z_ = TZ[k_] + 0.12
         t_balu(x0_ + 0.45, y0_ + 0.45, z_, x0_ + 0.45, y1_ - 0.45, z_)
+        if y0_ == 526.0: t_balu(404.5, 526.45, z_, x1_ - 0.45, 526.45, z_)
+        if x1_ == 460.0: continue                                                 # (à l'est : le tour continue)
         if not (y1_ >= T_Y[5] - 0.5 and x1_ > 404.5) and x1_ < 461: t_balu(x1_ - 0.45, y0_ + 0.45, z_, x1_ - 0.45, y1_ - 0.45, z_)
         elif x1_ > 404.5: t_balu(x1_ - 0.45, y0_ + 0.45, z_, x1_ - 0.45, y1_ - 0.45, z_)
-        if y0_ == 526.0: t_balu(404.5, 526.45, z_, x1_ - 0.45, 526.45, z_)
     # le portail : l'arche de pierre, et autour un portail de marbre (deux pilastres, un fronton) qui monte un peu au-dessus de la terrasse 1
     porte_hangar_(HG_XP, HG_YP, HG_ZP, None)
     for sg_ in (-1, 1): B_MARB.box(HG_XP + sg_ * (HG_R + 3.6), T_Y[1] - 1.6, 2.0, 1.4, HG_ZP, TZ[1] + 1.3)
@@ -5788,6 +5797,131 @@ if RECUL_PALAIS:
     # le haut : de petites colonnes dorées aux deux côtés de l'arrivée sur le parvis
     print('les terrasses du palais : niveaux', [round(z_, 2) for z_ in TZ], '; murs en y', [round(y_, 1) for y_ in T_Y], ';', n_p_, 'parterres,', n_k_, 'kiosques,',
           n_f_, 'fontaines,', n_a_, 'petits arbres ;', n_arc_t_, 'arches ;', nb_, 'bouts de balustrade ; le plus haut toit :', round(haut_max_, 2), 'm (le parvis :', round(TZ_HAUT, 2), ')')
+    # ---------- LE TOUR DES TERRASSES (Romain, 21 h 03 – 21 h 23) : à gauche (E2, E3, E4, plus haut) et à droite, côté de l'eau (W1, W2, W3) ----------
+    def coul_(nom_c): return next(i_ for i_, b_ in enumerate(B_TFL) if b_.name.endswith(nom_c))
+    def vider_(rects, faces_de=(), z_min=-99.0, z_max=99.0):
+        """enlève ce qui était là (plantes, murets, balustrades, rochers de la grotte…) : chaque morceau dont le milieu est dans un des rectangles ; pour les
+        grands objets de faces_de (la voûte de la grotte, le canal du bassin), les faces dont le milieu y est"""
+        n_ = 0
+        for ob_ in list(bpy.data.objects):
+            if ob_.type != 'MESH' or ob_.name in ('Terrain', 'Voute', 'Grand canal') or ob_.name.startswith(('Terrasse ouest', 'Terrasse est', 'Montee du palais')): continue
+            if any(c_.name.startswith(('07', '08')) for c_ in ob_.users_collection): continue
+            me_o = ob_.data; nv_o = len(me_o.vertices)
+            if not nv_o: continue
+            co_o = np.empty(nv_o * 3); me_o.vertices.foreach_get('co', co_o); co_o = co_o.reshape(-1, 3)
+            M_o = np.array(ob_.matrix_world); co_o = co_o @ M_o[:3, :3].T + M_o[:3, 3]; px_o = co_o[:, 0] / SX + CX; py_o = CY - co_o[:, 1] / SX
+            if not any(((px_o > r_[0] - 2) & (px_o < r_[2] + 2) & (py_o > r_[1] - 2) & (py_o < r_[3] + 2)).any() for r_ in rects): continue
+            bm_o = bmesh.new(); bm_o.from_mesh(me_o); bm_o.verts.ensure_lookup_table()
+            if ob_.name in faces_de:
+                sup_o = [f_ for f_ in bm_o.faces if any(r_[0] <= px_o[[v_.index for v_ in f_.verts]].mean() <= r_[2] and r_[1] <= py_o[[v_.index for v_ in f_.verts]].mean() <= r_[3] for r_ in rects)]
+                bmesh.ops.delete(bm_o, geom=sup_o, context='FACES'); n_ += len(sup_o)
+            else:
+                ed_o = np.array([[e_.verts[0].index, e_.verts[1].index] for e_ in bm_o.edges], dtype=np.int64).reshape(-1, 2)
+                nc_o, lab_o = connected_components(coo_matrix((np.ones(len(ed_o)), (ed_o[:, 0], ed_o[:, 1])), shape=(nv_o, nv_o)), directed=False)
+                cx_o = np.zeros(nc_o); cy_o = np.zeros(nc_o); cz_o = np.zeros(nc_o); nn_o = np.bincount(lab_o, minlength=nc_o).astype(float)
+                np.add.at(cx_o, lab_o, px_o); np.add.at(cy_o, lab_o, py_o); np.add.at(cz_o, lab_o, co_o[:, 2]); cx_o /= nn_o; cy_o /= nn_o; cz_o /= nn_o
+                sup_c = np.zeros(nc_o, bool)
+                for r_ in rects: sup_c |= (cx_o >= r_[0]) & (cx_o <= r_[2]) & (cy_o >= r_[1]) & (cy_o <= r_[3]) & (cz_o >= z_min) & (cz_o <= z_max)
+                if not sup_c.any(): bm_o.free(); continue
+                bmesh.ops.delete(bm_o, geom=[bm_o.verts[i_] for i_ in np.nonzero(sup_c[lab_o])[0]], context='VERTS'); n_ += int(sup_c.sum())
+            bm_o.to_mesh(me_o); bm_o.free(); me_o.update()
+        return n_
+    def balu_bord_(xa, ya, xb, yb, z, c=None):
+        t_balu(xa, ya, z + 0.12, xb, yb, z + 0.12, fleurs=c)
+    # 1. À GAUCHE : E2 + E3 (au niveau de la terrasse 3), E4 (au niveau de la terrasse 4)
+    n_v_e = vider_([(r_[0], r_[1], r_[2], min(r_[3], 637.0)) for r_ in E_RECTS], z_min=-5.0)
+    B_TMUR.rect(460.0, 524.0, 462.0, 543.0, TZ[2] - 0.3, TZ[3])                          # le mur entre la terrasse 2 (plus bas) et E2, face à l'ouest
+    ARC_H = TZ[3] - TZ[2] - 0.25; ARC_REF = TZ[2]
+    n_arc_e = mur_arcades(460.0, 543.0, 460.0, 524.0, -1, 0, lambda t: TZ[3] - 0.02, lambda t: TZ[2], baie=8.0, k_max=0)
+    B_TMUR.rect(460.0, 574.0, 498.0, 576.0, TZ[3] - 0.3, TZ[4])                          # le mur de devant de E4 (dans le prolongement du mur 4)
+    ARC_H = TZ[4] - TZ[3] - 0.25; ARC_REF = TZ[3]
+    n_arc_e += mur_arcades(462.0, 574.0, 498.0, 574.0, 0, -1, lambda t: TZ[4] - 0.02, lambda t: TZ[3], baie=8.0, k_max=0)
+    for (x0_, y0_, x1_, y1_, k_) in E_RECTS:                                             # vers l'est : un mur à arcades jusqu'au sol de la ville de l'est
+        segs_ = []
+        for ya_s in np.arange(y0_, y1_ - 0.1, 8.0):
+            yb_s = min(ya_s + 8.0, y1_); b_s = min(sol_terrain(x1_ + 3.0, y_q) for y_q in np.linspace(ya_s, yb_s, 4)); segs_.append((ya_s, yb_s, b_s))
+        for (ya_s, yb_s, b_s) in segs_:
+            if b_s < TZ[k_] - 0.4: B_TMUR.rect(x1_, ya_s - (1.0 if ya_s == y0_ else 0.0), x1_ + 2.0, yb_s + (1.0 if yb_s == y1_ else 0.0), b_s - 0.5, TZ[k_])
+            if b_s < TZ[k_] - 1.0: balu_bord_(x1_ - 0.45, ya_s + (0.45 if ya_s == y0_ else 0.0), x1_ - 0.45, yb_s - (0.45 if yb_s == y1_ else 0.0), TZ[k_])
+        b_min = min(b_s for (_, _, b_s) in segs_)
+        if TZ[k_] - b_min >= 2.0:
+            ARC_H = 3.0; ARC_REF = TZ[k_] - 0.3 - ARC_H * math.ceil((TZ[k_] - 0.3 - b_min) / ARC_H)
+            n_arc_e += mur_arcades(x1_ + 2.0, y0_, x1_ + 2.0, y1_, 1, 0, lambda t, k_=k_: TZ[k_] - 0.02, lambda t, x1_=x1_, y0_=y0_, y1_=y1_: sol_terrain(x1_ + 3.0, y0_ + (y1_ - y0_) * t), baie=8.0)
+    balu_bord_(462.45, 526.45, 462.45, 542.55, TZ[3], coul_('violet'))                  # au bord de E2, au-dessus de la terrasse 2
+    balu_bord_(460.5, 575.45, 495.55, 575.45, TZ[4], coul_('jaune'))                     # au bord de E4, au-dessus de E3
+    z = TZ[3]                                                                          # les jardins de E2 + E3 : un kiosque, des parterres violets, des arbres, des bancs
+    haut_max_ = max(haut_max_, kiosque_(479.0, 551.0, z))
+    for (a_, b_, c_q, d_) in ((465.0, 529.0, 475.0, 538.0), (483.0, 529.0, 493.0, 538.0), (465.0, 563.0, 475.0, 572.0), (483.0, 563.0, 493.0, 572.0)):
+        parterre_(a_, b_, c_q, d_, z, coul_('violet')); n_p_ += 1
+    for (x_, y_q) in ((465.5, 551.0), (492.5, 551.0), (479.0, 541.0)): arbre_(x_, y_q, z); n_a_ += 1
+    z = TZ[4]                                                                          # les jardins de E4 : une fontaine, des parterres jaunes, des statues, des arbres
+    fontaine_(478.0, 612.0, z); n_f_ += 1
+    for (a_, b_, c_q, d_) in ((464.0, 580.0, 476.0, 590.0), (481.0, 580.0, 493.0, 590.0), (464.0, 597.0, 474.0, 605.0), (482.0, 597.0, 492.0, 605.0),
+                              (464.0, 622.0, 474.0, 634.0), (482.0, 622.0, 492.0, 634.0)):
+        parterre_(a_, b_, c_q, d_, z, coul_('jaune')); n_p_ += 1
+    for (x_, y_q) in ((469.0, 614.0), (487.0, 614.0)): statue_(x_, y_q, z)
+    for (x_, y_q) in ((478.0, 600.0), (478.0, 626.0), (466.0, 594.0), (490.0, 594.0)): arbre_(x_, y_q, z); n_a_ += 1
+    # 2. À DROITE, CÔTÉ DE L'EAU : W1, W2, W3, qui descendent vers l'ouest depuis la terrasse ouest du temple (18,07 m), au-dessus de la gorge du canal (là où
+    # était l'entrée de la grotte) ; le canal passe dessous et sort par les grandes arches du mur nord ; l'eau du grand bassin passe sous W2 et W1 et tombe en
+    # cascade par une arche du mur nord, dans le canal. Les marches : une volée de 17 marches de chaque terrasse à la suivante, le long de son mur.
+    WX = [250.0, 234.0, 212.0, 196.0]; WZ = [18.07, TZ[5], TZ[4], TZ[3]]; WY0, WY1 = 607.0, 655.0
+    W_RECTS = [(WX[k_ + 1], WY0, WX[k_], WY1, k_ + 1) for k_ in range(3)]
+    n_v_w = vider_([(WX[3] - 1.0, WY0 - 1.0, WX[0] - 0.4, WY1)], faces_de=('Grotte : la voute (le dessus de la colline)', 'Le grand bassin d Elyra : le canal'))
+    def sol_w(x, y): return sol_terrain(x, y)
+    for (x0_, y0_, x1_, y1_, k_) in W_RECTS:
+        z_ = WZ[k_]; B_TW.rect(x0_, y0_, x1_, y1_, z_ - 0.3, z_)
+        B_TMUR.rect(x0_ - 2.0, y0_ - 2.0, x1_, y0_, min(sol_w(x_, y0_ - 3.0) for x_ in np.arange(x0_ - 2.0, x1_ + 0.1, 2.0)) - 0.5, z_)       # le mur nord (sur la gorge)
+        B_TMUR.rect(x0_ - 2.0, y0_ - 2.0, x0_, y1_ + 2.0, min(sol_w(x0_ - 3.0, y_q) for y_q in np.arange(y0_, y1_ + 0.1, 4.0)) - 0.5, z_)   # le mur ouest
+        if not (k_ == 2):                                                              # le mur sud (contre le rocher de la grotte) ; sous W2 : l'eau du bassin entre
+            B_TMUR.rect(x0_ - 2.0, y1_, x1_, y1_ + 2.0, -7.5, z_)
+        else:
+            B_TMUR.rect(x0_ - 2.0, y1_, x1_, y1_ + 2.0, 12.25, z_); B_TMUR.rect(x0_ - 2.0, y1_, x0_ + 1.0, y1_ + 2.0, -7.5, 12.25); B_TMUR.rect(x1_ - 2.0, y1_, x1_, y1_ + 2.0, -7.5, 12.25)
+        # les arcades du mur nord : trois étages (grandes en bas, les pieds dans la gorge, puis moyennes, puis petites)
+        zb_w = min(sol_w(x_, y0_ - 4.0) for x_ in np.arange(x0_, x1_ + 0.1, 2.0)) + 0.2; H_w = z_ - zb_w
+        for (r0_, r1_, bb_) in ((zb_w, zb_w + H_w * 0.45, 14.0), (zb_w + H_w * 0.45, zb_w + H_w * 0.78, 10.0), (zb_w + H_w * 0.78, z_, 7.0)):
+            ARC_REF, ARC_H = r0_, r1_ - r0_ - 0.25
+            n_arc_e += mur_arcades(x0_ - 2.0, y0_ - 2.0, x1_, y0_ - 2.0, 0, -1, lambda t, r1_=r1_: r1_ - 0.02, lambda t, r0_=r0_: r0_, baie=bb_, k_max=0)
+        # le mur ouest : la plus basse (W3) domine la gorge : trois étages aussi ; les autres : un rang, au-dessus de la terrasse suivante
+        if k_ == 3:
+            zb_w = min(sol_w(x0_ - 4.0, y_q) for y_q in np.arange(y0_, y1_ + 0.1, 2.0)) + 0.2; H_w = z_ - zb_w
+            etages_ = ((zb_w, zb_w + H_w * 0.45, 14.0), (zb_w + H_w * 0.45, zb_w + H_w * 0.78, 10.0), (zb_w + H_w * 0.78, z_, 7.0))
+        else: etages_ = ((WZ[k_ + 1], z_, 8.0),)
+        for (r0_, r1_, bb_) in etages_:
+            ARC_REF, ARC_H = r0_, r1_ - r0_ - 0.25
+            n_arc_e += mur_arcades(x0_ - 2.0, y1_ + 2.0, x0_ - 2.0, y0_ - 2.0, -1, 0, lambda t, r1_=r1_: r1_ - 0.02, lambda t, r0_=r0_: r0_, baie=bb_, k_max=0)
+    # les volées : de chaque niveau au suivant, sur la terrasse du bas, le long du mur de celle du haut (x de X - 6 à X) ; en haut, un palier collé au niveau d'en haut
+    for k_ in range(3):
+        xs1 = WX[k_]; xs0 = xs1 - 6.0; zh = WZ[k_]; zl = WZ[k_ + 1]; n_m = 17; ya_v = WY1 - 3.5 - 16 * GE_T; yb_v = WY1 - 3.5
+        B_TW.rect(xs0, yb_v, xs1, WY1 - 0.5, zl - 0.3, zh)                                      # le palier du haut
+        for i_ in range(1, n_m):
+            zm_ = zh - (zh - zl) / n_m * i_; B_TW.rect(xs0, yb_v - i_ * GE_T, xs1, yb_v - (i_ - 1) * GE_T, zl - 0.3, zm_)
+        t_balu(xs0 + 0.45, ya_v, zl + 0.12, xs0 + 0.45, yb_v, zh + 0.12, crist=(True, False))   # la balustrade du côté du vide
+        balu_bord_(xs0 + 0.45, yb_v, xs0 + 0.45, WY1 - 0.95, zh)
+    # les balustrades des bords (nord, ouest, sud), avec des vasques ; la terrasse ouest du temple : ouverte en haut de la première volée
+    vider_([(248.5, WY1 - 4.5, 252.5, WY1 + 0.5)], z_min=17.0)
+    for (x0_, y0_, x1_, y1_, k_) in W_RECTS:
+        z_ = WZ[k_]; c_w = coul_(('orange', 'jaune', 'violet')[k_ - 1])
+        balu_bord_(x0_ + 0.45, y0_ + 0.45, x1_ - 0.45, y0_ + 0.45, z_, c_w)
+        balu_bord_(x0_ + 0.45, y0_ + 0.45, x0_ + 0.45, (y1_ - 4.0) if k_ < 3 else y1_ - 0.45, z_, c_w)
+        balu_bord_(x0_ + 0.45, y1_ - 0.45, x1_ - 6.45, y1_ - 0.45, z_)
+        # les jardins : des parterres, une fontaine ou des statues, des arbres, des bancs (pas de kiosque : ils dépasseraient le parvis)
+        xa_j, xb_j = x0_ + 2.0, x1_ - 8.0
+        parterre_(xa_j, y0_ + 3.0, xb_j, y0_ + 13.0, z_, c_w); parterre_(xa_j, y1_ - 13.0, xb_j, y1_ - 4.0, z_, c_w); n_p_ += 2
+        xm_j = (xa_j + xb_j) / 2
+        if xb_j - xa_j >= 9.0: fontaine_(xm_j, (y0_ + y1_) / 2, z_, R=3.5); n_f_ += 1
+        else: statue_(xm_j, (y0_ + y1_) / 2, z_)
+        for y_q in (y0_ + 16.5, y1_ - 16.5): arbre_(xa_j + 0.5, y_q, z_); arbre_(xb_j - 0.5, y_q, z_); n_a_ += 2
+    B_TMUR.rect(WX[0], WY0 - 2.0, WX[0] + 2.0, 618.0, min(sol_w(WX[0] + 1.0, y_q) for y_q in np.arange(WY0, 618.1, 2.0)) - 0.5, WZ[1])   # le coin de W1 sur la gorge
+    balu_bord_(WX[0] - 0.45, WY0 + 0.45, WX[0] - 0.45, 617.5, WZ[1])
+    # la cascade : l'eau du bassin, passée sous les terrasses, tombe d'une arche du mur nord de W1 dans le canal
+    xc0, xc1 = 242.0, 249.0; zc_h = 12.0
+    B_NICHE.box((xc0 + xc1) / 2, WY0 - 2.3, xc1 - xc0 + 0.6, 0.3, zc_h - 0.2, zc_h + 1.4)
+    B_MARB.rect(xc0 - 0.6, WY0 - 3.6, xc1 + 0.6, WY0 - 2.0, zc_h - 0.35, zc_h - 0.1)
+    B_EAU.rect(xc0, WY0 - 3.5, xc1, WY0 - 2.0, zc_h - 0.15, zc_h)
+    B_EAU.rect(xc0 + 0.2, WY0 - 3.9, xc1 - 0.2, WY0 - 3.5, -6.45, zc_h - 0.05)
+    ARC_REF, ARC_H = ARC_AV_
+    print('le tour des terrasses : a gauche', len(E_RECTS), 'terrasses (', n_v_e, 'morceaux enleves ) ; a droite 3 terrasses sur la gorge (', n_v_w,
+          'morceaux enleves ) ;', n_arc_e, 'arches')
     for b_ in (B_TW, B_TMUR, B_MARB, B_NICHE, B_BUIS, B_BCRI, B_DOME, B_GOLD, B_PARB, B_JTRO, B_EAU) + tuple(B_TFL): b_.flush()
     B_MARB, B_NICHE, B_BUIS, B_TFL, B_BCRI, B_DOME, B_GOLD, B_PARB, B_JTRO, B_EAU, vu_combat = B_AV_
     # les arrêts de la montée : le pied (sur le marché, ne bouge pas), les deux grands paliers du milieu, le haut (au bord du parvis, reculé avec lui)

@@ -10186,6 +10186,11 @@ lance tout de suite »]**
   traversent la bande sont dessinés dans le plan d'après (ils ne penchent plus). **Toutes les règles des chemins passent** (sauf l'escalier du temple, connu).
   Image des combats : la même que l'étape 1 (le bas et le coin droit changent, déjà acceptés). **Pas fait, à voir avec lui** : la grotte plus loin (sa
   cascade est sur l'image des combats), des descentes vraiment douces sur les côtés, des maisons sur les flancs.
+  **Puis (21 h 03 – 21 h 23, « ouais, vas-y »)** : **les terrasses font le tour** : à gauche, le ravin de roche est remplacé par leur prolongement jusqu'à
+  la ville de l'est (aux niveaux des terrasses 3 et 4 ; un kiosque, une fontaine, des parterres ; un mur à arcades vers l'est) ; à droite, côté de l'eau,
+  **trois terrasses descendent vers l'ouest au-dessus de la gorge du canal**, là où était l'entrée de la grotte : trois étages d'arcades, **le canal passe
+  dessous**, **l'eau du bassin passe sous les terrasses et tombe en cascade** par une arche dans le canal ; le rocher de la grotte et le bassin restent plus au
+  sud. Derrière le temple : la roche, comme demandé. L'image des combats ne change pas ; les règles des chemins passent (→ 21 h 43).
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit
