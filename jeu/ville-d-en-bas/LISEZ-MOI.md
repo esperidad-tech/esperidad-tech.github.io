@@ -90,7 +90,44 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Le recul du palais, étape 1 : le sud recule de 25 m, la crevasse devient une montagne, une montée en lacets ; la porte du hangar dans un éperon (12 décembre, 17 h 03 → 18 h 19) — À LIRE EN PREMIER
+## La montée du palais en terrasses, comme l'image de référence : recul de 20 m, palais baissé de 6 m, quatre terrasses à arcades et un grand escalier droit (12 décembre, 18 h 28 → 20 h 27) — À LIRE EN PREMIER
+- **Romain (18 h 28 – 18 h 41, à la voix, au retour de l'étape 1)** : 25 m, « peut-être un peu trop reculé » → **20 m** ; **baisser le palais** (« ouais » à 6 m) ;
+  « je veux pas qu'on ait l'impression que le palais soit posé sur un carré en hauteur », « pas de mur droit », « derrière le palais… ça continue de monter
+  vers la roche du mur », à gauche et à droite « une descente douce de montagne », la grotte « plus loin… pas collée au palais » ; puis, sur son image de
+  référence de la ville d'Elyra : **« des grands espaliers balconnés, avec des grandes terrasses, et un escalier un peu droit »**, « sur le côté… des sortes
+  d'aqueducs… où les gens marchent dessus » ; **« Vas-y, lance tout ça… bien dense… tu respectes bien toutes les règles… des jolis jardins, des kiosques, des
+  trucs jolis sur les balcons, avec les aqueducs sur le côté »**.
+- **Le recul** : `RECUL` = 100 unités (20 m) ; **`BAISSE` = 6 m** : tout ce qui recule descend aussi, dans la même proportion (au sud de la bande : 6 m, dans
+  la bande : de 0 à 6 m) ; la caméra de l'image des combats recule et descend avec le parvis.
+- **La montée en terrasses** (« LES TERRASSES DU PALAIS ET LE GRAND ESCALIER », après le recul) : du marché (2,1 m) au parvis (15,3 m), **quatre terrasses**
+  de 6,4 m de profondeur, 2,6 m l'une au-dessus de l'autre ; devant chacune, un mur de marbre à arcades aveugles et une balustrade (avec des vasques fleuries
+  sur un pilier sur deux) ; au milieu, dans l'axe du temple, **un grand escalier droit** de cinq volées de 17 marches (15,4 cm sur 30 cm, 27°), des paliers
+  de 1,6 m. Sur chaque terrasse : une rangée de grands parterres à bordure de marbre (**une couleur de fleurs par terrasse** : rose, rouge, violet, jaune),
+  une deuxième rangée de parterres plus petits, des **kiosques ronds à coupole** (terrasses 1 à 3 ; pas sur la 4ᵉ : aucun toit ne dépasse le parvis, le plus
+  haut est à 14,7 m), des fontaines, des statues dorées, de petits arbres en bac, des bancs, et au pied du mur arcadé du fond une rangée de jardinières
+  fleuries. À l'est, les terrasses 2 à 4 s'élargissent jusqu'à x 460 (de grands parterres, une fontaine ; une loggia à colonnes et toit fleuri sur la 3ᵉ).
+  **L'aqueduc** : à l'ouest, au-dessus du canal, les terrasses 2 à 4 sont portées par deux étages d'arches (grandes en bas, les pieds dans l'eau ; petites en
+  haut) ; sur le dessus, le long de la balustrade, une rigole où l'eau coule d'une terrasse à l'autre en petites cascades.
+- **Derrière le palais** : le creux entre le temple et la paroi est comblé, la roche monte jusqu'à la paroi (jusque juste sous ce qu'on voit sur l'image des
+  combats). **Le hangar des golems** : sa porte de pierre, dans un portail de marbre (pilastres, fronton, médaillon doré), est dans le mur du pied, à l'ouest de
+  l'escalier, au niveau du marché ; un couloir sous les terrasses rejoint l'ancien.
+- **Les arrêts de la montée** : `m4` (au pied, sur le marché) ; `gW` et `k` sur les terrasses 2 et 4, juste à l'est des paliers (sur le palier même, à 1 m de
+  l'arrêt on serait sur une marche) ; `gA` sur le parvis, 1,6 m après la dernière marche.
+- **Les chemins qui traversent la bande** (à l'ouest vers g3, à l'est vers s6 et p4, et les petits chemins d'entrée voisins) : avec la baisse, ils penchaient.
+  Maintenant chaque chemin est **dessiné dans le plan d'après** (sa vraie longueur, ses vraies hauteurs), puis ramené dans le plan d'avant point par point,
+  relevé de ce que le recul lui fera descendre (`recul_inv`, `recul_coudes`, `vers_avant_w`) ; le terrain de la bande est retaillé sous les chemins sur le
+  terrain d'après ; les petits chemins d'entrée sont cherchés avec les longueurs, les hauteurs et les angles d'après. Loin de la bande, rien ne change.
+  `chemins.json` a maintenant un point par unité du plan d'après (avant, dans la bande, un point pour six unités : la vérification sautait des marches).
+- **Vérifié** : **les règles des chemins passent toutes** (61 chemins, 61 petits chemins d'entrée, les arrêts à plat) sauf l'exception connue (l'escalier du
+  temple, y1 → y2) ; **l'image des combats** : la même que l'étape 1 sauf la bande tout en bas (sous la balustrade du parvis : le haut du grand escalier) et
+  le coin en bas à droite (la tour de l'eau enlevée, demandé) ; un trait fin à gauche (le bord d'un mur) — voir `essais-peinture/Montee du palais - image des
+  combats avant apres.jpg`.
+- **Pas encore fait** (à voir avec Romain) : **la grotte plus loin du palais** (sa cascade est en haut à droite de l'image des combats : la déplacer change
+  l'image) ; **les descentes douces sur les côtés** : à l'ouest, le canal longe les terrasses (c'est l'aqueduc qui fait le côté) ; à l'est, au-delà de
+  l'élargissement, la roche descend encore raide vers le cratère de la maison ronde ; des maisons en terrasses sur les flancs.
+- **Fichiers** : `essais-peinture/Montee du palais en terrasses.jpg` (la planche) ; `essais-peinture/codes/` ; la maquette (`.blend`, `.glb`).
+
+## Le recul du palais, étape 1 : le sud recule de 25 m, la crevasse devient une montagne, une montée en lacets ; la porte du hangar dans un éperon (12 décembre, 17 h 03 → 18 h 19) — FAIT (voir au-dessus)
 - **Romain (17 h 03, sur le plan proposé : 25 m, la caméra des combats reculée avec, en deux étapes)** : **« Ok, vas-y, fais-moi ça. »** Il n'a pas répondu
   pour le plateau de l'est : **tout le sud recule, sur toute la largeur de la caverne** (le plateau de l'est aussi, au sud d'une ligne qui passe entre ses
   maisons), pour que la caverne, la voûte et la ville au loin reculent d'un bloc et que le fond de l'image des combats reste le même.
