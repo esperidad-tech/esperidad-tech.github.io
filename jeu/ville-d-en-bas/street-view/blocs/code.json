@@ -1,0 +1,121 @@
+{
+ "0": [
+  {
+   "nom": "L'arsenal",
+   "desc": "le bâtiment des armes de la garde",
+   "part": 0.4,
+   "x": [
+    27,
+    32
+   ],
+   "y": [
+    28,
+    40
+   ]
+  },
+  {
+   "nom": "La maison du conseil",
+   "desc": "là où les Fondateurs et Elyra se réunissaient",
+   "part": 2.0,
+   "x": [
+    14,
+    26
+   ],
+   "y": [
+    29,
+    51
+   ]
+  },
+  {
+   "nom": "L'auberge",
+   "desc": "l'auberge, près de la sortie de la Lyre",
+   "part": 0.7,
+   "x": [
+    59,
+    63
+   ],
+   "y": [
+    48,
+    69
+   ]
+  },
+  {
+   "nom": "La fonderie",
+   "desc": "la fonderie et son grand four",
+   "part": 5.2,
+   "x": [
+    64,
+    96
+   ],
+   "y": [
+    15,
+    79
+   ]
+  },
+  {
+   "nom": "L'horloge des deux roues",
+   "desc": "un bâtiment tout en largeur entre les deux ruisseaux, à colonnes et fenêtres cintrées, sa tour à grosse horloge dorée et à engrenages, une roue à eau sur chaque ruisseau, un escalier jusqu'à sa porte",
+   "part": 0.4,
+   "x": [
+    83,
+    89
+   ],
+   "y": [
+    29,
+    38
+   ]
+  },
+  {
+   "nom": "La maison ronde aux arcades",
+   "desc": "à la place de l'ancien cratère : la maison ronde à dôme, posée sur une terrasse à alcôves au-dessus du marché",
+   "part": 0.2,
+   "x": [
+    37,
+    41
+   ],
+   "y": [
+    30,
+    42
+   ]
+  },
+  {
+   "nom": "Le kiosque du pont",
+   "desc": "le kiosque rond sur la place du pont",
+   "part": 0.3,
+   "x": [
+    44,
+    54
+   ],
+   "y": [
+    63,
+    73
+   ]
+  },
+  {
+   "nom": "Les piliers de la voûte",
+   "desc": "les immenses piliers de marbre qui portent la voûte",
+   "part": 2.5,
+   "x": [
+    20,
+    86
+   ],
+   "y": [
+    1,
+    29
+   ]
+  },
+  {
+   "nom": "Les maisons",
+   "desc": "les maisons d'habitation de la ville",
+   "part": 2.5,
+   "x": [
+    1,
+    98
+   ],
+   "y": [
+    34,
+    68
+   ]
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+Seven input images.
+IMAGE 1 is the TARGET picture, almost finished. It is the previous picture of this walk, re-projected exactly (computed from the 3D model of the city) to the new viewpoint, 5.0 metres further along the visitor's path. Everything in it is already at the right place, at the right size and in the right perspective. But: it is soft and blurry where it has been enlarged (mostly near the bottom and the edges, the things now closer to the visitor), some shapes there are slightly stretched, and the flat MAGENTA areas are places that could not be seen from the previous viewpoint.
+IMAGE 2 is the 3D blockout (clay model) of the new viewpoint, pixel-aligned with image 1: same camera, same framing. It shows what is inside the magenta areas, and the exact edges of the steps, balustrades, posts and buildings.
+IMAGE 3 is the style reference of the whole city. IMAGES 4 to 7 are four buildings of this same city (the alchemists' laboratory, the watchers' tower, the observatory, the water clock). The textures and the architecture must stay exactly the same as in image 1 and in these references.
+
+This is one step of a walk through the city, like Google Street View: the visitor is now halfway down the long straight stairway, going down.
+
+THE MOST IMPORTANT THING IS SPATIAL CONSISTENCY. The visitor must recognise exactly the same place, seen from 5.0 metres closer. Keep EVERYTHING in image 1 exactly where it is, with the same shape, the same size, the same colours and the same design: every building, wall, window, door, arch, dome, column, balustrade, post, crystal lantern, ceiling crystal, pillar, tree, plant, flower bed, fruit stall, step and paving stone. Do not move, redesign, replace, remove or add anything outside the magenta areas. Do not shift, zoom, rotate or reframe: your picture must superimpose exactly on image 1 and on image 2.
+
+Your task is only:
+1. Make the whole picture crisp and finished, as a sharp high-detail photograph of this exact scene taken from this exact place: where image 1 is blurry or stretched, restore the fine detail you would see from close (veins in the marble, carved ornaments, thin gold edges, leaves, petals, fruit), on the SAME objects, with the same design. Straighten what is slightly distorted: posts and columns are vertical, steps are straight and regular, balustrades have evenly spaced balusters, as in image 2.
+2. Fill every magenta area following image 2, in exactly the same style, materials and lighting as the rest of image 1, continuous with what surrounds it. No magenta may remain.
+
+THE PATH IS WHERE THE VISITOR WALKS: the steps, landings and paving ahead must stay clearly visible, clean and completely EMPTY (no object, no plant, no person on them). White marble steps with a thin gold edge, as in image 1.
+
+COLOUR CODE OF IMAGE 2 (codes only, never paint them literally): beige boxes and walls = white marble and cream stone buildings. White = white marble. Blue = domes (blue and gold) or water. Gold = gilding. Grey ground and grey rock = natural rock covered with gardens and plants. Green balls = trees. Small coloured blocks in rows = flower beds. Pale yellow glowing shapes = crystal lanterns, lit windows and doors. Turquoise, violet and amber spikes = luminous crystals. Huge pale columns with gold rings = marble pillars of the vault. Dark grey at the top = the rock vault of the cavern.
+
+Same light as image 1: the city is fully lit by the glowing crystals and warm crystal lanterns, a faint mist, soft global illumination, the polished slightly 3D-rendered look of a high-end game cinematic. Eye-level view. No people, no text, no ruins, no dust, no damage, no magenta.
