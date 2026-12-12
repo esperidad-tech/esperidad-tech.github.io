@@ -40,6 +40,33 @@ CX, CY = 340.0, 350.0
 def wx(x): return (x - CX) * SX
 def wy(y): return -(y - CY) * SX
 
+# ---------- LE RECUL DU PALAIS — Romain, 12 décembre, 15 h 14 (après ses essais de peinture) : « la paroi est toujours trop haute. Moi, je veux vraiment un
+# truc naturel… La pierre, elle est jamais naturellement droite comme ça » ; « tu recules énormément le palais. Tu pousses tout, ça va créer une sorte d'énorme
+# crevasse à combler… on repousse aussi la grotte qui est à sa droite… le palais d'Elyra, la grotte qui est à droite et aussi tout ce qui est à gauche, tu le
+# gardes, c'est juste que tu le repousses. Et après tu combles. Mais je veux vraiment que ça soit une pente naturelle de montagne » ; 17 h 03, sur le plan
+# proposé (25 m, la caméra de l'image des combats reculée avec) : « ok, vas-y, fais-moi ça ».
+# Comment : toute la maquette est encore calculée comme avant, sur le plan d'avant (plan.json, et tout ce qui suit) ; puis, juste avant les caméras des arrêts,
+# tout ce qui est au sud de la falaise est poussé de RECUL unités vers le sud (« LE RECUL, APPLIQUÉ », plus bas). Entre la ligne du pied de la falaise (N) et
+# celle de son haut (S), le décalage va de 0 à RECUL : ce qui est là (le terrain, l'eau, les chemins) est étiré ; un bâtiment, une colonne, un arbre y glisse
+# d'un bloc. La bande (sur toute la largeur de la caverne, pour que la caverne, la voûte et la ville au loin reculent ensemble) suit les falaises : le flanc
+# nord de la colline de la grotte, la falaise du grand escalier, le dessous de la terrasse est, puis à travers le plateau de l'est (entre ses maisons).
+# Au milieu (le grand escalier d'avant, enlevé), la montagne et sa montée sont faites après le recul (« LA MONTÉE DANS LA MONTAGNE »).
+# Les coordonnées écrites dans chemins.json, et celles des vues (render_trajet.py…) sont celles d'APRÈS le recul ; plan.json et entrees.json restent dans le plan d'avant.
+RECUL_PALAIS = True
+RECUL = 126.0 if RECUL_PALAIS else 0.0                               # 25,2 m (un nombre pair : les rangées du terrain retombent pile sur les anciennes)
+RECUL_BANDE = [(-260.0, 537.0, 558.0), (100.0, 537.0, 558.0), (118.0, 520.0, 548.0), (150.0, 510.0, 540.0), (185.0, 500.0, 517.0), (255.0, 497.0, 512.0),
+               (282.0, 492.0, 506.0), (300.0, 468.0, 506.0), (398.0, 468.0, 506.0), (405.0, 470.0, 506.0), (412.0, 485.0, 507.0), (430.0, 510.0, 530.0),
+               (436.0, 516.0, 534.0), (453.0, 522.0, 538.0), (461.0, 523.0, 539.0), (470.0, 524.0, 556.0), (490.0, 572.0, 610.0), (1060.0, 572.0, 610.0)]
+# (x, N, S) : au nord de N rien ne bouge (le marché, la maison ronde et sa terrasse, l'école…) ; au sud de S tout recule de RECUL (le parvis, ses balustrades,
+# la terrasse est, l'escalier de l'est, la grotte, le hangar…) ; vérifié sur les emprises : rien d'un seul tenant n'est à cheval
+_RB_X, _RB_N, _RB_S = (np.array([q[i] for q in RECUL_BANDE]) for i in range(3))
+def recul_dy(x, y):
+    """de combien (unités du plan, vers le sud) le point (x, y) du plan d'avant recule"""
+    x = np.asarray(x, dtype=float); y = np.asarray(y, dtype=float)
+    n_ = np.interp(x, _RB_X, _RB_N); s_ = np.interp(x, _RB_X, _RB_S)
+    return RECUL * np.clip((y - n_) / (s_ - n_), 0.0, 1.0)
+def recul_pt(x, y): return float(x), float(y + recul_dy(x, y))
+
 # ---------- outils de distance ----------
 def dist_poly(P, X, Y):
     m = np.full(np.shape(X), 1e9)
@@ -436,6 +463,8 @@ if GRAND_ESCALIER:
            ('volee', 475, 632, 487, 656, EL[5], EL[4], 's'),
            ('palier', 475, 612, 487, 632, EL[5], "Pied de l escalier de l est")]
     GE_ZONE = [(285, 466, 430, 507), (398, 430, 443, 449), (461, 584, 490, 704)]            # là où rien d'autre ne se pose (maisons, arbres, massifs, gravats)
+    if RECUL_PALAIS:      # (le grand escalier en lacets contre la falaise est enlevé : la falaise devient la montagne, sa montée est faite après le recul)
+        GE = [e for e in GE if not (e[1] >= 284 and e[3] <= 428 and e[2] >= 466 and e[4] <= 508)]
     if MAISON_RONDE:                                                   # le sol de la terrasse de la maison ronde (« L'ÉTAGE DE LA MAISON RONDE », plus bas)
         # Romain, 11 décembre, 17 h 50, à la voix : « le bâtiment qui est au-dessus du marché, et qui est un peu devant la tour ronde… au pied de ce bâtiment-là, je
         # voulais que tu mettes des alcôves… il y a une sorte de descente escarpée, je voudrais que tu l'enlèves et que tu mettes des alcôves… qu'elles aillent jusqu'au
@@ -488,6 +517,9 @@ if GRAND_ESCALIER:
     for key, (x, y) in (('m4', (368, 477)), ('gW', (298, 483)), ('k', (418, 495)), ('gA', (345, 501)), ('v2', (434, 440)),
                         ('sE', (469, 592)), ('sT', (475, 696)), ('s6', (481, 622))):
         SP[key] = [x, y]; SPX[key] = (float(x), float(y))
+    if RECUL_PALAIS:      # le pied, au bout du marché ; le haut, au bord du parvis ; les deux paliers du milieu n'existent qu'après le recul (dans la montagne)
+        for key, (x, y) in (('m4', (370, 461)), ('gA', (345, 510))): SP[key] = [x, y]; SPX[key] = (float(x), float(y))
+        for key in ('gW', 'k'): SP.pop(key, None); SPX.pop(key, None)
     STOPS = np.array(list(SPX.values()), dtype=float)
     # les chemins : ceux qui escaladaient la pente n'importe comment sont enlevés, le grand escalier les remplace
     GE_ENLEVES = {('m4', 'k'), ('k', 'y1'), ('m4', 's3'), ('v2', 'k'), ('s4', 'k'), ('s4', 's6'), ('s5', 's6')}
@@ -499,6 +531,8 @@ if GRAND_ESCALIER:
                   ('m4', 'gW'): [(368, 477), (304, 477), (298, 483)],
                   ('gW', 'k'): [(298, 483), (304, 489), (409, 489), (418, 495)],
                   ('k', 'gA'): [(418, 495), (409, 501), (345, 501)]}
+    if RECUL_PALAIS:
+        for key in (('m4', 'gW'), ('gW', 'k'), ('k', 'gA')): GE_CHEMINS.pop(key)
     D['edges'] = [e for e in D['edges'] if tuple(e) not in GE_CHEMINS and tuple(e[::-1]) not in GE_CHEMINS] + [list(k) for k in GE_CHEMINS] + [['gA', 'y1']]
     # la voie sacrée n'est plus un chemin à part : ce sont les chemins b1-b2-b4-v-v2 (plus larges), refaits avec les règles comme les autres
 else:
@@ -2076,9 +2110,22 @@ CHEMINEES = {'Forge': [(400.6, 100.2, 4.0)]}
 # Romain : « une autre couleur que le vert pour tout ce qui est au niveau du sol… je veux pas que Nano Banana il prenne ça pour de l'herbe… c'est des rochers…
 # mets-moi du gris plutôt. ») ----------
 def grid_mesh(name, Zg, collection):
-    ny, nx = Zg.shape
+    ny, nx = Zg.shape; GXg, GYg = GX, GY
+    MD_, CD_ = MONT_D > 0, CAVE_D > 0; GD_ = GR_DANS if 'GR_DANS' in globals() else None; GN_ = GR_NOIR if 'GR_NOIR' in globals() else None
+    if RECUL_PALAIS and name == 'Terrain':
+        # (le recul) des rangées régulières dans le plan d'APRÈS : pour chaque colonne, leurs places dans le plan d'avant (le recul les y remettra exactement) ;
+        # la bande étirée garde ainsi un carreau de 40 cm, et le sud du terrain s'allonge de RECUL
+        nyn = ny + int(RECUL // ST); Yn = Y0 + np.arange(nyn) * ST; yf_ = np.arange(Y0, Y0 + (ny - 1) * ST + 1e-9, 0.25)
+        GYo = np.empty((nyn, nx))
+        for i_ in range(nx): GYo[:, i_] = np.interp(Yn, yf_ + recul_dy(xs[i_], yf_), yf_)
+        fj_ = np.clip((GYo - Y0) / ST, 0, ny - 1.001); j0_ = fj_.astype(int); v_ = fj_ - j0_; ii_ = np.arange(nx)[None, :]; jn_ = np.rint(fj_).astype(int)
+        Zg = Zg[j0_, ii_] * (1 - v_) + Zg[j0_ + 1, ii_] * v_
+        MD_, CD_ = MD_[jn_, ii_], CD_[jn_, ii_]
+        if GD_ is not None: GD_ = GD_[jn_, ii_]
+        if GN_ is not None: GN_ = GN_[jn_, ii_]
+        GXg, GYg = np.broadcast_to(xs[None, :], (nyn, nx)), GYo; ny = nyn
     V = np.empty((ny * nx, 3), dtype=np.float32)
-    V[:, 0] = ((GX - CX) * SX).ravel(); V[:, 1] = (-(GY - CY) * SX).ravel(); V[:, 2] = Zg.ravel()
+    V[:, 0] = ((GXg - CX) * SX).ravel(); V[:, 1] = (-(GYg - CY) * SX).ravel(); V[:, 2] = Zg.ravel()
     ii, jj = np.meshgrid(np.arange(nx - 1), np.arange(ny - 1))
     a = (jj * nx + ii).ravel(); F = np.stack([a, a + nx, a + nx + 1, a + 1], axis=1).astype(np.int32)
     me = bpy.data.meshes.new(name)
@@ -2090,12 +2137,12 @@ def grid_mesh(name, Zg, collection):
     for m_ in (M['roche'], M['espalier'], M['paroi'], M['paroi_sombre'], M['noir']): me.materials.append(m_)
     z00, z01, z10, z11 = Zg[:-1, :-1], Zg[:-1, 1:], Zg[1:, :-1], Zg[1:, 1:]
     rise = np.maximum(np.maximum(np.abs(z00 - z01), np.abs(z00 - z10)), np.maximum(np.abs(z11 - z01), np.abs(z11 - z10))) / (ST * SX)
-    mont = (MONT_D[:-1, :-1] > 0) | (MONT_D[:-1, 1:] > 0) | (MONT_D[1:, :-1] > 0) | (MONT_D[1:, 1:] > 0)
-    mont = mont | (CAVE_D[:-1, :-1] > 0) | (CAVE_D[:-1, 1:] > 0) | (CAVE_D[1:, :-1] > 0) | (CAVE_D[1:, 1:] > 0)          # la paroi de la caverne, tout autour
-    if 'GR_DANS' in globals(): mont = mont | GR_DANS[:-1, :-1] | GR_DANS[:-1, 1:] | GR_DANS[1:, :-1] | GR_DANS[1:, 1:]          # la grande grotte : sol et parois de roche nue          # la paroi nue de la montagne du belvédère
+    mont = MD_[:-1, :-1] | MD_[:-1, 1:] | MD_[1:, :-1] | MD_[1:, 1:]
+    mont = mont | CD_[:-1, :-1] | CD_[:-1, 1:] | CD_[1:, :-1] | CD_[1:, 1:]          # la paroi de la caverne, tout autour
+    if GD_ is not None: mont = mont | GD_[:-1, :-1] | GD_[:-1, 1:] | GD_[1:, :-1] | GD_[1:, 1:]          # la grande grotte : sol et parois de roche nue          # la paroi nue de la montagne du belvédère
     idx_ = np.where(mont, 2, (rise > 0.7).astype(np.int32))
-    if 'GR_NOIR' in globals():                     # le fond du boyau de la grotte : de plus en plus sombre, jusqu'au noir
-        nr = np.maximum(np.maximum(GR_NOIR[:-1, :-1], GR_NOIR[:-1, 1:]), np.maximum(GR_NOIR[1:, :-1], GR_NOIR[1:, 1:]))
+    if GN_ is not None:                     # le fond du boyau de la grotte : de plus en plus sombre, jusqu'au noir
+        nr = np.maximum(np.maximum(GN_[:-1, :-1], GN_[:-1, 1:]), np.maximum(GN_[1:, :-1], GN_[1:, 1:]))
         idx_ = np.where(nr >= 0.75, 4, np.where(nr >= 0.35, 3, idx_))
     me.polygons.foreach_set('material_index', idx_.astype(np.int32).ravel()); me.update()
     return ob
@@ -2180,7 +2227,7 @@ if HANGAR_SOUS_PALAIS:          # le couloir et la grotte du hangar passent sous
     ot_ = bpy.data.objects['Terrain']; bm_ = bmesh.new(); bm_.from_mesh(ot_.data); sup_ = []
     for f_ in bm_.faces:
         c_ = f_.calc_center_median(); x_, y_ = c_.x / SX + CX, CY - c_.y / SX
-        if (329.5 <= x_ <= 343.5 and 493.5 <= y_ <= 518.0 and min(v_.co.z for v_ in f_.verts) < 15.0) or (dans_grotte(x_, y_) and max(v_.co.z for v_ in f_.verts) < GROTTE_TOIT + 0.1): sup_.append(f_)
+        if (329.5 <= x_ <= 343.5 and (507.0 if RECUL_PALAIS else 493.5) <= y_ <= 518.0 and min(v_.co.z for v_ in f_.verts) < 15.0) or (dans_grotte(x_, y_) and max(v_.co.z for v_ in f_.verts) < GROTTE_TOIT + 0.1): sup_.append(f_)
     bmesh.ops.delete(bm_, geom=sup_, context='FACES_ONLY'); bm_.to_mesh(ot_.data); bm_.free(); print('le terrain perce sous le hangar :', len(sup_), 'carreaux')
 for a_ in JARDIN_ALLEES:                              # les allées du jardin : une bande de gravier de 1 m, posée sur le sol taillé
     pts, h_ = a_['P'], a_['h']; tx_ = np.gradient(pts[:, 0]); ty_ = np.gradient(pts[:, 1]); tn = np.hypot(tx_, ty_) + 1e-9; vs = []; fs = []
@@ -2351,7 +2398,8 @@ print('chemins regles :', sum(1 for p_ in PATHS if p_.get('regle')), '; volees',
 # jusqu'au jardin du haut) : une arche en plein cintre de grosses pierres (1,3 m de large, 2,35 m de haut), ouverte, le noir derrière.
 if GRAND_ESCALIER:
     HG_X, HG_Y, HG_R = 336.25, 495.0, 3.25                               # le milieu de la porte, le mur (en unités du plan), la demi-largeur de l'ouverture
-    HG_Z = next(e[5] for e in GE if e[0] == 'palier' and e[6] == 'Palier 3'); HG_PIED = 1.7; HG_HAUT = HG_Z + HG_PIED + HG_R * SX + 0.05
+    HG_Z = next((e[5] for e in GE if e[0] == 'palier' and e[6] == 'Palier 3'), GL[3]); HG_PIED = 1.7; HG_HAUT = HG_Z + HG_PIED + HG_R * SX + 0.05
+    if RECUL_PALAIS: HG_Y = 509.0         # (le couloir part du dessous du parvis ; la porte, dans la montagne, est faite après le recul)
     B_GEMUR = Batch('Grand escalier : murs (petits jardins en espalier)', M['espalier'], C_CHE)
     JARDINIERES_ESCALIER = False      # essayé : des rangs de jardinières blanches sur les murs, ça écrasait l'escalier ; le vert foncé dit déjà « petits jardins »
     nm = nmur = njar = 0
@@ -2425,13 +2473,15 @@ if GRAND_ESCALIER:
             n_arc_ += mur_arcades(P0[0], P0[1], P1[0], P1[1], nx, ny, lambda t, f=seg_: f(t)[7] - 0.02, lambda t, f=seg_: f(t)[6], evite=pres_porte, k_max=GE_ARC_KMAX)
     print('grand escalier : les arcades des murs,', n_arc_, 'arches')
     # le jardin du haut (entre la rampe 2 et le parvis, à l'ouest de l'arrivée) : une haie basse, sous la balustrade (rien qui dépasse dans l'image des combats)
-    B_BUSH.rect(286, 497, 338, 506.5, GE_HP - 0.9, GE_HP - 0.55)
+    if not RECUL_PALAIS: B_BUSH.rect(286, 497, 338, 506.5, GE_HP - 0.9, GE_HP - 0.55)
     # règle 9 : une entrée à chaque bâtiment du trajet — le four à pain du marché (la halle est ouverte)
     B_LANT.rect(382.6, 402.5, 383.0, 406.5, zm + 0.15, zm + 2.3)
     print('grand escalier :', nm, 'marches,', nmur, 'morceaux de mur,', njar, 'jardinieres ; une marche =', round(GE_R * 100, 1), 'cm ; niveaux', [round(z, 2) for z in GL])
-    if HANGAR_SOUS_PALAIS:                                               # l'arche de pierre de l'entrée du hangar des golems
-        M['pierre_arche'] = mat("pierre (l arche du hangar des golems)", (0.52, 0.47, 0.40))
+    M['pierre_arche'] = mat("pierre (l arche du hangar des golems)", (0.52, 0.47, 0.40))
+    def porte_hangar_(HG_X, HG_Y, HG_Z, B_GEMUR):
+        """l'arche de pierre de l'entrée du hangar des golems, tournée vers le nord, dans le mur (ou la roche) en HG_Y"""
         yf_, yb_ = HG_Y - 1.3, HG_Y - 0.35                                # les pierres dépassent un peu du mur (son devant : HG_Y - 0.8)
+        HG_HAUT = HG_Z + HG_PIED + HG_R * SX + 0.05
         rect('Hangar des golems : le seuil', HG_X - HG_R - 0.6, HG_Y - 2.2, HG_X + HG_R + 0.6, HG_Y - 0.3, HG_Z - 0.1, HG_Z + 0.04, M['pierre_arche'], C_CHE)
         rjp_ = random.Random(31)
         for sg_ in (-1, 1):                                              # les piédroits : des blocs empilés, un large, un étroit
@@ -2452,8 +2502,9 @@ if GRAND_ESCALIER:
         add_mesh('Hangar des golems : les claveaux de l arche', vs_, fs_, M['pierre_arche'], C_CHE)
         for sg_ in (-1, 1):                                              # les écoinçons : deux pierres qui ferment les coins au-dessus des piédroits
             rect('Hangar des golems : pierre d angle', min(HG_X + sg_ * (HG_R + 0.3), HG_X + sg_ * (HG_R + 3.0)), yf_ + 0.1, max(HG_X + sg_ * (HG_R + 0.3), HG_X + sg_ * (HG_R + 3.0)), yb_, zs_ + 0.3, zs_ + 0.85, M['pierre_arche'], C_CHE)
-        B_GEMUR.rect(329.0, HG_Y - 0.05, 340.5, HG_Y + 2.6, HG_HAUT + 0.4, 20.35)   # le dessus de la porte, derrière le mur : bouché (le terrain y est percé pour le couloir)
-        print('le hangar des golems sous le palais : la porte sur le palier 3 (', HG_X, ',', HG_Y, '), seuil a', round(HG_Z, 2), 'm, arche de', round(2 * HG_R * SX, 2), 'm sur', round(HG_HAUT - HG_Z, 2), 'm')
+        if B_GEMUR is not None: B_GEMUR.rect(329.0, HG_Y - 0.05, 340.5, HG_Y + 2.6, HG_HAUT + 0.4, 20.35)   # le dessus de la porte, derrière le mur : bouché (le terrain y est percé pour le couloir)
+        print('le hangar des golems sous le palais : la porte (', round(HG_X, 1), ',', round(HG_Y, 1), '), seuil a', round(HG_Z, 2), 'm, arche de', round(2 * HG_R * SX, 2), 'm sur', round(HG_HAUT - HG_Z, 2), 'm')
+    if HANGAR_SOUS_PALAIS and not RECUL_PALAIS: porte_hangar_(HG_X, HG_Y, HG_Z, B_GEMUR)
 
 # ---------- LES TOITS VÉGÉTALISÉS — Romain, 11 décembre, 11 h 54 : « on va végétaliser absolument tous les toits… toute la terrasse ouverte, je veux
 # qu'elle soit remplie de petits arbres, de petits buissons, de fleurs… on met rien sur le dôme, bien sûr, mais tout ce qui est autour du dôme… dès qu'on
@@ -4615,7 +4666,7 @@ if JARDINS_PARTOUT:
     # bas, de là où il y a l'eau, jusqu'en quasiment en haut… ça comblerait tout le mur. » Contre le mur nord de la terrasse ouest du temple (y = 518), au-dessus du
     # canal qui entre dans la grotte : un haut bâtiment étroit de cinq étages (6 m de large) qui part du quai et de l'eau, et une tour ronde à dôme, les pieds dans
     # le canal ; leur toit juste sous la terrasse (la tour ronde la dépasse un peu, avec son dôme).
-    TOUR_EAU = True
+    TOUR_EAU = not RECUL_PALAIS          # (12 décembre, 13 h 07 : « l'horrible bâtiment que tu m'as fait sur le côté… il faut l'enlever »)
     if TOUR_EAU:
         # (mesuré sur l'image des combats : à l'est de x = 271, tout ce qui dépasse 19,25 m s'y voit, dans le coin en bas à droite ; d'abord une aile plus basse ;
         # puis Romain accepte que ce bord change : le bâtiment entier, de x = 252 à 283, monte jusqu'à 21,4 m)
@@ -4881,7 +4932,7 @@ if HANGAR_SOUS_PALAIS:
     y_paroi_ = max(gpt(2 * math.pi * i / 2000, (math.pi / 2) * j / 60)[1] for i in range(1000, 2000) for j in range(60)
                    if abs(gpt(2 * math.pi * i / 2000, (math.pi / 2) * j / 60)[0] - HG_X) < 4.0 and HG_Z < gpt(2 * math.pi * i / 2000, (math.pi / 2) * j / 60)[2] < HG_Z + 1.0)
     y_bout_ = y_paroi_ + 0.5                                              # (au ras du sol du couloir : plus haut, la paroi penche vers la salle)
-    CUTS_ = [(C[0], C[1], zf_ - 0.6, C[2], C[3], GROTTE_TOIT) for C in GROTTE_CUTS] + [(HG_X - 13.0, HG_Y, HG_Z - 0.4, HG_X + 13.0, y_bout_ + 2.0, HG_Z + 6.5)]
+    CUTS_ = [(C[0], C[1], zf_ - 0.6, C[2], C[3], GROTTE_TOIT) for C in GROTTE_CUTS] + [(HG_X - 13.0, HG_Y - (4.0 if RECUL_PALAIS else 0.0), HG_Z - 0.4, HG_X + 13.0, y_bout_ + 2.0, HG_Z + 6.5)]
     def moins_(B, C):
         """la boîte B moins la boîte C (x0, y0, z0, x1, y1, z1) : au plus six boîtes"""
         if B[3] <= C[0] or C[3] <= B[0] or B[4] <= C[1] or C[4] <= B[1] or B[5] <= C[2] or C[5] <= B[2]: return [B]
@@ -5188,6 +5239,242 @@ for j in range(nv):
         a = j * (nv + 1) + i; fs.append((a, a + 1, a + nv + 2, a + nv + 1))
 add_mesh('Voute', vs, fs, M['voute'], C_VOUTE, smooth=True)
 
+# ---------- LE RECUL, APPLIQUÉ (voir RECUL_PALAIS, en haut) : tout ce qui est au sud de la falaise recule de RECUL unités ----------
+# Chaque objet est poussé vers le sud de recul_dy, de l'une de ces façons :
+#   - le terrain, la voûte, l'eau, les allées et les escaliers : point par point (dans la bande, ils s'étirent) ;
+#   - un bâtiment d'un seul tenant (un objet de moins de 70 unités de côté, dans les maisons, les grands bâtiments, la ville au loin) : d'un bloc,
+#     du recul de son milieu ; ce qui est posé dessus ou contre lui (toits, fleurs, balustrades, portes, dômes…) bouge avec lui ;
+#   - le reste, morceau par morceau (chaque forme séparée d'un lot) : d'un bloc, du recul de son milieu ; un morceau de plus de 4 unités (mur, rampe,
+#     jardinière) qui est dans la bande s'étire point par point (pour rester le long de son chemin) ;
+#   - les objets placés (cristaux, golems, roue du moulin) : leur place.
+if RECUL_PALAIS:
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    from mathutils import Matrix
+    ETIRES_COL_ = {'02 Eau', '10 Allees, escaliers, ponts'}; ETIRES_OBJ_ = {'Terrain', 'Voute'}; BLOCS_COL_ = {'03 Maisons', '04 Grands batiments', '06 Ville au loin'}
+    n_r_ = dict(places=0, d_un_bloc=0, etires=0, batiments=0, par_morceaux=0, morceaux_lies=0, morceaux_etires=0)
+    objs_ = []; EMP_ = []
+    MT_X0, MT_X1 = 279.0, 492.0                                                   # la montagne (le plan d'après) : de la rive du canal au bout de l'escalier de l'est
+    def mt_dans(x, y, m=1.5):
+        """dans la montagne (le plan d'après), à m unités près de ses bords nord et sud"""
+        return (x > MT_X0) & (x < MT_X1) & (y > np.interp(x, _RB_X, _RB_N) + m) & (y < np.interp(x, _RB_X, _RB_S) + RECUL - m)
+    n_r_['enleves_de_la_montagne'] = 0
+    for ob_ in list(bpy.data.objects):
+        if ob_.type != 'MESH': continue
+        cols_ = {c_.name for c_ in ob_.users_collection}
+        if tuple(ob_.location) != (0.0, 0.0, 0.0) or tuple(ob_.rotation_euler) != (0.0, 0.0, 0.0) or tuple(ob_.scale) != (1.0, 1.0, 1.0) or ob_.data.users > 1:
+            L_ = ob_.location; d_ = float(recul_dy(L_.x / SX + CX, CY - L_.y / SX))      # (matrix_world n'est pas encore à jour ici)
+            if d_ > 0: ob_.location.y -= d_ * SX; n_r_['places'] += 1
+            continue
+        me_ = ob_.data; nv_ = len(me_.vertices)
+        if nv_ == 0: continue
+        co_ = np.empty(nv_ * 3); me_.vertices.foreach_get('co', co_); co_ = co_.reshape(-1, 3)
+        px_, py_ = co_[:, 0] / SX + CX, CY - co_[:, 1] / SX; d_ = recul_dy(px_, py_)
+        if d_.max() <= 1e-9: continue
+        bat_ = bool(cols_ & BLOCS_COL_) and px_.max() - px_.min() <= 70 and py_.max() - py_.min() <= 70
+        objs_.append((ob_, cols_, co_, px_, py_, d_, bat_))
+        if bat_: EMP_.append((px_.min(), py_.min(), px_.max(), py_.max(), float(recul_dy((px_.min() + px_.max()) / 2, (py_.min() + py_.max()) / 2))))
+    def emprise_dy_(cx, cy):
+        """le recul du plus petit bâtiment d'un seul tenant qui contient ces points (à 1,5 unité près) ; nan s'il n'y en a pas"""
+        out_ = np.full(len(cx), np.nan); best_ = np.full(len(cx), np.inf)
+        for (x0, y0, x1, y1, dd) in EMP_:
+            m_ = (cx >= x0 - 1.5) & (cx <= x1 + 1.5) & (cy >= y0 - 1.5) & (cy <= y1 + 1.5) & ((x1 - x0) * (y1 - y0) < best_)
+            out_[m_] = dd; best_[m_] = (x1 - x0) * (y1 - y0)
+        return out_
+    for ob_, cols_, co_, px_, py_, d_, bat_ in objs_:
+        if d_.min() >= RECUL - 1e-9: co_[:, 1] -= RECUL * SX; n_r_['d_un_bloc'] += 1
+        elif ob_.name in ETIRES_OBJ_ or cols_ & ETIRES_COL_: co_[:, 1] -= d_ * SX; n_r_['etires'] += 1
+        elif bat_: co_[:, 1] -= float(recul_dy((px_.min() + px_.max()) / 2, (py_.min() + py_.max()) / 2)) * SX; n_r_['batiments'] += 1
+        else:
+            me_ = ob_.data; nv_ = len(co_); n_r_['par_morceaux'] += 1
+            ed_ = np.empty(len(me_.edges) * 2, dtype=np.int64); me_.edges.foreach_get('vertices', ed_); ed_ = ed_.reshape(-1, 2)
+            nc_, lab_ = connected_components(coo_matrix((np.ones(len(ed_)), (ed_[:, 0], ed_[:, 1])), shape=(nv_, nv_)), directed=False)
+            x0_ = np.full(nc_, np.inf); x1_ = np.full(nc_, -np.inf); y0_ = np.full(nc_, np.inf); y1_ = np.full(nc_, -np.inf); a_ = np.full(nc_, np.inf); b_ = np.full(nc_, -np.inf)
+            np.minimum.at(x0_, lab_, px_); np.maximum.at(x1_, lab_, px_); np.minimum.at(y0_, lab_, py_); np.maximum.at(y1_, lab_, py_)
+            np.minimum.at(a_, lab_, d_); np.maximum.at(b_, lab_, d_)
+            cx_, cy_ = (x0_ + x1_) / 2, (y0_ + y1_) / 2; dc_ = recul_dy(cx_, cy_)
+            lie_ = np.full(nc_, np.nan); pres_ = (b_ > 0) & (a_ < RECUL)
+            if pres_.any(): lie_[pres_] = emprise_dy_(cx_[pres_], cy_[pres_])
+            long_ = (np.maximum(x1_ - x0_, y1_ - y0_) > 4.0) & (b_ - a_ > 1.0) & np.isnan(lie_)      # (une rampe, un mur, une jardinière : s'étire, pour rester le long de son chemin)
+            n_r_['morceaux_lies'] += int((~np.isnan(lie_)).sum()); n_r_['morceaux_etires'] += int(long_.sum())
+            co_[:, 1] -= np.where(long_[lab_], d_, np.where(np.isnan(lie_), dc_, lie_)[lab_]) * SX
+            # ce qui était dans la bande et se retrouve dans la montagne (des fleurs, des arbres, des jardinières du bord du cratère, étirés) : enlevé
+            ny_ = np.full(nc_, np.inf); np.minimum.at(ny_, lab_, CY - co_[:, 1] / SX); my_ = np.full(nc_, -np.inf); np.maximum.at(my_, lab_, CY - co_[:, 1] / SX)
+            sup_c_ = pres_ & mt_dans(cx_, (ny_ + my_) / 2)
+            if sup_c_.any():
+                ob_.data.vertices.foreach_set('co', co_.ravel()); bm_ = bmesh.new(); bm_.from_mesh(ob_.data); bm_.verts.ensure_lookup_table()
+                bmesh.ops.delete(bm_, geom=[bm_.verts[i] for i in np.nonzero(sup_c_[lab_])[0]], context='VERTS'); bm_.to_mesh(ob_.data); bm_.free()
+                n_r_['enleves_de_la_montagne'] += int(sup_c_.sum()); ob_.data.update(); continue
+        ob_.data.vertices.foreach_set('co', co_.ravel()); ob_.data.update()
+    SPX_AVANT_ = dict(SPX)                                                        # (pour les lignes des chemins, calculées dans le plan d'avant : chemins.json)
+    for k_ in list(SPX): SPX[k_] = recul_pt(*SPX[k_]); SP[k_] = list(SPX[k_])
+    print('le recul du palais :', RECUL, 'unites (', RECUL * SX, 'm ) ;', n_r_, ';', len(EMP_), 'batiments d un seul tenant dans la bande ou au sud')
+
+    # ---------- LA MONTAGNE ET SA MONTÉE (le plan d'après) — Romain, 12 décembre, 15 h 14 : « une pente naturelle de montagne », « un escalier qui monte le long
+    # et l'escalier dans la roche ». La montagne remplit la crevasse laissée par le recul, dans la bande, de x 279 (la rive du canal) à 492 (le bout de
+    # l'escalier de l'est) : de ce qui ne bouge pas au nord (le marché, le bord du cratère) à ce qui a reculé au sud (le parvis, la terrasse est) ; au milieu (x 300 à 398),
+    # du niveau du marché (au pied, y 468) au niveau du parvis (en haut, y 632) ; une pente qui se raidit vers le haut (16° au pied, 37° en haut ; 30° en
+    # moyenne), avec des croupes et des ravines (±1,5 m). La montée : quatre rampes en lacets, à 55° de la pente, de tournant en tournant (des ronds de 2,8 m), 7 volées
+    # de 17 marches de 16 cm sur 30 cm (comme le grand escalier d'avant), un palier de 1,2 m au milieu des rampes de deux volées. La roche est taillée :
+    # au-dessus des marches, une coupe raide ; au-dessous, un talus. Des balustrades de marbre tout le long (les deux côtés), et autour des tournants.
+    # Le hangar des golems : sa porte s'ouvre au palier du milieu de la deuxième rampe (au niveau de l'ancien palier 3, 10,4 m), sur une petite terrasse taillée
+    # dans un éperon de roche ; un couloir de 16 m sous la montagne rejoint l'ancien.
+    MT_XS = [373.0, 317.0, 373.0, 317.0, 345.0]; MT_NV = [0, 2, 4, 6, 7]       # les tournants : leur x (le dernier : dans l'axe du temple), leur niveau (GL)
+    MT_RD = MT_RT = 7.0; MT_W, MT_PAL = 12.0, 6.0                                # le tournant : un rond de 7 (2,8 m), et un « cou » de 12 de large vers chaque volée,
+                                                                                 # qui part au bord du rond ; largeur 12 (2,4 m) ; palier 6 (1,2 m)
+    MT_VOL = (GE_N - 1) * GE_T                                                   # une volée : 16 girons de 30 cm (24 unités)
+    MT_P = [None] * 5; MT_P[4] = (345.0, 506.0 + RECUL - 4.0)
+    for k_ in range(3, -1, -1):
+        nf_ = MT_NV[k_ + 1] - MT_NV[k_]; L_ = 2 * MT_RD + nf_ * MT_VOL + (nf_ - 1) * MT_PAL; dx_ = MT_XS[k_ + 1] - MT_XS[k_]
+        MT_P[k_] = (MT_XS[k_], MT_P[k_ + 1][1] - math.sqrt(L_ * L_ - dx_ * dx_))
+    MT_PIECES = [('rond', MT_P[k_][0], MT_P[k_][1], GL[MT_NV[k_]]) for k_ in range(5)]
+    for k_ in range(5):
+        for j_ in (k_ - 1, k_ + 1):
+            if 0 <= j_ < 5:
+                L_ = math.hypot(MT_P[j_][0] - MT_P[k_][0], MT_P[j_][1] - MT_P[k_][1]); ux_, uy_ = (MT_P[j_][0] - MT_P[k_][0]) / L_, (MT_P[j_][1] - MT_P[k_][1]) / L_
+                MT_PIECES.append(('palier', MT_P[k_][0] + ux_ * MT_RT / 2, MT_P[k_][1] + uy_ * MT_RT / 2, ux_, uy_, GL[MT_NV[k_]], -1, MT_RT))
+    MT_ESPLANADE = (MT_P[0][0] - MT_RT, 462.0, MT_P[0][0] + MT_RT, MT_P[0][1], GL[0])   # le pied : du marché au premier rond, au niveau du marché (+15 cm)
+    for k_ in range(4):
+        (xa_, ya_), (xb_, yb_) = MT_P[k_], MT_P[k_ + 1]; L_ = math.hypot(xb_ - xa_, yb_ - ya_); ux_, uy_ = (xb_ - xa_) / L_, (yb_ - ya_) / L_; s_ = MT_RD
+        for j_ in range(MT_NV[k_ + 1] - MT_NV[k_]):
+            z0_, z1_ = GL[MT_NV[k_] + j_], GL[MT_NV[k_] + j_ + 1]
+            MT_PIECES.append(('volee', xa_ + ux_ * s_, ya_ + uy_ * s_, ux_, uy_, z0_, z1_, k_)); s_ += MT_VOL
+            if j_ < MT_NV[k_ + 1] - MT_NV[k_] - 1: MT_PIECES.append(('palier', xa_ + ux_ * (s_ + MT_PAL / 2), ya_ + uy_ * (s_ + MT_PAL / 2), ux_, uy_, z1_, k_, MT_PAL)); s_ += MT_PAL
+    DYP_ = MT_P[4][1] - 628.0                                                    # (les places ci-dessous ont été réglées pour le haut en y 628)
+    HG_YP = 561.0 + DYP_                                                         # le mur de la porte du hangar (plan d'après)
+    MT_TERRASSE = (329.0, 548.2 + DYP_, 344.0, HG_YP - 0.8, GL[3])               # la terrasse de la porte (x0, y0, x1, y1, niveau)
+    # le terrain : la montagne, puis la montée taillée dedans, puis l'éperon de la porte (et du couloir)
+    ot_ = bpy.data.objects['Terrain']; me_ = ot_.data; NXT_ = NX; NYT_ = len(me_.vertices) // NXT_
+    co_ = np.empty(len(me_.vertices) * 3); me_.vertices.foreach_get('co', co_); co_ = co_.reshape(-1, 3)
+    tx_, ty_ = co_[:, 0] / SX + CX, CY - co_[:, 1] / SX; zt_ = co_[:, 2].reshape(NYT_, NXT_); Yn_ = Y0 + np.arange(NYT_) * ST
+    nN_ = np.interp(xs, _RB_X, _RB_N); nS_ = np.interp(xs, _RB_X, _RB_S) + RECUL
+    zpied_ = np.array([np.interp(nN_[i] - 3.0, Yn_, zt_[:, i]) for i in range(NXT_)]); zhaut_ = np.array([np.interp(nS_[i] + 1.0, Yn_, zt_[:, i]) for i in range(NXT_)])
+    mil_ = (xs >= 300.0) & (xs <= 398.0); zpied_ = np.where(mil_, LV['marche'], zpied_); zhaut_ = np.where(mil_, LV['cour'] - 0.35, zhaut_)
+    noy_ = np.ones(21) / 21.0                                                    # lissés sur ±20 unités (sinon : des sillons droits, d'une colonne à l'autre)
+    zpied_ = np.convolve(np.pad(zpied_, 10, mode='edge'), noy_, mode='valid'); zhaut_ = np.convolve(np.pad(zhaut_, 10, mode='edge'), noy_, mode='valid')
+    def mt_base(x, y, zp, zh, n_, s_):
+        t = np.clip((y - n_) / (s_ - n_), 0, 1); f = 0.5 * t ** 1.6 + 0.5 * t
+        # des croupes et des ravines qui descendent la pente (dans le sens de y), en serpentant un peu ; quelques bosses de travers, plus petites
+        r = (1.5 * np.sin(2 * np.pi * (x + 6.0 * np.sin(y / 37.0)) / 38.0 + 0.6) + 0.7 * np.sin(2 * np.pi * (x + 4.0 * np.sin(y / 19.0 + 1.0)) / 16.0 + 2.1)
+             + 0.35 * np.sin(2 * np.pi * (0.3 * x + y) / 21.0 + 0.4 * np.sin(x / 13.0)) + 0.2 * np.sin(x / 3.3 + y / 4.1))
+        return zp + (zh - zp) * f + np.sin(np.pi * t) ** 0.7 * r
+    GXn_, GYn_ = np.meshgrid(xs, Yn_)
+    zm_ = mt_base(GXn_, GYn_, zpied_[None, :], zhaut_[None, :], nN_[None, :], nS_[None, :])
+    wb_ = np.clip((GXn_ - MT_X0) / 21.0, 0, 1) * np.clip((MT_X1 - GXn_) / 21.0, 0, 1); wb_ = wb_ * wb_ * (3 - 2 * wb_)
+    wb_ = wb_ * ((GYn_ >= nN_[None, :]) & (GYn_ <= nS_[None, :]))
+    zt_ = zt_ * (1 - wb_) + zm_ * wb_
+    # la montée taillée : chaque point du terrain prend le niveau de la marche (ou du palier) la plus proche, sous elle (35 cm) ; autour, au plus 0,6 m de
+    # plus par unité (la coupe dans la roche, au-dessus) et au plus 0,35 m de moins (le talus, au-dessous)
+    qx_, qy_, qz_ = [], [], []
+    def pts_(cx, cy, ux, uy, a0, a1, b0, b1, zf):
+        for s in np.arange(a0, a1 + 1e-6, 0.7):
+            for v in np.arange(b0, b1 + 1e-6, 0.7): qx_.append(cx + ux * s - uy * v); qy_.append(cy + uy * s + ux * v); qz_.append(zf(s))
+    for P_ in MT_PIECES:
+        if P_[0] == 'rond':
+            for s in np.arange(-MT_RT, MT_RT + 1e-6, 0.7):
+                for v in np.arange(-MT_RT, MT_RT + 1e-6, 0.7):
+                    if s * s + v * v <= MT_RT * MT_RT: qx_.append(P_[1] + s); qy_.append(P_[2] + v); qz_.append(P_[3] - 0.35)
+        elif P_[0] == 'volee':
+            _, x_, y_, ux_, uy_, z0_, z1_, _k = P_; pts_(x_, y_, ux_, uy_, 0.0, MT_VOL, -MT_W / 2, MT_W / 2, lambda s, z0_=z0_, z1_=z1_: z0_ + (z1_ - z0_) * s / MT_VOL - 0.35)
+        else:
+            _, x_, y_, ux_, uy_, z_, _k, lg_ = P_; pts_(x_, y_, ux_, uy_, -lg_ / 2, lg_ / 2, -MT_W / 2, MT_W / 2, lambda s, z_=z_: z_ - 0.35)
+    x0e_, y0e_, x1e_, y1e_, ze_ = MT_ESPLANADE; pts_(x0e_, y0e_, 1.0, 0.0, 0.0, x1e_ - x0e_, 0.0, y1e_ - y0e_, lambda s: ze_ - 0.35)
+    x0t_, y0t_, x1t_, y1t_, zt3_ = MT_TERRASSE; pts_(x0t_, y0t_, 1.0, 0.0, 0.0, x1t_ - x0t_, 0.0, y1t_ - y0t_, lambda s: zt3_ - 0.35)
+    QX_, QY_, QZ_ = np.array(qx_), np.array(qy_), np.array(qz_); arb_ = cKDTree(np.stack([QX_, QY_], 1))
+    zone_ = (GXn_ > 270) & (GXn_ < 432) & (GYn_ > 450) & (GYn_ < 640)
+    dq_, iq_ = arb_.query(np.stack([GXn_[zone_], GYn_[zone_]], 1)); h_ = QZ_[iq_]; e_ = np.maximum(dq_ - 0.9, 0.0)
+    zt_[zone_] = np.where(dq_ <= 0.9, h_, np.clip(zt_[zone_], h_ - 0.35 * e_, h_ + 0.6 * e_))
+    # l'éperon : le roc au-dessus de la porte, et au-dessus du couloir (1,6 m de roche au moins)
+    HG_HAUT_P = HG_Z + HG_PIED + HG_R * SX + 0.05; toit_ = HG_Z + 2.45 + 1.6; dxa_ = np.abs(GXn_ - HG_X)
+    m_ = (GYn_ > HG_YP + 0.3) & (GYn_ < 636.0); zt_ = np.where(m_, np.maximum(zt_, toit_ - 0.55 * np.maximum(dxa_ - 6.5, 0.0)), zt_)
+    m_ = (GYn_ > HG_YP + 0.3) & (GYn_ < HG_YP + 6.0) & (dxa_ <= 11.0); zt_ = np.where(m_, np.maximum(zt_, HG_HAUT_P + 2.3 - 0.3 * np.maximum(dxa_ - 7.0, 0.0)), zt_)
+    co_[:, 2] = zt_.ravel(); me_.vertices.foreach_set('co', co_.ravel()); me_.update()
+    # la couleur des carreaux de la montagne : la roche nue (la paroi) là où c'est raide, le sol ailleurs
+    nl_ = len(me_.loops); vi_ = np.empty(nl_, dtype=np.int64); me_.loops.foreach_get('vertex_index', vi_); FQ_ = vi_.reshape(-1, 4)
+    mi_ = np.empty(len(me_.polygons), dtype=np.int32); me_.polygons.foreach_get('material_index', mi_)
+    zf_ = co_[FQ_, 2]; rise_ = (zf_.max(1) - zf_.min(1)) / (ST * SX); fx_ = co_[FQ_, 0].mean(1) / SX + CX; fy_ = CY - co_[FQ_, 1].mean(1) / SX
+    dans_m_ = (fx_ > MT_X0) & (fx_ < MT_X1) & (fy_ > np.interp(fx_, _RB_X, _RB_N) - 1) & (fy_ < np.interp(fx_, _RB_X, _RB_S) + RECUL + 1)
+    mi_ = np.where(dans_m_, np.where(rise_ > 0.75, 2, 0), mi_).astype(np.int32); me_.polygons.foreach_set('material_index', mi_); me_.update()
+    # la bouche du couloir : le terrain est percé derrière la porte (comme avant)
+    bm_ = bmesh.new(); bm_.from_mesh(me_); sup_ = []
+    for f_ in bm_.faces:
+        c_ = f_.calc_center_median(); x_, y_ = c_.x / SX + CX, CY - c_.y / SX
+        if abs(x_ - HG_X) <= HG_R + 1.0 and HG_YP - 1.8 <= y_ <= HG_YP + 7.0 and min(v_.co.z for v_ in f_.verts) < HG_HAUT_P + 1.0: sup_.append(f_)
+    bmesh.ops.delete(bm_, geom=sup_, context='FACES_ONLY'); bm_.to_mesh(me_); bm_.free()
+    # les marches, les paliers, les tournants
+    B_MTW = Batch('Montee du palais : marches et paliers', M['voie'], C_CHE)
+    for P_ in MT_PIECES:
+        if P_[0] == 'rond': B_MTW.cyl(P_[1], P_[2], MT_RT, P_[3] - 0.8, P_[3] - (0.01 if P_[3] >= GL[7] - 1e-6 else 0.0), 24)
+        elif P_[0] == 'palier':
+            _, x_, y_, ux_, uy_, z_, _k, lg_ = P_; B_MTW.box(x_, y_, lg_, MT_W, z_ - 0.8, z_ - (0.01 if z_ >= GL[7] - 1e-6 else 0.0), math.atan2(uy_, ux_))
+        else:
+            _, x_, y_, ux_, uy_, z0_, z1_, _k = P_
+            for i_ in range(1, GE_N):                                            # 16 marches ; la i-ème (depuis le haut) est à i hauteurs sous le palier du haut
+                zt3_ = z1_ - (z1_ - z0_) / GE_N * i_; s_ = MT_VOL - (i_ - 0.5) * GE_T
+                B_MTW.box(x_ + ux_ * s_, y_ + uy_ * s_, GE_T, MT_W, zt3_ - 0.8, zt3_, math.atan2(uy_, ux_))
+    B_MTW.rect(x0t_, y0t_, x1t_, y1t_, MT_TERRASSE[4] - 0.8, MT_TERRASSE[4] - 0.005)
+    B_MTW.rect(x0e_, y0e_, x1e_, y1e_, MT_ESPLANADE[4] - 0.8, MT_ESPLANADE[4] - 0.005)
+    B_MTW.flush()
+    # les balustrades (celles des escaliers de la ville : socle, balustres, main courante, piliers)
+    B_MARB_AV_ = B_MARB; B_MARB = Batch('Montee du palais : balustrades (marbre)', M['temple'], C_DEC); nb_ = 0
+    def mt_balu(xa, ya, za, xb, yb, zb):
+        global nb_
+        n_ = max(1, int(math.hypot(xb - xa, yb - ya) / 12.5 + 0.999))
+        for k_ in range(n_):
+            t0, t1 = k_ / n_, (k_ + 1) / n_
+            pa = (xa + (xb - xa) * t0, ya + (yb - ya) * t0, za + (zb - za) * t0); pb = (xa + (xb - xa) * t1, ya + (yb - ya) * t1, za + (zb - za) * t1)
+            balustre_seg(*pa, *pb, min(pa[2], pb[2]) - 0.5, pil=(True, True)); nb_ += 1
+    o_ = MT_W / 2 - 0.45
+    for P_ in MT_PIECES:
+        if P_[0] == 'volee':
+            _, x_, y_, ux_, uy_, z0_, z1_, _k = P_
+            for sg_ in (-1, 1): mt_balu(x_ - uy_ * o_ * sg_, y_ + ux_ * o_ * sg_, z0_ + 0.12, x_ + ux_ * MT_VOL - uy_ * o_ * sg_, y_ + uy_ * MT_VOL + ux_ * o_ * sg_, z1_ + 0.12)
+        elif P_[0] == 'palier' and P_[6] >= 0:
+            _, x_, y_, ux_, uy_, z_, k_l, lg_ = P_
+            for sg_ in (-1, 1):
+                if k_l == 1 and sg_ == 1: continue                                # le côté de la terrasse de la porte du hangar (au sud-ouest) : ouvert
+                mt_balu(x_ - ux_ * MT_PAL / 2 - uy_ * o_ * sg_, y_ - uy_ * MT_PAL / 2 + ux_ * o_ * sg_, z_ + 0.12, x_ + ux_ * MT_PAL / 2 - uy_ * o_ * sg_, y_ + uy_ * MT_PAL / 2 + ux_ * o_ * sg_, z_ + 0.12)
+    for k_, P_ in enumerate(MT_PIECES[:5]):                                       # autour des tournants : sauf là où arrivent les volées (et le marché, le parvis)
+        cx_, cy_, z_ = P_[1], P_[2], P_[3]; ouv_ = []
+        r_ = MT_RT - 0.45; s0_ = math.sqrt(max(r_ * r_ - o_ * o_, 0.0))
+        for j_ in (k_ - 1, k_ + 1):                                              # vers chaque volée : le cou (ses deux côtés)
+            if not 0 <= j_ < 5: continue
+            a_ = math.atan2(MT_P[j_][1] - cy_, MT_P[j_][0] - cx_); ouv_.append((a_, math.degrees(math.asin(min(1.0, o_ / r_))) + 4.0)); ux_, uy_ = math.cos(a_), math.sin(a_)
+            if k_ == 4: continue                                                 # (le haut : rien, ça se verrait en bas de l'image des combats)
+            for sg_ in (-1, 1): mt_balu(cx_ + ux_ * s0_ - uy_ * o_ * sg_, cy_ + uy_ * s0_ + ux_ * o_ * sg_, z_ + 0.12, cx_ + ux_ * MT_RT - uy_ * o_ * sg_, cy_ + uy_ * MT_RT + ux_ * o_ * sg_, z_ + 0.12)
+        if k_ == 0: ouv_.append((-math.pi / 2, 90.0))                              # (le pied : l'esplanade, vers le marché)
+        if k_ == 4: ouv_.append((math.pi / 2, 110.0))                              # (le côté du parvis : rien, ça se verrait en bas de l'image des combats)
+        NA_ = 12
+        for a_i in range(NA_):
+            a0_, a1_ = 2 * math.pi * a_i / NA_, 2 * math.pi * (a_i + 1) / NA_; am_ = (a0_ + a1_) / 2
+            if any(abs((am_ - c_ + math.pi) % (2 * math.pi) - math.pi) < math.radians(w_) for c_, w_ in ouv_): continue
+            mt_balu(cx_ + r_ * math.cos(a0_), cy_ + r_ * math.sin(a0_), z_ + 0.12, cx_ + r_ * math.cos(a1_), cy_ + r_ * math.sin(a1_), z_ + 0.12)
+    z3_ = MT_TERRASSE[4] + 0.12                                                    # la terrasse de la porte : le nord, l'ouest, l'est
+    mt_balu(x0t_ + 0.45, y0t_ + 0.45, z3_, 338.5, y0t_ + 0.45, z3_); mt_balu(x0t_ + 0.45, y0t_ + 0.45, z3_, x0t_ + 0.45, y1t_ - 0.2, z3_)
+    mt_balu(x1t_ - 0.45, 551.5 + DYP_, z3_, x1t_ - 0.45, y1t_ - 0.2, z3_)
+    B_MARB.flush(); B_MARB = B_MARB_AV_
+    # la porte du hangar, sa terrasse, et le couloir sous la montagne jusqu'à l'ancien (qui part de sous le parvis)
+    porte_hangar_(HG_X, HG_YP, HG_Z, None)
+    rect('Hangar des golems : la roche au-dessus de la porte', HG_X - 6.75, HG_YP - 0.05, HG_X + 6.75, HG_YP + 4.0, HG_HAUT_P + 0.35, HG_HAUT_P + 2.6, M['paroi'], C_TER)
+    vs_, fs_ = [], []; NS_ = 16; ya_, yb_ = HG_YP - 0.6, 509.6 + RECUL; NL_ = int(yb_ - ya_) + 1
+    for k_ in range(NL_):
+        y_ = ya_ + (yb_ - ya_) * k_ / (NL_ - 1)
+        for q in range(NS_ + 1):
+            a_ = math.pi * q / NS_; n_ = 1 + (0.07 * math.sin(5 * a_ + 0.7 * y_) if 0 < q < NS_ else 0)
+            vs_.append((wx(HG_X - 3.4 * math.cos(a_) * n_), wy(y_), HG_Z + 2.45 * math.sin(a_) ** 0.45 * n_))
+    for k_ in range(NL_ - 1):
+        for q in range(NS_): a_, b_ = k_ * (NS_ + 1) + q, (k_ + 1) * (NS_ + 1) + q; fs_.append((a_, a_ + 1, b_ + 1, b_))
+        a_, b_ = k_ * (NS_ + 1), (k_ + 1) * (NS_ + 1); fs_.append((a_, b_, b_ + NS_, a_ + NS_))
+    add_mesh('Hangar des golems : le couloir sous la montagne', vs_, fs_, M['paroi'], C_GOL, smooth=True)
+    rect('Hangar des golems : le sol du couloir sous la montagne', HG_X - 3.6, ya_, HG_X + 3.6, yb_, HG_Z - 0.3, HG_Z + 0.01, M['pave'], C_GOL)
+    # les arrêts de la montée : le pied (sur le marché, ne bouge pas), les deux tournants du milieu, le haut (au bord du parvis, reculé avec lui)
+    for key, (x, y), z in (('gW', MT_P[1], GL[2]), ('k', MT_P[2], GL[4])):
+        SP[key] = [x, y]; SPX[key] = (float(x), float(y)); ZS[key] = z
+    MT_CHEMINS = {('m4', 'gW'): [SPX['m4'], MT_P[0], MT_P[1]], ('gW', 'k'): [MT_P[1], MT_P[2]], ('k', 'gA'): [MT_P[2], MT_P[3], MT_P[4], SPX['gA']]}
+    print('la montee du palais : tournants', [(round(p_[0], 1), round(p_[1], 1)) for p_ in MT_P], '; niveaux', [round(GL[n_], 2) for n_ in MT_NV], ';', len(QX_),
+          'points de marche ;', nb_, 'bouts de balustrade ; la porte du hangar en (', HG_X, ',', HG_YP, ') ; le terrain perce :', len(sup_), 'carreaux')
+
 # ---------- arrêts : une caméra panoramique par arrêt ----------
 NOMS = dict(b1='Belvedere', b2='Escalier du belvedere', w1="Chute d'eau", b4='Place du pont', a='Sortie de la Lyre', o="Pied de l'observatoire", v='Voie sacree haut',
             e="Place de l'Etoile", c='Jardins du Chaudron', t='Serres', k='Cratere', y1="Cour d'Elyra", y2='Dans le temple', n1='Quartier nord-ouest', p1='Pilier nord-ouest',
@@ -5197,6 +5484,7 @@ NOMS = dict(b1='Belvedere', b2='Escalier du belvedere', w1="Chute d'eau", b4='Pl
             v2='Voie sacree bas', m4='Quai du marche', pk='Parc de la Lyre', ab='Auberge', fg='Forge et fonderie', mk='Grand marche', lb='Grand laboratoire')
 if GRAND_ESCALIER: NOMS.update(sE="Haut de l'escalier de l'est", sT="Tournant de l'escalier de l'est", s6="Pied de l'escalier de l'est", m4='Pied du grand escalier', gW='Grand escalier, palier du canal', k='Grand escalier, palier du cratere', gA='Haut du grand escalier')
 NOMS.update(sr='Bout du pont du marche', mN='Haut du marche', pR='Entree du passage de la roche', aS='A cote de la scene')
+if RECUL_PALAIS: NOMS.update(m4='Pied de la montee du palais', gW='Montee du palais, premier tournant', k='Montee du palais, deuxieme tournant', gA='Haut de la montee du palais')
 GE_NOUVEAUX = (['gW', 'gA', 'sE', 'sT'] if GRAND_ESCALIER else []) + ['sr', 'mN', 'pR', 'aS']       # numérotés après les anciens (s3 enlevé le 11 décembre : les numéros après lui reculent d'un)
 for i, key in enumerate(sorted(k for k in SP if k not in GE_NOUVEAUX) + GE_NOUVEAUX):
     x, y = SPX[key]; z = ZS[key]
@@ -5208,16 +5496,16 @@ for i, key in enumerate(sorted(k for k in SP if k not in GE_NOUVEAUX) + GE_NOUVE
 def look_at(ob, target):
     d = Vector(target) - ob.location; ob.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
 cam = bpy.data.cameras.new('Vue ensemble'); cam.lens = 30; cam.clip_end = 3000
-ob = bpy.data.objects.new('Vue ensemble', cam); ob.location = (-30, -150, 105); C_CAM.objects.link(ob); look_at(ob, (0, -6, 4)); sc.camera = ob
+ob = bpy.data.objects.new('Vue ensemble', cam); ob.location = (-30, -150 - RECUL * SX, 105); C_CAM.objects.link(ob); look_at(ob, (0, -6 - RECUL * SX / 2, 4)); sc.camera = ob
 cam = bpy.data.cameras.new('Vue de dessus'); cam.type = 'ORTHO'; cam.ortho_scale = 142; cam.clip_end = 3000
-ob = bpy.data.objects.new('Vue de dessus', cam); ob.location = (0, 0, 200); C_CAM.objects.link(ob)
+ob = bpy.data.objects.new('Vue de dessus', cam); ob.location = (0, -RECUL * SX / 2, 200); C_CAM.objects.link(ob)
 # La caméra de l'image des combats (jeu/maquettes/combat-barde/images/temple.jpg), mesurée sur cette image le 10 décembre : objectif de 28,8 mm,
 # plongée de 15,6°, 12,2 m au-dessus du parvis, dans l'axe du temple, 42,8 m au nord du pied de l'escalier. Dans Blender : regarder par cette caméra,
 # et mettre l'image des combats en fond pour voir ce qui se superpose (essais-peinture/calage-combat_traits.jpg).
 cam = bpy.data.cameras.new('Image des combats'); cam.lens = 28.8; cam.clip_start = 0.05; cam.clip_end = 3000
-ob = bpy.data.objects.new('Camera de l image des combats', cam); ob.location = (wx(TX), wy(YE - 42.76 / 0.2), zc + 12.2); ob.rotation_euler = (math.pi / 2 - math.radians(15.6), 0, math.pi); C_CAM.objects.link(ob)
+ob = bpy.data.objects.new('Camera de l image des combats', cam); ob.location = (wx(TX), wy(YE - 42.76 / 0.2 + RECUL), zc + 12.2); ob.rotation_euler = (math.pi / 2 - math.radians(15.6), 0, math.pi); C_CAM.objects.link(ob)      # (reculée avec le parvis)
 cam = bpy.data.cameras.new('Vue rapprochee'); cam.lens = 35; cam.clip_end = 3000
-ob = bpy.data.objects.new('Vue rapprochee', cam); ob.location = (18, -62, 34); C_CAM.objects.link(ob); look_at(ob, (2, -8, 6))
+ob = bpy.data.objects.new('Vue rapprochee', cam); ob.location = (18, -62 - RECUL * SX, 34); C_CAM.objects.link(ob); look_at(ob, (2, -8 - RECUL * SX / 2, 6))
 
 # lumière de travail
 sun = bpy.data.lights.new('Soleil de travail', 'SUN'); sun.energy = 2.5; sun.angle = 0.2
@@ -5228,6 +5516,17 @@ w.node_tree.nodes['Background'].inputs[0].default_value = (0.55, 0.6, 0.7, 1); w
 bpy.ops.wm.save_as_mainfile(filepath=HERE + '/Brumeval ville d en bas maquette.blend')
 print('objets', len(bpy.data.objects))
 # pour mesure_chemins.py : les arrêts (où ils sont vraiment) et, pour chaque chemin, la ligne qu'on suit en marchant
-json.dump(dict(venelles=[dict(nom=v_['name'], P=[[float(q) for q in v_['pos'](1.3)[:2]]] + [[float(q[0]), float(q[1])] for q in v_['P'][1:]], z0=float(v_['h'][0]), z1=float(v_['h'][-1])) for v_ in VENELLES],
+def recul_ligne(P):
+    """une ligne du plan d'avant, dans le plan d'après (redécoupée tous les 1 unité : dans la bande, une ligne droite devient courbe)"""
+    if not RECUL_PALAIS: return [[float(x), float(y)] for x, y in P]
+    Q = resample([tuple(q) for q in P], 1.0) if len(P) > 1 else np.array(P, dtype=float)
+    return [list(recul_pt(x, y)) for x, y in Q]
+SPX_APRES_ = dict(SPX)
+if RECUL_PALAIS: SPX.clear(); SPX.update(SPX_AVANT_)
+LIGNES_AV_ = {(a, b): (GE_CHEMINS[(a, b)] if (a, b) in GE_CHEMINS else reg_ligne(a, b)) for a, b in D['edges']}
+SPX.clear(); SPX.update(SPX_APRES_)
+json.dump(dict(venelles=[dict(nom=v_['name'], P=recul_ligne([[float(q) for q in v_['pos'](1.3)[:2]]] + [[float(q[0]), float(q[1])] for q in v_['P'][1:]]), z0=float(v_['h'][0]), z1=float(v_['h'][-1])) for v_ in VENELLES],
                stops={k: [float(SPX[k][0]), float(SPX[k][1]), float(ZS[k])] for k in SPX},
-               edges=[dict(a=a, b=b, P=[[float(x), float(y)] for x, y in (GE_CHEMINS[(a, b)] if (a, b) in GE_CHEMINS else reg_ligne(a, b))], lacets=(a, b) in GE_CHEMINS) for a, b in D['edges']]), open(HERE + '/chemins.json', 'w'), indent=0)
+               edges=[dict(a=a, b=b, P=recul_ligne(LIGNES_AV_[(a, b)]), lacets=(a, b) in GE_CHEMINS) for a, b in D['edges']]
+                     + ([dict(a=a, b=b, P=[[float(x), float(y)] for x, y in P_], lacets=True) for (a, b), P_ in MT_CHEMINS.items()] if RECUL_PALAIS else [])),
+          open(HERE + '/chemins.json', 'w'), indent=0)

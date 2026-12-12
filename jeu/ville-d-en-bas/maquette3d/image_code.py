@@ -89,7 +89,8 @@ if __name__ == '__main__' and 'bpy' in sys.modules and len(sys.argv) > 1 and not
     from PIL import Image, ImageDraw, ImageFont
     try: F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 22); FB = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 26)
     except Exception: F = FB = ImageFont.load_default()
-    L = [b for b in BATIMENTS]; H = 70 + 34 * ((len(L) + 1) // 2); im = Image.new('RGB', (1600, H), 'white'); D = ImageDraw.Draw(im)
+    L = [b for b in BATIMENTS if compte[b[0]] > 0]          # (seulement ceux qui sont dans la maquette : la tour de l'eau est enlevée le 12 décembre)
+    H = 70 + 34 * ((len(L) + 1) // 2); im = Image.new('RGB', (1600, H), 'white'); D = ImageDraw.Draw(im)
     D.text((20, 18), "Les couleurs codes des bâtiments (le reste en gris, le sol en gris foncé, l'eau en bleu sombre)", fill='black', font=FB)
     for i, (nom, _, hexa, _) in enumerate(L):
         x = 20 + (i % 2) * 790; y = 64 + 34 * (i // 2); D.rectangle((x, y, x + 46, y + 26), fill=hexa, outline='black'); D.text((x + 58, y), f'{nom}  {hexa}', fill='black', font=F)
@@ -99,5 +100,5 @@ if __name__ == '__main__' and 'bpy' in sys.modules and len(sys.argv) > 1 and not
         f.write("À donner au peintre avec l'image en blocs et l'image code de la même vue : « sur l'image code, chaque couleur est un bâtiment ; le gris est le "
                 "reste de la ville, le gris foncé le sol, le bleu sombre l'eau ». Les dômes, colonnes et balustrades partagées restent en gris.\n\n")
         f.write("| Couleur | Bâtiment | Ce que c'est |\n|---|---|---|\n")
-        for (nom, _, hexa, desc) in BATIMENTS: f.write(f"| `{hexa}` | {nom} | {desc} |\n")
+        for (nom, _, hexa, desc) in L: f.write(f"| `{hexa}` | {nom} | {desc} |\n")
     print('les couleurs codes :', {k: v for k, v in compte.items()})

@@ -90,7 +90,43 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
 - Dans `build.py` : les chemins sont calculés d'abord (`make_path`, `carve` : le sol est taillé le long de chaque allée, les pentes deviennent
   des marches) ; les petites formes sont réunies par couleur (`Batch`) ; le sol libre est meublé à la fin (grille `OCC` = ce qui est déjà pris).
 
-## Retour à la maquette d'avant la montée en deux étages ; à venir : reculer le palais et faire une vraie pente de montagne (12 décembre, 15 h 14 → 15 h 23) — À LIRE EN PREMIER
+## Le recul du palais, étape 1 : le sud recule de 25 m, la crevasse devient une montagne, une montée en lacets ; la porte du hangar dans un éperon (12 décembre, 17 h 03 → 18 h 19) — À LIRE EN PREMIER
+- **Romain (17 h 03, sur le plan proposé : 25 m, la caméra des combats reculée avec, en deux étapes)** : **« Ok, vas-y, fais-moi ça. »** Il n'a pas répondu
+  pour le plateau de l'est : **tout le sud recule, sur toute la largeur de la caverne** (le plateau de l'est aussi, au sud d'une ligne qui passe entre ses
+  maisons), pour que la caverne, la voûte et la ville au loin reculent d'un bloc et que le fond de l'image des combats reste le même.
+- **Comment c'est fait** (`build.py`, `RECUL_PALAIS`, `RECUL` = 126 unités = 25,2 m, un nombre pair pour que les rangées du terrain retombent pile) : toute la
+  maquette est encore calculée sur le plan d'avant (`plan.json`, et tout le code d'avant) ; puis, juste avant les caméras (« LE RECUL, APPLIQUÉ »), tout ce
+  qui est au sud de la bande `RECUL_BANDE` (des points (x, N, S) : au nord de N rien ne bouge, au sud de S tout recule de 126) est poussé vers le sud ;
+  dans la bande, le décalage va de 0 à 126. Le terrain, la voûte, l'eau, les allées et les escaliers s'étirent point par point ; un bâtiment d'un seul
+  tenant (moins de 70 unités, dans les maisons, les grands bâtiments ou la ville au loin) recule d'un bloc, avec ce qui est posé dessus ; le reste, morceau
+  par morceau (un morceau de plus de 4 unités dans la bande s'étire, pour rester le long de son chemin) ; les objets placés (cristaux, golems) : leur place.
+  Le terrain est refait à l'avance avec des rangées régulières dans le plan d'après (`grid_mesh`). La bande passe par le flanc nord de la colline de la
+  grotte, le pied de la falaise du grand escalier (468 → 506), entre la maison ronde et la terrasse est, puis à travers le plateau de l'est (572 → 610).
+  Pourquoi pas « décaler pour de bon toutes les coordonnées » (l'idée de 15 h 23) : des milliers de coordonnées écrites dans `build.py` ; le recul calculé à
+  chaque construction garde tout ensemble. **Les coordonnées de `chemins.json` et des vues (`render_trajet.py`…) sont celles d'après le recul** ; `plan.json`
+  et `entrees.json` restent dans le plan d'avant.
+- **La montagne** (« LA MONTAGNE ET SA MONTÉE ») : elle remplit la crevasse de x 279 (la rive du canal) à 492 (le bout de l'escalier de l'est), de ce qui ne
+  bouge pas au nord (le marché, le bord du cratère de la maison ronde) à ce qui a reculé au sud (le parvis, la terrasse est) ; au milieu, du niveau du marché
+  (y 468) au niveau du parvis (y 632) : une pente qui se raidit vers le haut (16° au pied, 37° en haut, 30° en moyenne), des croupes et des ravines qui
+  descendent la pente en serpentant (± 1,5 m). Les carreaux raides sont en roche nue. Ce qui était dans la bande et se retrouvait dans la montagne (des
+  fleurs et des jardinières étirées du bord du cratère) est enlevé ; le grand escalier en lacets d'avant et la tour de l'eau sont enlevés.
+- **La montée** : du marché (une esplanade au niveau du marché, l'arrêt `m4` « Pied de la montée du palais ») au parvis (`gA`, dans l'axe du temple), quatre
+  rampes en lacets à 55° de la pente, de tournant en tournant (des ronds de 2,8 m, un « cou » de 2,4 m vers chaque volée), 7 volées de 17 marches de 16 cm
+  sur 30 cm, un palier de 1,2 m au milieu des rampes de deux volées ; tournants en (373, 487), (317, 525) = `gW`, (373, 564) = `k`, (317, 602), (345, 628).
+  La roche est taillée autour (au-dessus des marches : une coupe raide ; au-dessous : un talus). Des balustrades de marbre tout le long et autour des
+  tournants (pas du côté du parvis : ça se verrait en bas de l'image des combats).
+- **Le hangar des golems** : sa porte (la même arche de pierre) s'ouvre au palier du milieu de la deuxième rampe (10,4 m, comme l'ancien palier 3), sur une
+  petite terrasse taillée dans un éperon de roche ; un couloir de 15 m sous la montagne rejoint l'ancien (la salle et les golems ne changent pas).
+- **Vérifié** : l'image des combats est la même (la caméra recule de 25,2 m avec le parvis) sauf la bande tout en bas (sous la balustrade du parvis : la
+  montagne au lieu des murs du grand escalier) et le coin en bas à droite (la tour de l'eau enlevée, demandé) ; les règles des chemins : comme avant (une
+  seule exception connue, l'escalier du temple) ; la montée : 16 cm, 30°, un palier toutes les 17 marches.
+- **Pas encore fait (étape 2)** : les maisons, les kiosques, les petits monuments dans le style de l'image de référence, sur la montagne et dans les bandes
+  étirées des côtés (à l'ouest, le canal passe maintenant dans une gorge ; à l'est, les jardins du plateau sont un peu étirés). Les maisons que Nano Banana
+  copie-colle : à voir avec Romain plus tard.
+- **Fichiers** : `essais-peinture/Recul du palais - etape 1.jpg` (la planche) ; `essais-peinture/codes/` (les images codes refaites : la tour de l'eau n'est
+  plus dans la légende) ; la maquette (`.blend`, `.glb`).
+
+## Retour à la maquette d'avant la montée en deux étages ; à venir : reculer le palais et faire une vraie pente de montagne (12 décembre, 15 h 14 → 15 h 23) — FAIT (voir au-dessus)
 - **Romain (15 h 14, avec son image de référence de la ville d'Elyra)** : **« ça ne fonctionne pas. La paroi est toujours trop haute. Moi, je veux vraiment un
   truc naturel… La pierre, elle est jamais naturellement droite comme ça »** ; **« repartir sur la sauvegarde d'avant et vraiment élargir énormément pour faire
   une pente beaucoup plus douce… avec un escalier qui monte le long et l'escalier dans la roche. Après, il y a plein de maisons »** ; **« tu recules énormément

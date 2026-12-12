@@ -10168,6 +10168,13 @@ lance tout de suite »]**
   (maquette remise au 11 décembre, 20 h 19) ; demandé : **reculer de « pas mal de mètres » le palais, la grotte à sa droite et tout ce qui est à sa gauche**,
   et combler la crevasse par **une pente naturelle de montagne** avec un escalier le long et dans la roche, plein de maisons, des kiosques et de petits monuments
   **dans le style de l'image de référence** ; proposé : 25 m, la caméra de l'image des combats reculée avec (l'image ne change pas) ; en attente du « go ».
+  **Puis (17 h 03, « ok, vas-y, fais-moi ça »)** : **le recul, étape 1** — tout le sud de la falaise recule de **25 m** sur toute la largeur de la caverne
+  (le palais et le parvis, la grotte, la terrasse est et son escalier, le plateau de l'est au sud d'une ligne entre ses maisons, la voûte, la ville au loin),
+  la caméra de l'image des combats avec (l'image ne change pas, sauf tout en bas et la tour de l'eau enlevée) ; la crevasse est **une montagne** (30° en
+  moyenne, plus raide en haut, des croupes et des ravines qui descendent la pente) ; **une montée en lacets** taillée dans la roche, du bout du marché au
+  parvis (4 rampes, des ronds aux tournants, balustrades de marbre) ; **la porte du hangar des golems** au milieu de la deuxième rampe, dans un éperon de
+  roche (un couloir sous la montagne rejoint l'ancien). À faire (étape 2) : les maisons, les kiosques et les petits monuments dans le style de l'image de
+  référence, sur la montagne et sur les côtés.
 - **Les deux vues, suite (19 h 40 – 20 h)** : [Romain] « on est perdu… sur le côté gauche c'est exactement le même décor » ; **« quand tu cliques sur
   le bouton jaune, ça veut dire que tu veux aller à cet endroit-là précisément »** ; **« ce que j'aimerais bien, c'est pouvoir faire un Google
   Maps, mais version ville souterraine »** ; accord pour repeindre la vue 2 « au niveau du rond jaune ». [Claude] vue 2 refaite depuis l'endroit
