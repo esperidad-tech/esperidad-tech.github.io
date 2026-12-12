@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Brumeval — la descente vers le kiosque (essai Street View)</title>
+<meta name="claude:search" content="A step-by-step walk through an underground marble city lit by giant crystals, like Street View. Tap the screen to move five metres forward down a stairway from a high terrace to a round domed kiosk above the water; each step zooms smoothly into the next painted view. A button shows the clay 3D model behind each view.">
+
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+  #scene { position: fixed; inset: 0; overflow: hidden; cursor: pointer; }
+  #stage { position: absolute; left: 0; top: 0; }
+  #fond { position: absolute; inset: 0; z-index: 0; }
+  #fond img { display: block; width: 100%; height: 100%; filter: blur(6px); transform: scale(1.04); }
+  .couche { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform, opacity; backface-visibility: hidden; }
+  .entre { -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);
+    -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);
+    mask-composite: intersect; }
+  .couche img { display: block; width: 100%; height: 100%; pointer-events: none; }
+  #haut { position: fixed; top: calc(10px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right));
+    color: #fff; font: 600 14px/1 system-ui, -apple-system, sans-serif; background: rgba(0,0,0,.38); border-radius: 10px;
+    padding: 6px 10px; pointer-events: none; letter-spacing: .5px; }
+  #bas { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 10px; pointer-events: none;
+    padding: 0 calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); }
+  #bas > div { display: flex; gap: 10px; }
+  button { pointer-events: auto; cursor: pointer; font: 700 16px/1 system-ui, -apple-system, sans-serif; border-radius: 14px;
+    padding: 12px 16px; touch-action: manipulation; }
+  .discret { background: rgba(0,0,0,.45); color: #fff; border: 1px solid rgba(255,255,255,.28); }
+  .jaune { background: #ffd400; color: #000; border: none; font-size: 18px; padding: 14px 20px; box-shadow: 0 3px 12px rgba(0,0,0,.4); }
+  .cache { display: none !important; }
+  #charge { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #000; transition: opacity .3s; }
+  #charge .barre { width: min(60vw, 320px); height: 6px; background: #333; border-radius: 3px; overflow: hidden; }
+  #charge .barre i { display: block; height: 100%; width: 0; background: #ffd400; transition: width .2s; }
+</style>
+</head>
+<body>
+<div id="scene"><div id="stage"><div id="fond"></div><div class="couche" id="c0"></div><div class="couche" id="c1"></div></div></div>
+<div id="haut">1 / 9</div>
+<div id="bas">
+  <div><button class="discret cache" id="recul" aria-label="Reculer">← Reculer</button></div>
+  <div><button class="jaune cache" id="encore">↺ Recommencer</button><button class="discret" id="mode">Maquette</button></div>
+</div>
+<div id="charge"><div class="barre"><i></i></div></div>
+<script>
+// Essai « Street View » de la ville d'en bas (12 décembre 2026) : du belvédère au kiosque du pont, une vue tous les 5 m.
+// On touche l'écran : la vue plonge vers l'avant et la suivante se fond dedans. Le mouvement de chaque pas est calculé dans
+// la maquette Blender (transitions.json) : q = a·p + b, où p est un point de la vue suivante et q l'endroit où il était avant.
+const N = 9, DUREE = 760, DUREE_RECUL = 640;
+const PAS = [[0.78513, 0.09572, 0.47884], [0.78307, 0.10398, 0.06498], [0.79458, 0.09343, -0.02812], [0.88296, 0.05124, -0.09849],
+             [0.7324, 0.12462, 0.25599], [0.70134, 0.15116, 0.05579], [0.79831, -0.0076, -0.14672], [0.74722, -0.03193, -0.05844]];
+const mini = (i, m) => 'mini/' + (m === 'blocs' ? 'blocs_' : 'vue_') + String(i).padStart(2, '0') + '.jpg';
+const nom = (i, m) => (m === 'blocs' ? 'blocs/' : 'vues/') + 'vue_' + String(i).padStart(2, '0') + '.jpg';
+const $ = s => document.querySelector(s);
+const scene = $('#scene'), stage = $('#stage'), couches = [$('#c0'), $('#c1')];
+let ici = 0, mode = 'peint', occupe = true, dessus = 0, Wd = 0, Hd = 0;
+
+// ---- chargement : les fichiers sont téléchargés une fois ; on ne garde décodées que les vues voisines (mémoire des vieilles tablettes)
+const brut = new Map(), dec = new Map();
+function telecharger(src) {
+  if (!brut.has(src)) brut.set(src, fetch(src).then(r => { if (!r.ok) throw new Error(src); return r.blob(); }).then(b => URL.createObjectURL(b)));
+  return brut.get(src);
+}
+function decoder(src) {
+  if (!dec.has(src)) dec.set(src, telecharger(src).then(u => { const im = new Image(); im.decoding = 'async'; im.src = u;
+    return im.decode().then(() => im, () => im); }));
+  return dec.get(src);
+}
+function garder() {                                   // décodées : la vue d'avant, celle-ci, les deux suivantes
+  const ok = new Set();
+  for (let j = ici - 1; j <= ici + 2; j++) if (j >= 0 && j < N) ok.add(nom(j, mode));
+  for (const s of [...dec.keys()]) if (!ok.has(s) && !s.startsWith('mini/')) dec.delete(s);
+  ok.forEach(s => decoder(s));
+}
+
+// ---- l'image remplit l'écran (en largeur, on rogne un peu le haut et le bas) ; téléphone en hauteur : on voit toute l'image
+function placer() {
+  const vw = innerWidth, vh = innerHeight, r = 16 / 9, couvrir = vw / vh > 1.2;
+  if (couvrir ? vw / vh > r : vw / vh < r) { Wd = vw; Hd = vw / r; } else { Hd = vh; Wd = vh * r; }
+  Object.assign(stage.style, { width: Wd + 'px', height: Hd + 'px', left: (vw - Wd) / 2 + 'px', top: (vh - Hd) / 2 + 'px' });
+}
+addEventListener('resize', placer);
+
+const mat = (s, tx, ty) => `matrix(${s},0,0,${s},${tx},${ty})`;
+const ID = mat(1, 0, 0);
+function poser(c, im) { c.replaceChildren(im); }
+function interface_() {
+  $('#haut').textContent = (ici + 1) + ' / ' + N;
+  $('#recul').classList.toggle('cache', ici === 0);
+  $('#encore').classList.toggle('cache', ici !== N - 1);
+  $('#mode').textContent = mode === 'blocs' ? 'Peinture' : 'Maquette';
+}
+
+// ---- un pas : la vue quittée s'agrandit vers l'endroit où l'on va, la nouvelle arrive par-dessus et se fond
+async function aller(vers) {
+  if (occupe || vers < 0 || vers >= N || vers === ici) return;
+  occupe = true;
+  const avant = vers > ici, [a, bx, by] = PAS[avant ? ici : vers];
+  const [im, fo] = await Promise.all([decoder(nom(vers, mode)), decoder(mini(vers, mode))]);
+  $('#fond').replaceChildren(fo);    // sous tout : la vue d'arrivée, petite et floue, à sa place finale (comble ce que les deux images ne couvrent pas)
+  const vieux = couches[dessus], neuf = couches[1 - dessus];
+  const F = mat(1 / a, -bx * Wd / a, -by * Hd / a);        // la vue d'avant, vue depuis la suivante (agrandie)
+  const Fi = mat(a, bx * Wd, by * Hd);                       // la vue suivante, vue depuis celle d'avant (rapetissée)
+  poser(neuf, im);
+  const opt = { duration: avant ? DUREE : DUREE_RECUL, easing: 'cubic-bezier(.42,0,.22,1)', fill: 'forwards' };
+  let anims;
+  const haut_ = avant ? neuf : vieux; haut_.classList.add('entre');     // bord adouci de l'image du dessus (sinon on voit son cadre)
+  if (avant) {   // le vieux dessous qui plonge ; le neuf dessus, qui arrive de plus petit et apparaît
+    vieux.style.zIndex = 1; neuf.style.zIndex = 2;
+    anims = [vieux.animate([{ transform: ID }, { transform: F }], opt),
+             neuf.animate([{ transform: Fi }, { transform: ID }], opt),
+             neuf.animate([{ opacity: 0 }, { opacity: 0, offset: .08 }, { opacity: 1 }], { duration: opt.duration * .78, easing: 'ease-in-out', fill: 'forwards' })];
+  } else {       // en reculant : le neuf dessous, qui revient de plus grand ; le vieux dessus, qui rapetisse et s'efface
+    neuf.style.zIndex = 1; vieux.style.zIndex = 2;
+    anims = [neuf.animate([{ transform: F }, { transform: ID }], opt),
+             vieux.animate([{ transform: ID }, { transform: Fi }], opt),
+             vieux.animate([{ opacity: 1 }, { opacity: 0 }], { duration: opt.duration * .85, easing: 'ease-in-out', fill: 'forwards' })];
+  }
+  await Promise.all(anims.map(x => x.finished));
+  anims.forEach(x => x.cancel()); haut_.classList.remove('entre');
+  neuf.style.transform = 'none'; neuf.style.opacity = 1; neuf.style.zIndex = 2;
+  vieux.replaceChildren(); vieux.style.transform = 'none'; vieux.style.opacity = 1; vieux.style.zIndex = 1;
+  dessus = 1 - dessus; ici = vers; interface_(); garder();
+  occupe = false;
+}
+async function montrer(i) {                            // sans transition (départ, maquette/peinture)
+  const im = await decoder(nom(i, mode)); poser(couches[dessus], im); couches[1 - dessus].replaceChildren();
+  ici = i; interface_(); garder();
+}
+
+scene.addEventListener('pointerdown', e => { if (e.isPrimary) aller(ici + 1); });
+$('#recul').addEventListener('pointerdown', e => { e.stopPropagation(); aller(ici - 1); });
+$('#encore').addEventListener('pointerdown', async e => { e.stopPropagation(); if (occupe) return;
+  occupe = true; const im = await decoder(nom(0, mode)), vieux = couches[dessus], neuf = couches[1 - dessus];
+  $('#fond').replaceChildren();
+  poser(neuf, im); neuf.style.zIndex = 1; vieux.style.zIndex = 2;          // retour au belvédère : un simple fondu
+  await vieux.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-in-out', fill: 'forwards' }).finished;
+  vieux.getAnimations().forEach(x => x.cancel()); vieux.replaceChildren(); vieux.style.zIndex = 1; neuf.style.zIndex = 2;
+  dessus = 1 - dessus; ici = 0; interface_(); garder(); occupe = false; });
+$('#mode').addEventListener('pointerdown', async e => { e.stopPropagation(); if (occupe) return;
+  occupe = true; mode = mode === 'blocs' ? 'peint' : 'blocs'; dec.clear(); await montrer(ici); occupe = false; });
+['#recul', '#encore', '#mode'].forEach(s => $(s).addEventListener('click', e => e.stopPropagation()));
+addEventListener('keydown', e => {
+  if (['ArrowUp', 'ArrowRight', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); aller(ici + 1); }
+  if (['ArrowDown', 'ArrowLeft', 'Backspace'].includes(e.key)) { e.preventDefault(); aller(ici - 1); }
+});
+
+// ---- départ : la première vue et la suivante, puis tout le reste en fond
+(async () => {
+  placer();
+  const barre = $('#charge i'); let n = 0;
+  const tout = []; for (let i = 0; i < N; i++) tout.push(nom(i, 'peint'));
+  const suivre = p => p.then(() => { n++; barre.style.width = Math.min(100, n / 2 * 100) + '%'; });
+  await Promise.all([suivre(decoder(tout[0])), suivre(decoder(tout[1]))]);
+  await montrer(0);
+  const ch = $('#charge'); ch.style.opacity = 0; setTimeout(() => ch.remove(), 320); occupe = false;
+  for (const s of tout.slice(2)) await telecharger(s).catch(() => {});
+  for (let i = 0; i < N; i++) { decoder(mini(i, 'peint')); decoder(mini(i, 'blocs')); }
+  for (let i = 0; i < N; i++) telecharger(nom(i, 'blocs')).catch(() => {});
+})();
+</script>
+</body>
+</html>

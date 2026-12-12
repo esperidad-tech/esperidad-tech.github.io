@@ -127,6 +127,11 @@ Fait le 10 décembre 2026 avec Romain (à la voix). **Rien de tout ça n'est dan
   l'élargissement, la roche descend encore raide vers le cratère de la maison ronde ; des maisons en terrasses sur les flancs.
 - **Fichiers** : `essais-peinture/Montee du palais en terrasses.jpg` (la planche) ; `essais-peinture/codes/` ; la maquette (`.blend`, `.glb`).
 
+## L'essai « Street View » du belvédère au kiosque du pont (12 décembre, 18 h 49 → 19 h 35) — dans `street-view/LISEZ-MOI.md`
+- Une vue tous les 5 m sur `b1 → b2 → b4`, peintes en chaîne par Nano Banana 3 : la peinture d'une vue est reportée sur la suivante avec les
+  positions 3D de la maquette, il ne repeint que ce qui n'était pas visible. En ligne hors du jeu : https://claude.ai/artifact/SfS2co1nP3GJs2LBXDPv4J.
+  La maquette n'a pas changé.
+
 ## Le recul du palais, étape 1 : le sud recule de 25 m, la crevasse devient une montagne, une montée en lacets ; la porte du hangar dans un éperon (12 décembre, 17 h 03 → 18 h 19) — FAIT (voir au-dessus)
 - **Romain (17 h 03, sur le plan proposé : 25 m, la caméra des combats reculée avec, en deux étapes)** : **« Ok, vas-y, fais-moi ça. »** Il n'a pas répondu
   pour le plateau de l'est : **tout le sud recule, sur toute la largeur de la caverne** (le plateau de l'est aussi, au sud d'une ligne qui passe entre ses

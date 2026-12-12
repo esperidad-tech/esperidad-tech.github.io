@@ -1,0 +1,8 @@
+blocs/*.exr
+blocs/*.png
+entree/
+apercu/
+peint/*.png
+peint/ancien/
+references/*.png
+__pycache__/

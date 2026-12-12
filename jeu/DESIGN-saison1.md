@@ -10199,3 +10199,15 @@ lance tout de suite »]**
 - **Les sources sont publiques sur GitHub** [Romain] : « on peut me piquer mon travail ». [Claude] oui : mettre les sources dans un dépôt privé (gratuit)
   et ne laisser en public que le jeu à jouer ; le jeu lui-même reste copiable tant qu'il tourne dans un navigateur. [Romain] **« on fera ça plus
   tard… pour l'instant je suis pas assez connu »** : à faire avant la première pub ou la première vente.
+- **⭐ L'essai « Street View » : du belvédère au kiosque du pont, une vue tous les 5 m (12 décembre, 18 h 49 → 19 h 35)** — page hors du jeu :
+  https://claude.ai/artifact/SfS2co1nP3GJs2LBXDPv4J ; détail : `jeu/ville-d-en-bas/street-view/LISEZ-MOI.md`. [Romain, à la voix] « un truc
+  comme Street View… quand on avance, on appuie juste, 5 mètres plus loin » ; du belvédère, descendre l'escalier jusqu'au kiosque rond au-dessus
+  de l'eau ; « qu'on voie bien l'escalier pour qu'on sache où on va » ; Nano Banana 3 avec ses images en référence (sa ville et quatre bâtiments :
+  laboratoire, tour des guetteurs, observatoire, horloge des deux roues), « les mêmes textures, les mêmes architectures » ; **« le vrai test,
+  c'est pour tester la cohérence spatiale »** ; pas de petits ronds : on appuie devant soi ; « très fluide, qui rame pas ». [Claude] 9 vues sur
+  40 m (`b1 → b2 → b4`). **La piste du 10 décembre est essayée et marche** : la peinture d'une vue est reportée sur la suivante avec la position
+  3D de chaque pixel prise dans la maquette ; Nano Banana 3 ne peint que ce qui n'était pas visible (en magenta) et ce qui serait trop agrandi
+  (sinon le flou s'additionne), et rend le reste net sans le bouger. Le kiosque, les dômes et la ville au loin restent les mêmes d'une vue à
+  l'autre. Les lanternes viraient de l'ambre au blanc : le texte décrit maintenant les objets qui reviennent. La transition : la vue s'agrandit
+  vers l'endroit où l'on va, la suivante se fond dedans (mouvement calculé dans la maquette), 60 images/s dans Chromium. 14 images 2K sur la clé
+  Google. **Avis de Romain pas encore connu ; pas essayé sur iPhone.**
