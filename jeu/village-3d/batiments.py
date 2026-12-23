@@ -5,8 +5,8 @@ from formes import Forme
 T, R = Matrix.Translation, Matrix.Rotation
 
 EP = .3      # épaisseur des murs
-SALLES = ('taverne', 'herboristerie', 'forge', 'sage', 'mairie', 'couture', 'boulangerie', 'odette')      # les maisons dont les pièces sont composées à la main (salles.py)
-PLAFONNE = ('herboristerie', 'sage', 'taverne', 'mairie', 'couture', 'boulangerie', 'odette')       # l'étage a son propre plafond peint
+SALLES = ('taverne', 'herboristerie', 'forge', 'sage', 'mairie', 'couture', 'boulangerie', 'odette', 'tim', 'poste', 'ecole', 'cirier', 'boucherie')      # les maisons dont les pièces sont composées à la main (salles.py)
+PLAFONNE = ('herboristerie', 'sage', 'taverne', 'mairie', 'couture', 'boulangerie', 'odette', 'tim', 'poste', 'ecole', 'cirier', 'boucherie')       # l'étage a son propre plafond peint
 def places(t, l, autres, L):
     """de quel côté d'une fenêtre un volet ouvert tient sans toucher la porte, la fenêtre d'à côté ou le coin"""
     o = []

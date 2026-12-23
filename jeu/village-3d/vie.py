@@ -22,10 +22,20 @@ class Vie(Salle):
         return {'v':(t, s.Y-y), 'a':(t, -s.Y+y), 'g':(-s.X+y, t), 'd':(s.X-y, t)}[nom]+(AX[nom],)
     def contre(s, nom, t, f, l, p, h, *a, centre=False, n=None, jeu=.03, ok=('escalier', 'poteau'), **k):
         """un meuble contre un mur ; centre = l'objet est dessiné autour de son milieu"""
+        for m in s.P.murs:
+            if m['nom'] == nom and not str(n or f.__name__).startswith('#'):
+                for q in m['trous']:
+                    f_ = -1 if nom in 'ad' else 1; a_, c_ = sorted((f_*q[0], f_*q[1]))
+                    if h > q[2]+.22 and min(c_, t+l/2)-max(a_, t-l/2) > .12: salles.CONFLITS.append((s.P.nom, n or f.__name__, [round(t, 2), nom], 'devant la fenetre ou la porte', [round((a_+c_)/2, 2), round(c_-a_, 2)]))
         x, y, an = s.pos(nom, t, jeu+(p/2 if centre else 0)); s.occ.append((nom, t-l/2, t+l/2, 0, h)); return s.sol(f, x, y, an, l, p, h, *a, dy=0 if centre else -p/2, nom=n or f.__name__, ok=ok, **k)
     def acc(s, nom, t, z, f, w, bas, haut, *a, y=-.03, rz=0, **k):
         """accroche : occupe t ± w/2, de z-bas à z+haut"""
         s.occ.append((nom, t-w/2, t+w/2, z-bas, z+haut)); mural(s, nom, t, z, f, *a, y=y, rz=rz, **k)
+    def place(s, cands, zs, f, w, bas, haut, *a, **k):
+        """accroche au premier endroit libre parmi cands = [(mur, t)] ou, à défaut, n'importe où"""
+        for z in zs:
+            for nom, t in list(cands)+[(n, q*.15) for n in 'vdga' for q in range(-26, 27)]:
+                if s.libre_mur(nom, t, w, z-bas, z+haut, .02): s.acc(nom, t, z, f, w, bas, haut, *a, **k); return nom, t
     def libre_mur(s, nom, t, w, z0, z1, m=.05): L = s.w/2 if nom in 'av' else s.d/2; return abs(t)+w/2 < L-.12 and not any(o[0] == nom and o[1]-m < t+w/2 and o[2]+m > t-w/2 and o[3]-m < z1 and o[4]+m > z0 for o in s.occ)
     def garnir(s, L_, essais=240, noms='vgda', maxi=40):
         """remplit les murs : L_ = [(dessin, largeur, dessous, dessus, (hauteurs possibles), arguments)] ; chaque chose est servie à son tour"""
@@ -68,6 +78,12 @@ class Vie(Salle):
             for t in m['trous']:
                 if t[2] > .4 and (m['nom'], round(f*(t[0]+t[1])/2, 1)) not in sauf: mural(s, m['nom'], f*(t[0]+t[1])/2, t[3]+.1, rideau_u, t[1]-t[0]+.02, t[3]-t[2]+.1, cols, y=-.075, **k)
     def lampe(s, x, y, z=None, e=26, h=.34, r=.1, ch=.14, c=(1, .8, .56)): z = s.H-.27 if z is None else z; s(O.lanterne, x, y, z, 0, h, r, ch); s.lum.append(((x, y, z-ch-h-.1), e, c))
+    def jour(s, e=9, c=(.5, .68, 1.0)):
+        """la lumière froide du dehors, à chaque fenêtre : elle fait ressortir la chaleur des lampes"""
+        for m in s.P.murs:
+            f = -1 if m['nom'] in 'ad' else 1
+            for t in m['trous']:
+                if t[2] > .4: x, y, _ = s.pos(m['nom'], f*(t[0]+t[1])/2, .42); s.lum.append(((x, y, (t[2]+t[3])/2), e, c))
     def monte(s, x, y, z, e, c=(1, .82, .6)): s.lum.append(((x, y, z), e, c))
     def bords(s, fams, petits, hauts=('etagere', 'etagere', 'vaisselier', 'armoire'), bas=('coffre', 'commode', 'banc', 'table', 'tonneaux'), c=None, noms='vgda', motif=None, prof=.42, cols=('rouge_', 'creme', 'embleu'), neuf=(), trou=.12, maxi=99):
         """fait le tour de la pièce et meuble tout ce qui reste libre au pied des murs : haut là où c'est possible, bas sous les fenêtres ; neuf = des meubles propres à la maison, servis d'abord [(dessin, l, p, h, arguments)]"""
@@ -91,7 +107,7 @@ class Vie(Salle):
                         elif g == 'armoire' and l > .7: s.contre(nom, c_, armoire_u, min(l, 1.25), prof+.08, min(h+.1, 2.25), min(l, 1.25)-.06, min(h, 2.0)-.12, prof+.02, c, motif)
                         else: x, y, an = s.pos(nom, c_); salles.etageres(s, x, y, an, l, h, prof-.02, fams, None, c, None, None); s.occ.append((nom, c_-l/2, c_+l/2, 0, h))
                     else:
-                        g = bq[k % len(bq)]; k += 1; M = lambda zz, L_, P_: s.dresse(*s.pos(nom, c_, .03+pf/2)[:2], an, L_-.06, P_-.08, zz, [r.choice(petits) for _ in range(max(2, int(L_*5)))])
+                        g = bq[k % len(bq)]; k += 1; M = lambda zz, L_, P_: s.dresse(*s.pos(nom, c_, .03+pf/2)[:2], an, L_-.06, P_-.08, zz, [r.choice(petits) for _ in range(max(3, int(L_*8)))])
                         if g == 'coffre' and l > .55: hh = min(h, .5); s.contre(nom, c_, O.coffre, l, pf, hh+.02, l-.05, pf-.05, hh-.06, False, r.choice(O.BOISES), centre=True); M(hh+.02, l*.8, pf*.7)
                         elif g == 'commode' and h > .55: s.contre(nom, c_, commode_u, l, pf, h, l-.08, h-.03, pf-.05, c); M(h+.0, l, pf)
                         elif g == 'banc' and l > .8: s.contre(nom, c_, O.banc_u, l, .36, .5, l-.06, .45, centre=True, n='banc'); s(O.coussin, *s.pos(nom, c_-l*.22, .2)[:2], .455, an, .34, .3, .1, r.choice(cols)); s.dresse(*s.pos(nom, c_+l*.2, .2)[:2], an, l*.5, .28, .458, [r.choice(petits) for _ in range(2)])
@@ -110,6 +126,21 @@ class Vie(Salle):
             if any(abs(y-m) < .24 for m in getattr(s, 'mait', ())) or any(math.hypot(x-p, y-q) < dist for p, q in mis) or any(o[2] > z-lg-.05 and o[0].distance(Point(x, y)) < .2 for o in s.P.b): continue
             mis.append((x, y)); s(f, x, y, z, s.r.uniform(0, 360), *a); k += 1
             if k >= n: return
+    def milieu(s, L_, marge=.6, essais=160):
+        """meuble le milieu de la pièce en laissant de quoi passer partout : L_ = [(dessin, l, p, h, arguments)]"""
+        from shapely.geometry import Polygon as Pl
+        n = 0; K = [o[0] for o in s.P.b if o[1] < 1.75 and o[2] > .3]
+        for f, l, p, h, *a in L_:
+            for _ in range(essais):
+                x, y, an = s.r.uniform(-s.X+l/2+.3, s.X-l/2-.3), s.r.uniform(-s.Y+p/2+.3, s.Y-p/2-.3), s.r.choice((0, 90, 180, 270))+u(s.I, 14); q = s.P.emprise(T((x, y, 0)) @ R(math.radians(an), 4, 'Z'), -l/2, l/2, -p/2, p/2)
+                if any(o.distance(q) < marge for o in K) or any(z.intersects(q.buffer(.1)) for z in s.P.zones) or any(q.distance(Point(c)) < .42 for c in s.P.cibles) or not s.P.libre(q, .02, h, .01) or not s.P.passe(q, 0, h): continue
+                s.sol(f, x, y, an, l, p, h, *a, nom=f.__name__); K.append(q); n += 1; break
+        return n
+    def comble(s, fams, extra=(), maxi=26, hauts=(1.5, 1.9, 2.1), zc=(1.35, 1.6, 1.8, 2.05)):
+        """la dernière passe : tout ce qui reste de mur nu reçoit une planche chargée, un crochet, un cadre"""
+        L_ = list(extra); r = s.r
+        for i in range(maxi): L_.append((planche_pleine, w := r.choice((.55, .7, .9, 1.1)), .2, .34, hauts, w-.04, r.choice((.17, .2, .23)), fams) if i % 3 == 0 else (crochet_u, .3, .62, .06, zc) if i % 3 == 1 else (crochet_u, .26, .62, .06, zc) if i % 2 else (cadre_u, .46, .2, .2, (1.4, 1.65, 1.95), r.uniform(.26, .4), r.uniform(.22, .32)))
+        return s.garnir(L_, 700, maxi=maxi)
     def fini(s):
         if s.P.passe(Point(99, 99).buffer(.1), 0, 1): return
         from shapely.ops import unary_union
@@ -304,3 +335,68 @@ def panier_pendu(I, r=.15, h=.14, c='miel', plein=None):
     """un panier au bout de sa corde"""
     I.tube([(0, 0, .03), (0, 0, -.16)], .005, TI, C['lin_'], 5)
     with I.dans(T((0, 0, -.18-h*2.1))): O.panier(I, r, h, True, c); [O.fleur(I, (math.cos(i*2.4)*r*.8*math.sqrt(i/18), math.sin(i*2.4)*r*.8*math.sqrt(i/18), h*.98), .022, plein, 6, (u(I, .5), u(I, .5), 1)) for i in range(18)] if plein else None
+
+def corde_roulee(I, r=.1, c='lin_', n=5): [I.tube([(math.cos(a)*r*(1+u(I, .06)), -.03-.012*k, -r+math.sin(a)*r*1.25-.01) for a in [i/14*tau for i in range(14)]], .009, TI, nu(I, c), 5, 2, True) for k in range(n)]; I.tube([(0, -.02, .0), (.01, -.09, -.05), (0, -.03, -.09)], .01, TI, nu(I, c), 5, 2)
+@encore
+def crochet_u(I, quoi=None):
+    """un clou de bois et ce qui y pend : jamais deux fois la même chose de la même couleur"""
+    COL = ('rouge_', 'embleu', 'souci', 'sauge', 'creme', 'cuir', '#7a4a63', '#4f6f8f', '#a9b98c', '#b0694a'); q = O.unique(I, 'crochet', quoi=(quoi,) if quoi else ('corde', 'chapeau', 'sac', 'echarpe', 'louche', 'panier', 'gant', 'herbes', 'clef', 'poele', 'chaussettes', 'tamis', 'bonnet', 'gourde', 'planche', 'cloche', 'torchon', 'oignons'), c=COL); k, c = q['quoi'], q['c']; I.tube([(0, .0, .0), (0, -.06, .008), (0, -.07, .03)], .011, B, nu(I, I.r.choice(O.BOISES)), 7, 1); I.rond((0, .002, 0), (0, -.014, 0), .028, .025, 10, B, ton=nu(I, 'chene'))
+    if k == 'corde': corde_roulee(I, I.r.uniform(.075, .11), 'lin_' if c in ('creme', 'souci') else c, I.r.randint(3, 6))
+    if k == 'chapeau': I.tour([(.13, -.0), (.135, .008), (.07, .02), (.066, .09), (.045, .12), (.002, .122)], 20, TI if c != 'souci' else OS, (0, 0, 0), ton=nu(I, c)) if False else None; 
+    if k == 'chapeau':
+        with I.dans(T((0, -.03, -.09)) @ R(math.pi/2, 4, 'X')): I.tour([(.13, .0), (.135, .008), (.07, .02), (.066, .085), (.045, .11), (.002, .112)], 20, OS if c in ('souci', 'creme') else TI, ton=nu(I, c)); I.tour([(.0705, .022), (.069, .045)], 20, TI, ton=nu(I, 'sombre'))
+    if k == 'sac': I.nappe(lambda a, b: ((a-.5)*(.17+.05*b), -.04-.045*math.sin(a*math.pi)*(.4+b*.8), -.12-.26*b), 12, 8, TI, nu(I, c)); [I.tube([(s*.08, -.045, -.13), (s*.03, -.05, -.03), (0, -.05, .015)], .007, TI, nu(I, c, .7, .8), 5, 2) for s in (-1, 1)]; I.boule((0, -.09, -.2), .012, B, 1, ton=nu(I, 'sombre'))
+    if k == 'echarpe': [I.nappe(lambda a, b: (s*.035+(a-.5)*.075, -.05-.012*math.sin(a*6)-.01*s, .0-(.42+.08*s)*b), 5, 14, TI, lambda a, b: C['creme'] if int(b*(9+s*2)) % 3 == 0 else nu(I, c, .97, 1.03)) for s in (-1, 1)]
+    if k == 'louche': I.tube([(0, -.05, .0), (0, -.045, -.28)], .007, ME, nu(I, 'cuivre' if c in ('rouge_', 'souci') else 'fer'), 6, 1); I.boule((0, -.06, -.31), (.045, .035, .035), ME, 2, ton=nu(I, 'cuivre' if c in ('rouge_', 'souci') else 'fer')); I.tube([(.03, -.05, 0), (.06, -.05, -.22), (.06, -.05, -.3)], [.006, .006, .022], B, nu(I, 'miel'), 7, 1)
+    if k == 'panier':
+        with I.dans(T((0, -.13, -.3))): O.panier(I, .11, .1, True, ('miel', 'racine', 'brun')[I.r.randint(0, 2)])
+    if k == 'gant': [I.boule((s*.045, -.04, -.12), (.034, .016, .06), TI, 2, ton=nu(I, c)) or I.boule((s*.045+s*.035, -.042, -.1), (.013, .013, .03), TI, 1, ton=nu(I, c)) or I.tour([(.03, -.07), (.034, -.035)], 10, TI, (s*.045, -.04, 0), ton=nu(I, 'creme')) or I.tube([(s*.045, -.035, -.04), (0, -.05, .01)], .003, TI, C['lin_'], 4, 1) for s in (-1, 1)]
+    if k == 'herbes': 
+        with I.dans(T((0, -.075, .0))): O.bouquet_pendu(I, {'rouge_':'souci', 'embleu':'lavande', 'souci':'souci', 'sauge':'sauge'}.get(c, 'thym'), I.r.uniform(.3, .42))
+    if k == 'clef': I.tube([(math.cos(a)*.04, -.05, -.05+math.sin(a)*.04) for a in [i/12*tau for i in range(12)]], .004, ME, nu(I, 'fer'), 5, 0, True); [I.tube([(math.sin(a)*.03, -.055-.006*i, -.08), (math.sin(a)*.09, -.055-.006*i, -.2)], .006, ME, nu(I, ('laiton', 'fer', 'cuivre')[i % 3]), 6) or I.bloc((math.sin(a)*.082+.012, -.055-.006*i, -.185), (.03, .006, .022), ME, .002, ton=nu(I, 'fer')) for i, a in enumerate((-.5, -.1, .35))]
+    if k == 'poele': I.rond((0, -.035, -.26), (0, -.06, -.26), .1, .115, 22, ME, ton=nu(I, 'fer' if c != 'souci' else 'cuivre')); I.rond((0, -.062, -.26), (0, -.045, -.26), .1, .088, 22, ME, ton=nu(I, 'charbon')) if False else None; I.bloc((0, -.045, -.08), (.03, .014, .2), ME, .005, ton=nu(I, 'fer'))
+    if k == 'chaussettes': [I.tube([(s*.05, -.05, -.01), (s*.05, -.05, -.17), (s*.05+.01, -.075, -.21), (s*.05+.012, -.12, -.215)], [.026, .024, .027, .02], TI, nu(I, c), 9, 2) or I.tube([(s*.05, -.05, .0), (s*.05, -.05, -.03)], .029, TI, C['creme'], 9) for s in (-1, 1)]
+    if k == 'tamis': I.rond((0, -.02, -.14), (0, -.075, -.14), .125, .125, 24, B, ton=nu(I, 'clair')); I.rond((0, -.07, -.14), (0, -.0765, -.14), .112, .112, 22, OS, ton=nu(I, 'creme'))
+    if k == 'bonnet': I.tour([(.075, -.17), (.08, -.14), (.07, -.07), (.03, -.015), (0, -.01)], 14, TI, (0, -.07, 0), ton=nu(I, c)); I.tour([(.082, -.175), (.086, -.145)], 14, TI, (0, -.07, 0), ton=nu(I, 'creme')); I.boule((0, -.07, .0), .026, TI, 1, .1, ton=nu(I, 'creme'))
+    if k == 'gourde': I.boule((0, -.065, -.26), (.07, .045, .08), TI, 3, ton=nu(I, 'cuir')); I.rond((0, -.065, -.19), (0, -.065, -.15), .018, .014, 9, B, ton=nu(I, 'miel')); I.tube([(-.055, -.06, -.21), (0, -.06, .015), (.055, -.06, -.21)], .006, TI, nu(I, c), 5, 2)
+    if k == 'planche': I.bloc((0, -.035, -.2), (.17, .02, .27), B, .012, ton=nu(I, 'miel')); I.bloc((0, -.035, -.045), (.05, .02, .08), B, .01, ton=nu(I, 'miel'))
+    if k == 'cloche': I.tube([(0, -.05, .01), (0, -.05, -.12)], .01, TI, nu(I, c), 6); I.tour([(.055, -.23), (.05, -.2), (.035, -.14), (.0, -.12)], 16, ME, (0, -.05, 0), ton=nu(I, 'laiton')); I.boule((0, -.05, -.235), .013, ME, 1, ton=nu(I, 'fer'))
+    if k == 'torchon': I.nappe(lambda a, b: ((a-.5)*.2*(.25+.75*b**.5), -.05-.018*math.sin(a*14)*b, .0-.34*b), 18, 12, TI, lambda a, b: nu(I, c, .97, 1.03) if (.7 < b < .76 or .82 < b < .86 or int(a*18) in (3, 14)) else C['creme'])
+    if k == 'oignons':
+        with I.dans(T((0, -.07, .0))): ail(I, 7, *([] if c in ('creme', 'souci') else []))
+def dessin_enfant(I, k=0, l=.24, h=.18):
+    """un dessin d'enfant épinglé de travers"""
+    with I.dans(R(u(I, .12), 4, 'Y')): V_.pose_dessin(I, [([(-l/2, -h/2), (l/2, -h/2), (l/2, h/2), (-l/2, h/2)], ('creme', 'papier', '#dfe6e4')[k % 3])]+D.tr({0:D.tr([([(-.04, 0), (.04, 0), (.04, .05), (-.04, .05)], '#b5402e'), ([(-.05, .05), (.05, .05), (0, .09)], '#4f6f8f')], 0, -.05)+D.soleil(.03, 'souci', 'jaune', 9) if k % 2 else D.tr(D.soleil(.04, 'souci', 'jaune', 9), .06, .04)+D.trait([(-.1, -.05), (.1, -.05)], .01, 'feuillef', 1), 1:D.rond(0, .02, .025, '#f0cfae', 12)+D.trait([(0, 0), (0, -.045)], .009, '#b5402e', 1)+D.trait([(-.03, -.01), (.03, -.01)], .007, '#b5402e', 1)+D.trait([(0, -.04), (-.02, -.075)], .007, 'brun', 1)+D.trait([(0, -.04), (.02, -.075)], .007, 'brun', 1), 2:D.tr(V_.chat_dessin(), 0, 0, 0, .28), 3:D.fleur(.045, '#b5402e', 'souci', 7)+D.trait([(0, -.03), (0, -.08)], .008, 'feuillef', 1), 4:D.oiseau(.06, '#4f6f8f', 'souci'), 5:D.trait([(-.08, -.04), (.08, -.04), (.05, -.07), (-.05, -.07), (-.08, -.04)], .009, 'brun', 1)+D.trait([(0, -.04), (0, .06), (.06, -.02), (0, -.02)], .008, '#4f6f8f', 1), 6:D.coeur(.05, '#b5402e')}[k % 7], 0, 0), -.006); I.boule((0, -.008, h/2-.015), .006, EM, 1, ton=C['rouge_'])
+def tas_linge(I, r=.22, cols=('rouge_', 'embleu', 'creme'), n=5): [I.nappe(lambda a, b: (math.cos(k*2.1)*r*.35+(a-.5)*r*1.5, math.sin(k*2.1)*r*.3+(b-.5)*r*1.3, .012+.03*k+.045*math.exp(-((a-.5)**2+(b-.5)**2)*9)+.028*abs(ns(a*4+k*3, b*4))), 14, 12, TI, nu(I, cols[k % len(cols)])) for k in range(n)]
+def epee_bois(I, L=.7, c='miel', g='rouge_'): I.bloc((0, 0, L*.6), (.055, .018, L*.78), B, .008, ton=nu(I, c)); I.bloc((0, 0, L*.2), (.2, .03, .035), B, .01, ton=nu(I, g)); I.tube([(0, 0, .0), (0, 0, L*.2)], .017, B, nu(I, 'brun'), 8)
+def echasses(I, h=1.45, c='rouge_'): [I.tube([(s*.13, 0, 0), (s*.1, -.0, h)], .02, B, nu(I, 'miel'), 8, 2) or I.bloc((s*.13+.0, -.07, .38), (.06, .15, .05), B, .012, ton=nu(I, c)) for s in (-1, 1)]
+def caisse_jouets(I, l=.6, p=.4, h=.32, c='embleu'):
+    """la caisse à jouets, qui déborde"""
+    I.bloc((0, 0, h/2), (l, p, h), B, .015, ton=nu(I, c)); I.bloc((0, 0, h-.03), (l-.07, p-.07, .08), MA, .01, ton=C['sombre'])
+    for i in range(12): x, y = u(I, l*.36), u(I, p*.3); z = h+.02+I.r.uniform(0, .07); [lambda: I.boule((x, y, z), .055, TI, 2, .02, ton=nu(I, ('rouge_', 'souci', 'embleu')[i % 3])), lambda: I.bloc((x, y, z), (.08, .08, .08), B, .01, (u(I, 1), u(I, 1), u(I, 1)), ton=nu(I, ('miel', 'rouge_', 'emvert', 'souci')[i % 4])), lambda: (I.boule((x, y, z+.02), (.05, .07, .045), TI, 2, ton=nu(I, 'cuir')), I.boule((x, y-.07, z+.05), .035, TI, 2, ton=nu(I, 'cuir')), [I.boule((x+s*.025, y-.07, z+.085), .013, TI, 1, ton=nu(I, 'cuir')) for s in (-1, 1)]), lambda: I.tube([(x-.12, y, z), (x+.12, y+.05, z+.07)], .014, B, nu(I, 'miel'), 7)][i % 4]()
+
+def gueridon_u(I, cols=('creme', 'rouge_')):
+    """une petite table ronde, sa nappe ou son plateau nu, et ce qu'on y a laissé"""
+    q = O.unique(I, 'gueridon', pied=(0, 1, 2), nappe=(0, 1), dessus=('the', 'livres', 'plante', 'jeu', 'fruits', 'bougies', 'pain'), r=(.3, .34, .38), bois=O.BOISES); r, c = q['r'], q['bois']; h = I.r.uniform(.6, .7)
+    if q['pied'] == 0: I.tour([(.05, .1), (.035, h*.4), (.06, h*.6), (.035, h-.04)], 14, B, ton=nu(I, c)); [I.tube([(0, 0, .16), (math.cos(a)*r*.5, math.sin(a)*r*.5, .09), (math.cos(a)*r*.75, math.sin(a)*r*.75, .02)], [.035, .03, .025], B, nu(I, c), 8, 2) for a in (.3, 2.4, 4.5)]
+    elif q['pied'] == 1: [I.tube([(math.cos(a)*r*.8, math.sin(a)*r*.8, 0), (math.cos(a)*r*.55, math.sin(a)*r*.55, h-.03)], .026, B, nu(I, c), 8, 2) for a in [i/4*tau+.4 for i in range(4)]]
+    else: O.tonneau(I, r*.72, h-.04, c)
+    I.tour([(r*.96, h-.035), (r, h-.02), (r*.98, h), (.003, h+.001)], 26, B, ton=nu(I, c), irr=.02)
+    if q['nappe']: I.nappe(lambda a, b: ((r*1.0*min(1, b*1.4)+.02*max(0, b-.72)*4+.012*math.sin(a*tau*9)*max(0, b-.72)*4)*math.cos(a*tau), (r*1.0*min(1, b*1.4)+.02*max(0, b-.72)*4+.012*math.sin(a*tau*9)*max(0, b-.72)*4)*math.sin(a*tau), h+.006-max(0, b-.72)*.75), 54, 12, TI, lambda a, b: C[cols[1]] if .86 < b < .93 or (b < .5 and int(a*54) % 9 == 0) else C[cols[0]])
+    z = h+.009; P = lambda f, x, y, *a, **k: pose(I, f, x, y, z, *a, **k); k = q['dessus']
+    if k == 'the': P(O.theiere, .02, .06, ('laiton', 'cuivre')[I.r.randint(0, 1)], .075); P(O.chope, -.14, -.08, 'creme', cols[1], .034, .06); P(O.chope, .13, -.11, 'creme', cols[1], .034, .06); P(O.assiette, -.12, .13, .075, 'creme', cols[1])
+    if k == 'livres': P(O.pile_livres, -.08, .06, 5); P(O.livre_ouvert, .1, -.08, .26, .18, 'papier', O.lignes); P(O.bougie, .14, .13, .12, .018)
+    if k == 'plante': P(O.pot_plante, 0, 0, .09, .13, 'terre', 'feuille', I.r.choice(('rouge_', 'souci', 'creme', 'lavande')), 1.2)
+    if k == 'jeu': P(O.cartes, -.08, .05); P(O.des, .1, -.05); P(O.chope, .13, .12, 'gres', 'embleu', .036, .08); P(O.bougie, -.15, -.12, .09, .018)
+    if k == 'fruits': P(O.bol, 0, 0, .13, .07, 'creme', cols[1], None); [I.boule((math.cos(i*2.4)*.055*(i > 0), math.sin(i*2.4)*.055*(i > 0), z+.07+.03*(i == 0)), .034, EM, 2, .03, ton=nu(I, ('rouge_', 'souci', '#a9b95a')[i % 3])) for i in range(6)]
+    if k == 'bougies': [P(O.bougie, math.cos(i*2.1)*.09, math.sin(i*2.1)*.09, .08+.05*i, .02) for i in range(3)]
+    if k == 'pain': P(O.planche_a_pain, 0, .0); P(O.pain, .0, .01, .2, .055); P(O.couteau, .02, -.13, rz=1.4)
+def plante_u(I, fl=None):
+    """une grande plante en pot, à hauteur d'homme ou presque"""
+    q = O.unique(I, 'grande plante', pot=('terre', 'gres', 'embleu', 'emvert', 'creme'), forme=(0, 1, 2), f=('feuille', 'sauge', 'feuillef', '#8aa65a')); r = .17; I.tour([(r*.72, .001), (r*.98, .2), (r*1.08, .22), (r*1.08, .27), (r*.95, .275), (r*.88, .23), (.003, .22)], 20, MA if q['pot'] == 'terre' else EM, ton=nu(I, q['pot'])); I.tour([(r*.9, .235), (.003, .25)], 14, MA, ton=nu(I, 'brun'))
+    if q['forme'] == 0: [I.tube(P_ := [(0, 0, .23), (math.cos(a)*.1, math.sin(a)*.1, .23+L*.6), (math.cos(a)*(.18+.1*L), math.sin(a)*(.18+.1*L), .23+L*.95)], .006, MA, nu(I, q['f']), 5, 2) or O.feuille(I, P_[2], (math.cos(a), math.sin(a), .15), .26, .15, q['f']) for a, L in [(i*2.4, I.r.uniform(.45, 1.05)) for i in range(13)]]
+    if q['forme'] == 1: I.tube([(0, 0, .23), (.02, .01, .7), (0, 0, 1.05)], [.022, .017, .013], B, nu(I, 'brun'), 8, 2); [O.feuille(I, (math.cos(a)*rr*.35, math.sin(a)*rr*.35, z), (math.cos(a), math.sin(a), I.r.uniform(-.1, .7)), .12, .055, q['f']) for a, rr, z in [(i*2.4, .3*math.sqrt(I.r.random())+.05, 1.0+u(I, .24)) for i in range(95)]]; [I.boule((math.cos(i*2.4)*.17, math.sin(i*2.4)*.17, 1.0+u(I, .16)), .032, EM, 2, ton=nu(I, fl or 'souci')) for i in range(9)]
+    if q['forme'] == 2: [I.nappe(lambda t, w: (math.cos(a)*(.03+L*.42*t**1.4)-math.sin(a)*(w-.5)*.05*(1-t**2), math.sin(a)*(.03+L*.42*t**1.4)+math.cos(a)*(w-.5)*.05*(1-t**2), .24+L*(t-.5*t**3)), 9, 2, MA, nu(I, q['f'], .85, 1.12)) for a, L in [(i*2.4, I.r.uniform(.6, 1.1)) for i in range(26)]]
+def coussins_u(I, cols=('rouge_', 'creme', 'souci'), r=.6):
+    """un coin par terre : un tapis rond, trois coussins, un livre, une bougie"""
+    D.tapis_rond(I, r, tuple(cols)*2); [pose(I, O.coussin, math.cos(a)*r*.55, math.sin(a)*r*.55, .02, .4, .38, .13, cols[(i+1) % len(cols)], rz=a+u(I, .4)) for i, a in enumerate((.4, 2.5, 4.6))]; pose(I, O.livre_ouvert, .02, .03, .022, .26, .18, 'papier', O.lignes, rz=u(I, 2))
