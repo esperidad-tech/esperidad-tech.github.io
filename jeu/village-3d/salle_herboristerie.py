@@ -80,7 +80,7 @@ def salle(b, I):
     console(S, 'a', 2.55, 3.95, 2.35, .28, 'miel'); etal(S, 'a', 2.6, 3.9, 2.35, [(D.bocal_vide, .06, .2), (D.bocal_vide, .055, .18, False, 'rouge_'), (D.bocal_vide, .062, .17, True), (D.bocal_vide, .05, .21), (D.bocal_vide, .06, .19, False, 'lavande'), (D.bocal_vide, .058, .16, True), (D.bocal_vide, .055, .2), (D.bocal_vide, .06, .18, False, 'souci')]); mural(S, 'a', .62, 1.5, M2.ardoise, .4, .56)
     # ---- 3 bis. LE POSTE DES COULEURS : elle broie ses pigments et teint la laine
     hk = S.sol(O.table_u, 2.95, -Y+.34, 0, 1.2, .58, .82, 1.15, .56, .82, nom='table des couleurs'); [S(D.pigment, 2.52+.17*(i % 4), -Y+.24+.19*(i//4), hk+.004, 0, c, .068) for i, c in enumerate(('rouge_', 'souci', 'jaune', 'emvert', 'embleu', 'lavande', 'brun', 'camo'))]
-    S(D.pinceaux, 3.4, -Y+.2, hk+.004, 0); S(O.mortier, 3.3, -Y+.45, hk+.004, 0, .075); S(D.caisse_bocaux, 2.95, -Y+.34, .185, 0, 5, 3); mural(S, 'a', 2.98, 1.98, D.echeveaux, 1.15, 7)
+    S(D.pinceaux, 3.4, -Y+.2, hk+.004, 0); S(O.mortier, 3.3, -Y+.45, hk+.004, 0, .075); S.sol(D.caisse_bocaux, 3.1, -2.96, 0, .68, .42, .22, 5, 3, nom='bocaux vides'); mural(S, 'a', 2.98, 1.98, D.echeveaux, 1.15, 7)
     S.sol(D.lessive, 2.15+.62, -Y+.95, 0, .5, .5, .24, nom='baquet') if False else None; mural(S, 'd', -3.3, 1.75, D.mur_menage, .74); S.sol(D.balais, -X+.46, -Y+.46, 0, .4, .4, 1.5, .165, .34, nom='seau a balais')
     # ---- 4. LES SEMIS, à la fenêtre près de la porte
     hs = S.sol(O.table_u, -.62, -Y+.34, 0, 1.5, .6, .85, 1.45, .56, .86, nom='table des semis')

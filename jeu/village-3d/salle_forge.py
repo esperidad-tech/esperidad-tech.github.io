@@ -60,7 +60,7 @@ def salle(b, I):
     A, = pieces_de(b, I, 'forge'); S = Salle(I, b, A); r = I.r; w, d, H = S.w, S.d, S.H; X, Y = w/2, d/2
     A.b = [q for q in A.b if q[3] != 'atre']; A.zones = [rect(-1.9, 1.2, -Y, -Y+.9)]; A.cibles = [(-.6, -Y+.7), (1.75, .75), (-1.2, 1.9), (-3.0, -.6)]
     with I.obj('#sol'): dalles(I, w, d, '#8f8371', .62)
-    murs(S, '#dfb67c', 2, True, (), {'d':'#c98a58'}, '#8c4a34', 1.0); poteaux(S, [('g', .1), ('d', -2.4)]); plinthes(S, '#8f8371', .24, 'pierre')
+    murs(S, '#dfb67c', 2, True, (), {'d':'#c98a58'}, '#8c4a34', 1.0); poteaux(S, [('g', .1), ('d', -1.36)]); plinthes(S, '#8f8371', .24, 'pierre')
     # ---- LA DÉCO : la frise du forgeron, peinte à l'ocre et au noir de fumée ; au pignon, son chef-d'œuvre
     pin = D.Pinceau(I); fr = lambda I, L: sum((D.tr((D.fer_cheval(.085), D.flamme(.21), D.marteaux(.2), D.flamme(.21))[k % 4], (k+.5)*.33, 0 if k % 4 == 0 else -.1) for k in range(int(L/.33))), [])
     for nom in 'agd': D.frise(S, pin, nom, 2.9, fr, partout=True); D.frise(S, pin, nom, 2.74, D.filet, 0, .022, 'charbon', partout=True)
