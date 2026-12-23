@@ -486,7 +486,7 @@ def tas_buches(I, L, h, p=.4, r=.062):
             with I.dans(T((x, -p/2, z-q+(q-r)*0)) @ R(math.pi/2, 4, 'Z') @ T((0, 0, 0))): buche(I, p*I.r.uniform(.9, 1), q)
             x += 2*r
         z += r*1.78; k += 1
-def cheminee(I, l=2.1, h=2.35, p=.75, ouv=(1.25, .98), c='pierre', haut=None):
+def cheminee(I, l=2.1, h=2.35, p=.75, ouv=(1.25, .98), c='pierre', haut=None, orne=True):
     """la grande cheminée de pierre ; le dos en y = 0, l'avant en y = -p, le foyer relevé d'une marche"""
     lo, ho = ouv; ze = .3; I.bloc((0, -p/2-.13, ze/2), (l+.3, p+.26, ze), P, .03, ton=nu(I, c, .6, .7)); w = (l+.3)/6
     for i in range(6): I.bloc((-l/2-.15+(i+.5)*w, -p-.2, ze-.05), (w-.012, .16, .13), P, .03, ton=nu(I, c, .8, 1.1)); I.bloc((-l/2-.15+(i+.5)*w, -p-.262, .1), (w*.97, .04, .2), P, .02, ton=nu(I, c, .7, .95))
@@ -512,7 +512,7 @@ def cheminee(I, l=2.1, h=2.35, p=.75, ouv=(1.25, .98), c='pierre', haut=None):
             x += w
         z += hh; k += 1
     zm = ze+ho+.42
-    if h > 2: I.bloc((0, -p-.06, zm), (l+.24, .3, .12), B, .03, ton=nu(I, 'brun')); [I.bloc((q*(l/2-.12), -p-.03, zm-.15), (.14, .2, .2), P, .03, ton=nu(I, c, .8, 1)) for q in (-1, 1)]; plaque(I, (0, -p-.03, zm+.42), .62, .52)
+    if h > 2: I.bloc((0, -p-.06, zm), (l+.24, .3, .12), B, .03, ton=nu(I, 'brun')); [I.bloc((q*(l/2-.12), -p-.03, zm-.15), (.14, .2, .2), P, .03, ton=nu(I, c, .8, 1)) for q in (-1, 1)]; plaque(I, (0, -p-.03, zm+.42), .62, .52) if orne else None
     with I.dans(T((0, -p*.52, ze+.012))):
         chaine(I, (0, -.02, ho*1.06), (0, -.02, ho*.74), .015); I.dans
         with I.dans(T((0, -.02, ho*.33))): marmite(I, lo*.17, True)

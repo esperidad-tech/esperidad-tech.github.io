@@ -137,7 +137,7 @@ def tapis_tisse(I, l=.9, L=1.6, motif='losanges', c=('rouge_', 'creme', 'marine'
         if fr:
             for q in (-1, 1):
                 for i in range(int(l/.035)): x = -l/2+.018+i*.035; I.tube([(x, q*L/2*.99, .01), (x+I.us(.01), q*(L/2+.035), .007), (x+I.us(.016), q*(L/2+.07), .004)], .0038, TI, nu(I, b_), 4)
-def peau(I, L=1.5, l=1.0, c='brun', c2=None, taches=None):
+def peau(I, L=1.5, l=1.0, c='brun', c2=None, taches=None, poil=1.0):
     """une peau de bête : quatre pattes, le cou, la queue, le poil plus sombre sur l'échine et une frange de poils au bord"""
     pro = [(0, 1.0), (.1, .98), (.2, .8), (.3, .86), (.36, 1.02), (.42, 1.06), (.47, .8), (.56, .62), (.7, .55), (.85, .52), (1.0, .5), (1.15, .52), (1.3, .56), (1.44, .66), (1.55, .84), (1.63, 1.12), (1.7, 1.14), (1.77, .96), (1.86, .74), (1.95, .72), (2.0, .92)]        # rayon selon l'angle, d'un bout (le cou) à l'autre (la queue)
     def ray(t):         # t : 0 au cou → 2 à la queue
@@ -156,9 +156,9 @@ def peau(I, L=1.5, l=1.0, c='brun', c2=None, taches=None):
             for i in range(M): a, b = 1+k*M+i, 1+k*M+(i+1) % M; fs.append([a, a+M, b+M, b]); tn.append(teinte((vs[a]+vs[b+M])/2))
         I.ajoute(vs, fs, TI, tn, True); V, F, N = [], [], []
         for i in range(M*4):          # la frange
-            an = i/(M*4)*M; p = pt(K, an).lerp(pt(K, an), 0); d = Vector((p.x, p.y, 0)).normalized(); d = (d+Vector((u(I, .35), -.35+u(I, .3), 0))).normalized(); q = Vector((-d.y, d.x, 0))*I.r.uniform(.009, .017); e = I.r.uniform(.025, .06); n = len(V); V += [p-d*.02+q+Vector((0, 0, .008)), p-d*.02-q+Vector((0, 0, .008)), p+d*e+Vector((0, 0, .001))]; F.append([n, n+1, n+2]); N.append(teinte(p))
+            an = i/(M*4)*M; p = pt(K, an).lerp(pt(K, an), 0); d = Vector((p.x, p.y, 0)).normalized(); d = (d+Vector((u(I, .35), -.35+u(I, .3), 0))).normalized(); q = Vector((-d.y, d.x, 0))*I.r.uniform(.009, .017); e = I.r.uniform(.025, .06)*poil; n = len(V); V += [p-d*.02+q+Vector((0, 0, .008)), p-d*.02-q+Vector((0, 0, .008)), p+d*e+Vector((0, 0, .001))]; F.append([n, n+1, n+2]); N.append(teinte(p))
         for _ in range(int(560*L*l)):       # les mèches, toutes couchées vers la queue
-            k, i = I.r.uniform(.4, K-.3), I.r.uniform(0, M); p = pt(k, i); d = Vector((u(I, .4)+p.x*.5, -1, 0)).normalized(); q = Vector((-d.y, d.x, 0))*I.r.uniform(.008, .015); e = I.r.uniform(.04, .08); n = len(V); V += [p+q+Vector((0, 0, .001)), p-q+Vector((0, 0, .001)), p+d*e+Vector((0, 0, .011))]; F.append([n, n+1, n+2]); N.append(tuple(x*I.r.uniform(.86, 1.16) for x in teinte(p)))
+            k, i = I.r.uniform(.4, K-.3), I.r.uniform(0, M); p = pt(k, i); d = Vector((u(I, .4)+p.x*.5, -1, 0)).normalized(); q = Vector((-d.y, d.x, 0))*I.r.uniform(.008, .015); e = I.r.uniform(.04, .08)*poil; n = len(V); V += [p+q+Vector((0, 0, .001)), p-q+Vector((0, 0, .001)), p+d*e+Vector((0, 0, .011*poil))]; F.append([n, n+1, n+2]); N.append(tuple(x*I.r.uniform(.86, 1.16) for x in teinte(p)))
         I.ajoute(V, F, TI, N, False)
 # ------------------------------------------------------------------ ce qui s'accroche
 def chute(a, b, f, n): a, b = Vector(a), Vector(b); return [a.lerp(b, i/n)-Vector((0, 0, f*4*(i/n)*(1-i/n))) for i in range(n+1)]

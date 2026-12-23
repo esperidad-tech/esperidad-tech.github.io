@@ -1,6 +1,6 @@
 """La taverne du Chaudron fêlé, chez Margot, d'après l'image de Romain du 23 décembre (15 h 36)."""
 from salles import *
-import objets as O, objets2 as M2, deco as D
+import objets as O, objets2 as M2, deco as D, trophees as Tr
 def pommes(I, r=.1, h=.07): O.bol(I, r, h, 'embleu', 'creme'); [I.boule((math.cos(i*2.4)*r*.6*math.sqrt(i/7), math.sin(i*2.4)*r*.6*math.sqrt(i/7), h*.75+.035*(1-i/9)), .034, EM, 2, ton=nu(I, ('rouge_', 'jaune', 'baie')[i % 3])) for i in range(8)]
 def soupe(S, x, y, h, a=0):
     """la soupe au milieu : le chaudron, quatre bols, les pommes"""
@@ -38,17 +38,15 @@ def salle(b, I):
     A, U = pieces_de(b, I, 'taverne'); S = Salle(I, b, A); r = I.r; w, d, H = S.w, S.d, S.H; X, Y = w/2, d/2
     A.b = [q for q in A.b if q[3] not in ('atre', 'escalier')]; A.bloque(rect(1.5, X, Y-1.02, Y), 1.0, H, 'escalier'); A.zones = [rect(.05, 1.25, -Y, -Y+1.5), rect(.25, 1.4, 3.6, Y)]; A.cibles = [(.6, -Y+.9), (.95, 4.05), (-X+1.75, .1), (-1.0, 3.72), (3.6, 3.1), (4.9, -1.9)]
     with I.obj('#sol'): plancher(I, w, d, '#7a4527')
-    murs(S, '#e4bd80', 1, True, (), {'v':'#d9a566'}, '#8c4632', .9); poteaux(S, [('a', 6.05), ('a', -.12), ('a', -6.05), ('g', -4.5), ('d', -4.5), ('d', 1.75), ('v', .32)]); plafond(S, [(-1.75, -X, X), (1.95, -X, X)], 1.05); plinthes(S, 'brun', .2)
-    # ---- LA DÉCO de Margot : le houblon peint qui court, les chopes, le Chaudron fêlé en grand, les guirlandes
-    pin = D.Pinceau(I); ps = D.Pinceau(I, ('#solives',)); chopes = lambda I, L: sum((D.tr(D.chope(.17, ('miel', 'souci')[k % 2]), (k+.5)*.42, 0, 0, 1, 1 if k % 2 else -1) if k % 3 < 2 else D.tr(D.epi(.24, 'creme'), (k+.5)*.42, -.02) for k in range(int(L/.42))), [])
-    for nom in 'avgd': D.frise(S, pin, nom, H-.42, D.rinceau, .2, ('#8d9c6b', 'souci', '#8d9c6b'), 'feuillef', partout=True, bout=lambda r_, *a: D.houblon(r_*1.25)); D.frise(S, pin, nom, .9, D.filet, 0, .035, 'creme', partout=True); D.frise(S, pin, nom, .85, D.filet, 0, .013, 'souci', partout=True); D.frise(S, pin, nom, .38, chopes, partout=True)
-    D.peint(S, pin, 'd', .85, 1.3, D.chaudron(.72)); D.peint(S, pin, 'd', .85, 1.12, D.trait([(-.62, .14), (-.3, 0), (0, -.05), (.3, 0), (.62, .14)], .02, 'feuillef', 6)+sum((D.tr(D.houblon(.075), x, z) for x, z in ((-.58, .1), (-.3, -.04), (.3, -.04), (.58, .1))), [])); D.peint(S, pin, 'd', -.75, 1.62, D.soleil(.26)); D.peint(S, pin, 'g', -4.05, 1.25, D.grand_bouquet(1.0, .62, ('rouge_', 'creme'), ('souci', 'jaune', 'rouge_', 'camo', 'souci')))
-    for y in (-1.75, 1.95): D.poutre_peinte(S, ps, y, -X+.1, X-.1, H-.41, D.rinceau, .2, ('#a9b57e', 'souci', 'rouge_'), 'sauge', pas=.5, bout=lambda r_, *a: D.houblon(r_*1.3, '#a9b57e'))
+    ocre, sienne, verte, rosee = '#8f3f2d', '#a8573a', '#5f6c52', '#b87656'      # des pigments naturels : ocre rouge, terre de Sienne brûlée, terre verte, ocre rose
+    murs(S, rosee, 1, True, (), {'v':ocre, 'g':lambda x: sienne if x < 1.4 else ocre, 'd':lambda x: verte if x > -1.75 else ocre, 'a':lambda x: verte if x < -4.2 else ocre if x < -1.0 else rosee if x < 3.6 else sienne}, None)
+    boiserie(S, .92, 'brun'); plinthes(S, 'sombre', .17); pan_de_bois(S, 'a', [-6.05, -4.2, -1.55, 3.6, 6.05], .95, False); pan_de_bois(S, 'v', [.32], .95, False); pan_de_bois(S, 'd', [-4.5, -1.75, 1.75], .95); pan_de_bois(S, 'g', [-4.5, 4.5], .95, False)
+    plafond(S, [(-1.75, -X, X), (1.95, -X, X)], 1.05)
     x, y = 2.35, -1.75
     with I.obj('#poteau du milieu'): O.poutre_tordue(I, (x, y, 0), (x+.03, y, H-.5), .25, .25, 'brun', .9); [I.poutre((x+q*.02, y, H-1.05), (x+q*.55, y, H-.56), .12, .12, B, .02, ton=nu(I, 'brun')) for q in (-1, 1)]; I.bloc((x, y, .05), (.38, .38, .1), P, .03, ton=nu(I, 'pierre'))
     A.bloque(rect(x-.14, x+.14, y-.14, y+.14), 0, H, 'poteau')
     # ---- la cheminée et son coin
-    S.sol(O.cheminee, -X+.03, .1, 90, 2.2, .8, H, 2.2, H-.03, .8, (1.3, 1.0), 'pierre', H-.03, dy=-.4, nom='#cheminee'); A.bloque(rect(-X, -X+1.1, -1.15, 1.35), 0, .3, 'marche'); S.lum += [((-X+1.2, .1, 1.0), 40, (1, .56, .24))]
+    S.sol(O.cheminee, -X+.03, .1, 90, 2.2, .8, H, 2.2, H-.03, .8, (1.3, 1.0), 'pierre', H-.03, False, dy=-.4, nom='#cheminee'); S(Tr.tete_ours, -X+.03+.83, .1, 2.27, 90, 1.0); S.lum.append(((-X+2.3, -.35, 2.3), 13, (1, .78, .5))); A.bloque(rect(-X, -X+1.1, -1.15, 1.35), 0, .3, 'marche'); S.lum += [((-X+1.2, .1, 1.0), 40, (1, .56, .24))]
     for y_, f, *k in ((-.72, O.cruche, .08, .22, 'gres'), (-.5, O.bougie, .14, .02), (.55, O.cruche, .075, .2, 'embrun'), (.85, O.pot, .08, .2, 'gres', 'embleu')): S(f, -X+.98, y_+.1, .3+1.0+.42+.065, 200, *k)
     S(O.serviteur, -X+.03, -1.36, 1.35, 90); S.sol(O.panier, -X+.95, -1.38, 0, .36, .36, .3, .17, .2, False, 'racine', nom='petit bois') if False else None
     # les bûches, les crochets et la tablette, entre la fenêtre et la cheminée
@@ -73,14 +71,14 @@ def salle(b, I):
     S(O.louches, .69, Y-.03, 1.5, 0, 4, .42)
     # ---- le mur de l'escalier : la fenêtre aux rideaux à carreaux, les tableaux et les assiettes peintes qui montent avec les marches
     mural(S, 'v', 1.625, 2.18, O.rideau, .95, 1.13, y=-.08)
-    for x, z, f, *k in ((.69, 2.42, O.cadre, .3, .22), (.62, 2.0, O.cadre, .3, .3, 'portrait'), (2.5, 1.95, O.assiette_murale, .2, 'coq'), (2.42, 2.5, O.cadre, .3, .24), (2.92, 2.42, O.assiette_murale, .19, 'lapin'), (3.35, 2.6, O.cadre, .28, .36, 'portrait'), (3.75, 2.75, O.assiette_murale, .15, 'fleur'), (1.02, 2.48, O.assiette_murale, .13, 'poisson')): mural(S, 'v', x, z, f, *k, rz=u(I, .03))
+    for x, z, f, *k in ((2.72, 2.3, Tr.brochet, .74), (3.45, 2.62, O.cadre, .28, .3, 'portrait'), (.69, 2.35, O.assiette_murale, .15, 'coq'), (3.05, 2.72, O.assiette_murale, .12, 'poisson')): mural(S, 'v', x, z, f, *k, rz=u(I, .03))
     sous_escalier(S, Y-1.0, Y-.45)
     # ---- le mur de la porte : le portemanteau, la tablette aux boîtes, la lanterne
     with I.obj('#panneau'): [I.bloc((-1.62+.29*(i+.5)-.05, -Y+.036, 1.33), (.282, .022, 1.66), B, .006, ton=nu(I, 'brun', .8, 1.05)) for i in range(5)]
     patere(S, 'a', -.9, 1.9, 6); console(S, 'a', -1.64, -.14, 2.2, .28, 'brun'); etal(S, 'a', -1.62, -.16, 2.2, [(O.pot, .1, .25, 'gres', 'embleu'), (O.pot, .08, .2, 'embrun', None), (boite, .3, .2, .2, 'chene'), (O.pot, .085, .22, 'creme', 'emvert'), (O.cruche, .075, .2, 'gres'), (boite, .2, .18, .14, 'rouge')]); S.sol(O.banc_u, -1.3, -Y+.24, 0, 1.1, .32, .46, 1.05, .44, nom='banc'); S(O.sabots, -1.05, -Y+.3, .003, 170)
     for x in (-4.8, -2.4, 3.2, 5.2): mural(S, 'a', x, 2.18, O.rideau, .95, 1.13, y=-.08)
     mural(S, 'g', -3.1, 2.12, O.rideau, .86, 1.07, y=-.08); mural(S, 'd', -2.6, 2.12, O.rideau, .86, 1.07, y=-.08)
-    for x, z, f, *k in ((-3.6, 1.95, O.assiette_murale, .19, 'lapin'), (-3.6, 1.45, O.cadre, .4, .28), (-3.6, 2.3, O.cadre, .3, .2), (4.2, 1.9, O.cadre, .42, .3), (4.2, 1.45, O.assiette_murale, .16, 'fleur'), (4.2, 2.3, O.assiette_murale, .14, 'coq'), (2.16, 1.75, O.cadre, .3, .38, 'portrait')): mural(S, 'a', x, z, f, *k, rz=u(I, .03))
+    for x, z, f, *k in ((-3.6, 1.72, Tr.bois_de_cerf, .5), (4.2, 1.95, O.cadre, .44, .32), (4.2, 1.42, O.assiette_murale, .17, 'lapin'), (2.16, 1.75, O.cadre, .3, .38, 'portrait')): mural(S, 'a', x, z, f, *k, rz=u(I, .03))
     console(S, 'a', 1.5, 2.3, 2.3, .24, 'brun', 2) if False else None; S(O.potence, 1.55, -Y+.12, 1.75, 180); S.lum.append(((1.55, -Y+.45, 1.85), 9, (1, .7, .38)))
     # ---- les tables, toutes différentes
     tablee(S, 3.4, -3.05, 6, 1.9, .95, 'B cc'); T2 = (-.95, -.5, 2); h2 = S.sol(O.table_u, *T2, 2.35, .92, .78, 2.3, .9, .78, nom='table'); soupe(S, T2[0], T2[1], h2+.004); [S.sol(O.banc_u, T2[0], T2[1]+q*.78, 2, 2.1, .34, .46, 2.05, nom='banc') for q in (-1, 1)]
@@ -94,17 +92,19 @@ def salle(b, I):
         with I.dans(T((X-.06, y_, z)) @ R(math.radians(-90), 4, 'Z')), I.obj('fut couche'): O.tonneau(I, .29, .85, q, True, True)
     with I.obj('chantier a futs'): [I.poutre((x_, -1.6, .19), (x_, .3, .19), .11, .2, B, .02, ton=nu(I, 'brun')) for x_ in (X-.2, X-.75)]; [I.bloc((X-.48, y_, .06), (.78, .14, .11), B, .02, ton=nu(I, 'brun')) for y_ in (-1.45, .15)]
     A.bloque(rect(X-.95, X, -1.62, .32), 0, 1.45, 'futs'); console(S, 'd', -1.6, 1.5, 2.2, .26, 'brun'); etal(S, 'd', -1.55, 1.45, 2.2, [(O.cruche, .1, .26, 'emvert'), (O.pot, .1, .24, 'gres', 'embleu'), (O.cruche, .09, .24, 'gres'), (O.panier, .14, .13, False), (O.pot, .09, .22, 'embrun', None), (O.flacon, .05, .28, 'bouteille'), (O.flacon, .05, .27, 'ambre'), (O.cruche, .085, .22, 'embrun')])
-    # ---- les tapis, le houblon autour du poteau, les fanions, le coin du ménage, la réserve de bocaux vides
-    S(D.peau, -X+1.85, .15, .004, 92, 1.7, 1.2, '#6a4632'); S(D.tapis_tisse, .6, -Y+1.35, .004, 0, 1.0, 1.7, 'rayures', ('rouge_', 'creme', 'vertfonce', 'souci')); S(D.tapis_tisse, .95, 3.0, .004, 90, .8, 1.3, 'losanges', ('vertfonce', 'creme', 'rouge_', 'souci')); S(D.peau, 4.75, -.75, .004, 200, 1.25, .8, '#e8dcc2', '#b58a5a')
+    # ---- LE GRAND OURS sous la longue table ; le vrai houblon qui sèche sur les poutres ; l'enseigne sculptée ; le ménage ; les bocaux
+    S(Tr.grand_ours, T2[0], T2[1]+.05, .004, 90, 4.3, 3.1); S(D.tapis_tisse, .6, -Y+1.35, .004, 0, 1.0, 1.7, 'rayures', ('#6d4452', 'creme', '#5f6c52', '#c98a5a')); S(D.peau, 4.75, -.75, .004, 200, 1.25, .8, '#cbb996', '#8a6a48')
     with I.obj('houblon du poteau'): D.grimpante(I, [(2.35+.185*math.cos(k*1.15), -1.75+.185*math.sin(k*1.15), .25+.105*k) for k in range(19)], ('#a9b57e', '#c3cc97'), .8, (0, -1, 0), gf=.03)
-    S.sol(D.balais, -X+.46, -Y+.46, 0, .42, .42, 1.5, .185, .36, 6, nom='seau a balais'); S.sol(D.lessive, -X+.45, -Y+1.05, 0, .5, .5, .24, .22, .19, nom='baquet'); mural(S, 'a', -5.62+.0, 1.5, D.mur_menage, .5) if False else None
+    S(Tr.enseigne_chaudron, -2.45, 1.95, H-.98, 0, 1.3, .44)
+    for y in (-1.75, 1.95):
+        for s_ in (-1, 1):
+            for x0, x1 in ((-5.9, -3.3), (-3.3, -.4), (-.4, 1.6), (2.9, 5.9)) if y < 0 else ((-5.9, -3.4), (-1.5, 1.4), (1.4, 5.9)):
+                n_ = int((x1-x0)/.45)
+                with I.obj('houblon'): D.grimpante(I, [(x0+(x1-x0)*q/n_, y+s_*(.185+.02*math.sin(q*2.1)), H-.5+.07*math.sin(q*1.3)) for q in range(n_+1)], ('#a9b57e', '#c3cc97', '#8d9c5e'), .75, (0, s_*.8, -.6), 'feuillef', .034)
+    S.sol(D.balais, -X+.46, -Y+.46, 0, .42, .42, 1.5, .185, .36, 6, nom='seau a balais'); S.sol(D.lessive, -X+.45, -Y+1.05, 0, .5, .5, .24, .22, .19, nom='baquet')
     S.sol(D.caisse_bocaux, X-.24, 3.22, 90, .6, .3, .2, 4, 2, .058, .2, nom='bocaux vides')
-    for (xa, ya), (xb, yb), n in (((-X+.3, -1.95), (-1.6, -1.95), 13), ((-1.6, -1.95), (2.1, -1.95), 11), ((2.6, -1.95), (X-.3, -1.95), 10)):
-        with I.obj('fanions'): D.fanions(I, (xa, ya, H-.52), (xb, yb, H-.52), n, .13, ('rouge_', 'creme', 'souci', 'vertfonce'), .17, .2)
-    for (xa, ya), (xb, yb) in (((-4.4, 2.32), (-2.4, 2.32)), ((-2.4, 2.32), (-.3, 2.32))):
-        with I.obj('guirlande'): D.guirlande(I, (xa, ya, H-.45), (xb, yb, H-.45), .12, ('souci', 'rouge_', 'camo'), 'sauge')
     # ---- ce qui pend
     for x, y_ in ((-3.6, -1.75), (.1, -1.75), (4.2, -1.75), (-1.2, 1.95), (3.4, 1.95)): S(O.lustre, x, y_, H-.56, r.uniform(0, 60), .4, 6, .3); S.lum += [((x, y_, H-1.12), 17, (1, .66, .33))]
     for x, f in zip((-4.6, -4.35, -4.1, -3.8, -3.5, -3.25, -2.95, -2.6, -2.3, -2.0, -.5, -.2), (jambon, jambon, ail, saucisses, saucisses, jambon, ail, jambon, saucisses, ail, jambon, ail)): S(f, x, 2.66+u(I, .02), H-.27, r.uniform(0, 360))
     for nom, y_ in (('g', -1.38),): S(O.potence, -X+.12, -3.72, 1.8, 90); S.lum.append(((-X+.45, -3.72, 1.9), 9, (1, .7, .38)))
-    S.lum.append(((-2.5, 3.8, 2.3), 16, (1, .74, .45))); S.lum.append(((4.4, 3.0, 2.3), 18, (1, .74, .45))); S.fini(); etage(U, b, I, 'taverne'); return S.lum, [A, U]
+    S.lum.append(((-2.5, 3.8, 2.3), 16, (1, .74, .45))); S.lum.append(((4.4, 3.0, 2.3), 18, (1, .74, .45))); S.fini(); import chambre_margot; L2 = chambre_margot.chambre(U, b, I); return S.lum+[((x, y, z+U.z), e, c) for (x, y, z), e, c in L2], [A, U]

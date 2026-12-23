@@ -2,15 +2,15 @@
 from mathutils.bvhtree import BVHTree
 import collections
 from mathutils import Vector
-CONTENU = [{'chevalet du soufflet', 'soufflet'}, {'billot', 'eclats'}, {'alambic_grand', 'col de cygne'}, {'echelle', '#sol'}, {'panier', 'fleurs'}, {'panier', 'herbes'}, {'panier a bois', 'petit bois'}, {'panier a laine', 'pelotes'}, {'bol', 'clous'}, {'tonneau', 'chaines'}, {'panier', 'oignons'}, {'pot', 'bouquet'}, {'foyer', 'tisonniers'}]
-VEGE = ('rosier', 'guirlande', 'lierre', 'jardiniere', 'bac', 'fanions', 'torchon')
+CONTENU = [{'panier de rouleaux', 'rouleaux'}, {'panier a linge', 'linge du panier'}, {'chaise', 'cape'}, {'poteau', 'dessin punaise'}, {'#cheminee', 'tete_ours'}, {'chevalet du soufflet', 'soufflet'}, {'billot', 'eclats'}, {'alambic_grand', 'col de cygne'}, {'echelle', '#sol'}, {'panier', 'fleurs'}, {'panier', 'herbes'}, {'panier a bois', 'petit bois'}, {'panier a laine', 'pelotes'}, {'bol', 'clous'}, {'tonneau', 'chaines'}, {'panier', 'oignons'}, {'pot', 'bouquet'}, {'foyer', 'tisonniers'}]
+VEGE = ('houblon', 'linge etendu', 'rosier', 'guirlande', 'lierre', 'jardiniere', 'bac', 'fanions', 'torchon')
 AXES = [Vector(q) for q in ((1, .03, .02), (-1, .02, -.03), (.02, 1, .03), (-.03, -1, .02), (.03, .02, 1), (.02, -.03, -1))]
 def dedans(b, p):
     n = 0
     for d in AXES: h = b.ray_cast(p, d); n += h[0] is not None and h[1].dot(d) > 0
     return n >= 5
 ENCASTRE = ({'tablette', '#pierres du mur'}, {'tablette', '#poteau'}, {'sabots', 'banc'}, {'chaise du Sage', 'cape'}, {'rambarde fleurie', '#reste'}, {'serpentin', 'col de cygne'}, {'#hotte', 'col de cygne'})
-TAPIS = ('tapis', 'peau', 'drap_tache', '#plinthe', '#peinture')
+TAPIS = ('tapis', 'peau', 'grand_ours', 'drap_tache', '#plinthe', '#peinture', '#boiserie', '#pan de bois')
 def traverse(o, objs, murs=None, seuil=.012, montre=40):
     me = o.data; V = [v.co.copy() for v in me.vertices]; P = [tuple(p.vertices) for p in me.polygons]; T = []; pris = bytearray(len(P))
     def lot(nom, V, f):

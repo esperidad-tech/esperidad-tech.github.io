@@ -5,8 +5,8 @@ from formes import Forme
 T, R = Matrix.Translation, Matrix.Rotation
 
 EP = .3      # épaisseur des murs
-SALLES = ('taverne', 'herboristerie', 'forge', 'sage')      # les maisons dont les pièces sont composées à la main (salles.py)
-PLAFONNE = ('herboristerie', 'sage')       # l'étage a son propre plafond peint
+SALLES = ('taverne', 'herboristerie', 'forge', 'sage', 'mairie')      # les maisons dont les pièces sont composées à la main (salles.py)
+PLAFONNE = ('herboristerie', 'sage', 'taverne', 'mairie')       # l'étage a son propre plafond peint
 def places(t, l, autres, L):
     """de quel côté d'une fenêtre un volet ouvert tient sans toucher la porte, la fenêtre d'à côté ou le coin"""
     o = []
@@ -271,10 +271,28 @@ def ecurie(b):
         F.bloc((3.5, -.5, g-.3), (1.9, .75, 1.7), 'Pierre', .06); F.bloc((3.5, -.5, .5+g), (1.6, .5, .12), 'Eau', .02)
         for i in range(3): F.boule((1.95+F.j(.1), -.45, g+.2+i*.28), (.5, .36, .28), 'Ble', 2, .12, ton=F.ton(.8, 1))
     return F
+def entree_forge(F, w, d, x0=-3.0, x1=1.8, zt=2.65):
+    """la grande ouverture de la forge, faite à la main : deux troncs tordus, un linteau qui ploie, des pierres de toutes les tailles, un seuil usé"""
+    import objets as O; pe, ma, dr = F.peint, F.main, getattr(F, 'dedansobj', None); F.peint = F.main = True; r = F.r; fer = O.nu(F, 'fer', .7, .9)
+    with F.dans(F.face('a', w, d)):
+        for s, x in ((-1, x0), (1, x1)):
+            z = -.12
+            while z < zt-.1:          # les pierres du bord : chacune avance ou recule, aucune n'est d'aplomb
+                h = r.uniform(.17, .38); l = r.uniform(.24, .56); e = r.uniform(.03, .17); F.bloc((x+s*(l/2-e), .16+r.uniform(-.03, .03), z+h/2), (l, r.uniform(.56, .66), h-.012), 'Pierre peinte', .05, (r.uniform(-.03, .03), r.uniform(-.05, .05), r.uniform(-.05, .05)), ton=O.nu(F, 'pierre', .66, 1.08)); z += h
+            O.poutre_tordue(F, (x-s*.12, -.12, -.1), (x-s*r.uniform(-.02, .1), -.1, zt+.05), r.uniform(.27, .33), .27, 'brun', 2.0); O.poutre_tordue(F, (x-s*.1, .42, -.05), (x-s*r.uniform(-.02, .08), .42, zt+.05), .24, .2, 'brun', 1.8)
+            for y in (-.12, .42): O.poutre_tordue(F, (x-s*.1, y, zt-r.uniform(.75, .95)), (x-s*r.uniform(.75, 1.0), y, zt-.02), .17, .16, 'brun', 1.6, 7, False)
+        for y, e in ((-.13, .34), (.43, .28)): O.poutre_tordue(F, (x0-.55, y, zt+.12), (x1+.5, y, zt+.04), e, .26, 'brun', 2.2)
+        n = 13; [F.bloc((x0+(i+.5)*(x1-x0)/n, .15, zt+.1+r.uniform(-.03, .05)), ((x1-x0)/n+.03, .5, .2), 'Bois peint', .03, (0, r.uniform(-.03, .03), 0), ton=O.nu(F, 'brun', .6, .9)) for i in range(n)]
+        x = x0-.1
+        while x < x1+.1: l = r.uniform(.4, .85); F.bloc((x+l/2, .06, -.035+r.uniform(-.012, .012)), (l-.015, r.uniform(.62, .85), .11), 'Pierre peinte', .04, (0, 0, r.uniform(-.05, .05)), ton=O.nu(F, 'pierre', .62, .95)); x += l
+        [O.fer(F, 1.3) for _ in ()]
+        for x_, k in ((-.6, 1.7), (-1.0, 1.35), (-.2, 1.4)):
+            with F.dans(T((x_, -.31, zt+.1)) @ R(math.pi/2, 4, 'X') @ R(r.uniform(-.2, .2), 4, 'Z')): O.fer(F, k)
+    F.peint, F.main = pe, ma
 def forge(b):
     F = maison(b, bas='Pierre', colomb=False, toit='tuile', H=3.1, porte=None, fen=[], pente=.52, cotes_fen=False, chem=2, sol='Terre battue', ouv=[(-.6, -.1, 4.8, 2.75)]); w, d = b['w'], b['d']; g = -b['bas']
+    entree_forge(F, w, d)
     with F.dans(F.face('a', w, d)):
-        F.bloc((-.6, .06, 2.8), (5.6, .5, .34), 'Bois'); [F.bloc((x, .1, 1.2), (.34, .5, 3), 'Bois') for x in (-3.1, 1.9)]
         tonneau(F, 2.7, -.6, g); [F.poutre((-3.75+i*.18, -.5, g), (-3.65+i*.14, -.12, g+1.5), .06, .06, 'Metal' if i % 2 else 'Bois', .01) for i in range(4)]
     return F
 def couture(b):

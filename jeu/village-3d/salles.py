@@ -60,6 +60,35 @@ def plancher(I, w, d, c='chene', z=0, x0=None, trous=()):
             if b_-a < .05: continue
             I.bloc(((a+b_)/2, y+h/2, z-.022), (b_-a, h+.004, .044), B, .007, ton=nu(I, c, .74, 1.08), main=.45); [O.clou(I, q, y+h*k, z+.0005, .006, (0, 0, 1), 'noir') for q in (a+.05, b_-.05) for k in (.25, .75) if b_-a > .3]
         y += h
+def enduit(I, p, q, z0, z1, k, H, nom):
+    """un pan d'enduit posé à la main : il ondule, le pigment naturel est passé à la brosse, sali en bas et noirci sous le plafond ; k = une couleur, ou une fonction de x"""
+    from mathutils import noise as ns; o = Vector(({'a':0, 'v':20, 'g':40, 'd':60}[nom]+I.r2.random()*0, 3.7, H)); nx, nz = max(1, round((q-p)/.13)), max(1, round((z1-z0)/.13)); vs, fs, tn = [], [], []; f = lambda x, z, e=1.: ns.noise(o+Vector((x*e, 0, z*e)))
+    for j in range(nz+1):
+        for i in range(nx+1): x, z = p+(q-p)*i/nx, z0+(z1-z0)*j/nz; vs.append((x, -.024-.011*f(x, z, .9)-.006*f(x, z, 3.1), z))
+    for j in range(nz):
+        for i in range(nx):
+            x, z = p+(q-p)*(i+.5)/nx, z0+(z1-z0)*(j+.5)/nz; c = k(x) if callable(k) else k; c = C[c] if isinstance(c, str) else c; g = 1+.17*f(x+7, z, .8)+.1*f(x+3, z, 2.6)+.05*f(x, z+5, 7); c = mel(tuple(min(1, max(0, v*g)) for v in c), '#4a352a', max(0, .3-z)*.55+max(0, z-H+.45)*.4); fs.append([j*(nx+1)+i, j*(nx+1)+i+1, (j+1)*(nx+1)+i+1, (j+1)*(nx+1)+i]); tn.append(c)
+    I.ajoute(vs, fs, EN, tn, True)
+def boiserie(S, h=.95, c='brun', w=(.15, .3), noms='avgd'):
+    """un lambris bas : des planches fendues à la hache, debout, coiffées d'une lisse épaisse"""
+    I = S.I; r = I.r
+    for m in S.P.murs:
+        if m['nom'] not in noms: continue
+        L = m['L']; T_ = sorted(m['trous']); a = -L/2
+        with I.dans(m['M'] @ T((0, 0, S.P.z))), I.obj('#boiserie'):
+            for p, q in [(t[0]-.1, t[1]+.1) for t in T_ if t[2] < .3]+[(L/2, L/2)]:
+                x = a
+                while x < p-.02: l = min(r.uniform(*w), p-x); l = p-x if p-x-l < .08 else l; I.bloc((x+l/2, -.044+u(I, .003), h/2), (l+.002, .034, h+u(I, .012)), B, .009, ton=nu(I, c, .74, 1.12), main=.8); x += l
+                if p-a > .2: O.poutre_tordue(I, (a, -.062, h+.012), (p, -.062, h+u(I, .012)), .085, .075, c, .35, 6, False); O.poutre_tordue(I, (a, -.06, .09), (p, -.06, .09), .06, .17, c, .3, 6, False)
+                a = max(a, q)
+def pan_de_bois(S, nom, X, z0=.95, croix=True, c='brun'):
+    """des poteaux et des écharpes tordues qui découpent le mur en pans de couleur"""
+    I = S.I; m = next(q for q in S.P.murs if q['nom'] == nom); H = S.H; T_ = m['trous']
+    with I.dans(m['M'] @ T((0, 0, S.P.z))), I.obj('#pan de bois'):
+        for i, x in enumerate(X): O.poutre_tordue(I, (x, -.05, .0), (x+u(I, .05), -.05, H-.02), .17, .1, c, .9)
+        if croix:
+            for i, (a, b) in enumerate(zip(X, X[1:])):
+                if b-a > .55 and not any(t[0]-.32 < b and t[1]+.32 > a for t in T_): s = 1 if i % 2 else -1; O.poutre_tordue(I, ((a if s > 0 else b), -.045, z0+.05), ((b if s > 0 else a), -.045, H-.25), .13, .07, c, .9, 7, False)
 def murs(S, c='platre', pierres=2, jambages=True, sauf=(), couleurs={}, bas=None, hb=.95):
     """l'enduit, avec quelques pierres qui réapparaissent, et des pierres autour des fenêtres"""
     I, H = S.I, S.H
@@ -71,7 +100,7 @@ def murs(S, c='platre', pierres=2, jambages=True, sauf=(), couleurs={}, bas=None
                 z = 0
                 for a, b_ in sorted((t[2], t[3]) for t in T_ if t[0] < (p+q)/2 < t[1])+[(H, H)]:
                     for z0, z1, k in ((z, min(a, hb), bas), (max(z, hb), a, c_)) if bas else ((z, a, c_),):
-                        if z1-z0 > .01: I.bloc(((p+q)/2, -.012, (z0+z1)/2), (q-p, .024, z1-z0), EN, .001, ton=nu(I, k, .97, 1.03))
+                        if z1-z0 > .01: enduit(I, p, q, z0, z1, k, H, m['nom'])
                     z = max(z, b_)
         if m['nom'] in sauf: continue
         with I.dans(m['M'] @ T((0, 0, S.P.z))), I.obj('#pierres du mur'):
