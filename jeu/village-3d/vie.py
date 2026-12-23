@@ -1,0 +1,306 @@
+"""De quoi installer une maison entière vite et bien : la coque, les gros meubles qui ne se répètent jamais (cheminée, lit, armoire, vaisselier, évier, fauteuil, rideaux), et de quoi remplir les murs, les tables et les coins sans collision.
+La passion et le métier de chacun se modèlent à la main dans sa maison."""
+import math, random
+from mathutils import Matrix, Vector, noise
+from shapely.geometry import Point, box
+import salles, objets as O, objets2 as M2, deco as D, visages as V_
+from salles import *
+from pierres import pierre
+T, R, tau = Matrix.Translation, Matrix.Rotation, math.tau
+def ns(x, y=0, z=0): return noise.noise(Vector((x, y, z)))
+AX = {'v':0, 'a':180, 'g':90, 'd':-90}
+class Vie(Salle):
+    def __init__(s, I, b, p, w=None, d=None, H=None):
+        super().__init__(I, b, p); s.w, s.d, s.H = w or b['wi'], d or b['di'], H or b['H']; s.X, s.Y = s.w/2, s.d/2; s.occ = []; s.r = I.r
+        for q in p.b:
+            if q[3] == 'conduit': x0, y0, x1, y1 = q[0].bounds; s.occ.append(('d' if x0 > 0 else 'g', y0-.05, y1+.05, 0, 9))
+        for m in p.murs:
+            f = -1 if m['nom'] in 'ad' else 1
+            for t in m['trous']: a, c = sorted((f*t[0], f*t[1])); e = .34 if t[2] > .4 else .14; s.occ.append((m['nom'], a-e, c+e, t[2]-.24 if t[2] > .4 else 0, t[3]+.32))
+    def pos(s, nom, t, y=.03):
+        """le point du mur « nom » à la position t du monde, et l'angle"""
+        return {'v':(t, s.Y-y), 'a':(t, -s.Y+y), 'g':(-s.X+y, t), 'd':(s.X-y, t)}[nom]+(AX[nom],)
+    def contre(s, nom, t, f, l, p, h, *a, centre=False, n=None, jeu=.03, ok=('escalier', 'poteau'), **k):
+        """un meuble contre un mur ; centre = l'objet est dessiné autour de son milieu"""
+        x, y, an = s.pos(nom, t, jeu+(p/2 if centre else 0)); s.occ.append((nom, t-l/2, t+l/2, 0, h)); return s.sol(f, x, y, an, l, p, h, *a, dy=0 if centre else -p/2, nom=n or f.__name__, ok=ok, **k)
+    def acc(s, nom, t, z, f, w, bas, haut, *a, y=-.03, rz=0, **k):
+        """accroche : occupe t ± w/2, de z-bas à z+haut"""
+        s.occ.append((nom, t-w/2, t+w/2, z-bas, z+haut)); mural(s, nom, t, z, f, *a, y=y, rz=rz, **k)
+    def libre_mur(s, nom, t, w, z0, z1, m=.05): L = s.w/2 if nom in 'av' else s.d/2; return abs(t)+w/2 < L-.12 and not any(o[0] == nom and o[1]-m < t+w/2 and o[2]+m > t-w/2 and o[3]-m < z1 and o[4]+m > z0 for o in s.occ)
+    def garnir(s, L_, essais=240, noms='vgda', maxi=40):
+        """remplit les murs : L_ = [(dessin, largeur, dessous, dessus, (hauteurs possibles), arguments)] ; chaque chose est servie à son tour"""
+        n = 0; k = 0; tour = 0; Q = list(L_)
+        while k < essais and n < maxi and Q:
+            f, w, b_, h_, zs, *a = Q[tour % len(Q)]; ok = False
+            for _ in range(26):
+                nom = s.r.choice(noms); L = s.w/2 if nom in 'av' else s.d/2
+                if L-w/2-.14 <= 0: continue
+                t = s.r.uniform(-L+w/2+.14, L-w/2-.14); z = s.r.choice(zs)+u(s.I, .03)
+                if z+h_ < s.H-.32 and s.libre_mur(nom, t, w, z-b_, z+h_): s.acc(nom, t, z, f, w, b_, h_, *a, rz=u(s.I, .025)); ok = True; n += 1; break
+            if ok and not getattr(f, 'encore', False): Q.pop(tour % len(Q)); 
+            else: tour += 1
+            k += 1
+        return n
+    def coins(s, L_, essais=60):
+        """remplit le pied des murs là où c'est libre, sans gêner le passage : L_ = [(dessin, largeur, profondeur, hauteur, arguments)]"""
+        n = 0
+        for f, l, p, h, *a in L_:
+            for _ in range(essais):
+                nom = s.r.choice('vgda'); L = s.w/2 if nom in 'av' else s.d/2
+                if L-l/2-.1 <= 0: continue
+                t = s.r.uniform(-L+l/2+.1, L-l/2-.1); x, y, an = s.pos(nom, t, .1+p/2); q = s.P.emprise(T((x, y, 0)) @ R(math.radians(an), 4, 'Z'), -l/2, l/2, -p/2, p/2)
+                if any(o[0] == nom and o[3] < h and o[4] > 0 and o[1] < t+l/2 and o[2] > t-l/2 and o[3] < .3 for o in s.occ): continue
+                if s.P.libre(q, 0, h, .015) and s.P.passe(q, 0, h): s.P.bloque(q, 0, h, f.__name__); s(f, x, y, .003, an+u(s.I, 8), *a); s.occ.append((nom, t-l/2, t+l/2, 0, h)); n += 1; break
+        return n
+    def dresse(s, x, y, a, l, p, z, L_, essais=60):
+        """pose des choses sur un plateau l x p (centré en x, y, tourné de a) sans qu'elles se touchent : L_ = [(dessin, rayon, arguments)]"""
+        M = R(math.radians(a), 4, 'Z'); mis = []
+        for f, r_, *k in L_:
+            rz = k.pop() if k and isinstance(k[-1], str) and k[-1] == '=' else None
+            for _ in range(essais):
+                if l/2-r_ < 0 or p/2-r_ < -.02: break
+                X_, Y_ = s.r.uniform(-l/2+r_, l/2-r_), s.r.uniform(-max(0, p/2-r_), max(0, p/2-r_))
+                if all(math.hypot(X_-m[0], Y_-m[1]) > r_+m[2] for m in mis): mis.append((X_, Y_, r_)); v = M @ Vector((X_, Y_, 0)); s(f, x+v.x, y+v.y, z+.004, a+(0 if rz else u(s.I, 25)), *k); break
+        return len(mis)
+    def rideaux(s, cols, sauf=(), **k):
+        for m in s.P.murs:
+            f = -1 if m['nom'] in 'ad' else 1
+            for t in m['trous']:
+                if t[2] > .4 and (m['nom'], round(f*(t[0]+t[1])/2, 1)) not in sauf: mural(s, m['nom'], f*(t[0]+t[1])/2, t[3]+.1, rideau_u, t[1]-t[0]+.02, t[3]-t[2]+.1, cols, y=-.075, **k)
+    def lampe(s, x, y, z=None, e=26, h=.34, r=.1, ch=.14, c=(1, .8, .56)): z = s.H-.27 if z is None else z; s(O.lanterne, x, y, z, 0, h, r, ch); s.lum.append(((x, y, z-ch-h-.1), e, c))
+    def monte(s, x, y, z, e, c=(1, .82, .6)): s.lum.append(((x, y, z), e, c))
+    def bords(s, fams, petits, hauts=('etagere', 'etagere', 'vaisselier', 'armoire'), bas=('coffre', 'commode', 'banc', 'table', 'tonneaux'), c=None, noms='vgda', motif=None, prof=.42, cols=('rouge_', 'creme', 'embleu'), neuf=(), trou=.12, maxi=99):
+        """fait le tour de la pièce et meuble tout ce qui reste libre au pied des murs : haut là où c'est possible, bas sous les fenêtres ; neuf = des meubles propres à la maison, servis d'abord [(dessin, l, p, h, arguments)]"""
+        r = s.r; neuf = list(neuf); k = 0; hq, bq = list(hauts), list(bas); r.shuffle(hq); r.shuffle(bq); n = 0
+        for nom in noms:
+            L = (s.w if nom in 'av' else s.d)/2; t = -L+.18
+            while t < L-.6 and n < maxi:
+                mis = False
+                for l in ([neuf[0][1]] if neuf else [])+[r.uniform(.95, 1.4), .9, .7, .56]:
+                    c_ = t+l/2
+                    if c_+l/2 > L-.16 or any(o[0] == nom and o[3] < .35 and o[1] < c_+l/2+.02 and o[2] > c_-l/2-.02 for o in s.occ): continue
+                    lim = min([o[3] for o in s.occ if o[0] == nom and o[1]+.04 < c_+l/2 and o[2]-.04 > c_-l/2]+[s.H-.34]); nf = neuf and l == neuf[0][1] and neuf[0][3] <= lim; haut = not nf and lim > 1.75 and l < 1.45; pf = neuf[0][2] if nf else prof+(.06 if not haut else 0); h = neuf[0][3] if nf else min(lim, r.uniform(1.85, 2.45)) if haut else min(lim-.03, r.uniform(.46, .9))
+                    if h < .4: continue
+                    x, y, an = s.pos(nom, c_, .03+pf/2); q = s.P.emprise(T((x, y, 0)) @ R(math.radians(an), 4, 'Z'), -l/2, l/2, -pf/2, pf/2)
+                    if not s.P.libre(q, .02, h, .01) or not s.P.passe(q, 0, h): continue
+                    if nf: f, _, p_, h_, *a = neuf.pop(0); s.contre(nom, c_, f, l, p_, h_, *a)
+                    elif haut:
+                        g = hq[k % len(hq)]; k += 1
+                        if g == 'etagere': x, y, an = s.pos(nom, c_); salles.etageres(s, x, y, an, l, h, prof-.02, fams, None, c, None, 1 if l > .95 else None); s.occ.append((nom, c_-l/2, c_+l/2, 0, h))
+                        elif g == 'vaisselier' and l > .85: s.contre(nom, c_, vaisselier_u, l, prof+.05, min(h, 2.2), l-.04, min(h, 2.2)-.14, prof, c, fams if isinstance(fams[0], (list, tuple)) else (fams, fams))
+                        elif g == 'armoire' and l > .7: s.contre(nom, c_, armoire_u, min(l, 1.25), prof+.08, min(h+.1, 2.25), min(l, 1.25)-.06, min(h, 2.0)-.12, prof+.02, c, motif)
+                        else: x, y, an = s.pos(nom, c_); salles.etageres(s, x, y, an, l, h, prof-.02, fams, None, c, None, None); s.occ.append((nom, c_-l/2, c_+l/2, 0, h))
+                    else:
+                        g = bq[k % len(bq)]; k += 1; M = lambda zz, L_, P_: s.dresse(*s.pos(nom, c_, .03+pf/2)[:2], an, L_-.06, P_-.08, zz, [r.choice(petits) for _ in range(max(2, int(L_*5)))])
+                        if g == 'coffre' and l > .55: hh = min(h, .5); s.contre(nom, c_, O.coffre, l, pf, hh+.02, l-.05, pf-.05, hh-.06, False, r.choice(O.BOISES), centre=True); M(hh+.02, l*.8, pf*.7)
+                        elif g == 'commode' and h > .55: s.contre(nom, c_, commode_u, l, pf, h, l-.08, h-.03, pf-.05, c); M(h+.0, l, pf)
+                        elif g == 'banc' and l > .8: s.contre(nom, c_, O.banc_u, l, .36, .5, l-.06, .45, centre=True, n='banc'); s(O.coussin, *s.pos(nom, c_-l*.22, .2)[:2], .455, an, .34, .3, .1, r.choice(cols)); s.dresse(*s.pos(nom, c_+l*.2, .2)[:2], an, l*.5, .28, .458, [r.choice(petits) for _ in range(2)])
+                        elif g == 'tonneaux' and l > .55:
+                            m = max(1, int(l/.52)); s.occ.append((nom, c_-l/2, c_+l/2, 0, .8)); s.P.bloque(q, 0, .8, 'tonneaux'); [s(O.tonneau, *s.pos(nom, c_+(i-(m-1)/2)*l/m, .3)[:2], .003, 0, .22+u(s.I, .015), min(h, .72)+u(s.I, .03) if h > .6 else .44, r.choice(('chene', 'clair', 'rouge', 'miel'))) for i in range(m)]
+                        elif h > .6: hh = min(h, .84); s.contre(nom, c_, O.table_u, l, pf, hh, l-.05, pf-.02, hh-.02, centre=True, n='table'); M(hh-.012, l, pf); [s(f, *s.pos(nom, c_+dx, .28)[:2], .003, 0, *a_) for (f, *a_), dx in zip(r.sample([(O.panier, .15, .18, False, 'miel'), (O.pot, .12, .26, 'gres', 'embleu'), (O.panier, .16, .2, False, 'racine'), (O.seau, .13, .22, False), (O.pot, .11, .22, 'embrun', None)], 2), (-l*.2, l*.2))] if l > .8 else None
+                        else: hh = min(h, .48); s.contre(nom, c_, O.coffre, l, pf, hh+.02, l-.05, pf-.05, hh-.06, False, r.choice(O.BOISES), centre=True); M(hh+.02, l*.8, pf*.7)
+                    t = c_+l/2+r.uniform(.03, trou); mis = True; n += 1; break
+                if not mis: t += .12
+        return n
+    def pend(s, L_, n=10, z=None, dist=.42, bas=1.98):
+        """pend des choses aux solives, loin des lampes, jamais sur la tête : L_ = [(dessin, longueur, arguments)]"""
+        z = s.H-.29 if z is None else z; mis = [(p[0], p[1]) for p, *_ in s.lum]; k = 0
+        for i in range(n*12):
+            f, lg, *a = L_[k % len(L_)]; x, y = s.r.uniform(-s.X+.3, s.X-.3), s.r.uniform(-s.Y+.3, s.Y-.3)
+            if any(abs(y-m) < .24 for m in getattr(s, 'mait', ())) or any(math.hypot(x-p, y-q) < dist for p, q in mis) or any(o[2] > z-lg-.05 and o[0].distance(Point(x, y)) < .2 for o in s.P.b): continue
+            mis.append((x, y)); s(f, x, y, z, s.r.uniform(0, 360), *a); k += 1
+            if k >= n: return
+    def fini(s):
+        if s.P.passe(Point(99, 99).buffer(.1), 0, 1): return
+        from shapely.ops import unary_union
+        lib = s.P.c.buffer(-.33).difference(unary_union([o[0].buffer(.33) for o in s.P.b if o[1] < 1.75 and o[2] > .3])); G = sorted(getattr(lib, 'geoms', [lib]), key=lambda g: -g.area)
+        for c in s.P.cibles:
+            if not G or G[0].distance(Point(c)) > .28: salles.CONFLITS.append((s.P.nom, 'le héros ne va pas en', [round(v, 2) for v in c], 'près de', sorted({o[3] for o in s.P.b if o[2] > .3 and o[1] < 1.75 and o[0].distance(Point(c)) < .75})))
+def encore(f): f.encore = True; return f
+def coque(S, sol, plinthe, mur, cotes={}, bas=None, hb=.93, poutres='brun', lambris='#a8774c', maitresses=(), pas=.98, pierres_=1, hplinthe=.16, quoi='bois', solives=None):
+    """le sol, les murs de pigments, les plinthes, le plafond ; sol = ('planches'|'dalles'|'tomettes', couleur, taille)"""
+    I = S.I; S.mait = tuple(maitresses or ())
+    with I.obj('#sol'): {'planches':lambda: plancher(I, S.w, S.d, sol[1]), 'dalles':lambda: dalles(I, S.w, S.d, sol[1], sol[2] if len(sol) > 2 else .6), 'tomettes':lambda: tomettes(I, S.w, S.d, sol[2] if len(sol) > 2 else .135, sol[1])}[sol[0]]() if sol else None
+    murs(S, mur, pierres_, True, (), cotes, bas, hb); plinthes(S, plinthe, hplinthe, quoi); plafond(S, [(y, -S.X, S.X) for y in maitresses], pas, poutres, solives=solives, lambris=lambris) if maitresses is not None else None
+def plafond_haut(S, c='#c9a06a', c2='brun', maitresses=(-1.4, 1.3), nom='#plafond de la chambre'):
+    """le plafond d'un étage : des planches, des solives, deux poutres, tout tordu"""
+    S.mait = tuple(maitresses); I, X, Y, H, z0 = S.I, S.X, S.Y, S.H, S.P.z; q = max(12, round(2*Y/.34))
+    with I.obj(nom):
+        for i in range(q):
+            x = -X
+            while x < X-.01: l_ = min(I.r.uniform(1.6, 3.1), X-x); l_ = X-x if X-x-l_ < .5 else l_; I.bloc((x+l_/2, -Y+(i+.5)*2*Y/q, z0+H-.05), (l_, 2*Y/q+.004, .024), B, .005, ton=nu(I, c, .88, 1.06), main=.35); x += l_
+    with I.dans(T((0, 0, z0))):
+        n = max(3, round(S.w/.95))
+        with I.obj('#solives'): [O.poutre_tordue(I, (x, -Y-.02, H-.14), (x, Y+.02, H-.14), .13, .14, c2, .6) for x in [-X+.09+(S.w-.18)*i/n for i in range(n+1)]]; [O.poutre_tordue(I, (-X, y, H-.31), (X, y, H-.31), .22, .22, c2, .8) for y in maitresses]
+def frises(S, noms, z, f, partout=True, noms2=('#enduit',)):
+    pin = D.Pinceau(S.I, noms2); [D.frise(S, pin, n, z, f, partout=partout) for n in noms]; return pin
+def suite(L_, pas): return lambda I, L: sum((D.tr(L_[k % len(L_)], (k+.5)*L/max(1, int(L/pas)), 0) for k in range(max(1, int(L/pas)))), [])
+def escalier_vide(S, U=None): return None
+# ------------------------------------------------------------------ les gros meubles, jamais deux pareils
+def rideau_u(I, l=.9, h=1.1, cols=('creme', 'rouge_')):
+    q = O.unique(I, 'rideau', motif=('carreaux', 'rayures', 'pois', 'ourlet', 'fleurs', 'zigzag', 'uni'), tenue=('embrasse', 'droit', 'croise', 'noue'), bandeau=(0, 1), larg=(.24, .28, .32), tringle=('miel', 'fer', 'sombre', 'rouge')); c, c2 = cols[0], cols[1]; m = q['motif']; N, M_ = 24, 24
+    I.tube([(-l/2-.1, -.0, 0), (l/2+.1, 0, 0)], .0115, ME if q['tringle'] == 'fer' else B, nu(I, q['tringle']), 8); [I.boule((s*(l/2+.12), 0, 0), .024, B, 1, ton=nu(I, c2)) for s in (-1, 1)]
+    def col(a, b):
+        i, j = int(a*N), int(b*M_); k = b > .93 or {'carreaux':(i % 6 < 2) != (j % 6 < 2) and (i % 6 < 2 or j % 6 < 2), 'rayures':i % 5 == 1, 'pois':i % 5 == 2 and j % 4 == 1, 'ourlet':b > .82, 'fleurs':(i % 6 == 3 and j % 5 == 2) or (i % 6 in (2, 4) and j % 5 == 2) or (i % 6 == 3 and j % 5 in (1, 3)), 'zigzag':(j+abs(i % 6-3)) % 7 == 0, 'uni':False}[m]; return C[c2] if k else C[c]
+    for s in (-1, 1):
+        ph = u(I, 5); w = q['larg']; t = q['tenue']; W = (lambda b: w) if t == 'droit' else (lambda b: w-.55*w*math.sin(min(1, b/.66)*math.pi/2)**2+(.9*w*(b-.66) if b > .66 else 0)) if t != 'croise' else (lambda b: l*.56*(1-.72*min(1, b/.6)**1.3)+(.2*(b-.6) if b > .6 else 0)); I.nappe(lambda a, b: (s*(l/2+.05-a*W(b)), -.004-.016*math.sin(a*tau*2.6+ph)*(.6+.4*b)-(.018 if s > 0 and t == 'croise' else 0), -.01-b*h*(1 if t != 'droit' else .96)), N, M_, TI, col, tu=.3, tv=h)
+        if t in ('embrasse', 'croise', 'noue'): zz = -h*(.6 if t == 'croise' else .66); I.tube([(s*(l/2+.07), .02, zz), (s*(l/2-.03), -.045, zz), (s*(l/2-.14), .0, zz+.01)], .012, TI, C[c2], 7, 2); O.noeud(I, (s*(l/2-.04), -.05, zz), .035, c2) if t == 'noue' else None
+    if q['bandeau']: I.nappe(lambda a, b: ((a-.5)*(l+.12), -.036-.011*math.sin(a*tau*7), .02-b*(.13+.05*abs(math.sin(a*math.pi*6)))), 48, 4, TI, lambda a, b: C[c2] if b > .74 else C[c], tu=l, tv=.15)
+def cheminee_u(I, l=1.75, h=2.88, p=.74, enduit='#e6dac4', manteau='brun', pal=('#b3a48b', '#a08f78', '#c0b197', '#94866f'), cuisine=True, soupe='souci'):
+    """la cheminée ; le dos en y = 0 ; l'appareil, la hotte, l'ouverture et l'ornement changent à chaque maison"""
+    q = O.unique(I, 'cheminee', mur=('ronde', 'brique', 'galet', 'dalle'), hotte=('droite', 'evasee', 'marches', 'bombee'), tablier=('festons', 'rien', 'carreaux', 'clous'), dessus=('niche', 'planche', 'plein')); k = lambda a=.8, b=1.1: nu(I, I.r.choice(pal), a, b); ja = .34; ho = 1.08
+    [pierre(I, T(((i-1.5)*(l+.22)/4, -p*.62, .05)), (l+.22)/4-.012, p*1.24, .12, .034, k()) for i in range(4)]; bq = I.r.choice(('#9a5238', '#a8623f', '#8b4a3a', '#b0714e'))
+    for s in (-1, 1):
+        x = s*(l/2-ja/2)
+        if q['mur'] == 'ronde':
+            z = .11
+            while z < ho-.03: hh = min(I.r.uniform(.2, .3), ho-z); hh = ho-z if ho-z-hh < .14 else hh; pierre(I, T((x+u(I, .012), -p/2, z+hh/2)), ja*I.r.uniform(.95, 1.06), p, hh-.01, .05, k()); z += hh
+        elif q['mur'] == 'dalle': pierre(I, T((x, -p/2, .11+(ho-.11)/2)) @ R(u(I, .02), 4, 'Y'), ja*.9, p, ho-.11, .06, k())
+        elif q['mur'] == 'brique':
+            I.bloc((x, -p/2, ho/2+.05), (ja-.03, p-.03, ho-.1), P, .004, ton=nu(I, bq, .4, .5)); n = 10
+            for j in range(n):
+                z = .11+(j+.5)*(ho-.11)/n; e = (ho-.11)/n-.01; [I.bloc((x+(i-.5)*ja/2+(.0 if j % 2 else .0), -p+.045, z), (ja/2-.01, .1, e), P, .012, ton=nu(I, bq, .72, 1.15)) for i in (0, 1)] if j % 2 else I.bloc((x, -p+.045, z), (ja-.01, .1, e), P, .012, ton=nu(I, bq, .72, 1.15)); [I.bloc((x+t*(ja/2-.02), -p*(i+.5)/3+.0, z), (.05, p/3-.012, e), P, .012, ton=nu(I, bq, .72, 1.15)) for i in range(3) for t in (-1, 1)]
+        else:
+            I.bloc((x, -p/2, ho/2+.05), (ja-.04, p-.04, ho-.1), P, .03, ton=nu(I, '#7a6b57', .7, .8))
+            for j in range(9):
+                for i in range(3): r_ = I.r.uniform(.05, .068); I.boule((x+(i-1)*.108+u(I, .012)+(.03 if j % 2 else 0), -p+.02, .17+j*.108), (r_, .04, r_*.86), P, 2, .12, ton=k(.75, 1.15))
+                for i in range(5):
+                    for t in (-1, 1): r_ = I.r.uniform(.055, .07); I.boule((x+t*(ja/2-.02), -p*(i+.6)/5.2, .17+j*.108), (.04, r_, r_*.8), P, 2, .12, ton=k(.75, 1.15))
+    I.bloc((0, -.05, .6), (l-.6, .06, 1.0), P, .004, ton=nu(I, '#5a4438', .42, .5)); [I.bloc((s*(l/2-ja-.012), -p/2+.02, .6), (.03, p-.1, 1.0), P, .003, ton=nu(I, '#5a4438', .45, .55)) for s in (-1, 1)]; zm = ho+.075
+    I.bloc((0, -p/2-.03, zm), (l+.2, p+.1, .16), B if q['mur'] != 'dalle' else P, .04, ton=nu(I, manteau) if q['mur'] != 'dalle' else k(.9, 1.05))
+    z0, z1 = zm+.075, h; m = 14; H_ = q['hotte']
+    def pr(t): return {'droite':(l*.46*(1-.12*t), p*(.92-.1*t)), 'evasee':(l*.5*(.97-.55*t**.8), p*(.94-.42*t**.8)), 'marches':(l*.49*(1-.17*math.floor(t*3.999)), p*(.94-.12*math.floor(t*3.999))), 'bombee':(l*(.47-.2*t+.05*math.sin(t*math.pi)), p*(.9-.35*t+.12*math.sin(t*math.pi)))}[H_]
+    vs = []; ni = 9
+    for j in range(m+1):
+        t = j/m; a, b = pr(min(t, .999)); Z = z0+(z1-z0)*t; vs += [(x+.012*ns(x*3, Z*3, l), y+.014*ns(x*3+4, Z*3, l)*(y < -.01), Z) for x, y in ((-a, 0), (-a, -b*.5), (-a+.05, -b+.02), (-a*.5, -b), (0, -b), (a*.5, -b), (a-.05, -b+.02), (a, -b*.5), (a, 0))]
+    en = C[enduit]; I.ajoute(vs, [[j*ni+i, j*ni+i+1, (j+1)*ni+i+1, (j+1)*ni+i] for j in range(m) for i in range(ni-1)], EN, [[tuple(min(1, v*(1+.1*ns(i_*1.1, j_*.5, 7))) for v in mel(en, '#6b5a4c', max(0, .24-j_/m)*.8)) for i_, j_ in ((i, j), (i+1, j), (i+1, j+1), (i, j+1))] for j in range(m) for i in range(ni-1)], True)
+    a, b = pr(.4); zc = z0+(z1-z0)*.42
+    if q['dessus'] == 'planche': I.bloc((0, -b-.09, zc), (a*1.7, .22, .04), B, .012, ton=nu(I, manteau)); [pose(I, f, x, -b-.1, zc+.022, *k_) for f, x, *k_ in ((O.pot, -a*.55, .055, .13), (O.assiette_murale if False else O.bougie, 0, .1, .018), (O.cruche, a*.5, .05, .14, 'gres'))]; [I.poutre((s*a*.6, -b+.02, zc-.14), (s*a*.6, -b-.17, zc-.02), .04, .04, B, .01, ton=nu(I, manteau)) for s in (-1, 1)]
+    if q['tablier'] == 'festons': n = 7; I.nappe(lambda a_, b_: ((a_-.5)*(l+.14), -p-.09-.008*math.sin(a_*40), zm-.02-b_*(.12+.05*abs(math.sin(a_*n*math.pi)))), 56, 4, TI, lambda a_, b_: C['creme'] if b_ > .74 else nu(I, bq, .95, 1.05))
+    if q['tablier'] == 'carreaux': n = int(l/.14); [I.bloc((-l/2+.07+(i+.5)*(l-.14)/n, -p-.085, zm), ((l-.14)/n-.012, .012, .115), EM, .004, ton=nu(I, ('emvert', 'creme', 'embleu', 'creme')[i % 4])) for i in range(n)]
+    if q['tablier'] == 'clous': [O.clou(I, -l/2+.05+i*(l-.1)/9, -p-.085, zm, .016) for i in range(10)]
+    with I.dans(T((0, -p/2-.02, .11))): [I.tube([(s*.3, -.2, .0), (s*.3, -.2, .2), (s*.3, -.2, .24)], .014, ME, nu(I, 'noir'), 7) for s in (-1, 1)]; I.rond((-.32, -.2, .12), (.32, -.2, .12), .01, .01, 7, ME, ton=nu(I, 'noir')); O.braises(I, .56, .26, 50, .08); pose(I, O.feu, 0, .04, .05, .48, .46, 8); [pose(I, O.buche, u(I, .03), y, z_, .46, .045, rz=a_) for y, z_, a_ in ((-.06, .05, .06), (.08, .05, -.1), (.01, .12, .22))]
+    if cuisine: I.tube([(l/2-ja-.03, -.12, .95), (.05, -.3, .98), (.02, -.32, .9)], .014, ME, nu(I, 'noir'), 7, 2); pose(I, O.marmite, .02, -.36, .9, .14, True, soupe)
+def lit_u(I, l=1.1, L=1.95, cols=('marine', 'creme', 'rouge_'), animal=None):
+    """le lit ; la tête vers +y"""
+    q = O.unique(I, 'lit', tete=('coeur', 'barreaux', 'arrondi', 'planches', 'branches', 'creneaux', 'vague'), pied=('boule', 'carre', 'tourne', 'rond'), couv=('patch', 'rayures', 'carreaux', 'etoiles', 'uni', 'tricot'), bois=O.BOISES); b = q['bois']; X, Y = l/2, L/2; ht = I.r.uniform(.95, 1.15)
+    for a in (-1, 1):
+        for s, h in ((-1, .62), (1, ht)): (I.rond((a*X, s*Y, .001), (a*X, s*Y, h), .04, .036, 10, B, ton=nu(I, b)) if q['pied'] != 'carre' else I.poutre((a*X, s*Y, .001), (a*X, s*Y, h), .075, .075, B, .018, ton=nu(I, b))); I.boule((a*X, s*Y, h+.02), .055 if q['pied'] == 'boule' else .042, B, 2, ton=nu(I, b))
+        I.bloc((a*X, 0, .32), (.05, L-.06, .2), B, .018, ton=nu(I, b))
+    n = 7
+    for s, h in ((-1, .56), (1, ht-.06)):
+        z0 = .26; t = q['tete']
+        if t == 'barreaux': [I.rond((x, s*Y, z0), (x, s*Y, h), .016, .016, 8, B, ton=nu(I, b)) for x in [-X+l*(i+1)/9 for i in range(8)]]; O.poutre_tordue(I, (-X, s*Y, h), (X, s*Y, h), .07, .07, b, .5, 6, False)
+        elif t == 'branches': [I.tube([(-X+l*(i+.5)/5, s*Y, z0), (-X+l*(i+.5)/5+u(I, .06), s*Y, (z0+h)/2), (-X+l*(i+.5)/5+u(I, .08), s*Y, h+.05)], [.024, .02, .014], B, nu(I, b), 8, 2) for i in range(5)]; I.tube([(-X, s*Y, h-.03), (0, s*Y, h+.05), (X, s*Y, h-.02)], .03, B, nu(I, b), 9, 3)
+        else: f = {'coeur':lambda v: .14*(abs(math.sin(v*tau)))*(1 if s > 0 else .4), 'arrondi':lambda v: .22*math.sin(v*math.pi)*(1 if s > 0 else .4), 'planches':lambda v: .0+.05*ns(v*9, s), 'creneaux':lambda v: .1*(int(v*7) % 2), 'vague':lambda v: .09*math.sin(v*tau)}[t]; [I.bloc((-X+(i+.5)*l/n, s*Y, (z0+h+f((i+.5)/n))/2), (l/n-.004, .045, h+f((i+.5)/n)-z0), B, .012, ton=nu(I, b)) for i in range(n)]
+    I.bloc((0, 0, .44), (l-.07, L-.07, .22), TI, .06, ton=C['creme']); W = l+.44; N, M_ = 6, 8; K = [[mel(I.r.choice(cols), 'creme', I.r.uniform(0, .3)) for _ in range(M_)] for _ in range(N)]; c1, c2 = cols[0], cols[1]; m = q['couv']
+    def g(a, b_): s = (a-.5)*W; e = max(0, abs(s)-(l/2-.02)); x = s if e == 0 else math.copysign(l/2+.032+.02*math.sin(b_*13), s); return (x, -Y+.02+b_*(L-.58), .57+.018*abs(math.sin(a*N*math.pi)*math.sin(b_*M_*math.pi))**.5-e*1.02)
+    def col(a, b_):
+        i, j = int(a*N*5), int(b_*M_*5); return {'patch':lambda: K[int(a*N)][int(b_*M_)] if (i % 5) and (j % 5) else C['creme'], 'rayures':lambda: C[c2] if j % 6 in (0, 1) else C[c1], 'carreaux':lambda: C[c2] if (i % 8 < 2) and (j % 8 < 2) else mel(c1, c2, .45) if (i % 8 < 2) or (j % 8 < 2) else C[c1], 'etoiles':lambda: C[c2] if (i % 6 == 3 and j % 6 in (2, 3, 4)) or (j % 6 == 3 and i % 6 in (2, 3, 4)) else C[c1], 'uni':lambda: C[c2] if b_ > .93 or b_ < .04 else nu(I, c1, .96, 1.04), 'tricot':lambda: mel(c1, 'creme', .18*((i+j) % 2)) if (j//5) % 2 else mel(c2, 'creme', .18*((i+j) % 2))}[m]()
+    I.nappe(g, N*5, M_*5, TI, col, tu=W, tv=L); [I.dans for _ in ()]
+    for x, a in ((-.24, .1), (.24, -.08)) if l > .95 else ((0, .06),):
+        with I.dans(T((x*l, Y-.24, .57)) @ R(a, 4, 'Z') @ R(.5, 4, 'X')): O.coussin(I, .46 if l > .95 else .6, .36, .14, 'creme')
+    with I.dans(T((.06, Y-.42, .585)) @ R(.35, 4, 'Z') @ R(.45, 4, 'X')): O.coussin(I, .32, .27, .11, cols[2 % len(cols)])
+def armoire_u(I, l=1.05, h=2.0, p=.5, c=None, motif=None):
+    """une armoire ; motif = un dessin peint sur chaque porte"""
+    q = O.unique(I, 'armoire', haut=('droit', 'arc', 'pointe', 'crans'), panneau=('losange', 'cadre', 'planches', 'arc', 'diable'), pied=('boule', 'socle', 'patte'), bois=O.BOISES[:5], tiroir=(0, 1)); c = c or q['bois']; k = lambda a=.86, b=1.08: nu(I, c, a, b); z0 = .1; [I.bloc((s*(l/2-.025), -p/2, (h+z0)/2), (.05, p, h-z0), B, .014, ton=k()) for s in (-1, 1)]; I.bloc((0, -.015, h/2), (l-.05, .025, h-.1), B, .004, ton=k(.6, .7)); I.bloc((0, -p/2, h-.02), (l+.1, p+.06, .06), B, .02, ton=k())
+    [I.boule((sx*(l/2-.07), -p/2+sy*(p/2-.07), .05), (.05, .05, .055), B, 2, ton=k(.7, .85)) for sx in (-1, 1) for sy in (-1, 1)] if q['pied'] != 'socle' else I.bloc((0, -p/2, .055), (l+.04, p+.02, .11), B, .016, ton=k(.75, .9)); zt = .1
+    if q['tiroir']: I.bloc((0, -p+.0, .2), (l-.1, .04, .18), B, .014, ton=k()); [O.clou(I, x, -p-.03, .2, .018, c='laiton') for x in (-l*.22, l*.22)]; zt = .3
+    if q['haut'] != 'droit': n = 9; f = {'arc':lambda v: .16*math.sin(v*math.pi), 'pointe':lambda v: .2*(1-abs(v-.5)*2), 'crans':lambda v: .06+.07*((int(v*n)) % 2)}[q['haut']]; [I.bloc((-l/2+(i+.5)*l/n, -p+.01, h+.0+f((i+.5)/n)/2), (l/n-.002, .035, f((i+.5)/n)+.02), B, .008, ton=k()) for i in range(n)]
+    for s in (-1, 1):
+        w = l/2-.06; x = s*(w/2+.006); H_ = h-zt-.09; zc = zt+H_/2+.01; I.bloc((x, -p+.0, zc), (w, .035, H_), B, .012, ton=k()); y = -p-.022; t = q['panneau']
+        if t == 'cadre': [I.bloc((x, y, zc+dz), (w-.1, .016, H_*.42), B, .01, ton=k(.76, .9)) for dz in (-H_*.24, H_*.24)]
+        if t == 'losange': [I.poutre((x+sx*(w/2-.05), y, zc), (x, y, zc+sz*H_*.36), .035, .016, B, .006, ton=k(.76, .9)) for sx in (-1, 1) for sz in (-1, 1)]
+        if t == 'planches': [I.bloc((x, y, zc+dz), (w-.02, .02, .09), B, .008, ton=k(.76, .9)) for dz in (-H_*.36, 0, H_*.36)]
+        if t == 'arc': I.tube([(x+math.cos(a)*(w/2-.05), y, zc+H_*.18+math.sin(a)*(w/2-.05)) for a in [i/8*math.pi for i in range(9)]], .013, B, k(.76, .9), 6); [I.rond((x+sx*(w/2-.05), y, zc-H_*.4), (x+sx*(w/2-.05), y, zc+H_*.18), .013, .013, 6, B, ton=k(.76, .9)) for sx in (-1, 1)]
+        if t == 'diable': I.poutre((x-(w/2-.04), y, zc-H_*.42), (x+(w/2-.04), y, zc+H_*.42), .05, .018, B, .007, ton=k(.76, .9)); [I.bloc((x, y, zc+dz), (w-.02, .018, .07), B, .007, ton=k(.76, .9)) for dz in (-H_*.43, H_*.43)]
+        O.clou(I, s*.05, -p-.04, zc, .02, c='laiton')
+        if motif: V_.pose_dessin(I, D.tr(motif, x, zc+(H_*.24 if t in ('cadre', 'planches') else 0), 0, 1, s), -p-.034, None, .0005)
+def vaisselier_u(I, l=1.5, h=2.1, p=.44, c=None, fams=(('assiettes', 'bols', 'chopes'), ('assiettes', 'verres', 'cruches'), ('gres', 'cruches', 'vides'))):
+    """le bas à portes, le haut plein de vaisselle"""
+    q = O.unique(I, 'vaisselier', haut=('droit', 'arc', 'crans', 'frise'), porte=('cadre', 'grille', 'planche', 'rideau'), bois=O.BOISES[:5], pas=(.32, .36, .4)); c = c or q['bois']; k = lambda a=.85, b=1.08: nu(I, c, a, b); hb = .86; n = max(2, round(l/.55)); I.bloc((0, -p/2, hb), (l+.06, p+.05, .05), B, .016, ton=k()); [I.bloc((-l/2+.02+(l-.04)*i/n, -p/2, hb/2), (.04, p, hb), B, .012, ton=k()) for i in range(n+1)]; I.bloc((0, -p/2, .07), (l, p, .05), B, .01, ton=k()); I.bloc((0, -.012, h/2), (l, .022, h), B, .004, ton=k(.6, .72)); w = (l-.04)/n
+    for i in range(n):
+        x = -l/2+.02+w*(i+.5); s = 1 if i % 2 else -1
+        if q['porte'] == 'rideau': I.nappe(lambda a, b: (x+(a-.5)*(w-.06), -p+.02-.014*math.sin(a*tau*3), hb-.06-b*(hb-.18)), 20, 8, TI, lambda a, b: C['creme'] if int(a*20) % 5 == 1 or b > .9 else nu(I, 'rouge_', .95, 1.03))
+        else: I.bloc((x, -p+.005, hb/2+.03), (w-.05, .034, hb-.16), B, .012, ton=k()); I.boule((x+s*(-w/2+.08), -p-.028, hb*.55), .016, ME, 1, ton=C['laiton']); I.bloc((x, -p-.014, hb/2+.03), (w-.17, .014, hb-.3), B, .008, ton=k(.74, .88)) if q['porte'] == 'cadre' else [I.poutre((x-w/2+.08+(w-.16)*j/3, -p-.014, .16), (x-w/2+.08+(w-.16)*j/3, -p-.014, hb-.12), .02, .014, B, .004, ton=k(.74, .88)) for j in range(4)] if q['porte'] == 'grille' else None
+    ph = p*.68; [I.bloc((s*(l/2-.02), -ph/2, (h+hb)/2), (.04, ph, h-hb), B, .012, ton=k()) for s in (-1, 1)]; Z = [hb+.03]
+    while Z[-1]+q['pas']*1.6 < h: Z.append(Z[-1]+q['pas'])
+    [I.bloc((0, -ph/2, z-.018), (l-.05, ph-.02, .032), B, .01, ton=k()) for z in Z[1:]]; I.bloc((0, -ph/2, h), (l+.08, ph+.05, .05), B, .018, ton=k())
+    if q['haut'] in ('arc', 'crans', 'frise'): m = 11; f = {'arc':lambda v: .14*math.sin(v*math.pi), 'crans':lambda v: .05+.05*(int(v*m) % 2), 'frise':lambda v: .06+.03*math.sin(v*tau*3)}[q['haut']]; [I.bloc((-l/2+(i+.5)*l/m, -ph, h+f((i+.5)/m)/2+.02), (l/m-.002, .03, f((i+.5)/m)), B, .008, ton=k()) for i in range(m)]
+    for j, z in enumerate(Z):
+        e = (Z[j+1] if j+1 < len(Z) else h)-z-.05; x = -l/2+.05; g_ = 0
+        while x < l/2-.1 and g_ < 40:
+            g_ += 1
+            for w_, g in salles.groupe(I, I.r.choice(fams[j % len(fams)]), e, ph-.03):
+                if x+w_ > l/2-.04: x = l/2; break
+                with I.dans(T((x+w_/2, -ph/2-.005, z+.002))): g(I)
+                x += w_
+            x += .01
+def commode_u(I, l=.9, h=.82, p=.46, c=None):
+    q = O.unique(I, 'commode', n=(2, 3, 4), poignee=('boule', 'anneau', 'coquille'), bois=O.BOISES, face=('droite', 'bombee', 'creuse')); c = c or q['bois']; k = lambda a=.86, b=1.08: nu(I, c, a, b); I.bloc((0, -p/2, h/2+.02), (l-.03, p-.03, h-.1), B, .014, ton=k(.75, .9)); I.bloc((0, -p/2, h), (l+.06, p+.05, .045), B, .018, ton=k()); [O.coupe(I, 'tourne', sx*(l/2-.05), -p/2+sy*(p/2-.05), .001, .1, .035, c) for sx in (-1, 1) for sy in (-1, 1)]; n = q['n']; e = (h-.16)/n
+    for j in range(n):
+        z = .11+(j+.5)*e; m = 1 if l < .8 else 2
+        for i in range(m): x = (i-(m-1)/2)*(l-.06)/m; I.bloc((x, -p-.006-(.012 if q['face'] == 'bombee' else 0), z), ((l-.06)/m-.02, .034, e-.022), B, .014, ton=k()); [(I.boule((x+dx, -p-.036, z), .016, ME, 1, ton=C['laiton']) if q['poignee'] == 'boule' else I.tube([(x+dx+math.cos(a)*.022, -p-.032, z+math.sin(a)*.022) for a in [t/8*tau for t in range(8)]], .004, ME, C['laiton'], 5, 0, True) if q['poignee'] == 'anneau' else I.boule((x+dx, -p-.028, z), (.03, .014, .014), ME, 1, ton=nu(I, 'fer'))) for dx in ((0,) if m == 2 else (-l*.22, l*.22))]
+def evier_u(I, l=1.1, p=.56, h=.84):
+    """l'évier : la cuve, le seau dessous, la vaisselle qui sèche, le torchon"""
+    q = O.unique(I, 'evier', cuve=('pierre', 'bois', 'cuivre', 'email'), pied=('piliers', 'caisse', 'treteau'), linge=('rouge_', 'embleu', 'emvert', 'souci', 'lavande')); m, c = {'pierre':(P, '#a89a84'), 'bois':(B, 'miel'), 'cuivre':(ME, 'cuivre'), 'email':(EM, 'creme')}[q['cuve']]; k = lambda a=.85, b=1.05: nu(I, c, a, b); e = .2
+    if q['pied'] == 'piliers': [pierre(I, T((s*(l/2-.13), -p/2, (h-e)/2)), .2, p*.9, h-e, .04, nu(I, '#a08f78')) for s in (-1, 1)]
+    elif q['pied'] == 'caisse': [I.bloc((s*(l/2-.03), -p/2, (h-e)/2), (.05, p-.04, h-e), B, .012, ton=nu(I, 'chene')) for s in (-1, 1)]; I.bloc((0, -p/2, .1), (l-.06, p-.06, .04), B, .01, ton=nu(I, 'chene'))
+    else: [I.poutre((s*(l/2-.1)+dx, -p/2+t*(p/2-.05), .001), (s*(l/2-.14), -p/2+t*(p/2-.12), h-e), .055, .055, B, .014, ton=nu(I, 'chene')) for s, dx in ((-1, -.03), (1, .03)) for t in (-1, 1)]
+    I.bloc((0, -p/2, h-e+.03), (l, p, .06), m, .02, ton=k(.8, .9)); [I.bloc((0, -p/2+s*(p/2-.035), h-e/2+.02), (l, .07, e), m, .022, ton=k()) for s in (-1, 1)]; [I.bloc((s*(l/2-.035), -p/2, h-e/2+.02), (.07, p-.12, e), m, .022, ton=k()) for s in (-1, 1)]; I.bloc((0, -p/2, h-.06), (l-.14, p-.14, .008), LI, .001, ton=(.09, .13, .14))
+    pose(I, O.seau, -.02, -p/2, .13 if q['pied'] == 'caisse' else .003, .14, .24, True); pose(I, O.pile, -l*.24, -p*.52, h-.052, 4, .1); pose(I, O.bol, .1, -p*.5, h-.052, .07, .05, 'emvert')
+    with I.dans(T((l*.28, -p+.0, h+.022))): O.torchon(I, .28, .36, .06, 'creme', q['linge'])
+def fauteuil_u(I, c='rouge_', c2='creme'):
+    q = O.unique(I, 'fauteuil', dos=('rond', 'oreilles', 'bas', 'haut', 'coeur'), tissu=('uni', 'carreaux', 'rayures', 'boutons'), pied=('boule', 'bois', 'bascule')); k = mel(c, 'creme', .1); hd = {'rond':.7, 'oreilles':.86, 'bas':.5, 'haut':.95, 'coeur':.75}[q['dos']]; z0 = .06 if q['pied'] == 'bascule' else 0
+    if q['pied'] == 'bascule': [I.tube([(s*.27, -.42, .1), (s*.27, -.15, .025), (s*.27, .2, .03), (s*.27, .46, .13)], .024, B, nu(I, 'chene'), 8, 3) for s in (-1, 1)]; [I.rond((s*.27, y, .03), (s*.27, y, .2), .02, .02, 8, B, ton=nu(I, 'chene')) for s in (-1, 1) for y in (-.22, .22)]
+    else: [I.boule((a*.27, b*.26, .06), (.036, .036, .07), B, 2, ton=nu(I, 'chene')) for a in (-1, 1) for b in (-1, 1)]
+    I.bloc((0, 0, .27+z0), (.68, .66, .2), TI, .08, ton=nu(I, k)); n, m = 16, 14; w = lambda b: .72-.2*b**2.2*(q['dos'] != 'oreilles'); top = lambda a: {'coeur':.1*abs(math.sin(a*tau)), 'rond':.14*math.sin(a*math.pi)}.get(q['dos'], .05*math.sin(a*math.pi)); f = lambda a, b, s: Vector(((a-.5)*w(b), .2+.05*b+(-.05*math.sin(a*math.pi)*math.sin(b*math.pi) if s < 0 else .13+.04*math.sin(a*math.pi))-(.22*max(0, abs(a-.5)*2-.72)*(b > .35)*2.2 if q['dos'] == 'oreilles' else 0), .32+z0+b*(hd+top(a))))
+    def ch(a, b): i, j = int(a*n), int(b*m); return {'uni':lambda: nu(I, k, .97, 1.03), 'carreaux':lambda: C[c2] if (i % 4 == 1) or (j % 4 == 1) else k, 'rayures':lambda: C[c2] if i % 4 == 1 else k, 'boutons':lambda: k}[q['tissu']]()
+    [I.nappe(lambda a, b, s=s: f(a, b, s), n, m, TI, ch) for s in (-1, 1)]; bord = [(0, i/m) for i in range(m)]+[(i/n, 1) for i in range(n)]+[(1, 1-i/m) for i in range(m+1)]; N = len(bord)-1; I.nappe(lambda t, v: f(*bord[round(t*N)], -1).lerp(f(*bord[round(t*N)], 1), v), N, 2, TI, nu(I, k)); I.tube([f(*z, -1).lerp(f(*z, 1), .3) for z in bord[::2]], .05, TI, nu(I, k), 9, 2)
+    [I.boule(f(a, b, -1)+Vector((0, -.012, 0)), .016, TI, 1, ton=C[c2]) for a in (.25, .5, .75) for b in (.35, .65)] if q['tissu'] == 'boutons' else None
+    for s in (-1, 1): I.tube([(s*.34, .22, .5+z0), (s*.36, .0, .56+z0), (s*.35, -.26, .54+z0), (s*.34, -.33, .42+z0), (s*.33, -.33, .22+z0)], [.075, .085, .085, .08, .06], TI, nu(I, k), 12, 3)
+    with I.dans(T((0, -.04, .35+z0))): O.coussin(I, .52, .56, .17, mel(c, c2, .35))
+def tapis_u(I, l=1.0, L=1.6, cols=('rouge_', 'creme', 'embleu', 'souci')):
+    q = O.unique(I, 'tapis', sorte=('rond', 'losanges', 'rayures', 'fleurs', 'patch'), g=(0, 1, 2, 3, 4, 5)); i = q['g'] % len(cols); c = tuple(cols[i:]+cols[:i])
+    if q['sorte'] == 'rond': D.tapis_rond(I, min(l, L)*.62, (c*3)[:6])
+    elif q['sorte'] == 'patch': import mobilier_couture as K; K.tapis_patchwork(I, l, L, c, 5+q['g'] % 3, 7+q['g'] % 4)
+    else: D.tapis_tisse(I, l, L, q['sorte'], (c*2)[:4])
+@encore
+def cadre_u(I, l=.36, h=.3): O.cadre(I, l*I.r.uniform(.8, 1.2), h*I.r.uniform(.8, 1.2), I.r.choice(('paysage', 'bete', 'portrait')) if False else I.r.choice(('paysage', 'portrait')))
+def menage_u(S, nom, t):
+    """le coin du ménage : le seau et ses balais, tous différents"""
+    n = S.r.randint(3, 6); S.contre(nom, t, D.balais, .4, .4, 1.5, S.r.uniform(.145, .175), S.r.uniform(.28, .36), n, centre=True, n='seau a balais', jeu=.15)
+@encore
+def planche_pleine(I, l=.8, p=.2, fams=('gres', 'livres', 'boites'), c=None):
+    """une petite étagère de mur, avec de quoi dessus"""
+    q = O.unique(I, 'planche', console=('triangle', 'corde', 'boule', 'plein'), bois=O.BOISES, n=(2, 3), bord=(0, 1), e=(0, 1, 2, 3)); c = c or q['bois']; I.bloc((0, -p/2, -.02), (l, p, .036), B, .012, ton=nu(I, c)); I.bloc((0, -p+.012, .012), (l-.02, .016, .035), B, .006, ton=nu(I, c)) if q['bord'] else None; n = q['n']
+    for i in range(n):
+        x = -l/2+.09+(l-.18)*i/(n-1)
+        if q['console'] == 'triangle': I.bloc((x, -.02, -.12), (.04, .036, .17), B, .012, ton=nu(I, c)); I.poutre((x, -.03, -.19), (x, -p*.8, -.045), .038, .038, B, .01, ton=nu(I, c))
+        elif q['console'] == 'corde': I.tube([(x, -p+.02, -.03), (x, -.01, .3)], .005, TI, C['lin_'], 5); I.boule((x, -.012, .3), .014, ME, 1, ton=nu(I, 'fer'))
+        elif q['console'] == 'boule': I.tube([(x, -.015, -.16), (x, -p*.5, -.15), (x, -p*.75, -.045)], [.02, .017, .014], B, nu(I, c), 8, 3); I.boule((x, -.02, -.17), .025, B, 1, ton=nu(I, c))
+        else: I.bloc((x, -p*.42, -.09), (.034, p*.8, .11), B, .02, ton=nu(I, c))
+    x = -l/2+.03; k = 0
+    while x < l/2-.07 and k < 30:
+        k += 1
+        for w, g in salles.groupe(I, I.r.choice(fams), .3, p-.02):
+            if x+w > l/2-.02: x = l/2; break
+            with I.dans(T((x+w/2, -p/2, .002))): g(I)
+            x += w
+        x += I.r.uniform(.01, .06)
+@encore
+def pateres_u(I, n=3):
+    """des vêtements pendus à des chevilles"""
+    import mobilier_couture as K; l = n*.24+.06; q = O.unique(I, 'patere', a=('chemise', 'veste', 'gilet', 'manteau'), b=range(12), c=range(5)); I.bloc((0, -.018, .02), (l, .034, .09), B, .013, ton=nu(I, O.BOISES[q['c']]))
+    for i in range(n):
+        x = (i-(n-1)/2)*.24; I.tube([(x, -.03, .02), (x, -.085, .03), (x, -.11, .055)], .01, B, nu(I, 'clair'), 7, 1)
+        with I.dans(T((x, -.095, .01)) @ R(.5 if (i+q['b']) % 2 else -.4, 4, 'Z')): K.vetement(I, ('chemise', 'veste', 'gilet', 'manteau')[(i+q['b']) % 4], K.ETOFFES[(q['b']+i*5) % 12])
+def tapissier(S, nom, t, z, l, h, col, motif, bord='souci'):
+    """une tenture peinte accrochée au mur"""
+    def f(I): I.rond((-l/2-.05, -.02, 0), (l/2+.05, -.02, 0), .013, .013, 8, B, ton=nu(I, 'miel')); I.nappe(lambda a, b: ((a-.5)*l, -.014-.008*math.sin(a*19), -.01-b*h), 26, 12, TI, lambda a, b: C[bord] if b > .92 or min(a, 1-a) < .05 else nu(I, col, .97, 1.02)); V_.pose_dessin(I, D.tr(motif, 0, -h/2), -.028, None, .0007)
+    S.acc(nom, t, z, f, l+.12, h+.05, .04)
+
+def panier_pendu(I, r=.15, h=.14, c='miel', plein=None):
+    """un panier au bout de sa corde"""
+    I.tube([(0, 0, .03), (0, 0, -.16)], .005, TI, C['lin_'], 5)
+    with I.dans(T((0, 0, -.18-h*2.1))): O.panier(I, r, h, True, c); [O.fleur(I, (math.cos(i*2.4)*r*.8*math.sqrt(i/18), math.sin(i*2.4)*r*.8*math.sqrt(i/18), h*.98), .022, plein, 6, (u(I, .5), u(I, .5), 1)) for i in range(18)] if plein else None

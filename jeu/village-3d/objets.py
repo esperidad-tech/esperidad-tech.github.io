@@ -5,7 +5,9 @@ from peinture import lin
 T, R, tau = Matrix.Translation, Matrix.Rotation, math.tau
 B, P, EN, CU, TI, OS, ME, PA, MA, EM, CI, VE, FE, LI = 'Bois peint', 'Pierre peinte', 'Enduit', 'Cuir', 'Tissu peint', 'Osier', 'Metal peint', 'Papier', 'Mat', 'Email', 'Cire', 'Verre', 'Feu', 'Liquide'
 class Couleurs(dict):
-    def __missing__(s, k): s[k] = lin(k); return s[k]
+    def __missing__(s, k):
+        if isinstance(k, tuple): return k
+        s[k] = lin(k); return s[k]
 C = Couleurs({k:lin(v) for k, v in dict(chene='#8a5530', sombre='#5e3620', clair='#b07a45', miel='#c08a4c', rouge='#7c4226', gris='#7d6b58', vert='#4d6149', vertfonce='#3a4c3a', bleu='#3f5a68', fer='#74716f', noir='#3a3532', laiton='#d9a441', cuivre='#d07a48', or_='#e0b04c', gres='#e2d2b0', creme='#efe2c4', brun='#6b3a22', terre='#b5603c', tomette='#b4593a', brique='#97573d', pierre='#b3a48b', ardoise='#8b8377', platre='#ead9b6',
  emvert='#5f7a34', embleu='#2f4c7a', embrun='#7a4320', lin_='#dccaa6', rouge_='#a63a2e', kraft='#c69a62', parchemin='#e6cf9c', papier='#f0e4c6', marine='#2c3558', lavande='#8a6fc0', souci='#ee8a25', jaune='#edc13c', feuille='#6f9440', feuillef='#4f7434', sauge='#9aa87c', baie='#b3262a', camo='#f4ecd0', racine='#b98a55', cire='#f3dfae', flamme='#ff8a20', braise='#ff4208', encre='#1c2244', cuir='#8a4a26', cuirf='#5f3019', liege='#c39a68', blanc='#ffffff', verre='#d8ece4', ambre='#8c4a14', bouteille='#3d6b34', charbon='#2a2726').items()})
 def nu(I, c, a=.86, b=1.12): c = C[c] if isinstance(c, str) else c; k = I.r.uniform(a, b); return tuple(min(1, q*k) for q in c)
