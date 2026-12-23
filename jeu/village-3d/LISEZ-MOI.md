@@ -1,0 +1,50 @@
+# Le village de Brumeval en 3D (et ce qu'il y a dessous)
+
+Tout est fabriqué par des scripts Python avec Blender 5.3 (module `bpy`), à partir de `plan.js`. Bouger une maison = changer une ligne de `plan.js`, puis relancer.
+
+**Les deux gros fichiers Blender (village, 100 Mo ; donjon, 25 Mo) ne sont pas sur GitHub : ils se refabriquent en 4 minutes avec les scripts, à l'identique.**
+
+## Les fichiers fabriqués (dossier `sortie/`)
+- **Brumeval village.blend** : le village entier, dehors et dedans, le terrain, la forêt.
+- **Brumeval donjon.blend** : le vieux puits, la crypte sous l'église, la longue galerie, l'escalier et les 18 salles du donjon de l'enquête 3 avec leurs couloirs. **Mêmes coordonnées que le village** : les deux fichiers se superposent exactement.
+- **Brumeval animaux.blend / .glb** : 19 animaux avec leur squelette et trois animations chacun (repos, marche, mange).
+- **Brumeval herbes (positions).csv** : où va chaque brin d'herbe, fougère, arbuste (en cm, sens Unreal). `unreal_semer_herbes.py` les sème dans Unreal (jamais essayé dans Unreal).
+
+## Pour refaire
+Copier d'abord tout ce dossier dans `/home/claude/village3d/` (les scripts utilisent ce chemin) et y créer un dossier `sortie/`.
+`pip install bpy==5.3.1 shapely numpy scipy scikit-image pillow` puis `python3 build.py` (village, 2 à 3 min), `python3 souterrain.py` (donjon, 20 s), `python3 animaux.py`.
+Contrôles : `controle.py` (objets qui se traversent, faces superposées), `marcher.py` et `marcher_donjon.py` (un héros de 1,76 m essaie portes, escaliers, couloirs).
+Images : `rendre.py 1280 720 24 "Heros place"…`, `vues.py plan|oeil …` (intérieurs), `vues_donjon.py plan|oeil …`.
+
+## Qui fait quoi
+| Script | Rôle |
+|---|---|
+| `plan.js`, `hauteurs.js` | le plan du village et le relief |
+| `formes.py` | les formes de base : bois irrégulier, pierres, colombages, fenêtres, portes, toits, matières |
+| `batiments.py` | chaque bâtiment (murs creux, étage, escalier, cheminée) |
+| `catalogue.py`, `catalogue2.py`, `catalogue3.py` | tous les objets (maison, métiers, donjon), avec leur encombrement |
+| `remplir.py` | range les objets sans qu'ils se touchent, jamais devant une fenêtre, en gardant un passage |
+| `interieurs.py` | la recette de chaque pièce : qui y vit, ce qui traîne |
+| `dehors.py` | le pied des murs et des poteaux |
+| `nature.py` | pavés, herbes, sous-bois, potager, arrière-cours, place des Lanternes |
+| `betes.py`, `animaux.py` | les animaux |
+| `cadrer.py` | cherche où poser une caméra à hauteur d'homme pour bien voir un bâtiment |
+| `souterrain.py`, `donjon-plan.json` | le donjon ; `donjon-plan.json` est extrait de `jeu/donjon/carte.js` (le plan du jeu en ligne) |
+
+## Pour Unreal
+- 1 unité = 1 mètre, un objet = un nom clair. Dans chaque maison : les murs, « … - toit », « … - interieur », « … - porte » sont des objets séparés, attachés aux murs.
+- **Le toc-toc-toc** : ne charger « … - interieur » que quand le héros frappe à la porte. L'origine de chaque porte est sur ses gonds : il suffit de la faire tourner (elles sont livrées ouvertes à 99°).
+- **Les bords arrondis** viennent des « normales » enregistrées dans les objets (fonction `arrondir` de `formes.py`). À l'import dans Unreal, choisir « Import Normals » (garder les normales du fichier), sinon toutes les arêtes redeviennent dures.
+- **Les feuilles des arbres, buissons et sapins** n'ont qu'une face : cocher « Two Sided » sur les matières Feuillage, Sapin, Automne et Herbe.
+- Les couleurs sont dans la couche de couleurs « Col » (à multiplier par la couleur de la matière). Peu de matières, à remplacer par de vraies textures dans Unreal : le bois, la pierre, le torchis, la chaume, les tuiles.
+- Collections à ne pas exporter : « 07 Reperes », « 15 Reperes ».
+- Les semis d'herbe sont des copies faites par des nœuds Blender : l'export glb/fbx ne les emporte pas, d'où le fichier de positions. Les modèles sont dans « 08 Modeles a semer ».
+- Rien n'a encore été essayé dans Unreal ni sur une tablette.
+
+## Contrôles passés le 23 décembre 2026 (vers 2 h 40)
+- Village : 10 251 objets contrôlés, aucun qui en traverse un autre ; 30 portes, 12 escaliers, 33 pièces essayés par un héros de 1,76 m. Les trois alertes restantes sont fausses : la marche de 35 cm de la cabane du Pisteur, un coin de rocher chez le Sage, un meuble à l'étage du moulin juste au point de mesure.
+- Donjon : 1 486 objets, aucun qui se traverse ; 22 passages essayés (l'alerte pGueule est le linteau de la porte).
+- 5,9 millions de triangles affichés pour tout le village sans l'herbe, 3,5 millions différents ; 0,9 million pour le donjon. À alléger dans Unreal pour une tablette (ne charger que l'intérieur où l'on entre).
+
+## Pas encore fait
+Le cachot de la mairie et le laboratoire secret, la pièce cachée sous la roue du moulin, le vieux tunnel du pont ; les personnages ; l'essai dans Unreal et sur tablette.
