@@ -5,8 +5,8 @@ from formes import Forme
 T, R = Matrix.Translation, Matrix.Rotation
 
 EP = .3      # épaisseur des murs
-SALLES = ('taverne', 'herboristerie', 'forge', 'sage', 'mairie', 'couture', 'boulangerie', 'odette', 'tim', 'poste', 'ecole', 'cirier', 'boucherie', 'potier', 'tannerie', 'barde', 'basile', 'bastien', 'silas', 'voisin', 'alchimiste')      # les maisons dont les pièces sont composées à la main (salles.py)
-PLAFONNE = ('herboristerie', 'sage', 'taverne', 'mairie', 'couture', 'boulangerie', 'odette', 'tim', 'poste', 'ecole', 'cirier', 'boucherie', 'potier', 'tannerie', 'barde', 'basile', 'bastien', 'silas', 'voisin', 'alchimiste')       # l'étage a son propre plafond peint
+SALLES = ('taverne', 'herboristerie', 'forge', 'sage', 'mairie', 'couture', 'boulangerie', 'odette', 'tim', 'poste', 'ecole', 'cirier', 'boucherie', 'potier', 'tannerie', 'barde', 'basile', 'bastien', 'silas', 'voisin', 'alchimiste', 'pisteur', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6')      # les maisons dont les pièces sont composées à la main (salles.py)
+PLAFONNE = ('herboristerie', 'sage', 'taverne', 'mairie', 'couture', 'boulangerie', 'odette', 'tim', 'poste', 'ecole', 'cirier', 'boucherie', 'potier', 'tannerie', 'barde', 'basile', 'bastien', 'silas', 'voisin', 'alchimiste', 'pisteur', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6')       # l'étage a son propre plafond peint
 def places(t, l, autres, L):
     """de quel côté d'une fenêtre un volet ouvert tient sans toucher la porte, la fenêtre d'à côté ou le coin"""
     o = []
@@ -558,4 +558,4 @@ def silas(b):
     return F
 def ordinaire(b):
     i = int(b['id'][1]); return maison(b, etage=i in (2, 4, 6), bas='Pierre' if i in (3, 4) else 'Torchis', porte=[-1.6, 1.5, 0, 1.6, -1.5, 1.4][i-1], volets=['Volet vert', 'Volet bleu', 'Volet rouge'][i % 3], chem=[2.2, -2, 2.6, -2.3, 2, -2.2][i-1], toit='chaume', lum=(0,) if i in (2, 5) else ())
-FAIRE = {k:v for k, v in dict(mairie=mairie, cirier=cirier, boulangerie=boulangerie, taverne=taverne, boucherie=boucherie, halle=h_marche, poste=poste, ecurie=ecurie, forge=forge, couture=couture, potier=potier, herboristerie=herboristerie, ecole=ecole, odette=odette, tim=tim, basile=basile, bastien=bastien, barde=barde, eglise=eglise, citerne=citerne, sage=sage, alchimiste=alchimiste, pisteur=pisteur, bois=bois, moulin=moulin, scierie=scierie, tannerie=tannerie, ferme=ferme, grange=grange, voisin=voisin, silas=silas).items()}
+FAIRE = {k:v for k, v in dict(mairie=mairie, cirier=cirier, boulangerie=boulangerie, taverne=taverne, boucherie=boucherie, halle=h_marche, poste=poste, ecurie=ecurie, forge=forge, couture=couture, potier=potier, herboristerie=herboristerie, ecole=ecole, odette=odette, tim=tim, basile=basile, bastien=bastien, barde=barde, eglise=eglise, citerne=citerne, sage=sage, alchimiste=alchimiste, pisteur=pisteur, bois=bois, moulin=moulin, scierie=scierie, tannerie=tannerie, ferme=ferme, grange=grange, voisin=voisin, silas=silas, m1=ordinaire, m2=ordinaire, m3=ordinaire, m4=ordinaire, m5=ordinaire, m6=ordinaire).items()}
