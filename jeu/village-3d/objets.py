@@ -313,12 +313,15 @@ def sabots(I, c='clair'):
         with I.dans(T((q*.065, q*.03, 0)) @ R(q*.12, 4, 'Z')): I.boule((0, -.05, .04), (.05, .085, .045), B, 3, ton=nu(I, c)); I.boule((0, -.13, .055), (.026, .04, .03), B, 2, ton=nu(I, c)); I.tour([(.04, 0), (.05, .03), (.046, .075), (.038, .075), (.036, .02)], 14, B, (0, .055, .001), ton=nu(I, c)); I.tour([(.034, 0), (.002, .001)], 12, MA, (0, .055, .06), ton=C['noir'])
 # ------------------------------------------------------------------ lumières
 def lanterne(I, h=.34, r=.1, pendu=0, c='brun'):
-    """pendu > 0 : l'origine est en haut, au bout d'une chaîne de cette longueur"""
-    n = 6; o = T((0, 0, -pendu-h-.09)) if pendu else Matrix.Identity(4)
+    """jamais deux fois la même lanterne ; pendu > 0 : l'origine est en haut, au bout d'une chaîne de cette longueur"""
+    q = unique(I, 'lanterne', cotes=(4, 5, 6, 8, 12), forme=('evasee', 'droite', 'ventrue', 'pincee'), toit=('cloche', 'pointu', 'pagode', 'plat'), barres=(1, 2, 3, 0), metal=('cuivre', 'fer', 'laiton', 'vert', 'rouge_', 'embleu', 'brun')); n = q['cotes']; o = T((0, 0, -pendu-h-.09)) if pendu else Matrix.Identity(4); m = q['metal']; k = C['fer'] if c == 'fer' else nu(I, m, .3, .4) if m == 'cuivre' else nu(I, m, .55, .7) if m == 'laiton' else nu(I, m, .5, .7)
+    pr = {'evasee':(.82, .9, .98), 'droite':(.9, .9, .9), 'ventrue':(.72, 1.06, .78), 'pincee':(.98, .8, .94)}[q['forme']]; rr = lambda t: pr[0]*(1-t)**2+2*pr[1]*t*(1-t)+pr[2]*t*t if q['forme'] != 'droite' else pr[0]
     with I.dans(o):
-        I.tour([(r*.8, 0), (r*1.02, .012), (r*.98, .03)], n, ME, ton=C['noir'] if c == 'fer' else nu(I, 'cuivre', .28, .34), lisse=False); I.tour([(r*.82, .03), (r*.98, h*.72)], n, FE, ton=(.62, .3, .09), lisse=False); k = nu(I, 'cuivre', .26, .34) if c != 'fer' else C['fer']
-        for i in range(n): a = i/n*tau; I.rond((math.cos(a)*r*.86, math.sin(a)*r*.86, .02), (math.cos(a)*r*1.02, math.sin(a)*r*1.02, h*.73), .008, .008, 6, ME, ton=k); b = (i+1)/n*tau; [I.rond((math.cos(a)*r*q, math.sin(a)*r*q, h*z), (math.cos(b)*r*q, math.sin(b)*r*q, h*z), .006, .006, 5, ME, ton=k) for z, q in ((.4, .94),)]
-        I.tour([(r*1.18, h*.72), (r*1.2, h*.75), (r*.8, h*.88), (r*.36, h*.98), (r*.36, h*1.05), (r*.5, h*1.07), (r*.12, h*1.16)], n*2, ME, ton=k); I.tube([(math.cos(i/12*tau)*.024, 0, h*1.16+.022+math.sin(i/12*tau)*.024) for i in range(12)], .0045, ME, k, 6, 0, True)
+        I.tour([(r*.8, 0), (r*1.04, .012), (r*1.0, .03)], n, ME, ton=k, lisse=False); I.tour([(r*rr(t)*.96, .03+(h*.7-.03)*t) for t in (0, .25, .5, .75, 1)], n, FE, ton=(.62, .3, .09), lisse=False)
+        P_ = lambda i, t: (math.cos(i/n*tau)*r*(rr(t)+.03), math.sin(i/n*tau)*r*(rr(t)+.03), .02+(h*.72-.02)*t); pas = 1 if n < 8 else 2
+        for i in range(0, n, pas): I.tube([P_(i, t) for t in (0, .25, .5, .75, 1)], .0075, ME, k, 6); [I.rond(P_(i, t), P_(i+pas, t), .006, .006, 5, ME, ton=k) if n < 8 else [I.rond(P_(i+j, t), P_(i+j+1, t), .006, .006, 5, ME, ton=k) for j in range(pas)] for t in {0:(), 1:(.5,), 2:(.34, .67), 3:(.25, .5, .75)}[q['barres']]]
+        tt = {'cloche':[(1.18, .72), (1.2, .75), (.8, .88), (.36, .98), (.36, 1.05), (.5, 1.07), (.12, 1.16)], 'pointu':[(1.12, .71), (1.16, .74), (.62, .92), (.22, 1.1), (.1, 1.16)], 'pagode':[(1.3, .7), (1.22, .75), (.78, .8), (.84, .85), (.8, .88), (.42, .96), (.2, 1.09), (.12, 1.16)], 'plat':[(1.1, .71), (1.14, .73), (1.1, .78), (.7, .82), (.62, .96), (.7, .98), (.3, 1.04), (.12, 1.16)]}[q['toit']]
+        I.tour([(r*x, h*z) for x, z in tt], n if n > 6 else n*2 if q['toit'] == 'cloche' else n, ME, ton=k, lisse=n > 6); I.tube([(math.cos(i/12*tau)*.024, 0, h*1.16+.022+math.sin(i/12*tau)*.024) for i in range(12)], .0045, ME, k, 6, 0, True)
     if pendu: chaine(I, (0, 0, 0), (0, 0, -pendu-.03))
 def chaine(I, a, b, r=.014):
     a, b = Vector(a), Vector(b); d = b-a; n = max(1, int(d.length/(r*2.3))); D = d.normalized(); X = D.orthogonal().normalized(); Y = D.cross(X)

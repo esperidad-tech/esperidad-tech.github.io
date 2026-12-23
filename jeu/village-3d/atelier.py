@@ -7,6 +7,7 @@ b = next(q for q in json.loads(subprocess.run(['node', 'hauteurs.js'], input='{"
 F = batiments.FAIRE[qui](b); L, PI = interieurs.meubler(b, F.I); co = {k:bpy.data.collections.new(k) for k in ('murs', 'toit', 'int')}; [sc.collection.children.link(c) for c in co.values()]
 f = F.objet(co['murs']); g = F.G.objet(co['toit']); i = F.I.objet(co['int']); salles.finir(b, f, g) if hasattr(salles, 'finir') else None
 print('faces', len(i.data.polygons), 'triangles', sum(len(p.vertices)-2 for p in i.data.polygons), 'objets', sum(p.compte for p in PI), '| conflits', len(salles.CONFLITS), round(time.time()-t0), 's'); [print('  !', *c) for c in salles.CONFLITS[:40]]
+if os.environ.get('X', '1') == '1': import traverse; traverse.traverse(i, F.I.objs, f)
 for k, (M, l, h, mt, sens) in enumerate(getattr(F, 'portes', [])): q = Forme.battant('porte %d' % k, l, h, mt, sens, True).objet(co['murs']); q.matrix_world = M
 S = Forme('sol'); S.bloc((0, 0, -.6), (90, 90, .2), 'Herbe', .001); S.objet(co['murs'])
 for p, e, c in L: q = bpy.data.objects.new('l', bpy.data.lights.new('l', 'POINT')); sc.collection.objects.link(q); q.location = p; q.data.energy = e*2.2; q.data.color = c; q.data.shadow_soft_size = .12

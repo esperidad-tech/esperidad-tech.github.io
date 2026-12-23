@@ -10234,3 +10234,11 @@ Détail et décisions de Romain : document du projet `claude/village-3d-batiment
 - **Le donjon** [Romain] : une couche juste sous le village, bien au-dessus de la ville d'Elyra ; grandes salles, grosses roches, pierres à peine taillées ; un peu mystérieux et magique, mais rustique ; pas de marbre blanc ; **rien ne laisse deviner la ville d'en dessous**.
 - **Construit** : 37 bâtiments, 49 pièces, environ 9 800 objets, 85 animaux, le grand potager, le puits, la crypte, la longue galerie et les 18 salles du donjon (le même plan que l'enquête 3 en ligne). Contrôlé par calcul : rien ne se traverse, un héros de 1,76 m passe partout.
 - **Pas encore fait** : le cachot de la mairie et le laboratoire secret, la pièce cachée sous la roue du moulin, le vieux tunnel du pont ; les personnages ; l'essai dans Unreal et sur tablette.
+
+### 18.54 Les intérieurs du village, refaits un par un (Romain, 23 décembre, 14 h 53 → 16 h 40) — GO DE ROMAIN, EN COURS ; RIEN DANS LE JEU
+
+Romain, l'après-midi, sur la première version : l'emplacement des maisons « pas mal », le dehors « encore pas mal de travail », les intérieurs « la vraie catastrophe » (du bordel partout au sol). Il veut « du bordel qui est rangé », comme ses images. À 16 h 40, sur la maison d'Iris refaite : « c'est un exemple typique à faire sur absolument toutes les maisons ».
+
+**Les règles, l'état et la suite : `jeu/village-3d/REGLES-INTERIEURS.md`** (aussi dans le projet : `claude/village-3d-regles-des-interieurs.md`). En bref : un univers et une déco propres à chaque habitant ; chaque objet est unique dans tout le village ; plein du sol au plafond mais le sol libre ; rien n'est droit ; des plinthes partout ; aucune collision, cadres compris.
+
+Fait : Iris (boutique, atelier, chambre), la forge, la taverne de Margot (bas), le Sage (salle et bureau sous les toits). **Iris** a deux passions en plus de ses plantes : la peinture (elle fabrique ses pigments) et les couronnes de fleurs (déjà dans l'enquête 3). À venir : le maire (plus strict, tapis rouges, déco du village), la crypte, l'atelier de Mélusine, puis toutes les autres.

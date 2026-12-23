@@ -31,6 +31,20 @@ Images : `rendre.py 1280 720 24 "Heros place"…`, `vues.py plan|oeil …` (int�
 | `cadrer.py` | cherche où poser une caméra à hauteur d'homme pour bien voir un bâtiment |
 | `souterrain.py`, `donjon-plan.json` | le donjon ; `donjon-plan.json` est extrait de `jeu/donjon/carte.js` (le plan du jeu en ligne) |
 
+## Les pièces composées à la main (depuis le 23 décembre, après-midi)
+**Lire `REGLES-INTERIEURS.md` d'abord** (les règles de Romain ; Iris est l'exemple à suivre). Images de Romain : `references/` ; aperçus : `apercus/`.
+| Script | Rôle |
+|---|---|
+| `peinture.py` | les matières « peintes » (textures légères dans `textures/`, refaites toutes seules si on les efface) |
+| `objets.py`, `objets2.py` | tous les objets ; `unique()` garantit qu'une combinaison ne sert jamais deux fois |
+| `deco.py` | la déco : le `Pinceau` (peindre sur un mur, une poutre, un meuble), les motifs, tapis, peaux, guirlandes, balais, bocaux vides, l'arbre de fer |
+| `salles.py` | le moteur : sols, murs de couleur, plinthes, poutres, étagères, tables mises, contrôle des places |
+| `salle_<maison>.py`, `chambre_iris.py` | une maison par fichier |
+| `atelier.py` | construire et regarder UNE maison : `python3 atelier.py herboristerie "a@x,y,z,cap,pente,focale"` ; affiche les places qui se gênent et les objets qui se traversent (`traverse.py`) |
+| `planche_deco.py` | regarder les objets de déco seuls |
+
+Une maison refaite s'ajoute à `SALLES` dans `batiments.py`. `build.py` n'a pas encore été relancé avec ces maisons (penser à `Forme.battant(..., peint=True)` pour leurs portes).
+
 ## Pour Unreal
 - 1 unité = 1 mètre, un objet = un nom clair. Dans chaque maison : les murs, « … - toit », « … - interieur », « … - porte » sont des objets séparés, attachés aux murs.
 - **Le toc-toc-toc** : ne charger « … - interieur » que quand le héros frappe à la porte. L'origine de chaque porte est sur ses gonds : il suffit de la faire tourner (elles sont livrées ouvertes à 99°).

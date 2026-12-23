@@ -6,6 +6,7 @@ T, R = Matrix.Translation, Matrix.Rotation
 
 EP = .3      # épaisseur des murs
 SALLES = ('taverne', 'herboristerie', 'forge', 'sage')      # les maisons dont les pièces sont composées à la main (salles.py)
+PLAFONNE = ('herboristerie', 'sage')       # l'étage a son propre plafond peint
 def places(t, l, autres, L):
     """de quel côté d'une fenêtre un volet ouvert tient sans toucher la porte, la fenêtre d'à côté ou le coin"""
     o = []
@@ -17,7 +18,7 @@ def places(t, l, autres, L):
             if u[0]-u[2]/2-m < c and u[0]+u[2]/2+m > a: ok = False
         o.append(ok)
     return tuple(o)
-def maison(b, *, H=2.95, etage=False, H2=2.55, pente=.6, toit='chaume', bas='Torchis', haut='Torchis', saillie=.22, porte=0, volets='Volet bleu', chem=None, colomb=True, fen=None, lum=(), porte_mat='Bois clair', creux=.18, forme=None, cotes_fen=True, ouv=(), sol='Bois clair', escalier=True, sans='', ouvd={}, bord_g=None, jard=.6):
+def maison(b, *, H=2.95, etage=False, H2=2.55, pente=.6, toit='chaume', bas='Torchis', haut='Torchis', saillie=.22, porte=0, volets='Volet bleu', chem=None, colomb=True, fen=None, lum=(), porte_mat='Bois clair', creux=.18, forme=None, cotes_fen=True, ouv=(), sol='Bois clair', escalier=True, sans='', ouvd={}, bord_g=None, jard=.6, ouvh={}):
     """une maison où l'on entre : murs creux, plancher, étage, escalier, cheminée. Toit et intérieur sont des objets à part."""
     F = forme or Forme(b['nom']); G = F.G = getattr(F, 'G', None) or Forme(b['nom']+' - toit'); I = F.I = getattr(F, 'I', None) or Forme(b['nom']+' - interieur'); G.T = F.T.copy(); I.T = F.T.copy(); salle = b['id'] in SALLES; I.peint = salle
     w, d = b['w'], b['d']; sg, sd = b['colle_g'], b['colle_d']; vis = 'av'+('' if sg else 'g')+('' if sd else 'd'); s = .5; ws = w-.02
@@ -38,7 +39,7 @@ def maison(b, *, H=2.95, etage=False, H2=2.55, pente=.6, toit='chaume', bas='Tor
         O[c] += [(y, 1.05, .78, .95) for y in ys if not (esc and etage and c == ('d' if ex > 0 else 'g') and y*(1 if c == 'd' else -1) > d*.1)]
         if etage: U[c] = [(y, H+.85, .75, .95) for y in ys]
     F.bloc((0, 0, -1.62), (w+(0 if sg or sd else .107), d+.107, 3.0), 'Pierre', .05, ton=.8)
-    F.murs(ws, d-.06, -.14, H, bas, O, 0 if etage else rise, EP); Op = {**O, 'g':O['g']+[(-1.6, -1, 3.7, 20)]} if bord_g else O; F.pierres(w, d, -.75, s, cotes=vis, plein=.7, trous=Op)
+    F.murs(ws, d-.06, -.14, H, bas, {**O, **ouvh}, 0 if etage else rise, EP); Op = {**O, 'g':O['g']+[(-1.6, -1, 3.7, 20)]} if bord_g else O; F.pierres(w, d, -.75, s, cotes=vis, plein=.7, trous=Op)
     if etage:
         F.murs(ws, ds-.06, H, top, haut, U, rise, EP); n = max(3, round(w/.9))
         for y in (-1, 1): F.bloc((0, y*(ds/2+.05-(saillie+.1)/2), H-.072), (w+.03, saillie+.1, .13), 'Bois', .02, ton=.8)
@@ -108,7 +109,7 @@ def maison(b, *, H=2.95, etage=False, H2=2.55, pente=.6, toit='chaume', bas='Tor
     ds2 = (ds if etage else d)-.06-2*EP; n = max(2, round(wi/2.2)+1)
     for i in range(n):          # la charpente, visible de l'intérieur
         x = -wi/2+.14+(wi-.28)*i/(n-1); R_ = rise*(ds2/ds)
-        if 0 < i < n-1 and not (cc and abs(x-cx) < .7): I.poutre((x, -ds2/2, top-.02), (x, ds2/2, top-.02), .2, .24); I.poutre((x, 0, top), (x, 0, top+rise-.35), .16, .16)
+        if 0 < i < n-1 and not (cc and abs(x-cx) < .7) and b['id'] not in PLAFONNE: I.poutre((x, -ds2/2, top-.02), (x, ds2/2, top-.02), .2, .24); I.poutre((x, 0, top), (x, 0, top+rise-.35), .16, .16)
         for y in (-1, 1): I.poutre((x, y*ds2/2, top+.12), (x, 0, top+rise-.22), .15, .17)
     I.poutre((-wi/2, 0, top+rise-.3), (wi/2, 0, top+rise-.3-creux*.0), .18, .2)
     if esc: q_ = I.T; F.esc = [q_ @ Vector((xs-ex*.5, ty, 0)), q_ @ Vector((xs, ty, 0)), q_ @ Vector((xs+ex*N*pr, ty, H)), q_ @ Vector((xs+ex*(N*pr+.4), ty, H))]; F.pal = q_ @ Vector((0, -dsi/2+1.2, H))
@@ -400,14 +401,16 @@ def citerne(b):
             if F.r.random() < .8: a = (i+(k % 2)*.5)/n*math.tau; F.bloc((math.cos(a)*r, math.sin(a)*r, .1+k*.34), (.22, .9, .3), 'Pierre', .05, (0, 0, a), ton=F.ton(.78, 1.12))
     F.cone((0, 0, 2.05), 2.95, 2.2, 'Bois clair', ty=.55); F.poutre((0, -2.2, 1), (0, -3.1, .9), .2, .2, 'Bois clair'); F.bloc((0, -3.0, -.1), (.9, .9, .6), 'Pierre', .06); F.bloc((0, -3.0, .16), (.65, .65, .12), 'Eau', .02)
     return F
+
 def sage(b):
-    w = b['w']; x, y, r = -w/2-1.75, 1.6, 2.05; F = maison(b, bas='Pierre', porte=1.2, volets='Volet bleu', chem=2.4, fen=[-1.3], lum=(0,), pente=.56, sans='g', bord_g=.005, ouvd={'g':[(-1.6, -.1, 1.0, 2.25)]}); H = 7.2; n = 16; L = 2*(r+.05)*math.tan(math.pi/n); I, G = F.I, F.G
+    w = b['w']; x, y, r = -w/2-1.75, 1.6, 2.05; F = maison(b, bas='Pierre', porte=1.2, volets='Volet bleu', chem=2.4, fen=[-1.3], lum=(0,), pente=.56, sans='g', bord_g=.005, ouvd={'g':[(-1.6, -.1, 1.0, 2.25)]}, ouvh={'gH':[(-1.6, 2.86, 1.0, 1.86), (1.3, 3.72, 1.0, 1.15)]}); H = 7.2; n = 16; L = 2*(r+.05)*math.tan(math.pi/n); I, G = F.I, F.G
+    with F.dans(F.face('g', w, b['d'])): F.fenetre(1.3, 3.72, 1.0, 1.15, None)          # la fenêtre du bureau, sous le toit
     F.tour([(r+.3, -2.8), (r+.15, -.12)], n, 'Pierre', (x, y, 0), ton=.8, ang=math.pi/n); fen = {}
     for i in range(n):              # la tour : seize pans creux ; ceux qui sont dans la maison n'existent pas
         a = i/n*math.tau; cx = x+math.sin(a)*r
-        t = [(0, 5.5, .6, 1.0)] if i in (3, 7, 10, 13) or i == 12 else []; t = [(0, -.11, 1.02, 2.31)] if i == 4 else [(0, 5.5, .6, 1.0)] if i % 3 == 1 else [(0, 2.3, .5, .9)] if i == 11 else []
+        t = [(0, 5.5, .6, 1.0)] if i in (3, 7, 10, 13) or i == 12 else []; t = [(0, -.11, 1.02, 2.31), (0, 2.86, 1.02, 1.86)] if i == 4 else [(0, 5.5, .6, 1.0)] if i % 3 == 1 else [(0, 2.3, .5, .9)] if i == 11 else []
         with F.dans(T((x, y, 0)) @ R(a, 4, 'Z') @ T((0, -r, 0))):
-            F.paroi(L+.03, -.14, H, 'Pierre', t, .32, .86); [F.fenetre(0, q[1], q[2], q[3], None, lum=q[1] > 5, ep=.32) for q in t if q[1] > 0]
+            F.paroi(L+.03, -.14, H, 'Pierre', t, .32, .86); [F.fenetre(0, q[1], q[2], q[3], None, lum=q[1] > 5, ep=.32) for q in t if q[1] > 0 and i != 4]
             for k in range(20):
                 z = .1+k*.35
                 if F.r.random() < .45 and not (i in (3, 4, 5) and z < 6) and not any(q[1]-.35 < z < q[1]+q[3]+.2 for q in t): F.bloc((F.j(.08), .02, z), (L*.92, .2, .3), 'Pierre', .05, ton=F.ton(.8, 1.15))

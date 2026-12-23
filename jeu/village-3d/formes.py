@@ -94,12 +94,12 @@ class Forme:
     def trad(s, mat, ton):
         if not s.peint or mat not in s.TRAD: return mat, ton
         m, h = s.TRAD[mat]; c = lin(h); f = lambda t: tuple(min(1, a*b) for a, b in zip(c, t if isinstance(t, tuple) else (t,)*3)); ton = s.ton() if ton is None else ton; return m, [f(t) for t in ton] if isinstance(ton, list) else f(ton)
-    def bloc(s, c, t, mat, b=.035, rot=None, haut=(1, 1), ton=None, dos=True):
+    def bloc(s, c, t, mat, b=.035, rot=None, haut=(1, 1), ton=None, dos=True, main=1.0):
         mat, ton = s.trad(mat, ton)
         if s.peint and s.main and b > .0012 and dos and mat in ('Bois peint', 'Pierre peinte', 'Metal peint') and min(t) > .006 and max(t) > .045:
             k = max(range(3), key=lambda i: t[i]); M = Matrix.Translation(c) @ (Euler(rot).to_matrix().to_4x4() if rot else Matrix.Identity(4)); i, j = [q for q in range(3) if q != k]; sg = 1 if (i, j, k) in ((0, 1, 2), (1, 2, 0), (2, 0, 1)) else -1
             A = Matrix.Identity(4); A.col[0] = [float(q == i) for q in range(3)]+[0]; A.col[1] = [float(q == j)*sg for q in range(3)]+[0]; A.col[2] = [float(q == k) for q in range(3)]+[0]
-            if k == 2 or haut == (1, 1): return s.taille(M @ A, t[i], t[j], t[k], mat, max(b, .16*min(t)), ton, (haut[i], haut[j]) if k == 2 else (1, 1))
+            if k == 2 or haut == (1, 1): return s.taille(M @ A, t[i], t[j], t[k], mat, max(b, .16*min(t)), ton, (haut[i], haut[j]) if k == 2 else (1, 1), main)
         hx, hy, hz = t[0]/2, t[1]/2, t[2]/2; m_ = min(hx, hy, hz); main = mat in FAIT_MAIN and not s.net
         if main and m_ > .021 and b > .0015: b = max(b, min(.03, m_*.42))
         b = min(b, hx*.8, hy*.8, hz*.8); M = Matrix.Translation(c); us = min(.011, m_*.13) if main and b > .0015 else 0
@@ -219,13 +219,22 @@ class Forme:
             for u, v in sorted((t[2], t[3]) for t in T if t[0] < m < t[1])+[(z1, z1)]:
                 if u-z > .01: s.bloc(((p+q)/2, ep/2, (z+u)/2), (q-p, ep, u-z), mat, .001, ton=ton)
                 z = max(z, v)
-    def pignon(s, L, z1, pente, mat, ep=.3, ton=1):
+    def pignon(s, L, z1, pente, mat, ep=.3, ton=1, trous=()):
+        if trous:            # un pignon percé : des tranches verticales, coupées en biais sous le toit ; trous = [(x, z, largeur, hauteur)]
+            T = [(x-l/2, x+l/2, z, z+h) for x, z, l, h in trous]; xs = sorted({-L/2, 0, L/2} | {t[0] for t in T} | {t[1] for t in T}); H = lambda x: z1+pente*(1-abs(x)/(L/2))
+            for p, q in zip(xs, xs[1:]):
+                m = (p+q)/2; z = z1
+                for u, v in sorted((max(z1, t[2]), t[3]) for t in T if t[0] < m < t[1])+[(None, None)]:
+                    a, b = (H(p), H(q)) if u is None else (u, u)
+                    if max(a, b)-z > .01: P = [(p, z), (q, z), (q, max(z, b)), (p, max(z, a))]; P = [k for i, k in enumerate(P) if k != P[i-1]]; n = len(P); s.ajoute([(x, y, w) for y in (0, ep) for x, w in P], [list(range(n)), [2*n-1-i for i in range(n)]]+[[i, n+i, n+(i+1) % n, (i+1) % n] for i in range(n)], mat, ton)
+                    z = max(z, v or z)
+            return
         s.ajoute([(x, y, z) for y in (0, ep) for x, z in ((-L/2, z1), (L/2, z1), (0, z1+pente))], [[0, 1, 2], [5, 4, 3], [0, 3, 4, 1], [1, 4, 5, 2], [2, 5, 3, 0]], mat, ton)
     def murs(s, w, d, z0, z1, mat, trous, pente=0, ep=.3, ton=1, faces='avgd'):
         for c in faces:
             with s.dans(s.face(c, w, d)):
                 s.paroi(w if c in 'av' else d-2*ep, z0, z1, mat, trous.get(c, ()), ep, ton)
-                if c in 'gd' and pente: s.pignon(d, z1, pente, mat, ep, ton)
+                if c in 'gd' and pente: s.pignon(d, z1, pente, mat, ep, ton, trous.get(c+'H', ()))
     def pierres(s, w, d, z0, z1, y0=0, cotes='avgd', plein=.55, gros=.5, trous={}):
         """des pierres qui dépassent un peu : assez pour lire « mur de pierre »"""
         for c in cotes:
@@ -238,13 +247,13 @@ class Forme:
                         with s.dans(s.face(c, w, d, y0)): s.bloc((x+l/2, -.01, z+h/2), (l*.93, .2+s.j(.05), h*.9), 'Pierre', .05, (0, s.j(.03), s.j(.03)), ton=s.ton(.8, 1.15), dos=False)
                     x += l
                 z += h
-    def pierres_pignon(s, L, z1, pente, plein=.82):
+    def pierres_pignon(s, L, z1, pente, plein=.82, trous=()):
         z = z1-.2
         while z < z1+pente-.7:
             l = L*(1-(z-z1+.35)/pente)-.3; x = -l/2
             while x < l/2-.35:
                 w = s.r.uniform(.35, .7)
-                if s.r.random() < plein and x+w < l/2: s.bloc((x+w/2, -.01, z+.16), (w*.93, .2, .29), 'Pierre', .05, (0, s.j(.04), 0), ton=s.ton(.8, 1.15), dos=False)
+                if s.r.random() < plein and x+w < l/2 and not any(t[0]-t[2]/2-.14 < x+w and x < t[0]+t[2]/2+.14 and t[1]-.4 < z < t[1]+t[3]+.12 for t in trous): s.bloc((x+w/2, -.01, z+.16), (w*.93, .2, .29), 'Pierre', .05, (0, s.j(.04), 0), ton=s.ton(.8, 1.15), dos=False)
                 x += w
             z += .35
     def patine(s, L, z0, z1, trous=(), n=None):
