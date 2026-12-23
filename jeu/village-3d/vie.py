@@ -17,7 +17,7 @@ class Vie(Salle):
             if q[3] == 'conduit': x0, y0, x1, y1 = q[0].bounds; s.occ.append(('d' if x0 > 0 else 'g', y0-.05, y1+.05, 0, 9))
         for m in p.murs:
             f = -1 if m['nom'] in 'ad' else 1
-            for t in m['trous']: a, c = sorted((f*t[0], f*t[1])); e = .34 if t[2] > .4 else .14; s.occ.append((m['nom'], a-e, c+e, t[2]-.24 if t[2] > .4 else 0, t[3]+.32))
+            for t in m['trous']: a, c = sorted((f*t[0], f*t[1])); e = .29 if t[2] > .4 else .14; s.occ.append((m['nom'], a-e, c+e, t[2]-.24 if t[2] > .4 else 0, t[3]+.32))
     def pos(s, nom, t, y=.03):
         """le point du mur « nom » à la position t du monde, et l'angle"""
         return {'v':(t, s.Y-y), 'a':(t, -s.Y+y), 'g':(-s.X+y, t), 'd':(s.X-y, t)}[nom]+(AX[nom],)
@@ -141,7 +141,22 @@ class Vie(Salle):
         """la dernière passe : tout ce qui reste de mur nu reçoit une planche chargée, un crochet, un cadre"""
         L_ = list(extra); r = s.r; maxi = int(maxi*1.6)
         for i in range(maxi): L_.append((planche_pleine, w := r.choice((.55, .7, .9, 1.1)), .2, .34, hauts, w-.04, r.choice((.17, .2, .23)), fams) if i % 3 == 0 else (crochet_u, .3, .62, .06, zc) if i % 3 == 1 else (crochet_u, .26, .62, .06, zc) if i % 2 else (cadre_u, .46, .2, .2, (1.4, 1.65, 1.95), r.uniform(.26, .4), r.uniform(.22, .32)))
-        return s.garnir(L_, 1300, maxi=maxi)
+        n = s.garnir(L_, 1300, maxi=maxi); return n+s.bouche(fams, zc)
+    def bouche(s, fams, zc=(1.35, 1.6, 1.85), part=.8):
+        """passe les murs en revue de gauche à droite : là où il reste un vrai trou, on accroche quelque chose qui tient dedans"""
+        r = s.r; k = r.randint(0, 5); n = 0; haut = s.H-.36
+        for nom in s.noms:
+            L = (s.w if nom in 'av' else s.d)/2; t = -L+.3
+            while t < L-.3:
+                for z in r.sample((1.2, 1.4, 1.6, 1.8, 2.0, 2.2), 6):
+                    C_ = [(planche_pleine, .74, .2, .34, .66, r.choice((.15, .17, .2)), fams), (crochet_u, .3, .52, .06), (cadre_u, .5, .24, .24, r.uniform(.26, .38), r.uniform(.24, .34)), (crochet_u, .28, .52, .06), (assiette_u, .34, .18, .18, r.uniform(.11, .155)), (crochet_u, .3, .52, .06)]; f, w, b_, h_, *a = C_[k % 6]
+                    if z+h_ > haut or not s.libre_mur(nom, t+w/2, w, z-b_, z+h_, .04):
+                        f, w, b_, h_, *a = ((cadre_u, .3, .16, .16, r.uniform(.17, .22), r.uniform(.17, .23)), (assiette_u, .25, .13, .13, r.uniform(.085, .11)), (fleurs_u, .22, .2, .14))[k % 3]
+                        if z+h_ > haut or not s.libre_mur(nom, t+w/2, w, z-b_, z+h_, .025): continue
+                    if r.random() < part: s.acc(nom, t+w/2, z, f, w, b_, h_, *a, rz=u(s.I, .025)); n += 1
+                    k += 1; break
+                t += .13
+        return n
     def fini(s):
         if s.P.passe(Point(99, 99).buffer(.1), 0, 1): return
         from shapely.ops import unary_union
@@ -339,6 +354,14 @@ def panier_pendu(I, r=.15, h=.14, c='miel', plein=None):
 
 def corde_roulee(I, r=.1, c='lin_', n=5): [I.tube([(math.cos(a)*r*(1+u(I, .06)), -.03-.012*k, -r+math.sin(a)*r*1.25-.01) for a in [i/14*tau for i in range(14)]], .009, TI, nu(I, c), 5, 2, True) for k in range(n)]; I.tube([(0, -.02, .0), (.01, -.09, -.05), (0, -.03, -.09)], .01, TI, nu(I, c), 5, 2)
 @encore
+def fleurs_u(I):
+    """un petit cornet de fleurs séchées, cloué au mur"""
+    q = O.unique(I, 'cornet fleurs', c=('racine', 'embleu', 'rouge_', 'sauge', 'cuir', 'creme'), f=('rouge_', 'souci', 'lavande', 'camo', 'creme', 'embleu'), n=(3, 4, 5, 6)); I.rond((0, -.045, -.17), (0, -.05, -.02), .008, .045, 11, OS if q['c'] == 'racine' else EM, ton=nu(I, q['c']))
+    for i in range(q['n']): a = -.7+1.4*i/(q['n']-1); x, z = math.sin(a)*.085, .02+.075*math.cos(a)+u(I, .015); I.tube([(0, -.05, -.05), (x*.6, -.055, z*.5), (x, -.06, z)], .0028, MA, nu(I, 'feuillef'), 4); V_.pose_dessin(I, D.tr(D.fleur(.024, q['f'], 'jaune', 5+i % 3), x, z), -.064)
+def assiette_u(I, r=.13):
+    """une assiette peinte au mur : quatre motifs, toutes les couleurs"""
+    q = O.unique(I, 'assiette murale', c=('creme', 'embleu', 'rouge_', 'emvert', 'souci', '#d9c7a5'), c2=('embleu', 'rouge_', 'sauge', 'souci', 'brun', 'creme'), d=(0, 1, 2, 3, 4)); c, c2 = q['c'], q['c2'] if q['c2'] != q['c'] else 'brun'; I.rond((0, -.008, 0), (0, -.026, 0), r*.72, r, 26, EM, ton=nu(I, c)); I.tube([(math.cos(a)*r*.97, -.027, math.sin(a)*r*.97) for a in [i/28*tau for i in range(28)]], .006, EM, nu(I, c2), 5, 0, True)
+    V_.pose_dessin(I, (D.fleur(r*.5, c2, 'jaune', 7), D.oiseau(r*.5, c2, 'souci'), D.spirale(r*.5, c2, 2.4, r*.08), D.etoile(r*.5, c2, 8, .5)+D.rond(0, 0, r*.14, 'creme', 10), D.coeur(r*.42, c2))[q['d']]+sum((D.rond(math.cos(a)*r*.78, math.sin(a)*r*.78, r*.05, c2, 7) for a in [i/12*tau for i in range(12)]), []), -.0275)
 def crochet_u(I, quoi=None):
     """un clou de bois et ce qui y pend : jamais deux fois la même chose de la même couleur"""
     COL = ('rouge_', 'embleu', 'souci', 'sauge', 'creme', 'cuir', '#7a4a63', '#4f6f8f', '#a9b98c', '#b0694a'); q = O.unique(I, 'crochet', quoi=(quoi,) if quoi else ('corde', 'chapeau', 'sac', 'echarpe', 'louche', 'panier', 'gant', 'herbes', 'clef', 'poele', 'chaussettes', 'tamis', 'bonnet', 'gourde', 'planche', 'cloche', 'torchon', 'oignons'), c=COL); k, c = q['quoi'], q['c']; I.tube([(0, .0, .0), (0, -.06, .008), (0, -.07, .03)], .011, B, nu(I, I.r.choice(O.BOISES)), 7, 1); I.rond((0, .002, 0), (0, -.014, 0), .028, .025, 10, B, ton=nu(I, 'chene'))

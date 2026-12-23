@@ -6,7 +6,7 @@ from mathutils.bvhtree import BVHTree
 from shapely.geometry import LineString, Polygon, Point, box
 from shapely.ops import unary_union
 from shapely.prepared import prep
-import formes, batiments, interieurs, dehors, nature, betes
+import formes, batiments, interieurs, dehors, nature, animaux_dehors as betes
 from formes import Forme, matiere
 from batiments import T, R, FAIRE, ordinaire, tonneau, caisse, banc, lanterne, roue
 t0 = time.time(); node = lambda q: json.loads(subprocess.run(['node', 'hauteurs.js'], input=json.dumps(q), capture_output=True, text=True, check=True).stdout)
@@ -86,6 +86,7 @@ for b in P['lieux']:
     dv = [h(*monde(b, x, -b['d']/2-1.5)) for x in (-1.6, 0, 1.6)]; b['h'] = max(b['h'], sum(dv)/3+.12) if b['id'] not in ('halle',) else sum(dv)/3-.02; b['bas'] = b['h']-sum(dv)/3
 for i in ('moulin',): L[i]['roue'] = .75-L[i]['h']+1.35
 L['scierie']['h'] = L['moulin']['h']; noms = {}; PORTES = []; SUIVI = {}
+import os; TOUT = os.environ.get('INT') == '1'; OUVERTS = ('halle', 'bois', 'scierie', 'citerne')      # les bâtiments sans murs : ce qu'il y a dedans se voit de la rue
 for b in P['lieux']:
     if b['cat'] == 'maison': b['nom'] = 'Maison '+b['id'][1]
     b['bas'] = max(-.05, b['bas']); (FAIRE.get(b['id']) or ordinaire)(b)      # un premier passage pour connaître la hauteur de chacun
@@ -93,8 +94,12 @@ for b in P['lieux']:
     for c, q in (('g', -1), ('d', 1)):
         v = [o for o in P['lieux'] if o is not b and dans(o, *monde(b, q*(b['w']/2+.2), 0), .02)]
         if v and 'top' in b and b[('colle_g', 'colle_d')[q > 0]]: o = v[0]; b['libre_'+c] = b['h']+b['top']+b['rise']-(o['h']+o.get('top', 3.4)+o.get('rise', 3.4))
+json.dump([{k:v for k, v in b.items() if isinstance(v, (int, float, str, bool)) or k in ('f', 'u')} for b in P['lieux']], open('sortie/lieux.json', 'w'), ensure_ascii=False)      # la place exacte de chaque maison, pour maisons.py
 for b in P['lieux']:
-    F = (FAIRE.get(b['id']) or ordinaire)(b); F.nom = b['nom'].replace('’', "'"); lum, PI = interieurs.meubler(b, F.I) if getattr(F, 'I', None) else ([], []); b['pieces'] = PI
+    F = (FAIRE.get(b['id']) or ordinaire)(b); F.nom = b['nom'].replace('’', "'")
+    if TOUT or b['id'] in OUVERTS: lum, PI = interieurs.meubler(b, F.I) if getattr(F, 'I', None) else ([], [])
+    else: lum, PI = [], []; F.I = None          # le dedans est dans son propre fichier : maisons.py
+    b['pieces'] = PI
     SUIVI[F.nom] = [(k_, f0, f1) for k_, _, _, f0, f1 in F.objs]
     o = F.objet(C['bat'], (b['x'], b['y'], b['h']), math.radians(b['a'])); o['role'] = b['note']; noms[b['id']] = o; b['F'] = F; b['M'] = Matrix.Translation((b['x'], b['y'], b['h'])) @ Matrix.Rotation(math.radians(b['a']), 4, 'Z')
     if hasattr(F, 'esc'): o['escalier'] = [c for v in F.esc for c in v]; o['etage'] = list(F.pal)
@@ -102,7 +107,7 @@ for b in P['lieux']:
         if X and X.v: X.nom = X.nom.replace('’', "'"); X.T = Matrix.Identity(4); SUIVI[X.nom] = [(k_, f0, f1) for k_, _, _, f0, f1 in X.objs]; q = X.objet(C[co]); q.parent = o
     for p_, f_, c_ in lum: q = bpy.data.objects.new('Lumiere '+F.nom, bpy.data.lights.new('Lumiere '+F.nom, 'POINT')); q.data.energy = f_*2.2; q.data.color = c_; q.data.shadow_soft_size = .15; C['rep'].objects.link(q); q.location = Matrix.Translation((b['x'], b['y'], b['h'])) @ Matrix.Rotation(math.radians(b['a']), 4, 'Z') @ Vector(p_)
     for k, (M, l, hh, mt, sens) in enumerate(getattr(F, 'portes', [])):
-        q = Forme.battant(F.nom+' - porte'+(' %d' % (k+1) if k else ''), l, hh, mt, sens).objet(C['por']); q.parent = o; q.matrix_local = M; PORTES.append((b['id'], o.matrix_basis @ M))
+        q = Forme.battant(F.nom+' - porte'+(' %d' % (k+1) if k else ''), l, hh, mt, sens, b['id'] in batiments.SALLES).objet(C['por']); q.parent = o; q.matrix_local = M; PORTES.append((b['id'], o.matrix_basis @ M))
 json.dump(SUIVI, open('sortie/suivi.json', 'w'), ensure_ascii=False); print('objets posés', sum(q.compte for b in P['lieux'] for q in b.get('pieces', [])), 'dans', sum(len(b.get('pieces', [])) for b in P['lieux']), 'pièces ; sans place :', len(interieurs.MANQUE)); json.dump([(q.nom, q.compte) for b in P['lieux'] for q in b.get('pieces', [])]+interieurs.MANQUE, open('sortie/pieces.json', 'w'), ensure_ascii=False)
 print('bâtiments', {k:sum(len(o.data.polygons) for o in C[k].objects) for k in ('bat', 'toit', 'int', 'por')}, 'faces', round(time.time()-t0), 's')
 
