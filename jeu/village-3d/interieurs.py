@@ -3,6 +3,7 @@ import math
 from mathutils import Matrix, Vector
 from shapely.geometry import Polygon, Point
 from shapely.geometry.polygon import orient
+from batiments import SALLES
 from remplir import Piece, pieces_de, murs_rect, rect, MANQUE, boiseries
 T, R = Matrix.Translation, Matrix.Rotation
 CUISINE = ('bol', 'pot', 'pain', 'miche', 'fromage', 'chope', 'bouteille', 'pommes', 'legumes', 'bougie', 'panier', 'assiette garnie', 'bocal', 'oeufs')
@@ -190,6 +191,7 @@ RESTE = dict(mairie=(('bibliotheque', 'coffre', 'etagere', 'banc', 'commode', 't
 def meubler(b, I):
     """remplit la maison et rend ses quelques lumières"""
     k = b['id']
+    if k in SALLES: import salles; return salles.composer(b, I)
     if k not in SPECIAL or k == 'sage':
         for q, M in (((b['parts'][0], T((-b['w']/4, 0, 0))), (b['parts'][1], T((b['w']/4, .5, 0)))) if k == 'ferme' else ((b, Matrix.Identity(4)),)) if 'wi' in b or k == 'ferme' else (): I.T = M; boiseries(q, I, rideau=k not in ('ecurie', 'grange', 'forge') and q.get('sol') != 'Terre battue')
     if k in SPECIAL: P = SPECIAL[k](b, I); L = [((0, 0, 2.6), 40, (1, .82, .58))]

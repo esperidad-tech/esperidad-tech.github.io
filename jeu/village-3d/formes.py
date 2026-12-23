@@ -2,20 +2,18 @@
 Repère de chaque bâtiment : x = le long de la façade, -y = devant, z = en haut, en mètres."""
 import bpy, bmesh, math, random
 import numpy as np
+import peinture
+from peinture import lin
 from mathutils import Vector, Matrix, Euler, noise
 from contextlib import contextmanager
 
-def lin(h):
-    h = h.lstrip('#'); o = []
-    for i in (0, 2, 4):
-        c = int(h[i:i+2], 16)/255; o.append(c/12.92 if c <= .04045 else ((c+.055)/1.055)**2.4)
-    return o
 # peu de matériaux, exprès : un village rustique, pas riche
 COULEURS = {'Pelage':'#ffffff', 'Pierre':'#a69b88', 'Torchis':'#d8c6a0', 'Bois':'#6d4b30', 'Bois clair':'#9d7449', 'Chaume':'#a48a5c', 'Tuile':'#9c5b45', 'Terre battue':'#b0946c',
  'Herbe':'#84994f', 'Terre':'#7d5d3f', 'Berge':'#a08a63', 'Eau':'#5b8f8c', 'Vitre':'#7d959b', 'Feuillage':'#5f8a43', 'Sapin':'#3f6b48', 'Automne':'#c08a3a', 'Metal':'#4a4a4c',
  'Volet bleu':'#5b7d8c', 'Volet vert':'#6f8058', 'Volet rouge':'#94503e', 'Tissu':'#cdb893', 'Ble':'#d7b455', 'Lavande':'#8671b0', 'Lumiere':'#ffc865', 'Braise':'#ff7a2a', 'Creux':'#1c1a18', 'Vitrail rouge':'#c23a2e', 'Vitrail bleu':'#3565b5', 'Vitrail or':'#e8b13a', 'Vitrail vert':'#3f8f5a', 'Vitrail violet':'#7d4fa8', 'Roche':'#7b746b', 'Os':'#d9ceb2', 'Rouille':'#80502f', 'Toile':'#d9dcdf', 'Mousse luisante':'#7ff0c0', 'Cristal':'#9fd4f5', 'Rune':'#6fe3f5', 'Eau sombre':'#1f3f3a', 'Givre':'#dff2fb'}
 LUIT = {'Vitrail rouge':.55, 'Vitrail bleu':.55, 'Vitrail or':.6, 'Vitrail vert':.5, 'Vitrail violet':.5, 'Mousse luisante':1.6, 'Cristal':.7, 'Rune':3, 'Givre':.25}
 def matiere(n):
+    if n in peinture.SURF: return peinture.matiere(n)
     m = bpy.data.materials.get(n)
     if m: return m
     m = bpy.data.materials.new(n); m.use_nodes = True; t = m.node_tree; b = next(x for x in t.nodes if x.type == 'BSDF_PRINCIPLED')
@@ -46,6 +44,8 @@ def arrondir(me, angle=56):
         q = o[deb[nb == k][:, None]+np.arange(k)]; f = F[q]; n = N[f]; ok = (np.einsum('aic,ajc->aij', n, n) > co) & lis[f][:, None, :]; R[q] = np.where(lis[f][..., None], np.einsum('aij,aj,ajc->aic', ok, A[f], n), n)
     R /= np.maximum(np.linalg.norm(R, axis=1, keepdims=True), 1e-9); me.polygons.foreach_set('use_smooth', np.ones(nf, bool)); me.normals_split_custom_set(R.tolist())
 class Forme:
+    main = True          # taillé à la main (irrégulier) ; seulement avec peint
+    peint = False        # True : les pièces composées à la main, avec les veines du bois dans le bon sens
     net = False          # True : des pièces nettes (métal, objets minuscules)
     def __init__(s, nom, graine=None):
         s.nom = nom; s.v = []; s.f = []; s.r = random.Random(graine or nom); s.T = Matrix.Identity(4); s.mats = []; s.objs = []; s.dedansobj = False
@@ -59,22 +59,58 @@ class Forme:
         if len(s.f) > b: s.objs.append((nom, a, len(s.v), b, len(s.f)))
     def ton(s, a=.88, b=1.08): return s.r.uniform(a, b)
     def j(s, e): return s.r.uniform(-e, e)
-    def ajoute(s, vs, fs, mat, ton=None, lisse=False):
+    def uv_bloc(s, loc, fs, dim):
+        """les veines vont dans le sens de la longueur, et chaque morceau a son propre dessin"""
+        L = max(range(3), key=lambda i: dim[i]); u0, v0 = s.r2.random(), s.r2.random(); o = []
+        for f in fs:
+            p = [loc[i] for i in f]; mi = [min(q[k] for q in p) for k in range(3)]; ma = [max(q[k] for q in p) for k in range(3)]; n = min(range(3), key=lambda k: (ma[k]-mi[k], -dim[k])); ax = [k for k in range(3) if k != n]
+            if L in ax: v = L; u = ax[0] if ax[1] == L else ax[1]
+            else: u, v = ax
+            o.append([(q[u]+u0+n*.31, q[v]+v0) for q in p])
+        return o
+    r2 = random.Random(11)
+    def taille(s, M, l, e, L, mat, b, ton, haut=(1, 1), main=1.0):
+        """un morceau de bois, de pierre ou de fer taillé à la main : l'axe est z, la section l x e ondule et les bouts sont arrondis"""
+        o = Vector((s.r2.random()*90, s.r2.random()*90, s.r2.random()*90)); k = {'Bois peint':1, 'Pierre peinte':1.5, 'Metal peint':.35}.get(mat, .4)*main; n = max(2, min(11, round(L/(.09 if mat == 'Pierre peinte' else .16))+1)); b = max(.0015, min(b, .46*min(l, e)))
+        al, ae = min(.026, .06*l)*k, min(.026, .06*e)*k; fl = min(.03, .012*L, .1*l)*k; fe = min(.03, .012*L, .1*e)*k; mince = .35; al, fl = (al*mince, fl*mince) if l < .4*e else (al, fl); ae, fe = (ae*mince, fe*mince) if e < .4*l else (ae, fe); pa, pe = s.r2.choice((-1, 1)), s.r2.choice((-1, 1)); nz = lambda z, q: noise.noise(o+Vector((q*7.3, q*3.1, z*3.2)))*1.6
+        bb = min(b, L*.2); Z = [(-L/2, 1), (-L/2+bb, 0)]+[(-L/2+bb+(L-2*bb)*i/n, 0) for i in range(1, n)]+[(L/2-bb, 0), (L/2, 1)]; vs, lo = [], []; c = b*.42; m = 12
+        for z, bout in Z:
+            t = (z+L/2)/L; hx, hy = l/2*(1+(haut[0]-1)*t), e/2*(1+(haut[1]-1)*t); hx = max(b, hx+al*nz(z, 1)); hy = max(b, hy+ae*nz(z, 2)); cx, cy = fl*(math.sin(math.pi*t)*pa+.6*nz(z*.7, 3)), fe*(math.sin(math.pi*t)*pe*.7+.6*nz(z*.7, 4)); q = b*.75 if bout else 0
+            P = [(-hx+b, -hy), (hx-b, -hy), (hx-c, -hy+c), (hx, -hy+b), (hx, hy-b), (hx-c, hy-c), (hx-b, hy), (-hx+b, hy), (-hx+c, hy-c), (-hx, hy-b), (-hx, -hy+b), (-hx+c, -hy+c)]
+            for j, (x, y) in enumerate(P): x, y = (x-math.copysign(min(q, abs(x)), x), y-math.copysign(min(q, abs(y)), y)) if q else (x, y); g = nz(z*1.7+j*.9, 5)*min(al, ae)*.35; v = Vector((x+cx+g, y+cy+g, z)); lo.append(v); vs.append(M @ v)
+        N = len(Z); f = [[i*m+j, i*m+(j+1) % m, (i+1)*m+(j+1) % m, (i+1)*m+j] for i in range(N-1) for j in range(m)]+[list(range(m))[::-1], [(N-1)*m+j for j in range(m)]]; s.ajoute(vs, f, mat, ton, True, s.uv_bloc(lo, f, (l, e, L)))
+    def ajoute(s, vs, fs, mat, ton=None, lisse=False, uv=None):
+        mat, ton = s.trad(mat, ton)
+        if s.peint and uv is None:
+            uv = []
+            for f in fs:
+                p = [vs[i] for i in f]; a, b, c = Vector(p[0]), Vector(p[len(p)//3]), Vector(p[2*len(p)//3]); n = (b-a).cross(c-a); k = max(range(3), key=lambda i: abs(n[i])); uv.append([((q[1], q[2]), (q[0], q[2]), (q[0], q[1]))[k] for q in p])
         if mat not in s.mats: s.mats.append(mat)
         k = len(s.v); m = s.mats.index(mat); s.v += [s.T @ Vector(p) for p in vs]; t = s.ton() if ton is None else ton
-        for i, f in enumerate(fs): s.f.append(([k+a for a in f], m, t[i] if isinstance(t, list) else t, lisse))
+        for i, f in enumerate(fs): s.f.append(([k+a for a in f], m, t[i] if isinstance(t, list) else t, lisse, uv[i] if uv else None))
+    # les anciennes matières plates deviennent des matières peintes quand la pièce est « peinte »
+    TRAD = {'Bois':('Bois peint', '#6b3f26'), 'Bois clair':('Bois peint', '#95603a'), 'Pierre':('Pierre peinte', '#ab9c84'), 'Torchis':('Enduit', '#e6d4ae'), 'Metal':('Metal peint', '#8b8783'), 'Tissu':('Tissu peint', '#dccaa6'), 'Terre battue':('Pierre peinte', '#a58a66'), 'Tuile':('Pierre peinte', '#a9573a'), 'Feuillage':('Mat', '#6f9440'), 'Ble':('Osier', '#c99a4e'), 'Lavande':('Mat', '#8a6fc0'), 'Terre':('Mat', '#6b4b34'),
+     'Volet bleu':('Tissu peint', '#46657a'), 'Volet vert':('Tissu peint', '#5f7450'), 'Volet rouge':('Tissu peint', '#94402f'), 'Automne':('Tissu peint', '#c07f30'), 'Chaume':('Osier', '#b08a4c')}
+    def trad(s, mat, ton):
+        if not s.peint or mat not in s.TRAD: return mat, ton
+        m, h = s.TRAD[mat]; c = lin(h); f = lambda t: tuple(min(1, a*b) for a, b in zip(c, t if isinstance(t, tuple) else (t,)*3)); ton = s.ton() if ton is None else ton; return m, [f(t) for t in ton] if isinstance(ton, list) else f(ton)
     def bloc(s, c, t, mat, b=.035, rot=None, haut=(1, 1), ton=None, dos=True):
+        mat, ton = s.trad(mat, ton)
+        if s.peint and s.main and b > .0012 and dos and mat in ('Bois peint', 'Pierre peinte', 'Metal peint') and min(t) > .006 and max(t) > .045:
+            k = max(range(3), key=lambda i: t[i]); M = Matrix.Translation(c) @ (Euler(rot).to_matrix().to_4x4() if rot else Matrix.Identity(4)); i, j = [q for q in range(3) if q != k]; sg = 1 if (i, j, k) in ((0, 1, 2), (1, 2, 0), (2, 0, 1)) else -1
+            A = Matrix.Identity(4); A.col[0] = [float(q == i) for q in range(3)]+[0]; A.col[1] = [float(q == j)*sg for q in range(3)]+[0]; A.col[2] = [float(q == k) for q in range(3)]+[0]
+            if k == 2 or haut == (1, 1): return s.taille(M @ A, t[i], t[j], t[k], mat, max(b, .16*min(t)), ton, (haut[i], haut[j]) if k == 2 else (1, 1))
         hx, hy, hz = t[0]/2, t[1]/2, t[2]/2; m_ = min(hx, hy, hz); main = mat in FAIT_MAIN and not s.net
         if main and m_ > .021 and b > .0015: b = max(b, min(.03, m_*.42))
         b = min(b, hx*.8, hy*.8, hz*.8); M = Matrix.Translation(c); us = min(.011, m_*.13) if main and b > .0015 else 0
         if rot: M = M @ Euler(rot).to_matrix().to_4x4()
-        if b <= .009: s.ajoute([M @ Vector((x*hx*(haut[0] if z > 0 else 1)+s.us(us), y*hy*(haut[1] if z > 0 else 1)+s.us(us), z*hz)) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]], mat, ton); return
-        vs, I = [], {}
+        if b <= .009: Q = [Vector((x*hx*(haut[0] if z > 0 else 1)+s.us(us), y*hy*(haut[1] if z > 0 else 1)+s.us(us), z*hz)) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]; fq = [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]; s.ajoute([M @ q for q in Q], fq, mat, ton, uv=s.uv_bloc(Q, fq, t) if s.peint else None); return
+        vs, I, lo = [], {}, []
         for x in (-1, 1):
             for y in (-1, 1):
                 for z in (-1, 1):
                     q = haut if z > 0 else (1, 1)
-                    for a, p in enumerate(((hx, hy-b, hz-b), (hx-b, hy, hz-b), (hx-b, hy-b, hz))): I[x, y, z, a] = len(vs); vs.append(M @ Vector((x*p[0]*q[0]-s.us1(us)*x, y*p[1]*q[1]-s.us1(us)*y*dos, z*p[2]-s.us1(us)*z)))
+                    for a, p in enumerate(((hx, hy-b, hz-b), (hx-b, hy, hz-b), (hx-b, hy-b, hz))): I[x, y, z, a] = len(vs); lo.append(Vector((x*p[0]*q[0]-s.us1(us)*x, y*p[1]*q[1]-s.us1(us)*y*dos, z*p[2]-s.us1(us)*z))); vs.append(M @ lo[-1])
         S = (-1, 1); f = []
         for e in S:
             f += [[I[e,-1,-1,0], I[e,1,-1,0], I[e,1,1,0], I[e,-1,1,0]], [I[-1,e,-1,1], I[1,e,-1,1], I[1,e,1,1], I[-1,e,1,1]], [I[-1,-1,e,2], I[1,-1,e,2], I[1,1,e,2], I[-1,1,e,2]]]
@@ -82,36 +118,78 @@ class Forme:
             for g in S:
                 for h in S: f.append([I[e,g,h,0], I[e,g,h,1], I[e,g,h,2]])
         if not dos: cach = {i for (x, y, z, a), i in I.items() if y > 0}; f = [q for q in f if not all(i in cach for i in q)]
-        s.ajoute(vs, f, mat, ton, True)
+        s.ajoute(vs, f, mat, ton, True, s.uv_bloc(lo, f, t) if s.peint else None)
     def us(s, u): return s.r.uniform(-u, u) if u else 0
     def us1(s, u): return s.r.uniform(0, u) if u else 0
     def poutre(s, p, q, l=.24, e=.2, mat='Bois', b=.03, ton=None, haut=(1, 1), dos=True):
+        mat, ton = s.trad(mat, ton)
         p, q = Vector(p), Vector(q); d = q-p; z = d.normalized(); u = Vector((0, 1, 0)) if abs(z.y) < .9 else Vector((1, 0, 0)); x = u.cross(z).normalized(); y = z.cross(x)
         M = Matrix((x, y, z)).transposed().to_4x4(); M.translation = (p+q)/2
+        if s.peint and s.main and dos and mat in ('Bois peint', 'Pierre peinte', 'Metal peint'): return s.taille(M, l, e, d.length, mat, max(b, .16*min(l, e)), ton, haut, 1.6 if min(l, e) > .1 and d.length > 1.4 else 1)
         if mat in FAIT_MAIN and not s.net and haut == (1, 1) and d.length > 1.1 and min(l, e) > .085:       # une vraie poutre taillée à la main : jamais droite, jamais régulière
-            n = 3 if d.length < 2.6 else 4 if d.length < 4.6 else 5; L = d.length; am = min(.036, L*.011)*s.r.choice((-1, 1)); k2 = s.r.uniform(-.4, .4); lat = 0 if not dos else 0 if abs(z.z) > .7 else (0 if abs(x.z) <= abs(y.z) else 1); vs = []; b = min(max(b, .2*min(l, e)), .3*min(l, e)); pr = [(-l/2+b, -e/2), (l/2-b, -e/2), (l/2, -e/2+b), (l/2, e/2-b), (l/2-b, e/2), (-l/2+b, e/2), (-l/2, e/2-b), (-l/2, -e/2+b)]
+            n = 3 if d.length < 2.6 else 4 if d.length < 4.6 else 5; L = d.length; lo = []; am = min(.036, L*.011)*s.r.choice((-1, 1)); k2 = s.r.uniform(-.4, .4); lat = 0 if not dos else 0 if abs(z.z) > .7 else (0 if abs(x.z) <= abs(y.z) else 1); vs = []; b = min(max(b, .2*min(l, e)), .3*min(l, e)); pr = [(-l/2+b, -e/2), (l/2-b, -e/2), (l/2, -e/2+b), (l/2, e/2-b), (l/2-b, e/2), (-l/2+b, e/2), (-l/2, e/2-b), (-l/2, -e/2+b)]
             for i in range(n):
                 t = i/(n-1); o = am*math.sin(math.pi*t)*(1+k2*math.cos(math.pi*t))+(s.us(.007) if 0 < i < n-1 else 0); g = 1-s.us1(.075) if 0 < i < n-1 else 1
-                for a, c in pr: v = [a*g-s.us1(.006)*(a > 0)+s.us1(.006)*(a < 0), c*(g if lat else 1), -L/2+L*t]; v[lat] += o; vs.append(M @ Vector(v))
-            f = [[i*8+j, i*8+(j+1) % 8, i*8+8+(j+1) % 8, i*8+8+j] for i in range(n-1) for j in range(8) if dos or j not in (4,)]+[list(range(8))[::-1], [(n-1)*8+j for j in range(8)]]; s.ajoute(vs, f, mat, ton, True); return
+                for a, c in pr: v = [a*g-s.us1(.006)*(a > 0)+s.us1(.006)*(a < 0), c*(g if lat else 1), -L/2+L*t]; v[lat] += o; lo.append(v); vs.append(M @ Vector(v))
+            f = [[i*8+j, i*8+(j+1) % 8, i*8+8+(j+1) % 8, i*8+8+j] for i in range(n-1) for j in range(8) if dos or j not in (4,)]+[list(range(8))[::-1], [(n-1)*8+j for j in range(8)]]; s.ajoute(vs, f, mat, ton, True, s.uv_bloc(lo, f, (l, e, L)) if s.peint else None); return
         with s.dans(M): s.bloc((0, 0, 0), (l, e, d.length), mat, b, ton=ton, haut=haut, dos=dos)
-    def tour(s, prof, n, mat, c=(0, 0, 0), lisse=None, ton=None, dx=0, ang=0, etoile=0):
+    def tour(s, prof, n, mat, c=(0, 0, 0), lisse=None, ton=None, dx=0, ang=0, etoile=0, anneau=False, irr=None):
         """un profil (rayon, hauteur) qui tourne ; dx = il penche"""
+        mat, ton = s.trad(mat, ton)
+        if anneau: prof = list(prof)+[prof[0]]
         vs, f = [], []; H = prof[-1][1] or 1; R = max(r for r, _ in prof)
         if lisse is None:        # tout ce qui est rond est lisse, et les pots sont assez ronds pour qu'on ne voie pas les facettes
             lisse = n >= 7 and not etoile and not isinstance(ton, list)
             if lisse and .09 < R < .9: n = max(n, min(n+4, 14))
+        irr = irr if irr is not None else {'Bois peint':.055, 'Pierre peinte':.06, 'Email':.022, 'Metal peint':.016, 'Verre':.014, 'Cire':.06, 'Osier':.05, 'Cuir':.05, 'Tissu peint':.09, 'Mat':.05}.get(mat, 0) if s.peint and s.main else 0; o_ = Vector((s.r2.random()*90, s.r2.random()*90, s.r2.random()*90)) if irr else None
         for r, z in prof:
-            for i in range(n): a = ang+i/n*math.tau; k = 1-(etoile if i % 2 else 0); vs.append((c[0]+math.cos(a)*r*k+dx*z/H, c[1]+math.sin(a)*r*k, c[2]+z))
+            for i in range(n):
+                a = ang+i/n*math.tau; k = 1-(etoile if i % 2 else 0)
+                if irr: k *= 1+irr*(noise.noise(o_+Vector((math.cos(a)*.8, math.sin(a)*.8, z*3.5)))*1.5+noise.noise(o_+Vector((math.cos(a)*1.9, math.sin(a)*1.9, z*14+5))))
+                vs.append((c[0]+math.cos(a)*r*k+dx*z/H, c[1]+math.sin(a)*r*k, c[2]+z))
         for j in range(len(prof)-1):
             for i in range(n): f.append([j*n+i, j*n+(i+1) % n, (j+1)*n+(i+1) % n, (j+1)*n+i])
-        f.append(list(range(n))[::-1]); f.append([(len(prof)-1)*n+i for i in range(n)]); s.ajoute(vs, f, mat, ton, lisse)
+        f += [] if anneau else [list(range(n))[::-1], [(len(prof)-1)*n+i for i in range(n)]]; uv = None
+        if s.peint:
+            ac = [0]; [ac.append(ac[-1]+math.dist(prof[j], prof[j+1])) for j in range(len(prof)-1)]; pu = math.tau*max(R, .02)/n; u0, v0 = s.r2.random(), s.r2.random(); uv = [[(u0+i*pu, v0+ac[j]), (u0+(i+1)*pu, v0+ac[j]), (u0+(i+1)*pu, v0+ac[j+1]), (u0+i*pu, v0+ac[j+1])] for j in range(len(prof)-1) for i in range(n)]
+            uv += [] if anneau else [[(vs[q][0], vs[q][1]) for q in h] for h in f[-2:]]
+        s.ajoute(vs, f, mat, ton, lisse, uv)
     def rond(s, p, q, r0, r1=None, n=8, mat='Bois', ton=None, lisse=None):
         p, q = Vector(p), Vector(q); d = q-p; M = d.to_track_quat('Z', 'Y').to_matrix().to_4x4(); M.translation = p
         with s.dans(M): s.tour([(r0, 0), (r1 if r1 is not None else r0, d.length)], n, mat, ton=ton, lisse=lisse)
     def boule(s, c, r, mat, n=2, bruit=.0, ton=None, lisse=True):
         r = (r, r, r) if isinstance(r, (int, float)) else r; V, F = ico(n); o = Vector((s.r.random()*50, s.r.random()*50, 0))
         s.ajoute([Vector((p.x*r[0], p.y*r[1], p.z*r[2]))*(1+bruit*noise.noise(p*1.7+o)*2)+Vector(c) for p in V], F, mat, ton, lisse)
+    @contextmanager
+    def gauchi(s, amp=.012, f=3.0):
+        a = len(s.v); m = s.main; s.main = False; yield; s.main = m; o = Vector((s.r2.random()*90, s.r2.random()*90, 0))
+        for i in range(a, len(s.v)): p = s.v[i]; s.v[i] = p+Vector((noise.noise(p*f+o), noise.noise(p*f+o+Vector((30, 0, 0))), .4*noise.noise(p*f+o+Vector((0, 30, 0)))))*amp*2
+    def tube(s, pts, r, mat='Metal peint', ton=None, n=8, souple=0, ferme=False, sect=None, bouts=True, plat=None):
+        """une corde, une anse, une branche : un tuyau qui suit des points. souple = points ajoutés entre deux ; sect = un profil (a, b) ; plat = direction du profil b"""
+        P = [Vector(p) for p in pts]; m = len(P); Rr = list(r) if isinstance(r, (list, tuple)) else [r]*m
+        if souple:
+            Q, q2 = [], []; g = lambda i: P[i % m] if ferme else P[max(0, min(m-1, i))] 
+            for i in range(m if ferme else m-1):
+                a, b, c, d = g(i-1), g(i), g(i+1), g(i+2)
+                for k in range(souple+1): t = k/(souple+1); Q.append(.5*((2*b)+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3)); q2.append(Rr[i]*(1-t)+Rr[(i+1) % m]*t)
+            if not ferme: Q.append(P[-1]); q2.append(Rr[-1])
+            P, Rr, m = Q, q2, len(Q)
+        if s.peint and s.main and mat in ('Bois peint', 'Metal peint', 'Osier', 'Tissu peint', 'Cire', 'Cuir'): o_ = Vector((s.r2.random()*90, s.r2.random()*90, 0)); am = {'Bois peint':.14, 'Metal peint':.07}.get(mat, .1)*(.3 if sect else 1); Rr = [q*(1+am*2*noise.noise(o_+Vector((0, 0, i*.55)))) for i, q in enumerate(Rr)]
+        S = sect or [(math.cos(k/n*math.tau), math.sin(k/n*math.tau)) for k in range(n)]; n = len(S); vs = []; N0 = None; ac = [0]
+        for i in range(m):
+            d = (P[(i+1) % m]-P[i-1] if ferme else P[min(m-1, i+1)]-P[max(0, i-1)]).normalized()
+            if plat is not None: B = Vector(plat); N0 = (B-d*B.dot(d)); N0 = N0.normalized() if N0.length > 1e-4 else d.orthogonal().normalized()
+            elif N0 is None: N0 = (Vector((0, 0, 1))-d*d.z); N0 = N0.normalized() if N0.length > .05 else d.orthogonal().normalized()
+            else: N0 = (N0-d*N0.dot(d)).normalized()
+            U = N0.cross(d); vs += [P[i]+(U*a+N0*b)*Rr[i] for a, b in S]
+            if i: ac.append(ac[-1]+(P[i]-P[i-1]).length)
+        ac.append(ac[-1]+(P[0]-P[-1]).length); f = [[i*n+j, i*n+(j+1) % n, ((i+1) % m)*n+(j+1) % n, ((i+1) % m)*n+j] for i in range(m if ferme else m-1) for j in range(n)]; pu = math.tau*max(Rr)/n; uv = [[(j*pu, ac[i]), ((j+1)*pu, ac[i]), ((j+1)*pu, ac[i+1]), (j*pu, ac[i+1])] for i in range(m if ferme else m-1) for j in range(n)]
+        if not ferme and bouts: f += [list(range(n))[::-1], [(m-1)*n+j for j in range(n)]]; uv += [[(a*Rr[0], b*Rr[0]) for a, b in S]]*2
+        s.ajoute(vs, f, mat, ton, True, uv)
+    def nappe(s, g, nu, nv, mat, ton=None, lisse=True, tu=1, tv=1):
+        """une étoffe, une feuille de papier : une surface g(u, v), u et v de 0 à 1 ; ton peut dépendre de (u, v)"""
+        vs = [Vector(g(i/nu, j/nv)) for j in range(nv+1) for i in range(nu+1)]; f = [[j*(nu+1)+i, j*(nu+1)+i+1, (j+1)*(nu+1)+i+1, (j+1)*(nu+1)+i] for j in range(nv) for i in range(nu)]
+        t = [ton((i+.5)/nu, (j+.5)/nv) for j in range(nv) for i in range(nu)] if callable(ton) else ton; uv = [[(i/nu*tu, j/nv*tv), ((i+1)/nu*tu, j/nv*tv), ((i+1)/nu*tu, (j+1)/nv*tv), (i/nu*tu, (j+1)/nv*tv)] for j in range(nv) for i in range(nu)]; s.ajoute(vs, f, mat, t, lisse, uv)
     def objet(s, coll, loc=(0, 0, 0), rz=0):
         me = bpy.data.meshes.new(s.nom); me.from_pydata([tuple(v) for v in s.v], [], [f[0] for f in s.f])
         for m in s.mats: me.materials.append(matiere(m))
@@ -120,7 +198,12 @@ class Forme:
         arrondir(me)
         ca = me.color_attributes.new(name='Col', type='BYTE_COLOR', domain='CORNER'); uv = me.uv_layers.new(name='UV')
         for p, f in zip(me.polygons, s.f):
-            t = f[2]; t = (t, t, t) if isinstance(t, (int, float)) else t; n = p.normal; a = max(range(3), key=lambda i: abs(n[i]))
+            t = f[2]; t = (t, t, t) if isinstance(t, (int, float)) else t; pm = s.mats[f[1]]
+            if pm in peinture.SURF:
+                tu = peinture.SURF[pm][4]; w = f[4] if len(f) > 4 and f[4] else [(0, 0)]*p.loop_total; k = dict(zip(f[0], w))
+                for l in p.loop_indices: ca.data[l].color = (min(1, t[0]), min(1, t[1]), min(1, t[2]), 1); q = k[me.loops[l].vertex_index]; uv.data[l].uv = (q[0]/tu[0], q[1]/tu[1])
+                continue
+            n = p.normal; a = max(range(3), key=lambda i: abs(n[i]))
             for l in p.loop_indices:
                 ca.data[l].color = (min(1, t[0]*.85), min(1, t[1]*.85), min(1, t[2]*.85), 1); q = me.vertices[me.loops[l].vertex_index].co; uv.data[l].uv = ((q.y, q.z), (q.x, q.z), (q.x, q.y))[a]
         o = bpy.data.objects.new(s.nom, me); o.location = loc; o.rotation_euler.z = rz; coll.objects.link(o); return o
@@ -221,9 +304,9 @@ class Forme:
             n = max(1, min(8, math.ceil((bas+.02)/.19)))
             for i in range(n): s.bloc((x+s.j(.02), -.33-.3*i, z-.09-.19*i-.6), (l+.5+.08*i, .46, 1.2), 'Pierre', .05, (0, 0, s.j(.02)), ton=s.ton(.85, 1.1))
     @staticmethod
-    def battant(nom, l, h, mat, sens):
+    def battant(nom, l, h, mat, sens, peint=False):
         """le pivot est sur les gonds : dans Unreal, il suffit de le faire tourner"""
-        F = Forme(nom); l -= .04; h -= .03; n = 4
+        F = Forme(nom); F.peint = peint; l -= .04; h -= .03; n = 4
         xs = [0]+[l*(i+F.r.uniform(-.16, .16))/n for i in range(1, n)]+[l]
         for i in range(n): hh = h-F.r.uniform(0, .022); F.bloc((sens*(xs[i]+xs[i+1])/2, F.us(.006), hh/2+.012), (xs[i+1]-xs[i]-.013, .085, hh), mat, .02, ton=F.ton(.7, 1.05))
         for y in (-1, 1):
