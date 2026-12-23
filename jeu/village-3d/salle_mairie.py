@@ -16,7 +16,7 @@ def cadeaux(I):
     """les cadeaux du village pour chaque fête, étiquetés : une brioche vernie, une cloche, un sabot, un épi, une chope, un rouleau de tissu"""
 def salle(b, I):
     A, U = pieces_de(b, I, 'mairie'); S = Salle(I, b, A); r = I.r; w, d, H = S.w, S.d, S.H; X, Y = w/2, d/2; c = '#5a3024'
-    A.b = [q for q in A.b if q[3] not in ('atre', 'escalier')]; A.bloque(rect(-X, -2.6, Y-1.02, Y), .9, H, 'escalier'); A.zones = [rect(-.7, .7, -Y, -Y+1.6), rect(-2.25, -1.5, 3.6, Y)]; A.cibles = [(0, -Y+.9), (-1.8, 4.2), (5.2, .1), (0, 1.0), (-2.2, -.6), (1.9, -3.0), (3.6, 1.9)]
+    A.b = [q for q in A.b if q[3] not in ('atre', 'escalier')]; A.bloque(rect(-X, -2.6, Y-1.02, Y), .9, H, 'escalier'); A.zones = [rect(-.7, .7, -Y, -Y+1.6), rect(-2.25, -1.5, 3.6, Y)]; A.cibles = [(0, -Y+.9), (-1.8, 4.2), (5.2, .1), (0, 1.0), (-2.75, -1.75), (1.9, -3.0), (3.6, 1.9)]
     with I.obj('#sol'): Ma.damier(I, w, d)
     murs(S, '#6f6078', 0, True, (), {'v':'#6a4a5c', 'd':'#6a4a5c'}, None); boiserie(S, 1.02, c, (.24, .3)); plinthes(S, '#43241c', .2)
     plafond(S, [(-1.7, -X, X), (1.75, -X, X)], 1.0, solives=('#5a3024', '#6b3a2a'), lambris='#8a3f35')

@@ -217,7 +217,7 @@ def planches(F, L, z0, z1, mat='Bois clair', trous=(), pignon=0):
 
 # ---------------------------------------------------------------- les bâtiments
 def mairie(b):
-    F = maison(b, etage=True, bas='Pierre', toit='tuile', H=3.1, pente=.46, porte=0, volets='Volet rouge', chem=5.2, fen=[-5.4, -3.2, 3.2, 5.4], lum=(1,)); w, d = b['w'], b['d']; z = b['top']+b['rise']
+    F = maison(b, etage=True, bas='Pierre', toit='tuile', H=3.1, pente=.46, porte=0, volets='Volet rouge', chem=5.2, fen=[-5.4, -3.2, 3.2, 5.4], lum=()); w, d = b['w'], b['d']; z = b['top']+b['rise']
     F.bloc((0, 0, z+.35), (1.5, 1.5, 1.5), 'Bois', .05)          # le clocheton
     for x in (-1, 1):
         for y in (-1, 1): F.poutre((x*.6, y*.6, z+.9), (x*.6, y*.6, z+2.3), .17, .17)

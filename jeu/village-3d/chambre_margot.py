@@ -128,8 +128,8 @@ def chambre(U, b, I):
     S.sol(penderie, X-.03, -3.95+.6, -90, 1.6, .62, 1.85, 1.5, 1.72, dy=-.3, nom='penderie') if False else S.sol(penderie, X-.03, -1.0+.05, -90, 1.6, .62, 1.85, 1.5, 1.72, dy=-.3, nom='penderie')
     # ---- LES CHOPES DU MONDE, et sa réserve personnelle dessous
     chopes_du_monde(S, .15, 1.75, (1.95, 1.62, 1.29)); 
-    for y, c in ((.42, 'rouge'), (1.05, 'chene')): S.sol(O.tonneau, X-.42, y, 0, .58, .58, .8, .28, .74, c, nom='tonneau')
-    S(O.planche_a_pain, X-.42, .42, .765, 20); S(O.fromage, X-.38, 1.05, .765, 40) if hasattr(O, 'fromage') else None
+    for y, c in ((.4, 'rouge'),): S.sol(O.tonneau, X-.42, y, 0, .58, .58, .8, .28, .74, c, nom='tonneau')
+    S(O.planche_a_pain, X-.42, .42, .765, 20); None
     # ---- en haut de l'escalier : le banc aux bottes, les manteaux, les souvenirs
     S.sol(O.banc_u, 3.8, 3.18, 0, 1.3, .34, .46, 1.25, .44, nom='banc'); S(O.sabots, 3.45, 3.12, .003, 170); S(O.sabots, 3.95, 3.15, .003, 200); S(O.livre_ouvert, 4.1, 3.18, .455, 10, .26, .18, 'papier', O.lignes)
     S(D.tapis_tisse, .9, -.35, .004, 90, 1.5, 2.6, 'losanges', (terre, 'creme', canard, '#c98a5a')); S.sol(gros_pouf, .15, -.45, 0, .7, .7, .4, nom='pouf'); S.sol(gros_pouf, 1.72, -.5, 0, .6, .6, .36, .27, .32, canard, nom='pouf'); S.sol(O.table_u, .95, -.55, 0, .7, .5, .42, .66, .46, .4, nom='table basse'); [S(f, .95+x, -.55+y, .41, a, *k) for f, x, y, a, *k in ((O.theiere, -.15, .05, 20, 'laiton', .07), (chope_debout, .1, -.08, 0), (chope_debout, .2, .1, 90))]
