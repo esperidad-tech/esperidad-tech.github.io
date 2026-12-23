@@ -542,7 +542,7 @@ def tannerie(b):
     return F
 def ferme(b):
     w = b['w']; F = Forme(b['nom']); g = -b['bas']; m = {**b, 'w':w/2, 'colle_g':False, 'colle_d':True}; e = {**b, 'w':w/2, 'colle_g':True, 'colle_d':b['colle_d']}
-    with F.dans(T((-w/4, 0, 0))): maison(m, forme=F, bas='Torchis', etage=True, porte=1, volets='Volet vert', chem=-2.6, fen=[-2.6, 3.2])
+    with F.dans(T((-w/4, 0, 0))): maison(m, forme=F, bas='Torchis', etage=True, porte=1, volets='Volet vert', chem=2.6, fen=[-2.6, 3.2])
     b.update({k:m[k] for k in ('top', 'rise', 'ds')}); b['parts'] = [m, None]
     with F.dans(T((w/4, .5, 0))):
         b['parts'][1] = e2 = {**e, 'd':b['d']-1}; maison(e2, forme=F, bas='Pierre', colomb=False, porte=None, fen=[3], H=2.8, volets=None, cotes_fen=False, sol='Terre battue', ouv=[(-1.2, -.1, 2.4, 2.45)])

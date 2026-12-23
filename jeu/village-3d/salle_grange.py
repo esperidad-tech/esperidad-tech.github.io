@@ -32,7 +32,7 @@ def charpente(S, H, rise, xs):
         for q in (.0, 1.75, 3.3): [O.poutre_tordue(I, (-X, s*q, zt(q)-.02), (X, s*q, zt(q)-.02), .16, .17, '#7a5232', .5) for s in ((1,) if q == 0 else (-1, 1))]
         for i in range(19): x = -X+.3+(2*X-.6)*i/18; [I.poutre((x+u(I, .04), s*(Y+.05), zt(Y+.05)+.12), (x+u(I, .04), 0, zt(0)+.14), .08, .09, B, .015, ton=nu(I, '#8a6540')) for s in (-1, 1)]
     with I.obj('#chaume du dedans'):
-        for s in (-1, 1): I.nappe(lambda a, b: (-X+2*X*a, s*(Y+.2)*(1-b), zt((Y+.2)*(1-b))+.17+.02*ns(a*30, b*20, s)), 60, 26, MA, lambda a, b: nu(I, '#b08a4a', .72, 1.02))
+        for s in (-1, 1): I.nappe(lambda a, b: (-X+2*X*a, s*(Y+.2)*(1-b), zt((Y+.2)*(1-b))+.17+.02*ns(a*30, b*20, s)), 60, 26, MA, lambda a, b: nu(I, mel('#a5803f', '#6f5530', .5+.5*ns(a*95, b*7, s)), .82, 1.1))
 def echelle_g(I, h=3.0, l=.62, p=.85): [I.poutre((s*l/2, 0, 0), (s*l/2, p, h+.75), .06, .07, B, .014, ton=nu(I, 'miel')) for s in (-1, 1)]; n = int(h/.27); [I.rond((-l/2, p*(z/(h+.75)), z), (l/2, p*(z/(h+.75)), z), .021, .021, 8, B, ton=nu(I, (R1, J1, V1, B1, O1)[i % 5])) for i, z in enumerate([.27*(i+1) for i in range(n)])]
 def toboggan(I, h=2.75, L=3.6, l=.62):
     """LE TOBOGGAN : de vieilles planches polies par les fonds de culotte"""
@@ -73,8 +73,8 @@ def chariot_foin(I, L=2.3, l=1.25):
     with I.dans(T((-.1, 0, .92))): foin_tas(I, L*1.0, l*1.12, 0, 1.15, 620)
 def fanion_corde(I, a, b, n=16): D.fanions(I, a, b, n, .16, (R1, J1, V1, B1, C1), .17, .2)
 def salle(b, I):
-    A = pieces_de(b, I, 'grange')[0]; S = Vie(I, b, A); r = I.r; X, Y, H = S.X, S.Y, S.H; rise = b['rise']; XM, ZM = -1.9, 2.75; A.zones = [rect(-1.7, 1.7, -Y, -Y+1.2)]; A.cibles = [(0, -Y+.8), (0, 0), (-3.0, -1.0), (3.3, 1.6), (-.6, 3.2)]
-    murs_planches(S, H, rise); charpente(S, H, rise, (-1.9, 2.0)); plinthes(S, '#4a3526', .17) if False else None
+    A = pieces_de(b, I, 'grange')[0]; S = Vie(I, b, A); r = I.r; X, Y, H = S.X, S.Y, S.H; rise = b['rise']; XM, ZM = -1.9, 2.75; A.zones = [rect(-1.7, 1.7, -Y, -Y+1.2)]; A.cibles = [(0, -Y+.8), (0, 0), (-3.0, -1.0), (2.2, -.4), (-.6, 3.2)]
+    murs_planches(S, H, rise, {'v':('#9c4a3c', '#8f4236', '#a85646', '#843c32'), 'd':('#5f7f78', '#557269', '#6a8b82', '#4d6961')}); charpente(S, H, rise, (-1.9, 2.0)); plinthes(S, '#4a3526', .17) if False else None
     with I.obj('#sol'):         # la terre battue, et les dalles de l'entrée
         I.nappe(lambda a, b_: ((a-.5)*S.w, (b_-.5)*S.d, .012*ns(a*9, b_*7)+.004*ns(a*40, b_*30)-.004), 60, 46, 'Terre' if False else MA, lambda a, b_: nu(I, mel('#a5855c', '#8a6a48', .5+.5*ns(a*6, b_*5, 3)), .95, 1.05))
     # l'étage du foin : le plancher, ses poteaux, sa barrière
@@ -92,6 +92,7 @@ def salle(b, I):
     with I.dans(T((XM+.02, YT, 0)) @ R(math.pi/2, 4, 'Z')), I.obj('toboggan'): toboggan(I, ZM+.02, 3.1)
     A.bloque(rect(XM+.05, XM+2.6, YT-.36, YT+.36), .0, 2.6, 'toboggan') if False else None
     # en bas : le travail
+    S.sol(fort_de_foin, 3.35, 1.75, 0, 2.35, 2.1, 1.9, nom='chateau de foin'); S.sol(epouvantail_c, .1, 2.35, 15, .9, .45, 1.75, nom='epouvantail aux fleches'); S(cible, .1, 2.17, 1.05, 15, .2); S.sol(botte, -.2, .55, 25, 1.0, .5, .45, 1, nom='bottes de foin'); S.sol(citrouille_visage, -.75, -.35, 0, .5, .5, .5, nom='citrouille'); [S.sol(tambour_seau, x, y, 0, .34, .34, .4, k, nom='tambour de seau') for k, (x, y) in enumerate(((2.0, .6), (-.9, .9)))]
     S.sol(chariot_foin, 3.9, -2.0, 180, 3.0, 1.8, 2.1, nom='charrette a foin'); 
     for x, y, a, n in ((-5.5, -3.9, 0, 4), (-4.4, -3.95, 4, 3), (-5.55, -3.3, 0, 3), (-3.35, -3.95, -3, 2), (-5.6, -2.55, 90, 2)): S.sol(botte, x, y, a, 1.0, .5, .42*n, n, nom='bottes de foin')
     with I.obj('tas de foin'):
@@ -138,3 +139,18 @@ def longue_vue(I): [I.tube([(0, 0, .95), (math.cos(a)*.27, math.sin(a)*.27, 0)],
 def etagere_club(I): 
     [I.bloc((s*.55, -.15, .7), (.04, .3, 1.4), B, .01, ton=nu(I, B1)) for s in (-1, 1)]; [I.bloc((0, -.15, z), (1.1, .3, .03), B, .008, ton=nu(I, B1)) for z in (.05, .5, .95, 1.38)]; [pose(I, O.pile_livres, -.35, -.15, .07, 5), pose(I, bocal_billes, .05, -.15, .07), pose(I, bocal_billes, .3, -.15, .07, 1), pose(I, O.sabliers if False else O.des, -.3, -.12, .52), pose(I, souris, -.05, -.15, .52), pose(I, bocal_billes, .3, -.15, .52, 2), pose(I, O.rang_livres, 0, -.0, .965, .9, .28, .2), pose(I, citrouille, -.3, -.15, 1.4, .1), pose(I, O.bougie, .1, -.15, 1.4, .1, .02), pose(I, O.panier, .35, -.15, 1.4, .1, .1, False, 'miel')]
 def bocal_billes(I, k=0): I.tour([(.065, 0), (.07, .02), (.07, .14), (.05, .17), (.05, .19)], 16, VE, ton=C['verre']); [I.boule((math.cos(i*2.4)*.04*math.sqrt((i % 7)/7), math.sin(i*2.4)*.04*math.sqrt((i % 7)/7), .02+.022*(i//7)), .014, EM, 1, ton=C[(R1, B1, J1, V1, O1, C1)[(i+k) % 6]]) for i in range(32)]
+def fort_de_foin(I):
+    """LE CHÂTEAU DE FOIN : des murs en bottes, des créneaux, un pont-levis de planches, une bannière"""
+    P_ = [(-.8, .78, 0), (.18, .78, 0), (-.93, 0, 90), (.93, .1, 90), (.68, .78, 0), (-.72, -.78, 0), (.74, -.78, 0)]
+    for x, y, a in P_:
+        with I.dans(T((x*.92, y, 0)) @ R(math.radians(a), 4, 'Z')): botte(I, 2, .9, .42, .4)
+    for x, y, a in ((-.9, .78, 0), (0, .78, 0), (.84, .78, 0), (-.86, -.25, 90), (.86, .45, 90)):
+        with I.dans(T((x*.92, y, .8)) @ R(math.radians(a), 4, 'Z')): botte(I, 1, .46, .4, .36)
+    I.bloc((0, -1.0, .06), (.6, .75, .04), B, .01, (.1, 0, 0), ton=nu(I, 'miel')); [I.tube([(s*.28, -1.3, .1), (s*.3, -.75, .85)], .01, TI, nu(I, 'lin_'), 5) for s in (-1, 1)]; pose(I, coussins_u, 0, .1, 0, (R1, B1, J1), .4)
+    for x, c, c2 in ((-.83, R1, J1), (.8, B1, C1)): I.tube([(x, .78, .8), (x, .78, 1.85)], .018, B, nu(I, 'miel'), 7); I.nappe(lambda a, b: (x+.02+.42*a, .78+.04*math.sin(a*6), 1.82-.3*b*(1-.5*a)), 14, 5, TI, lambda a, b: C[c] if int(a*4) % 2 else C[c2])
+    [pose(I, epee_bois, x, -.55, .02, .7, 'miel', c, rz=a) for x, c, a in ((-.62, R1, .4), (.6, B1, -.3))]
+def epouvantail_c(I):
+    from salle_moulin import epouvantail
+    epouvantail(I, 3, False)
+def citrouille_visage(I): citrouille(I, .22); V_.pose_dessin(I, [([(-.09, .03), (-.03, .03), (-.06, .08)], '#3a2a20'), ([(.03, .03), (.09, .03), (.06, .08)], '#3a2a20')]+D.trait([(-.09, -.03), (-.045, -.065), (0, -.045), (.045, -.065), (.09, -.03)], .02, '#3a2a20', 1), -.238, T((0, 0, .16)))
+def tambour_seau(I, k=0): c, c2 = ((R1, J1), (B1, C1))[k]; I.tour([(.14, 0), (.16, .02), (.16, .34), (.15, .36)], 20, B, ton=nu(I, c)); I.tour([(.158, .35), (.003, .356)], 20, CU, ton=nu(I, C1)); [I.tube([(math.cos(a)*.164, math.sin(a)*.164, .04), (math.cos(a+.32)*.164, math.sin(a+.32)*.164, .33)], .006, TI, nu(I, c2), 4) for a in [i/10*tau for i in range(10)]]; [I.tube([(s*.05, -.1, .375), (s*.02, .14, .4)], .009, B, nu(I, 'miel'), 6) for s in (-1, 1)]

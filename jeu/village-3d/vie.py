@@ -161,13 +161,13 @@ class Vie(Salle):
         """le mur de l'escalier : des cadres, des assiettes et des fleurs qui montent avec les marches, et des crochets dessous"""
         b = s.b; ex = b.get('ex')
         if not ex or 'tage' in s.P.nom or getattr(s, 'monte_fait', 0): return
-        s.monte_fait = 1; r = s.r; x0, x1 = ex*(s.w/2-b['el']), ex*(s.w/2-b['pal']); z_ = lambda x: b['H']*(x-x0)/(x1-x0); k = r.randint(0, 5); n = int(abs(x1-x0)/.4)
+        s.monte_fait = 1; r = s.r; x0, x1 = ex*(s.w/2-b['el']), ex*(s.w/2-b['pal']); z_ = lambda x: b['H']*(x-x0)/(x1-x0); k = r.randint(0, 5); n = int(abs(x1-x0)/.4); T_ = [t for m in s.P.murs if m['nom'] == 'v' for t in m['trous']]; pris = lambda x, z: any(t[0]-.46 < x < t[1]+.46 and t[2]-.42 < z < t[3]+.5 for t in T_)
         for i in range(n+1):
             x = x0+(x1-x0)*(i+.35)/n
             if abs(x) > s.X-.3: continue
             z = z_(x)+1.42+u(s.I, .06); f, *a = ((cadre_u, r.uniform(.24, .32), r.uniform(.24, .32)), (assiette_u, r.uniform(.105, .14)), (cadre_u, r.uniform(.2, .26), r.uniform(.26, .34)), (fleurs_u,), (assiette_u, r.uniform(.09, .12)))[k % 5]; k += 1
-            if z+.2 < s.H-.4: mural(s, 'v', x, z, f, *a, y=-.03, rz=u(s.I, .03))
-            if z_(x)-.42 > 1.05: f, bas, *a = ((crochet_u, .3), (cadre_u, .6, .28, .24), (crochet_u, .3), (assiette_u, .5, .12))[k % 4]; mural(s, 'v', x, z_(x)-bas, f, *a, y=-.03, rz=u(s.I, .03))
+            if z+.2 < s.H-.4 and not pris(x, z): mural(s, 'v', x, z, f, *a, y=-.03, rz=u(s.I, .03))
+            if z_(x)-.42 > 1.05 and not pris(x, z_(x)-.5): f, bas, *a = ((crochet_u, .3), (cadre_u, .6, .28, .24), (crochet_u, .3), (assiette_u, .5, .12))[k % 4]; mural(s, 'v', x, z_(x)-bas, f, *a, y=-.03, rz=u(s.I, .03))
     def fini(s):
         s.montee()
         if s.P.passe(Point(99, 99).buffer(.1), 0, 1): return
@@ -417,7 +417,7 @@ def caisse_jouets(I, l=.6, p=.4, h=.32, c='embleu'):
     I.bloc((0, 0, h/2), (l, p, h), B, .015, ton=nu(I, c)); I.bloc((0, 0, h-.03), (l-.07, p-.07, .08), MA, .01, ton=C['sombre'])
     for i in range(12): x, y = u(I, l*.36), u(I, p*.3); z = h+.02+I.r.uniform(0, .07); [lambda: I.boule((x, y, z), .055, TI, 2, .02, ton=nu(I, ('rouge_', 'souci', 'embleu')[i % 3])), lambda: I.bloc((x, y, z), (.08, .08, .08), B, .01, (u(I, 1), u(I, 1), u(I, 1)), ton=nu(I, ('miel', 'rouge_', 'emvert', 'souci')[i % 4])), lambda: (I.boule((x, y, z+.02), (.05, .07, .045), TI, 2, ton=nu(I, 'cuir')), I.boule((x, y-.07, z+.05), .035, TI, 2, ton=nu(I, 'cuir')), [I.boule((x+s*.025, y-.07, z+.085), .013, TI, 1, ton=nu(I, 'cuir')) for s in (-1, 1)]), lambda: I.tube([(x-.12, y, z), (x+.12, y+.05, z+.07)], .014, B, nu(I, 'miel'), 7)][i % 4]()
 
-def gueridon_u(I, cols=('creme', 'rouge_')):
+def gueridon_u(I, cols=('creme', 'rouge_'), dessus=None):
     """une petite table ronde, sa nappe ou son plateau nu, et ce qu'on y a laissé"""
     q = O.unique(I, 'gueridon', pied=(0, 1, 2), nappe=(0, 1), dessus=('the', 'livres', 'plante', 'jeu', 'fruits', 'bougies', 'pain'), r=(.3, .34, .38), bois=O.BOISES); r, c = q['r'], q['bois']; h = I.r.uniform(.6, .7)
     if q['pied'] == 0: I.tour([(.05, .1), (.035, h*.4), (.06, h*.6), (.035, h-.04)], 14, B, ton=nu(I, c)); [I.tube([(0, 0, .16), (math.cos(a)*r*.5, math.sin(a)*r*.5, .09), (math.cos(a)*r*.75, math.sin(a)*r*.75, .02)], [.035, .03, .025], B, nu(I, c), 8, 2) for a in (.3, 2.4, 4.5)]
@@ -426,6 +426,7 @@ def gueridon_u(I, cols=('creme', 'rouge_')):
     I.tour([(r*.96, h-.035), (r, h-.02), (r*.98, h), (.003, h+.001)], 26, B, ton=nu(I, c), irr=.02)
     if q['nappe']: I.nappe(lambda a, b: ((r*1.0*min(1, b*1.4)+.02*max(0, b-.72)*4+.012*math.sin(a*tau*9)*max(0, b-.72)*4)*math.cos(a*tau), (r*1.0*min(1, b*1.4)+.02*max(0, b-.72)*4+.012*math.sin(a*tau*9)*max(0, b-.72)*4)*math.sin(a*tau), h+.006-max(0, b-.72)*.75), 54, 12, TI, lambda a, b: C[cols[1]] if .86 < b < .93 or (b < .5 and int(a*54) % 9 == 0) else C[cols[0]])
     z = h+.009; P = lambda f, x, y, *a, **k: pose(I, f, x, y, z, *a, **k); k = q['dessus']
+    if dessus: pose(I, dessus, 0, 0, z); return      # ce que la maison y pose, et rien d'autre
     if k == 'the': P(O.theiere, .02, .06, ('laiton', 'cuivre')[I.r.randint(0, 1)], .075); P(O.chope, -.14, -.08, 'creme', cols[1], .034, .06); P(O.chope, .13, -.11, 'creme', cols[1], .034, .06); P(O.assiette, -.12, .13, .075, 'creme', cols[1])
     if k == 'livres': P(O.pile_livres, -.08, .06, 5); P(O.livre_ouvert, .1, -.08, .26, .18, 'papier', O.lignes); P(O.bougie, .14, .13, .12, .018)
     if k == 'plante': P(O.pot_plante, 0, 0, .09, .13, 'terre', 'feuille', I.r.choice(('rouge_', 'souci', 'creme', 'lavande')), 1.2)
