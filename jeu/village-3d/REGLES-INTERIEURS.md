@@ -2,6 +2,22 @@
 
 **Iris est l'exemple à suivre pour toutes les maisons** (Romain, 16 h 40 : « c'est un exemple typique à faire sur absolument toutes les maisons »). Go donné pour les faire toutes.
 
+## LA RÈGLE QUI PASSE AVANT TOUTES LES AUTRES (Romain, à la voix, dans la nuit du 23 au 24 décembre)
+**Rester rustique, rester dans l'époque (un village du Moyen Âge).** « Il y a de la couleur partout, on a perdu le côté rustique, tout est un peu kitsch, et presque moderne. » « Je veux que ça soit tout aussi encombré », mais « reste raisonnable, pars pas dans des trucs de folie qui nous sortent du temps ».
+- **Le test** : si un villageois ne peut pas le fabriquer lui-même ou l'acheter à Fortuné, ça n'entre pas dans la maison.
+- **Les couleurs étaient rares et chères.** Pas de « papier peint » (frises répétées partout), pas de murs aux couleurs vives, pas de rose dans une écurie. La palette : **chaux blanche, torchis beige paille, ocre jaune, ocre rouge (terre ferreuse), un entre-deux, terre argile, gris de chaux et de suie, bois brut ou noirci par la fumée, murs en pierre apparente**. La **brique** : seulement les fours et les cheminées (forge, boulangerie, potière).
+- **Les vraies couleurs** sont réservées à **Iris** (ses plantes) et à **Mélusine** (ses teintures). La **mosaïque de la potière** est « très jolie » : on la garde.
+- **Ce qui est interdit** : plastique, ballons, affiches, quilles cirées, monocycle, chapiteau (la maison du cirque : « ce truc de clown ») ; jeu d'échecs, damier au sol (« qui pouvait se payer ça ? ») ; hamac et filets de décoration (« un peu loin ») ; tableaux encadrés, pendules, longue-vue, guirlandes de lampions, jouets modernes.
+- **Une écurie est une écurie**, pas une maison où vivent des chevaux : bois brut, paille, stalles.
+- **L'église** : modeste, plein de petites choses d'époque (bancs grossiers, bénitier, cierges, saint de bois usé, ex-voto), rien de riche.
+- Ce qui était fait au début (Iris, forge, taverne, mairie, Sage, crypte, Mélusine) était **« OK »** : c'est le ton à retrouver.
+
+## Le dehors (Romain, même nuit) : go donné, à faire après les intérieurs
+- **On garde l'agencement du village** (« il est bien »). La maquette était « bonne », mais les maisons se ressemblent trop.
+- **Chaque bâtiment unique** : forme et couleur des volets, construction, matériaux. **Pierres de tailles inégales, bois un peu de travers et arrondi**, « comme à l'intérieur ».
+- **Reconnaître chaque maison rien qu'en se promenant**, sans artifice de peinture : devantures, panneaux, enseignes en forme d'objet (pain, fer à cheval, bouquet d'herbes, ciseaux…). La mairie doit être « claire et nette » (perron, blason sculpté, petite cloche), l'herboriste aussi.
+- **Plein d'objets logiques autour des maisons** : foin, pelles, tonneaux, bûches, charrette, fagots, cage à poules, banc, linge qui sèche, abreuvoir, paniers, seaux, fourche, faux.
+
 ## Les règles
 1. **Chaque pièce a son univers et sa déco à elle**, faite par celui qui y vit, avec ce qu'il a sous la main. Au sol, aux murs et au plafond.
    - **Le caractère décide** (Romain, 16 h 40) : certains sont désordonnés, avec des affaires partout ; d'autres rangent bien (Iris) ; d'autres n'ont aucun goût et n'ont que du rustique sans décoration. **Mais dans tous les cas, la pièce est bien remplie** (16 h 41).
