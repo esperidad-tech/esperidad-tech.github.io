@@ -5,18 +5,18 @@ from betes import oiseau
 import interieurs as N
 from trophees import brochet, bois_de_cerf
 FORET, MOUSSE_, CUIRP, ROUGP, ECRU, RESINE = '#3f5f45', '#7a8f52', '#8a5a34', '#9f3f34', '#e3d6b8', '#b5803a'
-def murs_rondins(S, c=('#9a6d42', '#8a5f3a', '#a87a4c', '#7f5636')):
+def murs_rondins(S, c=('#8a7052', '#7a6246', '#97805f', '#6c563e'), murs_={'v':('#5c7050', '#526548', '#677c5a', '#4a5b41')}):
     """les murs de rondins, calfatés à la mousse ; les fenêtres et la porte encadrées de demi-troncs"""
     I = S.I; n = 13; h = S.H/n
     for m in S.P.murs:
-        L = m['L']
+        L = m['L']; c_ = murs_.get(m['nom'], c)
         with I.dans(m['M'] @ T((0, 0, S.P.z))), I.obj('#enduit'):
             for k in range(n):
                 z = h*(k+.5); xs = [-L/2]; t = [q for q in sorted(m['trous']) if q[2]-.05 < z < q[3]+.05]
                 for q in t: xs += [q[0]-.03, q[1]+.03]
                 xs.append(L/2)
                 for i in range(0, len(xs), 2):
-                    if xs[i+1]-xs[i] > .06: I.tube([(xs[i]+(xs[i+1]-xs[i])*j/4, .088+u(I, .006), z+u(I, .008)) for j in range(5)], [h*.56*I.r.uniform(.95, 1.06) for _ in range(5)], B, nu(I, c[(k+i) % 4], .85, 1.12), 11, 2)
+                    if xs[i+1]-xs[i] > .06: I.tube([(xs[i]+(xs[i+1]-xs[i])*j/4, .088+u(I, .006), z+u(I, .008)) for j in range(5)], [h*.56*I.r.uniform(.95, 1.06) for _ in range(5)], B, nu(I, c_[(k+i) % 4], .85, 1.12), 11, 2)
                     if xs[i+1]-xs[i] > .3: [I.boule((I.r.uniform(xs[i]+.05, xs[i+1]-.05), .03, z+h*.5), (I.r.uniform(.03, .08), .012, .012), TI, 1, .3, ton=nu(I, MOUSSE_, .7, 1.2)) for _ in range(int((xs[i+1]-xs[i])*5))]
             for q in m['trous']:
                 if q[2] > .3: [I.tube([(x, -.045, q[2]-.06), (x+u(I, .01), -.05, (q[2]+q[3])/2), (x, -.045, q[3]+.06)], .062, B, nu(I, '#6f4a2e'), 10, 2) for x in (q[0]-.04, q[1]+.04)]; I.tube([(q[0]-.16, -.05, q[3]+.05), ((q[0]+q[1])/2, -.055, q[3]+.075), (q[1]+.16, -.05, q[3]+.05)], .07, B, nu(I, '#6f4a2e'), 10, 2); I.bloc(((q[0]+q[1])/2, -.12, q[2]-.06), (q[1]-q[0]+.34, .24, .07), B, .025, ton=nu(I, '#6f4a2e'))
@@ -77,19 +77,19 @@ def table_carte(I, l=1.5, p=.95):
 def salle(b, I):
     w, d = b['w']-.9, b['d']-1.8; y0, z0, H, px = .6, .35, 2.8, -1.2; T0 = T((0, y0, z0)); I.T = T0; b.update(wi=w-.04, di=d-.04, H=H)
     A = N.Piece(I, 'Cabane du Pisteur', rect(-w/2+.02, w/2-.02, -d/2+.02, d/2-.02), N.murs_rect(w-.04, d-.04, {'a':[(px, -.1, 1.25, 2.4), (1.4, .9, .95, 1.0)]}), 0, H, [], 'pisteur'); S = Vie(I, b, A); X, Y = S.X, S.Y; r = I.r; A.zones = [rect(px-.8, px+.8, -Y, -Y+1.2)]; A.cibles = [(px, -Y+.8), (.4, .15), (-1.4, .2)]; S.mait = (-1.0, 1.1)
-    with I.obj('#sol'): plancher(I, S.w, S.d, '#8a6844')
-    murs_rondins(S); plafond_haut(S, '#8f6a44', '#6a4a30', (-1.0, 1.1), '#plafond'); S.contre('d', .1, cheminee_u, 1.7, .85, H, 1.6, H-.05, .78, '#8f8a80', '#5a4030', n='#cheminee'); S.monte(X-1.2, .1, .8, 34, (1, .5, .2))
+    with I.obj('#sol'): plancher(I, S.w, S.d, '#7d6a52')
+    murs_rondins(S); plafond_haut(S, '#7f7058', '#4f3f30', (-1.0, 1.1), '#plafond'); S.contre('d', .1, cheminee_u, 1.7, .85, H, 1.6, H-.05, .78, '#8f8a80', '#5a4030', n='#cheminee'); S.monte(X-1.2, .1, .8, 34, (1, .5, .2))
     # le mur des empreintes au fond, le loup de bois, le lit de branches, le canoë
     S.acc('v', .35, 1.58, mur_empreintes, 2.3, .6, .62, 2.2, 1.12, y=-.06); S.contre('v', X-3.05 if False else .35, O.table_u, 1.6, .62, .82, 1.55, .6, .78, centre=True, n='etabli aux fleches', jeu=.08); S(etabli_fleches, .35, Y-.4, .792, 0); S.sol(lit_branches, -X+.78, Y-1.15, 0, 1.4, 2.12, .95, nom='lit de branches'); S.occ += [('g', Y-2.25, Y, 0, .95), ('v', -X, -X+1.5, 0, .95)]; S.sol(loup_bois, 2.35, 1.95, 35, .5, 1.1, 1.05, nom='loup de bois'); S(canoe, .2, .1, H-.3, 6, 3.1); A.bloque(rect(-1.4, 1.8, -.3, .5), 2.0, 2.6, 'canoe')
-    ht = S.sol(O.table_u, .55, -1.05, 0, 1.65, 1.05, .78, 1.6, 1.0, .74, nom='table de la carte'); S(table_carte, .55, -1.05, ht+.003, 0, 1.45, .92); S.sol(O.tabouret_u, -.5, -.8, 0, .36, .36, .5, nom='tabouret'); S.sol(O.tabouret_u, 1.62, -.95, 0, .36, .36, .5, nom='tabouret')
+    ht = S.sol(O.table_u, .55, -1.05, 0, 1.65, 1.05, .78, 1.6, 1.0, .74, nom='table de la carte'); S(table_carte, .55, -1.05, ht+.017, 0, 1.45, .92); S.sol(O.tabouret_u, -.5, -.8, 0, .36, .36, .5, nom='tabouret'); S.sol(O.tabouret_u, 1.62, -.95, 0, .36, .36, .5, nom='tabouret')
     S.place([('g', -.6), ('g', -1.4)], (1.3,), ratelier_arcs, 1.4, .85, .85, 1.3, y=-.05); S.place([('d', -1.7), ('d', 1.9)], (1.75,), lambda I: bois_de_cerf(I, .62), .9, .3, .6, y=-.06); S.place([('d', 1.9), ('a', .15)], (1.6,), brochet, 1.05, .25, .25, y=-.06); S.place([('a', .15), ('g', -2.2)], (1.4,), raquettes, .6, .25, .55, y=-.05); S.place([('a', 2.6), ('d', -1.8)], (1.9,), pateres_u, .8, 1.0, .1, 3, y=-.05)
     S.contre('d', -1.42, O.coffre, 1.1, .52, .52, 1.05, .48, .46, True, 'gris', centre=True, jeu=.08); S.contre('a', 1.4, O.banc_u, 1.4, .38, .5, 1.34, .45, centre=True, n='banc', jeu=.08); S.contre('a', 2.75, O.tas_buches, .8, .45, .6, .75, .55, centre=True, jeu=.08); menage_u(S, 'g', -2.3) if S.libre_mur('g', -2.3, .4, 0, 1.4) else menage_u(S, 'a', .1)
-    PT = [(bete_bois, .1, k, 1.3) for k in range(6)]+[(O.pot, .09, .07, .16, 'gres', None), (O.chope, .08, 'gres', None, .04, .09), (nid_plumes, .1), (O.bougie, .07, .1, .02), (O.pain, .13, .2, .05), (carquois_couche, .3)]
-    S.rideaux((FORET, ECRU)) if False else None; S.bords(('gres', 'boites', 'paniers', 'vides', 'bocaux'), PT, ('etagere',), ('coffre', 'tonneaux', 'banc'), cols=(ROUGP, ECRU, FORET), prof=.4); S.comble(('gres', 'boites', 'paniers', 'vides'), [(moulage, .26, .2, .16, (1.3, 1.6, 1.9), k, .2) for k in (0, 2, 5, 6)]+[(lambda I, k=k: (I.bloc((0, -.07, -.02), (.7, .14, .035), B, .01, ton=nu(I, '#6a4630')), [I.poutre((q*.28, 0, -.16), (q*.28, -.1, -.03), .035, .03, B, .008, ton=nu(I, '#6a4630')) for q in (-1, 1)], [pose(I, bete_bois, -.27+.135*i, -.07, 0, i+k, 1.25, rz=u(I, .6)) for i in range(5)]), .76, .2, .3, (1.35, 1.7, 2.0)) for k in (0, 2)], 26)
+    PT = [(bete_bois, .1, k, 1.3) for k in range(6)]+[(O.pot, .09, .07, .16, 'gres', 'embrun'), (O.chope, .08, 'gres', 'embrun', .04, .09), (nid_plumes, .1), (O.bougie, .07, .1, .02), (O.pain, .13, .2, .05), (carquois_couche, .3)]
+    S.rideaux((FORET, ROUGP)); S.bords(('gres', 'boites', 'paniers', 'vides', 'bocaux'), PT, ('etagere',), ('coffre', 'tonneaux', 'banc'), cols=(ROUGP, ECRU, FORET), prof=.4); S.comble(('gres', 'boites', 'paniers', 'vides'), [(moulage, .26, .2, .16, (1.3, 1.6, 1.9), k, .2) for k in (0, 2, 5, 6)]+[(lambda I, k=k: (I.bloc((0, -.07, -.02), (.7, .14, .035), B, .01, ton=nu(I, '#6a4630')), [I.poutre((q*.28, 0, -.16), (q*.28, -.1, -.03), .035, .03, B, .008, ton=nu(I, '#6a4630')) for q in (-1, 1)], [pose(I, bete_bois, -.27+.135*i, -.07, 0, i+k, 1.25, rz=u(I, .6)) for i in range(5)]), .76, .2, .3, (1.35, 1.7, 2.0)) for k in (0, 2)], 26)
     S.coins([(O.panier, .42, .42, .3, .18, .22, True, 'racine'), (O.sabots, .3, .3, .12), (piege_filet, .5, .45, .4), (O.seau, .34, .34, .3, .13, .24, True)]); S.milieu([(souche, .55, .55, .6), (gueridon_u, .76, .76, .95, (ECRU, FORET))], .48)
     S(D.peau, -.55, .55, .004, 70, 2.0, 1.45, '#5f4636', '#3a2c24', None, 1.6); S(D.peau, -1.2, -1.75, .004, 0, 1.0, .75, '#b5a288', '#7a6248', None, 1.2); S(tapis_u, 1.55, .1, .004, 90, .8, 1.15, (FORET, ECRU, ROUGP, RESINE))
     S.pend([(O.bouquet_pendu, .4, 'sauge', .36), (poisson_fume, .45), (ail, .5, 7), (peau_pendue_, .5), (O.bouquet_pendu, .4, 'thym', .36), (poisson_fume, .45)], 13, H-.18)
-    for x, y, e in ((-1.6, -1.45, 22), (1.9, -1.2, 20), (.9, 1.35, 24), (-1.75, 1.5, 16)): S.lampe(x, y, H-.3, e, .28, .085, c=W_)
+    for x, y, e in ((-1.6, -1.45, 22), (1.9, -1.2, 20), (.9, 1.35, 24), (-1.75, 1.5, 16)): S.lampe(x, y, H-.3, e, .28, .085, c=(1, .82, .58))
     S.jour(12); S.monte(-2.2, -.6, 1.9, 8, W_); S.fini(); I.T = Matrix.Identity(4); return [((x, y+y0, z+z0), e*.75, c) for (x, y, z), e, c in S.lum], [A]
 def souche(I):
     """une souche, la hache plantée dedans"""

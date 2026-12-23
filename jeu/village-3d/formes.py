@@ -364,9 +364,14 @@ class Forme:
             for i in range(n): x = x0+(x1-x0)*(i+.5)/n; s.bloc((x, y0, zm+rise+ep+.1+sag(x)), ((x1-x0)/n*1.06, .42, .2), mat, .08, (0, s.j(.03), 0), haut=(1, .45), ton=s.ton(.75, 1.05))
     def plaque(s, M, l, w, e, mat, ton):
         s.ajoute([M @ Vector((x*l/2, y*w/2, z*e/2)) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]], mat, ton)
-    def cone(s, c, r, h, mat, n0=None, ty=.5, dx=0, r1=.02):
+    def cone(s, c, r, h, mat, n0=None, ty=.5, dx=0, r1=.02, creux=None):
         """toit rond ou à pans, couvert de tuiles"""
-        s.tour([(r*.97, 0), (r1*.9, h*.97)], 16, 'Bois', c, ton=.7, dx=dx*.97); L = math.hypot(r-r1, h); nr = max(2, round(L/ty)); a = math.atan2(h, r-r1)
+        if creux is None: s.tour([(r*.97, 0), (r1*.9, h*.97)], 16, 'Bois', c, ton=.7, dx=dx*.97)
+        else:       # un toit creux : on voit la charpente du dedans
+            for i in range(32):
+                a0, a1 = i/32*math.tau, (i+1)/32*math.tau; q = lambda a_, r_, z_, d_: (c[0]+math.cos(a_)*r_+d_, c[1]+math.sin(a_)*r_, c[2]+z_)
+                s.ajoute([q(a0, r*.97, 0, 0), q(a1, r*.97, 0, 0), q(a1, r1*.9, h*.97, dx*.97), q(a0, r1*.9, h*.97, dx*.97), q(a0, creux, 0, 0), q(a1, creux, 0, 0)], [[0, 1, 2, 3], [4, 5, 1, 0]], 'Bois', .7)
+        L = math.hypot(r-r1, h); nr = max(2, round(L/ty)); a = math.atan2(h, r-r1)
         for k in range(nr):
             q = (k+.42)/nr; rr = r+(r1-r)*q; n = n0 or max(5, round(math.tau*(r+(r1-r)*k/nr)/.5)); w = math.tau*(r+(r1-r)*max(0, (k-.05)/nr))/n
             for i in range(n):

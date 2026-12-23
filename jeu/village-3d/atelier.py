@@ -3,9 +3,9 @@ import sys, json, subprocess, math, os, time; sys.path.insert(0, '/home/claude/v
 import bpy; from mathutils import Matrix, Vector
 import batiments, interieurs, salles; from formes import Forme
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; qui = sys.argv[1]
-b = next(q for q in json.loads(subprocess.run(['node', 'hauteurs.js'], input='{"plan":1}', capture_output=True, text=True).stdout)['lieux'] if q['id'] == qui); b.update(colle_g=False, colle_d=False, bas=.3)
+b = next(q for q in json.loads(subprocess.run(['node', 'hauteurs.js'], input='{"plan":1}', capture_output=True, text=True).stdout)['lieux'] if q['id'] == qui); b.update(colle_g=False, colle_d=False, bas=.3); b.setdefault('roue', -.9)
 F = batiments.FAIRE[qui](b); L, PI = interieurs.meubler(b, F.I); co = {k:bpy.data.collections.new(k) for k in ('murs', 'toit', 'int')}; [sc.collection.children.link(c) for c in co.values()]
-f = F.objet(co['murs']); g = F.G.objet(co['toit']); i = F.I.objet(co['int']); salles.finir(b, f, g) if hasattr(salles, 'finir') else None
+F.G = getattr(F, 'G', None) or Forme('toit'); f = F.objet(co['murs']); g = F.G.objet(co['toit']); i = F.I.objet(co['int']); salles.finir(b, f, g) if hasattr(salles, 'finir') else None
 print('faces', len(i.data.polygons), 'triangles', sum(len(p.vertices)-2 for p in i.data.polygons), 'objets', sum(p.compte for p in PI), '| conflits', len(salles.CONFLITS), round(time.time()-t0), 's'); [print('  !', *c) for c in salles.CONFLITS[:40]]
 if os.environ.get('X', '1') == '1': import traverse; traverse.traverse(i, F.I.objs, f)
 for k, (M, l, h, mt, sens) in enumerate(getattr(F, 'portes', [])): q = Forme.battant('porte %d' % k, l, h, mt, sens, True).objet(co['murs']); q.matrix_world = M

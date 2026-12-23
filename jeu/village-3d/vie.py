@@ -139,9 +139,9 @@ class Vie(Salle):
         return n
     def comble(s, fams, extra=(), maxi=26, hauts=(1.5, 1.9, 2.1), zc=(1.35, 1.6, 1.8, 2.05)):
         """la dernière passe : tout ce qui reste de mur nu reçoit une planche chargée, un crochet, un cadre"""
-        L_ = list(extra); r = s.r
+        L_ = list(extra); r = s.r; maxi = int(maxi*1.6)
         for i in range(maxi): L_.append((planche_pleine, w := r.choice((.55, .7, .9, 1.1)), .2, .34, hauts, w-.04, r.choice((.17, .2, .23)), fams) if i % 3 == 0 else (crochet_u, .3, .62, .06, zc) if i % 3 == 1 else (crochet_u, .26, .62, .06, zc) if i % 2 else (cadre_u, .46, .2, .2, (1.4, 1.65, 1.95), r.uniform(.26, .4), r.uniform(.22, .32)))
-        return s.garnir(L_, 700, maxi=maxi)
+        return s.garnir(L_, 1300, maxi=maxi)
     def fini(s):
         if s.P.passe(Point(99, 99).buffer(.1), 0, 1): return
         from shapely.ops import unary_union

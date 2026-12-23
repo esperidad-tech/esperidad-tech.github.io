@@ -5,8 +5,8 @@ from formes import Forme
 T, R = Matrix.Translation, Matrix.Rotation
 
 EP = .3      # épaisseur des murs
-SALLES = ('taverne', 'herboristerie', 'forge', 'sage', 'mairie', 'couture', 'boulangerie', 'odette', 'tim', 'poste', 'ecole', 'cirier', 'boucherie', 'potier', 'tannerie', 'barde', 'basile', 'bastien', 'silas', 'voisin', 'alchimiste', 'pisteur', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6')      # les maisons dont les pièces sont composées à la main (salles.py)
-PLAFONNE = ('herboristerie', 'sage', 'taverne', 'mairie', 'couture', 'boulangerie', 'odette', 'tim', 'poste', 'ecole', 'cirier', 'boucherie', 'potier', 'tannerie', 'barde', 'basile', 'bastien', 'silas', 'voisin', 'alchimiste', 'pisteur', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6')       # l'étage a son propre plafond peint
+SALLES = ('taverne', 'herboristerie', 'forge', 'sage', 'mairie', 'couture', 'boulangerie', 'odette', 'tim', 'poste', 'ecole', 'cirier', 'boucherie', 'potier', 'tannerie', 'barde', 'basile', 'bastien', 'silas', 'voisin', 'alchimiste', 'pisteur', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'moulin', 'ferme', 'ecurie', 'grange', 'eglise', 'halle', 'scierie', 'bois', 'citerne')      # les maisons dont les pièces sont composées à la main (salles.py)
+PLAFONNE = ('herboristerie', 'sage', 'taverne', 'mairie', 'couture', 'boulangerie', 'odette', 'tim', 'poste', 'ecole', 'cirier', 'boucherie', 'potier', 'tannerie', 'barde', 'basile', 'bastien', 'silas', 'voisin', 'alchimiste', 'pisteur', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'moulin', 'ferme', 'ecurie', 'grange', 'eglise', 'halle', 'scierie', 'bois', 'citerne')       # l'étage a son propre plafond peint
 def places(t, l, autres, L):
     """de quel côté d'une fenêtre un volet ouvert tient sans toucher la porte, la fenêtre d'à côté ou le coin"""
     o = []
@@ -38,7 +38,10 @@ def maison(b, *, H=2.95, etage=False, H2=2.55, pente=.6, toit='chaume', bas='Tor
         if c == cc: ys = [(-1 if c == 'd' else 1)*d*.31]
         O[c] += [(y, 1.05, .78, .95) for y in ys if not (esc and etage and c == ('d' if ex > 0 else 'g') and y*(1 if c == 'd' else -1) > d*.1)]
         if etage: U[c] = [(y, H+.85, .75, .95) for y in ys]
-    F.bloc((0, 0, -1.62), (w+(0 if sg or sd else .107), d+.107, 3.0), 'Pierre', .05, ton=.8)
+    if b['id'] == 'moulin' and salle:      # les fondations s'ouvrent sous la fosse de la grande roue
+        for x0, x1, y0, y1 in ((-w/2-.05, w/2+.05, -d/2-.05, 1.93), (-w/2-.05, w/2+.05, 2.57, d/2+.05), (-w/2-.05, -1.32, 1.93, 2.57), (1.32, w/2+.05, 1.93, 2.57)): F.bloc(((x0+x1)/2, (y0+y1)/2, -1.62), (x1-x0, y1-y0, 3.0), 'Pierre', .001, ton=.8)
+        F.bloc((0, 2.25, -2.4), (2.7, .7, 1.4), 'Pierre', .001, ton=.7)
+    else: F.bloc((0, 0, -1.62), (w+(0 if sg or sd else .107), d+.107, 3.0), 'Pierre', .05, ton=.8)
     F.murs(ws, d-.06, -.14, H, bas, {**O, **ouvh}, 0 if etage else rise, EP); Op = {**O, 'g':O['g']+[(-1.6, -1, 3.7, 20)]} if bord_g else O; F.pierres(w, d, -.75, s, cotes=vis, plein=.7, trous=Op)
     if etage:
         F.murs(ws, ds-.06, H, top, haut, U, rise, EP); n = max(3, round(w/.9))
@@ -253,6 +256,7 @@ def boucherie(b):
     return F
 def h_marche(b):
     F = Forme(b['nom']); w, d = b['w'], b['d']; halle(F, w, d, 3.3, 3.5, 'chaume', 5)
+    if 'halle' in SALLES: F.I = Forme(b['nom']+' - interieur'); F.I.peint = True; b.update(wi=w-.3, di=d-.3, H=3.3, rise=3.5, cc=None); return F
     for x, p in ((-4.2, 'Feuillage'), (-2.2, 'Tuile'), (3, 'Ble'), (4.8, 'Volet rouge')):
         F.bloc((x, -1.4, .75), (1.7, .9, .1), 'Bois clair', .03); [F.bloc((x+q*.65, -1.4, .3), (.14, .7, .95), 'Bois') for q in (-1, 1)]; caisse(F, x-.4, -1.4, .806, .62, p); caisse(F, x+.4, -1.4, .806, .62, p)
     for x in (-4.6, 4.4): tonneau(F, x, 2.4); caisse(F, x+.9, 2.5, 0, .9)
@@ -374,9 +378,10 @@ def eglise(b):
                     F.bloc((x, -.12, 1.55), (1.3, .34, .16), 'Pierre', .03)
                 for i in range(5): x = max(-nef/2+.35, min(nef/2-.35, -nef/2+i*nef/4)); F.bloc((x, -.35, 1.3), (.7, .8, 3.4), 'Pierre', .06, haut=(.9, .45), ton=F.ton(.82, 1)); F.bloc((x, -.42, .2), (.86, 1.0, .5), 'Pierre', .06, ton=.9); F.bloc((x, -.16, 3.45), (.6, .5, 1.2), 'Pierre', .06, haut=(.85, .5), ton=F.ton(.85, 1.05)); F.tour([(.2, 0), (.24, .12), (.03, .75)], 4, 'Pierre', (x, -.18, 4.02), ang=math.pi/4, ton=.95)
     G.T = N.copy(); G.ecailles(-nef/2-.1, nef/2+.45, w, H, rise, 'Tuile', tx=.55, ty=.6); G.T = Matrix.Identity(4)
+    fait = I.peint = 'eglise' in SALLES
     with I.dans(N):
-        dallage(I, nef-2*ep, w-2*ep, 'Pierre')
-        for x in [-nef/2+ep+.3+k*(nef-2*ep-.6)/4 for k in range(5)]:
+        if not fait: dallage(I, nef-2*ep, w-2*ep, 'Pierre')
+        for x in [] if fait else [-nef/2+ep+.3+k*(nef-2*ep-.6)/4 for k in range(5)]:
             I.poutre((x, -w/2+ep, H), (x, w/2-ep, H), .24, .28); I.poutre((x, 0, H), (x, 0, H+rise-.4), .165, .165); [I.poutre((x, y*(w/2-ep), H+.1), (x, 0, H+rise-.3), .18, .2) for y in (-1, 1)]; [I.poutre((x, y*(w/2-ep), H-1.1), (x, y*(w/2-ep-1.1), H-.05), .16, .16) for y in (-1, 1)]
     ty, t = -d/2+2.75, 5.3; HT = 11.6; O = {c:[(0, 8.65, 1.5, 2)]+([(0, 5.4, .55, .9)] if c != 'v' else []) for c in 'avgd'}; O['a'].append((0, -.1, 1.6, 2.72)); O['v'].append((0, -.2, 2.2, 3.3))
     with F.dans(T((0, ty, 0))):
@@ -393,15 +398,15 @@ def eglise(b):
             for i in range(3): F.bloc((0, -.95-.42*i, -b['bas']+.42-.17*i-.55), (4.4+.5*i, .5, 1.1), 'Pierre', .05, ton=F.ton(.86, 1.05))
             [F.bloc((-t/2+.35+i*(t-.7)/9, -.1, HT-.42), (.2, .3, .24), 'Pierre', .04) for i in range(10)]
     with I.dans(T((0, ty, 0))):
-        ti = t-1; dallage(I, ti, ti, 'Pierre')
-        for z in (4.75, 8.3):           # deux planchers, une trappe et une échelle à chaque fois
+        ti = t-1; None if fait else dallage(I, ti, ti, 'Pierre')
+        for z in () if fait else (4.75, 8.3):           # deux planchers, une trappe et une échelle à chaque fois
             for i in range(12): y = -ti/2+(i+.5)*ti/12; a = -ti/2+(1.15 if y > ti/2-1.3 else 0); I.bloc(((a+ti/2)/2, y, z-.05), (ti/2-a, ti/12-.01, .1), 'Bois clair', .001, ton=I.ton(.6, .85))
             [I.poutre((-ti/2, y, z-.2), (ti/2, y, z-.2), .18, .2) for y in (-1.5, 0)]; z0 = 0 if z < 5 else 4.75
             for q in (-.28, .28): I.poutre((-ti/2+.55+q, ti/2-1.15, z0), (-ti/2+.55+q, ti/2-.35, z+.95), .08, .08)
             m = int((z+.8-z0)/.3); [I.poutre((-ti/2+.25, ti/2-1.15+.8*k/m, z0+.3*k), (-ti/2+.85, ti/2-1.15+.8*k/m, z0+.3*k), .05, .05, 'Bois clair') for k in range(1, m)]
-        for x, k in ((-1.15, .8), (.0, 1.15), (1.15, .62)):     # les trois cloches d'Anselme
+        for x, k in () if fait else ((-1.15, .8), (.0, 1.15), (1.15, .62)):     # les trois cloches d'Anselme
             I.tour([(.52*k, 0), (.44*k, .12*k), (.33*k, .5*k), (.26*k, .72*k), (.1*k, .84*k)], 14, 'Metal', (x, -.4, 10.35-.84*k), lisse=True, ton=1.3); I.poutre((x, -.4, 10.3), (x, -.4, 10.75), .09, .09, 'Metal')
-        I.poutre((-ti/2, -.4, 10.75), (ti/2, -.4, 10.75), .26, .28)
+        None if fait else I.poutre((-ti/2, -.4, 10.75), (ti/2, -.4, 10.75), .26, .28)
     with G.dans(T((0, ty, 0))):
         for a in range(4):
             with G.dans(R(a*math.pi/2, 4, 'Z')):   # la flèche à quatre pans
@@ -418,6 +423,7 @@ def citerne(b):
         for i in range(n):
             if F.r.random() < .8: a = (i+(k % 2)*.5)/n*math.tau; F.bloc((math.cos(a)*r, math.sin(a)*r, .1+k*.34), (.22, .9, .3), 'Pierre', .05, (0, 0, a), ton=F.ton(.78, 1.12))
     F.cone((0, 0, 2.05), 2.95, 2.2, 'Bois clair', ty=.55); F.poutre((0, -2.2, 1), (0, -3.1, .9), .2, .2, 'Bois clair'); F.bloc((0, -3.0, -.1), (.9, .9, .6), 'Pierre', .06); F.bloc((0, -3.0, .16), (.65, .65, .12), 'Eau', .02)
+    if 'citerne' in SALLES: F.I = Forme(b['nom']+' - interieur'); F.I.peint = True; b.update(wi=4, di=4, H=2, cc=None)
     return F
 
 def sage(b):
@@ -455,7 +461,7 @@ def alchimiste(b):
             if i == 0: F.porte(0, 0, mat='Volet bleu', bas=b['bas'], ep=.26)
             elif i % 2: F.rond((0, .16, 1.75), (0, .1, 1.75), .56, n=14, mat='Lumiere' if i in (1, 7) else 'Vitre'); [F.bloc((math.cos(u)*.6, y, 1.75+math.sin(u)*.6), (.4, .16, .2), 'Bois', .03, (0, math.pi/2-u, 0)) for u in [k/10*math.tau for k in range(10)] for y in (-.05, .28)]; F.poutre((0, .1, 1.2), (0, .1, 2.3), .06, .1, 'Bois'); F.poutre((-.5, .1, 1.75), (.5, .1, 1.75), .06, .1, 'Bois')
             else: F.poutre((-cote/2+.15, 0, .6), (cote/2-.15, 0, 2.8), .17, .17); F.poutre((cote/2-.15, .01, .6), (-cote/2+.15, .01, 2.8), .17, .17)
-    G.cone((0, 0, 2.98), 6.85, 5.3, 'Bois clair', dx=.35, r1=1.35, ty=.6)              # le chapeau, un peu de travers
+    G.cone((0, 0, 2.98), 6.85, 5.3, 'Bois clair', dx=.35, r1=1.35, ty=.6, creux=5.3 if I.peint else None)              # le chapeau, un peu de travers
     G.tour([(1.35, 0), (1.55, 1.3)], n, 'Torchis', (.35, 0, 8.23), ang=a0, dx=.12)
     for i in range(0, n, 2):
         with G.dans(T((.42, 0, 8.23)) @ R(i/n*math.tau, 4, 'Z') @ T((0, -1.36, 0))): G.fenetre(0, .35, .5, .6, None, lum=True, perce=False)
@@ -498,6 +504,7 @@ def bois(b):
     F = Forme(b['nom']); w, d = b['w']-2.6, b['d']
     with F.dans(T((-1.2, 0, 0))):
         halle(F, w, d, 2.6, 2.6, 'bardeau', 3)
+        if 'bois' in SALLES: F.I = Forme(b['nom']+' - interieur'); F.I.peint = True; b.update(wi=w-.3, di=d-.3, H=2.6, rise=2.6, cc=None); return F
         for k in range(5):
             for i in range(11-(k % 2)):
                 for y in (-1.5, 1.0): F.rond((-w/2+.7+i*.5+(k % 2)*.25, y-1.0, .25+k*.42), (-w/2+.7+i*.5+(k % 2)*.25, y+1.0, .25+k*.42), .235, n=7, mat='Bois clair', ton=F.ton(.65, 1.05))
@@ -505,7 +512,7 @@ def bois(b):
     with F.dans(T((-1.2, -d/2-.9, 0))): F.tour([(.42, -.4), (.4, .55)], 9, 'Bois clair', ton=.8); F.poutre((-.1, 0, .5), (.45, -.1, 1.15), .06, .06); F.bloc((-.08, .02, .62), (.34, .06, .22), 'Metal', .02, (0, .6, 0))
     return F
 def moulin(b):
-    F = maison(b, bas='Pierre', haut='Bois', etage=True, H=3.1, H2=2.7, saillie=0, toit='chaume', porte=-1, chem=None, volets='Volet vert', fen=[-3.6, 1.6, 3.8], colomb=False, pente=.55, jard=0); w, d = b['w'], b['d']
+    F = maison(b, bas='Pierre', haut='Bois', etage=True, H=3.1, H2=2.7, saillie=0, toit='chaume', porte=-1, chem=-4, volets='Volet vert', fen=[-3.6, 1.6, 3.8], colomb=False, pente=.55, jard=0); w, d = b['w'], b['d']
     for c in 'av'+('' if b['colle_g'] else 'g')+('' if b['colle_d'] else 'd'):
         with F.dans(F.face(c, w, d)): planches(F, w if c in 'av' else d, 3.05, b['top'], trous=[(x, .95) for x in ([-4.4, -2.2, 0, 2.2, 4.4] if c in 'av' else [-d*.26, d*.26])], pignon=0 if c in 'av' else b['rise']-.25)
     r = 2.75; y = d/2+1.15; z = b['roue']          # la grande roue
@@ -521,6 +528,7 @@ def moulin(b):
 def scierie(b):
     F = Forme(b['nom']); w, d = b['w'], b['d']; F.bloc((0, 0, -1.6), (w, d, 3.1), 'Pierre', .06, ton=.8); halle(F, w-.4, d, 3.2, 3.6, 'bardeau', 4)
     with F.dans(F.face('v', w-.4, d-.7)): planches(F, w-1, 0, 3.1)
+    if 'scierie' in SALLES: F.I = Forme(b['nom']+' - interieur'); F.I.peint = True; b.update(wi=w-.8, di=d-.8, H=3.2, rise=3.6, cc=None); return F
     F.bloc((-1.5, -.4, .75), (5.4, 1, .16), 'Bois', .03); [F.bloc((x, -.4, .35), (.25, .9, .7), 'Bois') for x in (-3.8, -1.5, .8)]; F.rond((-3.2, -.4, 1.05), (.6, -.4, 1.05), .32, n=9, mat='Bois clair'); F.rond((-1.2, -.46, 1.1), (-1.2, -.34, 1.1), .62, n=18, mat='Metal')
     for i in range(6): F.bloc((3.6, -1.9+(i % 2)*.1, .1+i*.14), (3, 1.1, .1), 'Bois clair', .015, ton=F.ton(.85, 1.15))
     for i, (x, z) in enumerate(((-4, .3), (-3.35, .3), (-2.7, .3), (-3.7, .85), (-3.05, .85))): F.rond((x, -d/2-2.6, z), (x, -d/2-.3, z), .31, n=9, mat='Bois clair', ton=F.ton(.7, 1))
