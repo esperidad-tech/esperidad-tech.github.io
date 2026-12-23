@@ -1,7 +1,7 @@
 """Un héros (1,76 m, 68 cm de large) suit chaque couloir du donjon, le long escalier et la galerie."""
 import bpy, json, math
 from mathutils import Vector
-bpy.ops.wm.open_mainfile(filepath='/home/claude/village3d/sortie/Brumeval donjon.blend'); sc = bpy.context.scene; dg = bpy.context.evaluated_depsgraph_get(); CH = json.load(open('/home/claude/village3d/sortie/chemins-donjon.json')); portes = {o.name for o in bpy.data.collections['13 Portes et grilles'].objects}
+bpy.ops.wm.open_mainfile(filepath='/home/claude/village3d/sortie/Brumeval donjon.blend'); sc = bpy.context.scene; dg = bpy.context.evaluated_depsgraph_get(); CH = json.load(open('/home/claude/village3d/sortie/chemins-donjon.json')); portes = {o.name for o in bpy.data.collections['13 Portes et grilles'].objects} | {'La crypte - rayons de lune'}
 def ray(o, d, l):
     r = sc.ray_cast(dg, o, d, distance=l)
     while r[0] and r[4].name in portes: o = r[1]+d*.01; r = sc.ray_cast(dg, o, d, distance=l)

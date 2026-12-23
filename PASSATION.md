@@ -2,7 +2,7 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
-**23 décembre, après-midi — LES INTÉRIEURS DU VILLAGE 3D SONT REFAITS UN PAR UN (go de Romain, 16 h 40 : la maison d'Iris est l'exemple pour toutes). Lire `jeu/village-3d/REGLES-INTERIEURS.md` puis `LISEZ-MOI.md`. Faits : Iris, forge, taverne et étage de Margot, Sage, mairie. À venir : la crypte, l'atelier de Mélusine, puis les autres ; ensuite relancer `build.py`. Bible § 18.54.**
+**23 décembre, après-midi — LES INTÉRIEURS DU VILLAGE 3D SONT REFAITS UN PAR UN (go de Romain, 16 h 40 : la maison d'Iris est l'exemple pour toutes). Lire `jeu/village-3d/REGLES-INTERIEURS.md` puis `LISEZ-MOI.md`. Faits : Iris, forge, taverne et étage de Margot, Sage, mairie, Mélusine (atelier et étage), et la crypte (déjà remise dans « Brumeval donjon.blend » par `souterrain.py`). À venir : les autres maisons, une par une (une trentaine) ; ensuite relancer `build.py`. Bible § 18.54.**
 
 **23 décembre — LE VILLAGE DE BRUMEVAL EN 3D (DEHORS, DEDANS, ET LE DONJON JUSTE DESSOUS), CONSTRUIT DANS BLENDER POUR UNREAL (go de Romain, 22 décembre, 22 h 20 puis 23 h 44) ; FICHIERS ENVOYÉS — RIEN DANS LE JEU. Détail : `jeu/village-3d/LISEZ-MOI.md` (à lire en premier) ; décisions de Romain : `claude/village-3d-batiments.md` ; Bible § 18.53.**
 - **Fait (`jeu/village-3d/`)** : `plan.js` (le plan qui fait foi), `build.py` (village, 3 min), `souterrain.py` (puits, crypte, galerie, donjon d'après `jeu/donjon/carte.js`, 25 s), `animaux.py`. Les gros fichiers Blender ne sont pas sur GitHub : les refaire avec les scripts, à copier dans `/home/claude/village3d/`.

@@ -9,7 +9,7 @@ def lin(h):
     return tuple(o)
 #          dessin, rugosité, métal, relief, taille d'une répétition (m)
 SURF = {'Bois peint':('bois', .52, 0, .55, (.62, 1.7)), 'Pierre peinte':('pierre', .85, 0, .8, (1.1, 1.1)), 'Enduit':('enduit', .93, 0, .5, (1.9, 1.9)), 'Cuir':('cuir', .55, 0, .5, (.5, .5)), 'Tissu peint':('tissu', .95, 0, .35, (.22, .22)),
- 'Osier':('osier', .72, 0, 1.0, (.22, .22)), 'Metal peint':('metal', .42, .7, .4, (.45, .45)), 'Papier':('papier', .9, 0, .15, (.7, .7)), 'Mat':(None, .85, 0, 0, (1, 1)), 'Email':(None, .2, 0, 0, (1, 1)), 'Cire':(None, .45, 0, 0, (1, 1)), 'Verre':(None, .06, 0, 0, (1, 1)), 'Feu':(None, 1, 0, 0, (1, 1)), 'Liquide':(None, .05, 0, 0, (1, 1))}
+ 'Osier':('osier', .72, 0, 1.0, (.22, .22)), 'Metal peint':('metal', .42, .7, .4, (.45, .45)), 'Papier':('papier', .9, 0, .15, (.7, .7)), 'Mat':(None, .85, 0, 0, (1, 1)), 'Email':(None, .2, 0, 0, (1, 1)), 'Cire':(None, .45, 0, 0, (1, 1)), 'Verre':(None, .06, 0, 0, (1, 1)), 'Feu':(None, 1, 0, 0, (1, 1)), 'Liquide':(None, .05, 0, 0, (1, 1)), 'Miroir':(None, .03, 1, 0, (1, 1))}
 DEUX_FACES = {'Tissu peint', 'Mat', 'Papier', 'Cuir'}
 def bruit(g, ax, ay, p=1.0):
     """un bruit qui se répète sans couture ; ax, ay = combien de détails dans chaque sens"""
@@ -51,6 +51,8 @@ def matiere(n):
         r = t.nodes.new('ShaderNodeTexImage'); r.image = image(d+' relief'); nm = t.nodes.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = re; t.links.new(r.outputs['Color'], nm.inputs['Color']); t.links.new(nm.outputs['Normal'], b.inputs['Normal'])
     t.links.new(s, b.inputs['Base Color']); b.inputs['Roughness'].default_value = ru; b.inputs['Metallic'].default_value = me; m.use_backface_culling = n not in DEUX_FACES
     if n == 'Feu': [t.links.remove(l) for l in list(b.inputs['Base Color'].links)]; b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Specular IOR Level'].default_value = 0; t.links.new(s, b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .62
+    if n == 'Luit bleu': b.inputs['Base Color'].default_value = (0, 0, 0, 1); [t.links.remove(l) for l in list(b.inputs['Base Color'].links)]; t.links.new(s, b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 2.4
+    if n == 'Rayon': [t.links.remove(l) for l in list(b.inputs['Base Color'].links)]; b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Specular IOR Level'].default_value = 0; t.links.new(s, b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .5; b.inputs['Alpha'].default_value = .02; m.use_backface_culling = False
     if n == 'Cire': b.inputs['Subsurface Weight'].default_value = .25; b.inputs['Subsurface Radius'].default_value = (.03, .012, .005)
     if n == 'Verre': b.inputs['Alpha'].default_value = .2; b.inputs['Specular IOR Level'].default_value = .9
     m.diffuse_color = (.5, .4, .3, 1); return m

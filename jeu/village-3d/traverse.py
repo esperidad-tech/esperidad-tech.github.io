@@ -11,6 +11,7 @@ def dedans(b, p):
     return n >= 5
 ENCASTRE = ({'tablette', '#pierres du mur'}, {'tablette', '#poteau'}, {'sabots', 'banc'}, {'chaise du Sage', 'cape'}, {'rambarde fleurie', '#reste'}, {'serpentin', 'col de cygne'}, {'#hotte', 'col de cygne'})
 TAPIS = ('tapis', 'peau', 'grand_ours', 'drap_tache', '#plinthe', '#peinture', '#boiserie', '#pan de bois')
+SCELLE = {'ex-voto', 'niche des anciens', 'banc de pierre', 'pont de pierre', 'statue', 'mousse', 'croix', 'cierge', 'coulures', 'bassin', 'fougere', 'toile', 'barreaux'}      # la pierre prise dans la pierre, la mousse, la cire
 def traverse(o, objs, murs=None, seuil=.012, montre=40):
     me = o.data; V = [v.co.copy() for v in me.vertices]; P = [tuple(p.vertices) for p in me.polygons]; T = []; pris = bytearray(len(P))
     def lot(nom, V, f):
@@ -37,6 +38,7 @@ def traverse(o, objs, murs=None, seuil=.012, montre=40):
                     if p and dist > d and dist < .5 and dedans(Y[1], X[4][j]): d, ou = dist, X[4][j]
             # deux choses fines qui se croisent sans qu'aucun sommet ne soit dedans
             if d < seuil and len(q) > 14 and d > .006: d = seuil
+            if '#murs' in (A[0], B[0]) and {A[0], B[0]} & SCELLE: continue
             if {A[0], B[0]} in CONTENU or {A[0], B[0]} in ENCASTRE or A[0].startswith(TAPIS) or B[0].startswith(TAPIS): continue
             if d >= (.05 if A[0].startswith(VEGE) or B[0].startswith(VEGE) else seuil): L.append((d, A[0], B[0], ou))
     L.sort(key=lambda t: -t[0]); print('traversées :', len(L), 'sur', len(T), 'objets')

@@ -6,7 +6,7 @@ Tout est fabriqué par des scripts Python avec Blender 5.3 (module `bpy`), à pa
 
 ## Les fichiers fabriqués (dossier `sortie/`)
 - **Brumeval village.blend** : le village entier, dehors et dedans, le terrain, la forêt.
-- **Brumeval donjon.blend** : le vieux puits, la crypte sous l'église, la longue galerie, l'escalier et les 18 salles du donjon de l'enquête 3 avec leurs couloirs. **Mêmes coordonnées que le village** : les deux fichiers se superposent exactement.
+- **Brumeval donjon.blend** (47 Mo depuis la nouvelle crypte) : le vieux puits, la crypte sous l'église, la longue galerie, l'escalier et les 18 salles du donjon de l'enquête 3 avec leurs couloirs. **Mêmes coordonnées que le village** : les deux fichiers se superposent exactement.
 - **Brumeval animaux.blend / .glb** : 19 animaux avec leur squelette et trois animations chacun (repos, marche, mange).
 - **Brumeval herbes (positions).csv** : où va chaque brin d'herbe, fougère, arbuste (en cm, sens Unreal). `unreal_semer_herbes.py` les sème dans Unreal (jamais essayé dans Unreal).
 
@@ -40,6 +40,9 @@ Images : `rendre.py 1280 720 24 "Heros place"…`, `vues.py plan|oeil …` (int�
 | `deco.py` | la déco : le `Pinceau` (peindre sur un mur, une poutre, un meuble), les motifs, tapis, peaux, guirlandes, balais, bocaux vides, l'arbre de fer |
 | `salles.py` | le moteur : sols, murs de couleur, plinthes, poutres, étagères, tables mises, contrôle des places |
 | `salle_<maison>.py`, `chambre_iris.py` | une maison par fichier |
+| `pierres.py` | la grosse pierre ronde taillée à la main : murs par assises, arcs, voûtes à nervures, dalles, rigole, vieil enduit (crypte ; à réutiliser pour tout le dessous) |
+| `crypte.py`, `atelier_crypte.py` | la crypte, composée à la main ; `atelier_crypte.py` la construit et la regarde seule. `souterrain.py` l'appelle : elle est déjà dans « Brumeval donjon.blend » |
+| `mobilier_couture.py` | tout ce qu'il y a chez Mélusine (étoffes, outils, métiers, mannequins, costumes, dragon) |
 | `atelier.py` | construire et regarder UNE maison : `python3 atelier.py herboristerie "a@x,y,z,cap,pente,focale"` ; affiche les places qui se gênent et les objets qui se traversent (`traverse.py`) |
 | `planche_deco.py` | regarder les objets de déco seuls |
 
@@ -51,7 +54,7 @@ Une maison refaite s'ajoute à `SALLES` dans `batiments.py`. `build.py` n'a pas 
 - **Les bords arrondis** viennent des « normales » enregistrées dans les objets (fonction `arrondir` de `formes.py`). À l'import dans Unreal, choisir « Import Normals » (garder les normales du fichier), sinon toutes les arêtes redeviennent dures.
 - **Les feuilles des arbres, buissons et sapins** n'ont qu'une face : cocher « Two Sided » sur les matières Feuillage, Sapin, Automne et Herbe.
 - Les couleurs sont dans la couche de couleurs « Col » (à multiplier par la couleur de la matière). Peu de matières, à remplacer par de vraies textures dans Unreal : le bois, la pierre, le torchis, la chaume, les tuiles.
-- Collections à ne pas exporter : « 07 Reperes », « 15 Reperes ».
+- Collections à ne pas exporter : « 07 Reperes », « 15 Reperes » (dont « La crypte - rayons de lune », un faux rayon fait pour les images : dans Unreal, mettre une vraie lumière volumétrique à la place).
 - Les semis d'herbe sont des copies faites par des nœuds Blender : l'export glb/fbx ne les emporte pas, d'où le fichier de positions. Les modèles sont dans « 08 Modeles a semer ».
 - Rien n'a encore été essayé dans Unreal ni sur une tablette.
 

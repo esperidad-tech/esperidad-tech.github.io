@@ -198,10 +198,10 @@ class Forme:
         arrondir(me)
         ca = me.color_attributes.new(name='Col', type='BYTE_COLOR', domain='CORNER'); uv = me.uv_layers.new(name='UV')
         for p, f in zip(me.polygons, s.f):
-            t = f[2]; t = (t, t, t) if isinstance(t, (int, float)) else t; pm = s.mats[f[1]]
+            t = f[2]; t = (t, t, t) if isinstance(t, (int, float)) else t; pm = s.mats[f[1]]; tv = dict(zip(f[0], t)) if isinstance(t, list) else None        # une couleur par coin : des dégradés doux
             if pm in peinture.SURF:
                 tu = peinture.SURF[pm][4]; w = f[4] if len(f) > 4 and f[4] else [(0, 0)]*p.loop_total; k = dict(zip(f[0], w))
-                for l in p.loop_indices: ca.data[l].color = (min(1, t[0]), min(1, t[1]), min(1, t[2]), 1); q = k[me.loops[l].vertex_index]; uv.data[l].uv = (q[0]/tu[0], q[1]/tu[1])
+                for l in p.loop_indices: t = tv[me.loops[l].vertex_index] if tv else t; ca.data[l].color = (min(1, t[0]), min(1, t[1]), min(1, t[2]), 1); q = k[me.loops[l].vertex_index]; uv.data[l].uv = (q[0]/tu[0], q[1]/tu[1])
                 continue
             n = p.normal; a = max(range(3), key=lambda i: abs(n[i]))
             for l in p.loop_indices:

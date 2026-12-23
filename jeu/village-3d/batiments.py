@@ -5,8 +5,8 @@ from formes import Forme
 T, R = Matrix.Translation, Matrix.Rotation
 
 EP = .3      # épaisseur des murs
-SALLES = ('taverne', 'herboristerie', 'forge', 'sage', 'mairie')      # les maisons dont les pièces sont composées à la main (salles.py)
-PLAFONNE = ('herboristerie', 'sage', 'taverne', 'mairie')       # l'étage a son propre plafond peint
+SALLES = ('taverne', 'herboristerie', 'forge', 'sage', 'mairie', 'couture')      # les maisons dont les pièces sont composées à la main (salles.py)
+PLAFONNE = ('herboristerie', 'sage', 'taverne', 'mairie', 'couture')       # l'étage a son propre plafond peint
 def places(t, l, autres, L):
     """de quel côté d'une fenêtre un volet ouvert tient sans toucher la porte, la fenêtre d'à côté ou le coin"""
     o = []
@@ -296,7 +296,7 @@ def forge(b):
         tonneau(F, 2.7, -.6, g); [F.poutre((-3.75+i*.18, -.5, g), (-3.65+i*.14, -.12, g+1.5), .06, .06, 'Metal' if i % 2 else 'Bois', .01) for i in range(4)]
     return F
 def couture(b):
-    F = maison(b, etage=True, volets='Volet rouge', porte=1.3, chem=-2, fen=[-1.4], lum=(0,)); enseigne(F, b, -.1, 2.15, 'aiguille'); return F
+    F = maison(b, etage=True, volets='Volet rouge', porte=1.3, chem=-2, fen=[-1.4], lum=()); enseigne(F, b, -.1, 2.15, 'aiguille'); return F
 def potier(b):
     F = maison(b, bas='Pierre', toit='tuile', H=3.25, porte=-1.4, chem=None, volets='Volet vert', fen=[1.4], pente=.52); enseigne(F, b, 2.9, 1.98, 'pot'); g = -b['bas']
     F.tour([(1.35, -1.2), (1.45, .6), (1.3, 1.8), (.75, 2.9), (.42, 3.6), (.5, 4.3)], 12, 'Tuile', (b['w']*.18, b['d']/2+1.95, .2), ton=[F.ton(.72, 1) for _ in range(62)])
