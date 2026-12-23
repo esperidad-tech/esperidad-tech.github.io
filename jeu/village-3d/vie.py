@@ -157,7 +157,19 @@ class Vie(Salle):
                     k += 1; break
                 t += .13
         return n
+    def montee(s):
+        """le mur de l'escalier : des cadres, des assiettes et des fleurs qui montent avec les marches, et des crochets dessous"""
+        b = s.b; ex = b.get('ex')
+        if not ex or 'tage' in s.P.nom or getattr(s, 'monte_fait', 0): return
+        s.monte_fait = 1; r = s.r; x0, x1 = ex*(s.w/2-b['el']), ex*(s.w/2-b['pal']); z_ = lambda x: b['H']*(x-x0)/(x1-x0); k = r.randint(0, 5); n = int(abs(x1-x0)/.4)
+        for i in range(n+1):
+            x = x0+(x1-x0)*(i+.35)/n
+            if abs(x) > s.X-.3: continue
+            z = z_(x)+1.42+u(s.I, .06); f, *a = ((cadre_u, r.uniform(.24, .32), r.uniform(.24, .32)), (assiette_u, r.uniform(.105, .14)), (cadre_u, r.uniform(.2, .26), r.uniform(.26, .34)), (fleurs_u,), (assiette_u, r.uniform(.09, .12)))[k % 5]; k += 1
+            if z+.2 < s.H-.4: mural(s, 'v', x, z, f, *a, y=-.03, rz=u(s.I, .03))
+            if z_(x)-.42 > 1.05: f, bas, *a = ((crochet_u, .3), (cadre_u, .6, .28, .24), (crochet_u, .3), (assiette_u, .5, .12))[k % 4]; mural(s, 'v', x, z_(x)-bas, f, *a, y=-.03, rz=u(s.I, .03))
     def fini(s):
+        s.montee()
         if s.P.passe(Point(99, 99).buffer(.1), 0, 1): return
         from shapely.ops import unary_union
         lib = s.P.c.buffer(-.33).difference(unary_union([o[0].buffer(.33) for o in s.P.b if o[1] < 1.75 and o[2] > .3])); G = sorted(getattr(lib, 'geoms', [lib]), key=lambda g: -g.area)
@@ -316,6 +328,12 @@ def tapis_u(I, l=1.0, L=1.6, cols=('rouge_', 'creme', 'embleu', 'souci')):
 def cadre_u(I, l=.36, h=.3): O.cadre(I, l*I.r.uniform(.8, 1.2), h*I.r.uniform(.8, 1.2), I.r.choice(('paysage', 'bete', 'portrait')) if False else I.r.choice(('paysage', 'portrait')))
 def menage_u(S, nom, t):
     """le coin du ménage : le seau et ses balais, tous différents"""
+    def va(a, q):
+        x, y, an = S.pos(a, q, .35); z = S.P.emprise(T((x, y, 0)) @ R(math.radians(an), 4, 'Z'), -.21, .21, -.21, .21); return S.libre_mur(a, q, .42, 0, 1.5, .01) and S.P.libre(z, .02, 1.5, .01) and not any(o.intersects(z) for o in S.P.zones) and S.P.passe(z, 0, 1.5)
+    if nom in 'avgd' and not va(nom, t):          # la place est prise : on cherche la plus proche
+        C_ = [(a, q*.13) for a in S.noms if a in 'avgd' for q in range(-40, 41) if va(a, q*.13)]; x0, y0, _ = S.pos(nom, t); C_.sort(key=lambda c: math.dist(S.pos(*c)[:2], (x0, y0)))
+        if not C_: return
+        nom, t = C_[0]
     n = S.r.randint(3, 6); S.contre(nom, t, D.balais, .4, .4, 1.5, S.r.uniform(.145, .175), S.r.uniform(.28, .36), n, centre=True, n='seau a balais', jeu=.15)
 @encore
 def planche_pleine(I, l=.8, p=.2, fams=('gres', 'livres', 'boites'), c=None):

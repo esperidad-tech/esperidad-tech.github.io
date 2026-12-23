@@ -276,7 +276,7 @@ def tablee(S, x, y, a, l, p, sieges, rond=False, ecart=.27):
         if rang == '-': continue
         n = len(rang)
         for i, k in enumerate(rang):
-            X = 0 if n == 1 else (i-(n-1)/2)*(l*.8/max(1, n-1) if n > 1 else 0)*(1 if not rond else .55); dd = {'c':.235, 't':.235, 'B':.27}[k]; Y = cote*(p/2+dd+u(I, .03)); v = M @ Vector((X, Y, 0))
+            X = 0 if n == 1 else (i-(n-1)/2)*(l*.8/max(1, n-1) if n > 1 else 0)*(1 if not rond else .55); dd = {'c':.265, 't':.235, 'B':.27}[k]; Y = cote*(p/2+dd+u(I, .03)); v = M @ Vector((X, Y, 0))
             if k == 'c': S.sol(O.chaise_u, x+v.x, y+v.y, a+(180 if cote > 0 else 0)+180+u(I, 9), .42, .42, .95, nom='chaise')
             if k == 't': S.sol(O.tabouret_u, x+v.x, y+v.y, a+u(I, 40), .32, .32, .46, nom='tabouret')
             if k == 'B': S.sol(O.banc_u, x+v.x, y+v.y, a, l*.92, .3, .46, l*.92, nom='banc'); pl += [(q*l*.24, cote*(p/2-.17), 0 if cote < 0 else math.pi) for q in (-1, 1)]

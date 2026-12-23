@@ -23,7 +23,7 @@ def maison(b, *, H=2.95, etage=False, H2=2.55, pente=.6, toit='chaume', bas='Tor
     F = forme or Forme(b['nom']); G = F.G = getattr(F, 'G', None) or Forme(b['nom']+' - toit'); I = F.I = getattr(F, 'I', None) or Forme(b['nom']+' - interieur'); G.T = F.T.copy(); I.T = F.T.copy(); salle = b['id'] in SALLES; I.peint = salle
     w, d = b['w'], b['d']; sg, sd = b['colle_g'], b['colle_d']; vis = 'av'+('' if sg else 'g')+('' if sd else 'd'); s = .5; ws = w-.02
     top = H+(H2 if etage else 0); ds = d+(saillie*2 if etage else 0); rise = ds*pente; A = F.face; cc = None if chem is None else ('d' if chem > 0 else 'g')
-    if cc and {'g':sg, 'd':sd}[cc] is False and {'g':sd, 'd':sg}[cc]: cc = 'd' if cc == 'g' else 'g'      # la cheminée s'adosse au mur partagé
+    if cc and not salle and {'g':sg, 'd':sd}[cc] is False and {'g':sd, 'd':sg}[cc]: cc = 'd' if cc == 'g' else 'g'      # la cheminée s'adosse au mur partagé
     O, U = {c:[] for c in 'avgd'}, {c:[] for c in 'avgd'}; esc = etage and escalier; el = 4.6; pal = .95; ex = 1 if cc == 'g' else -1      # l'escalier monte le long du mur du fond, loin de la cheminée
     if fen is None: n = max(2, round((w-.6)/1.9)); fen = [x for x in [-w/2+(i+.5)*w/n for i in range(n)] if porte is None or abs(x-porte) > 1.25]
     W = lambda x: (x, 1.05, .85, 1.0)
