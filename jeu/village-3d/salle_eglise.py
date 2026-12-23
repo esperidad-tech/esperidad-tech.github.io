@@ -62,7 +62,7 @@ def voute(S, lx, ly, H, w=10, rise=4.5):
             for j in range(m):
                 y = -ly/2
                 while y < ly/2-.02:
-                    l = min(I.r.uniform(1.6, 3.4), ly/2-y); a, b = j/m+.004, (j+1)/m-.004; P_ = [(x0+(x1-x0)*t, yy, z0+(z1-z0)*t) for yy, t in ((y+.004, a), (y+l-.004, a), (y+l-.004, b), (y+.004, b))]; I.ajoute(P_, [[0, 1, 2, 3], [3, 2, 1, 0]], B, nu(I, CREE if vert else mel(NUIE, '#3f4f8a', .5+.4*ns(y*.3, x0+j)), .9, 1.1)); y += l
+                    l = min(I.r.uniform(1.6, 3.4), ly/2-y); a, b = j/m+.004, (j+1)/m-.004; P_ = [(x0+(x1-x0)*t, yy, z0+(z1-z0)*t) for yy, t in ((y+.004, a), (y+l-.004, a), (y+l-.004, b), (y+.004, b))]; I.ajoute(P_, [[0, 1, 2, 3]], B, nu(I, CREE if vert else mel(NUIE, '#3f4f8a', .5+.4*ns(y*.3, x0+j)), .9, 1.1)); y += l
         for i in range(230):
             q = I.r.choice((1, 2, 2, 3, 3)) if False else (1, 3, 2)[i % 3]; (x0, z0), (x1, z1) = prof[q], prof[q+1]; t, y = I.r.uniform(.05, .95), I.r.uniform(-ly/2+.2, ly/2-.2); an = math.atan2(z1-z0, x1-x0)
             with I.dans(T((x0+(x1-x0)*t, y, z0+(z1-z0)*t)) @ R(-an, 4, 'Y') @ R(math.pi/2, 4, 'X')): V_.pose_dessin(I, D.etoile(I.r.uniform(.035, .11), (ORE, ORE, CREE)[i % 3], (5, 8, 6)[i % 3], .42, I.r.random()*6), -.014)
@@ -138,6 +138,7 @@ def grande_cloche(I, k=1.0, c='laiton', cc=BOR):
 def plancher_c(I, ti, z, c):
     """un plancher de clocher : ses planches dessus, ses solives peintes dessous, sa trappe dans le coin"""
     with I.obj('#plancher du clocher'):
+        [I.bloc(((x0+x1)/2, (y0+y1)/2, z-.075), (x1-x0, y1-y0, .02), B, .001, ton=nu(I, '#3a2a20')) for x0, x1, y0, y1 in ((-ti/2, ti/2, -ti/2, ti/2-1.3), (-ti/2+1.16, ti/2, ti/2-1.3, ti/2))]      # rien ne se voit entre les planches
         y = -ti/2
         while y < ti/2-.01: h_ = min(I.r.uniform(.17, .28), ti/2-y); h_ = ti/2-y if ti/2-y-h_ < .09 else h_; a = -ti/2+(1.15 if y+h_ > ti/2-1.28 else 0); I.bloc(((a+ti/2)/2, y+h_/2, z-.03), (ti/2-a, h_-.004, .06), B, .008, ton=nu(I, '#94705a', .8, 1.12)); y += h_
         [O.poutre_tordue(I, (-ti/2, yy, z-.15), (ti/2, yy, z-.15), .15, .17, q, .6) for yy, q in ((-1.7, '#6a4630'), (-.95, c), (-.2, '#6a4630'), (.6, c))]; O.poutre_tordue(I, (-ti/2+1.2, .75, z-.15), (-ti/2+1.2, ti/2, z-.15), .12, .15, '#6a4630', .5); O.poutre_tordue(I, (.6, .6, z-.15), (.6, ti/2, z-.15), .12, .15, '#6a4630', .5)

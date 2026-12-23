@@ -13,7 +13,7 @@ def salle(b, I):
         n = 60; nz = 7
         for i in range(n):
             for j in range(nz): a = i/n*tau; z = .62+.13*j+u(I, .006); I.bloc((math.cos(a)*r0, math.sin(a)*r0, z), (.03, tau*r0/n*.9, .118), EM, .008, (0, 0, a), ton=nu(I, EC[(1 if (i+j) % 3 else 0) if j not in (0, nz-1) else 5 if (i+j) % 2 else 3], .85, 1.12))
-        for k in range(9): a = k/9*tau+.35; V_.pose_dessin(I, D.tr(poisson_m(.24+.03*(k % 3), EC[(2, 3, 5, 6)[k % 4]], EC[(3, 2, 0, 5)[k % 4]]), 0, .08*math.sin(k*2), 0, 1, 1 if k % 2 else -1), 0, T((math.cos(a)*(r0+.03), math.sin(a)*(r0+.03), 1.02)) @ R(a+math.pi/2, 4, 'Z'), .002)
+        for k in range(17): a = k/17*tau+.2; V_.pose_dessin(I, D.tr(poisson_m(.2+.045*(k % 3), EC[(2, 3, 5, 6)[k % 4]], EC[(3, 2, 0, 5)[k % 4]]), 0, .17*math.sin(k*2.3), .12*math.sin(k), 1, 1 if k % 2 else -1), 0, T((math.cos(a)*(r0+.03), math.sin(a)*(r0+.03), 1.02)) @ R(a+math.pi/2, 4, 'Z'), .002)
     with I.dans(T((0, -r0-.2, .05))), I.obj('grenouille fontaine'): grenouille_g(I)
     with I.obj('grenouille fontaine'): [I.bloc((math.cos(a)*.62, -3.35+math.sin(a)*.5, .1), (.26, .16, .34), P, .03, (0, 0, a+math.pi/2), ton=nu(I, 'pierre')) for a in [i/12*tau for i in range(12)]]; I.tour([(.56, .16), (.003, .165)], 22, LI, (0, -3.35, 0), ton=C['#7fb0bd'])
     with I.obj('autour de la citerne'): [pose(I, f, x, y, z, *k, rz=q) for f, x, y, z, q, *k in ((O.seau, 1.0, -3.0, 0, .3, .15, .28, True), (O.seau, 1.35, -2.75, 0, 0, .13, .24, False), (M2.arrosoir, -1.05, -3.05, 0, .8), (grand_pot, -1.5, -2.55, 0, 0, 0), (grand_pot, 1.85, -2.2, 0, 0, 1), (O.echelle if False else grand_pot, -2.1, -2.0, 0, 0, 2))]

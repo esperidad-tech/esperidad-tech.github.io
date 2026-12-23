@@ -75,6 +75,8 @@ def salle(b, I):
     S.sol(balance_halle, -.35, -.35, 20, .62, .62, 1.3, nom='balance du marche'); [S.sol(O.tonneau, x, y, 0, .52, .52, .7, .23, .6, c, nom='tonneau') for x, y, c in ((-5.75, 2.9, 'chene'), (-5.25, 3.25, 'clair'), (5.75, 3.35, 'rouge'))]; [S.sol(cagette_sol, x, y, a, .62, .45, .5, q, nom='cagettes') for x, y, a, q in ((-3.1, -1.9 if False else -.55, 10, 'pommes'), (2.95, -.75, -12, 'oranges'), (-5.7, -1.35, 0, 'prunes'), (5.75, -1.35, 0, 'poires'), (2.9, 1.5, 15, 'champignons'))]; [S.sol(O.banc_u, x, y, a, 1.25, .36, .5, 1.2, .45, nom='banc') for x, y, a in ((-3.3, .75, 0),)]
     for x, y, z in ((-4.4, .2, 3.05), (-1.6, .1, 3.05), (1.4, -1.6, 3.05), (1.4, 1.9, 3.05), (4.2, .3, 3.05)): S(O.lanterne, x, y, z, 0, .34, .1, .25); S.lum.append(((x, y, z-.72), 22, W_))
     with I.obj('fanions'): [D.fanions(I, (-X, y0, 3.2), (X, y1, 3.2), 34, .28, (RG, JN, BL, CR, VR, VL), .19, .22) for y0, y1 in ((-1.5, -1.2), (1.3, 1.0))]; D.guirlande(I, (-X, 0, 3.12), (X, 0, 3.12), .3)
+    from salle_moulin import sac, sac_ouvert; from salle_tim import tresors
+    S.milieu([(pyramide, 1.25, 1.0, 1.3), (sacs_epices, 1.3, .6, .6), (O.tonneau, .52, .52, .7, .23, .6, 'miel'), (plante_u, .5, .5, 1.3, RG), (sac, .5, .45, .7, 1, .6), (cagette_sol, .62, .45, .4, 'tomates'), (cagette_sol, .62, .45, .4, 'oeufs'), (panier_plein_h, .55, .55, .5), (O.banc_u, 1.25, .4, .5, 1.2, .45), (brouette_h, 1.3, .65, .75), (plante_u, .5, .5, 1.3), (cagette_sol, .62, .45, .4, 'patates'), (sac_ouvert, .48, .48, .5, 0, '#c9a36a')], .34)
     S.pend([(panier_pendu, .5, .19, .17), (O.bouquet_pendu, .42, 'lavande', .36), (ailh, .55), (panier_pendu, .5, .16, .14), (O.bouquet_pendu, .42, 'thym', .36), (jambh, .6)], 16, 3.1, .5, 2.25)
     for i, (x, y, k) in enumerate(((-3.6, -.4, 0), (3.4, .1, 2), (0.1, 1.5, 1))): S(cerf_volant, x, y, 3.35+.5*(i % 2), 30*i, .8, k)
     with I.obj('feuilles et paille'): [I.tube([(x, y, .072), (x+u(I, .1), y+u(I, .1), .076)], .0035, B, nu(I, '#dcb458', .75, 1.1), 4) for x, y in [(u(I, X-.2), u(I, Y-.2)) for _ in range(130)]]
@@ -84,3 +86,15 @@ def jambh(I): I.tube([(0, 0, 0), (0, 0, -.2)], .005, TI, nu(I, 'lin_'), 4); I.tu
 def cagette_sol(I, q='pommes'): pose(I, cagette, 0, 0, 0, .58, .4, q, 'chene'); pose(I, cagette, .02, .01, .16, .58, .4, q, 'miel', rz=.06)
 def e_miel(I): 
     etal(I, 1.6, .75, '#d9a03a', CR); [I.tour([(.05, 0), (.055, .02), (.055, .1), (.045, .12)], 14, VE, (-.62+.16*i, -.18+.05*(i % 2), .86), ton=nu(I, 'ambre')) or I.tour([(.052, .12), (.055, .135), (.003, .15)], 14, TI, (-.62+.16*i, -.18+.05*(i % 2), .86), ton=nu(I, (RG, CR, VR)[i % 3])) for i in range(9)]; [pose(I, O.bougie, -.6+.17*i, .2, 1.03, .1+.03*(i % 3), .022) for i in range(5)]; I.tour([(.12, 0), (.15, .06), (.15, .12), (.12, .2), (.06, .26), (.003, .28)], 18, B, (.5, .2, 1.03), ton=nu(I, 'jaune')); [I.tube([(.5+math.cos(a)*q, .2+math.sin(a)*q, 1.03+z) for a in [i/18*tau for i in range(18)]], .014, B, nu(I, 'jaune', .8, .95), 5, 0, True) for q, z in ((.14, .03), (.155, .09), (.14, .16), (.09, .23))]
+def pyramide(I):
+    """la pyramide du jour : des cageots en escalier, le plus beau tout en haut"""
+    [I.bloc((0, 0, z), (l, p, .26), B, .015, ton=nu(I, c)) for z, l, p, c in ((.13, 1.2, .95, 'chene'), (.39, .82, .64, 'miel'), (.65, .44, .34, 'chene'))]; [pose(I, cagette, x, y, .26, .36, .15, q) for x, y, q in ((-.4, -.4, 'pommes'), (0, -.4, 'poires'), (.4, -.4, 'oranges'), (-.4, .4, 'prunes'), (0, .4, 'tomates'), (.4, .4, 'oignons'))]; [pose(I, f, x, y, .52, *k) for f, x, y, *k in ((chou, -.3, 0, .1), (chou, .31, 0, .1, '#8a5a86'), (aubergine_c, -.12, -.25), (aubergine_c, .14, -.25))]; pose(I, citrouille, 0, 0, .78, .17)
+def aubergine_c(I):
+    with I.dans(T((-.12, 0, .06)) @ R(math.pi/2, 4, 'Y')): aubergine(I, .24, .05)
+def sacs_epices(I):
+    """les épices et les graines, en sacs ouverts, une montagne de couleur dans chacun"""
+    for i, c in enumerate(('#d9952f', '#a8432f', '#8f9f4a', '#e3cf9a', '#6a4430')): x, y = -.48+.24*i, .1*(-1)**i; r = .125; I.nappe(lambda a, b: (x+math.cos(b*tau)*r*(.92+.2*math.sin(a*2.4)), y+math.sin(b*tau)*r*(.92+.2*math.sin(a*2.4)), .34*a), 8, 18, TI, nu(I, '#cdb48c')); I.tube([(x+math.cos(a)*r*1.1, y+math.sin(a)*r*1.1, .34) for a in [q/18*tau for q in range(18)]], .022, TI, nu(I, '#cdb48c'), 7, 0, True); I.tour([(r*1.05, .32), (r*.5, .43), (.003, .48)], 16, MA, (x, y, 0), ton=nu(I, c)); pose(I, ardoise_prix, x, y, .4, i)
+def panier_plein_h(I): O.panier(I, .22, .24, True, 'miel'); [pose(I, miche_u, math.cos(i*2.1)*.09, math.sin(i*2.1)*.09, .2+.04*(i//3), .085, i, rz=i) for i in range(5)]
+def brouette_h(I):
+    from salle_grange import brouette
+    brouette(I)
