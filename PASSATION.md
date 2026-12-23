@@ -2,6 +2,12 @@
 
 À lire en entier par la nouvelle conversation avant de toucher à quoi que ce soit.
 
+**23 décembre — LE VILLAGE DE BRUMEVAL EN 3D (DEHORS, DEDANS, ET LE DONJON JUSTE DESSOUS), CONSTRUIT DANS BLENDER POUR UNREAL (go de Romain, 22 décembre, 22 h 20 puis 23 h 44) ; FICHIERS ENVOYÉS — RIEN DANS LE JEU. Détail : `jeu/village-3d/LISEZ-MOI.md` (à lire en premier) ; décisions de Romain : `claude/village-3d-batiments.md` ; Bible § 18.53.**
+- **Fait (`jeu/village-3d/`)** : `plan.js` (le plan qui fait foi), `build.py` (village, 3 min), `souterrain.py` (puits, crypte, galerie, donjon d'après `jeu/donjon/carte.js`, 25 s), `animaux.py`. Les gros fichiers Blender ne sont pas sur GitHub : les refaire avec les scripts, à copier dans `/home/claude/village3d/`.
+- **Vérifié** : `controle.py`, `controle_donjon.py` (aucun objet qui en traverse un autre) ; `marcher.py`, `marcher_donjon.py` (portes, escaliers, passages) : les alertes restantes sont fausses, expliquées dans le LISEZ-MOI.
+- **Jamais essayé** : dans Unreal, sur une tablette, ni `unreal_semer_herbes.py`.
+- **En attente de Romain** : son avis ; quand faire les lieux secrets (cachot et laboratoire de la mairie, pièce sous la roue du moulin, tunnel du pont) ; les personnages.
+
 **12 décembre, 22 h 30 — LA VILLE D'EN BAS : RÉPARATIONS AUTOUR DE LA MAISON RONDE, PLUS RIEN D'ÉTIRÉ, TOUS LES VIDES COMBLÉS DE JARDINS (Romain, 21 h 47) ; FICHIERS ENVOYÉS — RIEN DANS LE JEU. Détail : `jeu/ville-d-en-bas/LISEZ-MOI.md` (« Les réparations autour de la maison ronde… », à lire en premier).**
 - **Fait** : `build.py` : `RECUL_BANDE` revue autour de la maison ronde et du coin de la terrasse est ; `DECOR_COL_`, `DECOR_NOMS_` (dans « LE RECUL, APPLIQUÉ » : un décor que la bande étirerait est enlevé) ; les murs de soutènement de la maison ronde ne sont plus faits avec le recul ; « AUTOUR DE LA MAISON RONDE » (la bande S1, ses murs à arcades, ses jardins) ; « LES VIDES COMBLÉS » (regard d'en haut tous les 40 cm, jardins d'une couleur par coin, `vu_combat`). `ETIRES_DEBUG=1` liste ce qui s'étire.
 - **Vérifié** : `mesure_chemins.py tout` : tout passe sauf y1 → y2 ; l'image des combats : un trait fin le long du bord de la terrasse est (elle ne penche plus) — à montrer à Romain.

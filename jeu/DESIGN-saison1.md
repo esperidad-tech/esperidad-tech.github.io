@@ -2,6 +2,8 @@
 
 ## La Bible du jeu : elle fait foi
 
+> **Nouveau (23 décembre) : le village de Brumeval en 3D (§ 18.53)** — go de Romain le 22 décembre à 22 h 20 et 23 h 44 ; les 37 bâtiments dehors et dedans, le vieux puits, la crypte et le donjon de l'enquête 3, faits dans Blender pour passer dans Unreal ; sources dans `jeu/village-3d/`. Rien dans le jeu, pas essayé dans Unreal, avis de Romain pas encore connu.
+
 > **Nouveau (8 décembre, 19 h 30) : la toute fin, Raban dans vos têtes — le texte (version 3) et une maquette (§ 18.51)** — go de Romain à 18 h 53 (« commence à me faire une maquette de tout ça ») ; en ligne, page à part : https://claude.ai/artifact/7yEhHZ8Mfw8VVXYaJmwexu ; le noir, il arrive, huit questions qui révèlent (Grosbec pire qu'on ne croyait, Elyra pas si bonne, les héros qui ont aidé Grosbec, Raban dernier espoir), les villageois, le choix à quatre. Idée nouvelle de Romain : Grosbec a disparu quand les héros se réveillent. Pas encore écoutée par Romain.
 >
 > **Nouveau (8 décembre, vers 14 h 30) : la phase 2 du Pisteur, version 8 (§ 18.26, fin)** — Romain, 12 h 57 : les abris en petits triangles derrière les objets (comme derrière les cristaux de ceux de devant), bordés de feu, plus de bleu ; la lave calculée image par image ; ses dégâts : le front 30, puis des tics de 10, 120 en tout (on meurt) ; les gardes courent aux abris et s'y battent. En ligne, pas encore jouée.
@@ -10222,3 +10224,13 @@ lance tout de suite »]**
   l'autre. Les lanternes viraient de l'ambre au blanc : le texte décrit maintenant les objets qui reviennent. La transition : la vue s'agrandit
   vers l'endroit où l'on va, la suivante se fond dedans (mouvement calculé dans la maquette), 60 images/s dans Chromium. 14 images 2K sur la clé
   Google. **Avis de Romain pas encore connu ; pas essayé sur iPhone.**
+
+### 18.53 Le village de Brumeval en 3D, dehors, dedans et juste dessous (22 décembre, 21 h → 23 décembre) — CONSTRUIT DANS BLENDER, RIEN DANS LE JEU, PAS ESSAYÉ DANS UNREAL
+Détail et décisions de Romain : document du projet `claude/village-3d-batiments.md`. Sources : `jeu/village-3d/` (lire `LISEZ-MOI.md`).
+- **Où va le jeu** [Romain, 22 décembre] : le jeu lui-même passe dans Unreal, puis devient une application, « un vrai jeu professionnel ». On modélise d'abord, on allège après. Les formes dans Blender, la lumière et l'ambiance dans Unreal.
+- **Le village** [Romain] : très rustique mais pas pauvre, bien entretenu, en bois et en pierre ; un peu cartoon, 3D assumée, personnages façon Pixar ; du relief ; serré mais avec de l'exploration ; rues et places pavées ; herbe haute partout, forêt dense ; fait main, rien de bien droit, bords usés ; « du bordel » partout ; du didactique (bière, herboristerie, vieux métiers) ; des animaux.
+- **Les héros ont chacun leur maison** [Romain] : la cabane du Pisteur près des bois, la petite maison à tour du Sage, la maison ronde et originale de l'Alchimiste, la maison toute simple du Barde.
+- **Entrer dans une maison** [Romain] : pas d'écran de chargement ; le héros frappe, « toc toc toc », et l'intérieur se charge pendant ce temps.
+- **Le donjon** [Romain] : une couche juste sous le village, bien au-dessus de la ville d'Elyra ; grandes salles, grosses roches, pierres à peine taillées ; un peu mystérieux et magique, mais rustique ; pas de marbre blanc ; **rien ne laisse deviner la ville d'en dessous**.
+- **Construit** : 37 bâtiments, 49 pièces, environ 9 800 objets, 85 animaux, le grand potager, le puits, la crypte, la longue galerie et les 18 salles du donjon (le même plan que l'enquête 3 en ligne). Contrôlé par calcul : rien ne se traverse, un héros de 1,76 m passe partout.
+- **Pas encore fait** : le cachot de la mairie et le laboratoire secret, la pièce cachée sous la roue du moulin, le vieux tunnel du pont ; les personnages ; l'essai dans Unreal et sur tablette.
