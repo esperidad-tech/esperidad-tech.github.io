@@ -10,6 +10,7 @@ T, R, tau = Matrix.Translation, Matrix.Rotation, math.tau
 def ns(x, y=0, z=0): return noise.noise(Vector((x, y, z)))
 AX = {'v':0, 'a':180, 'g':90, 'd':-90}
 class Vie(Salle):
+    noms = 'vdga'
     def __init__(s, I, b, p, w=None, d=None, H=None):
         super().__init__(I, b, p); s.w, s.d, s.H = w or b['wi'], d or b['di'], H or b['H']; s.X, s.Y = s.w/2, s.d/2; s.occ = []; s.r = I.r
         for q in p.b:
@@ -34,12 +35,12 @@ class Vie(Salle):
     def place(s, cands, zs, f, w, bas, haut, *a, **k):
         """accroche au premier endroit libre parmi cands = [(mur, t)] ou, à défaut, n'importe où"""
         for z in zs:
-            for nom, t in list(cands)+[(n, q*.15) for n in 'vdga' for q in range(-26, 27)]:
+            for nom, t in list(cands)+[(n, q*.15) for n in s.noms for q in range(-26, 27)]:
                 if s.libre_mur(nom, t, w, z-bas, z+haut, .02): s.acc(nom, t, z, f, w, bas, haut, *a, **k); return nom, t
     def libre_mur(s, nom, t, w, z0, z1, m=.05): L = s.w/2 if nom in 'av' else s.d/2; return abs(t)+w/2 < L-.12 and not any(o[0] == nom and o[1]-m < t+w/2 and o[2]+m > t-w/2 and o[3]-m < z1 and o[4]+m > z0 for o in s.occ)
-    def garnir(s, L_, essais=240, noms='vgda', maxi=40):
+    def garnir(s, L_, essais=240, noms=None, maxi=40):
         """remplit les murs : L_ = [(dessin, largeur, dessous, dessus, (hauteurs possibles), arguments)] ; chaque chose est servie à son tour"""
-        n = 0; k = 0; tour = 0; Q = list(L_)
+        n = 0; k = 0; tour = 0; Q = list(L_); noms = noms or s.noms
         while k < essais and n < maxi and Q:
             f, w, b_, h_, zs, *a = Q[tour % len(Q)]; ok = False
             for _ in range(26):
@@ -56,7 +57,7 @@ class Vie(Salle):
         n = 0
         for f, l, p, h, *a in L_:
             for _ in range(essais):
-                nom = s.r.choice('vgda'); L = s.w/2 if nom in 'av' else s.d/2
+                nom = s.r.choice(s.noms); L = s.w/2 if nom in 'av' else s.d/2
                 if L-l/2-.1 <= 0: continue
                 t = s.r.uniform(-L+l/2+.1, L-l/2-.1); x, y, an = s.pos(nom, t, .1+p/2); q = s.P.emprise(T((x, y, 0)) @ R(math.radians(an), 4, 'Z'), -l/2, l/2, -p/2, p/2)
                 if any(o[0] == nom and o[3] < h and o[4] > 0 and o[1] < t+l/2 and o[2] > t-l/2 and o[3] < .3 for o in s.occ): continue
@@ -113,7 +114,7 @@ class Vie(Salle):
                         elif g == 'banc' and l > .8: s.contre(nom, c_, O.banc_u, l, .36, .5, l-.06, .45, centre=True, n='banc'); s(O.coussin, *s.pos(nom, c_-l*.22, .2)[:2], .455, an, .34, .3, .1, r.choice(cols)); s.dresse(*s.pos(nom, c_+l*.2, .2)[:2], an, l*.5, .28, .458, [r.choice(petits) for _ in range(2)])
                         elif g == 'tonneaux' and l > .55:
                             m = max(1, int(l/.52)); s.occ.append((nom, c_-l/2, c_+l/2, 0, .8)); s.P.bloque(q, 0, .8, 'tonneaux'); [s(O.tonneau, *s.pos(nom, c_+(i-(m-1)/2)*l/m, .3)[:2], .003, 0, .22+u(s.I, .015), min(h, .72)+u(s.I, .03) if h > .6 else .44, r.choice(('chene', 'clair', 'rouge', 'miel'))) for i in range(m)]
-                        elif h > .6: hh = min(h, .84); s.contre(nom, c_, O.table_u, l, pf, hh, l-.05, pf-.02, hh-.02, centre=True, n='table'); M(hh-.012, l, pf); [s(f, *s.pos(nom, c_+dx, .28)[:2], .003, 0, *a_) for (f, *a_), dx in zip(r.sample([(O.panier, .15, .18, False, 'miel'), (O.pot, .12, .26, 'gres', 'embleu'), (O.panier, .16, .2, False, 'racine'), (O.seau, .13, .22, False), (O.pot, .11, .22, 'embrun', None)], 2), (-l*.2, l*.2))] if l > .8 else None
+                        elif h > .6: hh = min(h, .84); s.contre(nom, c_, O.table_u, l, pf, hh, l-.05, pf-.02, hh-.02, centre=True, n='table'); M(hh-.012, l, pf); [s(f, *s.pos(nom, c_+dx, .28)[:2], .003, 0, *a_) for (f, *a_), dx in zip(r.sample([(O.panier, .12, .16, False, 'miel'), (O.pot, .095, .24, 'gres', 'embleu'), (O.panier, .13, .17, False, 'racine'), (O.seau, .11, .2, False), (O.pot, .09, .2, 'embrun', None)], 2), (-l*.2, l*.2))] if l > .8 else None
                         else: hh = min(h, .48); s.contre(nom, c_, O.coffre, l, pf, hh+.02, l-.05, pf-.05, hh-.06, False, r.choice(O.BOISES), centre=True); M(hh+.02, l*.8, pf*.7)
                     t = c_+l/2+r.uniform(.03, trou); mis = True; n += 1; break
                 if not mis: t += .12
@@ -400,3 +401,12 @@ def plante_u(I, fl=None):
 def coussins_u(I, cols=('rouge_', 'creme', 'souci'), r=.6):
     """un coin par terre : un tapis rond, trois coussins, un livre, une bougie"""
     D.tapis_rond(I, r, tuple(cols)*2); [pose(I, O.coussin, math.cos(a)*r*.55, math.sin(a)*r*.55, .02, .4, .38, .13, cols[(i+1) % len(cols)], rz=a+u(I, .4)) for i, a in enumerate((.4, 2.5, 4.6))]; pose(I, O.livre_ouvert, .02, .03, .022, .26, .18, 'papier', O.lignes, rz=u(I, 2))
+def debut(b, I, nom, porte, cibles=(), rez=0):
+    """une maison d'une pièce : la salle, le passage de la porte, là où le héros doit pouvoir aller"""
+    A = pieces_de(b, I, nom)[rez]; S = Vie(I, b, A); A.b = [q for q in A.b if q[3] != 'atre']; A.zones = [rect(porte-.8, porte+.8, -S.Y, -S.Y+1.2)]; A.cibles = [(porte, -S.Y+.8)]+list(cibles); return S, A, S.X, S.Y, S.H
+W_ = (1, .74, .44)
+def lampes(S, L_, r=.09, h=.3): [S.lampe(x, y, S.H-.29, e, h, r, c=W_) for x, y, e in L_]
+def rends(S, *P_): S.fini(); return [(p, e*.75, c) for p, e, c in S.lum], list(P_)
+def dos(I, l=2.6, h=2.2, c='chene', fams=('gres', 'boites', 'vides'), n=5):
+    """le dos d'un grand meuble qui coupe une pièce : des planches, une tablette, et tout ce qu'on y a pendu"""
+    m = max(5, int(l/.3)); [I.bloc((-l/2+l*(i+.5)/m, -.012, h/2), (l/m-.006, .024, h-.02), B, .007, (0, u(I, .004), 0), ton=nu(I, c, .86, 1.1)) for i in range(m)]; [I.bloc((0, -.032, z), (l-.03, .022, .1), B, .008, ton=nu(I, c, .75, .85)) for z in (h*.1, h*.9)]; pose(I, planche_pleine, -l*.25, -.026, h*.55, l*.44, .16, fams); pose(I, planche_pleine, l*.27, -.026, h*.7, l*.38, .15, fams); [pose(I, crochet_u, x, -.026, z) for x, z in [(-l/2+.2+(l-.4)*i/(n-1), h*(.87 if i % 2 == 0 else .4 if abs(-l/2+(l)*i/(n-1)) < 0 else .5)) for i in range(n)]]; V_.pose_dessin(I, D.tr(D.spirale(.0, c), 0, 0) if False else [], -.03)

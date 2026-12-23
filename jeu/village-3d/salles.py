@@ -62,7 +62,7 @@ def plancher(I, w, d, c='chene', z=0, x0=None, trous=()):
         y += h
 def enduit(I, p, q, z0, z1, k, H, nom):
     """un pan d'enduit posé à la main : il ondule, le pigment naturel est passé à la brosse, sali en bas et noirci sous le plafond ; k = une couleur, ou une fonction de x"""
-    from mathutils import noise as ns; o = Vector(({'a':0, 'v':20, 'g':40, 'd':60}[nom]+I.r2.random()*0, 3.7, H)); nx, nz = max(1, round((q-p)/.13)), max(1, round((z1-z0)/.13)); vs, fs, tn = [], [], []; f = lambda x, z, e=1.: ns.noise(o+Vector((x*e, 0, z*e)))
+    from mathutils import noise as ns; o = Vector(({'a':0, 'v':20, 'g':40, 'd':60}.get(nom, 80+7*int(nom) if nom.isdigit() else 70)+I.r2.random()*0, 3.7, H)); nx, nz = max(1, round((q-p)/.13)), max(1, round((z1-z0)/.13)); vs, fs, tn = [], [], []; f = lambda x, z, e=1.: ns.noise(o+Vector((x*e, 0, z*e)))
     for j in range(nz+1):
         for i in range(nx+1): x, z = p+(q-p)*i/nx, z0+(z1-z0)*j/nz; vs.append((x, -.024-.011*f(x, z, .9)-.006*f(x, z, 3.1), z))
     for j in range(nz):

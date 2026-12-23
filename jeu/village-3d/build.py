@@ -34,7 +34,7 @@ def rec(b, x0, x1, y0, y1): return loc(b, [(x0, y0), (x1, y0), (x1, y1), (x0, y1
 def creux(b):
     w, d, i = b['w'], b['d'], b['id']; c = lambda x, y, r, n=8, a=math.pi/8: loc(b, [(x+math.cos(a+k/n*math.tau)*r, y+math.sin(a+k/n*math.tau)*r) for k in range(n)])
     if i == 'eglise': return unary_union([rec(b, -w/2, w/2, -d/2+5.0, d/2), rec(b, -2.65, 2.65, -d/2+.1, -d/2+6), rec(b, -8.05, -4.9, -5.0, 4.8)])
-    if i == 'alchimiste': return c(0, 0, 3.98)
+    if i == 'alchimiste': return c(0, 0, 5.72)
     if i == 'sage': return unary_union([rec(b, -w/2, w/2, -d/2, d/2), c(-w/2-1.75, 1.6, 2.02, 16, 0)])
     if i == 'ferme': return unary_union([rec(b, -w/2, .1, -d/2, d/2), rec(b, 0, w/2, -d/2+1, d/2)])
     if i == 'pisteur': return rec(b, -(w-.5)/2, (w-.5)/2, .6-(d-1.4)/2, .6+(d-1.4)/2)

@@ -61,7 +61,7 @@ un('bois', 'Réserve de bois', 'metier', 12, 57, -90, 9, 6.5, 'Le bois et le cha
 /* au bord de l’eau et de l’autre côté */
 un('moulin', 'Moulin', 'jeu', 52.2, -19, -120.6, 11, 9.5, 'La roue dans la rivière, la pièce cachée dessous, le vieux tunnel vers le pont.');
 un('scierie', 'Menuiserie et scierie', 'metier', 58.05, -9.1, -120.6, 12, 8.6, 'Collée au moulin : la même eau fait tourner la scie.');
-un('alchimiste', 'Maison de l’Alchimiste', 'heros', -28, -48.2, -169, 9, 8, 'À l’écart, sur la pointe au bord de l’eau.');
+un('alchimiste', 'Maison de l’Alchimiste', 'heros', -28, -48.2, -169, 12.4, 11.8, 'À l’écart, sur la pointe au bord de l’eau.');
 un('tannerie', 'Tannerie et cordonnier', 'metier', -52, -52.4, -169, 11, 8, 'Tout en aval : ça sent fort et ça salit l’eau.');
 rangee('nord', 32, -74, [['ferme','Ferme','metier',18,9,'Étable, poulailler, laiterie, de l’autre côté du pont.'], ['grange','Grange et grenier','metier',13,10,'Collée à la ferme : le foin et le grain pour l’hiver.']]);
 

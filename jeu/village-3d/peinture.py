@@ -37,6 +37,7 @@ def dessins():
         gx = (np.roll(h, -1, 1)-np.roll(h, 1, 1))*2.6; gy = (np.roll(h, -1, 0)-np.roll(h, 1, 0))*2.6; nn = np.stack([-gx, -gy, np.ones_like(h)], -1); nn /= np.linalg.norm(nn, axis=-1, keepdims=True)
         for nom, im in ((k, rgb), (k+' relief', nn*.5+.5)):
             I = bpy.data.images.new(nom, N, N, alpha=False); I.colorspace_settings.name = 'Non-Color'; px = np.ones((N, N, 4), np.float32); px[..., :3] = np.clip(im, 0, 1); I.pixels.foreach_set(px.ravel()); I.filepath_raw = DOS+nom+'.png'; I.file_format = 'PNG'; I.save(); bpy.data.images.remove(I)
+SURF.setdefault('Luit bleu', (None, 1, 0, 0, (1, 1))); SURF.setdefault('Rayon', (None, 1, 0, 0, (1, 1)))      # ce qui luit (la couleur vient de la pièce)
 def image(n):
     if not os.path.exists(DOS+n+'.png'): dessins()
     i = bpy.data.images.load(DOS+n+'.png', check_existing=True); i.colorspace_settings.name = 'Non-Color'
