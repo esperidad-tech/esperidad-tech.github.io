@@ -5,14 +5,16 @@ Tout est fabriqué par des scripts Python avec Blender 5.3 (module `bpy`), à pa
 **Les deux gros fichiers Blender (village, 100 Mo ; donjon, 25 Mo) ne sont pas sur GitHub : ils se refabriquent en 4 minutes avec les scripts, à l'identique.**
 
 ## Les fichiers fabriqués (dossier `sortie/`)
-- **Brumeval village.blend** : le village entier, dehors et dedans, le terrain, la forêt.
+- **Brumeval village.blend** : le village vu du dehors (maisons, toits, portes, terrain, forêt), et le dedans des seuls bâtiments sans murs (halle, scierie, réserve de bois, citerne).
+- **maisons/<Nom>.blend** : une maison par fichier, entière et meublée, **déjà à sa place dans le village** (même origine). Chaque meuble y est un objet séparé, avec son nom et son pied comme origine. C'est ce fichier qu'on charge quand le héros entre.
+- **alchimiste-meubles.json** : la place, l'angle, la forme et la couleur de chaque meuble chez l'Alchimiste (pour la future petite interface).
 - **Brumeval donjon.blend** (47 Mo depuis la nouvelle crypte) : le vieux puits, la crypte sous l'église, la longue galerie, l'escalier et les 18 salles du donjon de l'enquête 3 avec leurs couloirs. **Mêmes coordonnées que le village** : les deux fichiers se superposent exactement.
 - **Brumeval animaux.blend / .glb** : 19 animaux avec leur squelette et trois animations chacun (repos, marche, mange).
 - **Brumeval herbes (positions).csv** : où va chaque brin d'herbe, fougère, arbuste (en cm, sens Unreal). `unreal_semer_herbes.py` les sème dans Unreal (jamais essayé dans Unreal).
 
 ## Pour refaire
 Copier d'abord tout ce dossier dans `/home/claude/village3d/` (les scripts utilisent ce chemin) et y créer un dossier `sortie/`.
-`pip install bpy==5.3.1 shapely numpy scipy scikit-image pillow` puis `python3 build.py` (village, 2 à 3 min), `python3 souterrain.py` (donjon, 20 s), `python3 animaux.py`.
+`pip install bpy==5.3.1 shapely numpy scipy scikit-image pillow` puis `python3 build.py` (village, une dizaine de minutes), `python3 maisons.py` (les 37 maisons, environ une demi-heure ; ou `python3 maisons.py taverne forge`), `python3 souterrain.py` (donjon, 20 s), `python3 animaux.py`.
 Contrôles : `controle.py` (objets qui se traversent, faces superposées), `marcher.py` et `marcher_donjon.py` (un héros de 1,76 m essaie portes, escaliers, couloirs).
 Images : `rendre.py 1280 720 24 "Heros place"…`, `vues.py plan|oeil …` (intérieurs), `vues_donjon.py plan|oeil …`.
 
@@ -27,7 +29,7 @@ Images : `rendre.py 1280 720 24 "Heros place"…`, `vues.py plan|oeil …` (int�
 | `interieurs.py` | la recette de chaque pièce : qui y vit, ce qui traîne |
 | `dehors.py` | le pied des murs et des poteaux |
 | `nature.py` | pavés, herbes, sous-bois, potager, arrière-cours, place des Lanternes |
-| `betes.py`, `animaux.py` | les animaux |
+| `animaux_dehors.py`, `animaux.py` | les animaux du dehors, avec leur squelette (ce fichier s'appelait `betes.py` ; `betes.py` contient maintenant les petites bêtes des maisons) |
 | `cadrer.py` | cherche où poser une caméra à hauteur d'homme pour bien voir un bâtiment |
 | `souterrain.py`, `donjon-plan.json` | le donjon ; `donjon-plan.json` est extrait de `jeu/donjon/carte.js` (le plan du jeu en ligne) |
 
@@ -39,18 +41,22 @@ Images : `rendre.py 1280 720 24 "Heros place"…`, `vues.py plan|oeil …` (int�
 | `objets.py`, `objets2.py` | tous les objets ; `unique()` garantit qu'une combinaison ne sert jamais deux fois |
 | `deco.py` | la déco : le `Pinceau` (peindre sur un mur, une poutre, un meuble), les motifs, tapis, peaux, guirlandes, balais, bocaux vides, l'arbre de fer |
 | `salles.py` | le moteur : sols, murs de couleur, plinthes, poutres, étagères, tables mises, contrôle des places |
-| `salle_<maison>.py`, `chambre_iris.py` | une maison par fichier |
+| `vie.py` | l'installateur des maisons : gros meubles qui ne se répètent jamais (cheminée, lit, armoire, vaisselier, évier, fauteuil), et de quoi tout remplir sans rien gêner : `milieu`, `bords`, `comble`, `bouche`, `coins`, `pend`, `jour` (la lumière froide des fenêtres) |
+| `salle_<maison>.py`, `chambre_iris.py` | une maison par fichier (les 37 y sont) |
+| `chats.py`, `betes.py`, `ferme_betes.py`, `musique.py` | les sept chats ; oiseaux, souris, papillons, abeilles ; vache, poules, cheval, chèvre ; les instruments |
+| `catalogue_labo.py` | les meubles de l'Alchimiste, avec les mêmes noms que dans le jeu (`atelier.js`), 3 formes et 8 couleurs chacun |
+| `maisons.py` | fabrique un fichier par maison, objets séparés, et fait entrer un héros de 1,70 m par la porte et l'escalier |
 | `pierres.py` | la grosse pierre ronde taillée à la main : murs par assises, arcs, voûtes à nervures, dalles, rigole, vieil enduit (crypte ; à réutiliser pour tout le dessous) |
 | `crypte.py`, `atelier_crypte.py` | la crypte, composée à la main ; `atelier_crypte.py` la construit et la regarde seule. `souterrain.py` l'appelle : elle est déjà dans « Brumeval donjon.blend » |
 | `mobilier_couture.py` | tout ce qu'il y a chez Mélusine (étoffes, outils, métiers, mannequins, costumes, dragon) |
 | `atelier.py` | construire et regarder UNE maison : `python3 atelier.py herboristerie "a@x,y,z,cap,pente,focale"` ; affiche les places qui se gênent et les objets qui se traversent (`traverse.py`) |
 | `planche_deco.py` | regarder les objets de déco seuls |
 
-Une maison refaite s'ajoute à `SALLES` dans `batiments.py`. `build.py` n'a pas encore été relancé avec ces maisons (penser à `Forme.battant(..., peint=True)` pour leurs portes).
+Une maison refaite s'ajoute à `SALLES` dans `batiments.py` (toutes y sont depuis le 23 décembre au soir). `INT=1 python3 build.py` met aussi tous les intérieurs dans le fichier du village (très lourd : plus de 15 millions de triangles).
 
 ## Pour Unreal
 - 1 unité = 1 mètre, un objet = un nom clair. Dans chaque maison : les murs, « … - toit », « … - interieur », « … - porte » sont des objets séparés, attachés aux murs.
-- **Le toc-toc-toc** : ne charger « … - interieur » que quand le héros frappe à la porte. L'origine de chaque porte est sur ses gonds : il suffit de la faire tourner (elles sont livrées ouvertes à 99°).
+- **Le toc-toc-toc** : ne charger le fichier de la maison que quand le héros frappe à la porte. L'origine de chaque porte est sur ses gonds : il suffit de la faire tourner (elles sont livrées ouvertes à 99°).
 - **Les bords arrondis** viennent des « normales » enregistrées dans les objets (fonction `arrondir` de `formes.py`). À l'import dans Unreal, choisir « Import Normals » (garder les normales du fichier), sinon toutes les arêtes redeviennent dures.
 - **Les feuilles des arbres, buissons et sapins** n'ont qu'une face : cocher « Two Sided » sur les matières Feuillage, Sapin, Automne et Herbe.
 - Les couleurs sont dans la couche de couleurs « Col » (à multiplier par la couleur de la matière). Peu de matières, à remplacer par de vraies textures dans Unreal : le bois, la pierre, le torchis, la chaume, les tuiles.
