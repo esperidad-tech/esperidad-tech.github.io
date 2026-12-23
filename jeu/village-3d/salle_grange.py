@@ -1,6 +1,7 @@
 """La grange. En bas, le travail : le foin, le grain, la charrette, les outils pour l'hiver. En haut... les grands n'ont pas le droit de monter.
-C'est LE REPAIRE des enfants du village : une cabane de draps, un drapeau de pirate, un toboggan qui finit dans le foin, une balançoire, un téléphone en boîtes de conserve, et la carte de tous leurs secrets."""
+C'est LE REPAIRE des enfants du village : une cabane de draps, une balançoire, un grand tas de foin où l'on saute d'en haut, et la carte de tous leurs secrets."""
 from vie import *
+import objets3 as O3
 import remplir as N
 from ferme_betes import *
 from salle_ferme import botte, foin_tas, outils_ferme
@@ -89,19 +90,17 @@ def salle(b, I):
             m = max(1, int((y1-y0)/.24)); [I.poutre((XM-.05, y0, ZM+z), (XM-.05, y1, ZM+z), .06, .06, B, .014, ton=nu(I, 'miel')) for z in (.12, .84)]; [I.bloc((XM-.05, y0+(y1-y0)*(i+.5)/m, ZM+.48), (.03, .13, .82+u(I, .06)), B, .012, (u(I, .03), 0, 0), ton=nu(I, (R1, J1, V1, B1, C1, O1)[i % 6])) for i in range(m)]
     with I.dans(T((XM+.94, YE, 0)) @ R(math.pi/2, 4, 'Z')), I.obj('echelle'): echelle_g(I, ZM, .62, .86)
     A.bloque(rect(XM, XM+.95, YE-.36, YE+.36), 0, 2.5, 'echelle'); S.occ.append(('v', XM-.1, XM+.2, 0, 3))
-    with I.dans(T((XM+.02, YT, 0)) @ R(math.pi/2, 4, 'Z')), I.obj('toboggan'): toboggan(I, ZM+.02, 3.1)
-    A.bloque(rect(XM+.05, XM+2.6, YT-.36, YT+.36), .0, 2.6, 'toboggan') if False else None
     # en bas : le travail
     S.sol(fort_de_foin, 3.35, 1.75, 0, 2.35, 2.1, 1.9, nom='chateau de foin'); S.sol(epouvantail_c, .1, 2.35, 15, .9, .45, 1.75, nom='epouvantail aux fleches'); S(cible, .1, 2.17, 1.05, 15, .2); S.sol(botte, -.2, .55, 25, 1.0, .5, .45, 1, nom='bottes de foin'); S.sol(citrouille_visage, -.75, -.35, 0, .5, .5, .5, nom='citrouille'); [S.sol(tambour_seau, x, y, 0, .34, .34, .4, k, nom='tambour de seau') for k, (x, y) in enumerate(((2.0, .6), (-.9, .9)))]
     S.sol(chariot_foin, 3.9, -2.0, 180, 3.0, 1.8, 2.1, nom='charrette a foin'); 
     for x, y, a, n in ((-5.5, -3.9, 0, 4), (-4.4, -3.95, 4, 3), (-5.55, -3.3, 0, 3), (-3.35, -3.95, -3, 2), (-5.6, -2.55, 90, 2)): S.sol(botte, x, y, a, 1.0, .5, .42*n, n, nom='bottes de foin')
     with I.obj('tas de foin'):
-        with I.dans(T((1.55, YT, 0))): foin_tas(I, 1.5, 1.35, 0, .5, 520)
-    A.bloque(rect(.95, 2.2, YT-.6, YT+.6), 0, .5, 'tas de foin'); S.contre('d', 2.6, silo_g, 1.75, .85, 1.3, centre=True); S.contre('d', .9, silo_g, 1.3, .8, 1.1, 1.2, .7, .9, '#c9a36a', centre=True); S.contre('v', 3.3, outil_etabli, 1.6, .62, .9, centre=True)
+        with I.dans(T((XM+1.35, YT, 0))): O3.tas_foin(I, 2.4, 2.0, 1.25)
+    A.bloque(rect(XM+.2, XM+2.5, YT-.95, YT+.95), 0, 1.2, 'tas de foin'); S.contre('d', 2.6, silo_g, 1.75, .85, 1.3, centre=True); S.contre('d', .9, silo_g, 1.3, .8, 1.1, 1.2, .7, .9, '#c9a36a', centre=True); S.contre('v', 3.3, outil_etabli, 1.6, .62, .9, centre=True)
     [S.sol(sac_g, x, y, u(I, 30), .5, .42, .7, k, nom='sac de grain') for x, y, k in ((-5.7, 1.2, 0), (-5.65, 1.75, 1), (-5.15, 1.5, 2), (-5.7, 2.35, 0), (1.35, 4.1, 1), (.75, 4.15, 2))]; [S.sol(citrouille, x, y, 0, 2*q+.02, 2*q+.02, .4, q, c, nom='citrouille') for x, y, q, c in ((-4.9, .4, .2, O1), (-4.55, .65, .15, '#c9693a'), (-5.0, .8, .13, J1), (-5.4, .55, .22, O1), (1.95, 3.6, .19, O1), (2.25, 4.15, .13, '#8f9f5a'))]
     S.contre('g', -.9, O.tonneau_ouvert, .01, .01, .01) if False else None; S.sol(roue_seule, -5.75, -.6, 90, 1.2, .3, 1.2, nom='roue de charrette'); S.sol(brouette, -3.4, 2.0, 40, 1.4, .65, .75, nom='brouette'); S.place([('v', -3.4), ('d', -3.2)], (1.95, 1.8), outils_ferme, 1.05, 1.5, .1); S.place([('d', -1.2), ('v', 1.0 if False else 4.0)], (1.95,), outils_ferme, 1.05, 1.5, .1); S.place([('g', .1), ('v', -4.0)], (1.55,), cible, .85, .42, .42)
     PT = [(O.pot, .09, .07, .17, 'gres', 'embleu'), (O.panier, .13, .12, .1, False, 'miel'), (citrouille, .13, .1), (O.bougie, .07, .12, .02), (O.bobine, .06)]; S.bords(('gres', 'paniers', 'vides', 'boites'), PT, ('etagere',), ('coffre', 'tonneaux'), cols=(R1, C1, V1), maxi=7); S.comble(('gres', 'paniers', 'vides'), [(lambda I, k=k: nichoir(I, (B1, R1, V1)[k], J1, 1.1), .3, .06, .32, (2.2,)) for k in range(3)], 20, (1.5, 1.95), (1.4, 1.7, 2.0)); menage_u(S, 'a', 2.4) if S.libre_mur('a', 2.4, .4, 0, 1.4) else menage_u(S, 'd', -.3); S.coins([(O.seau, .34, .34, .3, .13, .24, True), (O.sabots, .3, .3, .12), (O.panier, .5, .5, .4, .22, .26, True, 'miel')])
-    S(balancoire, 1.05, .9, H-.12, 0, 3.25); A.bloque(rect(.7, 1.4, .7, 1.2), .3, 3, 'balancoire'); S(marelle, -.05, -1.9 if False else -1.15, .012, 0)
+    S(balancoire, 1.05, .9, H-.12, 0, 3.25); A.bloque(rect(.7, 1.4, .7, 1.2), .3, 3, 'balancoire')
     with I.obj('paille par terre'): [I.tube([(x, y, .012), (x+u(I, .12), y+u(I, .12), .018)], .004, B, nu(I, '#dcb458', .75, 1.12), 4) for x, y in [(r.gauss(cx, q), r.gauss(cy, q)) for cx, cy, q in ((3.7, -.6, .7), (1.4, -2.4, .6), (-4.2, -2.6, .8), (-1.0, .8, 1.2), (3.2, 2.8, .7)) for _ in range(120)] if abs(x) < X-.1 and abs(y) < Y-.1]
     with I.obj('chouette'): pose(I, oiseau, 2.02, 1.2, H+.12, '#a58a68', C1, 'souci', 1.7, None, 'pose', rz=.4)
     with I.obj('pigeons'): [pose(I, oiseau, x, y, H+.13, c, C1, 'souci', .9, rz=q) for x, y, c, q in ((-1.9, -1.0, '#8f97a3', .8), (-1.9, -.65, '#b5aca0', 1.2), (2.0, -1.9, '#8f97a3', -.7))]
@@ -122,39 +121,32 @@ def outil_etabli(I): O.table_u(I, 1.5, .58, .86, False, 1.4); [pose(I, O.panier,
 def repaire(I, b, X, Y, XM, ZM, YE, YT, H, rise):
     """LE REPAIRE, tout en haut"""
     U = N.Piece(I, 'Grange (le repaire)', rect(-X, XM-.12, -Y, Y), [m for m in N.murs_rect(2*X, 2*Y, {}) if m['nom'] == 'g'], ZM, 2.4, [], 'repaire'); q = dict(b); S = Vie(I, q, U, 2*X, 2*Y, 2.5); S.noms = 'g'; r = I.r; U.zones = [rect(XM-1.0, XM-.12, YE-.5, YE+.5), rect(XM-.9, XM-.12, YT-.45, YT+.45)]; U.cibles = [(XM-.55, YE), (XM-.55, YT), (-3.0, .2)]
-    S.sol(cabane_draps, -4.95, 1.15, 90, 2.0, 1.7, 2.1, nom='cabane de draps'); S.lum.append(((-4.3, 1.15, 1.3), 13, W_)); S(drapeau_pirate, -3.6, -.55 if False else 2.55, 0, 20, 1.75); S.sol(table_club, -4.5, -1.35, 0, .85, .85, .85, nom='table du club'); [S.sol(coussin_g, x, y, 0, .42, .42, .16, c, nom='coussin') for x, y, c in ((-5.15, -1.35, R1), (-4.5, -2.0, B1), (-3.85, -1.3, J1), (-4.45, -.7, V1))]
-    S.acc('g', -1.5, 1.45, carte_secrets, 1.3, .5, .5); S.acc('g', -1.5, 2.12, mains, 1.2, .22, .22) if False else S.acc('g', -.3 if False else -2.85, 1.35, mains, 1.2, .22, .22); S.contre('g', -3.55 if False else -2.85, O.coffre, .95, .5, .5, .9, .46, .44, True, R1, centre=True); S.sol(longue_vue, -2.6, -1.2, 60, .6, .6, 1.4, nom='longue-vue'); S.contre('g', 3.2, etagere_club, 1.2, .36, 1.5); [S.acc('g', t, z, f, .3, .4, .4, *k) for t, z, f, k in ((-.35, 1.2, epee_mur, (0,)), (-.05, 1.3, epee_mur, (1,)))]
+    S.sol(cabane_draps, -4.95, 1.15, 90, 2.0, 1.7, 2.1, nom='cabane de draps'); S.lum.append(((-4.3, 1.15, 1.3), 13, W_)); S.sol(table_club, -4.5, -1.35, 0, .85, .85, .85, nom='table du club'); [S.sol(coussin_g, x, y, 0, .42, .42, .16, c, nom='coussin') for x, y, c in ((-5.15, -1.35, R1), (-4.5, -2.0, B1), (-3.85, -1.3, J1), (-4.45, -.7, V1))]
+    S.acc('g', -1.5, 1.45, O3.carte_peau, 1.35, .55, .5, 1.1, .75); S.acc('g', -1.5, 2.12, mains, 1.2, .22, .22) if False else S.acc('g', -.3 if False else -2.85, 1.35, mains, 1.2, .22, .22); S.contre('g', -3.55 if False else -2.85, O.coffre, .95, .5, .5, .9, .46, .44, True, R1, centre=True); S.contre('g', 3.2, etagere_club, 1.2, .36, 1.5); [S.acc('g', t, z, f, .3, .4, .4, *k) for t, z, f, k in ((-.35, 1.2, epee_mur, (0,)), (-.05, 1.3, epee_mur, (1,)))]
     [S.sol(botte, x, y, a, 1.0, .5, .45*n, n, nom='bottes de foin') for x, y, a, n in ((-3.2, -4.05, 0, 1), (-4.3, -4.05, 0, 2), (-2.9, 4.1, 0, 1), (-4.1, 4.1, 3, 1))]; S(D.tapis_rond, -4.5, -1.35, .003, 0, .95, (R1, C1, J1, B1)); S(tapis_u, -3.0, .9, .003, 90, .9, 1.5, (V1, C1, O1, B1)); S.sol(caisse_jouets, -3.4, 3.1, 90, .65, .45, .5); [S(dessin_enfant_mur, *S.pos('g', t, .03)[:2], z, 90, k) for k, (t, z) in enumerate(((2.35, 1.7), (3.95, 1.75), (.55 if False else 4.2, 1.2)))]
     S.H = 3.6; S.garnir([(dessin_enfant_mur, .36, .15, .15, (.75, 1.15, 1.55, 1.9, 2.25, 2.6), k) for k in range(16)]+[(crochet_u, .3, .52, .06, (1.5, 2.0, 2.4)) for _ in range(9)]+[(planche_pleine, .8, .2, .34, (1.6, 2.1), .74, .19, ('boites', 'livres', 'vides')) for _ in range(3)]+[(fleurs_u, .24, .2, .14, (1.2, 1.8, 2.4)) for _ in range(5)], 700, noms='g', maxi=30); S.H = 2.5
     S.coins([(caisse_l_, .65, .5, .5), (citrouille_visage, .5, .5, .5), (O.panier, .42, .42, .4, .18, .2, True, 'miel')]); S.milieu([(tambour_seau, .36, .36, .4, 1), (coussin_g, .45, .45, .16, O1), (caisse_jouets, .66, .46, .42, .6, .4, .3, J1), (coussin_g, .45, .45, .16, V1)], .3)
-    with I.obj('telephone'): telephone(I, (XM-.05, -.6, ZM+.9), (5.5, 3.6, 1.35))
-    with I.obj('guirlande de lampions'):
-        for i in range(9): y = -Y+.6+i*(2*Y-1.2)/8; z = H+1.35+.14*math.sin(i*2); I.boule((XM-.4, y, z), (.075, .075, .085), 'Lumiere', 2); I.tube([(XM-.4, y, z+.08), (XM-.4, y, z+.16)], .003, TI, C['lin_'], 3)
-        I.tube([(XM-.4, -Y+.6+i*(2*Y-1.2)/8, H+1.5+.14*math.sin(i*2)) for i in range(9)], .005, TI, nu(I, 'lin_'), 4, 2)
     S.lum += [((-3.0, -1.6, 1.9), 18, W_), ((-3.2, 2.4, 1.9), 14, W_), ((-4.5, -1.35, 1.6), 12, W_)]; S.fini(); return [((x, y, z+ZM), e*.75, c) for (x, y, z), e, c in S.lum], U
 def coussin_g(I, c=R1): O.coussin(I, .4, .4, .14, c)
 def epee_mur(I, k=0):
     with I.dans(T((0, -.04, -.32)) @ R(.12 if k else -.12, 4, 'Y')): epee_bois(I, .7, 'miel', (R1, B1)[k])
 def dessin_enfant_mur(I, k=0): dessin_enfant(I, k, .3, .22)
-def table_club(I): O.tonneau(I, .27, .42, 'miel'); I.tour([(.42, .42), (.43, .44), (.42, .46), (.003, .462)], 26, B, ton=nu(I, J1)); pose(I, O.bougie, .2, .15, .463, .1, .02); pose(I, O.cartes, -.1, .12, .463); pose(I, O.chope, -.22, -.12, .463, C1, R1, .036, .08); pose(I, O.chope, .1, -.25, .463, C1, B1, .036, .08); [I.boule((.05+u(I, .1), u(I, .08), .478), .014, VE, 1, ton=C[c]) for c in (R1, B1, V1, J1, O1, R1, B1)]
+def table_club(I): O.tonneau(I, .27, .42, 'miel'); I.tour([(.42, .42), (.43, .44), (.42, .46), (.003, .462)], 26, B, ton=nu(I, J1)); pose(I, O.bougie, .2, .15, .463, .1, .02); pose(I, O3.osselets, -.1, .12, .463); pose(I, O.chope, -.22, -.12, .463, C1, R1, .036, .08); pose(I, O.chope, .1, -.25, .463, C1, B1, .036, .08); [I.boule((.05+u(I, .1), u(I, .08), .478), .014, VE, 1, ton=C[c]) for c in (R1, B1, V1, J1, O1, R1, B1)]
 def longue_vue(I): [I.tube([(0, 0, .95), (math.cos(a)*.27, math.sin(a)*.27, 0)], [.016, .02], B, nu(I, 'miel'), 7) for a in (.5, 2.6, 4.7)]; [I.rond((0, a, .98-a*.15), (0, a2, .98-a2*.15), q0, q1, 14, m, ton=nu(I, c)) for a, a2, q0, q1, m, c in ((-.4, -.08, .05, .045, PA, B1), (-.08, .2, .042, .038, PA, R1), (.2, .36, .034, .03, PA, J1))]
 def etagere_club(I): 
-    [I.bloc((s*.55, -.15, .7), (.04, .3, 1.4), B, .01, ton=nu(I, B1)) for s in (-1, 1)]; [I.bloc((0, -.15, z), (1.1, .3, .03), B, .008, ton=nu(I, B1)) for z in (.05, .5, .95, 1.38)]; [pose(I, O.pile_livres, -.35, -.15, .07, 5), pose(I, bocal_billes, .05, -.15, .07), pose(I, bocal_billes, .3, -.15, .07, 1), pose(I, O.sabliers if False else O.des, -.3, -.12, .52), pose(I, souris, -.05, -.15, .52), pose(I, bocal_billes, .3, -.15, .52, 2), pose(I, O.rang_livres, 0, -.0, .965, .9, .28, .2), pose(I, citrouille, -.3, -.15, 1.4, .1), pose(I, O.bougie, .1, -.15, 1.4, .1, .02), pose(I, O.panier, .35, -.15, 1.4, .1, .1, False, 'miel')]
-def bocal_billes(I, k=0): I.tour([(.065, 0), (.07, .02), (.07, .14), (.05, .17), (.05, .19)], 16, VE, ton=C['verre']); [I.boule((math.cos(i*2.4)*.04*math.sqrt((i % 7)/7), math.sin(i*2.4)*.04*math.sqrt((i % 7)/7), .02+.022*(i//7)), .014, EM, 1, ton=C[(R1, B1, J1, V1, O1, C1)[(i+k) % 6]]) for i in range(32)]
+    [I.bloc((s*.55, -.15, .7), (.04, .3, 1.4), B, .01, ton=nu(I, B1)) for s in (-1, 1)]; [I.bloc((0, -.15, z), (1.1, .3, .03), B, .008, ton=nu(I, B1)) for z in (.05, .5, .95, 1.38)]; [pose(I, O3.poupee, -.35, -.15, .07, .26), pose(I, bocal_billes, .05, -.15, .07), pose(I, bocal_billes, .3, -.15, .07, 1), pose(I, O.sabliers if False else O.des, -.3, -.12, .52), pose(I, souris, -.05, -.15, .52), pose(I, bocal_billes, .3, -.15, .52, 2), pose(I, O.rang_livres, 0, -.0, .965, .9, .28, .2), pose(I, citrouille, -.3, -.15, 1.4, .1), pose(I, O.bougie, .1, -.15, 1.4, .1, .02), pose(I, O.panier, .35, -.15, 1.4, .1, .1, False, 'miel')]
+def bocal_billes(I, k=0): O3.bete_bois(I, 1.2, k)
+def bocal_ancien(I, k=0): I.tour([(.065, 0), (.07, .02), (.07, .14), (.05, .17), (.05, .19)], 16, VE, ton=C['verre']); [I.boule((math.cos(i*2.4)*.04*math.sqrt((i % 7)/7), math.sin(i*2.4)*.04*math.sqrt((i % 7)/7), .02+.022*(i//7)), .014, EM, 1, ton=C[(R1, B1, J1, V1, O1, C1)[(i+k) % 6]]) for i in range(32)]
 def fort_de_foin(I):
-    """LE CHÂTEAU DE FOIN : des murs en bottes, des créneaux, un pont-levis de planches, une bannière"""
-    P_ = [(-.8, .78, 0), (.18, .78, 0), (-.93, 0, 90), (.93, .1, 90), (.68, .78, 0), (-.72, -.78, 0), (.74, -.78, 0)]
-    for x, y, a in P_:
-        with I.dans(T((x*.92, y, 0)) @ R(math.radians(a), 4, 'Z')): botte(I, 2, .9, .42, .4)
-    for x, y, a in ((-.9, .78, 0), (0, .78, 0), (.84, .78, 0), (-.86, -.25, 90), (.86, .45, 90)):
-        with I.dans(T((x*.92, y, .8)) @ R(math.radians(a), 4, 'Z')): botte(I, 1, .46, .4, .36)
-    I.bloc((0, -1.0, .06), (.6, .75, .04), B, .01, (.1, 0, 0), ton=nu(I, 'miel')); [I.tube([(s*.28, -1.3, .1), (s*.3, -.75, .85)], .01, TI, nu(I, 'lin_'), 5) for s in (-1, 1)]; pose(I, coussins_u, 0, .1, 0, (R1, B1, J1), .4)
-    for x, c, c2 in ((-.83, R1, J1), (.8, B1, C1)): I.tube([(x, .78, .8), (x, .78, 1.85)], .018, B, nu(I, 'miel'), 7); I.nappe(lambda a, b: (x+.02+.42*a, .78+.04*math.sin(a*6), 1.82-.3*b*(1-.5*a)), 14, 5, TI, lambda a, b: C[c] if int(a*4) % 2 else C[c2])
-    [pose(I, epee_bois, x, -.55, .02, .7, 'miel', c, rz=a) for x, c, a in ((-.62, R1, .4), (.6, B1, -.3))]
+    """le fort de foin : des gerbes en rond, une couverture dedans"""
+    for x, y, a, n in ((-.75, .78, 0, 2), (.15, .82, 0, 2), (-.93, -.05, 90, 2), (.93, .1, 90, 2), (.85, .75, 10, 1), (-.72, -.78, 0, 1), (.74, -.78, 5, 1)):
+        with I.dans(T((x*.92, y, 0)) @ R(math.radians(a), 4, 'Z')): botte(I, n, .92, .44, .42)
+    pose(I, tas_linge, 0, .1, 0, .34, ('#8a6a4a', '#cdbb95', '#94553f')); pose(I, O3.poupee, .25, .3, .02, .3); [pose(I, epee_bois, x, -.5, .02, .7, 'miel', 'brun', rz=a) for x, a in ((-.62, .4), (.6, -.3))]
 def epouvantail_c(I):
     from salle_moulin import epouvantail
     epouvantail(I, 3, False)
-def citrouille_visage(I): citrouille(I, .22); V_.pose_dessin(I, [([(-.09, .03), (-.03, .03), (-.06, .08)], '#3a2a20'), ([(.03, .03), (.09, .03), (.06, .08)], '#3a2a20')]+D.trait([(-.09, -.03), (-.045, -.065), (0, -.045), (.045, -.065), (.09, -.03)], .02, '#3a2a20', 1), -.238, T((0, 0, .16)))
+def citrouille_visage(I): citrouille(I, .22)
+def citrouille_ancienne(I): citrouille(I, .22); V_.pose_dessin(I, [([(-.09, .03), (-.03, .03), (-.06, .08)], '#3a2a20'), ([(.03, .03), (.09, .03), (.06, .08)], '#3a2a20')]+D.trait([(-.09, -.03), (-.045, -.065), (0, -.045), (.045, -.065), (.09, -.03)], .02, '#3a2a20', 1), -.238, T((0, 0, .16)))
 def tambour_seau(I, k=0): c, c2 = ((R1, J1), (B1, C1))[k]; I.tour([(.14, 0), (.16, .02), (.16, .34), (.15, .36)], 20, B, ton=nu(I, c)); I.tour([(.158, .35), (.003, .356)], 20, CU, ton=nu(I, C1)); [I.tube([(math.cos(a)*.164, math.sin(a)*.164, .04), (math.cos(a+.32)*.164, math.sin(a+.32)*.164, .33)], .006, TI, nu(I, c2), 4) for a in [i/10*tau for i in range(10)]]; [I.tube([(s*.05, -.1, .375), (s*.02, .14, .4)], .009, B, nu(I, 'miel'), 6) for s in (-1, 1)]
 def caisse_l_(I):
     from salle_halle import cagette

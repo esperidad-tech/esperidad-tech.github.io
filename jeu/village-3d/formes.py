@@ -2,7 +2,7 @@
 Repère de chaque bâtiment : x = le long de la façade, -y = devant, z = en haut, en mètres."""
 import bpy, bmesh, math, random
 import numpy as np
-import peinture
+import peinture, rustique as RU
 from peinture import lin
 from mathutils import Vector, Matrix, Euler, noise
 from contextlib import contextmanager
@@ -10,8 +10,8 @@ from contextlib import contextmanager
 # peu de matériaux, exprès : un village rustique, pas riche
 COULEURS = {'Pelage':'#ffffff', 'Pierre':'#a69b88', 'Torchis':'#d8c6a0', 'Bois':'#6d4b30', 'Bois clair':'#9d7449', 'Chaume':'#a48a5c', 'Tuile':'#9c5b45', 'Terre battue':'#b0946c',
  'Herbe':'#84994f', 'Terre':'#7d5d3f', 'Berge':'#a08a63', 'Eau':'#5b8f8c', 'Vitre':'#7d959b', 'Feuillage':'#5f8a43', 'Sapin':'#3f6b48', 'Automne':'#c08a3a', 'Metal':'#4a4a4c',
- 'Volet bleu':'#5b7d8c', 'Volet vert':'#6f8058', 'Volet rouge':'#94503e', 'Tissu':'#cdb893', 'Ble':'#d7b455', 'Lavande':'#8671b0', 'Lumiere':'#ffc865', 'Braise':'#ff7a2a', 'Creux':'#1c1a18', 'Vitrail rouge':'#c23a2e', 'Vitrail bleu':'#3565b5', 'Vitrail or':'#e8b13a', 'Vitrail vert':'#3f8f5a', 'Vitrail violet':'#7d4fa8', 'Roche':'#7b746b', 'Os':'#d9ceb2', 'Rouille':'#80502f', 'Toile':'#d9dcdf', 'Mousse luisante':'#7ff0c0', 'Cristal':'#9fd4f5', 'Rune':'#6fe3f5', 'Eau sombre':'#1f3f3a', 'Givre':'#dff2fb'}
-LUIT = {'Vitrail rouge':.55, 'Vitrail bleu':.55, 'Vitrail or':.6, 'Vitrail vert':.5, 'Vitrail violet':.5, 'Mousse luisante':1.6, 'Cristal':.7, 'Rune':3, 'Givre':.25}
+ 'Volet bleu':'#5b7d8c', 'Volet vert':'#6f8058', 'Volet rouge':'#94503e', 'Tissu':'#cdb893', 'Ble':'#d7b455', 'Lavande':'#8671b0', 'Lumiere':'#ffc865', 'Braise':'#ff7a2a', 'Creux':'#1c1a18', 'Vitrail clair':'#c6c8a6', 'Vitrail rouge':'#8f4a3c', 'Vitrail bleu':'#6f8794', 'Vitrail or':'#c7a45c', 'Vitrail vert':'#7c8759', 'Vitrail violet':'#85756c', 'Roche':'#7b746b', 'Os':'#d9ceb2', 'Rouille':'#80502f', 'Toile':'#d9dcdf', 'Mousse luisante':'#7ff0c0', 'Cristal':'#9fd4f5', 'Rune':'#6fe3f5', 'Eau sombre':'#1f3f3a', 'Givre':'#dff2fb'}
+LUIT = {'Vitrail clair':.32, 'Vitrail rouge':.3, 'Vitrail bleu':.3, 'Vitrail or':.35, 'Vitrail vert':.28, 'Vitrail violet':.28, 'Mousse luisante':1.6, 'Cristal':.7, 'Rune':3, 'Givre':.25}
 def matiere(n):
     if n in peinture.SURF: return peinture.matiere(n)
     m = bpy.data.materials.get(n)
@@ -44,6 +44,7 @@ def arrondir(me, angle=56):
         q = o[deb[nb == k][:, None]+np.arange(k)]; f = F[q]; n = N[f]; ok = (np.einsum('aic,ajc->aij', n, n) > co) & lis[f][:, None, :]; R[q] = np.where(lis[f][..., None], np.einsum('aij,aj,ajc->aic', ok, A[f], n), n)
     R /= np.maximum(np.linalg.norm(R, axis=1, keepdims=True), 1e-9); me.polygons.foreach_set('use_smooth', np.ones(nf, bool)); me.normals_split_custom_set(R.tolist())
 class Forme:
+    terre = False        # vrai dans les maisons ramenées au rustique : chaque couleur passe par rustique.couleur
     main = True          # taillé à la main (irrégulier) ; seulement avec peint
     peint = False        # True : les pièces composées à la main, avec les veines du bois dans le bon sens
     net = False          # True : des pièces nettes (métal, objets minuscules)
@@ -85,6 +86,7 @@ class Forme:
             uv = []
             for f in fs:
                 p = [vs[i] for i in f]; a, b, c = Vector(p[0]), Vector(p[len(p)//3]), Vector(p[2*len(p)//3]); n = (b-a).cross(c-a); k = max(range(3), key=lambda i: abs(n[i])); uv.append([((q[1], q[2]), (q[0], q[2]), (q[0], q[1]))[k] for q in p])
+        if s.terre and ton is not None and mat in RU.FAM: ton = [[RU.couleur(mat, c) for c in q] if isinstance(q, list) else RU.couleur(mat, q) if isinstance(q, tuple) else q for q in ton] if isinstance(ton, list) else RU.couleur(mat, ton) if isinstance(ton, tuple) else ton
         if mat not in s.mats: s.mats.append(mat)
         k = len(s.v); m = s.mats.index(mat); s.v += [s.T @ Vector(p) for p in vs]; t = s.ton() if ton is None else ton
         for i, f in enumerate(fs): s.f.append(([k+a for a in f], m, t[i] if isinstance(t, list) else t, lisse, uv[i] if uv else None))
@@ -315,7 +317,7 @@ class Forme:
     @staticmethod
     def battant(nom, l, h, mat, sens, peint=False):
         """le pivot est sur les gonds : dans Unreal, il suffit de le faire tourner"""
-        F = Forme(nom); F.peint = peint; l -= .04; h -= .03; n = 4
+        F = Forme(nom); F.peint = peint; F.terre = peint; l -= .04; h -= .03; n = 4
         xs = [0]+[l*(i+F.r.uniform(-.16, .16))/n for i in range(1, n)]+[l]
         for i in range(n): hh = h-F.r.uniform(0, .022); F.bloc((sens*(xs[i]+xs[i+1])/2, F.us(.006), hh/2+.012), (xs[i+1]-xs[i]-.013, .085, hh), mat, .02, ton=F.ton(.7, 1.05))
         for y in (-1, 1):

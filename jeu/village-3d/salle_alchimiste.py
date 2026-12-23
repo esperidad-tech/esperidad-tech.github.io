@@ -11,7 +11,7 @@ class Ronde(Vie):
     """une maison à huit pans : le mur se nomme par son numéro (0 = la porte, puis dans le sens inverse des aiguilles)"""
     noms = '1234567'
     def __init__(s, I, b, p, ap, H):
-        L = 2*ap*math.tan(math.pi/8); s.par = {m['nom']:m for m in p.murs}; b.update(wi=2*ap, di=2*ap, H=H); Salle.__init__(s, I, b, p); s.w = s.d = L; s.H = H; s.X = s.Y = ap*.98; s.ap = ap; s.occ = []; s.r = I.r
+        L = 2*ap*math.tan(math.pi/8); s.par = {m['nom']:m for m in p.murs}; b.update(wi=2*ap, di=2*ap, H=H); Salle.__init__(s, I, b, p); I.terre = I.verrier = I.lettre = True; s.w = s.d = L; s.H = H; s.X = s.Y = ap*.98; s.ap = ap; s.occ = []; s.r = I.r
         for m in p.murs:
             for t in m['trous']: e = .3 if t[2] > .4 else .14; s.occ.append((m['nom'], t[0]-e, t[1]+e, t[2]-.22 if t[2] > .4 else 0, t[3]+.3))
     def pos(s, nom, t, y=.03): v = s.par[nom]['M'] @ Vector((t, -y, 0)); return v.x, v.y, int(nom)*45+180
@@ -83,16 +83,13 @@ def berceau_lune(I, L=1.95, l=1.1):
     I.nappe(lambda a, b: ((b-.5)*l*.9, (a-.5)*L*.9, .3+.13*(2*(a-.5))**2+.07*(math.sin(b*math.pi))**.4), 24, 12, TI, C[CREME_]); et = lambda a, b: math.hypot((a*6) % 1-.5, (b*4) % 1-.5) < .16
     I.nappe(lambda a, b: ((b-.5)*l*.97, -L*.45+a*L*.62, .33+.11*(2*(a*.69-.5))**2+.09*(math.sin(b*math.pi))**.4+.012*ns(a*6, b*5)), 40, 26, TI, lambda a, b: C[LAIT_O] if et(a, b) or a > .95 else nu(I, VIOL, .97, 1.03)); pose(I, O.coussin, .02, L*.34, .43, .62, .36, .15, BONB)
 def toit_dedans(I, ap, z0=2.9, h=3.55):
-    """le dedans du chapeau : huit pans de planches qui montent vers la lanterne, peints en ciel de nuit, avec des étoiles de laiton"""
+    """le dedans du chapeau : huit pans de planches qui montent vers la lanterne, noircis par la fumée du chaudron"""
     n = 8; q = 1/math.cos(math.pi/8); f = lambda t: (ap*1.02*(1-t)+1.12*t, z0+h*t, .32*t)
     for i in range(n):
         a0, a1 = (i-.5)/n*tau-math.pi/2, (i+.5)/n*tau-math.pi/2; m = 9
         for j in range(m):
-            (r0, zz0, d0), (r1, zz1, d1) = f(j/m), f((j+1)/m-.006); P_ = [(math.cos(a)*r*q+d, math.sin(a)*r*q, z) for a, r, z, d in ((a0, r0, zz0, d0), (a1, r0, zz0, d0), (a1, r1, zz1, d1), (a0, r1, zz1, d1))]; I.ajoute(P_, [[3, 2, 1, 0]], B, nu(I, mel('#3f3a63', '#2a2748', j/m), .9, 1.12))
+            (r0, zz0, d0), (r1, zz1, d1) = f(j/m), f((j+1)/m-.006); P_ = [(math.cos(a)*r*q+d, math.sin(a)*r*q, z) for a, r, z, d in ((a0, r0, zz0, d0), (a1, r0, zz0, d0), (a1, r1, zz1, d1), (a0, r1, zz1, d1))]; I.ajoute(P_, [[3, 2, 1, 0]], B, nu(I, mel('#6f5a43', '#4a3a2a', j/m), .9, 1.12))
         I.poutre(tuple(math.cos(a0)*f(0)[0]*q*.985+0 if k == 0 else math.sin(a0)*f(0)[0]*q*.985 if k == 1 else z0+.02 for k in range(3)), (math.cos(a0)*f(1)[0]*q+.32, math.sin(a0)*f(1)[0]*q, f(1)[1]), .1, .12, B, .02, ton=nu(I, '#5a4034'))
-    for i in range(90):
-        a = I.r.uniform(0, tau); t = I.r.uniform(.06, .9); k = math.cos(((a+math.pi/2+math.pi/8) % (tau/8))-math.pi/8); r, z, d = f(t); r = r/k*.985
-        with I.dans(T((math.cos(a)*r+d, math.sin(a)*r, z)) @ R(a+math.pi/2, 4, 'Z') @ R(-.58, 4, 'X') @ R(math.pi, 4, 'Z')): V_.pose_dessin(I, D.etoile(I.r.uniform(.03, .08), LAIT_O, 5), -.02)
 def poser(S, id_, x, y, a, style=0, teinte='naturel', z=0, **k):
     """pose un meuble du jeu : un objet à part, avec son nom, sa place et son angle notés (on pourra le déplacer, le changer, le remplacer)"""
     f, l, p, h, place, piece = L_.LABO[id_]; n = S.nb.get(id_, 0)+1; S.nb[id_] = n; g = lambda I, *q: f(I, style, teinte); g.__name__ = 'labo:%s:%d' % (id_, n); dos_ = id_ in L_.AU_MUR
@@ -121,6 +118,11 @@ def mezzanine(I, ap, y0, z):
             if g.is_empty or g.geom_type != 'Polygon': continue
             E = list(g.exterior.coords)[:-1]; k = len(E); I.ajoute([(px, py, z+.0) for px, py in E]+[(px, py, z-.05) for px, py in E], [list(range(k)) if g.exterior.is_ccw else list(range(k-1, -1, -1)), list(range(2*k-1, k-1, -1)) if g.exterior.is_ccw else list(range(k, 2*k))]+[[i, i+k, (i+1) % k+k, (i+1) % k] for i in range(k)], B, nu(I, '#94705c', .82, 1.12))
         y += w
+import rustique as RU
+def fiole_p(I, *a, **k): fiole(I, 2, POTI, 1.3)
+def mimi_vraie(I):
+    """Mimi garde son vrai roux"""
+    with RU.vif(I): L_.mimi(I, 'assis')
 def salle(b, I):
     n, ap, H = 8, 5.0, 2.95; I.T = Matrix.Identity(4); tr = {i:[(-.68, .68, 1.0, 2.45)] for i in range(1, n, 2)}; tr[0] = [(-.65, .65, -.1, 2.4)]; YM, ZM = 1.75, 2.72
     A = N.Piece(I, 'Chez l Alchimiste', N.poly((0, 0), ap, n), N.murs_ronds((0, 0), ap, n, 0, tr), .002, H, [], 'alchi'); A.zones = [rect(-.8, .8, -ap, -ap+1.3)]; A.cibles = [(0, -ap+.8), (0, -2.2), (-2.6, -.2), (2.6, -1.0), (.2, 1.6), (-1.5, 2.6)]; S = Ronde(I, b, A, ap, H); S.nb, S.registre = {}, []; r = I.r; TS = [str(i) for i in range(8)]
@@ -158,7 +160,7 @@ def salle(b, I):
     S.contre('2', -.35, mur_bonbons, 2.4, .4, 2.45, 2.3, 2.3); contre_mur(S, 'etal', '2', 1.45, 0, 'violet'); S.contre('1', 0, marbre_confiseur, 1.6, .68, .95, 1.55, .64, centre=True); contre_mur(S, 'vitrine', '1', 1.48, 1, 'rose')
     # 3 : la paillasse d'analyse ; 5 : l'établi des plantes et la serre ; 7 : le monde de Mimi
     contre_mur(S, 'paillasse', '3', 0, 0, 'violet', .08); contre_mur(S, 'etabli', '5', .05, 0, 'vert', .08); contre_mur(S, 'serre', '5', 1.42, 0, 'naturel'); contre_mur(S, 'arbre_chat', '7', -1.4, 0, 'violet', .08)
-    x, y, a = S.pos('7', .25, .45); S.sol(trone_mimi, x, y, a, .56, .56, 1.1, nom='perchoir de Mimi'); S(lambda I: L_.mimi(I, 'assis'), x, y, 1.065, a+15); x, y, a = S.pos('7', 1.35, .5); poser(S, 'coussin', x, y, a, 1, 'rose'); [S(O.bol, *S.pos('7', .95+.25*i, .95)[:2], .012, 0, .08, .045, BONB, CREME_, q) for i, q in ((-1, '#c9a58a'), (0, '#dfe8ec'))]; S.acc('7', 1.42, 1.5, portrait_mimi, .4, .26, .26)
+    x, y, a = S.pos('7', .25, .45); S.sol(trone_mimi, x, y, a, .56, .56, 1.1, nom='perchoir de Mimi'); S(mimi_vraie, x, y, 1.065, a+15); x, y, a = S.pos('7', 1.35, .5); poser(S, 'coussin', x, y, a, 1, 'rose'); [S(O.bol, *S.pos('7', .95+.25*i, .95)[:2], .012, 0, .08, .045, BONB, CREME_, q) for i, q in ((-1, '#c9a58a'), (0, '#dfe8ec'))]
     # au milieu : la table des expériences, les tabourets, le carton, le cercle de craie, les tapis
     S.sol(table_ronde, -1.35, -.7 if False else .35, 0, 1.55, 1.55, .8, .74, .76, nom='table des experiences'); S(table_experiences, -1.35, .35, .772, 20); S.lum.append(((-1.35, .35, 1.8), 24, W_)); poser(S, 'tabouret', -.35, .15, 0, 1, 'violet'); poser(S, 'tabouret', -1.75, -.75, 40, 2, 'naturel'); poser(S, 'carton', 1.35, -3.7, 25); S(carre_magique, 1.05, -1.55, .0105, 0, 1.05); poser(S, 'tapis', -.1, -3.05, 0, 0, 'violet'); poser(S, 'table', 2.75, -.35, 80, 0, 'rouge')
     x0, y0 = 2.75, -.35; [poser(S, i_, x0+dx, y0+dy, a_, s_, 'naturel', .765) for i_, dx, dy, a_, s_ in (('alambic', .05, .2, 60, 0), ('balance_or', .02, -.24, 80, 0), ('mortier', -.2, .0, 0, 0))]
@@ -166,17 +168,17 @@ def salle(b, I):
     for mur, t, prof, z, i_, s_ in (('4', 1.0, .25, .86, 'oeil_cristal', 0), ('4', 1.3, .25, .86, 'livre', 2), ('4', 1.6, .25, .86, 'bougies', 0), ('3', 1.4, .2, .835, 'socle', 0), ('3', 1.65, .2, .835, 'lampe', 0)): 
         if i_: x, y, a = S.pos(mur, t, prof); poser(S, i_, x, y, a, s_, 'naturel', z)
     # aux murs : tout ce que le jeu permet d'accrocher
-    for i_, mur, t, z, s_, c_ in (('etagere', '5', 1.5, 1.35, 0, 'naturel'), ('fioles_ingr', '3', 1.5, 1.45, 0, 'violet'), ('placard', '3', -1.5, 1.85, 1, 'vert'), ('suspendus', '5', -1.45, 1.95, 0, 'naturel'), ('horloge', '1', -1.35, 1.95, 1, 'rouge'), ('thermometre', '6', -1.25, 1.5, 0, 'naturel'), ('tableau', '1', -1.4, 1.35, 0, 'naturel'), ('herbes', '6', 1.5, 2.4, 0, 'naturel'), ('lanterne', '7', -.95, 1.9, 0, 'naturel'), ('lanterne', '2', 1.05, 2.0, 0, 'naturel'), ('guirlande', '7', 1.2, 2.5, 0, 'naturel'), ('fanions', '2', 1.35, 2.5, 0, 'rose'), ('fanions', '1', 1.2, 2.55, 0, 'vert'), ('fioles_ingr', '7', 1.4, 2.05, 2, 'rouge')): au_mur(S, i_, mur, t, z, s_, c_)
-    S.garnir([(recette, .32, .19, .19, (1.15, 1.5, 1.85, 2.2), k) for k in range(16)]+[(planche_pleine, .5, .2, .34, (1.3, 1.7, 2.05), .5, .18, ('bocaux', 'gres', 'vides', 'livres')) for _ in range(9)]+[(crochet_u, .28, .62, .06, (1.7, 2.0, 1.45)) for _ in range(14)]+[(cadre_u, .42, .18, .18, (1.4, 1.8, 2.1), .3, .26) for _ in range(6)], 900, noms=TS, maxi=44)
+    for i_, mur, t, z, s_, c_ in (('etagere', '5', 1.5, 1.35, 0, 'naturel'), ('fioles_ingr', '3', 1.5, 1.45, 0, 'violet'), ('placard', '3', -1.5, 1.85, 1, 'vert'), ('suspendus', '5', -1.45, 1.95, 0, 'naturel'), ('tableau', '1', -1.4, 1.35, 0, 'naturel'), ('herbes', '6', 1.5, 2.4, 0, 'naturel'), ('lanterne', '7', -.95, 1.9, 0, 'naturel'), ('lanterne', '2', 1.05, 2.0, 0, 'naturel'), ('guirlande', '7', 1.2, 2.5, 0, 'naturel'), ('fanions', '2', 1.35, 2.5, 0, 'rose'), ('fanions', '1', 1.2, 2.55, 0, 'vert'), ('fioles_ingr', '7', 1.4, 2.05, 2, 'rouge')): au_mur(S, i_, mur, t, z, s_, c_)
+    S.garnir([(recette, .32, .19, .19, (1.15, 1.5, 1.85, 2.2), k) for k in range(5)]+[(planche_pleine, .5, .2, .34, (1.3, 1.7, 2.05), .5, .18, ('bocaux', 'gres', 'vides', 'livres')) for _ in range(9)]+[(crochet_u, .28, .62, .06, (1.7, 2.0, 1.45)) for _ in range(14)]+[(cadre_u, .42, .18, .18, (1.4, 1.8, 2.1), .3, .26) for _ in range(6)], 900, noms=TS, maxi=44)
     S.coins([(caisse_fioles, .5, .4, .4), (pile_grimoires, .42, .42, .75), (sac_sucre, .46, .46, .6), (O.panier, .42, .42, .3, .18, .22, True, 'racine'), (O.tonneau, .5, .5, .7, .21, .58, VIOL), (pile_grimoires, .42, .42, .75), (D.caisse_bocaux, .56, .36, .3, 4, 2, .055, .17), (O.seau, .34, .34, .3, .13, .24, True), (caisse_fioles, .5, .4, .4, 3), (sac_sucre, .46, .46, .6)]); menage_u(S, '0', 1.6) if S.libre_mur('0', 1.6, .4, 0, 1.4) else None
-    S.milieu([(pile_grimoires, .5, .5, .8), (plante_u, .5, .5, 1.3, BONB), (sac_sucre, .5, .5, .6), (gueridon_u, .76, .76, .95, (CREME_, BONB)), (caisse_fioles, .5, .4, .4, 5), (coussins_u, 1.1, 1.1, .16, (VIOL, BONB, LAIT_O), .52), (O.tonneau, .5, .5, .7, .21, .58, BONB)], .55)
+    S.milieu([(pile_grimoires, .5, .5, .8), (O.tonneau, .5, .5, .7, .22, .6, 'gris'), (sac_sucre, .5, .5, .6), (gueridon_u, .76, .76, .95, (CREME_, BONB)), (caisse_fioles, .5, .4, .4, 5), (coussins_u, 1.1, 1.1, .16, (VIOL, BONB, LAIT_O), .52), (O.tonneau, .5, .5, .7, .21, .58, BONB)], .55)
     # ce qui pend du chapeau, à toutes les hauteurs
     for i in range(46):
         a = i*2.4+.4; rr = .5+3.7*math.sqrt((i+.5)/46); x, y = math.cos(a)*rr, math.sin(a)*rr
         if y > YM-.3 or any(abs(y-q) < .2 for q in (-2.7, -.45)) or math.hypot(x-XE, y-YM+.7) < 1: continue
         zt = min(7.6, 2.98+(5.06-rr)/3.95*4.9); z = 2.12+.36*((i*7) % 5)
         with I.obj('pendus'):
-            I.tube([(x, y, zt-.05), (x, y, z+.1)], .003, TI, C['lin_'], 3); k = i % 7
+            I.tube([(x, y, zt-.05), (x, y, z+.1)], .003, TI, C['lin_'], 3); k = (0, 1, 2, 1, 6, 5, 1)[i % 7]
             if k == 0: pose(I, fiole, x, y, z-.1, i, ARCB[i % 7], 1.5)
             if k in (1, 6): pose(I, O.bouquet_pendu, x, y, z+.1, ('lavande', 'thym', 'souci', 'sauge')[i % 4], .36)
             if k == 2: I.rond((x, y, z+.05), (x, y, z-.09), .034, .001, 6, LUIT, ton=tuple(v*.5 for v in C[ARCB[(i+2) % 7]])); I.rond((x, y, z+.1), (x, y, z+.05), .001, .034, 6, LUIT, ton=tuple(v*.5 for v in C[ARCB[(i+2) % 7]]))
@@ -186,18 +188,17 @@ def salle(b, I):
     with I.obj('fanions'): D.fanions(I, (-4.3, YM-.12, ZM-.34), (.45, YM-.12, ZM-.34), 18, .1, (VIOL, BONB, LAIT_O, '#4fa3b5', CREME_), .19, .2)
     with I.obj('guirlandes'): D.guirlande(I, (-3.9, -2.85, 2.72), (3.9, -2.85, 2.72), .16)
     with I.obj('taches'): [I.tour([(q, .0095), (q*.6, .0105), (.002, .0105)], 12, LI, (x, y, 0), ton=C[c], irr=.35) for x, y, q, c in [(u(I, 3.2), u(I, 2.6)-.6, I.r.uniform(.03, .1), ARCB[i % 7]) for i in range(24)]]
-    with I.obj('papiers tombes'): [V_.pose_dessin(I, [([(-.1, -.14), (.1, -.14), (.1, .14), (-.1, .14)], ('parchemin', 'papier', 'creme')[i % 3])]+sum((D.trait([(-.08, z_), (.06, z_)], .005, '#6a5a50', 1) for z_ in (.09, .06, .03, 0, -.03)), []), 0, T((x, y, .0115+.0006*i)) @ R(a, 4, 'Z') @ R(-math.pi/2, 4, 'X'), .0004) for i, (x, y, a) in enumerate([(u(I, 2.8), u(I, 2.2)-.8, u(I, 3)) for _ in range(13)])]
     S(lambda I: L_.mimi(I, 'couche', 1.25, None), *S.pos('5', .1, .95)[:2], .012, 60) if False else None; S.monte(0, -3.6, 2.4, 13, W_); S.monte(2.6, -1.6, 2.3, 15, W_); S.monte(-.8, 3.3, 2.2, 16, W_); S.monte(2.7, 3.0, 2.1, 10, W_); S.monte(0, -1.2, 5.2, 26, (.62, .6, 1)); S.jour(9); S.fini(); L1 = [(p, e*.75, c) for p, e, c in S.lum]
     L2, U = chambre(I, b, ap, YM, ZM, S.registre); import json; json.dump(S.registre, open('sortie/alchimiste-meubles.json', 'w'), ensure_ascii=False, indent=0); return L1+L2, [A, U]
 def chambre(I, b, ap, y0, z0, reg):
     """LA CHAMBRE, sous le chapeau : le lit de lune, l'armoire, le miroir, l'arbre, le tapis, tout le ciel au-dessus"""
     P_ = N.poly((0, 0), ap*.97, 8).intersection(box(-9, y0+.12, 9, 9)); U = N.Piece(I, 'Chez l Alchimiste (chambre)', P_, [], z0, 2.6, [], 'alchi2'); U.zones = [rect(1.5, 2.4, y0, y0+.9)]; U.cibles = [(1.95, y0+.55), (0, 2.6)]; S = Ronde.__new__(Ronde); S.par = {}; b.update(wi=2*ap, di=2*ap, H=2.6); Salle.__init__(S, I, b, U); S.w = S.d = 4; S.H = 2.6; S.X = S.Y = ap*.8; S.occ = []; S.r = I.r; S.nb, S.registre = {}, reg; S.ap = ap
-    poser(S, 'lit', -1.55, 3.05, 25, 0); poser(S, 'chevet', -.62, 3.95, 15, 0, 'rose'); poser(S, 'lampe_chevet', -.62, 3.95, 0, 0, 'naturel', .525); S.lum.append(((-.62, 3.9, 1.1), 12, (1, .72, .4))); poser(S, 'armoire_ch', .55, 4.05, 0, 0, 'violet') if False else poser(S, 'bibliotheque', .62, 4.12, -4, 0, 'violet'); poser(S, 'commode', -3.75, 2.62, 67.5, 1, 'rose'); poser(S, 'miroir', 3.05, 2.75, -62, 0, 'violet'); poser(S, 'tapis_grand', .25, 2.95, 0, 0); poser(S, 'pouf', .95, 2.75, 20, 0); poser(S, 'pouf', .15, 2.2, 0, 1); poser(S, 'mobile', -1.35, 2.75, 0, 0, 'naturel', 2.25)
+    poser(S, 'lit', -1.55, 3.05, 25, 0); poser(S, 'chevet', -.62, 3.95, 15, 0, 'rose'); poser(S, 'lampe_chevet', -.62, 3.95, 0, 0, 'naturel', .525); S.lum.append(((-.62, 3.9, 1.1), 12, W_)); poser(S, 'armoire_ch', .55, 4.05, 0, 0, 'violet') if False else poser(S, 'bibliotheque', .62, 4.12, -4, 0, 'violet'); poser(S, 'commode', -3.75, 2.62, 67.5, 1, 'rose'); poser(S, 'miroir', 3.05, 2.75, -62, 0, 'violet'); poser(S, 'tapis_grand', .25, 2.95, 0, 0); poser(S, 'pouf', .95, 2.75, 20, 0); poser(S, 'pouf', .15, 2.2, 0, 1); poser(S, 'mobile', -1.35, 2.75, 0, 0, 'naturel', 2.25)
     for i_, x, y, a, s_, z in (('vase', .4, 3.95, 0, 0, 1.27), ('cadre', .85, 3.98, 10, 0, 1.27), ('plante', 1.95, 3.55, 0, 2, 0), ('livre', .15, 2.6, 30, 2, 0), ('bougies', -3.45, 2.4, 0, 0, .86), ('oeil_cristal', -3.62, 2.75, 40, 2, .86)): poser(S, i_, x, y, a, s_, 'naturel', z)
     S(lambda I: L_.mimi(I, 'boule', 1.2, None) if False else chat(I, 'boule', '#d98a42', '#f6dcb2', '#a85a22', '#6fb05a', 1.05), .95, 2.75, .46, 30) if False else None; [S(pile_grimoires, x, y, .0, u(I, 90)) for x, y in ((1.3, 4.0), (-2.75, 3.6))]; S(D.caisse_bocaux, 2.6, 3.4, 0, -40, 3, 2, .055, .16); S(O.panier, -.2, 4.35, 0, 0, .17, .2, True, 'racine'); S(tas_linge, 2.35, 2.75, .0, 30, .22, (VIOL, BONB, CREME_)); S(O.sabots, -.9, 2.35, 0, 60)
     with I.obj('pendus du haut'):
         for i, (x, y) in enumerate(((-2.6, 2.3), (-.6, 3.2), (.6, 3.4), (1.6, 3.0), (2.6, 2.2), (-3.4, 2.2), (0, 2.3), (-.2, 3.8), (3.3, 2.1))):
-            rr = math.hypot(x, y); zt = 2.98+(5.06-rr)/3.95*4.9; z = min(zt-.25, z0+1.75+.12*(i % 3)); I.tube([(x, y, zt-.05), (x, y, z)], .003, TI, C['lin_'], 3); (pose(I, O.bouquet_pendu, x, y, z, ('lavande', 'camo' if False else 'souci')[i % 2], .3) if i % 3 == 0 else [V_.pose_dessin(I, D.etoile(.08, LAIT_O, 5), 0, T((x, y, z-.06)) @ R(q+i, 4, 'Z')) for q in (0, math.pi)] if i % 3 == 1 else pose(I, sucette, x, y, z-.2, ARCB[i % 7], CREME_, .05, .12))
+            rr = math.hypot(x, y); zt = 2.98+(5.06-rr)/3.95*4.9; z = min(zt-.25, z0+1.75+.12*(i % 3)); I.tube([(x, y, zt-.05), (x, y, z)], .003, TI, C['lin_'], 3); (pose(I, O.bouquet_pendu, x, y, z, ('lavande', 'camo' if False else 'souci')[i % 2], .3) if i % 3 == 0 else pose(I, O.bouquet_pendu, x, y, z, 'thym', .3) if i % 3 == 1 else pose(I, fiole_p, x, y, z-.2, ARCB[i % 7], CREME_, .05, .12))
     S.lum += [((1.2, 2.6, 2.2), 14, W_), ((-2.6, 2.6, 1.8), 10, W_)]; return [((x, y, z+z0), e*.75, c) for (x, y, z), e, c in S.lum], U
 def caisse_fioles(I, k=0): I.bloc((0, 0, .14), (.46, .34, .28), B, .014, ton=nu(I, 'clair')); I.bloc((0, 0, .27), (.4, .28, .02), OS, .004, ton=nu(I, 'jaune')); [pose(I, fiole, -.15+.1*(i % 4), -.08+.15*(i//4), .24, i+k, ARCB[(i+k) % 7], 1.15) for i in range(8)]
 def hublot(I, c, r=.56, zc=1.74, l=.68, z0=1.0, z1=2.45):

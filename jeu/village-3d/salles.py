@@ -91,6 +91,7 @@ def pan_de_bois(S, nom, X, z0=.95, croix=True, c='brun'):
                 if b-a > .55 and not any(t[0]-.32 < b and t[1]+.32 > a for t in T_): s = 1 if i % 2 else -1; O.poutre_tordue(I, ((a if s > 0 else b), -.045, z0+.05), ((b if s > 0 else a), -.045, H-.25), .13, .07, c, .9, 7, False)
 def murs(S, c='platre', pierres=2, jambages=True, sauf=(), couleurs={}, bas=None, hb=.95):
     """l'enduit, avec quelques pierres qui réapparaissent, et des pierres autour des fenêtres"""
+    if S.I.terre: import rustique; return rustique.murs(S, jambages)
     I, H = S.I, S.H
     for m in S.P.murs:
         c_ = couleurs.get(m['nom'], c); L = m['L']; T_ = sorted(m['trous']); xs = sorted({-L/2, L/2} | {max(-L/2, t[0]) for t in T_} | {min(L/2, t[1]) for t in T_})
@@ -149,6 +150,10 @@ def plafond(S, maitresses=(), pas=.95, c='brun', escalier=True, solives=None, la
 def groupe(I, fam, H, p):
     """une petite famille d'objets semblables, prête à être alignée : [(largeur, dessin)]"""
     r = I.r; o = []; f = lambda w, g: o.append((w, g))
+    if I.terre:         # les livres et le verre étaient rares : on range du grès, du bois, du linge
+        fam = {'livres':fam if getattr(I, 'lettre', False) else r.choice(('linge', 'boites', 'bois')), 'vides':fam if getattr(I, 'verrier', False) else r.choice(('gres', 'bois', 'cruches')), 'bocaux':fam if getattr(I, 'verrier', False) else r.choice(('gres', 'sachets', 'paniers')), 'verres':'chopes', 'bouteilles':fam if getattr(I, 'verrier', False) else 'cruches', 'flacons':fam if getattr(I, 'verrier', False) else 'gres', 'assiettes':r.choice(('assiettes', 'bois'))}.get(fam, fam)
+    if fam == 'linge': import rustique as RU; w_ = min(.3, r.uniform(.2, .32)); f(w_+.02, lambda I, n=min(7, max(2, int(H/.05))): RU.linge_plie(I, w_, min(p*.8, .24), n)); return o
+    if fam == 'bois': import rustique as RU; rr = min(p*.42, .11); [f(rr*2+.015, lambda I, k=k: RU.ecuelles(I, rr, min(H*.8, .16), k)) for k in [r.randint(0, 3) for _ in range(r.randint(1, 3))]]; return o
     if fam == 'bocaux':
         h = min(H*.93, r.choice((.2, .25, .29, .33, .36))); rr = min(p*.42, h*r.uniform(.33, .44)); 
         for _ in range(r.randint(2, 4)): q, c = r.choice((('feuilles', 'feuille'), ('feuilles', 'sauge'), ('petales', 'souci'), ('petales', 'camo'), ('grains', 'lavande'), ('grains', 'souci'), ('baies', 'baie'), ('racines', 'racine'), ('grains', 'feuillef'), ('racines', 'brun'), ('petales', 'rouge_'), ('feuilles', 'embrun'))); hh = h*r.uniform(.93, 1.04); f(rr*2+.008, lambda I, q=q, c=c, hh=hh: O.bocal(I, rr, hh*.79, q, c, r.uniform(.6, 1), .42))

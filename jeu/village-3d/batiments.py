@@ -354,10 +354,10 @@ def barde(b):
         with F.dans(T((.15, -.16, 1.55)) @ R(.25, 4, 'Y')): F.boule((0, 0, 0), (.26, .1, .34), 'Bois clair', 2, ton=1.1); F.bloc((0, -.04, .58), (.09, .05, .6), 'Bois', .015); F.bloc((0, 0, .92), (.14, .12, .16), 'Bois', .02); F.boule((0, -.09, .03), (.08, .02, .08), 'Vitre', 1)
     return F
 def vitrail(F, x, y, z, l, h):
-    """un vitrail : de petits carreaux de couleur dans leurs plombs"""
+    """une fenêtre d'église de village : de petits carreaux de verre pâle dans leurs plombs, et une poignée de couleurs"""
     C = ('bleu', 'rouge', 'or', 'bleu', 'vert', 'violet'); nx, nz = 3, max(4, round(h/.36))
     for i in range(nx):
-        for j in range(nz): c = C[(i*2+j*(1 if i != 1 else 3)+(j//2)) % 6]; F.bloc((x-l/2+(i+.5)*l/nx, y, z+(j+.5)*h/nz), (l/nx-.014, .022, h/nz-.014), 'Vitrail '+c, .001, ton=F.ton(.8, 1.15))
+        for j in range(nz): c = C[(i*2+j) % 5] if (i == 1 and j in (2, nz-2)) or (i*5+j*3+int(x*7)) % 11 == 0 else 'clair'; F.bloc((x-l/2+(i+.5)*l/nx, y, z+(j+.5)*h/nz), (l/nx-.014, .022, h/nz-.014), 'Vitrail '+c, .001, ton=F.ton(.8, 1.15))
     [F.bloc((x-l/2+i*l/nx, y, z+h/2), (.022, .045, h), 'Metal', .001) for i in range(nx+1)]; [F.bloc((x, y, z+j*h/nz), (l, .038, .022), 'Metal', .001) for j in range(nz+1)]
 def rosace(F, x, z, r):
     F.rond((x, .06, z), (x, -.007, z), r*.98, n=20, mat='Creux'); n = 10; P = lambda a, q, y=-.03: (x+math.cos(a)*q, y, z+math.sin(a)*q)

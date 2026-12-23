@@ -16,7 +16,7 @@ class Pinceau:
         ids = sorted({i for f in F for i in f}); m = {i:j for j, i in enumerate(ids)}; s.b = BVHTree.FromPolygons([I.v[i] for i in ids], [[m[i] for i in f] for f in F]) if F else None
     def __call__(s, M, dessin, usure=.12, portee=.2, e=.0018, fond='platre', pli=.035):
         """dessin = [(points (x, z), couleur)], vu de face ; M = repère du mur (x à droite, z en haut, -y vers la pièce)"""
-        if not s.b: return 0
+        if not s.b or s.I.terre and not getattr(s, 'garde', False): return 0        # pas de murs peints chez les gens du village
         I = s.I; W = I.T @ M; d = (W.to_3x3() @ Vector((0, 1, 0))).normalized(); vs, fs, tn = [], [], []; av = I.T; mis = []
         for pts, c in dessin:
             q = []
@@ -163,6 +163,7 @@ def peau(I, L=1.5, l=1.0, c='brun', c2=None, taches=None, poil=1.0):
 # ------------------------------------------------------------------ ce qui s'accroche
 def chute(a, b, f, n): a, b = Vector(a), Vector(b); return [a.lerp(b, i/n)-Vector((0, 0, f*4*(i/n)*(1-i/n))) for i in range(n+1)]
 def fanions(I, a, b, n=9, f=.16, c=('rouge_', 'creme', 'souci', 'vert', 'embleu'), l=.17, h=.2):
+    if I.terre: return
     """une guirlande de petits triangles de tissu, taillés dans des restes"""
     P_ = chute(a, b, f, n*2); I.tube(P_, .005, TI, C['lin_'], 5); d = (Vector(b)-Vector(a)).normalized(); w = Vector((-d.y, d.x, 0))
     for i in range(n): p = P_[2*i+1]; q = d*l*.45; e = w*u(I, .04); k = nu(I, c[i % len(c)], .85, 1.1); hh = h*I.r.uniform(.88, 1.1); A = p-q; B_ = p+q; A.z = P_[2*i+1].z-.0; B_.z = A.z; m = p-Vector((0, 0, hh))+e; mi = (A+m)/2+w*.012, (B_+m)/2+w*.012; I.ajoute([A, B_, mi[1], m, mi[0]], [[0, 1, 2, 4], [4, 2, 3]], TI, k, True); I.boule(p-Vector((0, 0, hh*.36))+w*.012, (.016,)*3, TI, 1, ton=C[c[(i+2) % len(c)]])

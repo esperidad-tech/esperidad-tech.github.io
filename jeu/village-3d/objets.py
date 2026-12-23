@@ -670,11 +670,13 @@ def marmite(I, r=.18, pendue=False, soupe='souci', louche=False):
     if louche: [I.tube([(s*r*.2, r*.1, r*1.0), (s*r*.9, r*.35, r*2.0)], r*.055, B, nu(I, 'miel'), 8) for s in (-1, 1)]
 def cadre(I, l=.4, h=.3, quoi='paysage'):
     """un petit tableau au mur : des collines, une bête, un portrait"""
+    if I.terre: import rustique as RU; return RU.accroche_u(I, l, h)
     c = I.r.choice(('sombre', 'chene', 'rouge', 'miel', 'laiton')); m = ME if c == 'laiton' else B; [I.bloc((0, -.018, q*(h/2)), (l+.05, .035, .05), m, .01, ton=nu(I, c)) for q in (-1, 1)]; [I.bloc((q*(l/2), -.018, 0), (.05, .035, h), m, .01, ton=nu(I, c)) for q in (-1, 1)]; ph = u(I, 9)
     if quoi == 'paysage': ci = mel('parchemin', 'bleu', I.r.uniform(.1, .5)); I.nappe(lambda a, b: ((a-.5)*l, -.012, (b-.5)*h), 16, 14, MA, lambda a, b: nu(I, 'feuillef', .7, .9) if b < .22+.08*math.sin(a*6+ph) else nu(I, 'sauge', .65, .8) if b < .4+.1*math.sin(a*4+ph*2) else mel('ardoise', ci, .4) if b < .58+.13*math.sin(a*5+ph*3) else ci); I.bloc((l*.18, -.016, -h*.1), (l*.12, .006, h*.14), MA, .001, ton=C['platre']); I.ajoute([(l*.18-l*.08, -.02, -h*.03), (l*.18+l*.08, -.02, -h*.03), (l*.18, -.02, h*.07)], [[0, 1, 2]], MA, C['rouge_'])
     else: I.nappe(lambda a, b: ((a-.5)*l, -.012, (b-.5)*h), 4, 4, MA, nu(I, 'brun', .45, .7)); I.boule((0, -.014, h*.1), (l*.13, .012, h*.15), MA, 2, ton=nu(I, 'racine', 1, 1.3)); I.boule((0, -.014, -h*.24), (l*.28, .012, h*.2), MA, 2, ton=nu(I, I.r.choice(('marine', 'rouge_', 'vert')))); I.boule((0, -.016, h*.2), (l*.15, .012, h*.09), MA, 2, ton=nu(I, I.r.choice(('charbon', 'souci', 'gris', 'brun'))))
 def assiette_murale(I, r=.19, quoi='coq'):
     """une assiette peinte accrochée au mur : un coq, un lapin, une fleur, un poisson"""
+    if I.terre: import rustique as RU; return RU.assiette_r(I, r)
     with I.dans(T((0, -.012, 0)) @ R(math.pi/2, 4, 'X')):
         assiette(I, r, 'creme', I.r.choice(('emvert', 'embleu', 'rouge_'))); [I.boule((math.cos(i/18*tau)*r*.84, math.sin(i/18*tau)*r*.84, .023), (.009, .009, .003), MA, 1, ton=C[('emvert', 'rouge_', 'embleu')[i % 3]]) for i in range(18)]; z = .0125; k = r/.19; e = lambda x, y, a, b, c, an=0: I.ajoute([Matrix.Translation((x*k, y*k, z)) @ (R(an, 4, 'Z') @ Vector((math.cos(i/12*tau)*a*k, math.sin(i/12*tau)*b*k, 0))) for i in range(12)], [list(range(12))], MA, C[c])
         if quoi == 'coq': e(0, -.01, .055, .042, 'embrun'); z += .001; e(.045, .035, .022, .038, 'souci', -.4); [e(-.05-.008*i, .01+.022*i, .035, .01, ('vert', 'embleu', 'rouge_', 'souci')[i], 2.3-.3*i) for i in range(4)]; z += .001; e(.058, .07, .018, .016, 'embrun'); e(.058, .09, .012, .012, 'rouge_'); e(.08, .068, .012, .005, 'jaune'); [e(x, -.065, .003, .02, 'jaune') for x in (-.01, .02)]
@@ -682,6 +684,7 @@ def assiette_murale(I, r=.19, quoi='coq'):
         elif quoi == 'poisson': e(0, 0, .07, .032, 'embleu'); z += .001; e(-.08, .0, .012, .032, 'embleu'); [e(.03-.03*i, 0, .006, .024, 'creme') for i in range(3)]; e(.05, .008, .005, .005, 'noir')
         else: [e(math.cos(i/6*tau)*.042, math.sin(i/6*tau)*.042, .036, .018, 'rouge_', i/6*tau) for i in range(6)]; z += .001; e(0, 0, .02, .02, 'jaune')
 def rideau(I, l=.95, h=1.15, c='creme', q='rouge_'):
+    if I.terre: import rustique as RU; return RU.rideau_r(I, l, h)
     """deux rideaux à carreaux, retenus par une embrasse ; l'origine est au milieu de la tringle"""
     I.tube([(-l/2-.12, -.07, 0), (l/2+.12, -.07, 0)], .012, B, nu(I, 'brun'), 8); [I.boule((s*(l/2+.14), -.07, 0), .024, B, 1, ton=nu(I, 'brun')) for s in (-1, 1)]
     for s in (-1, 1):

@@ -1,8 +1,9 @@
 """Roch, le tanneur et cordonnier. Bourru, dix mots par jour, des bras de forgeron. Il sent le cuir et l'écorce ; il répare les bottes de tout le village sans jamais dire le prix.
 Sa passion : les masques. Il sculpte dans le cuir mouillé des têtes de bêtes et de lutins ; pour le carnaval, tout le monde vient lui en emprunter un."""
 from vie import *
+import objets3 as O3
 OCRE_, SAUGE, BOIS_, CREM, FAUVE, ROUILLE = '#b5733a', '#6f8468', '#4f3426', '#e6d9c0', '#8a5230', '#9a4a30'
-PEAUX = ('#a5683a', '#7a4a2c', '#c4935a', '#5f3a28', '#b9824e', '#8a3f34', '#d2b083')
+PEAUX = ('#a5683a', '#7a4a2c', '#c4935a', '#5f3a28', '#b9824e', '#7a4a34', '#d2b083')
 def masque(I, k=0, s=1.0):
     """un masque de cuir : renard, loup, hibou, cerf, lutin, sanglier, lapin, soleil, corbeau, ours"""
     k %= 10; c = nu(I, ('#c4683a', '#6f6a66', '#8a6238', '#a5683a', '#6f8a4a', '#5f4638', '#c9b08a', '#d9a03c', '#2f2f38', '#7a4a2c')[k], .95, 1.05); d = nu(I, ('#efe0c8', '#d8d0c4', '#d9b984', '#e6cfa4', '#c9a03c', '#9a7a5a', '#f0dcc8', '#e8c86a', '#d99a3a', '#c4935a')[k]); P3 = lambda x, y, z: (x*s, -y*s, z*s); B_ = lambda p, r, q=c, n=2: I.boule(P3(*p), tuple(v*s for v in r), CU, n, .02, ton=q)
@@ -46,7 +47,7 @@ def rayon_bottes(I, l=1.8, h=2.1, p=.34, nz=4):
             x = -l/2+.2+(l-.4)*i/(n-1); q = PEAUX[(i*3+j*2) % 7]; k = (.95, 1.0, .85, .7)[j]
             if j == 3: sac(I, x, -p*.5, .118+hz*j, q)
             else: [pose(I, botte, x+s*.06, -p*.42, .118+hz*j, q, k*(1 if hz > .4 else .9), (.18, .3, .24)[j], rz=s*.12) for s in (-1, 1)]
-def sac(I, x, y, z, c): I.nappe(lambda a, b: (x+math.cos(a*tau)*(.1-.02*b), y+math.sin(a*tau)*(.05-.02*b), z+.18*b), 16, 6, CU, nu(I, c), True); I.nappe(lambda a, b: (x+(a-.5)*.19, y-.052+.0*b, z+.18-.1*b*(1-1.5*(a-.5)**2)), 10, 5, CU, nu(I, c, .7, .8)); I.boule((x, y-.058, z+.09), .01, ME, 1, ton=C['laiton']); I.tube([(x-.07, y, z+.17), (x-.05, y, z+.25), (x+.05, y, z+.25), (x+.07, y, z+.17)], .008, CU, nu(I, c, .7, .8), 6, 2)
+def sac(I, x, y, z, c): pose(I, O3.besace, x, y, z, .24, .2, c)
 def cuve_tan(I, r=.5, h=.7, c='#6a3a24'):
     """une cuve de tan, cerclée, les peaux qui trempent, la perche"""
     O.tonneau(I, r*.93, h, 'gris') if False else I.tour([(r*.94, 0), (r, h*.4), (r*.97, h), (r*.9, h), (r*.9, h*.82), (.003, h*.82)], 26, B, ton=nu(I, 'gris')); [I.tour([(r*1.0, z), (r*1.02, z), (r*1.02, z+.05), (r*1.0, z+.05)], 26, ME, ton=nu(I, 'fer')) for z in (h*.2, h*.7)]; I.tour([(r*.895, h*.86), (.003, h*.862)], 24, LI, ton=C[c]); [I.nappe(lambda a, b: (u_*r*.5+(a-.5)*.3, (b-.5)*r*2.02+0, h+.012+.03*math.cos((b-.5)*math.pi)-(.32*max(0, abs(b-.5)-.42)*9*.4)), 8, 18, CU, nu(I, PEAUX[i])) for i, u_ in enumerate((-.7, .75))]; I.tube([(.1, -.1, h*.6), (.34, .3, h+.75)], .017, B, nu(I, 'miel'), 8)
@@ -74,8 +75,8 @@ def salle(b, I):
     coque(S, ('planches', '#7f6248'), '#33241c', SAUGE, {'v':'#a86a42', 'g':SAUGE, 'd':'#a86a42', 'a':SAUGE}, '#4a3428', .9, '#4a3426', '#94703f', (-1.4, 1.3), .95, 2, .17, solives=('#5a4030', '#5a4030', ROUILLE, '#5a4030', '#5a4030', '#5f7a5c'))
     frises(S, 'avgd', .9, lambda I, L: D.filet(I, L, 0, .04, OCRE_)); frises(S, 'avgd', .5, suite((D.trait([(-.05, -.05), (.05, .05)], .018, CREM, 1)+D.trait([(-.05, .05), (.05, -.05)], .018, CREM, 1), D.rond(0, 0, .018, OCRE_, 8)), .14)); frises(S, 'avgd', 2.02, suite((patte_bete(.06, CREM), D.tr(D.brin(.17, '#c9b06a'), 0, -.08), patte_bete(.05, OCRE_), D.tr(D.brin(.17, CREM), 0, -.08)), .3))
     # LA BOUTIQUE, face à la porte : le comptoir clouté, le mur de bottes, le mannequin
-    CX, CY = 3.0, -.95; S.sol(comptoir_tanneur, CX, CY, 0, 2.75, .68, 1.0, 2.7, nom='comptoir'); S.occ.append(('d', -1.35, -.55, 0, 1)); hc = .972; S.sol(rayon_bottes, 3.2, .62, 0, 2.0, .38, 2.15, 1.95, 2.05, dy=-.17, nom='mur de bottes'); S(dos, 3.2, .63, .003, 180, 1.9, 2.0, '#4a3426', ('bobines', 'boites', 'gres'), 5); S.contre('a', 4.45, petit_theatre_carnaval, .85, .8, 1.95, centre=True)
-    for f, x, y, a, *k in ((botte, -1.05, 0, 20, '#8a3f34', 1.0), (botte, -.9, .04, 35, '#8a3f34', 1.0), (sac_pose, -.5, 0, 0, '#c4935a'), (masque_pose, .1, .02, 0, 0), (O.livre_ouvert, .55, 0, 0, .3, .22, 'papier', O.lignes), (O.bobine, .9, .1, 0), (O.bougie, 1.1, 0, 0, .12, .02)): S(f, CX+x, CY+y, hc, a, *k)
+    CX, CY = 3.0, -.95; S.sol(comptoir_tanneur, CX, CY, 0, 2.75, .68, 1.0, 2.7, nom='comptoir'); S.occ.append(('d', -1.35, -.55, 0, 1)); hc = .972; S.sol(rayon_bottes, 3.2, .62, 0, 2.0, .38, 2.15, 1.95, 2.05, dy=-.17, nom='mur de bottes'); S(dos, 3.2, .63, .003, 180, 1.9, 2.0, '#4a3426', ('bobines', 'boites', 'gres'), 5); S.contre('a', 4.45, O.tonneau, .62, .62, .8, .27, .74, 'chene', centre=True)
+    for f, x, y, a, *k in ((botte, -1.05, 0, 20, '#7a4a34', 1.0), (botte, -.9, .04, 35, '#7a4a34', 1.0), (sac_pose, -.5, 0, 0, '#c4935a'), (masque_pose, .1, .02, 0, 0), (O3.gourde, .5, 0, 0), (O.bobine, .9, .1, 0), (O.bougie, 1.1, 0, 0, .12, .02)): S(f, CX+x, CY+y, hc, a, *k)
     # les masques, le grand mur du fond ; l'établi au milieu
     for t, k0 in ((0, 0), (-2.75, 5), (2.75, 7)): S.acc('v', t, 1.48, mur_de_masques, 1.3, .58, .6, 1.16, 1.08, 2, 2, k0, y=-.06)
     ht = S.sol(O.table_u, -.5, .15, 0, 2.05, .9, .82, 2.0, .88, .8, nom='etabli'); S(etabli_cuir, -.5, .15, ht+.004, 0, 1.9, .8); S.sol(O.tabouret_u, -.4, .92, 0, .36, .36, .5, nom='tabouret')
@@ -85,8 +86,8 @@ def salle(b, I):
     S.contre('v', -4.4, lit_u, 1.3, 2.05, 1.2, 1.2, 1.95, (FAUVE, CREM, SAUGE), centre=True, n='lit') if False else S.contre('g', 2.35, lit_u, 1.35, 2.05, 1.0, 1.25, 1.95, (ROUILLE, CREM, SAUGE), centre=True, n='lit'); S.contre('d', 3.0, evier_u, 1.05, .6, .95, 1.0, .56, .84); S.contre('v', 4.2 if False else 2.75, O.coffre, 1.3, .52, .52, 1.25, .48, .46, False, 'sombre', centre=True)
     S(D.peau, -2.6, 1.9, .004, 20, 1.7, 1.2, '#7a5238', '#4f3323'); S(D.peau, 2.55, -2.3, .004, 95, 1.25, .9, '#c9b08a', '#8a6a4a') if False else S(tapis_u, 2.6, -2.35, .004, 0, .95, 1.25, (ROUILLE, CREM, SAUGE, OCRE_)); menage_u(S, 'd', 1.35); S.rideaux((CREM, ROUILLE)); PT = [(forme_pied, .12), (botte, .14, '#7a4a2c', .7, .22), (O.bobine, .05), (sac_pose, .13, '#b9824e'), (O.pot, .09, .07, .17, 'gres', 'embleu'), (D.bocal_vide, .08, .055, .16), (O.bougie, .07, .12, .018), (O.pile_livres, .14, 3), (masque_pose, .15, 6), (masque_pose, .15, 4)]
     S.bords(('boites', 'gres', 'vides', 'paniers', 'bobines'), PT, ('etagere', 'etagere', 'armoire'), ('table', 'coffre', 'banc', 'commode'), cols=(ROUILLE, CREM, SAUGE)); S.comble(('gres', 'boites', 'vides', 'bobines'), [(masque, .34, .2, .42, (1.35, 1.5), k, 1.0) for k in (8, 4, 7, 2, 9, 5)], 24, (1.4, 1.65), (1.3, 1.5, 1.7))
-    S.milieu([(cuve_tan, 1.05, 1.05, .75, .46, .6, '#4f2f22'), (gueridon_u, .76, .76, .95, (CREM, ROUILLE)), (tas_peaux, .8, .7, .4), (O.billot, .7, .7, .55, .3, .5), (plante_u, .5, .5, 1.3), (cadre_peau, 1.1, .3, 1.55, 1.0, 1.45, 4)], .55); S.coins([(O.panier, .42, .42, .3, .18, .22, True, 'racine'), (tas_peaux, .8, .6, .35), (O.seau, .34, .34, .3, .13, .24, True), (D.caisse_bocaux, .5, .34, .3, 3, 2, .055, .16)])
-    S.pend([(O.bouquet_pendu, .4, 'thym', .34), (peau_pendue, .55), (ail, .5, 7), (peau_pendue, .5, 3), (panier_pendu, .45, .13, .1)], 14); W_ = (1, .72, .42)
+    S.milieu([(cuve_tan, 1.05, 1.05, .75, .46, .6, '#4f2f22'), (gueridon_u, .76, .76, .95, (CREM, ROUILLE)), (tas_peaux, .8, .7, .4), (O.billot, .7, .7, .55, .3, .5), (O.panier, .45, .45, .4, .2, .24, True, 'miel'), (cadre_peau, 1.1, .3, 1.55, 1.0, 1.45, 4)], .55); S.coins([(O.panier, .42, .42, .3, .18, .22, True, 'racine'), (tas_peaux, .8, .6, .35), (O.seau, .34, .34, .3, .13, .24, True), (D.caisse_bocaux, .5, .34, .3, 3, 2, .055, .16)])
+    S.pend([(O.bouquet_pendu, .4, 'thym', .34), (peau_pendue, .55), (ail, .5, 7), (peau_pendue, .5, 3), (panier_pendu, .45, .13, .1)], 14)
     for x, y, e in ((2.2, -.15, 24), (4.0, -.2, 20), (-.5, -.35, 28), (-3.0, 1.5, 22), (-2.6, -2.6, 20), (1.2, 2.2, 22)): S.lampe(x, y, H-.29, e, .26, .085, .06, c=W_)
     S.monte(2.6, -2.5, 2.0, 11, W_); S.monte(0, Y-1.0, 1.8, 9, W_); S.jour(7); S.fini(); return [(p, e*.75, c) for p, e, c in S.lum], [A]
 def patte_bete(r=.06, c=CREM): return D.rond(0, -.2*r, .5*r, c, 10)+sum((D.petale(math.cos(a)*r*.7, math.sin(a)*r*.7, r*.6, r*.3, a, c) for a in (.5, 1.2, 1.94, 2.64)), [])

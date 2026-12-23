@@ -36,15 +36,19 @@ def meule(I):
     I.nappe(lambda a, b: (math.cos(b*tau)*(1.62*math.sin((1-a)*math.pi/2)**.8*(1+.05*ns(b*9, a*4))+.16), math.sin(b*tau)*(1.62*math.sin((1-a)*math.pi/2)**.8*(1+.05*ns(b*9, a*4))+.16), 1.75*math.sin(a*math.pi/2)), 34, 96, MA, lambda a, b: nu(I, mel('#5f4c3c', '#6f7f45', max(0, min(1, .5+1.5*ns(math.cos(b*tau)*3.1, math.sin(b*tau)*3.1, a*4)))), .95, 1.05)); [I.tube([(math.cos(a)*1.72, math.sin(a)*1.72, .1), (math.cos(a)*1.5, math.sin(a)*1.5, .5)], .055, B, nu(I, '#7a5a3c'), 7) for a in [i/17*tau for i in range(17)]]; I.tour([(.2, 1.6), (.16, 1.95), (.18, 2.0), (.12, 2.0), (.12, 1.7)], 12, P, ton=nu(I, 'pierre', .6, .8)); I.boule((0, 0, 1.85), .1, 'Lumiere', 1); [I.boule((math.cos(a)*1.68, math.sin(a)*1.68, .06), .03, 'Lumiere', 1) for a in (-1.2, -1.6, -2.0)]
 def billot_hache(I): 
     I.tour([(.34, 0), (.32, .1), (.31, .5), (.003, .505)], 18, B, ton=nu(I, '#8a6038')); I.tour([(.3, .5), (.29, .512), (.003, .514)], 18, B, ton=nu(I, '#d9b07a')); I.tube([(.06, 0, .53), (.3, -.1, .85), (.5, -.16, 1.1)], .018, B, nu(I, 'miel'), 7, 2); I.bloc((.02, .02, .56), (.2, .03, .13), ME, .01, (0, .6, -.3), ton=C['#8f989c'])
+import objets3 as O3
+def maison_ecureuil(I):
+    """un bout de tronc creux, un trou, un toit d'écorce : Fagotin en taille un par hiver"""
+    I.rond((0, -.02, 0), (0, -.02, .3), .12, .11, 13, B, ton=nu(I, '#6f5238')); I.bloc((0, -.03, .33), (.32, .3, .03), B, .012, (.12, .05, 0), ton=nu(I, '#5d4430')); I.rond((0, -.12, .17), (0, -.142, .17), .045, .045, 14, B, ton=nu(I, '#8f6d49')); I.rond((0, -.14, .17), (0, -.1435, .17), .034, .034, 14, MA, ton=C['#1f1711']); I.rond((0, -.12, .09), (0, -.21, .09), .009, .008, 6, B, ton=nu(I, '#8f6d49'))
 def salle(b, I):
     w, d = b['wi'], b['di']; H = 2.6; X, Y = w/2, d/2; M = T((-1.2, 0, 0)); I.T = M.copy(); A = N.Piece(I, 'Reserve de bois', rect(-X, X, -Y, Y), [], 0, H, [], 'bois'); S = Vie(I, b, A); S.noms = ''; r = I.r; A.zones = [rect(-X, X, -.35, .55)]; A.cibles = [(.55, -Y+.6), (-1.8, .1), (1.8, .1)]
     with I.obj('#sol'): I.nappe(lambda a, c: ((a-.5)*(w+.2), (c-.5)*(d+.2), .02+.012*ns(a*9, c*7)), 84, 84, MA, lambda a, c: nu(I, mel('#8f7450', '#7a7a48', .5+.5*ns(a*7, c*6, 5)), .97, 1.03)); I.bloc((0, 0, -.2), (w+.2, d+.2, .4), MA, .001, ton=nu(I, '#7a6448'))
-    S.sol(ville, 0, 1.95, 0, 5.7, 1.45, 2.3, 5.5, 1.25, 6, nom='la ville des ecureuils'); S.sol(ville, -1.35, -1.85, 180, 2.9, 1.2, 1.6, 2.8, 1.0, 4, nom='le faubourg des ecureuils'); S.sol(billot_hache, 1.75, -1.55, 20, .8, .8, 1.1, nom='billot'); S.sol(etabli_e, 2.05, -2.6, 0, 1.4, .6, .9, nom='etabli de Fagotin') ; [S.sol(O.tas_buches, x, y, a, .9, .45, .5, .8, .42, .36, nom='tas de buches') for x, y, a in ((2.55, -1.15, 90),)]
-    with I.obj('passerelles'): passerelle_e(I, (-1.6, 1.25, 2.12), (-1.5, -1.3, 1.5)); passerelle_e(I, (1.4, 1.25, 2.1), (-.3, -1.35, 1.5))
+    S.sol(pile, 0, 1.95, 0, 5.7, 1.45, 2.3, 5.5, 1.25, 6, nom='la grande pile de bois'); S.sol(pile, -1.35, -1.85, 180, 2.9, 1.2, 1.6, 2.8, 1.0, 4, nom='la petite pile de bois'); S.sol(billot_hache, 1.75, -1.55, 20, .8, .8, 1.1, nom='billot'); S.sol(etabli_e, 2.05, -2.6, 0, 1.4, .6, .9, nom='etabli de Fagotin') ; [S.sol(O.tas_buches, x, y, a, .9, .45, .5, .8, .42, .36, nom='tas de buches') for x, y, a in ((2.55, -1.15, 90),)]
+    with I.obj('nichoirs a ecureuils'): [pose(I, maison_ecureuil, x, y, z, rz=a) for x, y, z, a in ((-1.9, 1.3, 1.62, 0), (1.3, 1.3, 1.2, 0), (-2.2, -1.32, .95, math.pi))]
     with I.obj('ecureuils'): [pose(I, ecureuil, x, y, z, k, rz=a) for x, y, z, k, a in ((-.6, 1.6, 2.1, 1.3, .4), (2.2, 1.75, 2.1, 1.2, -.6), (-2.2, -1.7, 1.47, 1.2, 2.6), (1.78, -1.62, .515, 1.25, -.5), (.4, .5, .03, 1.3, 1.0), (.6, .62, .03, 1.1, 2.4))]; [I.boule((.5+u(I, .25), .55+u(I, .2), .04), (.016, .016, .02), B, 1, ton=nu(I, 'chene')) for _ in range(14)]
     with I.obj('fanions des ecureuils'): D.fanions(I, (-2.7, 1.1, 2.3), (2.7, 1.1, 2.3), 40, .1, (RF, JF, VF, CF, BF), .07, .08)
     for x, y in ((-1.7, -.1), (1.6, .1)): S(O.lanterne, x, y, 2.45, 0, .32, .1, .15); S.lum.append(((x, y, 1.75), 22, W_))
-    S.lum.append(((0, .75, 1.2), 14, (1, .72, .4))); S.fini(); L = [(tuple(M @ Vector(p)), e, c) for p, e, c in S.lum]; I.T = Matrix.Identity(4)
+    S.lum.append(((0, .75, 1.2), 14, W_)); S.fini(); L = [(tuple(M @ Vector(p)), e, c) for p, e, c in S.lum]; I.T = Matrix.Identity(4)
     with I.obj('meule a charbon'): pose(I, meule, b['w']/2-.75, .3, 0)
     L.append(((b['w']/2-.75, -1.7, .5), 14, (1, .45, .15))); return L, [A]
 def etabli_e(I):

@@ -86,7 +86,7 @@ def pont_de_corde(I, a, b, f=.16, l=.2):
     for s in (-1, 1): I.tube([tuple(Vector(p)+n*s*l*.52+Vector((0, 0, -.008))) for p in P_], .009, TI, nu(I, 'lin_'), 6); I.tube([tuple(Vector(p)+n*s*l*.56+Vector((0, 0, .15))) for p in P_], .007, TI, nu(I, 'lin_'), 5); [I.tube([tuple(Vector(P_[i])+n*s*l*.52), tuple(Vector(P_[i])+n*s*l*.56+Vector((0, 0, .15)))], .004, TI, nu(I, 'lin_'), 4) for i in range(0, 35, 3)]
     [I.tube([tuple(Vector(P_[i])+n*s*l*.56+Vector((0, 0, .15))), tuple(Vector(P_[i])+n*s*l*.3+Vector((0, 0, .62)))], .005, TI, nu(I, 'lin_'), 4) for i in (8, 17, 26) for s in (-1, 1)]
 def chatiere(I): I.rond((0, .004, .15), (0, -.02, .15), .16, .16, 24, B, ton=nu(I, 'miel')); I.rond((0, -.02, .15), (0, -.026, .15), .13, .13, 24, B, ton=nu(I, PRUNE)); V_.pose_dessin(I, D.tr(patte(.055, 'creme'), 0, .16), -.027); I.bloc((0, -.03, .285), (.1, .02, .02), ME, .004, ton=nu(I, 'laiton'))
-def portrait(I, nom='caramel', l=.34, h=.42, ovale=False, c='miel'):
+def portrait_ancien(I, nom='caramel', l=.34, h=.42, ovale=False, c='miel'):
     """un portrait d'ancêtre… sauf que c'est un chat : col de dentelle, médaille ou chapeau"""
     f = ('#4a5a4f', '#5a3f4a', '#3f4f63', '#6a5236')[NOMS.index(nom) % 4]
     if ovale: I.tube([(math.cos(a)*l*.5, -.02, math.sin(a)*h*.5) for a in [i/26*tau for i in range(26)]], .028, B, nu(I, c), 8, 0, True); fond = V_.ov(0, 0, l*.5, h*.5, f, 26)
@@ -161,6 +161,16 @@ def chaussettes_cheminee(I, l=1.3):
     """sept chaussettes de laine au manteau, une par chat"""
     P_ = D.chute((-l/2, 0, 0), (l/2, 0, 0), .05, 28); I.tube(P_, .005, TI, C['lin_'], 5)
     for i in range(7): x, y, z = P_[2+4*i]; k = (1.25, .75, 1, 1, 1, 1.05, .9)[i]; c = nu(I, (PRUNE, ROSE, EAU, 'souci', '#46505f', '#8a5a3a', '#a9b98c')[i]); I.tube([(x, -.02, z-.01), (x, -.02, z-.1*k), (x+.01, -.03, z-.135*k), (x+.05*k, -.05, z-.15*k)], [.026*k, .025*k, .028*k, .018*k], TI, c, 9, 2); I.tube([(x, -.02, z), (x, -.02, z-.025)], .031*k, TI, C['creme'], 10); V_.pose_dessin(I, D.tr(patte(.011*k, 'creme', i == 0), x, z-.07*k), -.05)
+import objets3 as O3
+def portrait(I, nom='caramel', l=.34, h=.42, ovale=False, c='miel'):
+    """le portrait d'un de ses chats, dessiné au charbon et à la terre sur un bout de planche"""
+    I.bloc((0, -.012, 0), (l, .024, h), B, .014, (0, u(I, .03), 0), ton=nu(I, ('#a98a62', '#9b7b55', '#b39568')[len(nom) % 3])); V_.pose_dessin(I, D.tr(tete_dessin(nom, min(l, h)*2.1), 0, 0), -.0245); I.tube([(-.05, -.012, h/2-.01), (0, -.01, h/2+.05), (.05, -.012, h/2-.01)], .004, TI, nu(I, '#8f7a58'), 4)
+def trone_moustache(I):
+    """la place de Moustache : un tonneau coupé, garni de laine, et personne d'autre n'y dort"""
+    I.tour([(.36, 0), (.4, .14), (.4, .34), (.36, .36), (.36, .24), (.003, .2)], 20, B, ton=nu(I, '#7a5a3d'), irr=.02); [I.tour([(.385+.012*k, z), (.41, z), (.41, z+.04), (.385+.012*k, z+.04)], 20, ME, ton=nu(I, 'fer')) for k, z in ((0, .06), (1, .26))]; I.boule((0, 0, .25), (.33, .33, .09), TI, 3, .08, ton=nu(I, '#cdbb95')); [I.tube([(math.cos(a)*.34, math.sin(a)*.34, .34+u(I, .015)) for a in [i/18*tau for i in range(18)]], .035, TI, nu(I, '#a58e6c'), 7, 0, True)]
+def guet(I):
+    """son poste d'observation : une bougie à encoches, un caillou par passant, une boîte"""
+    pose(I, O3.bougie_heures, -.2, .05, 0, .2); [I.boule((-.02+.045*(i % 5), -.08+.05*(i//5), .009), (.013, .012, .009), P, 1, .1, ton=nu(I, '#a59a88')) for i in range(9)]; pose(I, lambda I: boite(I, .18, .14, .1, 'chene'), .28, .05, 0)
 def salle(b, I):
     A, = pieces_de(b, I, 'odette'); S = Vie(I, b, A); r = I.r; X, Y, H = S.X, S.Y, S.H; A.b = [q for q in A.b if q[3] != 'atre']; A.zones = [rect(-2.3, -.75, -Y, -Y+1.25)]; A.cibles = [(-1.5, -Y+.8), (-.2, .3), (-2.0, .1), (1.95, 1.38), (.7, -1.55)]
     coque(S, ('planches', '#8f7358'), '#4a3140', '#b9776c', {'v':'#4f7f78', 'a':'#c99a86', 'd':'#b9776c', 'g':'#c99a86'}, PRUNE, .9, '#5a3a30', '#b08a64', (-1.25, 1.35), .9, 2, .17, solives=('#6a4638', '#6a4638', '#7a4a63', '#6a4638', '#4f7f78', '#6a4638'))
@@ -173,8 +183,8 @@ def salle(b, I):
     with I.obj('pont de corde'): pont_de_corde(I, (-.35, Y-.5, 2.26), (-.35, -Y+.25, 2.3), .12)
     S.acc('a', -.55, .0, chatiere, .36, 0, .34)
     # le feu, les fauteuils, le grand tapis à tête de chat, le trône de Moustache
-    S.contre('d', .1, cheminee_u, 1.8, .85, H, 1.7, H-.06, .74, '#e2c9b4', '#5a3a30', n='#cheminee'); S.monte(X-1.2, .1, .8, 34, (1, .5, .2)); S(chaussettes_cheminee, X-.95, .1, 1.17, -90, 1.35) if True else None; S(tapis_chat, .5, .05, .004, -25, .9); S.sol(fauteuil_u, 1.45, -1.12, -132, .85, .85, 1.3, EAU, 'creme', nom='fauteuil'); S(tricot_geant, .95, -.62, .02, -132, .8, 1.0) if False else None
-    S.sol(fauteuil_de_moustache, 1.62, .62 if False else .3, -90, .9, .8, 1.1, nom='trone de Moustache') if False else S.sol(fauteuil_de_moustache, -1.13, 1.0, 40, .9, .9, 1.1, nom='trone de Moustache')
+    S.contre('d', .1, cheminee_u, 1.8, .85, H, 1.7, H-.06, .74, '#e2c9b4', '#5a3a30', n='#cheminee'); S.monte(X-1.2, .1, .8, 34, (1, .5, .2)); S(tapis_u, .5, .05, .004, -25, 1.2, 1.6); S.sol(fauteuil_u, 1.45, -1.12, -132, .85, .85, 1.3, EAU, 'creme', nom='fauteuil'); S(tricot_geant, .95, -.62, .02, -132, .8, 1.0) if False else None
+    S.sol(fauteuil_de_moustache, 1.62, .62 if False else .3, -90, .9, .8, 1.1, nom='trone de Moustache') if False else S.sol(trone_moustache, -1.13, 1.0, 40, .9, .9, 1.1, nom='trone de Moustache')
     import mobilier_couture as K; S(O.panier, .8, -1.55, .003, 0, .2, .22, True, 'miel')
     with I.dans(T((.8, -1.55, .22))), I.obj('pelotes'): [pose(I, K.pelote, math.cos(i*2.4)*.11*math.sqrt(i/8), math.sin(i*2.4)*.11*math.sqrt(i/8), .03+.05*(1-i/8), .06, (ROSE, PRUNE, EAU, 'creme', 'souci')[i % 5]) for i in range(9)]
     A.bloque(rect(.57, 1.03, -1.78, -1.32), 0, .3, 'panier'); [S(K.pelote, x, y, .05, 0, .05, c) for x, y, c in ((.2, -.9, 'rouge_'), (-.75, .7, 'souci'), (.05, 1.05, EAU))]
@@ -184,15 +194,15 @@ def salle(b, I):
     for z in (1.02, 1.36, 1.7): console(S, 'g', -2.1, -.55, z, .22, '#5a3a30'); S(carnets, -X+.03, -1.32, z+.003, 90, 1.5, 44)
     S.occ.append(('g', -2.15, -.5, .8, 1.98)); S.place([('a', -2.75), ('a', .3)], (1.8,), tenue_expedition, 1.0, .7, .1, .98)
     # son lit, sa cuisine, son poste d'observation
-    S.contre('v', -2.35, lit_u, 1.3, 2.05, 1.2, 1.2, 1.95, (ROSE, 'creme', PRUNE), centre=True, n='lit'); S.contre('g', .35, evier_u, 1.0, .6, .95, .95, .56, .84); S.contre('a', 1.6, O.table_u, 1.15, .6, .82, 1.1, .56, .78, centre=True, n='table d observation'); S(observatoire, 1.75, -Y+.3, .79, 180); S(O.livre_ouvert, 1.3, -Y+.36, .79, 180, .34, .24, 'papier', O.lignes); S(O.lampe, 2.02, -Y+.25, .79, 0); S(O.chope, 1.58, -Y+.48, .79, 200, 'creme', EAU, .036, .07); S.sol(O.chaise_u, 1.5, -Y+1.0, 180, .46, .46, .95, nom='chaise') if False else None
+    S.contre('v', -2.35, lit_u, 1.3, 2.05, 1.2, 1.2, 1.95, (ROSE, 'creme', PRUNE), centre=True, n='lit'); S.contre('g', .35, evier_u, 1.0, .6, .95, .95, .56, .84); S.contre('a', 1.6, O.table_u, 1.15, .6, .82, 1.1, .56, .78, centre=True, n='table d observation'); S(guet, 1.6, -Y+.3, .79, 180); S(O.livre_ouvert, 1.3, -Y+.36, .79, 180, .34, .24, 'papier', O.lignes); S(O.lampe, 2.02, -Y+.25, .79, 0); S(O.chope, 1.58, -Y+.48, .79, 200, 'creme', EAU, .036, .07); S.sol(O.chaise_u, 1.5, -Y+1.0, 180, .46, .46, .95, nom='chaise') if False else None
     S.contre('a', .2, vaisselier_u, 1.05, .46, 1.85, 1.0, 1.75, .42, '#5a3a30', (('assiettes', 'bols', 'chopes'), ('chopes', 'assiettes'), ('gres', 'cruches', 'bols'))); S(gamelles, .05, Y-1.0, .003, 0); A.bloque(rect(-.62, .72, Y-1.15, Y-.85), 0, .1, 'gamelles') if False else None; S(canne, -.92, -Y+.06, .003, 180)
     S.place([('d', -1.35), ('d', -1.25)], (1.65,), portrait, .46, .3, .3, 'moustache', .38, .48); [S.place([], (1.62, 1.55, 1.45), portrait, .42, .27, .27, n, .3+.03*(i % 2), .38, i % 2 == 1, ('miel', 'laiton', 'rouge', 'sombre')[i % 4]) for i, n in enumerate(NOMS[1:])]
-    menage_u(S, 'a', 2.75); S.rideaux(('#f0e4d4', PRUNE)); PT = [(napperon, .13, .12), (O.theiere, .14, 'laiton', .08), (O.pot_plante, .13, .07, .1, 'terre', 'feuille', 'rouge_'), (O.chope, .08, 'creme', EAU, .036, .07), (O.bougie, .07, .12, .018), (K.tricot, .28), (O.pile_bols, .1, 3, .06), (chat_porcelaine, .08, 0), (chat_porcelaine, .08, 1), (chat_porcelaine, .08, 2), (K.pelote, .07, .05, ROSE)]
+    menage_u(S, 'a', 2.75); S.rideaux(('#f0e4d4', PRUNE)); PT = [(napperon, .13, .12), (O3.gourde, .11), (O.sachet, .07, .05, .11), (O.chope, .08, 'creme', EAU, .036, .07), (O.bougie, .07, .12, .018), (K.tricot, .28), (O.pile_bols, .1, 3, .06), (O3.bete_bois, .1, 1.1, 2), (O3.bete_bois, .1, 1.1, 2), (O3.bete_bois, .1, 1.1, 2), (K.pelote, .07, .05, ROSE)]
     S.bords(('livres', 'gres', 'bobines', 'boites', 'chopes', 'plantes', 'vides'), PT, ('etagere', 'armoire'), ('commode', 'coffre', 'banc'), '#5a3a30', motif=D.tr(tete_dessin('noisette', 1.0), 0, 0), cols=(ROSE, EAU, PRUNE)); S.comble(('livres', 'chopes', 'plantes', 'gres', 'bobines', 'boites'), [(decalque, .3, .2, .2, (1.4, 1.7), 5, .24, .3)], 16)
     S.milieu([(panier_chat, .5, .5, .31, .22, EAU), (gueridon_u, .76, .76, .95, ('creme', ROSE)), (O.tabouret_u, .36, .36, .48)], .5); S.coins([(O.panier, .42, .42, .3, .18, .22, True, 'racine'), (O.sabots, .3, .3, .12), (D.caisse_bocaux, .5, .34, .3, 3, 2, .055, .16)])
     with I.obj('mobile de poissons'):
         for x, y, L_, c in ((-2.5, 1.9, .5, 'embleu'), (-2.2, 2.2, .62, ROSE), (-2.75, 2.35, .42, 'souci'), (-2.35, 1.6, .7, EAU), (.9, 1.3, .5, 'souci'), (1.5, -.3, .42, 'embleu'), (-1.4, -.6, .45, EAU)): I.tube([(x, y, H-.28), (x, y, H-.28-L_+.03)], .0016, TI, C['creme'], 3); poisson(I, x, y, H-.28-L_, .07, c)
-    S(tapis_u, -1.5, -1.7, .004, 0, .9, 1.35, (PRUNE, 'creme', ROSE, EAU)); S(tapis_u, -2.35, .25, .004, 90, .7, 1.1, (EAU, 'creme', PRUNE, ROSE)); W_ = (1, .74, .44); S(le, -1.13, 1.0, .2, 40, 'moustache', 'boule', 1.0) if False else None
+    S(tapis_u, -1.5, -1.7, .004, 0, .9, 1.35, (PRUNE, 'creme', ROSE, EAU)); S(tapis_u, -2.35, .25, .004, 90, .7, 1.1, (EAU, 'creme', PRUNE, ROSE)); S(le, -1.13, 1.0, .2, 40, 'moustache', 'boule', 1.0) if False else None
     S.pend([(O.bouquet_pendu, .4, 'thym', .34), (O.bouquet_pendu, .4, 'lavande', .34), (panier_pendu, .5, .14, .12)], 8)
     for x, y, e in ((-1.5, -1.0, 26), (.5, 1.75, 30), (1.9, -1.9, 22), (-2.4, .9, 18)): S.lampe(x, y, H-.29, e, .3, .09, c=W_)
     S.monte(0, 1.6, 1.3, 9, W_); S.jour(6); S.fini(); return [(p, e*.75, c) for p, e, c in S.lum], [A]
