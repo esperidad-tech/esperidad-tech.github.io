@@ -31,7 +31,7 @@ Il fait un jeu, « Les Enquêteurs de Brumeval ». Il dicte à la voix : compren
 | `scripts/projet.py` | crée le projet Unreal vide, bien réglé (Python ordinaire) |
 | `scripts/brumeval_unreal.py` | **l'assemblage**, étape par étape (dans l'éditeur) |
 | `scripts/photos.py` | prend une photo de chaque point de vue |
-| `references/*.jpg` (même nom que la vue) | **à quoi ça doit ressembler** : les mêmes points de vue, calculés dans Blender. C'est ton modèle pour la lumière, les couleurs, la brume |
+| `references/*.jpg` (même nom que la vue) | **à quoi ça doit ressembler** : les mêmes points de vue, calculés dans Blender. C'est ton modèle pour la lumière, les couleurs, la brume. Les fichiers `Autre_…` n'ont pas de caméra du même nom : le lavoir, le pont et l'église vus de près. Quelques vues (forêt, puits, plusieurs intérieurs) datent d'avant les salissures : le bois y est plus clair qu'il ne doit l'être |
 
 Repère : 1 unité = 1 cm, z vers le haut ; x Unreal = x Blender, **y Unreal = −y Blender**. Le centre de la place est vers (0, 0, 830).
 
