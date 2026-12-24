@@ -318,7 +318,7 @@ def _porte(s, x, z=.02, l=1.15, h=2.2, mat='Bois clair', bas=0, ep=.3, ouverte=9
     if marches:
         n = max(1, min(8, math.ceil((bas+.02)/.19))); large = S.get('perron', 0)
         for i in range(n):
-            L = l+.5+.08*i+large*(1+.35*i/max(1, n)); k = 2 if L < 2.4 else 3 if L < 3.4 else 5; X = [-L/2]+[-L/2+L*(j+s.us(.16))/k for j in range(1, k)]+[L/2]
+            L = l+.5+.08*i+large*(1+.35*i/max(1, n)); k = 2 if L < 2.4 else 3 if L < 3.4 else 5; X = [-L/2]+[-L/2+L*(j+s.us(.16))/k for j in range(1, k)]+[L/2]; s.bloc((x, -.33-.3*i, z-.115-.19*i-.6), (L-.07, .44, 1.2), P, .01, ton=nu(s, pal[0], .5, .6))          # le cœur : pas de jour entre les pierres
             for a, c in zip(X, X[1:]): s.bloc((x+(a+c)/2, -.33-.3*i+s.us(.012), z-.09-.19*i-.6), (c-a-.014, .47, 1.2), P, .045, (0, s.us(.008), s.us(.02)), ton=nu(s, r.choice(pal), .8, 1.06))
 def battant(nom, l, h, forme, coul, sens):
     """la porte elle-même ; le pivot est sur les gonds"""

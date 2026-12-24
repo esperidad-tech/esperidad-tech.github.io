@@ -187,7 +187,7 @@ def salle(b, I):
     with I.obj('pont de corde'): pont_de_corde(I, (-.35, Y-.5, 2.26), (-.35, -Y+.25, 2.3), .12)
     S.acc('a', -.55, .0, chatiere, .36, 0, .34)
     # le feu, les fauteuils, le grand tapis à tête de chat, le trône de Moustache
-    S.contre('d', .1, cheminee_u, 1.8, .85, H, 1.7, H-.06, .74, '#e2c9b4', '#5a3a30', n='#cheminee'); S.monte(X-1.2, .1, .8, 34, (1, .5, .2)); S(tapis_u, .5, .05, .004, -25, 1.2, 1.6); S.sol(fauteuil_u, 1.45, -1.12, -132, .85, .85, 1.3, EAU, 'creme', nom='fauteuil'); S(tricot_geant, .95, -.62, .02, -132, .8, 1.0) if False else None
+    S.contre('d', .1, cheminee_u, 1.8, .85, H, 1.7, H-.06, .74, '#ddd0b5', '#5a3a30', n='#cheminee'); S.monte(X-1.2, .1, .8, 34, (1, .5, .2)); S(tapis_u, .5, .05, .004, -25, 1.2, 1.6); S.sol(fauteuil_u, 1.45, -1.12, -132, .85, .85, 1.3, EAU, 'creme', nom='fauteuil'); S(tricot_geant, .95, -.62, .02, -132, .8, 1.0) if False else None
     S.sol(fauteuil_de_moustache, 1.62, .62 if False else .3, -90, .9, .8, 1.1, nom='trone de Moustache') if False else S.sol(trone_moustache, -1.13, 1.0, 40, .9, .9, 1.1, nom='trone de Moustache')
     import mobilier_couture as K; S(O.panier, .8, -1.55, .003, 0, .2, .22, True, 'miel')
     with I.dans(T((.8, -1.55, .22))), I.obj('pelotes'): [pose(I, K.pelote, math.cos(i*2.4)*.11*math.sqrt(i/8), math.sin(i*2.4)*.11*math.sqrt(i/8), .03+.05*(1-i/8), .06, (ROSE, PRUNE, EAU, 'creme', 'souci')[i % 5]) for i in range(9)]

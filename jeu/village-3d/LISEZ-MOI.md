@@ -2,7 +2,7 @@
 
 Tout est fabriqué par des scripts Python avec Blender 5.3 (module `bpy`), à partir de `plan.js`. Bouger une maison = changer une ligne de `plan.js`, puis relancer.
 
-**Les deux gros fichiers Blender (village, 100 Mo ; donjon, 25 Mo) ne sont pas sur GitHub : ils se refabriquent en 4 minutes avec les scripts, à l'identique.**
+**Les gros fichiers Blender (village, 170 Mo ; donjon, 47 Mo ; une quarantaine de maisons) ne sont pas sur GitHub : ils se refabriquent avec les scripts, à l'identique.** Un seul gros programme à la fois : la machine n'a que 8 Go de mémoire.
 
 ## Les fichiers fabriqués (dossier `sortie/`)
 - **Brumeval village.blend** : le village vu du dehors (maisons, toits, portes, terrain, forêt), et le dedans des seuls bâtiments sans murs (halle, scierie, réserve de bois, citerne).

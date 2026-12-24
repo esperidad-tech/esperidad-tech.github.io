@@ -267,7 +267,7 @@ def h_marche(b):
         with F.dans(F.face(c, w, d)): FA.moellons(F, -L/2+.02, L/2-.02, -2.4, -.02, k_=1.1, y=.1)
     n = 10; x0 = 1.46; r = F.r
     for i in range(n):
-        z = .06-.187*(i+1); y = d/2-.1+.33*(i+.5); x = x0-1.22-r.uniform(0, .08); fin = x0+1.22+r.uniform(0, .08)
+        z = .06-.187*(i+1); y = d/2-.1+.33*(i+.5); x = x0-1.22-r.uniform(0, .08); fin = x0+1.22+r.uniform(0, .08); F.bloc((x0, y, z-.48), (2.4, .38, .9), 'Pierre', .01, ton=.55)
         while x < fin-.05:
             l = min(r.uniform(.5, .95), fin-x); l = fin-x if fin-x-l < .3 else l; F.bloc((x+l/2, y+r.uniform(-.015, .015), z-.45+r.uniform(-.008, .008)), (l-.02, .4, .9), 'Pierre', .035, (0, r.uniform(-.008, .008), 0), ton=F.ton(.82, 1.08)); x += l
     for q in (-1, 1):          # deux murets bas de grosses pierres

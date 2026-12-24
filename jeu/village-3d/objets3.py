@@ -4,6 +4,7 @@ from mathutils import Matrix, Vector, noise
 import objets as O, deco as D, visages as V_
 from objets import C, nu, mel, u, B, P, EN, CU, TI, OS, ME, PA, MA, EM, CI, VE, FE, LI
 T, R, tau = Matrix.Translation, Matrix.Rotation, math.tau
+def ns(x, y=0, z=0): return noise.noise(Vector((x, y, z)))
 def pose(I, f, x, y, z, *a, rz=0, **k):
     with I.dans(T((x, y, z)) @ R(rz, 4, 'Z')): f(I, *a, **k)
 # ---------------------------------------------------------------- compter les heures
@@ -159,3 +160,15 @@ def mur_outils(I, l=1.5):
     """une barre à chevilles et les outils de l'écurie, pendus tête en haut"""
     I.bloc((0, -.02, 0), (l, .036, .08), B, .014, ton=nu(I, '#6a4d35')); L = (fourche, pelle, lambda I: fourche(I, 1.4, 2), lambda I: D.balai_seul(I, 1.25))
     for i, f in enumerate(L): x = -l/2+l*(i+.5)/len(L); [I.tube([(x+s*.05, -.03, 0), (x+s*.05, -.11, .02)], .011, B, nu(I, '#8f6d49'), 6) for s in (-1, 1)]; pose(I, f, x, -.1, -1.28)
+
+def ballot(I, l=.3, p=.24, h=.2):
+    """ce qu'on envoie d'un village à l'autre : un ballot de toile cousu, une caissette de bois, un paquet de cuir ; toujours une ficelle de chanvre"""
+    k = I.r.choice((0, 0, 1, 2)); f = '#a08a5f'
+    if k == 1:
+        c = I.r.choice(('#8f6d49', '#a98a62', '#7a5a3d')); n = 3; [I.bloc((0, 0, h*(i+.5)/n), (l, p, h/n-.005), B, .008, (0, 0, u(I, .012)), ton=nu(I, c)) for i in range(n)]; [I.bloc((s*l*.36, 0, h/2), (.03, p+.012, h*.96), B, .006, ton=nu(I, c, .75, .85)) for s in (-1, 1)]
+    else:
+        q = I.r.uniform(.38, .5); g = lambda v: math.copysign(abs(v)**q, v); o = I.r.random()*50; m = TI if k == 0 else CU; c = nu(I, I.r.choice(('#c2ab80', '#b39c72', '#cdbb95', '#a8926a')) if k == 0 else I.r.choice(('#8a5f3e', '#7a5238', '#96704a')))
+        I.nappe(lambda a, b: (l*.49*g(math.cos(a*tau))*max(.02, math.sin(b*math.pi))**.32*(1+.05*ns(a*7+o, b*5)), p*.49*g(math.sin(a*tau))*max(.02, math.sin(b*math.pi))**.32*(1+.05*ns(a*6, b*6+o)), h*(.5-.5*g(math.cos(b*math.pi)))*(1+.03*ns(a*5+o, b*3))), 26, 14, m, c, True)
+    e = .004
+    for x in (-l*.16, l*.2)[:1+(l > .22)]: I.tube([(x, -p/2-e, .004), (x+u(I, .01), -p/2-e, h*.96), (x, 0, h+e*.6), (x+u(I, .01), p/2+e, h*.96), (x, p/2+e, .004)], .0035, TI, nu(I, f), 5)
+    I.tube([(-l/2-e, 0, .004), (-l/2-e, u(I, .01), h*.96), (0, 0, h+e), (l/2+e, u(I, .01), h*.96), (l/2+e, 0, .004)], .0035, TI, nu(I, f), 5); [I.tube([(0, 0, h+.004), (s*.03, -.012, h+.016), (s*.045, -.03, h+.004)], .003, TI, nu(I, f), 4, 2) for s in (-1, 1)]

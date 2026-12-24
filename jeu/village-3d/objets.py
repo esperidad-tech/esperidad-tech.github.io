@@ -284,6 +284,7 @@ def tiroirs(I, l, h, p=.34, nx=4, nz=6, c='rouge', poignee='laiton', ouvert=None
 def sachet(I, r=.045, h=.1, x=0, y=0, z=0, c='lin_', lien='brun'):
     I.tour([(r*.7, .001), (r, h*.2), (r*.98, h*.42), (r*.42, h*.68), (r*.34, h*.74), (r*.62, h*.95), (r*.5, h), (r*.2, h*.8)], 12, TI, (x, y, z), ton=nu(I, c, .85, 1.02)); I.tour([(r*.42, 0), (r*.46, h*.03), (r*.42, h*.06)], 10, TI, (x, y, z+h*.68), ton=C[lien])
 def paquet(I, l=.17, p=.12, h=.1, c='kraft', lien='lin_'):
+    if getattr(I, 'terre', False): return __import__('objets3').ballot(I, l, p, h)
     I.bloc((0, 0, h/2+.001), (l, p, h), PA, .008, ton=nu(I, c, .85, 1.05)); I.tube([(0, -p/2-.002, .002), (0, -p/2-.002, h+.003), (0, p/2+.002, h+.003), (0, p/2+.002, .002)], .0025, TI, C[lien], 5); I.tube([(-l/2-.002, 0, .002), (-l/2-.002, 0, h+.003), (l/2+.002, 0, h+.003), (l/2+.002, 0, .002)], .0025, TI, C[lien], 5); noeud(I, (0, 0, h+.006), .018, lien)
 def coffre(I, l=.95, p=.5, h=.46, ouvert=True, c='rouge'):
     planche(I, -l/2+.01, l/2-.01, -p/2+.01, p/2-.01, .05, .04, c); e = .03

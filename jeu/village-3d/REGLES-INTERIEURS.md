@@ -10,6 +10,7 @@
 - **Ce qui est interdit** : plastique, ballons, affiches, quilles cirées, monocycle, chapiteau (la maison du cirque : « ce truc de clown ») ; jeu d'échecs, damier au sol (« qui pouvait se payer ça ? ») ; hamac et filets de décoration (« un peu loin ») ; tableaux encadrés, pendules, longue-vue, guirlandes de lampions, jouets modernes.
 - **Une écurie est une écurie**, pas une maison où vivent des chevaux : bois brut, paille, stalles.
 - **L'église** : modeste, plein de petites choses d'époque (bancs grossiers, bénitier, cierges, saint de bois usé, ex-voto), rien de riche.
+- **Remplacé partout au petit matin du 24** : paquets en carton → ballots de toile, caissettes, paquets de cuir ; éviers blancs émaillés → pierre ou bois ; tapis bariolés → laine brute avec une seule teinture ; pots en verre à étiquette → grès et couvercle de toile ; dessins peints en couleur → gravés, au fer ou au charbon (`fusain`, chez Odette) ; tableau vert de l'école → planche noircie et craie ; sonnette, tampons et grille de laiton de la poste → clochette, sceaux, barreaux de bois ; signes peints des bancs de l'église → taillés dans le bois.
 - Ce qui était fait au début (Iris, forge, taverne, mairie, Sage, crypte, Mélusine) était **« OK »** : c'est le ton à retrouver.
 
 ## Le dehors (Romain, même nuit) : FAIT dans la nuit du 24 décembre, avis de Romain pas encore connu
@@ -42,7 +43,8 @@ Ce qui a été fait :
 | Moulin | grande roue, **épi et meule**, sacs, vieille meule contre le mur |
 | Tannerie | **botte**, peaux tendues, cuves, écorces |
 | Ferme, grange | **tête de vache** ; fourche et fléau croisés ; foin, meules, charrettes |
-| Église | grosses pierres, toit de lauzes, vieille croix de pierre |
+| Église | grosses pierres, portail à trois arcs, petite rosace, toit de lauzes, vieille croix de pierre |
+| Halle | derrière, **un large escalier de pierre descend vers la cour cachée** (avant, il y avait un vide d'un mètre et demi : on ne passait pas) |
 | Odette | **chat de bois**, échelle à chats, vrais chats sur le banc et le toit |
 | Tim | **hérisson de ramoneur**, grande échelle, volets dépareillés |
 | Basile, Bastien, Silas | **chou**, courges et légumes ; **roues** partout ; **petit pont**, pierres taillées |
@@ -112,7 +114,7 @@ Caractères et passions choisis par Claude, avec l'accord de Romain (20 h 09). L
 | Ferme | Perrine Grelot | Les cloches de vaches, accordées ; l'étable avec Marguerite, le veau, la chèvre et l'immeuble des poules. |
 | Grange | les enfants du village | **Leur repaire secret** : cabane de draps de lin, balançoire, fort de foin, carte des secrets. |
 | Écurie | Pommette, la jument de Bastien | **Une vraie écurie** : stalles, paille, râtelier, auge, harnais. (Plus de chapeaux ni de coiffeuse.) |
-| Église | tout le village, et Anselme au clocher | Un banc par habitant, avec son signe sculpté ; voûte de planches, autel de pierre, saints de bois, ex-voto, bénitier, tronc. Anselme connaît toutes les cloches par leur prénom. |
+| Église | tout le village, et Anselme au clocher | Un banc par habitant, avec son signe sculpté ; voûte de planches, autel de pierre, saints de bois, ex-voto, bénitier, tronc ; aux murs, croix de rameaux, petits saints dans des abris de planches, bougeoirs, chapelets, planchettes gravées ; gerbes et herbes pendues aux poutres ; deux dalles usées dans l'allée. Anselme connaît toutes les cloches par leur prénom. |
 | Halle | Fortuné et les marchands | Le marchandage : sept étals. |
 | Scierie | Honoré Copeau | Les jouets en bois, à côté de la scie de long. |
 | Réserve de bois | Fagotin, le charbonnier | Les écureuils : quelques nichoirs dans les rondins. |
