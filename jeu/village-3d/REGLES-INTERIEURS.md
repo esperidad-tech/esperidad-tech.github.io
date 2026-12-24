@@ -108,7 +108,7 @@ Caractères et passions choisis par Claude, avec l'accord de Romain (20 h 09). L
 | m4 | les frères Pion, jumeaux | Les jeux de cailloux : jeu du moulin gravé dans la table, osselets, quilles taillées au couteau. (Plus d'échecs ni de damier.) |
 | m5 | Nils du Grand Nord | Traîneaux, luges et skis. |
 | m6 | Ferdinand Lampyre | Les lucioles et les papillons ; il vit la nuit. |
-| Moulin | Farinel, et Léo l'apprenti | Les épouvantails : il les habille et les invite à sa table pour ne pas manger seul. Les meules, la grande roue dentée dans sa fosse. En haut, le grain et les moulins à vent en papier de Léo (**rien ne trahit Léo**). |
+| Moulin | Farinel, et Léo l'apprenti | Les épouvantails : il les habille et les invite à sa table pour ne pas manger seul. Les meules, la grande roue dentée dans sa fosse. En haut, le grain et les petits moulins à vent de bois de Léo (**rien ne trahit Léo**). |
 | Ferme | Perrine Grelot | Les cloches de vaches, accordées ; l'étable avec Marguerite, le veau, la chèvre et l'immeuble des poules. |
 | Grange | les enfants du village | **Leur repaire secret** : cabane de draps de lin, balançoire, fort de foin, carte des secrets. |
 | Écurie | Pommette, la jument de Bastien | **Une vraie écurie** : stalles, paille, râtelier, auge, harnais. (Plus de chapeaux ni de coiffeuse.) |

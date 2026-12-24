@@ -396,6 +396,10 @@ def barde(b):
 def pisteur(b):
     import trophees
     F = VIEUX['pisteur'](b); w, d = b['w']-.5, b['d']-1.4; y0 = .6
+    ya, yc = y0-d/2-2.25, y0-d/2+.15; an = math.atan2(.8, yc-ya); L = math.hypot(.8, yc-ya); pal = [C[q] for q in FA.TUILES['bardeau']]          # des bardeaux sur l'auvent
+    for j in range(8):
+        x = -w/2-.45-F.r.uniform(0, .12)
+        while x < w/2+.4: l = F.r.uniform(.17, .32); g_ = F.r.choice(pal); kk = F.r.uniform(.76, 1.14); q = (j+.45)/8; FA.tuile(F.G, T((x+l/2, ya+(yc-ya)*q, 2.92+.8*q+.05+u(F, .008))) @ R(an-.06, 4, 'X') @ R(u(F, .04), 4, 'Z'), l*.96, L/8*1.28, .035, B, tuple(min(1, v*kk) for v in g_), -1, 'brute'); x += l
     with F.dans(T((-1.2, y0-d/2-2.12, 3.02))): 
         with F.obj('enseigne'): 
             for s in (-1, 1): F.tube([(0, 0, 0), (s*.25, -.02, .12), (s*.42, -.03, .42), (s*.36, -.02, .72)], [.035, .032, .026, .01], B, nu(F, '#c2ad88'), 8, 3); [F.tube([(s*x, -.02, z), (s*(x+.02), -.1, z+.2)], [.022, .007], B, nu(F, '#c2ad88'), 7) for x, z in ((.25, .12), (.38, .32), (.41, .5))]
@@ -444,7 +448,7 @@ def moulin(b):
     return F
 def scierie(b):
     F = VIEUX['scierie'](b)
-    with F.obj('enseigne'), F.dans(T((0, -b['d']/2+.1, 4.45)) @ K(1.9)): e_scie(F)
+    with F.obj('enseigne'), F.dans(T((1.9, -b['d']/2+.18, 3.12)) @ K(1.35)): (e_scie(F), [F.tube([(q, 0, .1), (q, 0, -.22)], .009, ME, nu(F, FER), 5) for q in (-.4, .4)])
     return F
 def tannerie(b):
     from salle_tannerie import cadre_peau
@@ -461,7 +465,7 @@ def ferme(b):
     return F
 def grange(b):
     F = VIEUX['grange'](b); enseigne(F, b, 2.35, 3.35, 'roue', .1) if False else None
-    with F.obj('enseigne'), face(F, b), F.dans(T((0, -.32, 3.62))):          # une fourche et un fléau croisés, au-dessus du portail
+    with F.obj('enseigne'), face(F, b), F.dans(T((4.15, -.17, 1.7))):          # une fourche et un fléau croisés, à côté du portail
         for s in (-1, 1):
             with F.dans(R(s*1.12, 4, 'Y') @ T((0, 0, -.95))): (O3.fourche(F, 1.9) if s < 0 else (F.tube([(0, 0, 0), (0, .02, 1.35)], .022, B, nu(F, '#8f6d49'), 7), F.tube([(0, 0, 1.35), (.02, 0, 1.42)], .012, CU, nu(F, '#6b4a32'), 5), F.tube([(.02, 0, 1.44), (.05, .0, 1.95)], [.03, .036], B, nu(F, '#7a5a3d'), 8)))
     if not b['colle_g']: foin_haut(F, b, 'g')

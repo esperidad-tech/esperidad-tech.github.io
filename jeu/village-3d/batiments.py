@@ -375,6 +375,7 @@ def rosace(F, x, z, r):
 def eglise(b):
     w, d = b['w'], b['d']; F = Forme(b['nom']); G = F.G = Forme(b['nom']+' - toit'); facades.poser(b, F, G); I = F.I = Forme(b['nom']+' - interieur'); nef = d-5.4; yc = (d-nef)/2; H = 4.8; rise = 4.5; gris = (.9, .9, .92); ep = .4
     [F.bloc((x, y, z), (l, e, hh), 'Pierre', .06, ton=.78) for x, y, z, l, e, hh in ((w/2-.35, 0, -1.92, 1.0, d+.3, 3.6), (-w/2+.35, 0, -1.2, 1.0, d+.3, 2.16), (0, d/2-.35, -1.92, w-1, .9, 3.56), (0, -d/2+.35, -1.92, w-1, .9, 3.56))]; F.bloc((0, -d/2+3.1, -.62), (w-1.3, 5.2, .98), 'Pierre', .06, ton=.78); fx = [-nef/2+(i+.5)*nef/4 for i in range(4)]; O = {c:[(x, 1.65, .85, 2.25) for x in fx] for c in 'av'}; O['g'] = [(0, -.2, 2.2, 3.3)]; N = T((0, yc, 0)) @ R(math.pi/2, 4, 'Z')
+    F.pierres(w+.34, d+.34, -2.6 if b['bas'] > .5 else -1.2, -.16, cotes='avgd', gros=.62)
     with F.dans(N):         # la nef : le faîte court vers le fond
         F.murs(nef, w, -.14, H, 'Torchis', O, rise, ep, gris); F.pierres(nef, w, .5, H-.25, cotes='avd', plein=.86, trous=O); F.pierres(nef, w, -.6, .5, cotes='avd', plein=.75)
         for c in 'av':
@@ -465,7 +466,7 @@ def alchimiste(b):
             F.paroi(cote+.24, -.12, 3.05, 'Torchis', t, .26); F.pierres(cote+.1, 0, -.5, .5, cotes='a', plein=.8, trous={'a':t})
             F.poutre((-cote/2-.02, 0, .3), (-cote/2-.12, 0, 3.05), .28, .26); F.poutre((-cote/2, -.02, 2.92), (cote/2, -.02, 2.92), .22, .2)
             if i == 0: F.porte(0, 0, mat='Volet bleu', bas=b['bas'], ep=.26)
-            elif i % 2: F.rond((0, .16, 1.75), (0, .1, 1.75), .56, n=14, mat='Lumiere' if i in (1, 7) else 'Vitre'); [F.bloc((math.cos(u)*.6, y, 1.75+math.sin(u)*.6), (.4, .16, .2), 'Bois', .03, (0, math.pi/2-u, 0)) for u in [k/10*math.tau for k in range(10)] for y in (-.05, .28)]; F.poutre((0, .1, 1.2), (0, .1, 2.3), .06, .1, 'Bois'); F.poutre((-.5, .1, 1.75), (.5, .1, 1.75), .06, .1, 'Bois')
+            elif i % 2: F.rond((0, .16, 1.75), (0, .1, 1.75), .56, n=14, mat='Vitre'); [F.bloc((math.cos(u)*.6, y, 1.75+math.sin(u)*.6), (.4, .16, .2), 'Bois', .03, (0, math.pi/2-u, 0)) for u in [k/10*math.tau for k in range(10)] for y in (-.05, .28)]; F.poutre((0, .1, 1.2), (0, .1, 2.3), .06, .1, 'Bois'); F.poutre((-.5, .1, 1.75), (.5, .1, 1.75), .06, .1, 'Bois')
             else: F.poutre((-cote/2+.15, 0, .6), (cote/2-.15, 0, 2.8), .17, .17); F.poutre((cote/2-.15, .01, .6), (-cote/2+.15, .01, 2.8), .17, .17)
     G.cone((0, 0, 2.98), 6.85, 5.3, 'Bois clair', dx=.35, r1=1.35, ty=.6, creux=5.3 if I.peint else None)              # le chapeau, un peu de travers
     G.tour([(1.35, 0), (1.55, 1.3)], n, 'Torchis', (.35, 0, 8.23), ang=a0, dx=.12)
@@ -473,7 +474,10 @@ def alchimiste(b):
         with G.dans(T((.42, 0, 8.23)) @ R(i/n*math.tau, 4, 'Z') @ T((0, -1.36, 0))): G.fenetre(0, .35, .5, .6, None, lum=True, perce=False)
     G.cone((.48, 0, 9.48), 2.15, 3.1, 'Bois clair', dx=1.0, ty=.55); I.tour([(5.46, -.12), (5.46, -.012 if I.peint else 0)], n, 'Bois' if I.peint else 'Bois clair', ang=a0, ton=.75); None if I.peint else [I.poutre((-3.3, y, 2.86), (3.3, y, 2.86), .2, .2) for y in (-1.6, 0, 1.6)]
     p = [(-5.7, 1.0, -.6), (-6.1, 1.0, 4.8), (-5.5, .9, 7.2), (-6.3, .8, 9.7)]                 # la cheminée tordue
-    for i in range(3): F.rond(p[i], p[i+1], .58-.07*i, .54-.07*i, 9, 'Tuile', ton=.8+.07*i); F.boule(p[i+1], .6-.07*i, 'Tuile', 1, ton=.7)
+    for i in range(3):          # des rangs de briques et de pierres montés de travers, trois fois redressés
+        A_, B_ = Vector(p[i]), Vector(p[i+1]); dv = B_-A_; M_ = dv.to_track_quat('Z', 'Y').to_matrix().to_4x4(); M_.translation = A_; r0 = .52-.07*i; F.rond(p[i], p[i+1], r0-.06, r0-.09, 9, 'Enduit', ton=facades.C['#6d5f4e']); z_ = 0; kk = 0
+        with F.dans(M_):
+            while z_ < dv.length+.05: hh = F.r.uniform(.13, .22); nn = round(math.tau*r0/.3); [F.bloc((math.cos(a_)*r0, math.sin(a_)*r0, z_+hh/2), (.16, math.tau*r0/nn*.97, hh*.94), 'Pierre peinte', .03, (F.j(.05), F.j(.05), a_), ton=facades.nu(F, F.r.choice(('#8a6a52', '#94604a', '#7a6450', '#a08468', '#83523f')), .78, 1.12)) for a_ in [(j_+.5*(kk % 2))/nn*math.tau for j_ in range(nn)]]; z_ += hh; kk += 1
     F.tour([(.3, 0), (.62, .35)], 9, 'Metal', (-6.3, .8, 9.7)); g = -b['bas']
     for i, (x, m) in enumerate(((2.3, 'Volet vert'), (2.95, 'Lavande'), (-2.4, 'Volet rouge'))): F.tour([(.22, -.2), (.3, .18), (.24, .36), (.09, .5), (.09, .78), (.14, .82)], 9, m, (x, -5.5-.2*(i % 2), g), ton=1.05)
     tonneau(F, -4.4, -4.9, g); return F

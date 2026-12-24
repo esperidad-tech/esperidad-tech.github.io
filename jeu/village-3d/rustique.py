@@ -15,7 +15,7 @@ def _bois(h, s, v):
     return max(23, min(36, h)), min(s, .57), min(v, .72)
 def _enduit(h, s, v):
     if not 8 <= h <= 50 and s > .1: return 36, .13, v*.9
-    return max(20, min(41, h)), min(s*.82, .4 if h < 26 else .42), min(v, .86)
+    return max(25, min(40, h)), min(s*.8, .36 if h < 26 else .4), min(v, .72 if h < 26 else .86)
 def _pierre(h, s, v):
     if h < 26 and s > .36: return max(12, h), min(s, .56), min(v, .52)      # la brique, seulement les fours et les cheminées
     return (max(20, min(46, h)), min(s, .3), v) if 8 <= h <= 60 or s < .1 else (38, .12, v)
@@ -41,7 +41,7 @@ def _mat(h, s, v):
     return h, min(s*.86, .74), min(v, .9)
 def _cire(h, s, v): return (max(24, min(46, h)), min(s, .5), v) if 14 < h < 75 or s < .14 else (12, min(s*.6, .5), min(v, .6)) if h < 14 or h > 335 else (40, .3, min(v, .8))
 def _metal(h, s, v): return (h, min(s*.85, .6), v*.95) if 8 <= h <= 55 or s < .12 else (32, .1, v*.8)
-def _cuir(h, s, v): return max(16, min(34, h)) if 8 <= h <= 60 else 22, min(s, .62), min(v, .66)
+def _cuir(h, s, v): return max(16, min(34, h)) if 8 <= h <= 60 else 22, min(s*.85, .5), min(v, .6)
 def _papier(h, s, v): return 40, min(max(s, .16), .34), min(v, .88)
 def _verre(h, s, v): return h, min(s, .2), v
 FAM = {'Bois peint':_bois, 'Enduit':_enduit, 'Pierre peinte':_pierre, 'Tissu peint':_tissu, 'Osier':lambda h, s, v: (max(26, min(42, h)) if 10 < h < 80 else 34, min(s, .52), min(v, .82)), 'Email':_email, 'Mat':_mat, 'Cire':_cire, 'Metal peint':_metal, 'Cuir':_cuir, 'Papier':_papier, 'Verre':_verre}
