@@ -10259,3 +10259,21 @@ Faites, avec un caractère et une passion chacune (tableau complet dans `REGLES-
 **Le dehors (même nuit, go de Romain) : FAIT, avis de Romain pas encore connu.** L'agencement du village n'a pas bougé (« il est bien »). Chaque bâtiment est unique : pierres de toutes les tailles, bois tordus et arrondis, volets tous différents, devantures, **une enseigne sculptée par maison** (miche, chope, fer à cheval, ciseaux, bouquet d'herbes…) ; la mairie a son perron, son blason (une lanterne sur un pont), son nom taillé dans la poutre et sa cloche ; environ 400 objets autour des maisons (foin, fagots, tonneaux, charrettes, linge, poules…). La place n'a plus de ballons de couleur : des cordes et de vraies lanternes. Le tableau « à quoi on reconnaît chaque maison » est dans `REGLES-INTERIEURS.md`. **La halle a reçu un vrai escalier vers la cour cachée** : en la traversant on tombait dans un vide d'un mètre et demi, le passage prévu par le plan était impossible. Au matin du 24, toutes les maisons ont été regardées une dernière fois et ce qui restait de moderne ou de trop coloré a été remplacé (liste dans `REGLES-INTERIEURS.md`).
 
 Le village et les maisons sont désormais dans des fichiers séparés (`maisons.py`). Rien n'a été essayé dans Unreal ni sur tablette.
+
+### 18.55 Le village avec la vraie nature, et le paquet pour Unreal (Romain, 24 décembre, 10 h 20) — GO DE ROMAIN ; IMAGES ENVOYÉES, PAQUET PRÊT, RIEN ENCORE ASSEMBLÉ DANS UNREAL ; RIEN DANS LE JEU
+
+Romain, le 24 décembre à 10 h 20 : « je veux que tu commences le travail sur Unreal ».
+
+**Ce qu'il a décidé :**
+- tout assembler, l'intérieur des maisons comme l'extérieur ;
+- **les maisons et les objets restent simples, un peu dessin animé (Pixar)** ; **tout le reste est réaliste** : « plus aucun modèle Blender pour les plantes », « plus des blocs », de vrais arbres, la terre et les cailloux vrais, « là, on vise la réalité » ;
+- des herbes partout, et de toutes petites herbes entre les pavés à certains endroits ;
+- **un soleil du matin**, pas de midi ; « tu joues beaucoup avec la lumière » ;
+- **dans les maisons, la seule lumière est celle des fenêtres** ; le reste est un peu sombre ;
+- **une brume tout autour**, à ne pas oublier ;
+- les bons modèles d'abord, les lumières ensuite, puis on teste la fluidité ;
+- beaucoup d'images.
+
+**Ce qui est fait** (`jeu/village-unreal/`, lire son `LISEZ-MOI.md`) : toutes les plantes, les arbres et les pierres du dehors sont des modèles scannés (Poly Haven, libres de droits, même pour un jeu vendu) ; 19 022 pavés refaits un par un, bords arrondis ; terre, sous-bois et berge en vraies photos de sols mélangées ; cailloux posés un par un ; herbes entre les pavés ; la forêt et la rivière continuent dans la brume ; les 37 maisons, bougies et feux éteints, portes fermées. 34 millions de triangles, 210 000 plantes et cailloux.
+
+**Pas encore fait** : l'assemblage dans Unreal. Ici il n'y a pas d'Unreal ; Romain le lancera avec Claude Code sur son ordinateur, avec la notice `unreal/NOTICE.md`. Les scripts n'ont jamais tourné dans Unreal. Les images envoyées à Romain sont calculées ici (dit à chaque fois). La fluidité n'est pas mesurée. **La tablette ne pourra pas faire tourner cette version telle quelle** : ce sera un chantier d'allègement.
