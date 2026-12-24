@@ -306,7 +306,7 @@ def commode_u(I, l=.9, h=.82, p=.46, c=None):
         for i in range(m): x = (i-(m-1)/2)*(l-.06)/m; I.bloc((x, -p-.006-(.012 if q['face'] == 'bombee' else 0), z), ((l-.06)/m-.02, .034, e-.022), B, .014, ton=k()); [(I.boule((x+dx, -p-.036, z), .016, ME, 1, ton=C['laiton']) if q['poignee'] == 'boule' else I.tube([(x+dx+math.cos(a)*.022, -p-.032, z+math.sin(a)*.022) for a in [t/8*tau for t in range(8)]], .004, ME, C['laiton'], 5, 0, True) if q['poignee'] == 'anneau' else I.boule((x+dx, -p-.028, z), (.03, .014, .014), ME, 1, ton=nu(I, 'fer'))) for dx in ((0,) if m == 2 else (-l*.22, l*.22))]
 def evier_u(I, l=1.1, p=.56, h=.84):
     """l'évier : la cuve, le seau dessous, la vaisselle qui sèche, le torchon"""
-    q = O.unique(I, 'evier', cuve=('pierre', 'bois', 'cuivre', 'email'), pied=('piliers', 'caisse', 'treteau'), linge=('rouge_', 'embleu', 'emvert', 'souci', 'lavande')); m, c = {'pierre':(P, '#a89a84'), 'bois':(B, 'miel'), 'cuivre':(ME, 'cuivre'), 'email':(EM, 'creme')}[q['cuve']]; k = lambda a=.85, b=1.05: nu(I, c, a, b); e = .2
+    q = O.unique(I, 'evier', cuve=('pierre', 'bois', 'cuivre', 'email'), pied=('piliers', 'caisse', 'treteau'), linge=('rouge_', 'embleu', 'emvert', 'souci', 'lavande')); m, c = {'pierre':(P, '#a89a84'), 'bois':(B, 'miel'), 'cuivre':(ME, 'cuivre'), 'email':(EM, 'creme')}[q['cuve']]; m, c = {'cuivre':(B, '#8f6d49'), 'email':(P, '#b5a88f')}.get(q['cuve'], (m, c)) if I.terre else (m, c); k = lambda a=.85, b=1.05: nu(I, c, a, b); e = .2
     if q['pied'] == 'piliers': [pierre(I, T((s*(l/2-.13), -p/2, (h-e)/2)), .2, p*.9, h-e, .04, nu(I, '#a08f78')) for s in (-1, 1)]
     elif q['pied'] == 'caisse': [I.bloc((s*(l/2-.03), -p/2, (h-e)/2), (.05, p-.04, h-e), B, .012, ton=nu(I, 'chene')) for s in (-1, 1)]; I.bloc((0, -p/2, .1), (l-.06, p-.06, .04), B, .01, ton=nu(I, 'chene'))
     else: [I.poutre((s*(l/2-.1)+dx, -p/2+t*(p/2-.05), .001), (s*(l/2-.14), -p/2+t*(p/2-.12), h-e), .055, .055, B, .014, ton=nu(I, 'chene')) for s, dx in ((-1, -.03), (1, .03)) for t in (-1, 1)]
@@ -326,6 +326,7 @@ def fauteuil_u(I, c='rouge_', c2='creme'):
     with I.dans(T((0, -.04, .35+z0))): O.coussin(I, .52, .56, .17, mel(c, c2, .35))
 def tapis_u(I, l=1.0, L=1.6, cols=('rouge_', 'creme', 'embleu', 'souci')):
     q = O.unique(I, 'tapis', sorte=('rond', 'losanges', 'rayures', 'fleurs', 'patch'), g=(0, 1, 2, 3, 4, 5)); i = q['g'] % len(cols); c = tuple(cols[i:]+cols[:i])
+    if I.terre: q = dict(q, sorte={'patch':'rayures', 'fleurs':'losanges'}.get(q['sorte'], q['sorte'])); n_ = ('#cdbb95', '#7a5a42', '#a88f6c', '#5a4a3e', '#8a5a40', '#8b8668'); c = (n_[q['g']], c[0], n_[(q['g']+2) % 6], n_[(q['g']+3) % 6])          # de la laine brute, un seul bain de teinture
     if q['sorte'] == 'rond': D.tapis_rond(I, min(l, L)*.62, (c*3)[:6])
     elif q['sorte'] == 'patch': import mobilier_couture as K; K.tapis_patchwork(I, l, L, c, 5+q['g'] % 3, 7+q['g'] % 4)
     else: D.tapis_tisse(I, l, L, q['sorte'], (c*2)[:4])

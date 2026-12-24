@@ -3,6 +3,7 @@ Sa passion : les cerfs-volants, qu'il coud avec les chutes de Mélusine et fait 
 from vie import *
 from betes import oiseau, souris
 import mobilier_couture as K
+import objets3 as O3
 SUIE, CIEL, BRIQUE, SABLE = '#3f4148', '#9fc0cf', '#b4553c', '#e6d3ae'
 def herisson(I, r=.16, L=1.5, c='fer'):
     """un hérisson de ramoneur : la boule de fils de fer au bout de sa canne, une corde roulée"""
@@ -68,9 +69,9 @@ def salle(b, I):
     menage_u(S, 'a', 2.45); S.rideaux((SABLE, BRIQUE)); PT = [(nid, .13, .1), (D.bocal_vide, .08, .055, .16), (O.bol, .1, .075, .055, 'creme', 'embleu', '#b4553c'), (O.chope, .08, 'gres', 'embleu', .038, .08), (K.pelote, .07, .05, BRIQUE), (O.pain, .13, .2, .05), (O.bougie, .06, .1, .017), (O.rouleau, .2, .32, .025, BRIQUE), (O.sachet, .08, .05, .1), (souris, .06, '#8f8a86', 1.2)]
     S.bords(('boites', 'livres', 'bobines', 'vides', 'paniers', 'gres'), PT, ('etagere', 'armoire'), ('coffre', 'commode', 'coffre', 'banc'), motif=D.tr(D.losange(.18, .28, BRIQUE), 0, 0), cols=(BRIQUE, CIEL, 'souci')); S.garnir([(planche_pleine, .7, .22, .34, (1.45, 1.7), .7, .2, ('boites', 'livres', 'vides')), (pateres_u, .75, 1.0, .1, (1.7,), 3), (cadre_u, .5, .22, .22, (1.45, 1.75)), (O.fer, .2, .12, .12, (1.5, 1.9), .8)]+[(dessin_enfant, .28, .14, .14, (1.2, 1.45, 1.65), k) for k in range(12)], maxi=26); S.comble(('boites', 'livres', 'vides', 'gres', 'bobines'), maxi=22)
     S.coins([(O.panier, .4, .4, .3, .17, .22, False, 'racine'), (O.sabots, .3, .3, .12), (D.caisse_bocaux, .5, .34, .3, 3, 2, .055, .16), (O.seau, .34, .34, .3, .13, .24, False), (O.tas_buches, .6, .4, .4, .55, .36)]); S.acc('g', yc-1.15 if yc > -1 else yc+2.0, 1.75, lambda I: O.manteau(I, .4, .8, SUIE, 'laiton'), .5, .95, .1) if S.libre_mur('g', yc-1.15, .5, .85, 1.8) else None
-    S.milieu([(coussins_u, 1.2, 1.2, .31, (BRIQUE, CIEL, "souci")), (gueridon_u, .76, .76, .95, ("creme", BRIQUE)), (O.escabeau, .5, .5, .6)])
+    S.milieu([(coussins_u, 1.2, 1.2, .31, (BRIQUE, CIEL, "souci")), (gueridon_u, .76, .76, .95, ("creme", BRIQUE)), (O.escabeau, .5, .5, .6), (O3.quilles, .62, .5, .34), (O3.balles, .3, .3, .1), (O3.tambour, .55, .55, .4), (O.tabouret_u, .36, .36, .48), (O.panier, .45, .45, .4, .19, .24, True, 'miel'), (O3.charrette_jouet, .35, .4, .25, 1.5), (O.tonneau, .5, .5, .7, .21, .58, 'gris')], .32)
     S.coins([(caisse_jouets, .66, .46, .42, .6, .4, .3, CIEL), (echasses, .4, .3, 1.5), (epee_bois, .26, .2, .75), (tas_linge, .5, .42, .2, .22, (BRIQUE, CIEL, 'creme', SUIE)), (tas_linge, .45, .4, .2, .2, ('souci', SABLE, SUIE)), (herisson, .4, .34, 1.4, .15, 1.3)])
     # le bazar par terre, sur le bord seulement : billes, dessins à la craie, une peau, un tapis de chutes
-    S(K.tapis_patchwork, -.35, -.55, .004, 12, 1.2, 1.7, (BRIQUE, 'creme', CIEL, 'souci', SUIE), 5, 7) if True else S(tapis_u, -.35, -.6, .004, 12, 1.0, 1.5, (BRIQUE, 'creme', CIEL, 'souci')); S(tapis_u, 1.2, -2.35, .004, 0, .7, .95, (SUIE, 'souci', BRIQUE, 'creme'))
+    S(tapis_u, -.35, -.55, .004, 12, 1.1, 1.6, (SABLE, 'creme', SUIE, 'creme')); S(tapis_u, 1.2, -2.35, .004, 0, .7, .95, (SUIE, 'souci', BRIQUE, 'creme'))
     with I.dans(T((-.1, 1.35, .006))), I.obj('billes'): [I.boule((u(I, .22), u(I, .2), .013), .012, EM, 1, ton=nu(I, ('embleu', 'emvert', 'rouge_', 'souci')[i % 4])) for i in range(11)]
     S.pend([(O.bouquet_pendu, .36, 'thym', .3), (panier_pendu, .5, .13, .12), (ail, .4, 5)], 7); S.lampe(-.9, -1.65, H-.29, 24, .3, .09, c=W_); S.lampe(-.35, .55, H-.29, 26, .32, .1, c=W_); S.lampe(1.6, -.1, H-.29, 18, .28, .085, c=W_); S.jour(6); S.monte(-1.2, 2.1, 1.8, 7, W_); S.fini(); return [(p, e*.75, c) for p, e, c in S.lum], [A]

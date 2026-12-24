@@ -60,7 +60,7 @@ class vif:
     def __enter__(s): s.a = getattr(s.I, 'terre', False); s.I.terre = False
     def __exit__(s, *a): s.I.terre = s.a
 # ------------------------------------------------------------------ les murs : la recette de chaque maison
-TONS = dict(chaux='#ddd2bd', chauxgrise='#c3baa8', gris='#a39a8b', suie='#8b8073', torchis='#bda37b', paille='#cbb48a', ocre='#bd9157', argile='#b78258', mi='#a87a5c', rouge='#8f5f4a', sang='#7a4c3e')
+TONS = dict(chaux='#ddd2bd', chauxgrise='#c3baa8', gris='#a39a8b', suie='#8b8073', torchis='#bda37b', paille='#cbb48a', ocre='#bd9157', argile='#b58a58', mi='#aa8458', rouge='#8f6446', sang='#7a4c3e')
 # v = fond, a = façade, g = gauche, d = droite ; bas = le pied du mur (pierre, planches ou rien) ; bois = les murs à colombages
 def r_(v, a, g, d, bas=None, h=.6, bois='', trous=2): return dict(v=v, a=a, g=g, d=d, bas=bas, h=h, bois=bois, trous=trous)
 MURS = {

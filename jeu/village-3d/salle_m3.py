@@ -70,4 +70,4 @@ def salle(b, I):
     S.pend([(O.bouquet_pendu, .4, 'thym', .34), (panier_pendu, .5, .14, .12), (ail, .5, 7), (O.bouquet_pendu, .4, 'sauge', .34)], 10); S(tapis_u, 1.3, -1.75, .004, 40, .8, 1.2); lampes(S, ((-2.0, -1.5, 22), (1.6, -.95, 22), (-.5, .35, 24), (1.7, 1.75, 18)), .085, .28); S.jour(7); return rends(S, A)
 def escargot(I): I.tube([(math.cos(t)*(.032-.0045*t), 0, .04+math.sin(t)*(.032-.0045*t)) for t in [i*.5 for i in range(13)]], [.015-.0008*i for i in range(13)], EM, nu(I, '#a5703a'), 8, 1); I.tube([(.05, 0, .008), (0, 0, .009), (-.05, 0, .012), (-.062, 0, .03)], [.004, .013, .012, .009], TI, nu(I, '#d9c09a'), 7, 2); [I.tube([(-.062, s*.004, .035), (-.072, s*.01, .056)], .0015, TI, nu(I, '#d9c09a'), 4) or I.boule((-.072, s*.01, .057), .003, EM, 1, ton=C['noir']) for s in (-1, 1)]
 def seau_champi(I): O.seau(I, .16, .28, False); I.tour([(.14, .2), (.003, .23)], 14, MA, ton=C['#3a2a20']); pose(I, groupe, 0, 0, .23, 8, .11, 1.1)
-def panier_plein(I): O.panier(I, .22, .2, True, 'miel'); pose(I, groupe, 0, 0, .16, 14, .18, 1.1, (1, 2, 0, 3))
+def panier_plein(I): O.panier(I, .22, .2, True, 'miel'); pose(I, groupe, 0, 0, .16, 14, .18, 1.1, (1, 2, 1, 3))
