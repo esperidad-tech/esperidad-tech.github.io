@@ -40,7 +40,7 @@ Repère : 1 unité = 1 cm, z vers le haut ; x Unreal = x Blender, **y Unreal = �
 Romain a téléchargé cinq fichiers `brumeval-unreal-v2-1…5` dans ce dossier (ou dans ses Téléchargements : les chercher là et les amener ici). S'il en manque un, le lui dire simplement.
 - le **1** s'ouvre **ici** (il contient cette notice, `scripts/`, `references/` et le début de `donnees/`) ;
 - les **2, 3, 4 et 5** s'ouvrent **dans `donnees/`** (ils contiennent `modeles/…` et `textures/…`).
-Avec `tar -xf`, ou avec Python (`tarfile.open(f).extractall(dossier)`) : ce sont des `.tar` et des `.tar.xz`. Une fois ouverts : 1142 fichiers `.glb`, 108 images, environ 3 Go. Unreal en ajoutera une vingtaine.
+Avec `tar -xf`, ou avec Python (`tarfile.open(f).extractall(dossier)`) : ce sont des `.tar` et des `.tar.xz`. Une fois ouverts : 1209 fichiers `.glb`, 113 images, environ 2 Go. Unreal en ajoutera une vingtaine.
 
 ## Marche à suivre
 0. **Unreal** : trouver la version installée (Windows : `C:\Program Files\Epic Games\UE_5.x` ou `LauncherInstalled.dat` ; Mac : `/Users/Shared/Epic Games/UE_5.x`). Il faut 5.4 ou plus (5.5 et plus de préférence). S'il n'y en a pas, le dire à Romain simplement : il l'installe depuis l'Epic Games Launcher. Vérifier la place : au moins 40 Go.
