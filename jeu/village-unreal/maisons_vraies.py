@@ -55,6 +55,11 @@ for n in ('Pierre peinte', 'Paille'):          # dedans, pas de mousse sur le so
                 for o in k.objects:
                     for i, s in enumerate(o.data.materials):
                         if s and s.name == n: o.data.materials[i] = c_
+for k in D.collections:          # les fenêtres en parchemin huilé laissent passer une lumière douce
+    if k.name.startswith('01') and 'Papier' in D.materials:
+        for o in k.objects:
+            for i, s in enumerate(o.data.materials):
+                if s and s.name == 'Papier': c_ = D.materials.get('Papier huile') or D.materials['Papier'].copy(); c_.name = 'Papier huile'; o.data.materials[i] = c_
 import matieres; matieres.maisons(); matieres.lumieres()
 print('AUTRES', [f for f in faits if not PLANTE.search(f)]) if os.environ.get('VOIR') else None
 np.savez_compressed(OUT+'semis_maisons/'+nom+'.npz', **{k.replace(' ', '_'):np.array(v, np.float32) for k, v in S.items()})

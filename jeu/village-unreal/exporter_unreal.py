@@ -5,7 +5,7 @@ Repère Unreal : x = x Blender × 100, y = -y Blender × 100, z = z Blender × 1
 import sys, os, json, glob, re, math, subprocess, unicodedata, shutil
 OUT = '/home/claude/vrai/'; P = os.environ.get('PAQUET', '/home/claude/paquet-unreal/Brumeval Unreal')+'/donnees/'; M_ = P+'modeles/'
 def net(s): s = unicodedata.normalize('NFKD', s.replace('œ', 'oe')).encode('ascii', 'ignore').decode(); return re.sub(r'_+', '_', re.sub(r'[^A-Za-z0-9]', '_', s)).strip('_')
-VERRE = {'Vitre', 'Verre', 'Eau', 'Liquide', 'Eau vraie', 'Vitrail clair', 'Vitrail vert', 'Vitrail rouge', 'Vitrail bleu', 'Vitrail or', 'Jet'}; INVISIBLE = {'Rayon'}
+VERRE = {'Vitre', 'Papier huile', 'Verre', 'Eau', 'Liquide', 'Eau vraie', 'Vitrail clair', 'Vitrail vert', 'Vitrail rouge', 'Vitrail bleu', 'Vitrail or', 'Jet'}; INVISIBLE = {'Rayon'}
 if len(sys.argv) < 2:
     maisons = sorted(os.path.basename(f)[:-6] for f in glob.glob(OUT+'maisons/*.blend'))
     for a in [['village']]+[['maison', m] for m in maisons]+[['images'], ['mire'], ['nature'], ['assemble']]: r = subprocess.run([sys.executable, __file__, *a], capture_output=True, text=True); print(' '.join(a), ':', (r.stdout.strip().splitlines() or ['?'])[-1][:300] if r.returncode == 0 else r.stderr[-900:], flush=True)

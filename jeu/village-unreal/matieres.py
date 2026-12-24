@@ -74,6 +74,8 @@ def lumieres():
     for n, c in {'Vitrail clair':(.85, .84, .6), 'Vitrail rouge':(.75, .12, .07), 'Vitrail bleu':(.2, .42, .7), 'Vitrail or':(.95, .6, .15), 'Vitrail vert':(.3, .5, .14)}.items():
         m = D.materials.get(n)
         if m: s = T(m); s.t.nodes.remove(s.b); a = s.n('BsdfTransparent'); a.inputs[0].default_value = (*c, 1); b = s.n('BsdfGlossy'); b.inputs['Roughness'].default_value = .15; x = s.n('MixShader'); x.inputs[0].default_value = .05; s.l(a.outputs[0], x.inputs[1]); s.l(b.outputs[0], x.inputs[2]); s.l(x.outputs[0], s.o.inputs[0])
+    m = D.materials.get('Papier huile')
+    if m: s = T(m); s.t.nodes.remove(s.b); a = s.n('BsdfTransparent'); a.inputs[0].default_value = (.62, .5, .3, 1); b = s.n('BsdfTranslucent'); b.inputs[0].default_value = (.8, .66, .42, 1); x = s.n('MixShader'); x.inputs[0].default_value = .55; s.l(a.outputs[0], x.inputs[1]); s.l(b.outputs[0], x.inputs[2]); s.l(x.outputs[0], s.o.inputs[0])
     m = D.materials.get('Lumiere')
     if m: next(q for q in m.node_tree.nodes if q.type == 'BSDF_PRINCIPLED').inputs['Emission Strength'].default_value = .5
 def tout(ms, mp, riv): sol(ms); pave(mp); eau(riv); maisons(); lumieres()

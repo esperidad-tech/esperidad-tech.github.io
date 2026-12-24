@@ -20,7 +20,7 @@ def simples():
         if n == 'Metal': e['rugosite'] = .5; e['metal'] = .6
         M[n] = e
     M['Sol vrai'] = {'genre':'sol'}; M['Terre du potager'] = {'genre':'potager'}; M['Pave'] = {'genre':'pave'}
-    M['Vitre'] = {'genre':'verre', 'couleur':[.8, .86, .76], 'opacite':.16, 'rugosite':.06}; M['Verre'] = {'genre':'verre', 'couleur':[.75, .85, .8], 'opacite':.2, 'rugosite':.06}; M['Liquide'] = {'genre':'verre', 'couleur':[.5, .3, .15], 'opacite':.75, 'rugosite':.05, 'teinte_points':1}; M['Jet'] = {'genre':'verre', 'couleur':lin('#c4d4d0'), 'opacite':.55, 'rugosite':.1}
+    M['Vitre'] = {'genre':'verre', 'couleur':[.8, .86, .76], 'opacite':.16, 'rugosite':.06}; M['Verre'] = {'genre':'verre', 'couleur':[.75, .85, .8], 'opacite':.2, 'rugosite':.06}; M['Liquide'] = {'genre':'verre', 'couleur':[.5, .3, .15], 'opacite':.75, 'rugosite':.05, 'teinte_points':1}; M['Papier huile'] = {'genre':'verre', 'couleur':[.72, .58, .34], 'opacite':.72, 'rugosite':.7, 'lueur':.12}; M['Jet'] = {'genre':'verre', 'couleur':lin('#c4d4d0'), 'opacite':.55, 'rugosite':.1}
     for n in ('Eau', 'Eau vraie'): M[n] = {'genre':'eau', 'couleur':[.02, .05, .045]}
     for n, h in VITRAIL.items(): M[n] = {'genre':'verre', 'couleur':lin(h), 'opacite':.7, 'rugosite':.3, 'lueur':.5}
     return M

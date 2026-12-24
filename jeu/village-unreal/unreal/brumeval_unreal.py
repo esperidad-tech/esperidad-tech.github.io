@@ -13,6 +13,9 @@ JEU = '/Game/Brumeval'; NIVEAU = JEU+'/Niveaux/Village'
 SC = json.load(open(os.path.join(RACINE, 'scene.json'), encoding='utf-8'))
 AT = unreal.AssetToolsHelpers.get_asset_tools(); EAL = unreal.EditorAssetLibrary; MEL = unreal.MaterialEditingLibrary
 ETAT = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), 'brumeval_etat.json')
+def fichier(nom):
+    """le .glb d'un modèle ; une version corrigée, dans donnees/corrections, passe avant"""
+    c = os.path.join(RACINE, 'corrections', *nom.split('/'))+'.glb'; return c if os.path.exists(c) else os.path.join(RACINE, 'modeles', *nom.split('/'))+'.glb'
 def dit(*a): unreal.log('BRUMEVAL | '+' '.join(str(x) for x in a))
 def alerte(*a): unreal.log_warning('BRUMEVAL | '+' '.join(str(x) for x in a))
 def etat():
@@ -37,7 +40,7 @@ class Barre:
 
 # ---------------------------------------------------------------------------------------------- 0. vérifier
 def verifier():
-    v = unreal.SystemLibrary.get_engine_version(); dit('Unreal', v); m = [x['nom'] for x in SC['modeles'] if not os.path.exists(os.path.join(RACINE, 'modeles', x['nom']+'.glb'))]
+    v = unreal.SystemLibrary.get_engine_version(); dit('Unreal', v); m = [x['nom'] for x in SC['modeles'] if not os.path.exists(fichier(x['nom']))]
     dit(len(SC['modeles']), 'modèles attendus,', len(m), 'fichiers manquants', m[:5]); note(version=v, manquants=len(m))
     # la mire : 1 m vers x, 2 m vers -y (Blender +y), 3 m vers z. Elle dit si l'import garde le bon repère.
     s = importe(os.path.join(RACINE, 'mire.glb'), JEU+'/Essais/mire'); b = s.get_bounding_box(); L = [round(q, 1) for q in (b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z)]; ok = all(abs(p-q) < 2 for p, q in zip(L, (0, -200, 0, 100, 0, 300)))
@@ -217,7 +220,7 @@ def modeles():
         b.pas(x['nom']); d = JEU+'/Modeles/'+x['nom']
         if modele(x['nom']): continue
         try:
-            m = importe(os.path.join(RACINE, 'modeles', *x['nom'].split('/'))+'.glb', d)
+            m = importe(fichier(x['nom']), d)
             if not m: rate.append(x['nom']); continue
             prepare(m, x); EAL.save_directory(d, only_if_is_dirty=True, recursive=True)
         except Exception: rate.append(x['nom']); alerte(x['nom'], traceback.format_exc()[-300:])
