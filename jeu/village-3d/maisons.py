@@ -10,7 +10,7 @@ import bpy, bmesh; from mathutils import Matrix, Vector
 import batiments, interieurs, salles; from formes import Forme
 t0 = time.time(); q = sys.argv[1]; b = dict(LI[q]); [b.pop(k, None) for k in ('wi', 'di', 'H', 'etage', 'cc', 'O', 'U', 'parts')]; bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.unit_settings.system = 'METRIC'
 nom = b['nom'].replace('’', "'"); co = {k:bpy.data.collections.new(n) for k, n in dict(murs='01 Murs', toit='02 Toit', por='03 Portes', gros='04 Sols plafonds enduits', meu='05 Meubles et objets', lum='06 Lumieres').items()}; [sc.collection.children.link(c) for c in co.values()]
-F = batiments.FAIRE.get(q, batiments.ordinaire)(b); F.nom = nom+' - murs'; L, PI = interieurs.meubler(b, F.I); I = F.I; W = Matrix.Translation((b['x'], b['y'], b['h'])) @ Matrix.Rotation(math.radians(b['a']), 4, 'Z')
+F = batiments.FAIRE.get(q, batiments.ordinaire)(b); import assise; assise.asseoir(F, b); F.nom = nom+' - murs'; L, PI = interieurs.meubler(b, F.I); I = F.I; W = Matrix.Translation((b['x'], b['y'], b['h'])) @ Matrix.Rotation(math.radians(b['a']), 4, 'Z')
 o = F.objet(co['murs']); o.matrix_world = W
 if getattr(F, 'G', None) and F.G.v: F.G.nom = nom+' - toit'; F.G.T = Matrix.Identity(4); g = F.G.objet(co['toit']); g.matrix_world = W
 if hasattr(F, 'esc'): o['escalier'] = [c for v in F.esc for c in v]; o['etage'] = list(F.pal)

@@ -37,7 +37,7 @@ def sol(m):
     s = T(m); s.b.inputs['Specular IOR Level'].default_value = .25; a = s.n('VertexColor', layer_name='Masque'); sp = s.n('SeparateColor'); s.l(a.outputs['Color'], sp.inputs[0]); terre, foret, berge, pave = sp.outputs[0], sp.outputs[1], sp.outputs[2], a.outputs['Alpha']; po = s.n('Attribute', attribute_name='Potager').outputs['Fac']
     def couche(k, ech, r2, h=.5, sa=1, v=1):          # deux tailles mélangées : on ne voit pas la répétition
         p, q = s.pos(ech), s.pos(ech*1.73, r2); f = s.doux(s.bruit(.35, 3), .42, .58); return s.teinte(s.mix(f, s.img(k, 'diff', p, True), s.img(k, 'diff', q, True)), h, sa, v), s.mix(f, s.img(k, 'disp', p), s.img(k, 'disp', q))
-    L = [couche('leafy_grass', 2.0, .7, .545, 1.05, .74), couche('forest_leaves_02', 2.4, 1.1, .5, 1, .9), couche('stony_dirt_path', 2.2, .5, .495, 1, 1.6), couche('ganges_river_pebbles', 2.0, .9), couche('stony_dirt_path', 1.1, .4, .495, .9, 1.45), couche('farm_soil', 1.5, 1.3, .5, 1, .85)]
+    L = [couche('leafy_grass', 2.0, .7, .56, .95, .82), couche('forest_leaves_02', 2.4, 1.1, .5, 1, .9), couche('stony_dirt_path', 2.2, .5, .495, 1, 1.6), couche('ganges_river_pebbles', 2.0, .9), couche('stony_dirt_path', 1.1, .4, .495, .9, 1.45), couche('farm_soil', 1.5, 1.3, .5, 1, .85)]
     no = s.bruit(1.3, 5); no2 = s.bruit(7, 3); C, H = L[0]
     for (c, h), w, e in ((L[1], foret, .5), (L[2], terre, .8), (L[3], berge, .7), (L[4], pave, .35), (L[5], po, 0)):
         q = s.m('ADD', w, s.m('MULTIPLY', s.m('SUBTRACT', no, .5), e)); q = s.m('ADD', q, s.m('MULTIPLY', s.m('SUBTRACT', no2, .5), e*.5)); q = s.m('ADD', q, s.m('MULTIPLY', s.m('SUBTRACT', h, .5), .35 if e else 0)); f = s.doux(q, .38, .62); C, H = s.mix(f, C, c), s.mix(f, H, h)

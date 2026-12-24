@@ -98,31 +98,16 @@ def recette(S):
 def moellons(I, M, x0, x1, z0, z1, trous=(), haut=None, gros=1.0, relief=.024, y=-.016, pal=('#a99a82', '#b9ab92', '#948872', '#a08d72', '#c2b69f', '#8d8373', '#b09a7c'), mousse=0, mat='Pierre peinte', noms='#moellons'):
     """des pierres de toutes les tailles, posées comme elles viennent ; trous = [(x0, x1, z0, z1)] ; haut(x) = jusqu'où monte le mur ; M = repère du mur, -y vers celui qui regarde"""
     from objets import C, mel
-    r = I.r; z = z0; n = 0
-    def une(xc, zc, w, h):
-        nonlocal n
-        N = 9 if max(w, h) < .2 else 11; k = r.uniform(3.0, 5.0); ph = r.uniform(0, tau); e = relief*r.uniform(.55, 1.4); o = []
-        for i in range(N):
-            a = ph+i/N*tau; c, s = math.cos(a), math.sin(a); q = (abs(c)**k+abs(s)**k)**(-1/k)*r.uniform(.9, 1.03); o.append((c*q*w/2, s*q*h/2))
-        vs = [M @ Vector((xc+px, y+.012, zc+pz)) for px, pz in o]+[M @ Vector((xc+px*.93, y-e*.72, zc+pz*.92)) for px, pz in o]+[M @ Vector((xc+px*.72, y-e*r.uniform(.92, 1.08), zc+pz*.7)) for px, pz in o]
-        c = C[r.choice(pal)]; g = r.uniform(.72, 1.12); c = tuple(min(1, v*g) for v in c); c = mel(c, '#5f6b3f', mousse*max(0, 1-(zc-z0)/.9)*r.uniform(0, 1)) if mousse else c; d = tuple(v*.8 for v in c)
-        I.ajoute(vs, [[i, (i+1) % N, N+(i+1) % N, N+i] for i in range(N)]+[[N+i, N+(i+1) % N, 2*N+(i+1) % N, 2*N+i] for i in range(N)]+[list(range(2*N, 3*N))], mat, [d]*N+[c]*(N+1), True); n += 1
+    import facades as FA
+    r = I.r; o = r.uniform(0, 90); libre = lambda x, z: all(not (t[0] < x < t[1] and t[2] < z < t[3]) for t in trous) and (not haut or haut(x) > z)
+    class S_:          # le même mur que dehors, dans le repère de la pièce
+        r = I.r
+        @staticmethod
+        def ajoute(vs, fs, mt, tn, li): I.ajoute([M @ Vector(v) for v in vs], fs, mt, tn, li)
     with I.obj(noms):
-        while z < z1-.03:
-            h = min(r.choice((.1, .13, .16, .19, .22, .27))*gros*r.uniform(.9, 1.12), z1-z); h = z1-z if z1-z-h < .07 else h; x = x0-r.uniform(0, .1)
-            while x < x1-.03:
-                w = r.choice((.13, .18, .24, .3, .38, .5))*gros*r.uniform(.85, 1.15); a, b = max(x, x0), min(x+w, x1); b = x1 if x1-b < .07 else b; x = max(b, x+.04)
-                if b-a < .05: continue
-                for (za, zb) in ([(z, z+h*(q := r.uniform(.4, .6))), (z+h*q, z+h)] if h > .17*gros and b-a < .3*gros and r.random() < .45 else [(z, z+h)]):
-                    P_ = [(a, b)]
-                    for t in trous:
-                        if za < t[3]-.01 and zb > t[2]+.01: P_ = [q for p0, p1 in P_ for q in ((p0, min(p1, t[0])), (max(p0, t[1]), p1)) if q[1]-q[0] > .045]
-                    for p0, p1 in P_:
-                        zc = (za+zb)/2+r.uniform(-.008, .008)
-                        if haut and haut((p0+p1)/2) < zc: continue
-                        une((p0+p1)/2, zc, p1-p0-.014, zb-za-.012)
-            z += h
-    return n
+        for xa, xb, za, zb in FA.empiler(r, x0, x1, z0, z1, .046*gros, lambda: (r.choice((3, 4, 4, 5, 6, 7, 8)), r.choice((2, 2, 3, 3, 4, 5))), libre):
+            c = C[r.choice(pal)]; g = r.uniform(.8, 1.1); c = tuple(min(1, v*g) for v in c); c = mel(c, '#5f6b3f', mousse*max(0, 1-((za+zb)/2-z0)/.9)*r.uniform(0, 1)) if mousse else c; FA.une_pierre(S_, xa, xb, za, zb, y, c, relief*r.uniform(.7, 1.3), o, .016, .32, .0025, False, None, mat)
+
 def brins(I, L, z0, z1, trous, n):
     """la paille prise dans la terre du torchis"""
     r = I.r; vs, fs, tn = [], [], []; from objets import C

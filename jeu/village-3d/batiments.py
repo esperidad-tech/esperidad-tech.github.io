@@ -351,10 +351,8 @@ def bastien(b):
     with F.dans(F.face('a', b['w'], b['d'])): roue(F, -2.7, -.28, -b['bas']+.62, .62)
     return F
 def roue(F, x, y, z, r):
-    n = 12
-    for i in range(n): a, c = i/n*math.tau, (i+1)/n*math.tau; F.poutre((x+math.cos(a)*r, y, z+math.sin(a)*r), (x+math.cos(c)*r, y, z+math.sin(c)*r), .11, .1, 'Bois')
-    for i in range(4): a = i/4*math.pi; F.poutre((x-math.cos(a)*r, y, z-math.sin(a)*r), (x+math.cos(a)*r, y, z+math.sin(a)*r), .07, .06, 'Bois clair')
-    F.rond((x, y-.12, z), (x, y+.12, z), .11, mat='Metal')
+    import roues
+    with F.dans(T((x, y, z))): roues.roue(F, r*.9, 'chene', 10 if r > .4 else 8, max(.035, r*.11))
 def barde(b):
     F = maison(b, porte=1.4, volets='Volet bleu', chem=-2.1, fen=[-1.4], lum=(0,)); g = -b['bas']
     with F.dans(F.face('a', b['w'], b['d'])):
@@ -404,6 +402,7 @@ def eglise(b):
             for k, (y, e) in enumerate(((-.12, 1.02), (-.3, 1.26), (-.48, 1.5))):       # le portail : trois arcs de pierre emboîtés sur leurs colonnettes
                 for q in (-1, 1): F.rond((q*e, y, .12), (q*e, y, 2.35), .085, n=9, mat='Pierre', ton=1.05); F.bloc((q*e, y, .06), (.24, .2, .22), 'Pierre', .03); F.tour([(.09, 0), (.14, .16), (.15, .2)], 8, 'Pierre', (q*e, y, 2.35), ton=1.08)
                 m = 9; [F.bloc((math.cos(a)*e, y, 2.6+math.sin(a)*(e*.78)), (e*math.pi/m*.98, .2, .2), 'Pierre', .035, (0, math.pi/2-a, 0), ton=F.ton(.88, 1.12)) for a in [(i+.5)/m*math.pi for i in range(m)]]
+            [F.bloc((q*1.27, -.33, -.72+.0), (.86, .82, 1.44), 'Pierre', .05, ton=F.ton(.9, 1.05)) for q in (-1, 1)]          # le socle des colonnettes : rien ne reste dans le vide
             for i in range(3): F.bloc((0, -.95-.42*i, -b['bas']+.42-.17*i-.55), (4.4+.5*i, .5, 1.1), 'Pierre', .05, ton=F.ton(.86, 1.05))
             [F.bloc((-t/2+.35+i*(t-.7)/9, -.1, HT-.42), (.2, .3, .24), 'Pierre', .04) for i in range(10)]
     with I.dans(T((0, ty, 0))):

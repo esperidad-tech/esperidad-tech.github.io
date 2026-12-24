@@ -11,7 +11,7 @@ from vert import composantes, enleve, remplace
 nom = sys.argv[1]; bpy.ops.wm.open_mainfile(filepath=V+nom+'.blend'); D = bpy.data; R = np.random.default_rng(sum(map(ord, nom))); U = R.uniform
 import dims; LIB = dims.lib(); S = {}
 def met(k, x, y, z, haut=None, large=None, ech=None, rz=None, pente=.06, rx=None, ry=None):
-    L = LIB[k]; i = int(R.integers(len(L))); n, h, w = L[i]; e = ech if ech else haut/max(h, .01) if haut else large/max(w, .01)
+    k = dims.COMME.get(k, k); L = LIB[k]; i = int(R.integers(len(L))); n, h, w = L[i]; e = ech if ech else haut/max(h, .01) if haut else large/max(w, .01)
     S.setdefault(k, []).append((x, y, z, R.normal(0, pente) if rx is None else rx, R.normal(0, pente) if ry is None else ry, U(0, 6.2832) if rz is None else rz, e, i))
 for o in list(D.objects):
     if o.type == 'LIGHT': D.objects.remove(o)

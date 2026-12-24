@@ -163,6 +163,11 @@ def matieres():
         g = Graphe(nom, **k); c = g.noeud(unreal.MaterialExpressionTextureSampleParameter2D, parameter_name='Couleur', texture=img('N_'+next(iter([v['couleur'][2:-4] for v in SC['matieres'].values() if v.get('genre') == 'nature' and v.get('couleur') and bool(v.get('masque')) == feuille]), 'x')), sampler_type=ST.SAMPLERTYPE_COLOR); n = g.noeud(unreal.MaterialExpressionTextureSampleParameter2D, parameter_name='Normale', texture=plate, sampler_type=ST.SAMPLERTYPE_NORMAL); cl = g.nb('Clarte', 1); mu = g.noeud(unreal.MaterialExpressionMultiply, -500); MEL.connect_material_expressions(c, 'RGB', mu, 'A'); MEL.connect_material_expressions(cl, '', mu, 'B'); g.sort(mu, '', MP.MP_BASE_COLOR); g.sort(n, 'RGB', MP.MP_NORMAL); g.sort(g.nb('Rugosite', .75), '', MP.MP_ROUGHNESS); g.sort(g.nb('Reflet', .2), '', MP.MP_SPECULAR)
         if feuille: g.sort(c, 'A', MP.MP_OPACITY_MASK); tr = g.nb('Transparence', .7); m2 = g.noeud(unreal.MaterialExpressionMultiply, -500); MEL.connect_material_expressions(mu, '', m2, 'A'); MEL.connect_material_expressions(tr, '', m2, 'B'); g.sort(m2, '', MP.MP_SUBSURFACE_COLOR)
         g.fini([US.MATUSAGE_NANITE, US.MATUSAGE_INSTANCED_STATIC_MESHES])
+    # --- les arbres ronds, façon dessin animé : la couleur de chaque feuille est dans ses points ; et les aiguilles des sapins
+    for nom, image in (('M_Feuille_Ronde', False), ('M_Aiguille', True)):
+        g = Graphe(nom, two_sided=True, shading_model=unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE, **(dict(blend_mode=unreal.BlendMode.BLEND_MASKED, opacity_mask_clip_value=.4, dithered_lod_transition=True) if image else {})); E = {'VC':(g.noeud(unreal.MaterialExpressionVertexColor), ''), 'Dec':(g.noeud(unreal.MaterialExpressionCollectionParameter, collection=param_global(), parameter_name='DecodeCouleur'), ''), 'Passe':(g.nb('Transparence', .6), ''), 'Eclat':(g.nb('Eclat', 1.0), '')}
+        if image: t = g.noeud(unreal.MaterialExpressionTextureSampleParameter2D, parameter_name='Couleur', texture=img('N_Aiguilles_rondes_C'), sampler_type=ST.SAMPLERTYPE_COLOR); E['Image'] = (t, 'RGB'); g.sort(t, 'A', MP.MP_OPACITY_MASK)
+        c = g.calcul(SRGB+'float3 c = v*v*2.0*Eclat'+('*Image' if image else '')+'; Travers = c*Passe; return c;', E, {'Travers':3}); g.sort(c, '', MP.MP_BASE_COLOR); g.sort(c, 'Travers', MP.MP_SUBSURFACE_COLOR); g.sort(g.nb('Rugosite', .6), '', MP.MP_ROUGHNESS); g.sort(g.nb('Reflet', .25), '', MP.MP_SPECULAR); g.fini([US.MATUSAGE_NANITE, US.MATUSAGE_INSTANCED_STATIC_MESHES])
     # --- le verre (le soleil passe : une matière transparente ne fait pas d'ombre) et l'eau
     g = Graphe('M_Verre', blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT, two_sided=True, translucency_lighting_mode=unreal.TranslucencyLightingMode.TLM_SURFACE); q = g.coul('Couleur', (.8, .86, .76)); g.sort(q, '', MP.MP_BASE_COLOR); g.sort(g.nb('Opacite', .16), '', MP.MP_OPACITY); g.sort(g.nb('Rugosite', .06), '', MP.MP_ROUGHNESS); lu = g.nb('Lueur', 0); mu = g.noeud(unreal.MaterialExpressionMultiply, -500); MEL.connect_material_expressions(q, '', mu, 'A'); MEL.connect_material_expressions(lu, '', mu, 'B'); g.sort(mu, '', MP.MP_EMISSIVE_COLOR); g.fini()
     g = Graphe('M_Eau', tangent_space_normal=False); E = base(g, coul=False); ti = g.noeud(unreal.MaterialExpressionTime); E.update({'Bruit':(g.tex('Bruit', T1('BRUIT')), ''), 'T':(ti, '')}); c = g.calcul('''float2 p = WP.xy*0.01, x = DX.xy*0.01, y = DY.xy*0.01; float2 h = 0; float e = 0.004;
@@ -171,7 +176,7 @@ VAGUE(0.35, float2(0.010, 0.016))
 VAGUE(0.9, float2(-0.014, 0.022))
 Normale = normalize(VN+float3(-h*1.6, 0)); return float3(0.016, 0.034, 0.030);''', E, {'Normale':3}); g.sort(c, '', MP.MP_BASE_COLOR); g.sort(c, 'Normale', MP.MP_NORMAL); g.sort(g.nb('Rugosite', .04), '', MP.MP_ROUGHNESS); g.sort(g.nb('Reflet', .5), '', MP.MP_SPECULAR); g.fini([US.MATUSAGE_NANITE])
     # --- une instance par matière de la scène
-    mere = {n:EAL.load_asset(f+'/'+n) for n in ('M_Maison', 'M_Maison_Deux_Faces', 'M_Feuille', 'M_Nature', 'M_Verre')}; b = Barre(len(SC['matieres']), 'Matières')
+    mere = {n:EAL.load_asset(f+'/'+n) for n in ('M_Maison', 'M_Maison_Deux_Faces', 'M_Feuille', 'M_Nature', 'M_Verre', 'M_Feuille_Ronde', 'M_Aiguille')}; b = Barre(len(SC['matieres']), 'Matières')
     for nom, e in SC['matieres'].items():
         b.pas(nom); g = e['genre']
         if g in ('sol', 'potager', 'pave', 'eau'): continue
@@ -179,10 +184,11 @@ Normale = normalize(VN+float3(-h*1.6, 0)); return float3(0.016, 0.034, 0.030);''
         if g == 'maison':
             MEL.set_material_instance_parent(i, mere['M_Maison_Deux_Faces' if e['deux_faces'] else 'M_Maison']); V('Couleur', e['couleur']); V('Ech', (e['ech'][0], e['ech'][1], 1)); [S(k, e[c]) for k, c in (('Tourne', 'tourne'), ('Sat', 'sat'), ('Val', 'val'), ('Sale', 'sale'), ('Mousse', 'mousse'), ('Force', 'relief'), ('Lueur', 'lueur'), ('Rugosite', 'rugosite'), ('Metal', 'metal'))]; S('AvecDessin', 1 if e.get('dessin') else 0)
             if e.get('dessin'): X('Dessin', e['dessin']); X('Relief', e['normale'])
+        elif g == 'feuille': MEL.set_material_instance_parent(i, mere['M_Feuille_Ronde'])
         elif g == 'nature':
-            MEL.set_material_instance_parent(i, mere['M_Feuille' if e.get('masque') else 'M_Nature'])
+            MEL.set_material_instance_parent(i, mere['M_Aiguille' if e.get('points') else 'M_Feuille' if e.get('masque') else 'M_Nature'])
             if e.get('couleur'): X('Couleur', e['couleur'])
-            if e.get('normale'): X('Normale', e['normale'])
+            if e.get('normale') and not e.get('points'): X('Normale', e['normale'])
         elif g == 'verre': MEL.set_material_instance_parent(i, mere['M_Verre']); V('Couleur', e['couleur']); S('Opacite', e['opacite']); S('Rugosite', e['rugosite']); S('Lueur', e.get('lueur', 0))
         MEL.update_material_instance(i); EAL.save_loaded_asset(i, False)
     note(matieres=len(SC['matieres']))
@@ -271,9 +277,9 @@ def semis():
 def lumiere():
     L = ouvre(); vide('Lumiere'); A = acteurs(); V = unreal.Vector
     def pose(classe, nom, l=V(0, 0, 0), r=unreal.Rotator(0, 0, 0)): a = A.spawn_actor_from_class(classe, l, r); a.set_actor_label(nom); a.set_folder_path('Lumiere'); return a
-    # le soleil vient de l'est-sud-est, bas (22 degrés) : direction Blender (-.80, .42, -.37)
-    s = pose(unreal.DirectionalLight, 'Soleil du matin'); d = V(-.80, -.42, -.37); s.set_actor_rotation(unreal.MathLibrary.make_rot_from_x(d), False); c = s.get_component_by_class(unreal.DirectionalLightComponent); regle(c, mobility=unreal.ComponentMobility.MOVABLE, intensity=9.0, use_temperature=True, temperature=4600.0, atmosphere_sun_light=True, light_source_angle=.7, volumetric_scattering_intensity=1.6, dynamic_shadow_distance_movable_light=20000.0, enable_light_shaft_bloom=True, bloom_scale=.05, cast_volumetric_shadow=True)
-    pose(unreal.SkyAtmosphere, 'Ciel'); k = pose(unreal.SkyLight, 'Lumiere du ciel').get_component_by_class(unreal.SkyLightComponent); regle(k, mobility=unreal.ComponentMobility.MOVABLE, real_time_capture=True, intensity=.9)
+    # le soleil vient de l'est-sud-est, assez bas (26 degrés) : direction Blender (-.80, .42, -.45)
+    s = pose(unreal.DirectionalLight, 'Soleil du matin'); d = V(-.80, -.42, -.45); s.set_actor_rotation(unreal.MathLibrary.make_rot_from_x(d), False); c = s.get_component_by_class(unreal.DirectionalLightComponent); regle(c, mobility=unreal.ComponentMobility.MOVABLE, intensity=10.0, use_temperature=True, temperature=4700.0, atmosphere_sun_light=True, light_source_angle=.7, volumetric_scattering_intensity=1.6, dynamic_shadow_distance_movable_light=20000.0, enable_light_shaft_bloom=True, bloom_scale=.05, cast_volumetric_shadow=True)
+    pose(unreal.SkyAtmosphere, 'Ciel'); k = pose(unreal.SkyLight, 'Lumiere du ciel').get_component_by_class(unreal.SkyLightComponent); regle(k, mobility=unreal.ComponentMobility.MOVABLE, real_time_capture=True, intensity=1.25, light_color=unreal.Color(r=255, g=240, b=214, a=255))          # des ombres douces, pas bleues (Romain, 24 décembre : « ce côté froid, un peu triste »)
     # la brume : une nappe légère au sol partout, et de gros nuages bas posés en rond autour du village
     b = pose(unreal.ExponentialHeightFog, 'Brume', V(0, 0, 200)).get_component_by_class(unreal.ExponentialHeightFogComponent); regle(b, fog_density=.012, fog_height_falloff=.12, fog_max_opacity=.97, start_distance=1500.0, enable_volumetric_fog=True, volumetric_fog_scattering_distribution=.55, volumetric_fog_extinction_scale=1.0, volumetric_fog_distance=9000.0, directional_inscattering_exponent=6.0, fog_inscattering_luminance=unreal.LinearColor(.31, .37, .43, 1), directional_inscattering_luminance=unreal.LinearColor(.95, .62, .32, 1))
     if hasattr(unreal, 'LocalFogVolume'):
@@ -282,7 +288,7 @@ def lumiere():
     else: alerte('LocalFogVolume absent dans cette version : la brume tout autour devra se faire avec une matière de volume')
     # l'image : Lumen, et l'œil qui s'habitue (dans une maison sombre, il s'ouvre un peu, pas trop)
     p = pose(unreal.PostProcessVolume, 'Image'); regle(p, unbound=True); z = p.get_editor_property('settings')
-    for n, v in dict(dynamic_global_illumination_method=unreal.DynamicGlobalIlluminationMethod.LUMEN, reflection_method=unreal.ReflectionMethod.LUMEN, lumen_final_gather_quality=1.5, lumen_scene_detail=1.5, auto_exposure_bias=.6, auto_exposure_min_brightness=-1.0, auto_exposure_max_brightness=4.0, auto_exposure_speed_up=2.0, auto_exposure_speed_down=1.0, bloom_intensity=.45, vignette_intensity=.25, color_saturation=unreal.Vector4(1.08, 1.08, 1.08, 1.0), motion_blur_amount=0.0).items():
+    for n, v in dict(dynamic_global_illumination_method=unreal.DynamicGlobalIlluminationMethod.LUMEN, reflection_method=unreal.ReflectionMethod.LUMEN, lumen_final_gather_quality=1.5, lumen_scene_detail=1.5, auto_exposure_bias=.6, auto_exposure_min_brightness=-1.0, auto_exposure_max_brightness=4.0, auto_exposure_speed_up=2.0, auto_exposure_speed_down=1.0, bloom_intensity=.45, vignette_intensity=.25, color_saturation=unreal.Vector4(1.22, 1.22, 1.22, 1.0), color_contrast=unreal.Vector4(1.02, 1.02, 1.02, 1.0), tone_curve_amount=.8, motion_blur_amount=0.0).items():
         try: z.set_editor_property('override_'+n, True); z.set_editor_property(n, v)
         except Exception as e: alerte('image :', n, str(e)[:120])
     p.set_editor_property('settings', z)

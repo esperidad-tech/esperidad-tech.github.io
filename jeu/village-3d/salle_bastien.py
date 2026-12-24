@@ -2,11 +2,7 @@
 Sa passion : réparer les roues… et les courses de charrettes, dont il parle comme d'une grande affaire. Il a gagné une fois."""
 from vie import *
 ROUG, CUIR_, PAIL, BLEUC, SUIF = '#9a3f34', '#7a4a2c', '#d2b070', '#46607a', '#e6d8bd'
-def roue(I, r=.5, c='miel', n=10, e=.06, fer=True, cassee=(), y=0):
-    """une roue de charrette, dans le plan x-z, centre en 0 ; cassee = les rayons qui manquent"""
-    m = 7; [I.tube([(math.cos(a)*r, y, math.sin(a)*r) for a in [(i+j/6*.97)/m*tau for j in range(7)]], e*.62, B, nu(I, c), 8) for i in range(m)]; I.tube([(math.cos(a)*(r+e*.55), y, math.sin(a)*(r+e*.55)) for a in [i/34*tau for i in range(34)]], e*.24, ME, nu(I, 'fer'), 6, 0, True) if fer else None; I.rond((0, y-e*1.3, 0), (0, y+e*1.3, 0), r*.17, r*.15, 14, B, ton=nu(I, c, .75, .9)); [I.rond((0, y+s*e*1.31, 0), (0, y+s*e*1.45, 0), r*.09, r*.08, 10, ME, ton=nu(I, 'fer')) for s in (-1, 1)]
-    for i in range(n):
-        a = i/n*tau+.1; q = .45 if i in cassee else .97; I.tube([(math.cos(a)*r*.14, y, math.sin(a)*r*.14), (math.cos(a)*r*.55*q, y, math.sin(a)*r*.55*q), (math.cos(a)*r*q, y, math.sin(a)*r*q)], [e*.42, e*.34, e*.38 if q > .9 else .004], B, nu(I, c, .9, 1.1), 7)
+from roues import roue
 def roue_mur(I, r=.4, c='miel', n=10, cassee=(), peint=None): roue(I, r, c, n, .05, True, cassee, -.06); peint and [I.tube([(math.cos(a)*r*q, -.095, math.sin(a)*r*q) for a in [i/30*tau for i in range(30)]], .008, MA, C[peint], 5, 0, True) for q in (.93, 1.05)]
 def table_roue(I, r=.6, h=.74):
     """la table : une grande roue à plat sur un moyeu, et une vitre de planches"""

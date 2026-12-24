@@ -78,38 +78,56 @@ def planche_b(s, x, z, w, h, c, y=-.03, e=.04, rot=0):
     """une planche debout, un peu de travers, aux bouts mangés"""
     s.bloc((x, y+s.us(.004), z), (w, e, h), B, .012, (0, rot+s.us(.008), 0), ton=nu(s, c, .76, 1.14), main=.9)
 # ------------------------------------------------------------------ la pierre
+def empiler(r, x0, x1, z0, z1, pas, choix, libre):
+    """un mur bien rempli : on pose les pierres une à une dans le premier creux, en bas à gauche, jusqu'à ce qu'il n'y ait plus de vide.
+    choix() -> (largeur, hauteur) en cases ; libre(x, z) dit si l'endroit est du mur. Rend des rectangles (xa, xb, za, zb) qui se touchent tous."""
+    nx, nz = max(1, round((x1-x0)/pas)), max(1, round((z1-z0)/pas)); dx, dz = (x1-x0)/nx, (z1-z0)/nz; G = [[not libre(x0+(i+.5)*dx, z0+(j+.5)*dz) for i in range(nx)] for j in range(nz)]; L = []
+    for j in range(nz):
+        for i in range(nx):
+            if G[j][i]: continue
+            w, h = choix(); lm = 0
+            while i+lm < nx and lm < w+2 and not G[j][i+lm]: lm += 1
+            w = lm if lm <= w+1 else w                              # pas de petit bout qui reste tout seul
+            hm = 0
+            while j+hm < nz and hm < h+1 and not any(G[j+hm][i:i+w]): hm += 1
+            h = hm if hm <= h else h; w = min(w, max(2, round(h*4.2)))
+            for q in range(j, j+h): G[q][i:i+w] = [True]*w
+            L.append((x0+i*dx, x0+(i+w)*dx, z0+j*dz, z0+(j+h)*dz))
+    return L
+def une_pierre(s, xa, xb, za, zb, y, c, e, o, onde=.02, rond=.36, joint=.003, simple=False, bout=None, mat=None):
+    """une pierre qui remplit sa place : le bord ondule comme celui de sa voisine (donc le joint reste fin), les coins sont ronds, le dessus est bombé"""
+    r = s.r; w, h = xb-xa, zb-za; k = min(w, h)*rond*r.uniform(.75, 1.2); k = min(k, w*.48, h*.48); P0 = []; cx, cz = (xa+xb)/2, (za+zb)/2; jw = joint*r.uniform(.6, 1.7); fin = not simple and min(w, h) > .125 and w*h > .026          # les petites pierres et celles de derrière : moins de facettes
+    def cote(p, q):
+        n = max(1, round(math.dist(p, q)/(.15 if fin else .24))); return [(p[0]+(q[0]-p[0])*i/n, p[1]+(q[1]-p[1])*i/n) for i in range(n)]
+    A, B_, D, E = (xa, za), (xb, za), (xb, zb), (xa, zb)
+    for (p, q, t) in ((A, B_, E), (B_, D, A), (D, E, B_), (E, A, D)):          # le bord droit, puis le coin arrondi
+        L = math.dist(p, q); ux, uz = (q[0]-p[0])/L, (q[1]-p[1])/L; k1 = min(k, L*.45); P0 += cote((p[0]+ux*k1, p[1]+uz*k1), (q[0]-ux*k1, q[1]-uz*k1)); P0.append((q[0]-ux*k1, q[1]-uz*k1)); vx, vz = -uz, ux; fin and P0.append((q[0]-ux*k1*.3+vx*k1*.3, q[1]-uz*k1*.3+vz*k1*.3))
+    O = []
+    for x, z in P0:
+        X = x+ns(x*3.1+o, z*3.1, 1)*onde*1.6+ns(x*8+o, z*8, 4)*onde*.6; Z = z+ns(x*3.1+o, z*3.1, 9)*onde*1.6+ns(x*8+o, z*8, 6)*onde*.6; d = math.hypot(x-cx, z-cz)+1e-6; X -= (x-cx)/d*jw; Z -= (z-cz)/d*jw
+        if bout: Z = min(Z, bout(X))
+        O.append((X, Z))
+    n = len(O); gx, gz = r.uniform(-.18, .18), r.uniform(-.22, .22); g = r.uniform(0, 50); an = [(e*.5, 1.0), (-e*.22, 1.0), (-e*.7, .94), (-e*.92, .74)] if fin else [(e*.5, 1.0), (-e*.5, .97), (-e*.9, .76)]; V_, F_, T_ = [], [], []
+    for i, (dy, q) in enumerate(an):
+        for x, z in O: X, Z = cx+(x-cx)*q, cz+(z-cz)*q; V_.append((X, y+dy*(1 if i == 0 else 1+gx*(X-cx)/w+gz*(Z-cz)/h)-(ns(X*9+g, Z*9)*.006 if i > 1 else 0), Z))
+    d = tuple(v*.8 for v in c)
+    for i in range(len(an)-1): F_ += [[i*n+a, i*n+(a+1) % n, (i+1)*n+(a+1) % n, (i+1)*n+a] for a in range(n)]; T_ += [d if i == 0 else c]*n
+    V_.append((cx, y-e*1.06, cz)); m = len(V_)-1; F_ += [[(len(an)-1)*n+a, (len(an)-1)*n+(a+1) % n, m] for a in range(n)]; T_ += [c]*n; s.ajoute(V_, F_, mat or P, T_, True)
 def moellons(s, x0, x1, z0, z1, trous=(), haut=None, k_=1.0, y=.0, noms='#pierres', simple=False):
-    """des pierres de toutes les tailles ; trous = [(x0, x1, z0, z1)] ; haut(x) = le dessus du mur"""
-    r = s.r; S = s.sty; pal = PIERRES[S['pierre']]; g0 = S['gros']*k_; ta = S['taille']; re = S['relief']; z = z0; mo = S['mousse']
-    HA, LA, KX = {'moellon':((.11, .15, .19, .24, .3), (.15, .22, .3, .4, .55), (2.6, 4.6)), 'plat':((.07, .09, .12, .15), (.24, .35, .5, .7), (4, 8)), 'appareil':((.19, .22, .25), (.3, .38, .46, .54), (7, 11)), 'galet':((.12, .15, .19), (.14, .19, .25), (2, 2.4))}['galet' if S['pierre'] == 'galet' else ta]
-    def une(xc, zc, w, h):
-        N = 8 if max(w, h) < .26 else 10; k = r.uniform(*KX); ph = r.uniform(0, tau); e = re*r.uniform(.5, 1.5); o = []; ta_ = r.uniform(-.05, .05) if ta != 'appareil' else 0
-        for i in range(N):
-            a = ph+i/N*tau; c, d = math.cos(a), math.sin(a); q = (abs(c)**k+abs(d)**k)**(-1/k)*r.uniform(.9, 1.03); px, pz = c*q*w/2, d*q*h/2; o.append((px-pz*ta_, pz+px*ta_))
-        gx, gz = r.uniform(-.2, .2), r.uniform(-.25, .25)
-        vs = [(xc+px, y+.02, zc+pz) for px, pz in o]+([] if simple else [(xc+px*.95, y-e*.62, zc+pz*.94) for px, pz in o])+[(xc+px*(.84 if simple else .7), y-e*(1+gx*px/w+gz*pz/h), zc+pz*(.82 if simple else .68)) for px, pz in o]
-        c = C[r.choice(pal)]; g = r.uniform(.74, 1.12); c = tuple(min(1, v*g) for v in c); bas = max(0, 1-(zc-z0)/.8)*(z0 < .8); c = mel(c, '#66704a', min(.7, mo*bas*r.uniform(0, 1.1))) if mo and bas else c; d = tuple(v*.72 for v in c)
-        s.ajoute(vs, [[i, (i+1) % N, N+(i+1) % N, N+i] for i in range(N)]+[list(range(N, 2*N))], P, [d]*N+[c], True) if simple else s.ajoute(vs, [[i, (i+1) % N, N+(i+1) % N, N+i] for i in range(N)]+[[N+i, N+(i+1) % N, 2*N+(i+1) % N, 2*N+i] for i in range(N)]+[list(range(2*N, 3*N))], P, [d]*N+[c]*(N+1), True)
+    """un mur de pierres serrées, de toutes les tailles, joint fin (Romain, 24 décembre : « tu as laissé beaucoup de vide entre les cailloux ») ; trous = [(x0, x1, z0, z1)] ; haut(x) = le dessus du mur"""
+    r = s.r; S = s.sty; pal = PIERRES[S['pierre']]; ta = 'galet' if S['pierre'] == 'galet' else S['taille']; re = S['relief']; mo = S['mousse']; g = (.62+.26*S['gros'])*(.75+.25*k_)*(1.25 if simple else 1); o = r.uniform(0, 90)
+    pas, W_, H_, onde, rond = dict(moellon=(.05, (3, 4, 5, 6, 6, 7, 8, 9), (2, 3, 3, 4, 4, 5), .021, .3), plat=(.042, (5, 6, 8, 9, 11, 13), (1, 2, 2, 3), .012, .36), appareil=(.062, (5, 6, 7, 8), (3, 4, 4), .005, .13), galet=(.05, (3, 3, 4, 4, 5, 6), (2, 3, 3, 4, 4), .019, .46))[ta]
+    libre = lambda x, z: all(not (t[0] < x < t[1] and t[2] < z < t[3]) for t in trous) and (not haut or haut(x) > z-.02)
+    def choix(): w, h = r.choice(W_), r.choice(H_); return (w, h) if ta != 'galet' else (max(w, h-1), h)
     with s.obj(noms):
-        while z < z1-.03:
-            gz = g0*(1.25 if z < z0+.5 and z0 < .8 else 1.0); h = min(r.choice(HA)*gz*r.uniform(.9, 1.12), z1-z); h = z1-z if z1-z-h < .08 else h; x = x0-r.uniform(0, .12)
-            while x < x1-.03:
-                w = max(h*.8, r.choice(LA)*gz*r.uniform(.85, 1.15)); a, b = max(x, x0), min(x+w, x1); b = x1 if x1-b < .1 else b; x = max(b, x+.05)
-                if b-a < .06: continue
-                for (za, zb) in ([(z, z+h*(q := r.uniform(.4, .6))), (z+h*q, z+h)] if h > .24*g0 and b-a < .36*g0 and ta == 'moellon' and r.random() < .5 else [(z, z+h)]):
-                    P_ = [(a, b)]
-                    for t in trous:
-                        if za < t[3]-.02 and zb > t[2]+.02: P_ = [q for p0, p1 in P_ for q in ((p0, min(p1, t[0])), (max(p0, t[1]), p1)) if q[1]-q[0] > .06]
-                    for p0, p1 in P_:
-                        zc = (za+zb)/2+r.uniform(-.012, .012)*(ta != 'appareil')
-                        if haut and haut((p0+p1)/2) < zc+(zb-za)*.35: continue
-                        une((p0+p1)/2, zc, p1-p0-.02, zb-za-.018)
-            z += h
+        for xa, xb, za, zb in empiler(r, x0, x1, z0, z1, pas*g, choix, libre):
+            c = C[r.choice(pal)]; q = r.uniform(.8, 1.1); c = tuple(min(1, v*q) for v in c); zc = (za+zb)/2; bas = max(0, 1-(zc-z0)/.8)*(z0 < .8); c = mel(c, '#66704a', min(.6, mo*bas*r.uniform(0, 1.0))) if mo and bas else c
+            une_pierre(s, xa, xb, za, zb, y, c, re*r.uniform(.45, .95)*(.6+.4*min(1, (zb-za)/.18)), o, onde, rond, .0028, simple, haut)
 def coin(s, x, y, z0, z1, qx, qy, haut=1.0):
     """les grosses pierres d'angle, posées une fois en long, une fois en large"""
     r = s.r; pal = PIERRES[s.sty['pierre']]; z = z0; k = r.random() < .5
     while z < z1-.06:
-        h = min(r.uniform(.2, .36)*haut*(1.15 if s.sty['gros'] > 1.7 else 1), z1-z); h = z1-z if z1-z-h < .1 else h; a, b = (r.uniform(.42, .62), r.uniform(.24, .34)) if k else (r.uniform(.24, .34), r.uniform(.42, .62)); k = not k; e = r.uniform(.045, .085); s.bloc((x-qx*(a/2-e), y-qy*(b/2-e), z+h/2), (a, b, h-.016), P, .045, (s.us(.012), s.us(.012), s.us(.02)), ton=nu(s, r.choice(pal), .8, 1.12)); z += h
+        h = min(r.uniform(.17, .3)*haut, z1-z); h = z1-z if z1-z-h < .1 else h; a, b = (r.uniform(.36, .52), r.uniform(.22, .3)) if k else (r.uniform(.22, .3), r.uniform(.36, .52)); k = not k; e = r.uniform(.035, .055); s.bloc((x-qx*(a/2-e), y-qy*(b/2-e), z+h/2), (a, b, h-.007), P, .05, (s.us(.012), s.us(.012), s.us(.02)), ton=nu(s, r.choice(pal), .8, 1.12)); z += h
 def _pierres(s, w, d, z0, z1, y0=0, cotes='avgd', plein=.55, gros=.5, trous={}):
     k = gros/.5 if gros != .5 else 1.0
     for c in cotes:
@@ -264,7 +282,7 @@ def volet(s, q, w, h, forme, coul, k=1.0):
     if forme == 'douves':
         m = max(3, round(w/.1)); [s.bloc((q*w*(i+.5)/m, -.02*math.sin((i+.5)/m*math.pi), s.us(.01)), (w/m-.008, .04, h*(.94+.06*math.sin((i+.5)/m*math.pi))), B, .012, (0, 0, -q*.5*((i+.5)/m-.5)), ton=nu(s, c, .74, 1.15)) for i in range(m)]; [s.tube([(q*w*t, -.03-.02*math.sin(t*math.pi), z) for t in (0, .25, .5, .75, 1)], 1, ME, nu(s, '#57524c'), sect=[(-.004, -.02), (.004, -.02), (.004, .02), (-.004, .02)], plat=(0, 0, 1)) for z in (-h*.32, h*.32)]; return
     if forme == 'roue':          # une vieille roue sciée en deux, clouée sur ses planches
-        [f(0, a, b, h) for a, b in zip(X, X[1:])]; [s.poutre((0, -.045, z), (q*w*.94, -.045, z*.1), .035, .03, B, .008, ton=nu(s, '#7d5b3f')) for z in (-w*.8, 0, w*.8)]; s.tube([(q*math.cos(a)*w*.94, -.045, math.sin(a)*w*.94) for a in [math.radians(-86+172*i/9) for i in range(10)]], .03, B, nu(s, '#6a4a33'), 6); return
+        [f(0, a, b, h) for a, b in zip(X, X[1:])]; [s.poutre((0, -.045, z), (q*w*.94, -.045, z*.1), .035, .03, B, .008, ton=nu(s, '#7d5b3f')) for z in (-w*.8, 0, w*.8)]; s.tube([(q*math.cos(a)*w*.94, -.045, math.sin(a)*w*.94) for a in [math.radians(-86+172*i/9) for i in range(10)]], .03, B, nu(s, '#6a4a33'), 8, 3); return
     if forme == 'depareille': c = VOLET[r.choice(('gris', 'brun', 'guede', 'miel', 'ocre'))]; n = r.choice((2, 3)); X = [0]+[w*(i+s.us(.2))/n for i in range(1, n)]+[w]
     for a, b in zip(X, X[1:]): dh = haut((a+b)/2/w); hh = h+dh*h/1.0-s.us1(.03); f(-h/2+hh/2, a, b, hh)
     if forme == 'cadre':
@@ -348,34 +366,52 @@ def battant(nom, l, h, forme, coul, sens):
     return s
 # ------------------------------------------------------------------ les toits
 def _chaume(s, x0, x1, d, zm, rise, y0=0, o=.55, ep=.42, creux=.18, nb=5, faite=True):
-    S = s.sty; r = s.r; g0 = mel(C[S['paille']], '#93795c', .5); mo = S['mousse']; dy = d/2; k = rise/dy; ey, ez = dy+o, zm-o*k; L = math.hypot(ey, rise+o*k); ty, tz = -ey/L, (rise+o*k)/L; ny, nz = tz, -ty; n = max(4, round((x1-x0)/.36)); xm, hl = (x0+x1)/2, (x1-x0)/2; of = r.uniform(0, 80); M_ = []; prof = [(-.02, 0), (.015, .34), (.02, .8)]
-    q = [(0, .02), (-.03, ep*.3), (-.035, ep*.72)]                    # l'égout : le bout rond de la paille
-    for b in range(nb): a = b/nb; c = (b+1)/nb; q += [(a-(.02 if b else .012), ep*(1.0 if b else .93)+.065*(b > 0)), (a+.012, ep*(1.06 if b else 1.0)+.05), (a+(c-a)*.45, ep*1.04+.02), (c-.012, ep*1.0)]
-    m = len(q); rg = []; vs, tn, uv_ = [], [], []
-    for i in range(n+1):
-        x = x0+(x1-x0)*i/n; sag = -creux*(1-((x-xm)/hl)**2); bord = 1-.0*(i in (0, n))
+    """un toit de chaume épais et tout rond (Romain, 24 décembre : « des angles un peu plus arrondis ») : le bord du bas et les rives s'enroulent, les rangs sont des vagues douces, des brins dépassent"""
+    S = s.sty; r = s.r; g0 = mel(C[S['paille']], '#a8844f', .45); mo = S['mousse']; dy = d/2; k = rise/dy; ey, ez = dy+o, zm-o*k; L = math.hypot(ey, rise+o*k); ty, tz = -ey/L, (rise+o*k)/L; ny, nz = tz, -ty; xm, hl = (x0+x1)/2, (x1-x0)/2; of = r.uniform(0, 80); RB = .3
+    ex = [0, .02, .06, .12, .2, .3]; n = max(2, round((x1-x0-.6)/.2)); X = [x0+q for q in ex]+[x0+.3+(x1-x0-.6)*i/n for i in range(1, n)]+[x1-q for q in ex[::-1]]; nx = len(X)
+    sg = lambda x: -creux*(1-((x-xm)/hl)**2); bout = lambda x: math.sqrt(max(0, 1-(1-min(1, min(x-x0, x1-x)/RB))**2))          # 0 au bord de la rive, 1 dedans : un quart de rond
+    BO = [(math.radians(q), 0) for q in (-90, -60, -30, 0, 28, 55, 78)]; T_ = []
+    for i in range(nb):
+        for u_ in ((.0, .05, .12, .24, .42, .62, .82, .95) if i else (.1, .24, .42, .62, .82, .95)): T_.append((i+u_)/nb)
+    T_.append(1.0); m = len(BO)+len(T_); vs, tn, tc = [], [], []
+    def rang(t): u_ = (t*nb) % 1.0; return (.052*math.exp(-u_*2.2)*min(1, u_/.1+.0) if t > .5/nb else 0), u_          # chaque rang : un bourrelet qui s'efface vers le haut
+    for x in X:
+        q = bout(x); sag = sg(x)
         for c in (-1, 1):
-            for j, (t, h) in enumerate(q):
-                w = .05*ns(x*1.1+of, t*7, c*3)+.035*ns(x*3.1+of, t*16, c*5); w = w if j > 1 else w*.5; t2 = t+(.012*ns(x*2.3+of, j*3.3, c) if (j-3) % 4 in (0, 1) or j < 3 else 0); yy = y0+c*(ey+ty*L*t2+ny*(h+w)); zz = ez+tz*L*t2+nz*(h+w)+sag*(.35+.65*t2); vs.append((x+(u(s, .03) if 0 < i < n else 0), yy, zz))
-                ombre = .62 if j < 2 else .74 if (j-3) % 4 == 0 and j > 3 else 1.05 if (j-3) % 4 == 1 else 1.0; b_ = ombre*(1+.16*ns(x*.8+of, t*4, c*7)+.12*ns(x*4+of, t*20, c)); cc = tuple(min(1, v*b_) for v in g0); ve = max(0, ns(x*.55+of, t*3.2, c*2.2+4)*1.7+.3*(1-t)-.42+(.12 if c > 0 else 0))*mo; cc = mel(cc, '#6d7049', min(.6, ve*1.1)) if ve > .02 else cc; cc = mel(cc, '#7d7566', max(0, ns(x*.7+of, t*2, 11)*.6)); tn.append(cc)
-        vs.append((x, y0, zm+rise+ep*1.2+sag)); tn.append(tuple(v*.95 for v in g0)); vs.append((x, y0, zm+rise+sag-.03)); tn.append(tuple(v*.5 for v in g0))
-    w = 2*m+2; f, t = [], []; I = lambda i, c, j: i*w+c*m+j; ruv = []
-    for i in range(n):
+            w0 = .09*ns(x*.6+of, 1, c*3)+.05*ns(x*1.9+of, 2, c)
+            for j in range(m):
+                if j < len(BO): a = BO[j][0]; h = ep*.5*(1+math.sin(a)); t = (-.09*math.cos(a)+.10*(1-q)+.02*ns(x*2.6+of, c*3))/1.0; tt = t; l = t*1.6/L*1.0; som = .9 if a > 0 else .72
+                else:
+                    tt = T_[j-len(BO)]; dec = .16/nb*ns(x*1.1+of, round(tt*nb+.45)*7.3, c*3)+.05/nb*ns(x*4+of, round(tt*nb+.45)*3.1, c); e, u_ = rang(tt); l = tt+(dec if 0 < tt < 1 else 0); h = ep+e; som = 1.02 if u_ > .12 else .86 if tt > .5/nb else .98
+                bos = (.055*ns(x*.9+of, l*5, c*3)+.028*ns(x*2.7+of, l*12, c*5))*(1 if j > 4 else .5); h = (h+bos)*(.12+.88*q)+(1-q)*.02; dx = 0; yy = y0+c*(ey+ty*L*l+ny*h); zz = ez+tz*L*l+nz*h+sag*(.35+.65*max(0, min(1, l)))+w0*(1-max(0, min(1, l)))*.6; vs.append((x, yy, zz)); tc.append((l, h))
+                k_ = som*(1+.2*ns(x*.8+of, l*4, c*7)+.13*ns(x*5+of, l*22, c)); cc = tuple(min(1, v*k_) for v in g0); ve = max(0, ns(x*.5+of, l*3, c*2.2+4)*1.7+.3*(1-l)-.42+(.12 if c > 0 else 0))*mo; cc = mel(cc, '#74803f', min(.55, ve)) if ve > .02 else cc; tn.append(cc)
+        vs.append((x, y0, zm+rise+(ep*1.2)*(.12+.88*q)+sag)); tn.append(tuple(v*.95 for v in g0)); tc.append((1, 0)); vs.append((x, y0, zm+rise+sag-.03)); tn.append(tuple(v*.5 for v in g0)); tc.append((1, 0))
+    w = 2*m+2; f, uv = [], []; I = lambda i, c, j: i*w+c*m+j; U_ = lambda v: (vs[v][0]+(3.3 if (v % w) >= m else 0), tc[v][0]*L*.55+tc[v][1]*.2)
+    for i in range(nx-1):
         for c in (0, 1):
-            for j in range(m-1): f.append([I(i, c, j), I(i, c, j+1), I(i+1, c, j+1), I(i+1, c, j)]); X = lambda i_, j_: (x0+(x1-x0)*i_/n+c*3.3, q[j_][0]*L*.55+q[j_][1]*.2); ruv.append([X(i, j), X(i, j+1), X(i+1, j+1), X(i+1, j)])
-            f.append([I(i, c, m-1), i*w+2*m, (i+1)*w+2*m, I(i+1, c, m-1)]); ruv.append([(0, 0), (0, .3), (.36, .3), (.36, 0)]); f.append([I(i, c, 0), I(i+1, c, 0), (i+1)*w+2*m+1, i*w+2*m+1]); ruv.append([(0, 0), (.36, 0), (.36, L*.5), (0, L*.5)])
-    for i in (0, n):
-        e = [I(i, 0, j) for j in range(m)]+[i*w+2*m]+[I(i, 1, j) for j in range(m-1, -1, -1)]+[i*w+2*m+1]; f.append(e if i == 0 else e[::-1]); ruv.append([(vs[v][1], vs[v][2]) for v in f[-1]])
-    s.ajoute(vs, f, 'Paille', [[tn[v] for v in g] for g in f], True, ruv)
+            for j in range(m-1): f.append([I(i, c, j), I(i, c, j+1), I(i+1, c, j+1), I(i+1, c, j)])
+            f.append([I(i, c, m-1), i*w+2*m, (i+1)*w+2*m, I(i+1, c, m-1)]); f.append([I(i, c, 0), I(i+1, c, 0), (i+1)*w+2*m+1, i*w+2*m+1])
+    uv = [[U_(v) for v in g] for g in f]
+    for i in (0, nx-1): e = [I(i, 0, j) for j in range(m)]+[i*w+2*m]+[I(i, 1, j) for j in range(m-1, -1, -1)]+[i*w+2*m+1]; f.append(e if i == 0 else e[::-1]); uv.append([(vs[v][1], vs[v][2]) for v in f[-1]])
+    s.ajoute(vs, f, 'Paille', [[tn[v] for v in g] for g in f], True, uv)
+    # les brins : au bord du bas et sur chaque rang, des bouts de paille qui dépassent
+    V_, F_, T2 = [], [], []
+    def brin(x, c, l, h, lo, bas=0):
+        q = bout(x); h = h*(.12+.88*q); g = r.uniform(-.05, .05); la = r.uniform(.006, .014); sag = sg(x)*(.35+.65*max(0, min(1, l))); P = lambda l_, h_, x_: (x_, y0+c*(ey+ty*L*l_+ny*h_), ez+tz*L*l_+nz*h_+sag); a = P(l+lo/L, h+.01, x+g); b = P(l, h+r.uniform(.0, .03)-bas, x); k_ = len(V_); V_.extend([(a[0]-la, a[1], a[2]), (a[0]+la, a[1], a[2]), (b[0]+la*.5, b[1], b[2]), (b[0]-la*.5, b[1], b[2])]); F_.append([k_, k_+1, k_+2, k_+3] if c < 0 else [k_+3, k_+2, k_+1, k_]); cl = r.uniform(.8, 1.3); T2.append(tuple(min(1, v*cl) for v in g0))
+    for c in (-1, 1):
+        for i in range(round((x1-x0)*26)): x = r.uniform(x0+.06, x1-.06); a = r.uniform(-.2, 1.2); brin(x, c, (-.09*math.cos(a)-r.uniform(.0, .03)+.10*(1-bout(x)))*1.6/L, ep*.5*(1+math.sin(a)), r.uniform(.12, .22))
+        for b_ in range(1, nb):
+            for i in range(round((x1-x0)*13)): x = r.uniform(x0+.1, x1-.1); l = b_/nb+.16/nb*ns(x*1.1+of, b_*7.3, c*3); brin(x, c, l-r.uniform(.0, .035)/1.0, ep+.055, r.uniform(.12, .24), .03)
+    s.ajoute(V_, F_, 'Paille', T2, False)
     if faite: _faitage(s, x0, x1, y0, zm+rise+ep*1.2, creux, k, g0, S['coiffe'])
 def _faitage(s, x0, x1, y0, zt, creux, k, g0, quoi):
-    r = s.r; xm, hl = (x0+x1)/2, (x1-x0)/2; sg = lambda x: -creux*(1-((x-xm)/hl)**2); L = x1-x0; n = max(5, round(L/.3)); de = .78 if quoi != 'iris' else .55; of = r.uniform(0, 50); nn = math.hypot(1, k); by, bz = 1/nn, -k/nn
+    r = s.r; xm, hl = (x0+x1)/2, (x1-x0)/2; sg = lambda x: -creux*(1-((x-xm)/hl)**2); L = x1-x0; n = max(8, round(L/.14)); de = .78 if quoi != 'iris' else .55; of = r.uniform(0, 50); nn = math.hypot(1, k); by, bz = 1/nn, -k/nn
     feston = {'torsade':lambda t: .1*abs(math.sin(t*math.pi*round(L/1.05))), 'lattes':lambda t: 0, 'fagots':lambda t: .05*ns(t*L*3), 'iris':lambda t: .1*ns(t*L*2)}[quoi]
-    vs, tn, f = [], [], []; co = [(1.0, -.02), (1.0, .06), (.5, .13), (.0, .16)]
+    vs, tn, f = [], [], []; co = [(1.0, -.05), (1.035, .0), (1.03, .05), (.98, .095), (.88, .125), (.55, .155), (.0, .175)]
     for i in range(n+1):
-        x = x0-.03+(L+.06)*i/n; a = de*(1+feston(i/n)); p = [(-a*t, h) for t, h in co]+[(a*t, h) for t, h in co[-2::-1]]
+        x = x0-.03+(L+.06)*i/n; q_ = min(1, min(i, n-i)/n*L/.22); q_ = math.sqrt(max(0, 1-(1-q_)**2)); a = de*(1+feston(i/n))*(.9+.1*q_); p = [(-a*t, -.05+(h+.05)*(.1+.9*q_)) for t, h in co]+[(a*t, -.05+(h+.05)*(.1+.9*q_)) for t, h in co[-2::-1]]
         for y, h in p: vs.append((x, y0+math.copysign(abs(y)*by, y) if y else y0, zt+sg(x)+abs(y)*bz+h+.02*ns(x*2+of, y*3))); q = (1.1 if abs(y) < a*.9 else .85)*(1+.14*ns(x*3+of, y*2)); tn.append(tuple(min(1, v*q) for v in (g0 if quoi != 'iris' else C['#6f6a45'])))
-    m = 7; f = [[i*m+j, i*m+j+1, (i+1)*m+j+1, (i+1)*m+j] for i in range(n) for j in range(m-1)]+[list(range(m))[::-1], [n*m+j for j in range(m)]]; uv = [[(vs[v][0], vs[v][1]*1.0) for v in g] for g in f]; s.ajoute(vs, f, 'Paille', [[tn[v] for v in g] for g in f], True, uv)
+    m = 2*len(co)-1; f = [[i*m+j, i*m+j+1, (i+1)*m+j+1, (i+1)*m+j] for i in range(n) for j in range(m-1)]+[list(range(m))[::-1], [n*m+j for j in range(m)]]; uv = [[(vs[v][0], vs[v][1]*1.0) for v in g] for g in f]; s.ajoute(vs, f, 'Paille', [[tn[v] for v in g] for g in f], True, uv)
     P_ = lambda x, y, h=.16: (x, y0+y*by, zt+sg(x)+abs(y)*bz+h)
     if quoi == 'torsade':
         for c in (-1, 1): s.tube([P_(x0+L*i/(2*round(L/.7)), c*(.32 if i % 2 else .6), .13) for i in range(2*round(L/.7)+1)], .022, B, nu(s, '#7d5f42'), 5); [s.tube([P_(x0, c*d_, .13), P_(xm, c*d_, .14), P_(x1, c*d_, .13)], .02, B, nu(s, '#7d5f42'), 5, 4) for d_ in (.3, .62)]

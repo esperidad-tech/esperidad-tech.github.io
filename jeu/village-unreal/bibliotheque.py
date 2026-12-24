@@ -4,12 +4,9 @@ import bpy, os, sys, re, math
 from mathutils import Vector
 N = '/home/claude/nature/'; OUT = '/home/claude/vrai/'; os.makedirs(OUT, exist_ok=True)
 # sorte : [(fichier, motif des objets, finesse, taille, teinte (teinte, saturation, valeur) ou None)]
-T_BLE = (.44, .95, 1.75); T_CHOU = (.53, .7, 1.15); T_ROUGE = (.93, .8, .75); T_OR = (.455, 1.25, 1.25); T_ROUX = (.43, 1.3, 1.05); T_VIF = (.525, 1.25, 1.3); T_FEUIL = (.51, 1.15, 1.15)
+T_BLE = (.44, .95, 1.75); T_CHOU = (.53, .7, 1.15); T_ROUGE = (.93, .8, .75); T_OR = (.455, 1.25, 1.25); T_ROUX = (.43, 1.3, 1.05); T_VIF = (.55, 1.25, 1.9); T_FEUIL = (.51, 1.15, 1.15)
 S = {
- 'Sapin grand':[('fir_tree_01', r'01_[abc]_LOD2$', 1, None)], 'Sapin moyen':[('fir_sapling_medium', r'medium_[abc]_LOD1$', 1, None)],
- 'Arbre':[('jacaranda_tree', r'^jacaranda_tree_LOD1$', 1, T_FEUIL), ('tree_small_02', r'^tree_small_02_LOD1$', 1, T_FEUIL), ('island_tree_02', r'^island_tree_02_LOD1$', 1, T_FEUIL)],
- 'Arbre dore':[('island_tree_01', r'^island_tree_01_LOD1$', 1, T_OR), ('tree_small_02', r'^tree_small_02_LOD1$', 1, T_ROUX)],
- 'Jeune sapin':[('fir_sapling_medium', r'medium_[abc]_LOD1$', .22, None)],
+          # les arbres, les sapins et les buissons ronds viennent d'arbres.py (façon dessin animé)
  'Herbe haute':[('grass_medium_01', r'_(tall_[abc]|mid_[abc])_LOD1$', 1, T_VIF), ('grass_medium_02', r'_[cde]$', 1, T_VIF)],
  'Herbe touffe':[('grass_medium_01', r'_large_[abc]_LOD1$', 1, T_VIF), ('grass_medium_02', r'_[bd]$', 1, T_VIF)],
  'Herbe rase':[('grass_medium_01', r'_small_[abc]_LOD1$', 1, T_VIF), ('grass_bermuda_01', r'_(medium_[a-f]|seedling_[a-d])$', 1, T_VIF)],
@@ -19,7 +16,6 @@ S = {
  'Fougere':[('fern_02', r'_[abcd]$', 1, None)], 'Fleurs jaunes':[('dandelion_01', r'_[abc]_LOD1$', 1, None), ('celandine_01', r'^celandine_01_[abc]_LOD0$', 1, None), ('flower_stinkkruid', r'_[ab]_LOD1$', 1, None)],
  'Fleurs blanches':[('flower_empodium', r'_[abc]_LOD0$', 1, None), ('flower_heliophila', r'_(small|medium)_LOD1$', 1, None)], 'Fleurs rouges':[('flower_ursinia', r'_[abc]_LOD1$', 1, (.47, 1.35, .85))], 'Fleurs roses':[('shrub_sorrel_01', r'_[abde]$', 2.4, None), ('periwinkle_plant', r'_0[1-6]_LOD1$', 1, None)],
  'Lavande':[('periwinkle_plant', r'_0[123]_LOD1$', 1, (.44, 1.0, .9))],
- 'Arbuste':[('searsia_lucida', r'_[bcd]_LOD1$', 1, T_VIF)], 'Arbuste dore':[('wild_rooibos_bush', r'_[bcde]_LOD1$', 1, (.47, 1.1, 1.5))], 'Buisson':[('searsia_burchellii', r'_(medium|small)_LOD1$', .6, T_VIF)],
  'Ortie':[('nettle_plant', r'_(tall|medium)_[ab]_LOD1$', 1, None)], 'Ronces':[('shrub_02', r'_LOD1$', .7, None), ('shrub_04', r'_LOD1$', 1.3, None)],
  'Rameau':[('island_tree_01', r'^island_tree_01_leaves_[abc]_LOD1$', 1, T_VIF)],
  'Branche morte':[('dry_branches_medium_01', r'_[abc]$', 1, None)], 'Ecorces':[('bark_debris_01', r'_[abcd]_LOD3$', 1, None)],
@@ -92,7 +88,7 @@ def faire():
                 co.objects.link(q); tot += len(q.data.polygons)
         print('%-20s %2d modeles' % (sorte, k), max([round(o.dimensions.z, 2) for o in co.objects] or [0]), sum(len(o.data.polygons) for o in co.objects))
         if not k: print('   !! VIDE')
-    bpy.context.view_layer.update(); touffes(sc)
+    import arbres; arbres.faire(sc); bpy.context.view_layer.update(); touffes(sc)
     for i in bpy.data.images:
         i.filepath = bpy.path.abspath(i.filepath, library=i.library) if i.library else i.filepath
     vide = [i.name for i in bpy.data.images if i.source == 'FILE' and not i.has_data and not (i.reload() or i.has_data)]; print('images manquantes', vide[:8], len(bpy.data.images))

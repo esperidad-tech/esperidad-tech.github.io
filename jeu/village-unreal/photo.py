@@ -16,7 +16,14 @@ else:
     c = D.objects[nom]; c.matrix_world = Matrix.Translation(dec) @ c.matrix_world
 sc.camera = c; c.data.clip_start = .05; c.data.clip_end = 600; c.data.dof.use_dof = False; bpy.context.view_layer.update()
 P = c.matrix_world.translation.copy(); F = -(c.matrix_world.to_3x3().col[2]); ang = math.atan(18/c.data.lens)*1.12+.05
-SUN = Vector(eval(os.environ.get('SOLEIL', '(-.80, .42, -.37)'))).normalized()
+SUN = Vector(eval(os.environ.get('SOLEIL', '(-.80, .42, -.45)'))).normalized()
+# ---- les maisons grandes ouvertes : on y remet ce qu'il y a dedans, si on est devant
+import json
+for b_ in json.load(open('/home/claude/village3d/sortie/lieux.json')):
+    if b_['id'] == 'forge' and math.hypot(b_['x']-P.x, b_['y']-P.y) < 26 and P.z < 20:
+        with D.libraries.load(OUT+'maisons/Forge.blend') as (a_, d_): d_.collections = [c_ for c_ in a_.collections if c_[:2] in ('04', '05')]
+        for c_ in d_.collections: sc.collection.children.link(c_)
+        bpy.context.view_layer.update()
 # ---- ce que la caméra ne voit pas, et qui n'y fait pas d'ombre, s'en va
 def garde(p, R, ombre):
     d = p-np.array(P); L = np.linalg.norm(d, axis=1)+1e-6; cs = np.clip(d @ np.array(F)/L, -1, 1); an = np.arccos(cs); return (an-np.arcsin(np.minimum(1, R/L)) < ang) | (L-R < ombre)
@@ -35,11 +42,18 @@ for q_ in [o for o in D.objects if o.name.startswith(('Paves', 'Terrain'))]:
     if g.mean() > .8: continue
     import bmesh
     b = bmesh.new(); b.from_mesh(te); b.faces.ensure_lookup_table(); bmesh.ops.delete(b, geom=[b.faces[i] for i in np.nonzero(~g)[0]], context='FACES'); b.to_mesh(te); b.free()
+# ---- les pierres des murs qu'on voit de dos ou qui sont hors du cadre : le mur plein, derrière, fait toujours l'ombre
+for q_ in [o for c_ in ('02 Batiments',) for o in D.collections[c_].objects if o.type == 'MESH' and len(o.data.polygons) > 20000]:
+    te = q_.data; nf = len(te.polygons); W_ = np.array(q_.matrix_world); ce = np.empty(nf*3); te.polygons.foreach_get('center', ce); ce = ce.reshape(-1, 3) @ W_[:3, :3].T+W_[:3, 3]; nz = np.empty(nf*3); te.polygons.foreach_get('normal', nz); nz = nz.reshape(-1, 3) @ W_[:3, :3].T; mi_ = np.empty(nf, int); te.polygons.foreach_get('material_index', mi_); pi_ = [i for i, m_ in enumerate(te.materials) if m_ and m_.name.startswith('Pierre')]
+    d_ = ce-np.array(P); d_ /= np.linalg.norm(d_, axis=1, keepdims=True)+1e-6; ote = np.isin(mi_, pi_) & (((nz*d_).sum(1) > .12) | ~garde(ce, .3, 4))
+    if ote.sum() < 5000: continue
+    import bmesh
+    b = bmesh.new(); b.from_mesh(te); b.faces.ensure_lookup_table(); bmesh.ops.delete(b, geom=[b.faces[i] for i in np.nonzero(ote)[0]], context='FACES'); b.to_mesh(te); b.free()
 for m in list(D.meshes):
     if not m.users: D.meshes.remove(m)
 print('triangles gardes', sum(len(m.polygons) for m in D.meshes)/1e6, flush=True)
 Z = np.load(OUT+'semis.npz'); tot = 0
-GROS = {'Sapin grand':12, 'Sapin moyen':6, 'Arbre':6, 'Arbre dore':6, 'Arbuste':1.5, 'Tronc couche':3, 'Buisson':1}; [GROS.pop(k, 0) for k in ()]; LOIN = {'Gravier':30, 'Herbe joint':34, 'Mousse':34, 'Caillou':60, 'Herbe rase':60, 'Ecorces':45, 'Pre ras':80}; rng = np.random.default_rng(3)
+GROS = {'Sapin grand':12, 'Sapin moyen':6, 'Arbre':6, 'Arbre dore':6, 'Buisson rond':1.6, 'Tronc couche':3}; [GROS.pop(k, 0) for k in ()]; LOIN = {'Gravier':30, 'Herbe joint':34, 'Mousse':34, 'Caillou':60, 'Herbe rase':60, 'Ecorces':45, 'Pre ras':80}; rng = np.random.default_rng(3)
 def grappe(k, p):
     m = D.meshes.new('S '+k); m.from_pydata([tuple(q) for q in p[:, :3]], [], []); at = m.attributes.new('rot', 'FLOAT_VECTOR', 'POINT'); at.data.foreach_set('vector', p[:, 3:6].astype(np.float32).ravel()); at = m.attributes.new('ech', 'FLOAT', 'POINT'); at.data.foreach_set('value', p[:, 6].astype(np.float32)); at = m.attributes.new('num', 'INT', 'POINT'); at.data.foreach_set('value', p[:, 7].astype(np.int32))
     o = D.objects.new('S '+k, m); sc.collection.objects.link(o); g = D.node_groups.new('S '+k, 'GeometryNodeTree'); g.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry'); g.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry'); N = g.nodes.new; e, s, i, ci = N('NodeGroupInput'), N('NodeGroupOutput'), N('GeometryNodeInstanceOnPoints'), N('GeometryNodeCollectionInfo'); l = g.links.new
@@ -61,7 +75,8 @@ print('polygones', sum(len(m.polygons) for m in D.meshes)/1e6, flush=True)
 import photo_reglages as PR; PR.matieres(D)
 # ---- le soleil et le ciel du matin
 s = D.objects.new('Soleil', D.lights.new('Soleil', 'SUN')); s.data.energy = PR.SOLEIL; s.data.angle = .012; s.data.color = PR.COULEUR; s.rotation_euler = SUN.to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(s)
-w = D.worlds.new('matin'); sc.world = w; w.use_nodes = True; nt = w.node_tree; nt.nodes.clear(); sk = nt.nodes.new('ShaderNodeTexSky'); sk.sky_type = 'MULTIPLE_SCATTERING'; sk.sun_disc = False; sk.sun_elevation = math.asin(-SUN.z); sk.sun_rotation = math.atan2(-SUN.x, -SUN.y); bg = nt.nodes.new('ShaderNodeBackground'); bg.inputs[1].default_value = PR.CIEL; o = nt.nodes.new('ShaderNodeOutputWorld'); nt.links.new(sk.outputs[0], bg.inputs[0]); nt.links.new(bg.outputs[0], o.inputs[0])
+w = D.worlds.new('matin'); sc.world = w; w.use_nodes = True; nt = w.node_tree; nt.nodes.clear(); sk = nt.nodes.new('ShaderNodeTexSky'); sk.sky_type = 'MULTIPLE_SCATTERING'; sk.sun_disc = False; sk.sun_elevation = math.asin(-SUN.z); sk.sun_rotation = math.atan2(-SUN.x, -SUN.y); bg = nt.nodes.new('ShaderNodeBackground'); bg.inputs[1].default_value = PR.CIEL; o = nt.nodes.new('ShaderNodeOutputWorld'); lp, bw, mu, mi_ = (nt.nodes.new(q) for q in ('ShaderNodeLightPath', 'ShaderNodeRGBToBW', 'ShaderNodeMix', 'ShaderNodeMix')); mu.data_type = mi_.data_type = 'RGBA'; mu.blend_type = 'MULTIPLY'; e_ = lambda n, k: [q for q in n.inputs if q.type == 'RGBA'][k]; s_ = lambda n: [q for q in n.outputs if q.type == 'RGBA'][0]; tt = lambda n: next(q for q in n.inputs if q.type == 'VALUE')
+tt(mu).default_value = 1; nt.links.new(sk.outputs[0], bw.inputs[0]); nt.links.new(bw.outputs[0], e_(mu, 0)); e_(mu, 1).default_value = PR.OMBRE; ma = nt.nodes.new('ShaderNodeMath'); ma.operation = 'MULTIPLY_ADD'; ma.inputs[1].default_value = -PR.CHALEUR; ma.inputs[2].default_value = PR.CHALEUR; nt.links.new(lp.outputs['Is Camera Ray'], ma.inputs[0]); nt.links.new(ma.outputs[0], tt(mi_)); nt.links.new(sk.outputs[0], e_(mi_, 0)); nt.links.new(s_(mu), e_(mi_, 1)); nt.links.new(s_(mi_), bg.inputs[0]); nt.links.new(bg.outputs[0], o.inputs[0])          # les ombres : moins bleues, plus douces (Romain : « ce côté froid, un peu triste »)
 r.engine = 'CYCLES'; cy = sc.cycles; cy.samples = S; cy.use_denoising = True; cy.max_bounces = 4; cy.diffuse_bounces = 2; cy.glossy_bounces = 2; cy.transmission_bounces = 4; cy.transparent_max_bounces = 22; cy.sample_clamp_indirect = 4; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .08; cy.use_light_tree = False; cy.adaptive_min_samples = 12; cy.caustics_reflective = cy.caustics_refractive = False; cy.debug_use_spatial_splits = False; cy.debug_use_compact_bvh = True; cy.use_auto_tile = False
 r.resolution_x, r.resolution_y, r.resolution_percentage = W, H, 100; r.use_persistent_data = False; vl = sc.view_layers[0]; vl.use_pass_position = True; r.image_settings.media_type = 'MULTI_LAYER_IMAGE'; r.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; r.image_settings.color_depth = '32'; f = OUT+'photos/'+nom.replace(' ', '-'); r.filepath = f+'.exr'; t1 = time.time(); bpy.ops.render.render(write_still=True); t2 = time.time()
 np.save(f+'.npy', np.array([*P, *(-SUN), c.data.lens, *[v for l in c.matrix_world for v in l]])); import brume; brume.faire(f, sc); print(nom, 'ok', 'instances', tot, 'preparation %ds rendu %ds' % (t1-t0, t2-t1), flush=True)

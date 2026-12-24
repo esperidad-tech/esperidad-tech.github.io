@@ -1,6 +1,7 @@
 """La taille de chaque modèle de la bibliothèque (nom, hauteur, largeur), rangée dans dims.json."""
 import json, os
 F = '/home/claude/vrai/dims.json'
+COMME = {'Arbuste':'Buisson rond', 'Buisson':'Buisson rond', 'Arbuste dore':'Buisson rond', 'Jeune sapin':'Sapin moyen'}          # tout le vert un peu gros est dessiné dans le même style
 def lib():
     return {k:[tuple(q) for q in v] for k, v in json.load(open(F)).items()}
 if __name__ == '__main__':

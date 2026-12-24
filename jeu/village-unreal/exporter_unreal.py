@@ -106,6 +106,8 @@ elif quoi == 'nature':
     def matiere(m):
         if m.name in MT: return
         b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None); e = {'genre':'nature', 'rugosite':.8}; MT[m.name] = e; d = t = a = n = None; k = net(m.name)
+        if m.name == 'Feuille ronde': MT[m.name] = {'genre':'feuille', 'rugosite':.55}; return          # la couleur est dans les points
+        if m.name == 'Aiguilles rondes': e['points'] = True
         if b: d, t, _ = amont(b.inputs['Base Color']); a, _, sa = amont(b.inputs['Alpha']); n, _, _ = amont(b.inputs['Normal'])
         if not a:          # l'alpha passe parfois par un mélange avec un fond transparent
             for x in m.node_tree.nodes:
@@ -125,7 +127,7 @@ elif quoi == 'nature':
         for o in c.objects:
             n = net(o.name[2:])
             if ut and n not in ut: continue
-            ms = [s.material for s in o.material_slots]; [matiere(m) for m in ms if m]; t = glb.tableau(o.data, None, 'rien', ms); t = t[:3]+(np.ones_like(t[3])*.5,)+t[4:]; sort('nature', o.name[2:], t, L, masque=True, sorte=c.name[2:], hauteur=round(max(v[2] for v in o.bound_box)*100, 1))
+            ms = [s.material for s in o.material_slots]; [matiere(m) for m in ms if m]; rond = str(o.get('source', '')).startswith('arbres/'); t = glb.tableau(o.data, None, 'Col' if rond else 'rien', ms); t = t if rond else t[:3]+(np.ones_like(t[3])*.5,)+t[4:]; sort('nature', o.name[2:], t, L, masque=not rond, sorte=c.name[2:], hauteur=round(max(v[2] for v in o.bound_box)*100, 1))
     json.dump({'modeles':L, 'places':[], 'cameras':[], 'matieres':MT}, open(P+'morceaux/nature.json', 'w')); print(len(L), 'modeles', len(MT), 'matieres', round(sum(m['triangles'] for m in L)/1e6, 2), 'M triangles', [k for k, v in MT.items() if 'couleur' not in v][:6])
 elif quoi == 'mire':
     import glb; C = [(x, y, z) for x in (0, 1) for y in (0, 2) for z in (0, 3)]; F = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]; T3 = np.array([t for a, b, c, d in F for t in ((a, b, c), (a, c, d))]); co = np.array(C, np.float32)[T3.ravel()]; n = np.repeat(np.cross(co[1::3]-co[::3], co[2::3]-co[::3]), 3, 0); n = n/np.linalg.norm(n, axis=1, keepdims=True); glb.ecrire(P+'mire.glb', (co, n.astype(np.float32), co[:, :2].copy(), np.ones((len(co), 4), np.float32)*.5, np.arange(len(co)).reshape(-1, 3), np.zeros(len(T3), int), ['Mat']), 'mire'); print('mire')
@@ -133,7 +135,7 @@ elif quoi == 'images':
     import cv2; T = '/home/claude/nature/tex/'
     def im(k, q): return next(cv2.imread(T+'%s/%s_%s.%s' % (k, k, q, e), cv2.IMREAD_UNCHANGED) for e in ('jpg', 'png') if os.path.exists(T+'%s/%s_%s.%s' % (k, k, q, e)))
     def hsv(a, h, s, v): x = a.astype(np.float32)/255; x = np.where(x <= .04045, x/12.92, ((x+.055)/1.055)**2.4).astype(np.float32); q = cv2.cvtColor(x[..., ::-1], cv2.COLOR_RGB2HSV); q[..., 0] = (q[..., 0]+(h-.5)*360) % 360; q[..., 1] = np.clip(q[..., 1]*s, 0, 1); q[..., 2] = np.clip(q[..., 2]*v, 0, 1); x = cv2.cvtColor(q, cv2.COLOR_HSV2RGB)[..., ::-1]; x = np.where(x <= .0031308, x*12.92, 1.055*np.maximum(x, 1e-9)**(1/2.4)-.055); return (np.clip(x, 0, 1)*255).round().astype(np.uint8)
-    for nom, k, t in (('herbe', 'leafy_grass', (.545, 1.05, .74)), ('foret', 'forest_leaves_02', (.5, 1, .9)), ('terre', 'stony_dirt_path', (.495, 1, 1.6)), ('berge', 'ganges_river_pebbles', (.5, 1, 1)), ('potager', 'farm_soil', (.5, 1, .85)), ('pierre1', 'rock_boulder_dry', (.49, .8, 1.12)), ('pierre2', 'worn_rock_natural_01', (.49, .8, 1.12))):
+    for nom, k, t in (('herbe', 'leafy_grass', (.56, .95, .82)), ('foret', 'forest_leaves_02', (.5, 1, .9)), ('terre', 'stony_dirt_path', (.495, 1, 1.6)), ('berge', 'ganges_river_pebbles', (.5, 1, 1)), ('potager', 'farm_soil', (.5, 1, .85)), ('pierre1', 'rock_boulder_dry', (.49, .8, 1.12)), ('pierre2', 'worn_rock_natural_01', (.49, .8, 1.12))):
         c = hsv(im(k, 'diff')[..., :3], *t); h = im(k, 'disp'); h = h[..., 0] if h.ndim == 3 else h; h = (h/257).astype(np.uint8) if h.dtype == np.uint16 else h; h = cv2.normalize(h, None, 0, 255, cv2.NORM_MINMAX); n = im(k, 'nor_gl')[..., :3]; r = im(k, 'rough'); r = r[..., 0] if r.ndim == 3 else r; cv2.imwrite(P+'textures/SOL_%s_CH.png' % nom, np.dstack([c, h])); cv2.imwrite(P+'textures/SOL_%s_NR.png' % nom, np.dstack([n, r]))
     g = np.random.default_rng(12); N = 512
     def br(a, p): f = np.fft.fftfreq(N)*N; q = np.hypot(*np.meshgrid(f, f)); w = 1/(1+(q/a)**2)**p; w[0, 0] = 0; z = np.fft.ifft2(np.fft.fft2(g.standard_normal((N, N)))*w).real; z = (z-z.mean())/z.std(); return np.clip(.5+z*.17, 0, 1)

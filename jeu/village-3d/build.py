@@ -86,18 +86,18 @@ for b in P['lieux']:
     dv = [h(*monde(b, x, -b['d']/2-1.5)) for x in (-1.6, 0, 1.6)]; b['h'] = max(b['h'], sum(dv)/3+.12) if b['id'] not in ('halle',) else sum(dv)/3-.02; b['bas'] = b['h']-sum(dv)/3
 L['odette']['h'] += .14; L['odette']['bas'] += .14
 for i in ('moulin',): L[i]['roue'] = .75-L[i]['h']+1.35
-L['scierie']['h'] = L['moulin']['h']; noms = {}; PORTES = []; SUIVI = {}
-import os; TOUT = os.environ.get('INT') == '1'; OUVERTS = ('halle', 'bois', 'scierie', 'citerne')      # les bâtiments sans murs : ce qu'il y a dedans se voit de la rue
+L['scierie']['h'] = L['moulin']['h']; noms = {}; PORTES = []; SUIVI = {}; import assise; assise.relever(P, lambda x, y: (lambda r: r[0].z if r[0] else float('nan'))(solb.ray_cast(Vector((x, y, 200)), Vector((0, 0, -1)))), monde)
+import os, gc; TOUT = os.environ.get('INT') == '1'; OUVERTS = ('halle', 'bois', 'scierie', 'citerne')      # les bâtiments sans murs : ce qu'il y a dedans se voit de la rue
 for b in P['lieux']:
     if b['cat'] == 'maison': b['nom'] = 'Maison '+b['id'][1]
-    b['bas'] = max(-.05, b['bas']); (FAIRE.get(b['id']) or ordinaire)(b)      # un premier passage pour connaître la hauteur de chacun
+    b['bas'] = max(-.05, b['bas']); (FAIRE.get(b['id']) or ordinaire)(b); gc.collect()      # un premier passage pour connaître la hauteur de chacun
 for b in P['lieux']:
     for c, q in (('g', -1), ('d', 1)):
         v = [o for o in P['lieux'] if o is not b and dans(o, *monde(b, q*(b['w']/2+.2), 0), .02)]
         if v and 'top' in b and b[('colle_g', 'colle_d')[q > 0]]: o = v[0]; b['libre_'+c] = b['h']+b['top']+b['rise']-(o['h']+o.get('top', 3.4)+o.get('rise', 3.4))
 json.dump([{k:v for k, v in b.items() if isinstance(v, (int, float, str, bool)) or k in ('f', 'u')} for b in P['lieux']], open('sortie/lieux.json', 'w'), ensure_ascii=False)      # la place exacte de chaque maison, pour maisons.py
 for b in P['lieux']:
-    F = (FAIRE.get(b['id']) or ordinaire)(b); F.nom = b['nom'].replace('’', "'")
+    F = (FAIRE.get(b['id']) or ordinaire)(b); SUIVI_N = assise.asseoir(F, b); F.nom = b['nom'].replace('’', "'")
     if TOUT or b['id'] in OUVERTS: lum, PI = interieurs.meubler(b, F.I) if getattr(F, 'I', None) else ([], [])
     else: lum, PI = [], []; F.I = None          # le dedans est dans son propre fichier : maisons.py
     b['pieces'] = PI
@@ -109,6 +109,7 @@ for b in P['lieux']:
     for p_, f_, c_ in lum: q = bpy.data.objects.new('Lumiere '+F.nom, bpy.data.lights.new('Lumiere '+F.nom, 'POINT')); q.data.energy = f_*2.2; q.data.color = c_; q.data.shadow_soft_size = .15; C['rep'].objects.link(q); q.location = Matrix.Translation((b['x'], b['y'], b['h'])) @ Matrix.Rotation(math.radians(b['a']), 4, 'Z') @ Vector(p_)
     for k, (M, l, hh, mt, sens) in enumerate(getattr(F, 'portes', [])):
         q = Forme.battant(F.nom+' - porte'+(' %d' % (k+1) if k else ''), l, hh, mt, sens, b['id'] in batiments.SALLES).objet(C['por']); q.parent = o; q.matrix_local = M; PORTES.append((b['id'], o.matrix_basis @ M))
+    F.f = [(tuple(f_[0]),) for f_ in F.f]; F.objs = []; F.G = F.I = None; gc.collect()          # on ne garde que la forme : les pierres serrées pèsent lourd
 json.dump(SUIVI, open('sortie/suivi.json', 'w'), ensure_ascii=False); print('objets posés', sum(q.compte for b in P['lieux'] for q in b.get('pieces', [])), 'dans', sum(len(b.get('pieces', [])) for b in P['lieux']), 'pièces ; sans place :', len(interieurs.MANQUE)); json.dump([(q.nom, q.compte) for b in P['lieux'] for q in b.get('pieces', [])]+interieurs.MANQUE, open('sortie/pieces.json', 'w'), ensure_ascii=False)
 print('bâtiments', {k:sum(len(o.data.polygons) for o in C[k].objects) for k in ('bat', 'toit', 'int', 'por')}, 'faces', round(time.time()-t0), 's')
 
@@ -139,13 +140,14 @@ for v in P['voies']:
 PIECES = {}; ARBRES = []; POSES = [(0, 2, 2.7)]; _pot = prep(potager.buffer(.4)); _champ = prep(unary_union([champ, lav]).buffer(.2))
 def hnode2(x, y): z = h(x, y); return all(abs(h(x+a, y+b)-z) < .3 for a, b in ((.8, 0), (-.8, 0), (0, .8), (0, -.8))) and z > 1.2
 _axes = prep(unary_union([LineString([p[:2] for p in v['c']]).buffer(max(.8, v['w']/2-.7) if v['type'] != 'escalier' else v['w']/2+.35, cap_style=2) for v in P['voies']])); _murs = unary_union(batp+[creux(b) for b in P['lieux']]); _ph = [Vector(p.translation[:2]) for _, p in PORTES]
+RATES = set()
 def libre(x, y, r, serre=True, essais=None):
     """la place libre la plus proche : ni dans un mur, ni devant une porte, ni au milieu du passage"""
     for k in range(essais or 400):
         d = .16*math.sqrt(k); a = k*2.4; X, Y = x+math.cos(a)*d, y+math.sin(a)*d; p = Point(X, Y)
         if _murs.distance(p) > r+.32 and not (_pot.intersects(p.buffer(r)) or _champ.intersects(p.buffer(r))) and hnode2(X, Y) and not (serre and _axes.intersects(p.buffer(r*.9))) and all((v-Vector((X, Y))).length > r+1.75 for v in _ph) and all(math.dist((X, Y), q[:2]) > r+q[2] for q in POSES+ARBRES): POSES.append((X, Y, r)); return X, Y
     if essais: return None
-    print('pas de place', x, y, r); return x, y
+    print('pas de place', x, y, r); RATES.add((x, y)); return x, y
 for b in P['lieux']:          # les poteaux, les étals et les auvents des façades : rien d'autre ne se posera dedans
     cel = set(); w_, d_ = b['w']/2, b['d']/2
     if b['id'] in ('halle', 'scierie', 'bois', 'citerne', 'pisteur', 'eglise', 'alchimiste'): continue
@@ -178,7 +180,7 @@ def fontaine(F):
     for i in range(4):
         with F.dans(R(i*math.pi/2, 4, 'Z')): F.bloc((0, -.5, 1.74), (.2, .62, .1), 'Pierre', .03, (.08, 0, 0), ton=.9); [F.bloc((q*.085, -.52, 1.81), (.05, .6, .08), 'Pierre', .02, (.08, 0, 0), ton=1.0) for q in (-1, 1)]; pj = [(0, -.8-.24*t, 1.78-.02*t-1.05*t*t) for t in (0, .2, .4, .6, .8, 1)]; [F.rond(pj[k], pj[k+1], .03-.002*k, .028-.002*k, n=7, mat='Jet') for k in range(5)]; F.tour([(.05, 0), (.17, .02), (.19, .005)], 10, 'Jet', (0, -1.04, .72))
 une('Fontaine', 0, 2, fontaine, z=PL['h'])
-def lampadaire(F): F.bloc((0, 0, .05), (.55, .55, .5), 'Pierre', .06); F.poutre((0, 0, .1), (F.j(.06), 0, 3.15), .2, .2); F.poutre((-.1, 0, 2.95), (.75, 0, 2.98), .12, .12); F.poutre((0, 0, 2.35), (.45, 0, 2.95), .09, .09); lanterne(F, .62, 0, 2.62)
+def lampadaire(F): F.bloc((0, 0, -.1), (.55, .55, .8), 'Pierre', .06); F.poutre((0, 0, .1), (F.j(.06), 0, 3.15), .2, .2); F.poutre((-.1, 0, 2.95), (.75, 0, 2.98), .12, .12); F.poutre((0, 0, 2.35), (.45, 0, 2.95), .09, .09); lanterne(F, .62, 0, 2.62)
 piece('Lanterne sur poteau', lampadaire)
 for x, y, a in ((-8.2, 13.4, 0), (8.6, 13.4, 3.1), (-14.2, -7.2, 0), (1, -9.6, 1.6), (14.3, 11, 3.1), (26.9, -8.9, 2.6), (20.6, -37.4, 3), (-22.7, 14.2, 0), (-16.8, 39.8, 2), (-13.2, -38.8, 1), (6.2, 47, 0), (-33, 18.5, -1.5), (18.2, -43.2, 2.6)): x, y = libre(x, y, .62); pose('Lanterne sur poteau', x, y, a)
 def panneau(F): [F.poutre((x, 0, -.4), (x, 0, 2.3), .16, .16) for x in (-.8, .8)]; [F.bloc((0, 0, 1+i*.26), (1.6, .07, .24), 'Bois clair', .015) for i in range(4)]; F.ecailles(-1.05, 1.05, .5, 2.2, .3, 'Bois clair', o=.12, tx=.35, ty=.3); [F.bloc((x, -.06, z), (.42, .02, .5), 'Tissu', .004, (0, a, 0), ton=1.15) for x, z, a in ((-.45, 1.5, .05), (.08, 1.42, -.08), (.52, 1.56, .03))]
@@ -248,7 +250,8 @@ long('Barriere de bois', [(64, -76), (70, -76), (70, -88), (50, -88)], False)
 for x, y, n in ((-15, -36.6, 2), (12.6, 24.6, 0), (12.3, -22, 3), (.6, -23.2, 1), (27.2, -33, 1), (-9.5, 27.5, 1), (15.9, 14.9, 2)):
     nom = 'Tonneaux et caisses %d' % n
     if nom not in PIECES: piece(nom, [lambda F: (tonneau(F, 0, 0), tonneau(F, .75, .2), caisse(F, .3, -.7, 0, .6)), lambda F: (caisse(F, 0, 0, 0, .8), caisse(F, .1, 0, .5, .6, 'Tuile'), tonneau(F, -.8, .1)), lambda F: (tonneau(F, 0, 0), caisse(F, .85, 0, 0, .75, 'Feuillage')), lambda F: (tonneau(F, 0, 0), tonneau(F, .1, .75), tonneau(F, .75, .3), caisse(F, -.2, -.8, 0, .7))][n])
-    x, y = libre(x, y, 1.2); pose(nom, x, y, rnd.uniform(0, 6))
+    x, y = libre(x, y, 1.2)
+    if (x, y) not in RATES: pose(nom, x, y, rnd.uniform(0, 6))          # pas de place : on n'en met pas, plutôt que d'en mettre un de travers
 def linge(F):      # le linge de la cour cachée
     [F.poutre((x, 0, -.3), (x, 0, 2.5), .13, .13) for x in (-2.6, 2.6)]; F.poutre((-2.6, 0, 2.3), (2.6, 0, 2.3), .03, .03, 'Tissu', .005)
     for x, l, H, m in ((-1.7, .9, 1.1, 'Tissu'), (-.6, .8, .8, 'Volet bleu'), (.5, 1, 1.2, 'Tissu'), (1.6, .7, .75, 'Volet rouge')): F.ajoute([(x+i*l/4-l/2, .05*math.sin(i*2+x)+(.0 if z else .06), 2.3-z*H) for z in (0, 1) for i in range(5)], [[i, i+1, i+6, i+5] for i in range(4)], 'Tissu' if m == 'Tissu' else m, 1.1); F.ajoute([(x+i*l/4-l/2, .03+.05*math.sin(i*2+x)+(.0 if z else .06), 2.3-z*H) for z in (0, 1) for i in range(5)], [[i+5, i+6, i+1, i] for i in range(4)], m, 1.05)

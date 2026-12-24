@@ -18,14 +18,14 @@ def fougere(F):
     for i in range(7): a = i/7*math.tau+F.j(.2); L = F.r.uniform(.28, .4); p = [(math.cos(a)*L*q, math.sin(a)*L*q, .02+.3*math.sin(q*2.2)) for q in (.05, .4, .75, 1)]; w = (.03, .075, .06, .004); vs = [(x-math.sin(a)*k*s, y+math.cos(a)*k*s, z) for (x, y, z), k in zip(p, w) for s in (-1, 1)]; F.ajoute(vs+[(x, y, z-.012) for x, y, z in vs], [[2*j, 2*j+1, 2*j+3, 2*j+2] for j in range(3)]+[[8+2*j+2, 8+2*j+3, 8+2*j+1, 8+2*j] for j in range(3)]+[[2*j, 2*j+2, 10+2*j, 8+2*j] for j in range(3)]+[[2*j+3, 2*j+1, 9+2*j, 11+2*j] for j in range(3)]+[[0, 8, 9, 1], [6, 7, 15, 14]], 'Feuillage', F.ton(.8, 1.15))
 def champi(F): [(F.tour([(.018*k, -.02), (.014*k, .07*k)], 6, 'Tissu', (x, y, 0), ton=1.1), F.boule((x, y, .075*k), (.05*k, .05*k, .032*k), 'Automne', 1, ton=F.ton(.8, 1.05))) for x, y, k in ((0, 0, 1.3), (.09, .03, .9), (-.05, .08, .8), (.03, -.08, .65))]
 def mousse(F): [F.boule((F.j(.14), F.j(.1), .01), (F.r.uniform(.07, .13), F.r.uniform(.06, .1), .04), 'Feuillage', 1, .15, ton=F.ton(.7, .95)) for _ in range(4)]
-def pierre(F): F.bloc((0, 0, .06), (F.r.uniform(.34, .6), F.r.uniform(.24, .3), F.r.uniform(.26, .4)), 'Pierre', .075, (F.j(.12), F.j(.08), 0), haut=(.88, .84), ton=F.ton(.78, 1.12))
+def pierre(F): F.bloc((0, 0, -.04), (F.r.uniform(.34, .6), F.r.uniform(.24, .3), F.r.uniform(.46, .6)), 'Pierre', .075, (F.j(.12), F.j(.08), 0), haut=(.88, .84), ton=F.ton(.78, 1.12))
 def cailloux(F): [F.boule((F.j(.2), F.j(.13), .02), (F.r.uniform(.05, .1), F.r.uniform(.05, .09), F.r.uniform(.04, .07)), 'Pierre', 1, .15, ton=F.ton(.8, 1.15), lisse=False) for _ in range(5)]
 def collier(F, terre='Terre battue'):       # au pied d'un poteau : la terre tassée, un cercle de pierres, trois brins d'herbe
     n = 12; rs = ((.02, .15), (.2, .15), (.36, .1), (.54, .0), (.7, -.16)); k = [[1+F.j(.09) if j > 1 else 1 for _ in range(n)] for j in range(5)]
     F.ajoute([(math.cos(i/n*math.tau)*r*k[j][i], math.sin(i/n*math.tau)*r*k[j][i], z) for j, (r, z) in enumerate(rs) for i in range(n)], [[j*n+i, (j+1)*n+i, (j+1)*n+(i+1) % n, j*n+(i+1) % n] for j in range(4) for i in range(n)]+[list(range(n))], terre, .92, True)
     m = 7
     for i in range(m):
-        if F.r.random() < .85: a = i/m*math.tau+F.j(.12); r = .37+F.j(.03); F.bloc((math.cos(a)*r, math.sin(a)*r, .1), (.17+F.j(.03), F.r.uniform(.2, .28), .2+F.j(.04)), 'Pierre', .045, (F.j(.1), F.j(.1), a), ton=F.ton(.8, 1.12))
+        if F.r.random() < .85: a = i/m*math.tau+F.j(.12); r = .37+F.j(.03); F.bloc((math.cos(a)*r, math.sin(a)*r, -.06), (.17+F.j(.03), F.r.uniform(.2, .28), .42+F.j(.05)), 'Pierre', .045, (F.j(.1), F.j(.1), a), ton=F.ton(.8, 1.12))
 def racines(F): [F.rond((math.cos(a)*.12, math.sin(a)*.12, .55), (math.cos(a)*(.75+F.j(.12)), math.sin(a)*(.75+F.j(.12)), -.14), .17, .06, 6, 'Bois', ton=F.ton(.75, .9)) for a in [i/5*math.tau+F.j(.25) for i in range(5)]]
 
 def facades(b):

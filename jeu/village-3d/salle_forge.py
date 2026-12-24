@@ -38,9 +38,8 @@ def gants(I): [(I.boule((x, 0, .035), (.055, .1, .032), CU, 3, .1, ton=nu(I, 'cu
 def cerceaux(I, n=4): [I.tube([(math.cos(i/26*tau)*(.17-.012*k), -.05-.022*k, -.17+math.sin(i/26*tau)*(.17-.012*k)) for i in range(26)], .009, ME, nu(I, 'fer'), 7, 0, True) for k in range(n)]; I.rond((0, 0, -.02), (0, -.16, .0), .011, .012, 8, B, ton=nu(I, 'clair'))
 def roue(I, r_=.52):
     """une roue de charrette, contre le mur"""
-    with I.dans(T((0, -.06, r_+.01)) @ R(math.pi/2, 4, 'X')), I.gauchi(.008):
-        n = 30; P_ = lambda q: [(math.cos(i/n*tau)*q, math.sin(i/n*tau)*q, 0) for i in range(n)]; I.tube(P_(r_*.92), 1, B, nu(I, 'chene'), sect=[(-.04, -.035), (.04, -.035), (.04, .035), (-.04, .035)], ferme=True, plat=(0, 0, 1)); I.tube(P_(r_*.985), 1, ME, nu(I, 'fer'), sect=[(-.008, -.038), (.008, -.038), (.008, .038), (-.008, .038)], ferme=True, plat=(0, 0, 1)); I.rond((0, 0, -.08), (0, 0, .1), .085, .075, 14, B, ton=nu(I, 'brun')); I.rond((0, 0, .1), (0, 0, .115), .05, .05, 12, ME, ton=nu(I, 'fer'))
-        for i in range(10): a = i/10*tau; I.rond((math.cos(a)*.07, math.sin(a)*.07, 0), (math.cos(a)*r_*.89, math.sin(a)*r_*.89, 0), .026, .02, 8, B, ton=nu(I, 'chene'))
+    import roues
+    with I.dans(T((0, -.09, r_+.01))): roues.roue(I, r_*.92, 'chene', 10, .055)
 def barres(I, n=16, l=.9, h=1.9):
     """le râtelier : les barres de fer, rangées par longueur"""
     [I.bloc((0, -.17, z), (l, .05, .07), B, .014, ton=nu(I, 'chene')) for z in (.55, 1.25)]; [I.bloc((s_*l/2, -.1, .7), (.06, .2, 1.4), B, .014, ton=nu(I, 'chene')) for s_ in (-1, 1)]; I.bloc((0, -.13, .04), (l, .26, .07), B, .016, ton=nu(I, 'chene'))

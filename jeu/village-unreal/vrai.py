@@ -18,9 +18,10 @@ for c in b.collections: nat.children.link(c); LIB[c.name[2:]] = [(o.name, max(v[
 bpy.context.view_layer.update()
 S = {k:[] for k in LIB}
 FAC = 0          # 1 = une plante accrochée à une maison (dans Unreal, elle vient avec la maison)
-POIDS = {'Arbre':(.5, .14, .36)}
+POIDS = {}
+COMME = {'Arbuste':'Buisson rond', 'Buisson':'Buisson rond', 'Arbuste dore':'Buisson rond', 'Jeune sapin':'Sapin moyen'}          # tout le vert un peu gros est dessiné dans le même style
 def met(k, x, y, z, haut=None, large=None, ech=None, rz=None, pente=.06, rx=None, ry=None, i=None):
-    L = LIB[k]; i = int(R.choice(len(L), p=POIDS[k]) if k in POIDS else R.integers(len(L))) if i is None else i % len(L); n, h, w = L[i]; e = ech if ech else haut/max(h, .01) if haut else large/max(w, .01)
+    k = COMME.get(k, k); L = LIB[k]; i = int(R.choice(len(L), p=POIDS[k]) if k in POIDS else R.integers(len(L))) if i is None else i % len(L); n, h, w = L[i]; e = ech if ech else haut/max(h, .01) if haut else large/max(w, .01)
     S[k].append((x, y, z, R.normal(0, pente) if rx is None else rx, R.normal(0, pente) if ry is None else ry, R.uniform(0, 6.2832) if rz is None else rz, e, i))
 U = R.uniform
 # ------------------------------------------------------------ le sol, pour poser dessus
@@ -71,7 +72,7 @@ for o in list(D.collections['06 Herbes et cultures'].objects):
         elif n == 'Branches mortes': autour('Branche morte', 1, .1, ech=(.8, 1.3)); U() < .5 and autour('Ecorces', 1, ech=(.8, 1.2))
         elif n == 'Feuilles mortes': autour('Tapis de foret', 1, ech=(.7, 1.0)); U() < .3 and autour('Mousse', 2, ech=(1.5, 3))
         elif n == 'Jeune sapin': autour('Jeune sapin', 1, .05, haut=(1.2*k, 2.3*k))
-        elif n == 'Jeune arbre': autour('Arbuste', 1, .05, haut=(1.5*k, 2.2*k))
+        elif n == 'Jeune arbre': autour('Arbre', 1, .05, haut=(2.3*k, 3.1*k))
 FO = np.vstack(FO)[:, :2]; PR = np.vstack(PR)[:, :2]; dit('herbes', sum(map(len, S.values())))
 # ------------------------------------------------------------ 2. les arbres, les cultures, les souches, les rochers
 for c in ('05 Arbres', '06 Herbes et cultures'):
@@ -97,10 +98,10 @@ for c in ('05 Arbres', '06 Herbes et cultures'):
         elif n.startswith('Pied de mur - fleurs'): f = ('Fleurs jaunes', 'Fleurs roses', 'Fleurs blanches', 'Lavande', 'Fleurs rouges')[int(U(0, 5))]; [met(f, x+U(-.16, .16), y+U(-.16, .16), z-.01, ech=U(.8, 1.4)) for _ in range(3)]; met('Herbe touffe', x, y, z-.01, ech=U(.6, 1.1))
         elif n.startswith('Pied de mur - fougere'): met('Fougere', x, y, z-.02, ech=U(.7, 1.3)); met('Herbe rase', x, y, z, ech=1.2)
         elif n.startswith(('Pied de mur - mousse', 'Pied de mur - champi')): [met('Mousse', x+U(-.16, .16), y+U(-.16, .16), z, ech=U(1.4, 2.8), pente=.1) for _ in range(4)]; met('Herbe joint', x, y, z, ech=U(.8, 1.4))
-        elif n.startswith('Pied de mur - pierre'): met('Caillou', x, y, z-.03, large=U(.28, .5), pente=.3); met('Herbe touffe', x+U(-.2, .2), y+U(-.2, .2), z-.01, ech=U(.6, 1))
+        elif n.startswith('Pied de mur - pierre'): met('Caillou', x, y, z_(x, y)-.09, large=U(.28, .5), pente=.2); met('Herbe touffe', x+U(-.2, .2), y+U(-.2, .2), z-.01, ech=U(.6, 1))
         elif n.startswith('Pied de mur - cailloux'): [met('Caillou' if _ < 2 else 'Gravier', x+U(-.16, .16), y+U(-.16, .16), z-.008, large=U(.08, .17), pente=.3) for _ in range(6)]
         elif n.startswith('Pied de poteau'):
-            for i in range(8): a = i/8*6.283+U(-.2, .2); met('Caillou', x+math.cos(a)*.3*k, y+math.sin(a)*.3*k, z-.04, large=U(.2, .36), pente=.3)
+            for i in range(8): a = i/8*6.283+U(-.2, .2); X, Y, l_ = x+math.cos(a)*.27*k, y+math.sin(a)*.27*k, U(.2, .34); met('Caillou', X, Y, z_(X, Y)-l_*.24, large=l_, pente=.2)          # chaque pierre a le pied dans la terre
             [met('Herbe touffe', x+U(-.5, .5), y+U(-.5, .5), z-.01, ech=U(.5, .9)) for _ in range(3)]
         else: print('   pas prévu :', n)
 dit('arbres et cultures', sum(map(len, S.values())))

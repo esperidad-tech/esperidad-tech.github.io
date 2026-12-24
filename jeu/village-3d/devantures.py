@@ -101,10 +101,13 @@ def e_chou(F):
 ENS = dict(chou=e_chou, luge=e_luge, pain=e_pain, chope=e_chope, bougie=e_bougie, cor=e_cor, fer=e_fer, cheval=e_cheval, ciseaux=e_ciseaux, bouquet=e_bouquet, mortier=e_mortier, cochon=e_cochon, cruche=e_cruche, botte=e_botte, roue=e_roue, luth=e_luth, poisson=e_poisson, champignon=e_champignon, chat=e_chat, scie=e_scie, epi=e_epi, vache=e_vache, lune=e_lune, livre=e_livre, herisson=e_herisson, pantin=e_pantin, quille=e_quille, lanterne=e_lanterne, pont=e_pont)
 def poteau_enseigne(F, b, x, quoi, k):
     """le toit de chaume descend trop bas pour y pendre quoi que ce soit : un tronc fourchu planté devant la maison"""
-    g = -b.get('bas', .3); s = 1 if x < (b.get('porte') or 0) else -1; h = 3.05; L = .3+.42*k; s = -s if abs(x+s*L-(b.get('porte') or 99)) < 1.05 else s
+    import assise
+    sl = lambda x, y: assise.sol(b, x, y-b['d']/2) if b['id'] not in ('eglise', 'ferme') else -b.get('bas', .3)
+    s = 1 if x < (b.get('porte') or 0) else -1; h = 3.05; L = .3+.42*k; s = -s if abs(x+s*L-(b.get('porte') or 99)) < 1.05 else s
+    g = sl(x, -1.0)
     with F.obj('enseigne'), face(F, b):
         F.tube([(x, -1.0, g-1.3), (x+u(F, .04), -1.02, g+.9), (x+u(F, .04), -.98, 1.9), (x, -1.0, h+.12)], [.11, .1, .085, .075], B, nu(F, BOIS[F.sty['bois']]), 10, 3); F.tube([(x, -1.0, h-.1), (x+s*L*.6, -1.02, h-.02), (x+s*(L+.3), -1.0, h-.06)], [.06, .055, .045], B, nu(F, BOIS[F.sty['bois']]), 8, 2); F.tube([(x, -1.0, h-.72), (x+s*L*.35, -1.0, h-.4), (x+s*L*.7, -1.0, h-.06)], [.045, .04, .035], B, nu(F, BOIS[F.sty['bois']]), 7, 2)
-        for i in range(9): a = i/9*tau+u(F, .2); F.bloc((x+math.cos(a)*.21, -1.0+math.sin(a)*.21, g+.03), (.16, .2, .2), P, .04, (u(F, .2), u(F, .2), a), ton=nu(F, F.r.choice(PIERRES[F.sty['pierre']])))
+        for i in range(9): a = i/9*tau+u(F, .2); F.bloc((x+math.cos(a)*.2, -1.0+math.sin(a)*.2, sl(x+math.cos(a)*.2, -1.0+math.sin(a)*.2)-.05), (.17, .21, .3), P, .04, (u(F, .2), u(F, .2), a), ton=nu(F, F.r.choice(PIERRES[F.sty['pierre']])))
         with F.dans(T((x+s*L, -1.0, h-.08)) @ R(-s*.45, 4, 'Z') @ K(k)):
             (q0, q1), zz = ENS[quoi](F); [F.tube([(q, 0, .02), (q+u(F, .006), .004, zz*.5), (q, 0, zz-.03)], .011/k**.5, ME, nu(F, FER), 5) for q in ((q0, q1) if q1-q0 > .05 else (q0,))]
 def enseigne(F, b, x, z, quoi, k=1.0, L=None, forge=None, c='a', haut=None, a0=0, poteau=None):
