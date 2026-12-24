@@ -123,16 +123,17 @@ for v in P['voies']:          # de vraies marches, seulement là où ça monte ;
         i = max(0, min(len(c)-2, next((k for k in range(len(cu)-1) if cu[k+1] >= s_), len(c)-2))); t_ = (s_-cu[i])/max(1e-6, cu[i+1]-cu[i]); return c[i][2]+(c[i+1][2]-c[i][2])*t_
     s0 = 0.; pas_ = .05; nm = 0
     while s0 < cu[-1]-.2:
-        if abs(hs(min(cu[-1], s0+.5))-hs(max(0, s0-.1)))/.6 < .13: s0 += pas_; continue
+        if abs(hs(min(cu[-1], s0+.5))-hs(max(0, s0-.1)))/.6 < (.13 if 'eglise' in v['id'] else .27): s0 += pas_; continue
         s1 = s0+.24
         while s1 < cu[-1] and abs(hs(s1)-hs(s0)) < .155 and s1-s0 < 1.05: s1 += .03
-        pm, pa, pb_ = ls.interpolate((s0+s1)/2), ls.interpolate(s0), ls.interpolate(s1); ang = math.atan2(pb_.y-pa.y, pb_.x-pa.x); zt = (hs(s0)+hs(s1))/2+.05; w_ = -v['w']/2
+        pm, pa, pb_ = ls.interpolate((s0+s1)/2), ls.interpolate(s0), ls.interpolate(s1); ang = math.atan2(pb_.y-pa.y, pb_.x-pa.x); zt = max(hs(s0), hs(s1))+.035; w_ = -v['w']/2
         while w_ < v['w']/2-.05:
             e = min(F.r.uniform(.42, .95), v['w']/2-w_); e = v['w']/2-w_ if v['w']/2-w_-e < .28 else e; m_ = w_+e/2; X_, Y_ = pm.x-math.sin(ang)*m_, pm.y+math.cos(ang)*m_
-            if ub.distance(Point(X_, Y_)) > .42: F.bloc((X_, Y_, zt-.26+F.j(.008)), (s1-s0+.05, e-.012, .52), 'Pierre', .05, (F.j(.012), F.j(.012), ang+F.j(.02)), ton=F.ton(.72, 1.1)); nm += 1
+            if ub.distance(Point(X_, Y_)) > .42: F.bloc((X_, Y_, zt-.17+F.j(.006)), (s1-s0+.07, e+.004, .34), 'Pierre', .03, (F.j(.012), F.j(.012), ang+F.j(.02)), ton=F.ton(.72, 1.1)); nm += 1
             w_ += e
         s0 = s1
-    F.sale = dict(mode='objet', dz=-20); print('marches', v['id'], nm); F.objet(C['rue'])
+    F.sale = dict(mode='objet', dz=-20); print('marches', v['id'], nm)
+    if nm: F.objet(C['rue'])
 
 # ---------------------------------------------------------------- le décor : chaque pièce est faite une fois, puis reposée
 PIECES = {}; ARBRES = []; POSES = [(0, 2, 2.7)]; _pot = prep(potager.buffer(.4)); _champ = prep(unary_union([champ, lav]).buffer(.2))
@@ -166,9 +167,10 @@ for b in P['lieux']:
 print('autour des maisons :', _nb, 'objets ; sans place :', _rate)
 def pose(nom, x, y, rz=0, z=None, k=1, c='dec', dz=0):
     o = bpy.data.objects.new(nom, PIECES[nom]); o.location = (x, y, (h(x, y) if z is None else z)+dz); o.rotation_euler.z = rz; o.scale = (k, k, k) if isinstance(k, (int, float)) else k; C[c].objects.link(o); return o
+BOIS_ = ('Planche de culture', 'Etiquette', 'Cloture', 'Arche', 'Cabane', 'Compost', 'Brouette', 'Ruche', 'Banc')          # leur bois est foncé et sali aussi, sans changer de matière
 PEINTS = ('Lanterne', 'Panneau', 'Carriole', 'Charrette', 'Lavoir', 'Puits', 'Epouvantail', 'Tombe', 'Muret', 'Barriere', 'Tonneaux', 'Corde', 'Cour -', 'Etal', 'Mat de', 'Dehors', 'Fontaine', 'Pied de mur - pierre', 'Pied de poteau')      # le bois, la pierre et le fer du décor : faits à la main, en couleurs de terre
 def piece(nom, f, g=None):
-    F = Forme(nom, g); F.peint = F.terre = nom.startswith(PEINTS); f(F); F.sale = dict(mode='objet') if F.peint else None; o = F.objet(C['dec']); PIECES[nom] = o.data; bpy.data.objects.remove(o)
+    F = Forme(nom, g); F.peint = F.terre = nom.startswith(PEINTS); f(F); F.sale = dict(mode='objet', humide=nom.startswith(('Fontaine', 'Puits'))) if F.peint or nom.startswith(BOIS_) else None; o = F.objet(C['dec']); PIECES[nom] = o.data; bpy.data.objects.remove(o)
 def une(nom, x, y, f, rz=0, z=None, dz=0): piece(nom, f); return pose(nom, x, y, rz, z, dz=dz)
 def fontaine(F):
     F.tour([(2.5, -.5), (2.45, .12), (2.1, .14), (2.1, -.2)], 8, 'Pierre', ang=math.pi/8, ton=.8)
@@ -220,7 +222,8 @@ def crypte_escalier(F):         # l'escalier qui descend le long de l'église ju
     [F.poutre((-6.05, 2.86+i*.185, zf+.03), (-6.05, 2.86+i*.185, zf+2.05+.5*math.sin((i+.7)/9*math.pi)), .035, .035, 'Rouille', .005) for i in range(9)]; [F.poutre((-6.05, 2.8, zf+z), (-6.05, 4.4, zf+z), .05, .035, 'Rouille', .005) for z in (.35, 1.1, 1.9)]; F.bloc((-6.1, 4.2, zf+1.1), (.07, .16, .22), 'Rouille', .01)
     [F.boule((-7.9+F.r.random()*1.8, F.r.uniform(-4, 4.4), -9), .01, 'Pierre', 1) for _ in range(0)]; [lanterne(F, -7.6, y, zf+2.6) for y in (3.0,)]
 F = Forme('Escalier de la crypte'); F.peint = F.terre = True; crypte_escalier(F); q_ = F.objet(C['rue']); q_.matrix_world = M_
-def epouvantail(F): F.poutre((0, 0, -.4), (0, 0, 2.6), .1, .1); F.poutre((-.95, 0, 1.85), (.95, .05, 1.9), .09, .09); F.bloc((0, 0, 1.5), (.6, .32, .95), 'Volet rouge', .08, haut=(.8, 1)); [F.rond((q*.25, 0, 1.85), (q*.98, 0, 1.75), .13, .17, 7, 'Volet rouge', ton=.9) for q in (-1, 1)]; F.boule((0, 0, 2.3), .25, 'Tissu', 2); F.tour([(.55, 0), (.5, .05), (.24, .08), (.18, .42)], 10, 'Ble', (0, 0, 2.42), ton=.8)
+def epouvantail(F):          # le même bonhomme de paille que dans la grange et au moulin, planté sur son piquet
+    import salle_moulin; F.poutre((0, .1, -.5), (0, .1, 1.35), .09, .08); F.poutre((-.62, .07, 1.2), (.62, .09, 1.22), .06, .06); salle_moulin.epouvantail(F, 3, False)
 une('Epouvantail', 2, -75, epouvantail, .4)
 def tombe(F): F.bloc((0, 0, .45), (.75, .2, 1.3), 'Pierre', .07, (F.j(.12), F.j(.1), 0), haut=(.82, 1), ton=F.ton(.75, 1)); F.boule((0, 0, .98), (.33, .11, .22), 'Pierre', 1, ton=.85); F.bloc((0, .95, 0), (.8, 1.6, .22), 'Terre', .06)
 for i in range(3): piece('Tombe %d' % (i+1), tombe, i)
@@ -330,6 +333,7 @@ dedans('Crypte escalier', 'eglise', (-7.45, -7.3, 2.0), (-6.5, 3.4, -3.3), 18); 
 K = dedans('Dedans Odette', 'odette', (2.95, -2.85, 1.95), (-1.0, 1.2, .75), 17); b = L['odette']; M = Matrix.Translation((b['x'], b['y'], b['h'])) @ Matrix.Rotation(math.radians(b['a']), 4, 'Z'); q = M @ Vector((-1.5, -1.6, 0)); K['heros'] = [q.x, q.y, q.z, 0]
 s = bpy.data.objects.new('Soleil', bpy.data.lights.new('Soleil', 'SUN')); s.data.energy = 4.6; s.data.angle = .03; s.data.color = (1, .88, .7); s.rotation_euler = Vector((-.5, .72, -.6)).to_track_quat('-Z', 'Y').to_euler(); C['rep'].objects.link(s)
 cam('Vue generale', (-52, -128, 88), (0, -4, 2), 38)
+[b.pop('F', None) for b in P['lieux']]; F = None; gc.collect()          # la mémoire : on n'a plus besoin des recettes
 for n_, e_, dz, v_, f_ in (('Potager', (-35.5, -33), 4.2, (-54, -12, 8.6), 24), ('Exterieur eglise', (11.8, 25.0), 1.75, (20.6, 32.6, 21.0), 17), ('Exterieur foret', (.6, 48.6), 1.75, (5.5, 74, 17.5), 24), ('Exterieur ferme', (35.2, -60.6), 1.75, (41, -74.8, 7), 24), ('Exterieur moulin', (44.7, -3.7), 1.75, (49.6, -17.5, 7.2), 24), ('Exterieur Sage', (-21.6, 42.3), 1.75, (-32.9, 38, 19.7), 24), ('Exterieur Alchimiste', (-9.3, -42.2), 1.75, (-28.6, -45.3, 6.7), 28), ('Exterieur Barde', (-21, 16.6), 1.75, (-33.8, 13.5, 13.5), 24), ('Exterieur Pisteur', (9.1, 50.6), 1.75, (-3.2, 58.5, 18.7), 26), ('Rue de l herboriste', (-28.2, -34), 2.1, (-22, -14, 10.5), 22), ('Puits et foret', (-43.5, 45.6), 1.9, (-53, 46.7, 18.6), 24), ('Exterieur taverne', (.4, -5.2), 1.75, (-17, .5, 12.4), 24)): cam(n_, (e_[0], e_[1], h(*e_)+dz), v_, f_)
 cam('Depuis le pont', (28.5, -57, 7.2), (6, -4, 9.5), 26)
 # la caméra du jeu : 4 m derrière le héros, dans la rue des Lanternes, la rue du Four, la ruelle
@@ -337,5 +341,4 @@ for nom, v, i in (('Heros rue des Lanternes', 'lanternes-bas', 9), ('Heros rue d
     c = next(x for x in P['voies'] if x['id'] == v)['c']; sens = -1 if v in ('four', 'cour') else 1; a = c[i]; b = c[max(0, min(len(c)-1, i+sens*4))]; d = Vector((b[0]-a[0], b[1]-a[1])).normalized() if nom != 'Heros place' else Vector((-.55, .83)); a = (a[0], a[1]) if nom != 'Heros place' else (7, -5.5); z = h(*a); p_ = Vector((a[0]-d.x*4.2+d.y*.5, a[1]-d.y*4.2-d.x*.5)); K = cam(nom, (p_.x, p_.y, max(z, h(*p_))+2.5), (a[0]+d.x*5, a[1]+d.y*5, z+2.1), 24); K['heros'] = [a[0], a[1], z, math.atan2(d.y, d.x)]
 w = bpy.data.worlds.new('Ciel'); sc.world = w; w.use_nodes = True; bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND'); bg.inputs[0].default_value = (*formes.lin('#a9c8dc'), 1); bg.inputs[1].default_value = .7
 sc.camera = bpy.data.objects['Vue generale']; bpy.ops.wm.save_as_mainfile(filepath='/home/claude/village3d/sortie/Brumeval village.blend', compress=True)
-tot = sum(len(o.data.loop_triangles) if o.data.calc_loop_triangles() is None else 0 for c in C.values() for o in c.objects if o.type == 'MESH'); uni = {o.data.name:o.data for c in C.values() for o in c.objects if o.type == 'MESH'}
-print('triangles affichés', tot, '| modèles différents', len(uni), '| triangles uniques', sum(len(m.loop_triangles) for m in uni.values()), round(time.time()-t0), 's')
+print('faces', sum(len(m.polygons) for m in bpy.data.meshes), 'en', len(bpy.data.meshes), 'modèles', round(time.time()-t0), 's')

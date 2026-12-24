@@ -11,6 +11,8 @@ Il fait un jeu, « Les Enquêteurs de Brumeval ». Il dicte à la voix : compren
 - Les maisons et les objets gardent des matières **simples, un peu dessin animé (Pixar)**.
 - **Les arbres, les sapins et les buissons sont façon dessin animé eux aussi** (feuillages ronds, couleur dans les points) : les arbres réalistes « nous sortaient du côté Pixar ». L'herbe, les fougères, les fleurs, la terre, les cailloux et les pavés restent **réalistes**.
 - **Un rendu gai** : lumière chaude, couleurs un peu vives, ombres claires et pas bleues. Il a trouvé les premières images « très ternes », « un peu froides », « un peu tristes ». C'est la lumière et le filtre de l'image qui règlent ça : **ne pas repeindre les maisons**.
+- **Un village qui a vécu** : coulures sous les fenêtres et les poutres, bas des murs et des volets plus sales, bois foncé et un peu vert au pied, pavés plus sombres près des murs. Tout est déjà dans la couleur des points : si ça ne se voit pas dans Unreal, c'est que les couleurs des points ne passent pas (voir `DecodeCouleur`).
+- **L'église colorée** : le soleil pose les couleurs des vitraux sur les bancs et le sol. **La salle des cloches**, tout en haut, servira à une scène : un personnage doit pouvoir y monter par les escaliers de la tour.
 - **Rien ne flotte** : pas une pierre, pas un poteau au-dessus du sol. S'il en reste, le noter dans `RAPPORT.md` avec l'endroit.
 - Des herbes partout, et des **toutes petites herbes entre les pavés** par endroits.
 - Un **soleil du matin**, bas, chaud. On joue avec la lumière.
@@ -34,7 +36,7 @@ Il fait un jeu, « Les Enquêteurs de Brumeval ». Il dicte à la voix : compren
 Repère : 1 unité = 1 cm, z vers le haut ; x Unreal = x Blender, **y Unreal = −y Blender**. Le centre de la place est vers (0, 0, 830).
 
 ## Déballer (à faire en premier)
-**Il y a eu deux envois le 24 décembre. Celui-ci est le deuxième** (pierres serrées, toits arrondis, nouvelles roues, nouveaux arbres, lumière plus chaude) ; il remplace le premier en entier. S'il y a déjà un ancien dossier : ouvrir les nouveaux fichiers **par-dessus**, puis relancer toutes les étapes ; `textures` et `modeles` ne refont que ce qui a changé (une empreinte de chaque fichier est gardée). L'ancien dossier `donnees/corrections` ne sert plus.
+**Il y a eu deux envois le 24 décembre. Celui-ci est le deuxième** (pierres serrées, toits arrondis, nouvelles roues, nouveaux arbres, lumière plus chaude, salissures, église aux grands vitraux, clocher où l'on monte, lavoir, pont) ; il remplace le premier en entier. S'il y a déjà un ancien dossier : ouvrir les nouveaux fichiers **par-dessus**, puis relancer toutes les étapes ; `textures` et `modeles` ne refont que ce qui a changé (une empreinte de chaque fichier est gardée). L'ancien dossier `donnees/corrections` ne sert plus.
 Romain a téléchargé cinq fichiers `brumeval-unreal-v2-1…5` dans ce dossier (ou dans ses Téléchargements : les chercher là et les amener ici). S'il en manque un, le lui dire simplement.
 - le **1** s'ouvre **ici** (il contient cette notice, `scripts/`, `references/` et le début de `donnees/`) ;
 - les **2, 3, 4 et 5** s'ouvrent **dans `donnees/`** (ils contiennent `modeles/…` et `textures/…`).
@@ -59,6 +61,7 @@ Avec `tar -xf`, ou avec Python (`tarfile.open(f).extractall(dossier)`) : ce sont
 - **Image trop terne ou trop vive** : volume « Image » (saturation 1,22, courbe de ton 0,8), « Lumiere du ciel » (1,25, teinte chaude) et « Soleil du matin ». Comparer avec `references/`.
 - **Feuillages noirs, pleins ou qui maigrissent au loin** : vérifier la découpe (alpha), les deux faces, et `Preserve Area` dans Nanite. Si Nanite + découpe est trop lourd, couper Nanite sur les herbes et laisser la distance d'affichage faire le travail.
 - **Le soleil n'entre pas dans les maisons** : le verre est à part (`…__verre`) et ne doit pas faire d'ombre. Les murs, eux, doivent en faire. Si les pièces sont noires : monter la qualité de Lumen (`Final Gather Quality`), laisser l'œil s'adapter un peu plus (`auto_exposure_min_brightness` plus bas), **ne pas** ajouter de lampe.
+- **Les couleurs des vitraux au sol** : dans Unreal, une matière transparente ne colore pas le soleil. On triche : une décalcomanie par fenêtre au soleil (`Soleil du vitrail …`), dirigée comme le soleil, projette l'image du vitrail (`textures/VITRAIL_…`). Si l'image est à l'envers ou en miroir, retourner la décalcomanie ; si elle bave dehors ou sur le mur d'à côté, raccourcir sa profondeur (`decal_size`, premier nombre). Si le soleil change de place, il faut les refaire.
 - **Des taches de lumière qui passent à travers les murs** : murs trop fins pour Lumen ; activer « Two-Sided Distance Field » sur les murs, ou passer Lumen en lancer de rayons matériel si la carte graphique le permet.
 - **La brume** : une nappe légère partout (`Brume`) et 18 volumes bas en rond (`Brume autour …`) à 125 m du centre, 42 m de rayon chacun. On doit voir la forêt s'effacer doucement, jamais le bord du monde. Elle ne doit pas griser la place.
 - **Semis invisibles** : les composants sont créés par `SubobjectDataSubsystem` ; si ça échoue en ligne de commande, le faire éditeur ouvert.

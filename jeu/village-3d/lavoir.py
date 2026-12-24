@@ -16,7 +16,7 @@ def mur_sec(I, M, L, z0, z1, relief=.05, pal=GP, gros=1.0, haut=None, mousse=0):
         pass
     S_.r = r; S_.ajoute = staticmethod(lambda vs, fs, mt, tn, li: I.ajoute([M @ Vector(v) for v in vs], fs, mt, tn, li))
     for xa, xb, za, zb in FA.empiler(r, -L/2, L/2, z0, z1, .058*gros, lambda: (r.choice((3, 4, 5, 6, 7, 8)), r.choice((2, 3, 3, 4, 5))), lambda x, z: not haut or haut(x) > z):
-        c = C[r.choice(pal)]; q = r.uniform(.78, 1.1)*(r.uniform(.55, .75) if r.random() < .14 else 1); c = tuple(min(1, v*q) for v in c); c = mel(c, '#5f6b3f', mousse*max(0, 1-(za-z0)/1.2)*r.random()) if mousse else c; FA.une_pierre(S_, xa, xb, za, zb, 0, c, relief*r.uniform(.6, 1.1), o, .02, .32, .003)
+        c = C[r.choice(pal)]; q = r.uniform(.78, 1.1)*(r.uniform(.55, .75) if r.random() < .14 else 1); c = tuple(min(1, v*q) for v in c); c = mel(c, '#5f6b3f', mousse*max(0, 1-(za-z0)/1.2)*r.random()) if mousse else c; FA.une_pierre(S_, xa, xb, za, zb, 0, c, relief*r.uniform(.6, 1.1), o, .02, .32, .003, dedans=FA.au_milieu(lambda x, z: not haut or haut(x) > z, xa, xb, za, zb, -L/2, L/2, z0, z1))
 def dalles(I, trous, x0, x1, y0, y1, z=0):
     """de grandes dalles usées, jamais deux pareilles, serrées"""
     M = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, z), (0, 0, 0, 1)))          # le plan du mur couché : x -> x, « haut » -> y, relief -> z

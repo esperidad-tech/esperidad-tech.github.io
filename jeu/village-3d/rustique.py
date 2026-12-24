@@ -106,7 +106,7 @@ def moellons(I, M, x0, x1, z0, z1, trous=(), haut=None, gros=1.0, relief=.024, y
         def ajoute(vs, fs, mt, tn, li): I.ajoute([M @ Vector(v) for v in vs], fs, mt, tn, li)
     with I.obj(noms):
         for xa, xb, za, zb in FA.empiler(r, x0, x1, z0, z1, .046*gros, lambda: (r.choice((3, 4, 4, 5, 6, 7, 8)), r.choice((2, 2, 3, 3, 4, 5))), libre):
-            c = C[r.choice(pal)]; g = r.uniform(.8, 1.1); c = tuple(min(1, v*g) for v in c); c = mel(c, '#5f6b3f', mousse*max(0, 1-((za+zb)/2-z0)/.9)*r.uniform(0, 1)) if mousse else c; FA.une_pierre(S_, xa, xb, za, zb, y, c, relief*r.uniform(.7, 1.3), o, .016, .32, .0025, False, None, mat)
+            c = C[r.choice(pal)]; g = r.uniform(.8, 1.1); c = tuple(min(1, v*g) for v in c); c = mel(c, '#5f6b3f', mousse*max(0, 1-((za+zb)/2-z0)/.9)*r.uniform(0, 1)) if mousse else c; FA.une_pierre(S_, xa, xb, za, zb, y, c, relief*r.uniform(.7, 1.3), o, .016, .32, .0025, False, None, mat, FA.au_milieu(libre, xa, xb, za, zb, x0, x1, z0, z1))
 
 def brins(I, L, z0, z1, trous, n):
     """la paille prise dans la terre du torchis"""

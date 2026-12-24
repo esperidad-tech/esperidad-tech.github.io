@@ -65,6 +65,7 @@ def textures():
         elif f.startswith('SOL_') or f == 'BRUIT.png': regle(t, srgb=False, compression_settings=TC.TC_BC7)
         elif f.startswith('N_') and f.endswith('_N.png'): regle(t, srgb=False, compression_settings=TC.TC_NORMALMAP, lod_group=unreal.TextureGroup.TEXTUREGROUP_WORLD_NORMAL_MAP)
         elif f.startswith('N_'): regle(t, srgb=True, compression_settings=TC.TC_BC7 if f.endswith('_C.png') else TC.TC_DEFAULT)
+        elif f.startswith('VITRAIL_'): regle(t, srgb=True, compression_settings=TC.TC_BC7)
         else: regle(t, srgb=False, compression_settings=TC.TC_BC7)          # M_... : dessins et reliefs des maisons, lus tels quels
         EAL.save_loaded_asset(t, False)
     note(textures=len(F), empreintes_images=E)
@@ -178,11 +179,17 @@ def matieres():
 VAGUE(0.35, float2(0.010, 0.016))
 VAGUE(0.9, float2(-0.014, 0.022))
 Normale = normalize(VN+float3(-h*1.6, 0)); return float3(0.016, 0.034, 0.030);''', E, {'Normale':3}); g.sort(c, '', MP.MP_BASE_COLOR); g.sort(c, 'Normale', MP.MP_NORMAL); g.sort(g.nb('Rugosite', .04), '', MP.MP_ROUGHNESS); g.sort(g.nb('Reflet', .5), '', MP.MP_SPECULAR); g.fini([US.MATUSAGE_NANITE])
+    # --- le verre des vitraux : chaque morceau a sa couleur dans ses points ; il luit un peu, comme un vitrail devant le jour
+    g = Graphe('M_Vitrail', blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT, two_sided=True, translucency_lighting_mode=unreal.TranslucencyLightingMode.TLM_SURFACE); E = {'VC':(g.noeud(unreal.MaterialExpressionVertexColor), ''), 'Dec':(g.noeud(unreal.MaterialExpressionCollectionParameter, collection=param_global(), parameter_name='DecodeCouleur'), ''), 'Lueur':(g.nb('Lueur', .35), '')}
+    c = g.calcul(SRGB+'float3 c = v*v*2.0; Lum = c*Lueur; return c;', E, {'Lum':3}); g.sort(c, '', MP.MP_BASE_COLOR); g.sort(c, 'Lum', MP.MP_EMISSIVE_COLOR); g.sort(g.nb('Opacite', .82), '', MP.MP_OPACITY); g.sort(g.nb('Rugosite', .15), '', MP.MP_ROUGHNESS); g.fini()
+    # --- la couleur que le soleil leur prend : une image projetée au sol par une décalcomanie (une par fenêtre au soleil)
+    for v in SC.get('vitraux', []):
+        n = v['image'][:-4]; g = Graphe('M_'+n, material_domain=unreal.MaterialDomain.MD_DEFERRED_DECAL, blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT); t = g.noeud(unreal.MaterialExpressionTextureSample, texture=img(v['image']), sampler_type=ST.SAMPLERTYPE_COLOR); f = g.nb('Force', .8); m = g.noeud(unreal.MaterialExpressionMultiply, -500); MEL.connect_material_expressions(t, 'A', m, 'A'); MEL.connect_material_expressions(f, '', m, 'B'); g.sort(t, 'RGB', MP.MP_BASE_COLOR); g.sort(m, '', MP.MP_OPACITY); g.fini()
     # --- une instance par matière de la scène
     mere = {n:EAL.load_asset(f+'/'+n) for n in ('M_Maison', 'M_Maison_Deux_Faces', 'M_Feuille', 'M_Nature', 'M_Verre', 'M_Feuille_Ronde', 'M_Aiguille')}; b = Barre(len(SC['matieres']), 'Matières')
     for nom, e in SC['matieres'].items():
         b.pas(nom); g = e['genre']
-        if g in ('sol', 'potager', 'pave', 'eau'): continue
+        if g in ('sol', 'potager', 'pave', 'eau', 'vitrail'): continue
         n = 'MI_'+net(nom); p = f+'/Instances/'+n; i = EAL.load_asset(p) if EAL.does_asset_exist(p) else AT.create_asset(n, f+'/Instances', unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew()); S = lambda k, v: MEL.set_material_instance_scalar_parameter_value(i, k, float(v)); V = lambda k, v: MEL.set_material_instance_vector_parameter_value(i, k, unreal.LinearColor(*v, 1.0)); X = lambda k, v: MEL.set_material_instance_texture_parameter_value(i, k, img(v))
         if g == 'maison':
             MEL.set_material_instance_parent(i, mere['M_Maison_Deux_Faces' if e['deux_faces'] else 'M_Maison']); V('Couleur', e['couleur']); V('Ech', (e['ech'][0], e['ech'][1], 1)); [S(k, e[c]) for k, c in (('Tourne', 'tourne'), ('Sat', 'sat'), ('Val', 'val'), ('Sale', 'sale'), ('Mousse', 'mousse'), ('Force', 'relief'), ('Lueur', 'lueur'), ('Rugosite', 'rugosite'), ('Metal', 'metal'))]; S('AvecDessin', 1 if e.get('dessin') else 0)
@@ -197,7 +204,7 @@ Normale = normalize(VN+float3(-h*1.6, 0)); return float3(0.016, 0.034, 0.030);''
     note(matieres=len(SC['matieres']))
 def matiere_de(nom):
     e = SC['matieres'].get(nom); g = e['genre'] if e else None; f = JEU+'/Matieres/'
-    return EAL.load_asset({'sol':f+'M_Sol', 'potager':f+'M_Potager', 'pave':f+'M_Pave', 'eau':f+'M_Eau'}.get(g, f+'Instances/MI_'+net(nom)))
+    return EAL.load_asset({'sol':f+'M_Sol', 'potager':f+'M_Potager', 'pave':f+'M_Pave', 'eau':f+'M_Eau', 'vitrail':f+'M_Vitrail'}.get(g, f+'Instances/MI_'+net(nom)))
 
 # ---------------------------------------------------------------------------------------------- 3. les modèles
 def importe(fichier, dossier):
@@ -290,6 +297,9 @@ def lumiere():
         for i in range(18):
             a = i/18*2*math.pi; r = 12500+900*math.sin(i*2.4); q = pose(unreal.LocalFogVolume, 'Brume autour %02d' % (i+1), V(math.cos(a)*r, math.sin(a)*r, 500)); q.set_actor_scale3d(V(8.5, 8.5, 4.5)); w = q.get_component_by_class(unreal.LocalFogVolumeComponent); regle(w, radial_fog_extinction=.55, height_fog_extinction=.9, height_fog_falloff=700.0, height_fog_offset=-.1, fog_phase_g=.35, fog_albedo=unreal.LinearColor(.93, .95, 1, 1))
     else: alerte('LocalFogVolume absent dans cette version : la brume tout autour devra se faire avec une matière de volume')
+    # les couleurs des vitraux, posées par le soleil sur les bancs et le sol de l'église
+    for v in SC.get('vitraux', []):
+        d = unreal.Vector(*v['direction']); c = unreal.Vector(*v['centre']); q = pose(unreal.DecalActor, 'Soleil du '+v['image'][:-4].lower(), c+d*620.0); q.set_actor_rotation(unreal.MathLibrary.make_rot_from_xz(d, V(0, 0, 1)), False); k = q.get_component_by_class(unreal.DecalComponent); regle(k, decal_size=V(560.0, v['largeur']/2, v['hauteur']/2)); k.set_decal_material(EAL.load_asset(JEU+'/Matieres/M_'+v['image'][:-4]))
     # l'image : Lumen, et l'œil qui s'habitue (dans une maison sombre, il s'ouvre un peu, pas trop)
     p = pose(unreal.PostProcessVolume, 'Image'); regle(p, unbound=True); z = p.get_editor_property('settings')
     for n, v in dict(dynamic_global_illumination_method=unreal.DynamicGlobalIlluminationMethod.LUMEN, reflection_method=unreal.ReflectionMethod.LUMEN, lumen_final_gather_quality=1.5, lumen_scene_detail=1.5, auto_exposure_bias=.6, auto_exposure_min_brightness=-1.0, auto_exposure_max_brightness=4.0, auto_exposure_speed_up=2.0, auto_exposure_speed_down=1.0, bloom_intensity=.45, vignette_intensity=.25, color_saturation=unreal.Vector4(1.22, 1.22, 1.22, 1.0), color_contrast=unreal.Vector4(1.02, 1.02, 1.02, 1.0), tone_curve_amount=.8, motion_blur_amount=0.0).items():

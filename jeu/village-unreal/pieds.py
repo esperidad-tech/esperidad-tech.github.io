@@ -8,6 +8,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from shapely.geometry import MultiPoint, Polygon, Point
 from shapely.ops import unary_union
+from scipy.spatial import cKDTree
 D = bpy.data; CO = {}
 def composantes(m):
     if m.name not in CO:
@@ -16,9 +17,10 @@ def composantes(m):
 def points(o): m = o.data; v = np.empty(len(m.vertices)*3); m.vertices.foreach_get('co', v); W = np.array(o.matrix_world); return v.reshape(-1, 3) @ W[:3, :3].T+W[:3, 3]
 class Sol:
     """le vrai dessus du sol : la terre et les pavés, le pont, les marches"""
-    def __init__(s, objs):
+    def __init__(s, objs, plus=()):
         V, F, n = [], [], 0
         for o in objs: c = points(o); V.append(c); F += [tuple(n+i for i in p.vertices) for p in o.data.polygons]; n += len(c)
+        for q in plus: V.append(np.array([v[:] for v in q])); F.append(tuple(range(n, n+len(q)))); n += len(q)
         s.b = BVHTree.FromPolygons(np.vstack(V).tolist(), F); s.bas = Vector((0, 0, -1))
     def __call__(s, x, y, z=60): r = s.b.ray_cast(Vector((x, y, z)), s.bas); return r[0].z if r[0] else None
 def empreintes(objs, sol, dehors):
@@ -68,10 +70,28 @@ def bourrelet(polys, sol, U, met, sur_pave, coll, mat):
     for (i, j), (v, f) in BL.items():
         me = D.meshes.new('Pied terre %d %d' % (i, j)); me.from_pydata(v, [], f); me.materials.append(mat); me.shade_smooth(); at = me.attributes.new('Masque', 'FLOAT_COLOR', 'POINT'); at.data.foreach_set('color', np.tile(np.array((1, 0, 0, 0), float), len(v))); o = D.objects.new(me.name, me); coll.objects.link(o)
     return n, np_
-def murs(objs):
-    V, F, n = [], [], 0
-    for o in objs: c = points(o); V.append(c); F += [tuple(n+i for i in p.vertices) for p in o.data.polygons]; n += len(c)
-    return BVHTree.FromPolygons(np.vstack(V).tolist(), F)
+class murs:
+    """les murs, les toits, les barrières : un nuage de points tous les 10 cm (léger, alors que toutes les pierres pèsent des gigaoctets)"""
+    def __init__(s, objs, pas=.1):
+        L = []
+        for o in objs:
+            P = points(o); L.append(np.unique(np.round(P/pas).astype(np.int32), axis=0))
+            big = [p for p in o.data.polygons if p.area > .06]          # les grandes faces n'ont pas de points au milieu : on en met
+            for p in big[:20000]:
+                q = [np.array((o.matrix_world @ o.data.vertices[i].co)[:]) for i in p.vertices]; c = sum(q)/len(q); m = int(max(np.linalg.norm(v-c) for v in q)/pas/1.2)+1
+                if m < 2 or m > 60: continue
+                t = np.linspace(0, 1, m+1)[:, None]; E = np.vstack([c+(a_*(1-u)+b_*u-c)*t for a_, b_ in zip(q, q[1:]+q[:1]) for u in np.linspace(0, 1, m, endpoint=False)]); L.append(np.unique(np.round(E/pas).astype(np.int32), axis=0))
+        s.P = np.unique(np.vstack(L), axis=0).astype(np.float32)*pas; s.k = cKDTree(s.P)
+    def find_nearest(s, q, r):
+        d, i = s.k.query((q.x, q.y, q.z), distance_upper_bound=r)
+        return (Vector(s.P[i].tolist()), None, None, float(d)) if np.isfinite(d) else (None, None, None, None)
+class Sol2:
+    """le dessus du sol, léger : les pavés d'abord, sinon la terre"""
+    def __init__(s, haut, T): s.h = haut; s.T = T; s.k = cKDTree(T[:, :2])
+    def __call__(s, x, y, z=60):
+        a = s.h(x, y, z)
+        if a is not None: return a
+        d, i = s.k.query((x, y), k=3); w = 1/(d+.02); return float((s.T[i, 2]*w).sum()/w.sum()) if d[0] < 1.5 else None
 def ecarter(S, LIB, M, loin):
     """aucune plante dans un mur : on la pousse, sinon on la rapetisse, sinon on l'enlève"""
     st = dict(poussees=0, reduites=0, enlevees=0)
@@ -96,5 +116,5 @@ def ecarter(S, LIB, M, loin):
         S[k] = o
     for k in S:          # les herbes et les fleurs : pas la moitié dans le mur
         if k in ('Rameau', 'P trefle', 'Mousse', 'Caillou', 'Gravier', 'Herbe joint', 'Ecorces') or k in ('Arbre', 'Arbre dore', 'Sapin grand', 'Sapin moyen', 'Buisson rond', 'Ronces') or not len(S[k]): continue
-        A = np.array([q[:9] for q in S[k]], float); W = np.array([q[2] for q in LIB[k]])[A[:, 7].astype(int) % len(LIB[k])]*A[:, 6]*.36; dm = loin(A[:, :2]); fac = A[:, 8] > .5; mal = (dm < W) & ~fac; f = np.clip(dm/np.maximum(W, 1e-6), 0, 1); jete = mal & (f < .42); A[mal, 6] *= f[mal]; st['reduites'] += int((mal & ~jete).sum()); st['enlevees'] += int(jete.sum()); S[k] = [tuple(q) for q in A[~jete]]
+        A = np.array([q[:9] for q in S[k]], float); W = np.array([q[2] for q in LIB[k]])[A[:, 7].astype(int) % len(LIB[k])]*A[:, 6]*.36; dm = loin(A[:, :2]); fac = A[:, 8] > .5 if A.shape[1] > 8 else np.zeros(len(A), bool); mal = (dm < W) & ~fac; f = np.clip(dm/np.maximum(W, 1e-6), 0, 1); jete = mal & (f < .42); A[mal, 6] *= f[mal]; st['reduites'] += int((mal & ~jete).sum()); st['enlevees'] += int(jete.sum()); S[k] = [tuple(q) for q in A[~jete]]
     return st

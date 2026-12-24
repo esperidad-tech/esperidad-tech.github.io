@@ -5,10 +5,10 @@ Repère Unreal : x = x Blender × 100, y = -y Blender × 100, z = z Blender × 1
 import sys, os, json, glob, re, math, subprocess, unicodedata, shutil
 OUT = '/home/claude/vrai/'; P = os.environ.get('PAQUET', '/home/claude/paquet-unreal/Brumeval Unreal')+'/donnees/'; M_ = P+'modeles/'
 def net(s): s = unicodedata.normalize('NFKD', s.replace('œ', 'oe')).encode('ascii', 'ignore').decode(); return re.sub(r'_+', '_', re.sub(r'[^A-Za-z0-9]', '_', s)).strip('_')
-VERRE = {'Vitre', 'Papier huile', 'Verre', 'Eau', 'Liquide', 'Eau vraie', 'Vitrail clair', 'Vitrail vert', 'Vitrail rouge', 'Vitrail bleu', 'Vitrail or', 'Jet'}; INVISIBLE = {'Rayon'}
+VERRE = {'Vitre', 'Papier huile', 'Verre', 'Eau', 'Liquide', 'Eau vraie', 'Vitrail clair', 'Vitrail vert', 'Vitrail rouge', 'Vitrail bleu', 'Vitrail or', 'Vitrail peint', 'Eau claire', 'Jet'}; INVISIBLE = {'Rayon'}
 if len(sys.argv) < 2:
     maisons = sorted(os.path.basename(f)[:-6] for f in glob.glob(OUT+'maisons/*.blend'))
-    for a in [['village']]+[['maison', m] for m in maisons]+[['images'], ['mire'], ['nature'], ['assemble']]: r = subprocess.run([sys.executable, __file__, *a], capture_output=True, text=True); print(' '.join(a), ':', (r.stdout.strip().splitlines() or ['?'])[-1][:300] if r.returncode == 0 else r.stderr[-900:], flush=True)
+    for a in [['village']]+[['maison', m] for m in maisons]+[['images'], ['mire'], ['nature'], ['vitraux'], ['assemble']]: r = subprocess.run([sys.executable, __file__, *a], capture_output=True, text=True); print(' '.join(a), ':', (r.stdout.strip().splitlines() or ['?'])[-1][:300] if r.returncode == 0 else r.stderr[-900:], flush=True)
     sys.exit()
 import numpy as np; quoi = sys.argv[1]; os.makedirs(P+'morceaux', exist_ok=True); os.makedirs(P+'semis', exist_ok=True); os.makedirs(P+'textures', exist_ok=True)
 def place(W):          # la matrice Blender -> [x, y, z, qx, qy, qz, qw, sx, sy, sz] Unreal
@@ -129,6 +129,20 @@ elif quoi == 'nature':
             if ut and n not in ut: continue
             ms = [s.material for s in o.material_slots]; [matiere(m) for m in ms if m]; rond = str(o.get('source', '')).startswith('arbres/'); t = glb.tableau(o.data, None, 'Col' if rond else 'rien', ms); t = t if rond else t[:3]+(np.ones_like(t[3])*.5,)+t[4:]; sort('nature', o.name[2:], t, L, masque=not rond, sorte=c.name[2:], hauteur=round(max(v[2] for v in o.bound_box)*100, 1))
     json.dump({'modeles':L, 'places':[], 'cameras':[], 'matieres':MT}, open(P+'morceaux/nature.json', 'w')); print(len(L), 'modeles', len(MT), 'matieres', round(sum(m['triangles'] for m in L)/1e6, 2), 'M triangles', [k for k, v in MT.items() if 'couleur' not in v][:6])
+elif quoi == 'vitraux':          # l'image de chaque vitrail vue du soleil : dans Unreal, une décalcomanie la projette au sol (une matière transparente n'y colore pas le soleil)
+    import bpy, subprocess; from mathutils import Matrix, Vector; sys.path.insert(0, '/home/claude/village3d'); bpy.ops.wm.open_mainfile(filepath=OUT+'maisons/Église et clocher.blend'); D = bpy.data; sc = bpy.context.scene; SUN = Vector((-.80, .42, -.45)).normalized(); LI = next(b for b in json.load(open('/home/claude/village3d/sortie/lieux.json')) if b['id'] == 'eglise'); M = Matrix.Translation((LI['x'], LI['y'], LI['h'])) @ Matrix.Rotation(math.radians(LI['a']), 4, 'Z'); G = {}
+    for o in [o for o in D.objects if o.type == 'MESH' and any(m and m.name == 'Vitrail peint' for m in o.data.materials)]:
+        i_ = [i for i, m in enumerate(o.data.materials) if m and m.name == 'Vitrail peint']; W = o.matrix_world; N_ = W.to_3x3()
+        for f in o.data.polygons:
+            if f.material_index in i_ and f.area > 1e-5:
+                c = W @ f.center; l = M.inverted() @ c
+                if l.x > 4: G.setdefault(round(l.y/3.1), []).append(([W @ o.data.vertices[k].co for k in f.vertices], tuple(o.data.color_attributes['Col'].data[f.loop_start].color)[:3]))
+    X = SUN.cross(Vector((0, 0, 1))).normalized(); Y = X.cross(SUN).normalized(); import cv2; L_ = []; lum = lambda v: int(round(255*(12.92*v if v <= .0031308 else 1.055*v**(1/2.4)-.055)))
+    for k, F in sorted(G.items()):
+        P2 = [([(q.dot(X), q.dot(Y)) for q in V], c) for V, c in F]; x0, x1 = min(p[0] for V, _ in P2 for p in V), max(p[0] for V, _ in P2 for p in V); y0, y1 = min(p[1] for V, _ in P2 for p in V), max(p[1] for V, _ in P2 for p in V); H_ = 1024; E_ = H_/(y1-y0); B_ = int((x1-x0)*E_); im = np.zeros((H_, B_, 4), np.uint8)
+        for V, c in P2: cv2.fillPoly(im, [np.array([[(p[0]-x0)*E_, (y1-p[1])*E_] for p in V], np.int32)], (lum(min(1, c[2])), lum(min(1, c[1])), lum(min(1, c[0])), 255), cv2.LINE_AA)
+        cv2.imwrite(P+'textures/VITRAIL_%d.png' % (k+3), im); c = sum((q for V, _ in F for q in V), Vector())/sum(len(V) for V, _ in F); L_.append({'image':'VITRAIL_%d.png' % (k+3), 'centre':[round(c.x*100, 1), round(-c.y*100, 1), round(c.z*100, 1)], 'direction':[round(SUN.x, 4), round(-SUN.y, 4), round(SUN.z, 4)], 'largeur':round((x1-x0)*100, 1), 'hauteur':round((y1-y0)*100, 1)})
+    json.dump(L_, open(P+'morceaux/vitraux.liste', 'w')); print(len(L_), 'vitraux au soleil', [(v['largeur'], v['hauteur']) for v in L_][:2])
 elif quoi == 'mire':
     import glb; C = [(x, y, z) for x in (0, 1) for y in (0, 2) for z in (0, 3)]; F = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]; T3 = np.array([t for a, b, c, d in F for t in ((a, b, c), (a, c, d))]); co = np.array(C, np.float32)[T3.ravel()]; n = np.repeat(np.cross(co[1::3]-co[::3], co[2::3]-co[::3]), 3, 0); n = n/np.linalg.norm(n, axis=1, keepdims=True); glb.ecrire(P+'mire.glb', (co, n.astype(np.float32), co[:, :2].copy(), np.ones((len(co), 4), np.float32)*.5, np.arange(len(co)).reshape(-1, 3), np.zeros(len(T3), int), ['Mat']), 'mire'); print('mire')
 elif quoi == 'images':
@@ -148,6 +162,7 @@ elif quoi == 'assemble':
         j = json.load(open(f)); [J[k].extend(j[k]) for k in ('modeles', 'places', 'cameras')]; J['matieres'].update(j.get('matieres', {}))
     for f in glob.glob(P+'morceaux/semis *.npz'):
         z = np.load(f); [S.setdefault(k, []).append(z[k]) for k in z.files]
+    J['vitraux'] = json.load(open(P+'morceaux/vitraux.liste')) if os.path.exists(P+'morceaux/vitraux.liste') else []
     [os.remove(f) for f in glob.glob(P+'semis/*')]; J['semis'] = []; H = {m['nom'].split('/')[-1]:m for m in J['modeles'] if m['nom'].startswith('nature/')}
     for k, v in sorted(S.items()):
         v = np.concatenate(v); m = H.get(k)

@@ -22,7 +22,7 @@ POIDS = {}
 COMME = {'Arbuste':'Buisson rond', 'Buisson':'Buisson rond', 'Arbuste dore':'Buisson rond', 'Jeune sapin':'Sapin moyen'}          # tout le vert un peu gros est dessiné dans le même style
 def met(k, x, y, z, haut=None, large=None, ech=None, rz=None, pente=.06, rx=None, ry=None, i=None):
     k = COMME.get(k, k); L = LIB[k]; i = int(R.choice(len(L), p=POIDS[k]) if k in POIDS else R.integers(len(L))) if i is None else i % len(L); n, h, w = L[i]; e = ech if ech else haut/max(h, .01) if haut else large/max(w, .01)
-    S[k].append((x, y, z, R.normal(0, pente) if rx is None else rx, R.normal(0, pente) if ry is None else ry, R.uniform(0, 6.2832) if rz is None else rz, e, i))
+    S[k].append((x, y, z, R.normal(0, pente) if rx is None else rx, R.normal(0, pente) if ry is None else ry, R.uniform(0, 6.2832) if rz is None else rz, e, i, FAC))
 U = R.uniform
 # ------------------------------------------------------------ le sol, pour poser dessus
 te = D.objects['Terrain']; tm = te.data; nv = len(tm.vertices); co = np.empty(nv*3); tm.vertices.foreach_get('co', co); co = co.reshape(-1, 3); nf = len(tm.polygons); mi = np.empty(nf, int); tm.polygons.foreach_get('material_index', mi)
@@ -39,10 +39,10 @@ for o in D.collections['03b Paves'].objects:
         p = P_[i]; n = len(p.vertices); PAV.append(([W @ m.vertices[j].co for j in p.vertices], tuple(col[p.loop_start].color)[:3])); i += 1+2*n
 dit('pavés relus', len(PAV)); PC = np.array([(sum(v.x for v in q)/len(q), sum(v.y for v in q)/len(q)) for q, _ in PAV]); KP = cKDTree(PC)
 # où sont les maisons
-MAI = []
+MAI = []; LI_ = {q['nom'].replace('’', "'"):q for q in json.load(open(V+'lieux.json'))}          # la vraie emprise des murs (pas les enseignes, les tonneaux ni la salle des cloches)
 for b in D.collections['02 Batiments'].objects:
     if b.type != 'MESH': continue
-    I = [c for c in b.children if 'interieur' in c.name] or [b]; bb = [Vector(c) for c in I[0].bound_box]; MAI.append((b.matrix_world.inverted(), min(c.x for c in bb)-.1, max(c.x for c in bb)+.1, min(c.y for c in bb)-.1, max(c.y for c in bb)+.1, b.name))
+    q = LI_[b.name]; w_, d_ = q['w']/2+.02, q['d']/2+.02; MAI.append((b.matrix_world.inverted(), -w_, w_, -d_, d_, b.name))
 def dans_maison(x, y, m=0):          # le nom de la maison, ou rien
     for W, a, b, c, d, n in MAI:
         q = W @ Vector((x, y, 0))
@@ -188,6 +188,7 @@ de_ = np.minimum(loin_maison(PC), cKDTree(np.array([c_ for p_ in EMP for c_ in p
 for i in range(len(PAV)):          # sales et humides au pied des murs et des objets, usés et propres au milieu de la rue ; jamais deux pareils
     q, col = PAV[i]; x, y = PC[i]; n_ = noise.noise(Vector((x*.8, y*.8, 5))); f_ = math.exp(-max(0, de_[i]-.05)/.62)*(1+.5*n_); v_ = U(.8, 1.14)*(U(.62, .8) if U() < .09 else 1)*(1+.12*noise.noise(Vector((x*.21, y*.21, 9)))); t_ = U(-.05, .05); sale_ = 1-.62*min(1, max(0, f_)); ve = .1*min(1, max(0, f_))*(n_ > 0)
     PAV[i] = (q, (min(1, col[0]*v_*sale_*(1+t_)*(1-ve*.6)), min(1, col[1]*v_*sale_*(1+ve*.3)), min(1, col[2]*v_*sale_*(1-t_)*(1-ve))))
+HAUT_ = pieds.Sol([o for o in D.collections['03 Pont et marches'].objects if o.type == 'MESH' and o.name != 'Pont'], [q for q, _ in PAV]); del SOLP
 BL = {}; bords = []
 for (q, col), (x, y) in zip(PAV, PC):
     B = BL.setdefault((int(x//24), int(y//24)), ([], [], [])); pave(q, col, *B)
@@ -226,7 +227,7 @@ def loin_maison(P_, m=2.2):          # distance aux murs, en mètres
     for W, a, b, c, d, n in MAI:
         A_ = np.array(W); q = P_[:, :2] @ A_[:2, :2].T+A_[:2, 3]; dx = np.maximum(np.maximum(a-q[:, 0], q[:, 0]-b), 0); dy = np.maximum(np.maximum(c-q[:, 1], q[:, 1]-d), 0); r = np.minimum(r, np.hypot(dx, dy))
     return r
-dm = loin_maison(C); terre = np.maximum(terre, np.clip((1.05-dm)/.45, 0, 1)*(1-pave_))
+dm = loin_maison(C); terre = np.maximum(terre, np.clip((.72-dm)/.4, 0, 1)*(1-pave_))
 libre = np.clip((dp-.55)/.6, 0, 1)*np.clip((dm-.6)/1.0, 0, 1); C[:, 2] += (bruit(XY, 1.7)*.085+bruit(XY, .5, 2, 3)*.022)*libre*(1-.65*terre) + .004*pave_; m2.vertices.foreach_set('co', C.ravel())
 A = m2.attributes.new('Masque', 'FLOAT_COLOR', 'POINT'); A.data.foreach_set('color', np.c_[np.clip(terre, 0, 1), foret, np.clip(berge, 0, 1), pave_].ravel()); m2.shade_smooth(); mt = D.materials.new('Sol vrai'); m2.materials.clear(); m2.materials.append(mt); z0 = np.zeros(nf, int); m2.polygons.foreach_set('material_index', z0); m2.update(); dit('terrain', nv, 'points')
 def attribut(o, v):
@@ -297,7 +298,7 @@ for o in D.collections['04b Potager'].objects:      # la terre des planches de c
         for i, s in enumerate(o.data.materials):
             if s and s.name in ('Terre', 'Terre battue') and o.data.name.startswith(('Planche', 'Compost', 'Brouette')): o.data.materials[i] = mt; attribut(o, (1, 0, 0, .0)); o.data['potager'] = 1; pt = o.data.attributes.get('Potager') or o.data.attributes.new('Potager', 'FLOAT', 'POINT'); pt.data.foreach_set('value', np.ones(len(o.data.vertices)))
 dit('cailloux', cg)
-nb_, np__ = pieds.bourrelet(EMP, pieds.Sol([te]+[o for c_ in ('03b Paves', '03 Pont et marches') for o in D.collections[c_].objects if o.type == 'MESH' and o.name != 'Pont']), U, met, lambda x, y: KP.query((x, y))[0] < .34, D.collections['02e Pied des murs'], mt); dit('pieds cachés', nb_, 'avec', np__, 'pierres, mousses et herbes')
+nb_, np__ = pieds.bourrelet(EMP, pieds.Sol2(HAUT_, C.reshape(-1, 3)), U, met, lambda x, y: KP.query((x, y))[0] < .34, D.collections['02e Pied des murs'], mt); dit('pieds cachés', nb_, 'avec', np__, 'pierres, mousses et herbes')
 po_ = D.objects.get('Pont - pavage')
 if po_:          # sur le pont : la terre des joints est de la vraie terre, un peu de mousse et d'herbe contre les parapets
     tt = D.objects['Pont - terre']; tt.data.materials.clear(); tt.data.materials.append(mt); attribut(tt, (1, 0, 0, 0)); SP_ = pieds.Sol([tt]); L__ = max(abs(v.co.x) for v in po_.data.vertices)
@@ -313,7 +314,7 @@ for g in list(D.node_groups):
 for o in D.collections['03 Pont et marches'].objects:
     if o.type == 'MESH' and 'Col' in o.data.attributes:
         for i, s_ in enumerate(o.data.materials):
-            if s_ and s_.name in ('Pierre peinte', 'Pierre'): o.data.materials[i] = mp
+            if s_ and s_.name in ('Pierre peinte', 'Pierre') and o.name == 'Pont - pavage': o.data.materials[i] = mp          # la roche des pavés est projetée d'en haut : sur un parapet ou une marche, elle s'étire
 import matieres; matieres.tout(mt, mp, D.objects['Riviere'])
 nat.hide_render = False
 MURS = pieds.murs([o for c_ in ('02 Batiments', '02b Toits') for o in D.collections[c_].objects if o.type == 'MESH']+[o for c_ in ('04 Decor', '03 Pont et marches', '04b Potager') if c_ in D.collections for o in D.collections[c_].objects if o.type == 'MESH' and o.name.startswith(('Barriere', 'Cloture', 'Muret', 'Lanterne sur', 'Lavoir', 'Pont', 'Carriole', 'Charrette', 'Etal', 'Puits', 'Panneau', 'Dehors', 'Cour', 'Banc', 'Tombe', 'Corde', 'Plessis', 'Haie'))]); dit('plantes hors des murs', pieds.ecarter(S, LIB, MURS, loin_maison)); del MURS

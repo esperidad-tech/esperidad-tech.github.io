@@ -50,7 +50,8 @@ def plancher(I, x0, x1, y0, y1, z, trous=(), c='#94705a', c2='#6a4630', solives=
             for a, b, c_, d in trous:
                 if c_-.08 < y < d+.08: S = [q for p0, p1 in S for q in ((p0, min(p1, a-.06)), (max(p0, b+.06), p1)) if q[1]-q[0] > .15]
             [O.poutre_tordue(I, (p0, y, z-.17), (p1, y, z-.17), .14, .18, c2, .5) for p0, p1 in S]
-        for a, b, c_, d in trous: [O.poutre_tordue(I, (max(x0, a-.06), yy, z-.17), (min(x1, b+.06), yy, z-.17), .12, .18, c2, .4) for yy in (c_-.06, d+.06) if y0+.1 < yy < y1-.1]; [O.poutre_tordue(I, (xx, max(y0, c_), z-.17), (xx, min(y1, d), z-.17), .12, .18, c2, .4) for xx in (a-.06, b+.06) if x0+.1 < xx < x1-.1]
+        libre = lambda x, y: not any(t[0]-.02 < x < t[1]+.02 and t[2]-.02 < y < t[3]+.02 for t in trous)
+        for a, b, c_, d in trous: [O.poutre_tordue(I, (max(x0, a-.06), yy, z-.17), (min(x1, b+.06), yy, z-.17), .12, .18, c2, .4) for yy in (c_-.06, d+.06) if y0+.1 < yy < y1-.1 and libre((a+b)/2, yy)]; [O.poutre_tordue(I, (xx, max(y0, c_), z-.17), (xx, min(y1, d), z-.17), .12, .18, c2, .4) for xx in (a-.06, b+.06) if x0+.1 < xx < x1-.1 and libre(xx, max(y0, c_)+.15) and libre(xx, min(y1, d)-.15)]
 def cloche(I, k=1.0, c='laiton', rub='#8f3340', noms=True):
     """une vraie cloche : cerveau, robe, pince, ses anses, son battant ; z = 0 en haut des anses"""
     z = -1.12*k; pr = [(.62, 0), (.635, .035), (.6, .09), (.52, .2), (.45, .36), (.405, .55), (.375, .74), (.34, .84), (.24, .905), (.1, .935), (.003, .94)]; I.tour([(a*k, b*k) for a, b in pr], 40, ME, (0, 0, z), ton=nu(I, c)); I.tour([(.585*k, .004*k), (.49*k, .2*k), (.41*k, .37*k), (.36*k, .56*k), (.32*k, .78*k), (.003, .85*k)], 32, ME, (0, 0, z), ton=nu(I, c, .42, .5)); I.tour([(.62*k, 0), (.585*k, .004*k)], 40, ME, (0, 0, z), ton=nu(I, c, .7, .8))

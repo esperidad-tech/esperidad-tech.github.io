@@ -10277,3 +10277,39 @@ Romain, le 24 décembre à 10 h 20 : « je veux que tu commences le travail sur 
 **Ce qui est fait** (`jeu/village-unreal/`, lire son `LISEZ-MOI.md`) : toutes les plantes, les arbres et les pierres du dehors sont des modèles scannés (Poly Haven, libres de droits, même pour un jeu vendu) ; 19 022 pavés refaits un par un, bords arrondis ; terre, sous-bois et berge en vraies photos de sols mélangées ; cailloux posés un par un ; herbes entre les pavés ; la forêt et la rivière continuent dans la brume ; les 37 maisons, bougies et feux éteints, portes fermées. 34 millions de triangles, 210 000 plantes et cailloux.
 
 **Pas encore fait** : l'assemblage dans Unreal. Ici il n'y a pas d'Unreal ; Romain le lancera avec Claude Code sur son ordinateur, avec la notice `unreal/NOTICE.md`. Les scripts n'ont jamais tourné dans Unreal. Les images envoyées à Romain sont calculées ici (dit à chaque fois). La fluidité n'est pas mesurée. **La tablette ne pourra pas faire tourner cette version telle quelle** : ce sera un chantier d'allègement.
+
+### 18.56 Le village plus gai : lumière chaude, pierres serrées, toits ronds, arbres façon Pixar (Romain, 24 décembre, 14 h 18 à 14 h 33) — SES RETOURS SUR LES IMAGES DE MIDI ; REFAIT, IMAGES ENVOYÉES, SON AVIS PAS ENCORE CONNU ; RIEN DANS LE JEU
+
+**Ce qu'il a dit** (à la voix, sur les images du § 18.55) :
+- les murs : « de gros cailloux, un peu polygonal », « tu as laissé beaucoup de vide entre les cailloux » ; soit un joint au niveau des cailloux, soit des pierres bien serrées, « comme des pierres sèches » ;
+- **rien ne doit flotter** : devant la forge (« soit tu fais descendre la forge, soit tu fais monter le sol »), les colonnettes de la porte de l'église « posées dans le vide », les cailloux au pied des piquets ;
+- « très terne », « ce côté froid, un peu triste » : **des couleurs « un petit peu plus pétantes », un éclairage « plus chaleureux », « un rendu un peu plus gai », « sans changer la modélisation »** : c'est la lumière et le filtre de couleurs, on ne repeint pas les maisons ;
+- les toits de chaume « très polygonales » : des angles plus arrondis ;
+- les grandes roues : « un seul bois et entouré de métal » ;
+- **les arbres vrais « nous sortent du côté Pixar »** : des arbres plus Pixar. Cela remplace, pour les arbres, les sapins et les buissons, la règle « de vrais arbres » du § 18.55. L'herbe, les fougères, les fleurs, la terre et les cailloux restent réalistes.
+
+**Ce qui est fait :**
+- murs en pierres sèches qui se touchent toutes, dehors et dedans (`facades.empiler`, `facades.une_pierre`, `rustique.moellons`) ; chaume arrondi (`facades._chaume`) ; une seule roue pour tout le village (`roues.py`) ;
+- le sol remonté au ras de la forge (`plan.js`), un socle sous les colonnettes de l'église, chaque pierre de poteau enterrée ; `assise.py` pose les objets du dehors sur le vrai sol, `flotte.py` cherche dans tout le village ce qui ne touche rien ;
+- arbres, sapins et buissons façon dessin animé (`village-unreal/arbres.py` ; troncs et sapins du pack « Stylized Nature MegaKit » de Quaternius, licence CC0, utilisable dans un jeu vendu ; feuillages faits ici) ;
+- soleil un peu plus haut, ombres plus claires et moins bleues, couleurs plus vives : `photo_reglages.py`, `brume.py`, `oeil.py`, et la même chose dans `unreal/brumeval_unreal.py`.
+
+**À la voix ensuite, de 17 h 03 à 17 h 14 :**
+- **le lavoir** : « un point assez important » : plus grand, élaboré, avec tout l'équipement, matériaux rustiques, sur un sol plat (le sol rentrait dedans) ; l'eau jolie viendra après ;
+- **l'église** : revoir tous les vitraux, bien intégrés, de toutes les couleurs, « pour que l'entrée du soleil fasse une église un peu colorée » ;
+- **le clocher** : on doit pouvoir y monter ; **il y aura une scène là-haut**, donc la salle des cloches est agrandie ; il accepte qu'on change le modèle de l'église ;
+- **le pied de tout ce qui est posé au sol** : des petits rochers, des petites herbes, de la terre en relief, pour cacher la ligne ;
+- **aucune collision** : pas de plante dans un mur ; **pas de pavés par-dessus des pavés** ;
+- **le pont** : pierres serrées et irrégulières, ou de la terre entre elles ;
+- **des salissures naturelles, partout, pour « enlever cet aspect neuf »** : coulures sous les fenêtres et sous les poutres (sur le crépi) ; des pierres plus foncées que d'autres ; le bas des maisons plus foncé, sali par la pluie qui rebondit ; les pierres près des toits plus humides ; **tous les bois beaucoup plus foncés**, brun foncé et un peu vert au pied des poteaux, plus clair et plus sec en montant ; le bas des volets plus sale que le haut ; les pavés plus sombres près des murs, plus propres au milieu, jamais deux de la même couleur.
+
+**Ce qui est fait :**
+- `lavoir.py` : une terrasse de 14 m sur 7 au bord de la rivière (sol plat dans `plan.js`, `LAVOIR`), une galerie de charpente sur trois côtés, la source dans son mur, un petit bassin pour rincer qui coule dans le grand où on lave, le trop-plein qui retombe dans la rivière ; caisses de laveuses, battoirs, savons, planches, cuvier à cendre, chaudron, paniers, linge qui s'égoutte ;
+- `vitraux.py` : dix grandes baies en arc, chacune ses couleurs, chaque verre découpé et serti (le blé, la cloche, le pommier, le poisson, la lune…), et deux grandes roses ; une seule matière, « Vitrail peint », la couleur est dans les points ;
+- `clocher.py` : quatre volées d'escalier dans la tour, la chambre d'Anselme au milieu, et en haut une salle de charpente de 7,80 m de côté, ouverte sur tout le village : la Grosse Marie sur son cadre de poutres, une corde de chaque côté, deux petites cloches, un clou sur une planche près de la corde (**sans clé** : c'est l'enquête 3 qui la mettra). `monte.py` vérifie qu'un héros de 1,70 m monte jusqu'en haut ;
+- `pont.py` : parapets en pierres sèches, pavés tous différents, terre et mousse dans les joints ;
+- `salir.py` : toutes les salissures, dans la couleur des points (donc pareil dans Unreal) ;
+- `village-unreal/pieds.py` : terre relevée, petites pierres et herbes au pied d'environ 1 350 endroits ; les plantes poussées hors des murs ; les pavés enlevés sous les marches, le pont et le lavoir ; la cour cachée est toute en pavés ; seul le chemin de l'église a de vraies marches ;
+- le paquet pour Unreal est refait en entier (cinq fichiers, envoyés dans la conversation) : il remplace celui de midi. Les couleurs des vitraux au sol y sont faites avec des images projetées (Unreal ne colore pas le soleil à travers une vitre) : **à vérifier dans Unreal**.
+
+**Encore ouvert :** son avis sur ces images ; l'eau jolie du lavoir ; la scène du clocher (rien n'est décidé, seulement le lieu) ; le premier assemblage dans Unreal.

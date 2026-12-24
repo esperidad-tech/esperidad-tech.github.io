@@ -94,7 +94,9 @@ def empiler(r, x0, x1, z0, z1, pas, choix, libre):
             for q in range(j, j+h): G[q][i:i+w] = [True]*w
             L.append((x0+i*dx, x0+(i+w)*dx, z0+j*dz, z0+(j+h)*dz))
     return L
-def une_pierre(s, xa, xb, za, zb, y, c, e, o, onde=.02, rond=.36, joint=.003, simple=False, bout=None, mat=None):
+def au_milieu(libre, xa, xb, za, zb, x0, x1, z0, z1, e=.06):
+    xm, zm = (xa+xb)/2, (za+zb)/2; return xa > x0+e and xb < x1-e and za > z0+e and zb < z1-e and all(libre(x, z) for x, z in ((xa-e, za), (xa-e, zm), (xa-e, zb), (xb+e, za), (xb+e, zm), (xb+e, zb), (xm, za-e), (xm, zb+e)))
+def une_pierre(s, xa, xb, za, zb, y, c, e, o, onde=.02, rond=.36, joint=.003, simple=False, bout=None, mat=None, dedans=False):
     """une pierre qui remplit sa place : le bord ondule comme celui de sa voisine (donc le joint reste fin), les coins sont ronds, le dessus est bombé"""
     r = s.r; w, h = xb-xa, zb-za; k = min(w, h)*rond*r.uniform(.75, 1.2); k = min(k, w*.48, h*.48); P0 = []; cx, cz = (xa+xb)/2, (za+zb)/2; jw = joint*r.uniform(.6, 1.7); fin = not simple and min(w, h) > .125 and w*h > .026          # les petites pierres et celles de derrière : moins de facettes
     def cote(p, q):
@@ -107,11 +109,11 @@ def une_pierre(s, xa, xb, za, zb, y, c, e, o, onde=.02, rond=.36, joint=.003, si
         X = x+ns(x*3.1+o, z*3.1, 1)*onde*1.6+ns(x*8+o, z*8, 4)*onde*.6; Z = z+ns(x*3.1+o, z*3.1, 9)*onde*1.6+ns(x*8+o, z*8, 6)*onde*.6; d = math.hypot(x-cx, z-cz)+1e-6; X -= (x-cx)/d*jw; Z -= (z-cz)/d*jw
         if bout: Z = min(Z, bout(X))
         O.append((X, Z))
-    n = len(O); gx, gz = r.uniform(-.18, .18), r.uniform(-.22, .22); g = r.uniform(0, 50); an = [(e*.5, 1.0), (-e*.22, 1.0), (-e*.7, .94), (-e*.92, .74)] if fin else [(e*.5, 1.0), (-e*.5, .97), (-e*.9, .76)]; V_, F_, T_ = [], [], []
+    n = len(O); gx, gz = r.uniform(-.18, .18), r.uniform(-.22, .22); g = r.uniform(0, 50); an = [(e*.5, 1.0), (-e*.22, 1.0), (-e*.7, .94), (-e*.92, .74)] if fin else [(e*.5, 1.0), (-e*.5, .97), (-e*.9, .76)]; V_, F_, T_ = [], [], []; an = an[1:] if dedans else an          # au milieu du mur, le côté de la pierre ne se voit pas : on ne le garde pas
     for i, (dy, q) in enumerate(an):
-        for x, z in O: X, Z = cx+(x-cx)*q, cz+(z-cz)*q; V_.append((X, y+dy*(1 if i == 0 else 1+gx*(X-cx)/w+gz*(Z-cz)/h)-(ns(X*9+g, Z*9)*.006 if i > 1 else 0), Z))
+        for x, z in O: X, Z = cx+(x-cx)*q, cz+(z-cz)*q; V_.append((X, y+dy*(1 if i == 0 and not dedans else 1+gx*(X-cx)/w+gz*(Z-cz)/h)-(ns(X*9+g, Z*9)*.006 if i > (0 if dedans else 1) else 0), Z))
     d = tuple(v*.8 for v in c)
-    for i in range(len(an)-1): F_ += [[i*n+a, i*n+(a+1) % n, (i+1)*n+(a+1) % n, (i+1)*n+a] for a in range(n)]; T_ += [d if i == 0 else c]*n
+    for i in range(len(an)-1): F_ += [[i*n+a, i*n+(a+1) % n, (i+1)*n+(a+1) % n, (i+1)*n+a] for a in range(n)]; T_ += [d if i == 0 and not dedans else c]*n
     V_.append((cx, y-e*1.06, cz)); m = len(V_)-1; F_ += [[(len(an)-1)*n+a, (len(an)-1)*n+(a+1) % n, m] for a in range(n)]; T_ += [c]*n; s.ajoute(V_, F_, mat or P, T_, True)
 def moellons(s, x0, x1, z0, z1, trous=(), haut=None, k_=1.0, y=.0, noms='#pierres', simple=False):
     """un mur de pierres serrées, de toutes les tailles, joint fin (Romain, 24 décembre : « tu as laissé beaucoup de vide entre les cailloux ») ; trous = [(x0, x1, z0, z1)] ; haut(x) = le dessus du mur"""
@@ -122,7 +124,7 @@ def moellons(s, x0, x1, z0, z1, trous=(), haut=None, k_=1.0, y=.0, noms='#pierre
     with s.obj(noms):
         for xa, xb, za, zb in empiler(r, x0, x1, z0, z1, pas*g, choix, libre):
             c = C[r.choice(pal)]; q = r.uniform(.8, 1.1)*(r.uniform(.5, .74) if r.random() < .15 else 1); c = tuple(min(1, v*q) for v in c); zc = (za+zb)/2; bas = max(0, 1-(zc-z0)/.8)*(z0 < .8); c = mel(c, '#66704a', min(.6, mo*bas*r.uniform(0, 1.0))) if mo and bas else c
-            une_pierre(s, xa, xb, za, zb, y, c, re*r.uniform(.45, .95)*(.6+.4*min(1, (zb-za)/.18)), o, onde, rond, .0028, simple, haut)
+            une_pierre(s, xa, xb, za, zb, y, c, re*r.uniform(.45, .95)*(.6+.4*min(1, (zb-za)/.18)), o, onde, rond, .0028, simple or zc > 2.5, haut, None, au_milieu(libre, xa, xb, za, zb, x0, x1, z0, z1))
 def coin(s, x, y, z0, z1, qx, qy, haut=1.0):
     """les grosses pierres d'angle, posées une fois en long, une fois en large"""
     r = s.r; pal = PIERRES[s.sty['pierre']]; z = z0; k = r.random() < .5
@@ -143,9 +145,9 @@ def _pierres_pignon(s, L, z1, pente, plein=.82, trous=()):
 # ------------------------------------------------------------------ le torchis : bosselé, coulé, usé, par endroits tombé
 def crepi(s, L, z0, z1, trous=(), haut=None, y=0, noms='#torchis'):
     S = s.sty; c = C[ENDUIT[S['enduit']]]; r = s.r; o = r.uniform(0, 90); p = .3; tr = [(t[0]-t[2]/2-.03, t[0]+t[2]/2+.03, t[1]-.03, t[1]+t[3]+.03) for t in trous]
-    def axe(a, b, arr, fin_=()):
-        X = [a+(b-a)*i/max(1, round((b-a)/p)) for i in range(max(1, round((b-a)/p))+1)]; X = [x for x in X if all(abs(x-q) > .11 or x in (a, b) for q in arr)]+[q for q in arr if a+.02 < q < b-.02]; X += [q for q in fin_ if a+.05 < q < b-.05 and all(abs(q-x) > .055 for x in X)] if fin_ else []; return sorted(X)
-    X, Z = axe(-L/2+.02, L/2-.02, sorted({round(q, 3) for t in tr for q in t[:2]}), [t[0]-.08+(t[1]-t[0]+.16)*i/9 for t in tr if t[2] > .4 for i in range(10)]), axe(z0, z1, sorted({round(q, 3) for t in tr for q in t[2:]}), [t[2]-q for t in tr if t[2] > .4 for q in (.07, .16, .28, .43, .62, .85)]+[z1-.07, z1-.17, z0+.1, z0+.22])          # plus fin sous les fenêtres et sous les poutres, pour les coulures
+    def axe(a, b, arr, fin_=(), p=p):
+        X = [a+(b-a)*i/max(1, round((b-a)/p)) for i in range(max(1, round((b-a)/p))+1)]; X = [x for x in X if all(abs(x-q) > .36*p or x in (a, b) for q in arr)]+[q for q in arr if a+.02 < q < b-.02]; X += [q for q in fin_ if a+.05 < q < b-.05 and all(abs(q-x) > .055 for x in X)] if fin_ else []; return sorted(X)
+    X, Z = axe(-L/2+.02, L/2-.02, sorted({round(q, 3) for t in tr for q in t[:2]}), [t[0]-.08+(t[1]-t[0]+.16)*i/9 for t in tr if t[2] > .4 for i in range(10)], .15), axe(z0, z1, sorted({round(q, 3) for t in tr for q in t[2:]}), [t[2]-q for t in tr if t[2] > .4 for q in (.07, .16, .28, .43, .62, .85)]+[z1-.07, z1-.17, z0+.1, z0+.22])          # plus fin sous les fenêtres et sous les poutres, pour les coulures
     if haut: X = sorted(set(X) | {0.0})
     nx, nz = len(X), len(Z); G = {}; vs, tn, fs, tf = [], [], [], []
     trou_ = [(r.uniform(-L/2+.5, L/2-.5), z0+(z1-z0)*r.uniform(.12, .6), r.uniform(.22, .4)) for _ in range(int(L*(z1-z0)/16+r.random()))]; trou_ = [q for q in trou_ if all(q[0]+q[2] < t[0]-.15 or q[0]-q[2] > t[1]+.15 or q[1]+q[2] < t[2]-.15 or q[1]-q[2] > t[3]+.15 for t in tr) and (not haut or haut(q[0]) > q[1]+q[2]+.3)]

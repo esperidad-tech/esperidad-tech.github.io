@@ -15,7 +15,8 @@ Tout est fabriqué par des scripts Python avec Blender 5.3 (module `bpy`), à pa
 ## Pour refaire
 Copier d'abord tout ce dossier dans `/home/claude/village3d/` (les scripts utilisent ce chemin) et y créer un dossier `sortie/`.
 `pip install bpy==5.3.1 shapely numpy scipy scikit-image pillow` puis `python3 build.py` (village, une dizaine de minutes), `python3 maisons.py` (les 37 maisons, environ une demi-heure ; ou `python3 maisons.py taverne forge`), `python3 souterrain.py` (donjon, 20 s), `python3 animaux.py`.
-Contrôles : `controle.py` (objets qui se traversent, faces superposées), `marcher.py` et `marcher_donjon.py` (un héros de 1,76 m essaie portes, escaliers, couloirs).
+**La mémoire est juste** (8 Go) : `build.py` monte à 6 Go ; ne rien lancer à côté.
+Contrôles : `flotte.py` (rien ne flotte), `monte.py` (le clocher), `controle.py` (objets qui se traversent, faces superposées), `marcher.py` et `marcher_donjon.py` (un héros de 1,76 m essaie portes, escaliers, couloirs).
 Images : `rendre.py 1280 720 24 "Heros place"…`, `vues.py plan|oeil …` (intérieurs), `vues_donjon.py plan|oeil …`.
 
 ## Qui fait quoi
@@ -25,6 +26,13 @@ Images : `rendre.py 1280 720 24 "Heros place"…`, `vues.py plan|oeil …` (int�
 | `formes.py` | les formes de base : bois irrégulier, pierres, colombages, fenêtres, portes, toits, matières |
 | `batiments.py` | chaque bâtiment (murs creux, étage, escalier, cheminée) |
 | `facades.py` | **le dehors fait à la main** : une recette par maison (pierres, torchis, poutres, volets, porte, toit, cheminée) |
+| `roues.py` | la roue du village : un seul bois, un cercle de fer |
+| `vitraux.py` | les grandes baies et les roses de l'église, verre par verre (matière « Vitrail peint », la couleur est dans les points) |
+| `clocher.py`, `monte.py` | les escaliers de la tour, la salle des cloches, la flèche ; le contrôle : un héros de 1,70 m monte jusqu'en haut |
+| `lavoir.py` | le lavoir (sa place et son sol plat : `LAVOIR` dans `plan.js`) |
+| `pont.py` | le pont |
+| `salir.py` | **les salissures** (Romain, 24 décembre) : pluie, coulures, humidité, bois foncé et verdi au pied, volets, suie ; appelé par `Forme.objet` quand `F.sale` est posé |
+| `assise.py`, `flotte.py` | poser sur le vrai sol ce qui est contre les maisons ; chercher ce qui flotte encore |
 | `devantures.py` | les enseignes sculptées, auvents, étals, lucarnes, le perron de la mairie |
 | `autour.py`, `objets4.py` | ce qui est posé autour des maisons |
 | `rustique.py`, `objets3.py` | la palette de terre des intérieurs, les murs, les objets d'époque |
