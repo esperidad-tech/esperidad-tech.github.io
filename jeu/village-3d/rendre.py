@@ -1,6 +1,24 @@
 import bpy, sys, math, numpy as np
 from PIL import Image
 a = sys.argv[1:]; W, H, S = int(a[0]), int(a[1]), int(a[2]); bpy.ops.wm.open_mainfile(filepath='/home/claude/village3d/sortie/Brumeval village.blend'); sc = bpy.context.scene; r = sc.render
+
+if len(a) > 4:          # une vue à la fois, chacune dans son propre programme : la mémoire est petite
+    import subprocess
+    for n in a[3:]: print((subprocess.run([sys.executable, __file__, *a[:3], n], capture_output=True, text=True).stdout.strip().splitlines() or ['?'])[-1], flush=True)
+    sys.exit()
+def alleger(c):          # on n'emporte que ce que la caméra peut voir, et ce qui peut y faire de l'ombre
+    from mathutils import Vector
+    if c.name.startswith('Vue'): vus = None
+    p = c.matrix_world.translation; f = -(c.matrix_world.to_3x3().col[2]); ang = math.atan(18/c.data.lens)+.2; n = 0
+    for o in list(bpy.data.objects):
+        if o.type != 'MESH': continue
+        bb = [o.matrix_world @ Vector(v) for v in o.bound_box]; m = sum(bb, Vector())/8; ra = max((v-m).length for v in bb); d = m-p; L = d.length
+        if L-ra < 22: continue
+        if (ang+math.asin(min(1, ra/L))) < d.angle(f) or (L-ra > 75 and ra < 1.2 and not c.name.startswith('Vue')): bpy.data.objects.remove(o); n += 1
+    for me in list(bpy.data.meshes):
+        if not me.users: bpy.data.meshes.remove(me)
+    print('enlevés', n, 'restent', len(bpy.data.objects))
+bpy.context.view_layer.update(); alleger(bpy.data.objects[a[3]])
 r.engine = 'CYCLES'; sc.cycles.samples = S; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 4; sc.cycles.diffuse_bounces = 2; r.resolution_x, r.resolution_y = W, H; r.threads_mode = 'AUTO'
 sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = .1; m = bpy.data.objects['Bonhomme repere 1,70 m']
 vl = sc.view_layers[0]
@@ -14,7 +32,7 @@ for n in a[3:]:
     if hs: m.location = hs[:3]; m.rotation_euler.z = hs[3]
     sc.view_settings.exposure = 1.0 if n.startswith('Dedans') and 'forge' not in n else .15
     f = '/home/claude/village3d/sortie/'+n.replace(' ', '-')+'.png'; r.filepath = f; bpy.ops.render.render(write_still=True); A = lis(f)
-    if n.startswith(('Dedans', 'Ferme', 'Foret', 'Puits', 'Crypte', 'Exterieur')): print(n, 'ok', flush=True); continue
+    if not n.startswith(('Vue', 'Depuis')): print(n, 'ok', flush=True); continue
     vl.material_override = bm; bg.inputs[0].default_value = (1, 1, 1, 1); bg.inputs[1].default_value = 1; sc.cycles.samples = 6; sc.view_settings.exposure = 0; r.filepath = '/tmp/masque.png'; bpy.ops.render.render(write_still=True); M = lis('/tmp/masque.png')[..., :1]
     vl.material_override = None; bg.inputs[0].default_value = ciel; bg.inputs[1].default_value = force; sc.cycles.samples = S; 
     haut = np.linspace(0, 1, A.shape[0])[:, None, None]; ciel_ = np.array([.66, .79, .87])*(1-haut)+np.array([.90, .92, .90])*haut if not n.startswith('Vue') else np.array([.87, .91, .90])

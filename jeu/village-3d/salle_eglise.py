@@ -16,7 +16,7 @@ def banc_eglise(I, k=0, l=2.95, cote=1):
     nom, dess, c = SG[k % 16]; b = ('#8a5f3a', '#7a4f30', '#9a6d42', '#6f4a2e')[k % 4]; h = .92+.05*(k % 3); I.bloc((0, -.04, .45), (l, .4, .05), B, .018, ton=nu(I, b)); I.poutre((-l/2+.03, .15, .74), (l/2-.03, .15, .74), .035, .2 if k % 2 else .13, B, .014, ton=nu(I, b)); None if k % 2 else I.poutre((-l/2+.03, .15, .58), (l/2-.03, .15, .58), .03, .06, B, .012, ton=nu(I, b)); I.poutre((-l/2+.03, .17, h-.03), (l/2-.03, .17, h-.03), .07, .06, B, .02, ton=nu(I, b)); I.bloc((0, .27, .68), (l-.06, .16, .025), B, .008, (.15, 0, 0), ton=nu(I, b))
     for s in (-1, 1):
         x = s*l/2; q = [(-.27, 0), (.24, 0), (.24, h-.1), (.2, h+.02), (.12, h+.05), (.04, h-.02), (.02, .68), (-.06, .6), (-.26, .56), (-.29, .48)]; n = len(q); I.ajoute([(x-.03, y, z) for y, z in q]+[(x+.03, y, z) for y, z in q], [list(range(n)) if False else list(range(n))[::-1], [n+i for i in range(n)]]+[[i, (i+1) % n, n+(i+1) % n, n+i] for i in range(n)], B, nu(I, c if s == cote else b))
-    s = cote; M = T((s*(l/2+.031), -.02, .3)) @ R(s*math.pi/2, 4, 'Z'); V_.pose_dessin(I, D.rond(0, 0, .15, ('#5a3f2a', CREE)[k % 2] if False else mel(c, 'noir', .28), 20)+D.trait([(math.cos(a)*.15, math.sin(a)*.15) for a in [i/24*tau for i in range(25)]], .012, ORE, 1)+D.tr(dess, 0, 0, 0, 1.25), -.004, M)
+    s = cote; M = T((s*(l/2+.031), -.02, .3)) @ R(s*math.pi/2, 4, 'Z'); V_.pose_dessin(I, D.rond(0, 0, .15, mel(b, 'noir', .45), 20)+D.trait([(math.cos(a)*.15, math.sin(a)*.15) for a in [i/24*tau for i in range(25)]], .012, '#a98a62', 1)+D.tr(dess, 0, 0, 0, 1.25), -.004, M)
     if k % 3 == 0: pose(I, O.coussin, u(I, l*.3), -.04, .48, .42, .34, .08, (BOR, VERTE, BLEUE)[(k//3) % 3])
     if k % 4 == 1: pose(I, O.livre_couche, u(I, l*.3), .27, .695)
 SG = None
@@ -76,8 +76,14 @@ def voute(S, lx, ly, H, w=10, rise=4.5):
 def fermer(S, lx, ly, prof, H):
     """les deux bouts de la nef, au-dessus des murs"""
     I = S.I
-    for s in (-1, 1):
-        with I.obj('#pignons'): V = [(x, s*(ly/2-.005), z) for x, z in prof]; I.ajoute(V, [list(range(6)), list(range(6))[::-1]], EN, C['#c9bda6'])
+    haut = lambda x: next((z0+(z1-z0)*(x-x0)/(x1-x0) for (x0, z0), (x1, z1) in zip(prof[1:], prof[2:-1]) if x0-1e-6 <= x <= x1+1e-6), H)
+    with I.obj('#pignons'):
+        for s in (-1, 1):
+            x = -lx/2
+            while x < lx/2-.02:
+                w = min(I.r.uniform(.18, .34), lx/2-x); m = x+w/2; h = min(haut(x+.005), haut(x+w-.005))+.12; I.bloc((m, s*(ly/2+.03+I.r.uniform(0, .012)), (H-.06+h)/2), (w-.008, .05, h-H+.06), B, .008, ton=nu(I, '#6a563f', .8, 1.12)); x += w
+            I.bloc((0, s*(ly/2-.02), H-.02), (lx, .1, .16), B, .03, ton=nu(I, '#5a4030'))
+        I.bloc((0, -ly/2-.42, -.06), (2.25, 1.15, .12), P, .02, ton=nu(I, '#a59a88', .85, .95))          # le seuil entre la tour et la nef
     return
 def rose_murale(I, r=.95):
     """la rose de verre du chœur, allumée par le couchant"""

@@ -201,7 +201,7 @@ def escalier_vide(S, U=None): return None
 # ------------------------------------------------------------------ les gros meubles, jamais deux pareils
 def rideau_u(I, l=.9, h=1.1, cols=('creme', 'rouge_')):
     if I.terre: import rustique as RU; return RU.rideau_r(I, l, h, cols)
-    q = O.unique(I, 'rideau', motif=('carreaux', 'rayures', 'pois', 'ourlet', 'fleurs', 'zigzag', 'uni'), tenue=('embrasse', 'droit', 'croise', 'noue'), bandeau=(0, 1), larg=(.24, .28, .32), tringle=('miel', 'fer', 'sombre', 'rouge')); c, c2 = cols[0], cols[1]; m = q['motif']; N, M_ = 24, 24
+    q = O.unique(I, 'rideau', motif=('ourlet', 'uni', 'rayures') if I.terre else ('carreaux', 'rayures', 'pois', 'ourlet', 'fleurs', 'zigzag', 'uni'), tenue=('embrasse', 'droit', 'croise', 'noue'), bandeau=(0, 1), larg=(.24, .28, .32), tringle=('miel', 'fer', 'sombre', 'rouge')); c, c2 = cols[0], cols[1]; m = q['motif']; N, M_ = 24, 24
     I.tube([(-l/2-.1, -.0, 0), (l/2+.1, 0, 0)], .0115, ME if q['tringle'] == 'fer' else B, nu(I, q['tringle']), 8); [I.boule((s*(l/2+.12), 0, 0), .024, B, 1, ton=nu(I, c2)) for s in (-1, 1)]
     def col(a, b):
         i, j = int(a*N), int(b*M_); k = b > .93 or {'carreaux':(i % 6 < 2) != (j % 6 < 2) and (i % 6 < 2 or j % 6 < 2), 'rayures':i % 5 == 1, 'pois':i % 5 == 2 and j % 4 == 1, 'ourlet':b > .82, 'fleurs':(i % 6 == 3 and j % 5 == 2) or (i % 6 in (2, 4) and j % 5 == 2) or (i % 6 == 3 and j % 5 in (1, 3)), 'zigzag':(j+abs(i % 6-3)) % 7 == 0, 'uni':False}[m]; return C[c2] if k else C[c]
@@ -246,7 +246,7 @@ def cheminee_u(I, l=1.75, h=2.88, p=.74, enduit='#e6dac4', manteau='brun', pal=(
     if cuisine: I.tube([(l/2-ja-.03, -.12, .95), (.05, -.3, .98), (.02, -.32, .9)], .014, ME, nu(I, 'noir'), 7, 2); pose(I, O.marmite, .02, -.36, .9, .14, True, soupe)
 def lit_u(I, l=1.1, L=1.95, cols=('marine', 'creme', 'rouge_'), animal=None):
     """le lit ; la tête vers +y"""
-    q = O.unique(I, 'lit', tete=('coeur', 'barreaux', 'arrondi', 'planches', 'branches', 'creneaux', 'vague'), pied=('boule', 'carre', 'tourne', 'rond'), couv=('patch', 'rayures', 'carreaux', 'etoiles', 'uni', 'tricot'), bois=O.BOISES); b = q['bois']; X, Y = l/2, L/2; ht = I.r.uniform(.95, 1.15)
+    q = O.unique(I, 'lit', tete=('coeur', 'barreaux', 'arrondi', 'planches', 'branches', 'creneaux', 'vague'), pied=('boule', 'carre', 'tourne', 'rond'), couv=('patch', 'rayures', 'uni', 'tricot') if I.terre else ('patch', 'rayures', 'carreaux', 'etoiles', 'uni', 'tricot'), bois=O.BOISES); b = q['bois']; X, Y = l/2, L/2; ht = I.r.uniform(.95, 1.15)
     for a in (-1, 1):
         for s, h in ((-1, .62), (1, ht)): (I.rond((a*X, s*Y, .001), (a*X, s*Y, h), .04, .036, 10, B, ton=nu(I, b)) if q['pied'] != 'carre' else I.poutre((a*X, s*Y, .001), (a*X, s*Y, h), .075, .075, B, .018, ton=nu(I, b))); I.boule((a*X, s*Y, h+.02), .055 if q['pied'] == 'boule' else .042, B, 2, ton=nu(I, b))
         I.bloc((a*X, 0, .32), (.05, L-.06, .2), B, .018, ton=nu(I, b))
@@ -315,7 +315,7 @@ def evier_u(I, l=1.1, p=.56, h=.84):
     with I.dans(T((l*.28, -p+.0, h+.022))): O.torchon(I, .28, .36, .06, 'creme', q['linge'])
 def fauteuil_u(I, c='rouge_', c2='creme'):
     if I.terre: import rustique as RU; return RU.siege_u(I, c)
-    q = O.unique(I, 'fauteuil', dos=('rond', 'oreilles', 'bas', 'haut', 'coeur'), tissu=('uni', 'carreaux', 'rayures', 'boutons'), pied=('boule', 'bois', 'bascule')); k = mel(c, 'creme', .1); hd = {'rond':.7, 'oreilles':.86, 'bas':.5, 'haut':.95, 'coeur':.75}[q['dos']]; z0 = .06 if q['pied'] == 'bascule' else 0
+    q = O.unique(I, 'fauteuil', dos=('rond', 'oreilles', 'bas', 'haut', 'coeur'), tissu=('uni', 'boutons') if I.terre else ('uni', 'carreaux', 'rayures', 'boutons'), pied=('boule', 'bois', 'bascule')); k = mel(c, 'creme', .1); hd = {'rond':.7, 'oreilles':.86, 'bas':.5, 'haut':.95, 'coeur':.75}[q['dos']]; z0 = .06 if q['pied'] == 'bascule' else 0
     if q['pied'] == 'bascule': [I.tube([(s*.27, -.42, .1), (s*.27, -.15, .025), (s*.27, .2, .03), (s*.27, .46, .13)], .024, B, nu(I, 'chene'), 8, 3) for s in (-1, 1)]; [I.rond((s*.27, y, .03), (s*.27, y, .2), .02, .02, 8, B, ton=nu(I, 'chene')) for s in (-1, 1) for y in (-.22, .22)]
     else: [I.boule((a*.27, b*.26, .06), (.036, .036, .07), B, 2, ton=nu(I, 'chene')) for a in (-1, 1) for b in (-1, 1)]
     I.bloc((0, 0, .27+z0), (.68, .66, .2), TI, .08, ton=nu(I, k)); n, m = 16, 14; w = lambda b: .72-.2*b**2.2*(q['dos'] != 'oreilles'); top = lambda a: {'coeur':.1*abs(math.sin(a*tau)), 'rond':.14*math.sin(a*math.pi)}.get(q['dos'], .05*math.sin(a*math.pi)); f = lambda a, b, s: Vector(((a-.5)*w(b), .2+.05*b+(-.05*math.sin(a*math.pi)*math.sin(b*math.pi) if s < 0 else .13+.04*math.sin(a*math.pi))-(.22*max(0, abs(a-.5)*2-.72)*(b > .35)*2.2 if q['dos'] == 'oreilles' else 0), .32+z0+b*(hd+top(a))))

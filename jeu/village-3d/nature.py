@@ -230,16 +230,31 @@ def ruches(F): F.bloc((0, 0, .42), (2.3, .55, .06), 'Bois clair', .015); [F.pout
 def table_dehors(F): [F.bloc((0, -.3+i*.2, .75), (1.9+F.j(.03), .19, .06), 'Bois clair', .02, ton=F.ton(.65, .95)) for i in range(4)]; [F.bloc((x, 0, .35), (.12, .7, .72), 'Bois', .02) for x in (-.7, .7)]; _banc(F, 0, -.85, 0, 1.8); _banc(F, 0, .85, 0, 1.8); F.tour([(.05, 0), (.09, .1), (.05, .2), (.06, .24)], 9, 'Tuile', (.3, .05, .782)); [F.tour([(.05, 0), (.058, .12)], 8, 'Bois clair', (x, y, .782)) for x, y in ((-.5, .15), (.05, -.2), (-.2, .1))]; F.tour([(.1, 0), (.16, .1), (.14, .1), (.08, .03)], 11, 'Ble', (-.05, .12, .782)) if False else None
 def abreuvoir(F): F.rond((-.95, 0, .35), (.95, 0, .35), .3, n=10, mat='Bois clair', ton=.7); F.bloc((0, 0, .57), (1.7, .4, .1), 'Eau', .01); [F.bloc((s*.7, 0, .06), (.16, .75, .2), 'Bois', .02) for s in (-1, 1)]
 def meule_foin(F): F.tour([(1.05, -.05), (1.2, .5), (1.05, 1.2), (.6, 1.9), (.12, 2.35)], 16, 'Ble', ton=[F.ton(.78, 1.05) for _ in range(66)], etoile=.05); F.poutre((0, 0, 2.2), (.03, 0, 2.8), .07, .07); [F.boule((math.cos(a)*1.2, math.sin(a)*1.2, .06), (.3, .24, .08), 'Ble', 1, .3, ton=F.ton(.8, 1), lisse=False) for a in (.4, 1.9, 3.1, 4.6, 5.6)]; F.poutre((1.05, -.6, 0), (.75, -.35, 1.6), .04, .04, 'Bois clair')
-def bac_fleurs(F): F.bloc((0, 0, .24), (1.15, .46, .46), 'Bois clair', .03, ton=.75); [F.bloc((x, 0, .24), (.07, .5, .5), 'Bois', .015) for x in (-.42, .42)]; F.bloc((0, 0, .475), (1.05, .36, .02), 'Terre', .004, ton=.7); [F.boule((-.42+i*.17, F.j(.08), .56), (.12, .11, .09), 'Feuillage', 1, .2, ton=F.ton(.85, 1.2), lisse=False) for i in range(6)]; [F.boule((-.5+i*.072, F.j(.15), .65+F.j(.05)), (.035, .035, .03), ('Volet rouge', 'Lavande', 'Ble', 'Tissu')[i % 4], 1, ton=1.2) for i in range(15)]
-def banc_rue(F): _banc(F, 0, 0, 0, 1.6); F.bloc((0, .17, .82), (1.55, .06, .2), 'Bois clair', .015, (-.12, 0, 0)); [F.poutre((x, .15, .4), (x, .19, .92), .07, .07) for x in (-.6, .6)]
+def bac_fleurs(F):
+    """un demi-tonneau plein de terre, du thym, de la sauge, quelques fleurs des champs"""
+    import objets as O, objets2 as O2; r = F.r; O2.tonneau_ouvert(F, .36, .42, (.12, .08, .05), 'gris'); c = r.choice(('#75804f', '#83896a', '#6b7a48')); fl = r.choice(('#cbbfa0', '#a593a5', '#b98a5a'))
+    for i in range(90): a = r.uniform(0, math.tau); q = math.sqrt(r.random())*.3; b = r.uniform(0, math.tau); O.feuille(F, (math.cos(a)*q, math.sin(a)*q, .4+r.uniform(-.02, .14)), (math.cos(b)*.7+math.cos(a)*.4, math.sin(b)*.7+math.sin(a)*.4, r.uniform(.3, 1.1)), r.uniform(.12, .22), r.uniform(.04, .08), O.nu(F, c, .72, 1.2))
+    for i in range(14): a = r.uniform(0, math.tau); q = math.sqrt(r.random())*.3; p = (math.cos(a)*q*1.1, math.sin(a)*q*1.1, r.uniform(.58, .78)); F.tube([(p[0]*.9, p[1]*.9, .4), p], .005, 'Mat', O.nu(F, c), 4); O.fleur(F, p, .035, O.nu(F, fl), 6)
+def banc_rue(F):
+    """un tronc fendu en deux sur deux billots"""
+    import objets as O
+    F.bloc((0, 0, .47), (1.7, .38, .11), 'Bois peint', .04, (0, F.j(.012), 0), ton=O.nu(F, '#8f7354')); [F.tour([(.16, 0), (.14, .2), (.15, .42)], 10, 'Bois peint', (s*.55, 0, 0), ton=O.nu(F, '#6b5642')) for s in (-1, 1)]
 def carre_herbes(F): [F.bloc((0, s*.62, .1), (1.5, .06, .28), 'Bois clair', .012, ton=F.ton(.6, .9)) for s in (-1, 1)]; [F.bloc((s*.76, 0, .1), (.06, 1.3, .28), 'Bois clair', .012, ton=F.ton(.6, .9)) for s in (-1, 1)]; F.bloc((0, 0, .1), (1.46, 1.18, .2), 'Terre', .02, ton=.8); [_herbe_h(F, -.5+i*.33, -.4+j*.4) for i in range(4) for j in range(3)]
 def _herbe_h(F, x, y):
     with F.dans(T((0, 0, .19))): _herbe(F, x, y)
 def pierres_tas(F): [F.bloc((F.j(.5), F.j(.4), .12+.16*(i//5)), (F.r.uniform(.25, .45), F.r.uniform(.22, .35), F.r.uniform(.2, .3)), 'Pierre', .06, (F.j(.3), F.j(.3), F.r.uniform(0, 3)), ton=F.ton(.78, 1.12)) for i in range(11)]
 def poulies(F): pass
 def eau_pluie(F): _tonneau(F, 0, 0, 0, .42, 1.05); F.tour([(.33, 0), (.33, .015)], 10, 'Eau', (0, 0, 1.0)); F.tour([(.1, 0), (.14, .22)], 9, 'Bois clair', (.62, .1, 0))
-def tonnelle(F): [F.poutre((a*1.1, b*.6, -.4), (a*1.1, b*.6, 2.15), .11, .11) for a in (-1, 1) for b in (-1, 1)]; [F.poutre((-1.3, y, 2.2), (1.3, y, 2.2), .09, .09) for y in (-.6, .6)]; [F.poutre((-1.2+i*.4, -.8, 2.27), (-1.2+i*.4, .8, 2.27), .06, .06, 'Bois clair') for i in range(7)]; [F.boule((F.j(1.2), F.j(.7), 2.38), (.24, .2, .1), 'Feuillage', 1, .25, ton=F.ton(.75, 1.15), lisse=False) for _ in range(20)]; [F.boule((a*1.1+F.j(.08), b*.6+F.j(.08), z), (.13, .12, .13), 'Feuillage', 1, .25, ton=F.ton(.75, 1.1), lisse=False) for a, b in ((-1, 1), (1, 1), (1, -1)) for z in (.3, .6, .9, 1.2, 1.5, 1.8)]; [[F.boule((x+F.j(.04), y+F.j(.04), 2.14-k*.05), .03, 'Lavande', 1, ton=.75) for k in range(5) for _ in (0, 1)] for x, y in ((-.7, -.2), (0, .3), (.6, -.1), (.2, -.5))]; _banc(F, 0, .35, 0, 1.6)
-COURS = {'Bois couvert':(bois_couvert, 1.35), 'Poulailler':(poulailler, 1.7), 'Clapier':(clapier, 1.0), 'Ruches':(ruches, 1.3), 'Table dehors':(table_dehors, 1.45), 'Abreuvoir':(abreuvoir, 1.1), 'Meule de foin':(meule_foin, 1.6), 'Bac a fleurs':(bac_fleurs, .7), 'Banc de rue':(banc_rue, .9), 'Carre d herbes':(carre_herbes, 1.1), 'Tas de pierres':(pierres_tas, .8), 'Eau de pluie':(eau_pluie, .7), 'Tonnelle':(tonnelle, 1.5)}
+def tonnelle(F):
+    """une treille : quatre perches tordues, des lattes, une vieille vigne"""
+    import objets as O; from facades import pan
+    r = F.r; [pan(F, (a*1.1, b*.6, -.4), (a*1.1+F.j(.05), b*.6+F.j(.05), 2.2), .11, .11, 'gris') for a in (-1, 1) for b in (-1, 1)]; [pan(F, (-1.35, y, 2.2), (1.35, y, 2.2), .09, .09, 'gris') for y in (-.6, .6)]; [pan(F, (-1.2+i*.4, -.8, 2.28), (-1.2+i*.4+F.j(.04), .8, 2.28), .05, .05, 'miel') for i in range(7)]
+    for a, b in ((-1, 1), (1, 1), (1, -1)): F.tube([(a*1.1, b*.6-.1, -.1), (a*1.16, b*.6-.08, .8), (a*1.02, b*.6-.1, 1.6), (a*.9, b*.45, 2.3), (a*.2, 0, 2.36)], [.04, .034, .028, .02, .01], 'Bois peint', O.nu(F, '#6b5642'), 6, 2)
+    for i in range(330): x, y, z = (r.uniform(-1.3, 1.3), r.uniform(-.8, .8), 2.33+r.uniform(-.12, .1)) if i % 3 else (r.choice((-1, 1))*1.1+F.j(.16), .6+F.j(.16), r.uniform(.4, 2.2)); a = r.uniform(0, math.tau); O.feuille(F, (x, y, z), (math.cos(a), math.sin(a), r.uniform(-.7, .3)), r.uniform(.11, .18), r.uniform(.08, .13), O.nu(F, '#6f7f4a', .72, 1.2))
+    for x, y in ((-.7, -.2), (0, .3), (.6, -.1), (.2, -.5)): [F.boule((x+F.j(.05), y+F.j(.05), 2.2-k*.03), .028, 'Mat', 1, ton=O.nu(F, '#5f4a63')) for k in range(9)]
+    with F.dans(T((0, .35, 0))): banc_rue(F)
+def meule_dehors(F): __import__('autour')._meulon(F)
+COURS = {'Bois couvert':(bois_couvert, 1.35), 'Poulailler':(poulailler, 1.7), 'Clapier':(clapier, 1.0), 'Ruches':(ruches, 1.3), 'Table dehors':(table_dehors, 1.45), 'Abreuvoir':(abreuvoir, 1.1), 'Meule de foin':(meule_dehors, 1.6), 'Bac a fleurs':(bac_fleurs, .7), 'Banc de rue':(banc_rue, .9), 'Carre d herbes':(carre_herbes, 1.1), 'Tas de pierres':(pierres_tas, .8), 'Eau de pluie':(eau_pluie, .7), 'Tonnelle':(tonnelle, 1.5)}
 GOUTS = dict(ferme=('Poulailler', 'Meule de foin', 'Abreuvoir', 'Clapier', 'Bois couvert'), grange=('Meule de foin', 'Meule de foin', 'Meule de foin'), ecurie=('Abreuvoir', 'Meule de foin', 'Eau de pluie'), taverne=('Table dehors', 'Table dehors', 'Tonnelle', 'Bois couvert', 'Table dehors'), herboristerie=('Carre d herbes', 'Carre d herbes', 'Carre d herbes', 'Bac a fleurs', 'Ruches'), m5=('Ruches', 'Ruches', 'Carre d herbes', 'Bac a fleurs'), odette=('Bac a fleurs', 'Carre d herbes', 'Banc de rue'), forge=('Bois couvert', 'Eau de pluie', 'Tas de pierres'), eglise=('Bac a fleurs', 'Banc de rue', 'Bac a fleurs', 'Banc de rue'), mairie=('Bac a fleurs', 'Bac a fleurs', 'Banc de rue', 'Bac a fleurs'), basile=('Carre d herbes', 'Poulailler', 'Eau de pluie', 'Clapier'))
 def cours(P, piece, pose, une, libre, r):
     n = 0
@@ -252,27 +267,37 @@ def cours(P, piece, pose, une, libre, r):
 def place_lanternes(P, PL, piece, pose, une, h, libre, POSES, C):
     """huit mâts, des guirlandes de lampions au-dessus de la place, des étals, des bancs, des bacs à fleurs"""
     def mat(F): F.bloc((0, 0, .15), (.62, .62, .5), 'Pierre', .07); F.poutre((0, 0, .2), (0, 0, 4.7), .17, .17); F.boule((0, 0, 4.78), .13, 'Volet rouge', 1); F.tour([(.42, .4), (.5, .72), (.45, .72)], 9, 'Bois clair', ton=.75) if False else None
-    piece('Mat de la place', mat); M = []; [piece('Cour - '+k, f, 560+i) for i, (k, (f, _)) in enumerate(COURS.items())]
-    for i in range(8): a = i/8*math.tau+.39; x, y = 0+math.cos(a)*11.2, 2+math.sin(a)*9.2; k = libre(x, y, .5, False, 200) or (x, y); pose('Mat de la place', k[0], k[1], a); M.append((k[0], k[1], h(*k)+4.6))
-    F = Forme('Guirlandes de lampions')
-    for i, j, fl in [(i, (i+1) % 8, .55) for i in range(8)]+[(0, 4, 1.1), (2, 6, .95), (1, 5, 1.25), (3, 7, 1.4)]:
-        a, b = Vector(M[i]), Vector(M[j]); n = max(5, round((b-a).length/1.15)); p = [a.lerp(b, k/n)-Vector((0, 0, fl*4*(k/n)*(1-k/n))) for k in range(n+1)]; [F.poutre(p[k], p[k+1], .016, .016, 'Tissu', .001, ton=.7) for k in range(n)]
-        for k in range(1, n): F.tour([(.05, 0), (.13, .07), (.14, .15), (.11, .23), (.045, .28)], 9, ('Volet rouge', 'Lumiere', 'Automne', 'Volet bleu', 'Lumiere', 'Volet vert')[(k+i) % 6], tuple(p[k]-Vector((0, 0, .36)))); F.poutre(p[k]-Vector((0, 0, .09)), p[k], .01, .01, 'Tissu', .001)
-    F.objet(C['dec'])
-    def etal(m, pl):
-        def f(F):
-            [F.poutre((a*1.05, b*.6, -.1), (a*1.05, b*.6, 2.35 if b < 0 else 2.0), .09, .09) for a in (-1, 1) for b in (-1, 1)]; [F.bloc((0, -.5+i*.2, .86), (2.15, .19, .05), 'Bois clair', .015, ton=F.ton(.65, .95)) for i in range(6)]; [F.bloc((x, 0, .43), (.07, 1.0, .82), 'Bois', .015) for x in (-.95, .95)]
-            n = 9; vs = [(-1.25+2.5*i/n, y, z+.02*math.sin(i*2.1)) for y, z in ((-.85, 2.22), (0, 2.42), (.8, 2.05)) for i in range(n+1)]; vs += [(x, y, z-.03) for x, y, z in vs]; q = 3*(n+1); F.ajoute(vs, [[j*(n+1)+i, j*(n+1)+i+1, (j+1)*(n+1)+i+1, (j+1)*(n+1)+i] for j in (0, 1) for i in range(n)]+[[q+(j+1)*(n+1)+i, q+(j+1)*(n+1)+i+1, q+j*(n+1)+i+1, q+j*(n+1)+i] for j in (0, 1) for i in range(n)], m, [1.0 if i % 2 else 1.35 for j in (0, 1) for i in range(n)]*2, True)
-            for i in range(4): x = -.78+i*.52; F.bloc((x, -.1, .97), (.46, .66, .16), 'Bois clair', .015, (.12, 0, 0), ton=.72); [F.boule((x-.14+.14*(k % 3), -.32+.15*(k//3), 1.085-.018*(k//3)+.02), (.065, .065, .06), pl[i], 1, .08, ton=F.ton(.85, 1.2)) for k in range(12)]
-            _caisse(F, -.5, .95, 0, .55, pl[0]); F.tour([(.17, .0), (.25, .22), (.22, .22), (.15, .08)], 11, 'Ble', (.45, .95, 0), ton=.75)
+    import objets as O, objets4 as Q; from facades import pan, nu, C as CO
+    def mat(F):      # un tronc planté, calé par des pierres, avec sa fourche
+        F.tube([(0, 0, -.5), (.05, .02, 1.3), (-.04, .0, 3.1), (0, 0, 4.7)], [.13, .115, .1, .085], 'Bois peint', nu(F, '#7a6249'), 10, 3); [F.tube([(0, 0, 4.4), (s*.12, 0, 4.66), (s*.16, 0, 4.92)], [.05, .042, .03], 'Bois peint', nu(F, '#7a6249'), 7) for s in (-1, 1)]; [F.bloc((math.cos(a)*.3, math.sin(a)*.3, .08), (.24, .3, .3), 'Pierre peinte', .05, (F.j(.2), F.j(.2), a), ton=nu(F, ('#a99a82', '#8c8375', '#b9ab92')[k % 3])) for k, a in enumerate([k/7*math.tau for k in range(7)])]
+    def lanterne_place(k):
+        def f(F): O.lanterne(F, .3, .1, .05, 'fer')
         return f
-    for i, (m, pl) in enumerate((('Volet rouge', ('Volet rouge', 'Feuillage', 'Automne', 'Ble')), ('Volet bleu', ('Tissu', 'Chaume', 'Tissu', 'Chaume')), ('Automne', ('Lavande', 'Feuillage', 'Volet rouge', 'Lavande')), ('Volet vert', ('Automne', 'Automne', 'Feuillage', 'Volet rouge')), ('Lavande', ('Ble', 'Chaume', 'Tissu', 'Tuile')))): piece('Etal %d' % i, etal(m, pl), 580+i)
+    piece('Mat de la place', mat); [piece('Lanterne de la place %d' % k, lanterne_place(k), 640+k) for k in range(5)]; M = []; [piece('Cour - '+k, f, 560+i) for i, (k, (f, _)) in enumerate(COURS.items())]
+    for i in range(8): a = i/8*math.tau+.39; x, y = 0+math.cos(a)*11.2, 2+math.sin(a)*9.2; k = libre(x, y, .5, False, 200) or (x, y); pose('Mat de la place', k[0], k[1], a); POSES.append((k[0], k[1], .4)); M.append((k[0], k[1], h(*k)+4.62))
+    F = Forme('Cordes des lanternes'); F.peint = F.terre = True; nb = 0          # le village des lanternes : de simples cordes de chanvre, et de vraies lanternes de fer et de corne
+    for i, j, fl in [(i, (i+1) % 8, .5) for i in range(8)]+[(0, 4, 1.0), (2, 6, .9)]:
+        a, b = Vector(M[i]), Vector(M[j]); L_ = (b-a).length; n = max(6, round(L_/.9)); f = lambda t: a.lerp(b, t)-Vector((0, 0, fl*4*t*(1-t))); F.tube([f(k/n) for k in range(n+1)], .014, 'Tissu peint', nu(F, '#a08c68'), 5); m = max(1, round(L_/3.4))
+        for k in range(1, m+1): q = f((k-.5)/m); pose('Lanterne de la place %d' % (nb % 5), q.x, q.y, nb*1.7, z=q.z); nb += 1
+    F.objet(C['dec'])
+    def etal(m, pl, toit):
+        def f(F):
+            [pan(F, (a*1.05, b*.6, -.3), (a*1.05+F.j(.04), b*.6, 2.35 if b < 0 else 2.0), .09, .09, 'chene') for a in (-1, 1) for b in (-1, 1)]; [pan(F, (-1.2, b*.6, z), (1.2, b*.6, z), .08, .08, 'chene') for b, z in ((-1, 2.32), (1, 1.98))]; [F.bloc((0, -.5+i*.25, .86), (2.15+F.j(.05), .24, .05), 'Bois peint', .015, (0, F.j(.006), 0), ton=nu(F, '#8f7354', .76, 1.12)) for i in range(5)]; [F.poutre((x+F.j(.03), y, 0), (x, y*.8, .84), .08, .08, 'Bois peint', .015, ton=nu(F, '#6a5644')) for x in (-.9, .9) for y in (-.45, .45)]
+            if toit == 'toile': n = 24; F.nappe(lambda s, t: (-1.28+2.56*s, -.92+1.75*t, 2.5-.0*t-.38*max(0, t-.35)-.3*max(0, .35-t)-.06*math.sin(s*math.pi)*(1+.4*math.sin(t*5))), n, 8, 'Tissu peint', lambda s, t: nu(F, m, .93, 1.04)); F.nappe(lambda s, t: (-1.28+2.56*s, -.93-.01*t, 2.39-t*(.15+.03*math.sin(s*22))-.06*math.sin(s*math.pi)), n, 2, 'Tissu peint', nu(F, m, .84, .94))
+            else:
+                x = -1.3
+                while x < 1.3: w = F.r.uniform(.17, .3); F.bloc((x+w/2, -.03, 2.27+F.j(.008)), (w-.012, 1.85, .035), 'Bois peint', .01, (-.27, F.j(.02), 0), ton=nu(F, m, .76, 1.12)); x += w
+            for i in range(4): x = -.78+i*.52; F.bloc((x, -.1, .97), (.46, .66, .16), 'Bois peint', .015, (.12, 0, 0), ton=nu(F, '#7a6249')); [F.boule((x-.14+.14*(k % 3)+F.j(.01), -.32+.15*(k//3), 1.085-.018*(k//3)+.02), (.065, .065, .06), 'Mat', 1, .1, ton=nu(F, pl[i], .8, 1.15)) for k in range(12)]
+            with F.dans(Matrix.Translation((-.5, .98, 0))): O.panier(F, .24, .26, True, 'miel'); [F.boule((F.j(.12), F.j(.12), .2+F.j(.02)), (.07, .07, .065), 'Mat', 1, .1, ton=nu(F, pl[0], .8, 1.15)) for _ in range(7)]
+            with F.dans(Matrix.Translation((.5, .98, 0))): O.tonneau(F, .22, .55, 'gris')
+        return f
+    for i, (m, pl, t) in enumerate((('#cdbd9a', ('#a5553c', '#7d8a5c', '#b5743a', '#c2a35f'), 'toile'), ('#8a7a64', ('#cbb68e', '#a8743f', '#d2c4a4', '#94593f'), 'planches'), ('#b9a27c', ('#8a7590', '#7d8a5c', '#a5553c', '#94704a'), 'toile'), ('#7a6249', ('#b5743a', '#b5743a', '#7d8a5c', '#a5553c'), 'planches'), ('#c9bfa8', ('#c2a35f', '#a8743f', '#d2c4a4', '#94593f'), 'toile'))): piece('Etal %d' % i, etal(m, pl, t), 580+i)
     for i, (x, y) in enumerate(((-9.5, 8.5), (-3.5, -7), (4.5, -7), (10.5, -4.5), (-10.5, -4.5))):
         k = libre(x, y, 1.6, False, 300)
-        if k: pose('Etal %d' % i, k[0], k[1], math.atan2(2-k[1], -k[0])+math.pi/2)
+        if k: pose('Etal %d' % i, k[0], k[1], math.atan2(2-k[1], -k[0])+math.pi/2); POSES.append((k[0], k[1], 1.4))
     for i in range(6):
         a = i/6*math.tau+.2; k = libre(math.cos(a)*4.6, 2+math.sin(a)*4.4, .95, False, 160)
-        if k: pose('Cour - Banc de rue' if i % 2 else 'Cour - Bac a fleurs', k[0], k[1], a+math.pi/2+(math.pi if i % 2 else 0))
+        if k: pose('Cour - Banc de rue' if i % 2 else 'Cour - Bac a fleurs', k[0], k[1], a+math.pi/2+(math.pi if i % 2 else 0)); POSES.append((k[0], k[1], .8))
 def rues_meublees(P, pose, libre, r):
     n = 0
     for v in P['voies']:

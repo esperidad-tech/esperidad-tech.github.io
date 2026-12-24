@@ -9,8 +9,8 @@ from contextlib import contextmanager
 
 # peu de matériaux, exprès : un village rustique, pas riche
 COULEURS = {'Pelage':'#ffffff', 'Pierre':'#a69b88', 'Torchis':'#d8c6a0', 'Bois':'#6d4b30', 'Bois clair':'#9d7449', 'Chaume':'#a48a5c', 'Tuile':'#9c5b45', 'Terre battue':'#b0946c',
- 'Herbe':'#84994f', 'Terre':'#7d5d3f', 'Berge':'#a08a63', 'Eau':'#5b8f8c', 'Vitre':'#7d959b', 'Feuillage':'#5f8a43', 'Sapin':'#3f6b48', 'Automne':'#c08a3a', 'Metal':'#4a4a4c',
- 'Volet bleu':'#5b7d8c', 'Volet vert':'#6f8058', 'Volet rouge':'#94503e', 'Tissu':'#cdb893', 'Ble':'#d7b455', 'Lavande':'#8671b0', 'Lumiere':'#ffc865', 'Braise':'#ff7a2a', 'Creux':'#1c1a18', 'Vitrail clair':'#c6c8a6', 'Vitrail rouge':'#8f4a3c', 'Vitrail bleu':'#6f8794', 'Vitrail or':'#c7a45c', 'Vitrail vert':'#7c8759', 'Vitrail violet':'#85756c', 'Roche':'#7b746b', 'Os':'#d9ceb2', 'Rouille':'#80502f', 'Toile':'#d9dcdf', 'Mousse luisante':'#7ff0c0', 'Cristal':'#9fd4f5', 'Rune':'#6fe3f5', 'Eau sombre':'#1f3f3a', 'Givre':'#dff2fb'}
+ 'Herbe':'#7f8b52', 'Terre':'#7d5d3f', 'Berge':'#a08a63', 'Eau':'#5f8785', 'Vitre':'#6c746f', 'Feuillage':'#657d42', 'Sapin':'#45654a', 'Automne':'#b0833f', 'Metal':'#4a4a4c',
+ 'Volet bleu':'#5b7d8c', 'Volet vert':'#6f8058', 'Volet rouge':'#8c5a49', 'Tissu':'#cdb893', 'Ble':'#c9ab5c', 'Lavande':'#857aa0', 'Lumiere':'#ffc865', 'Braise':'#ff7a2a', 'Creux':'#1c1a18', 'Vitrail clair':'#c6c8a6', 'Vitrail rouge':'#8f4a3c', 'Vitrail bleu':'#6f8794', 'Vitrail or':'#c7a45c', 'Vitrail vert':'#7c8759', 'Vitrail violet':'#85756c', 'Roche':'#7b746b', 'Os':'#d9ceb2', 'Rouille':'#80502f', 'Toile':'#d9dcdf', 'Mousse luisante':'#7ff0c0', 'Cristal':'#9fd4f5', 'Rune':'#6fe3f5', 'Eau sombre':'#1f3f3a', 'Givre':'#dff2fb'}
 LUIT = {'Vitrail clair':.32, 'Vitrail rouge':.3, 'Vitrail bleu':.3, 'Vitrail or':.35, 'Vitrail vert':.28, 'Vitrail violet':.28, 'Mousse luisante':1.6, 'Cristal':.7, 'Rune':3, 'Givre':.25}
 def matiere(n):
     if n in peinture.SURF: return peinture.matiere(n)
@@ -48,6 +48,10 @@ class Forme:
     main = True          # taillé à la main (irrégulier) ; seulement avec peint
     peint = False        # True : les pièces composées à la main, avec les veines du bois dans le bon sens
     net = False          # True : des pièces nettes (métal, objets minuscules)
+    sty = None           # la recette d'une façade (facades.py)
+    def recolore(s, mat, h):
+        import facades as FA
+        S = s.sty; return {'Bois':FA.BOIS[S['bois']], 'Bois clair':FA.BOIS['clair' if S['bois'] in ('miel', 'gris') else 'chene' if S['bois'] in ('noir', 'fume') else 'miel'], 'Pierre':FA.PIERRES[S['pierre']][0], 'Torchis':FA.ENDUIT[S['enduit']]}.get(mat, h)
     def __init__(s, nom, graine=None):
         s.nom = nom; s.v = []; s.f = []; s.r = random.Random(graine or nom); s.T = Matrix.Identity(4); s.mats = []; s.objs = []; s.dedansobj = False
     @contextmanager
@@ -72,12 +76,13 @@ class Forme:
     r2 = random.Random(11)
     def taille(s, M, l, e, L, mat, b, ton, haut=(1, 1), main=1.0):
         """un morceau de bois, de pierre ou de fer taillé à la main : l'axe est z, la section l x e ondule et les bouts sont arrondis"""
-        o = Vector((s.r2.random()*90, s.r2.random()*90, s.r2.random()*90)); k = {'Bois peint':1, 'Pierre peinte':1.5, 'Metal peint':.35}.get(mat, .4)*main; n = max(2, min(11, round(L/(.09 if mat == 'Pierre peinte' else .16))+1)); b = max(.0015, min(b, .46*min(l, e)))
+        o = Vector((s.r2.random()*90, s.r2.random()*90, s.r2.random()*90)); k = {'Bois peint':1, 'Pierre peinte':1.5, 'Metal peint':.35}.get(mat, .4)*main; leger = s.sty is not None or s.nom.startswith('Dehors'); n = max(1, min(6, round(L/.42))) if leger else max(2, min(11, round(L/(.09 if mat == 'Pierre peinte' else .16))+1)); b = max(.0015, min(b, .46*min(l, e)))
         al, ae = min(.026, .06*l)*k, min(.026, .06*e)*k; fl = min(.03, .012*L, .1*l)*k; fe = min(.03, .012*L, .1*e)*k; mince = .35; al, fl = (al*mince, fl*mince) if l < .4*e else (al, fl); ae, fe = (ae*mince, fe*mince) if e < .4*l else (ae, fe); pa, pe = s.r2.choice((-1, 1)), s.r2.choice((-1, 1)); nz = lambda z, q: noise.noise(o+Vector((q*7.3, q*3.1, z*3.2)))*1.6
-        bb = min(b, L*.2); Z = [(-L/2, 1), (-L/2+bb, 0)]+[(-L/2+bb+(L-2*bb)*i/n, 0) for i in range(1, n)]+[(L/2-bb, 0), (L/2, 1)]; vs, lo = [], []; c = b*.42; m = 12
+        bb = min(b, L*.2); Z = [(-L/2, 1), (-L/2+bb, 0)]+[(-L/2+bb+(L-2*bb)*i/n, 0) for i in range(1, n)]+[(L/2-bb, 0), (L/2, 1)]; vs, lo = [], []; c = b*.42; m = 8 if leger else 12
         for z, bout in Z:
             t = (z+L/2)/L; hx, hy = l/2*(1+(haut[0]-1)*t), e/2*(1+(haut[1]-1)*t); hx = max(b, hx+al*nz(z, 1)); hy = max(b, hy+ae*nz(z, 2)); cx, cy = fl*(math.sin(math.pi*t)*pa+.6*nz(z*.7, 3)), fe*(math.sin(math.pi*t)*pe*.7+.6*nz(z*.7, 4)); q = b*.75 if bout else 0
             P = [(-hx+b, -hy), (hx-b, -hy), (hx-c, -hy+c), (hx, -hy+b), (hx, hy-b), (hx-c, hy-c), (hx-b, hy), (-hx+b, hy), (-hx+c, hy-c), (-hx, hy-b), (-hx, -hy+b), (-hx+c, -hy+c)]
+            if leger: P = [q_ for i_, q_ in enumerate(P) if i_ % 3 != 2]
             for j, (x, y) in enumerate(P): x, y = (x-math.copysign(min(q, abs(x)), x), y-math.copysign(min(q, abs(y)), y)) if q else (x, y); g = nz(z*1.7+j*.9, 5)*min(al, ae)*.35; v = Vector((x+cx+g, y+cy+g, z)); lo.append(v); vs.append(M @ v)
         N = len(Z); f = [[i*m+j, i*m+(j+1) % m, (i+1)*m+(j+1) % m, (i+1)*m+j] for i in range(N-1) for j in range(m)]+[list(range(m))[::-1], [(N-1)*m+j for j in range(m)]]; s.ajoute(vs, f, mat, ton, True, s.uv_bloc(lo, f, (l, e, L)))
     def ajoute(s, vs, fs, mat, ton=None, lisse=False, uv=None):
@@ -95,7 +100,7 @@ class Forme:
      'Volet bleu':('Tissu peint', '#46657a'), 'Volet vert':('Tissu peint', '#5f7450'), 'Volet rouge':('Tissu peint', '#94402f'), 'Automne':('Tissu peint', '#c07f30'), 'Chaume':('Osier', '#b08a4c')}
     def trad(s, mat, ton):
         if not s.peint or mat not in s.TRAD: return mat, ton
-        m, h = s.TRAD[mat]; c = lin(h); f = lambda t: tuple(min(1, a*b) for a, b in zip(c, t if isinstance(t, tuple) else (t,)*3)); ton = s.ton() if ton is None else ton; return m, [f(t) for t in ton] if isinstance(ton, list) else f(ton)
+        m, h = s.TRAD[mat]; h = s.recolore(mat, h) if s.sty else h; c = lin(h); f = lambda t: tuple(min(1, a*b) for a, b in zip(c, t if isinstance(t, tuple) else (t,)*3)); ton = s.ton() if ton is None else ton; return m, [f(t) for t in ton] if isinstance(ton, list) else f(ton)
     def bloc(s, c, t, mat, b=.035, rot=None, haut=(1, 1), ton=None, dos=True, main=1.0):
         mat, ton = s.trad(mat, ton)
         if s.peint and s.main and b > .0012 and dos and mat in ('Bois peint', 'Pierre peinte', 'Metal peint') and min(t) > .006 and max(t) > .045:

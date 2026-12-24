@@ -4,11 +4,12 @@ from vie import *
 ROUC, MOUS, TERRC, CREMC, OCRC, VIOC = '#b0432f', '#6f8a48', '#5a4030', '#efe2c8', '#c98a3c', '#7a5a80'
 def champi(I, k=0, s=1.0, luit=False):
     """un champignon : tue-mouche, cèpe, girolle, coulemelle, pied-bleu, morille, trompette, petit mycène"""
-    k %= 8; u_ = lambda P_, n, m, c, p=(0, 0, 0): I.tour([(r*s, z*s) for r, z in P_], n, m, tuple(v*s for v in p), ton=c, irr=.03); c = nu(I, (ROUC, '#8a5a34', '#e0a03a', '#c9ab84', VIOC, '#8a7048', '#4a4038', '#9fc0a0')[k]); p = nu(I, CREMC)
+    luit = luit and not I.terre
+    k %= 8; u_ = lambda P_, n, m, c, p=(0, 0, 0): I.tour([(r*s, z*s) for r, z in P_], n, m, tuple(v*s for v in p), ton=c, irr=.03); c = nu(I, (ROUC, '#8a5a34', '#e0a03a', '#c9ab84', '#7d6c74', '#8a7048', '#4a4038', '#b5a688')[k]); p = nu(I, CREMC)
     if k in (0, 3): h = .12 if k == 0 else .17; u_([(.026, 0), (.03, .015), (.016, .03), (.014, h)], 11, MA, p); u_([(.03, h*.62), (.032, h*.56), (.015, h*.66)], 11, MA, p); u_([(.018, h-.012), (.062, h-.012), (.072, h), (.06, h+.03), (.03, h+.05), (.002, h+.056)], 20, MA, c); [I.boule((math.cos(a)*q*s, math.sin(a)*q*s, (h+z)*s), (.009*s, .009*s, .004*s), MA, 1, ton=p) for a, q, z in [(i*2.4, .014+.045*math.sqrt(i/11), .054-.03*(i/11)**1.4) for i in range(12)]]
     if k == 1: u_([(.03, 0), (.045, .03), (.036, .07), (.024, .1)], 12, MA, p); u_([(.03, .092), (.06, .092), (.07, .105), (.058, .135), (.03, .15), (.002, .152)], 20, MA, c)
     if k == 2: I.nappe(lambda a, b: (math.cos(a*tau)*s*(.01+.055*b**1.6)*(1+.12*b*math.sin(a*tau*4)), math.sin(a*tau)*s*(.01+.055*b**1.6)*(1+.12*b*math.sin(a*tau*4)), s*(.09*b+.012*b*math.sin(a*tau*4))), 26, 7, MA, c, True); u_([(.05, .082), (.03, .07), (.002, .06)], 16, MA, c)
-    if k == 4: u_([(.018, 0), (.02, .06), (.014, .09)], 11, MA, nu(I, '#a58ab0')); u_([(.02, .085), (.055, .088), (.06, .1), (.045, .12), (.002, .125)], 18, MA, c)
+    if k == 4: u_([(.018, 0), (.02, .06), (.014, .09)], 11, MA, nu(I, '#a3949a')); u_([(.02, .085), (.055, .088), (.06, .1), (.045, .12), (.002, .125)], 18, MA, c)
     if k == 5: u_([(.02, 0), (.018, .06)], 11, MA, p); I.nappe(lambda a, b: (math.cos(a*tau)*s*.032*math.sin(b*2.8+.25)**.6*(1+.14*math.sin(a*tau*7+b*20)), math.sin(a*tau)*s*.032*math.sin(b*2.8+.25)**.6*(1+.14*math.sin(a*tau*7+b*20)), s*(.055+.1*b)), 30, 12, MA, c, True)
     if k == 6: I.nappe(lambda a, b: (math.cos(a*tau)*s*(.008+.04*b**2.2), math.sin(a*tau)*s*(.008+.04*b**2.2), s*(.11*b-.02*max(0, b-.85)*6)), 20, 8, MA, c, True)
     if k == 7: [I.tube([(x*s, y*s, 0), (x*1.2*s, y*1.1*s, h*s)], .0035*s, MA, p, 5) or I.tour([(.017*s, 0), (.013*s, .012*s), (.001, .02*s)], 11, 'Luit bleu' if luit else MA, (x*1.2*s, y*1.1*s, h*s), ton=tuple(v*.5 for v in C['#7fe0b0']) if luit else c) for x, y, h in ((0, 0, .1), (.025, .01, .07), (-.022, .012, .08), (.008, -.022, .055))]

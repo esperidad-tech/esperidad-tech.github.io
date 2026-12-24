@@ -6,7 +6,7 @@ from mathutils.bvhtree import BVHTree
 from shapely.geometry import LineString, Polygon, Point, box
 from shapely.ops import unary_union
 from shapely.prepared import prep
-import formes, batiments, interieurs, dehors, nature, animaux_dehors as betes
+import formes, batiments, interieurs, dehors, nature, autour, animaux_dehors as betes
 from formes import Forme, matiere
 from batiments import T, R, FAIRE, ordinaire, tonneau, caisse, banc, lanterne, roue
 t0 = time.time(); node = lambda q: json.loads(subprocess.run(['node', 'hauteurs.js'], input=json.dumps(q), capture_output=True, text=True, check=True).stdout)
@@ -84,6 +84,7 @@ for b in P['lieux']:
     for k, q in (('colle_g', -1), ('colle_d', 1)):
         t = [monde(b, q*(b['w']/2+.2), y*b['d']) for y in (-.38, 0, .38)]; b[k] = sum(any(dans(o, *p, .02) for p in t) for o in P['lieux'] if o is not b) > 0 and sum(any(dans(o, *p, .02) for o in P['lieux'] if o is not b) for p in t) >= 2
     dv = [h(*monde(b, x, -b['d']/2-1.5)) for x in (-1.6, 0, 1.6)]; b['h'] = max(b['h'], sum(dv)/3+.12) if b['id'] not in ('halle',) else sum(dv)/3-.02; b['bas'] = b['h']-sum(dv)/3
+L['odette']['h'] += .14; L['odette']['bas'] += .14
 for i in ('moulin',): L[i]['roue'] = .75-L[i]['h']+1.35
 L['scierie']['h'] = L['moulin']['h']; noms = {}; PORTES = []; SUIVI = {}
 import os; TOUT = os.environ.get('INT') == '1'; OUVERTS = ('halle', 'bois', 'scierie', 'citerne')      # les bâtiments sans murs : ce qu'il y a dedans se voit de la rue
@@ -112,7 +113,7 @@ json.dump(SUIVI, open('sortie/suivi.json', 'w'), ensure_ascii=False); print('obj
 print('bâtiments', {k:sum(len(o.data.polygons) for o in C[k].objects) for k in ('bat', 'toit', 'int', 'por')}, 'faces', round(time.time()-t0), 's')
 
 # ---------------------------------------------------------------- pont, marches
-p, q = P['pont']['n'], P['pont']['s']; F = Forme('Pont'); LG = math.hypot(p[0]-q[0], p[1]-q[1])/2+1.8; W = 2.35; hd = lambda v: 1.15*(1-(v/LG)**2); ha = lambda v: -4.05+3.9*math.sqrt(max(0, 1-(v/4.9)**2)) if abs(v) < 4.9 else -5.2
+p, q = P['pont']['n'], P['pont']['s']; F = Forme('Pont'); F.peint = F.terre = True; LG = math.hypot(p[0]-q[0], p[1]-q[1])/2+1.8; W = 2.35; hd = lambda v: 1.15*(1-(v/LG)**2); ha = lambda v: -4.05+3.9*math.sqrt(max(0, 1-(v/4.9)**2)) if abs(v) < 4.9 else -5.2
 n = 22; st = [-LG+2*LG*i/n for i in range(n+1)]; V = [c for v in st for c in ((v, -W, ha(v)), (v, W, ha(v)), (v, W, hd(v)), (v, -W, hd(v)))]
 F.ajoute(V, [[4*i+j, 4*i+(j+1) % 4, 4*i+4+(j+1) % 4, 4*i+4+j] for i in range(n) for j in range(4)]+[[0, 1, 2, 3], [4*n+3, 4*n+2, 4*n+1, 4*n]], 'Pierre', .82)
 for i in range(n):
@@ -123,7 +124,7 @@ for i in range(26):
 o = F.objet(C['rue'], ((p[0]+q[0])/2, (p[1]+q[1])/2, P['pont']['h']), math.atan2(q[1]-p[1], q[0]-p[0]))
 for v in P['voies']:
     if v['type'] != 'escalier': continue
-    F = Forme('Marches '+('de l eglise' if 'eglise' in v['id'] else 'de la cour cachee')); c = v['c']; k = 0
+    F = Forme('Marches '+('de l eglise' if 'eglise' in v['id'] else 'de la cour cachee')); F.peint = F.terre = True; c = v['c']; k = 0
     while k < len(c)-1:
         a, b = c[k], c[k+1]; pente = abs(b[2]-a[2])/max(.01, math.dist(a[:2], b[:2])); haut = pente > .12 and not (v['id'] == 'cour' and a[1] > -20.6)
         if haut:
@@ -145,10 +146,29 @@ def libre(x, y, r, serre=True, essais=None):
         if _murs.distance(p) > r+.32 and not (_pot.intersects(p.buffer(r)) or _champ.intersects(p.buffer(r))) and hnode2(X, Y) and not (serre and _axes.intersects(p.buffer(r*.9))) and all((v-Vector((X, Y))).length > r+1.75 for v in _ph) and all(math.dist((X, Y), q[:2]) > r+q[2] for q in POSES+ARBRES): POSES.append((X, Y, r)); return X, Y
     if essais: return None
     print('pas de place', x, y, r); return x, y
+for b in P['lieux']:          # les poteaux, les étals et les auvents des façades : rien d'autre ne se posera dedans
+    cel = set(); w_, d_ = b['w']/2, b['d']/2
+    if b['id'] in ('halle', 'scierie', 'bois', 'citerne', 'pisteur', 'eglise', 'alchimiste'): continue
+    for v in b['F'].v:
+        if v.z < 1.7 and v.z > -b['bas']-.3 and (abs(v.x) > w_+.3 or abs(v.y) > d_+.3): cel.add((round(v.x/.4), round(v.y/.4)))
+    for i, j in cel: q = b['M'] @ Vector((i*.4, j*.4, 0)); POSES.append((q.x, q.y, .26))
+_portes = [(Vector(m.translation[:2]), (m.to_3x3() @ Vector((0, 0, 1)))) for _, m in PORTES]; _nb, _rate = 0, {}
+_larges = prep(unary_union([LineString([p[:2] for p in v['c']]).buffer(max(.95, v['w']/2-.55), cap_style=2) for v in P['voies']]))
+def _ok(x, y, r, mur):
+    p = Point(x, y)
+    if _larges.intersects(p.buffer(r*.85)) or _pot.contains(p) or _champ.intersects(p.buffer(r)): return False
+    if not mur and _murs.distance(p) < r*.8: return False
+    if any(e.distance(p) < r*.7 for e in _autres): return False
+    return all((v-Vector((x, y))).length > r+1.0 for v in _ph) and all(math.dist((x, y), q[:2]) > (r+q[2])*.9 for q in POSES)
+for b in P['lieux']:
+    Mi_ = b['M']; _autres = [e for e, o in zip(batp, P['lieux']) if o is not b]; n_, r_t = autour.poser(b, C['dec'], lambda x, y, b=b: h(*(b['M'] @ Vector((x, y, 0))).to_2d())-b['h'], _ok, POSES, b['M']); _nb += n_
+    if r_t: _rate[b['id']] = r_t
+print('autour des maisons :', _nb, 'objets ; sans place :', _rate)
 def pose(nom, x, y, rz=0, z=None, k=1, c='dec', dz=0):
     o = bpy.data.objects.new(nom, PIECES[nom]); o.location = (x, y, (h(x, y) if z is None else z)+dz); o.rotation_euler.z = rz; o.scale = (k, k, k) if isinstance(k, (int, float)) else k; C[c].objects.link(o); return o
+PEINTS = ('Lanterne', 'Panneau', 'Carriole', 'Charrette', 'Lavoir', 'Puits', 'Epouvantail', 'Tombe', 'Muret', 'Barriere', 'Tonneaux', 'Corde', 'Cour -', 'Etal', 'Mat de', 'Dehors', 'Fontaine', 'Pied de mur - pierre', 'Pied de poteau')      # le bois, la pierre et le fer du décor : faits à la main, en couleurs de terre
 def piece(nom, f, g=None):
-    F = Forme(nom, g); f(F); o = F.objet(C['dec']); PIECES[nom] = o.data; bpy.data.objects.remove(o)
+    F = Forme(nom, g); F.peint = F.terre = nom.startswith(PEINTS); f(F); o = F.objet(C['dec']); PIECES[nom] = o.data; bpy.data.objects.remove(o)
 def une(nom, x, y, f, rz=0, z=None, dz=0): piece(nom, f); return pose(nom, x, y, rz, z, dz=dz)
 def fontaine(F):
     F.tour([(2.5, -.5), (2.45, .12), (2.1, .14), (2.1, -.2)], 8, 'Pierre', ang=math.pi/8, ton=.8)
@@ -164,11 +184,11 @@ for x, y, a in ((-8.2, 13.4, 0), (8.6, 13.4, 3.1), (-14.2, -7.2, 0), (1, -9.6, 1
 def panneau(F): [F.poutre((x, 0, -.4), (x, 0, 2.3), .16, .16) for x in (-.8, .8)]; [F.bloc((0, 0, 1+i*.26), (1.6, .07, .24), 'Bois clair', .015) for i in range(4)]; F.ecailles(-1.05, 1.05, .5, 2.2, .3, 'Bois clair', o=.12, tx=.35, ty=.3); [F.bloc((x, -.06, z), (.42, .02, .5), 'Tissu', .004, (0, a, 0), ton=1.15) for x, z, a in ((-.45, 1.5, .05), (.08, 1.42, -.08), (.52, 1.56, .03))]
 une('Panneau d affichage', *libre(9.6, 12.2, 1.1), panneau, .1)
 def carriole(F):
-    F.bloc((0, 0, .95), (2.9, 1.5, .16), 'Bois clair', .03); [F.bloc((0, y, 1.25), (2.9, .09, .5), 'Volet rouge', .02) for y in (-.72, .72)]; [F.bloc((x, 0, 1.25), (.09, 1.45, .5), 'Volet rouge', .02) for x in (-1.42, 1.42)]
+    F.bloc((0, 0, .95), (2.9, 1.5, .16), 'Bois clair', .03); [F.bloc((0, y, 1.08+.17*j), (2.9+F.j(.03), .08, .155), 'Bois clair', .02, (0, F.j(.006), 0), ton=F.ton(.6, .85)) for y in (-.72, .72) for j in range(3)]; [F.bloc((x, 0, 1.08+.17*j), (.08, 1.45, .155), 'Bois clair', .02, ton=F.ton(.6, .85)) for x in (-1.42, 1.42) for j in range(3)]
     for x in (-.9, .9): [roue(F, x, y, .55, .55) for y in (-.9, .9)]
     N = 9; vs = [(x, math.cos(a)*.78, 1.5+math.sin(a)*1.05) for x in (-1.35, -.45, .45, 1.35) for a in [i/(N-1)*math.pi for i in range(N)]]; vs += [(v[0], v[1]*.94, v[2]-.05) for v in vs]; m = 4*N
     F.ajoute(vs, [[i*N+j, i*N+j+1, i*N+N+j+1, i*N+N+j] for i in range(3) for j in range(N-1)]+[[m+i*N+j, m+i*N+N+j, m+i*N+N+j+1, m+i*N+j+1] for i in range(3) for j in range(N-1)], 'Tissu', [[1.1, .8, 1.1][i] for i in range(3) for j in range(N-1)]*2, True)
-    [F.poutre((1.4, y, .95), (3.0, y*.8, .5), .1, .1) for y in (-.45, .45)]; [F.tour([(.12, 0), (.16, .12), (.05, .22)], 7, 'Metal', (-.9+i*.45, -.82, 1.5)) for i in range(4)]; lanterne(F, -1.55, 0, 2.2)
+    [F.poutre((1.4, y, .95), (3.0, y*.8, .5), .1, .1) for y in (-.45, .45)]; [F.tour([(.05, 0), (.13, .03), (.16, .12), (.14, .2), (.15, .22), (.12, .21)], 14, 'Metal', (-.9+i*.45, -.93, 1.28), ton=.6) for i in range(4)]; lanterne(F, -1.55, 0, 2.2)
 une('Carriole de Fortune', *libre(-9.6, 4.2, 2.1, False), carriole, .5)
 def charrette(F): F.bloc((0, 0, .85), (2.8, 1.5, .14), 'Bois clair', .03); [F.poutre((-1.4, y, 1.25), (1.4, y, 1.25), .1, .08) for y in (-.7, .7)]; [F.poutre((x, y, .85), (x, y, 1.3), .09, .09) for x in (-1.3, 0, 1.3) for y in (-.7, .7)]; [roue(F, -.2, y, .7, .7) for y in (-.9, .9)]; [F.poutre((1.3, y, .85), (3.1, y, .35), .11, .11) for y in (-.5, .5)]; [F.boule((-.7+i*.7, F.j(.2), 1.15), (.5, .55, .33), 'Ble', 2, .12) for i in range(3)]
 une('Charrette de Bastien', *libre(26.5, -37.5, 2.0), charrette, 2.3)
@@ -202,7 +222,7 @@ def crypte_escalier(F):         # l'escalier qui descend le long de l'église ju
         while y < 4.6: l = min(F.r.uniform(.45, .8), 4.65-y); z = zf+3.0+k*.36; z < hl(-5.6, 3.6)+.2 and F.bloc((-6.02, y+l/2, z), (.34, l*.96, .345), 'Pierre', .05, ton=F.ton(.72, 1.08)); y += l
     [F.poutre((-6.05, 2.86+i*.185, zf+.03), (-6.05, 2.86+i*.185, zf+2.05+.5*math.sin((i+.7)/9*math.pi)), .035, .035, 'Rouille', .005) for i in range(9)]; [F.poutre((-6.05, 2.8, zf+z), (-6.05, 4.4, zf+z), .05, .035, 'Rouille', .005) for z in (.35, 1.1, 1.9)]; F.bloc((-6.1, 4.2, zf+1.1), (.07, .16, .22), 'Rouille', .01)
     [F.boule((-7.9+F.r.random()*1.8, F.r.uniform(-4, 4.4), -9), .01, 'Pierre', 1) for _ in range(0)]; [lanterne(F, -7.6, y, zf+2.6) for y in (3.0,)]
-F = Forme('Escalier de la crypte'); crypte_escalier(F); q_ = F.objet(C['rue']); q_.matrix_world = M_
+F = Forme('Escalier de la crypte'); F.peint = F.terre = True; crypte_escalier(F); q_ = F.objet(C['rue']); q_.matrix_world = M_
 def epouvantail(F): F.poutre((0, 0, -.4), (0, 0, 2.6), .1, .1); F.poutre((-.95, 0, 1.85), (.95, .05, 1.9), .09, .09); F.bloc((0, 0, 1.5), (.6, .32, .95), 'Volet rouge', .08, haut=(.8, 1)); [F.rond((q*.25, 0, 1.85), (q*.98, 0, 1.75), .13, .17, 7, 'Volet rouge', ton=.9) for q in (-1, 1)]; F.boule((0, 0, 2.3), .25, 'Tissu', 2); F.tour([(.55, 0), (.5, .05), (.24, .08), (.18, .42)], 10, 'Ble', (0, 0, 2.42), ton=.8)
 une('Epouvantail', 2, -75, epouvantail, .4)
 def tombe(F): F.bloc((0, 0, .45), (.75, .2, 1.3), 'Pierre', .07, (F.j(.12), F.j(.1), 0), haut=(.82, 1), ton=F.ton(.75, 1)); F.boule((0, 0, .98), (.33, .11, .22), 'Pierre', 1, ton=.85); F.bloc((0, .95, 0), (.8, 1.6, .22), 'Terre', .06)

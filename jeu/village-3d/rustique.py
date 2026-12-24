@@ -15,24 +15,25 @@ def _bois(h, s, v):
     return max(23, min(36, h)), min(s, .57), min(v, .72)
 def _enduit(h, s, v):
     if not 8 <= h <= 50 and s > .1: return 36, .13, v*.9
-    return max(13, min(42, h)), min(s, .58 if h < 24 else .5), v
+    return max(20, min(41, h)), min(s*.82, .4 if h < 26 else .42), min(v, .86)
 def _pierre(h, s, v):
     if h < 26 and s > .36: return max(12, h), min(s, .56), min(v, .52)      # la brique, seulement les fours et les cheminées
     return (max(20, min(46, h)), min(s, .3), v) if 8 <= h <= 60 or s < .1 else (38, .12, v)
 def _tissu(h, s, v):
     if s < .14: return 40, max(s, .1), min(v, .9)
-    if h < 18 or h >= 338: return 11, min(s*.72, .52), min(v, .56)           # la garance
-    if h < 50: return max(24, h), min(s*.72, .44), min(v, .78)
-    if h < 75: return 46, min(s*.7, .42), min(v, .82)                         # la gaude
-    if h < 170: return 62+(h-75)*.16, min(s*.55, .3), min(v, .56)             # un vert de lichen
-    if h < 262: return 208, min(s*.45, .27), min(v, .58)                      # la guède, bien passée
+    if h < 18 or h >= 338: return 14, min(s*.62, .42), min(v, .5)           # la garance, passée
+    if h < 50: return max(24, h), min(s*.66, .38), min(v, .76)
+    if h < 75: return 42, min(s*.6, .36), min(v, .78)                         # la gaude
+    if h < 170: return 56+(h-75)*.14, min(s*.5, .25), min(v, .52)             # un vert de lichen
+    if h < 262: return 208, min(s*.36, .19), min(v, .54)                      # la guède, bien passée
     return 14, min(s*.45, .3), min(v*.85, .56)
 def _email(h, s, v):
     if s < .14: return h, s, min(v, .92)
     if h >= 262 and h < 345: return 12, min(s*.5, .36), min(v, .55)
     if 165 <= h < 262: return 208, min(s*.6, .4), min(v, .6)
-    if 75 <= h < 165: return h*.75+18, min(s*.75, .55), min(v, .66)
-    return h, min(s*.86, .72), min(v, .88)
+    if 75 <= h < 165: return h*.6+22, min(s*.62, .42), min(v, .56)
+    if h < 16 or h >= 345: return 14, min(s*.72, .56), min(v, .58)           # le rouge des pots : de la terre cuite
+    return h, min(s*.8, .62), min(v, .84)
 def _mat(h, s, v):
     if s < .14: return h, s, v
     if 165 <= h < 250: return h, min(s*.6, .42), min(v, .7)

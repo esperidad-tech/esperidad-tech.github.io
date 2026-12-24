@@ -9,7 +9,7 @@ def lin(h):
     return tuple(o)
 #          dessin, rugosité, métal, relief, taille d'une répétition (m)
 SURF = {'Bois peint':('bois', .52, 0, .55, (.62, 1.7)), 'Pierre peinte':('pierre', .85, 0, .8, (1.1, 1.1)), 'Enduit':('enduit', .93, 0, .5, (1.9, 1.9)), 'Cuir':('cuir', .55, 0, .5, (.5, .5)), 'Tissu peint':('tissu', .95, 0, .35, (.22, .22)),
- 'Osier':('osier', .72, 0, 1.0, (.22, .22)), 'Metal peint':('metal', .42, .7, .4, (.45, .45)), 'Papier':('papier', .9, 0, .15, (.7, .7)), 'Mat':(None, .85, 0, 0, (1, 1)), 'Email':(None, .2, 0, 0, (1, 1)), 'Cire':(None, .45, 0, 0, (1, 1)), 'Verre':(None, .06, 0, 0, (1, 1)), 'Feu':(None, 1, 0, 0, (1, 1)), 'Liquide':(None, .05, 0, 0, (1, 1)), 'Miroir':(None, .03, 1, 0, (1, 1))}
+ 'Osier':('osier', .72, 0, 1.0, (.22, .22)), 'Metal peint':('metal', .42, .7, .4, (.45, .45)), 'Papier':('papier', .9, 0, .15, (.7, .7)), 'Paille':('paille', .92, 0, .9, (.8, 1.5)), 'Mat':(None, .85, 0, 0, (1, 1)), 'Email':(None, .2, 0, 0, (1, 1)), 'Cire':(None, .45, 0, 0, (1, 1)), 'Verre':(None, .06, 0, 0, (1, 1)), 'Feu':(None, 1, 0, 0, (1, 1)), 'Liquide':(None, .05, 0, 0, (1, 1)), 'Miroir':(None, .03, 1, 0, (1, 1))}
 DEUX_FACES = {'Tissu peint', 'Mat', 'Papier', 'Cuir'}
 def bruit(g, ax, ay, p=1.0):
     """un bruit qui se répète sans couture ; ax, ay = combien de détails dans chaque sens"""
@@ -31,9 +31,11 @@ def dessins():
     ni, nj = 6, 12; i = np.floor(x*ni); j = np.floor(y*nj); u = (x*ni) % 1; t = (y*nj) % 1; pair = (i+j) % 2; br = np.sin(t*math.pi)**.6*(.5+.5*np.sin((u if 1 else 0)*math.pi)**.55); h = np.where(pair > 0, .32+.78*br, .16+.42*np.sin(t*math.pi)**.6*(np.abs(u-.5)*2)); st = np.exp(-((u-.5)/.13)**2)*(pair == 0); D['osier'] = np.maximum(h, .85*st*(1-.25*np.abs(u-.5)*8))+.05*bruit(g, 40, 80, .7)
     D['metal'] = .84+.085*bruit(g, 9, 9, .9)+.045*bruit(g, 60, 60, .6)-.13*sm(1.6, 2.5, bruit(g, 14, 14, 1))
     D['papier'] = .93+.045*bruit(g, 3, 3, 1.2)+.02*bruit(g, 60, 60, .5)-.07*sm(1.7, 2.5, bruit(g, 6, 6, 1.1))
+    # la paille, le foin, le chaume : des brins couchés dans le même sens, par paquets
+    g2 = np.random.default_rng(23); D['paille'] = .7+.13*bruit(g2, 95, 2.6, .55)+.09*bruit(g2, 34, 3.2, .8)+.05*bruit(g2, 7, 4, 1.1)-.12*sm(1.2, 2.3, bruit(g2, 60, 2.2, .7))
     for k, h in D.items():
-        h = np.clip(h, .05, 1.0); h = 1-(1-h)*{'bois':.62, 'pierre':.6, 'enduit':.6, 'osier':.95, 'tissu':.6}.get(k, .7)   # un dessin léger : un rendu de dessin animé, pas une photo
-        rgb = np.stack([h**.82, h, h**1.22], -1) if k in ('bois', 'cuir', 'osier') else np.stack([h**.95, h, h**1.06], -1)
+        h = np.clip(h, .05, 1.0); h = 1-(1-h)*{'bois':.62, 'pierre':.6, 'enduit':.6, 'osier':.95, 'paille':.8, 'tissu':.6}.get(k, .7)   # un dessin léger : un rendu de dessin animé, pas une photo
+        rgb = np.stack([h**.82, h, h**1.22], -1) if k in ('bois', 'cuir', 'osier', 'paille') else np.stack([h**.95, h, h**1.06], -1)
         gx = (np.roll(h, -1, 1)-np.roll(h, 1, 1))*2.6; gy = (np.roll(h, -1, 0)-np.roll(h, 1, 0))*2.6; nn = np.stack([-gx, -gy, np.ones_like(h)], -1); nn /= np.linalg.norm(nn, axis=-1, keepdims=True)
         for nom, im in ((k, rgb), (k+' relief', nn*.5+.5)):
             I = bpy.data.images.new(nom, N, N, alpha=False); I.colorspace_settings.name = 'Non-Color'; px = np.ones((N, N, 4), np.float32); px[..., :3] = np.clip(im, 0, 1); I.pixels.foreach_set(px.ravel()); I.filepath_raw = DOS+nom+'.png'; I.file_format = 'PNG'; I.save(); bpy.data.images.remove(I)

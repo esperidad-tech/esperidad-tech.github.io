@@ -8,7 +8,7 @@ def vive(f):
         with RU.vif(I): return f(I, *a, **k)
     g.__name__ = f.__name__; return g
 ARGILE, TURQ, COBALT, SAFRAN, CORAIL, NACRE, MOUSSE, TERRE_ = '#b5694a', '#4fa3a0', '#345f96', '#dba03c', '#d0644e', '#efe6d6', '#6a8f56', '#7a4632'
-ARC = ('#b5402e', '#d0644e', '#dd8a3a', '#dba03c', '#cfc05a', '#8fae58', '#4f8f62', '#4fa3a0', '#3f7fa8', '#345f96', '#5a4f96', '#8a4f86')
+ARC = ('#8a4a34', '#a5603f', '#b5744a', '#c08d52', '#b59a62', '#cdb98e', '#dccfb2', '#8f8a5c', '#66704a', '#5a6a66', '#6b4a38', '#4a3a30')      # les vernis d'un village : la terre, le miel, le vert de cuivre, le brun, le lait de chaux
 @vive
 def mosaique(I, l, h, f, pas=.055, y=0, joint='#cfc4b2', ep=.012, bord=True):
     """un panneau d'éclats de poterie, vu de -y : chaque éclat a sa forme, sa teinte, son épaisseur ; f(u, v) donne la couleur, u et v de -1 à 1"""
@@ -41,7 +41,7 @@ def poterie(I, k=0, c=TURQ, s=1.0, cru=False):
     if k % 3 == 0: [I.boule((math.cos(a)*r2*s*1.02, math.sin(a)*r2*s*1.02, z2*s), .007*s, EM, 1, ton=C[NACRE]) for a in [i/10*tau for i in range(10)]]
     if k % 8 in (0, 4, 6): I.tube([(r1*s*.95, 0, z1*s*.95), (r1*s+.05*s, 0, z1*s*.9), (r2*s*1.05+.03*s, 0, z2*s), (r2*s*1.0, 0, z2*s*.85)], .009*s, EM, e, 7, 3)
 def mur_arc_en_ciel(I, l=2.6, h=2.35, p=.32, nz=6):
-    """le mur de pots, rangé comme un arc-en-ciel : c'est la seule chose rangée de la maison"""
+    """le mur de pots, rangé de la terre la plus rouge à la plus noire : c'est la seule chose rangée de la maison"""
     c = TERRE_; I.bloc((0, -.012, h/2), (l, .022, h), B, .004, ton=C['#3a4a4f']); [I.bloc((s*l/2, -p/2, h/2), (.05, p, h), B, .012, ton=nu(I, c)) for s in (-1, 0, 1)]; hz = (h-.2)/nz
     for j in range(nz+1): I.bloc((0, -p/2, .1+hz*j), (l+.02, p, .032), B, .009, ton=nu(I, c, 1.05, 1.25))
     I.bloc((0, -p/2-.02, h+.0), (l+.12, p+.1, .08), B, .02, ton=nu(I, c))
