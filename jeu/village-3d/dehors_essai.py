@@ -5,9 +5,9 @@ import batiments, facades; from formes import Forme
 E = os.environ.get
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; qui = sys.argv[1]
 J = {q['id']:q for q in json.load(open('sortie/lieux.json'))}; b = dict(J[qui]); [b.pop(k, None) for k in ('wi', 'di', 'H', 'etage', 'cc', 'O', 'U', 'parts', 'top', 'rise')]
-F = batiments.FAIRE[qui](b); co = sc.collection; g = -b['bas']; F.objet(co); G = getattr(F, 'G', None); G and G.v and G.objet(co)
+F = batiments.FAIRE[qui](b); import salir; salir.maison(F, b); co = sc.collection; g = -b['bas']; F.objet(co); G = getattr(F, 'G', None); G and G.v and G.objet(co)
 nt = lambda X: sum(len(f[0])-2 for f in X.f); print(qui, 'murs', nt(F), 'toit', nt(G) if G else 0, 'portes', len(getattr(F, 'portes', [])), round(time.time()-t0, 1), 's', flush=True)
-for k, (M, l, h, mt, sens) in enumerate(getattr(F, 'portes', [])): q = Forme.battant('porte %d' % k, l, h, mt, sens, True).objet(co); q.matrix_world = M
+for k, (M, l, h, mt, sens) in enumerate(getattr(F, 'portes', [])): q = salir.objet(Forme.battant('porte %d' % k, l, h, mt, sens, True)).objet(co); q.matrix_world = M
 try:
     import autour; n = autour.seul(b, co, g) if E('NU') is None else 0; print('autour', n, round(time.time()-t0, 1), flush=True)
 except ImportError as e: print('sans autour', e)

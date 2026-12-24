@@ -157,6 +157,37 @@ def pave(q, col, V_, F_, C_):
     for r in range(4): F_ += [(s+r*m+i, s+r*m+(i+1) % m, s+(r+1)*m+(i+1) % m, s+(r+1)*m+i) for i in range(m)]
     F_ += [(s+4*m+i, s+4*m+(i+1) % m, t) for i in range(m)]
 for o in list(D.collections['03b Paves'].objects): D.objects.remove(o)
+import pieds
+from shapely.geometry import Polygon as PG_, MultiPoint as MP_
+from shapely.ops import unary_union as UU_
+from shapely.prepared import prep as prep_
+from shapely.strtree import STRtree
+dur = []
+for o in D.collections['03 Pont et marches'].objects:
+    if o.type == 'MESH' and o.name.startswith(('Marches', 'Pont')):
+        Pp = pieds.points(o)
+        if o.name.startswith('Pont'): dur.append(MP_(Pp[:, :2]).convex_hull) if o.name == 'Pont - pavage' else None; continue
+        for g_ in pieds.composantes(o.data)[1]: h_ = MP_(Pp[g_][:, :2]).convex_hull; dur.append(h_) if h_.geom_type == 'Polygon' else None
+LAV_ = [o for o in D.collections['04 Decor'].objects if o.name.startswith('Lavoir')]
+if LAV_: q_ = pieds.points(LAV_[0]); dur.append(MP_(q_[q_[:, 2] > LAV_[0].location.z-.4][:, :2]).convex_hull.buffer(-.55))
+dur = UU_([p_.buffer(.02) for p_ in dur]); PG = [PG_([(v.x, v.y) for v in q]).buffer(0) for q, _ in PAV]; T_ = STRtree(PG); garde_ = []; ote = [0, 0]; mort = set()
+for i, g_ in enumerate(PG):
+    if g_.area < 1e-4 or g_.intersection(dur).area > .06*g_.area: ote[0] += 1; mort.add(i); continue
+    if any(j < i and j not in mort and PG[j].intersection(g_).area > .3*min(g_.area, PG[j].area) for j in T_.query(g_)): ote[1] += 1; mort.add(i); continue
+    garde_.append(i)
+PAV = [PAV[i] for i in garde_]; PC = PC[garde_]; KP = cKDTree(PC); dit('pavés enlevés : sous une marche, le pont ou le lavoir', ote[0], '; sur un autre pavé', ote[1])
+def loin_maison(P_, m=2.2):          # distance aux murs, en mètres
+    r = np.full(len(P_), 9.)
+    for W, a, b, c, d, n in MAI:
+        A_ = np.array(W); q = P_[:, :2] @ A_[:2, :2].T+A_[:2, 3]; dx = np.maximum(np.maximum(a-q[:, 0], q[:, 0]-b), 0); dy = np.maximum(np.maximum(c-q[:, 1], q[:, 1]-d), 0); r = np.minimum(r, np.hypot(dx, dy))
+    return r
+SOLP = pieds.Sol([te]+[o for o in D.collections['03 Pont et marches'].objects if o.type == 'MESH' and o.name != 'Pont'])
+def dehors_(x, y, o): q = o.matrix_world.inverted() @ Vector((x, y, 0)); W = next(t for t in MAI if t[5] == o.name); return max(W[1]-q.x, q.x-W[2], W[3]-q.y, q.y-W[4]) > .02
+EMP, ne = pieds.empreintes([(o, None) for o in D.collections['04 Decor'].objects if o.type == 'MESH' and not o.name.startswith(('Lavoir', 'Lanterne de la place', 'Cordes', 'Touffe', 'Pied de poteau', 'Pied de mur', 'Fontaine d'))]+[(o, o) for o in D.collections['02 Batiments'].objects if o.type == 'MESH'], SOLP, dehors_); dit('choses posées au sol', ne, 'en', len(EMP), 'endroits')
+de_ = np.minimum(loin_maison(PC), cKDTree(np.array([c_ for p_ in EMP for c_ in p_.exterior.coords])).query(PC)[0]+.12)
+for i in range(len(PAV)):          # sales et humides au pied des murs et des objets, usés et propres au milieu de la rue ; jamais deux pareils
+    q, col = PAV[i]; x, y = PC[i]; n_ = noise.noise(Vector((x*.8, y*.8, 5))); f_ = math.exp(-max(0, de_[i]-.05)/.62)*(1+.5*n_); v_ = U(.8, 1.14)*(U(.62, .8) if U() < .09 else 1)*(1+.12*noise.noise(Vector((x*.21, y*.21, 9)))); t_ = U(-.05, .05); sale_ = 1-.62*min(1, max(0, f_)); ve = .1*min(1, max(0, f_))*(n_ > 0)
+    PAV[i] = (q, (min(1, col[0]*v_*sale_*(1+t_)*(1-ve*.6)), min(1, col[1]*v_*sale_*(1+ve*.3)), min(1, col[2]*v_*sale_*(1-t_)*(1-ve))))
 BL = {}; bords = []
 for (q, col), (x, y) in zip(PAV, PC):
     B = BL.setdefault((int(x//24), int(y//24)), ([], [], [])); pave(q, col, *B)
@@ -266,6 +297,13 @@ for o in D.collections['04b Potager'].objects:      # la terre des planches de c
         for i, s in enumerate(o.data.materials):
             if s and s.name in ('Terre', 'Terre battue') and o.data.name.startswith(('Planche', 'Compost', 'Brouette')): o.data.materials[i] = mt; attribut(o, (1, 0, 0, .0)); o.data['potager'] = 1; pt = o.data.attributes.get('Potager') or o.data.attributes.new('Potager', 'FLOAT', 'POINT'); pt.data.foreach_set('value', np.ones(len(o.data.vertices)))
 dit('cailloux', cg)
+nb_, np__ = pieds.bourrelet(EMP, pieds.Sol([te]+[o for c_ in ('03b Paves', '03 Pont et marches') for o in D.collections[c_].objects if o.type == 'MESH' and o.name != 'Pont']), U, met, lambda x, y: KP.query((x, y))[0] < .34, D.collections['02e Pied des murs'], mt); dit('pieds cachés', nb_, 'avec', np__, 'pierres, mousses et herbes')
+po_ = D.objects.get('Pont - pavage')
+if po_:          # sur le pont : la terre des joints est de la vraie terre, un peu de mousse et d'herbe contre les parapets
+    tt = D.objects['Pont - terre']; tt.data.materials.clear(); tt.data.materials.append(mt); attribut(tt, (1, 0, 0, 0)); SP_ = pieds.Sol([tt]); L__ = max(abs(v.co.x) for v in po_.data.vertices)
+    for _ in range(620):
+        y_ = U(1.35, 1.92)*(1 if U() < .5 else -1) if U() < .75 else U(-1.3, 1.3); w_ = po_.matrix_world @ Vector((U(-L__, L__), y_, 0)); z__ = SP_(w_.x, w_.y)
+        if z__ is not None: met('Mousse' if U() < .4 else 'Herbe joint' if U() < .75 else 'Gravier', w_.x, w_.y, z__-.004, **({'large':U(.04, .09)} if False else {'ech':U(.9, 1.8)}))
 # ------------------------------------------------------------ 7. on enlève l'ancienne nature
 for c in ('05 Arbres', '06 Herbes et cultures', '08 Modeles a semer'):
     if c in D.collections: [D.objects.remove(o) for o in list(D.collections[c].objects)]; D.collections.remove(D.collections[c])
@@ -278,6 +316,7 @@ for o in D.collections['03 Pont et marches'].objects:
             if s_ and s_.name in ('Pierre peinte', 'Pierre'): o.data.materials[i] = mp
 import matieres; matieres.tout(mt, mp, D.objects['Riviere'])
 nat.hide_render = False
+MURS = pieds.murs([o for c_ in ('02 Batiments', '02b Toits') for o in D.collections[c_].objects if o.type == 'MESH']+[o for c_ in ('04 Decor', '03 Pont et marches', '04b Potager') if c_ in D.collections for o in D.collections[c_].objects if o.type == 'MESH' and o.name.startswith(('Barriere', 'Cloture', 'Muret', 'Lanterne sur', 'Lavoir', 'Pont', 'Carriole', 'Charrette', 'Etal', 'Puits', 'Panneau', 'Dehors', 'Cour', 'Banc', 'Tombe', 'Corde', 'Plessis', 'Haie'))]); dit('plantes hors des murs', pieds.ecarter(S, LIB, MURS, loin_maison)); del MURS
 for k, L in S.items(): S[k] = np.array(L, np.float32) if L else np.zeros((0, 9), np.float32)
 # rien ne pousse dans une maison
 for k in S:

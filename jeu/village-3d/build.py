@@ -87,7 +87,7 @@ for b in P['lieux']:
 L['odette']['h'] += .14; L['odette']['bas'] += .14
 for i in ('moulin',): L[i]['roue'] = .75-L[i]['h']+1.35
 L['scierie']['h'] = L['moulin']['h']; noms = {}; PORTES = []; SUIVI = {}; import assise; assise.relever(P, lambda x, y: (lambda r: r[0].z if r[0] else float('nan'))(solb.ray_cast(Vector((x, y, 200)), Vector((0, 0, -1)))), monde)
-import os, gc; TOUT = os.environ.get('INT') == '1'; OUVERTS = ('halle', 'bois', 'scierie', 'citerne')      # les bâtiments sans murs : ce qu'il y a dedans se voit de la rue
+import os, gc, salir; TOUT = os.environ.get('INT') == '1'; OUVERTS = ('halle', 'bois', 'scierie', 'citerne')      # les bâtiments sans murs : ce qu'il y a dedans se voit de la rue
 for b in P['lieux']:
     if b['cat'] == 'maison': b['nom'] = 'Maison '+b['id'][1]
     b['bas'] = max(-.05, b['bas']); (FAIRE.get(b['id']) or ordinaire)(b); gc.collect()      # un premier passage pour connaître la hauteur de chacun
@@ -97,7 +97,7 @@ for b in P['lieux']:
         if v and 'top' in b and b[('colle_g', 'colle_d')[q > 0]]: o = v[0]; b['libre_'+c] = b['h']+b['top']+b['rise']-(o['h']+o.get('top', 3.4)+o.get('rise', 3.4))
 json.dump([{k:v for k, v in b.items() if isinstance(v, (int, float, str, bool)) or k in ('f', 'u')} for b in P['lieux']], open('sortie/lieux.json', 'w'), ensure_ascii=False)      # la place exacte de chaque maison, pour maisons.py
 for b in P['lieux']:
-    F = (FAIRE.get(b['id']) or ordinaire)(b); SUIVI_N = assise.asseoir(F, b); F.nom = b['nom'].replace('’', "'")
+    F = (FAIRE.get(b['id']) or ordinaire)(b); SUIVI_N = assise.asseoir(F, b); salir.maison(F, b); F.nom = b['nom'].replace('’', "'")
     if TOUT or b['id'] in OUVERTS: lum, PI = interieurs.meubler(b, F.I) if getattr(F, 'I', None) else ([], [])
     else: lum, PI = [], []; F.I = None          # le dedans est dans son propre fichier : maisons.py
     b['pieces'] = PI
@@ -108,33 +108,31 @@ for b in P['lieux']:
         if X and X.v: X.nom = X.nom.replace('’', "'"); X.T = Matrix.Identity(4); SUIVI[X.nom] = [(k_, f0, f1) for k_, _, _, f0, f1 in X.objs]; q = X.objet(C[co]); q.parent = o
     for p_, f_, c_ in lum: q = bpy.data.objects.new('Lumiere '+F.nom, bpy.data.lights.new('Lumiere '+F.nom, 'POINT')); q.data.energy = f_*2.2; q.data.color = c_; q.data.shadow_soft_size = .15; C['rep'].objects.link(q); q.location = Matrix.Translation((b['x'], b['y'], b['h'])) @ Matrix.Rotation(math.radians(b['a']), 4, 'Z') @ Vector(p_)
     for k, (M, l, hh, mt, sens) in enumerate(getattr(F, 'portes', [])):
-        q = Forme.battant(F.nom+' - porte'+(' %d' % (k+1) if k else ''), l, hh, mt, sens, b['id'] in batiments.SALLES).objet(C['por']); q.parent = o; q.matrix_local = M; PORTES.append((b['id'], o.matrix_basis @ M))
+        q = salir.objet(Forme.battant(F.nom+' - porte'+(' %d' % (k+1) if k else ''), l, hh, mt, sens, b['id'] in batiments.SALLES)).objet(C['por']); q.parent = o; q.matrix_local = M; PORTES.append((b['id'], o.matrix_basis @ M))
     F.f = [(tuple(f_[0]),) for f_ in F.f]; F.objs = []; F.G = F.I = None; gc.collect()          # on ne garde que la forme : les pierres serrées pèsent lourd
 json.dump(SUIVI, open('sortie/suivi.json', 'w'), ensure_ascii=False); print('objets posés', sum(q.compte for b in P['lieux'] for q in b.get('pieces', [])), 'dans', sum(len(b.get('pieces', [])) for b in P['lieux']), 'pièces ; sans place :', len(interieurs.MANQUE)); json.dump([(q.nom, q.compte) for b in P['lieux'] for q in b.get('pieces', [])]+interieurs.MANQUE, open('sortie/pieces.json', 'w'), ensure_ascii=False)
 print('bâtiments', {k:sum(len(o.data.polygons) for o in C[k].objects) for k in ('bat', 'toit', 'int', 'por')}, 'faces', round(time.time()-t0), 's')
 
 # ---------------------------------------------------------------- pont, marches
-p, q = P['pont']['n'], P['pont']['s']; F = Forme('Pont'); F.peint = F.terre = True; LG = math.hypot(p[0]-q[0], p[1]-q[1])/2+1.8; W = 2.35; hd = lambda v: 1.15*(1-(v/LG)**2); ha = lambda v: -4.05+3.9*math.sqrt(max(0, 1-(v/4.9)**2)) if abs(v) < 4.9 else -5.2
-n = 22; st = [-LG+2*LG*i/n for i in range(n+1)]; V = [c for v in st for c in ((v, -W, ha(v)), (v, W, ha(v)), (v, W, hd(v)), (v, -W, hd(v)))]
-F.ajoute(V, [[4*i+j, 4*i+(j+1) % 4, 4*i+4+(j+1) % 4, 4*i+4+j] for i in range(n) for j in range(4)]+[[0, 1, 2, 3], [4*n+3, 4*n+2, 4*n+1, 4*n]], 'Pierre', .82)
-for i in range(n):
-    for y in (-W, W): v = (st[i]+st[i+1])/2; F.bloc((v, y*.96, hd(v)+.42+F.j(.03)), (2*LG/n*.97, .42, .95), 'Pierre', .07, (0, -math.atan(-2*v*1.15/LG**2)*1, 0), ton=F.ton(.8, 1.15))
-for i in range(15): a = math.pi*(i+.5)/15; [F.bloc((-math.cos(a)*5.05, y*1.02, -4.05+math.sin(a)*4.05), (.62, .3, .95), 'Pierre', .06, (0, -(math.pi/2-a), 0), ton=F.ton(.82, 1.12)) for y in (-W, W)]
-for i in range(26):
-    for j in range(5): v = -LG+.25+i*(2*LG-.5)/25; F.bloc((v+F.j(.06), -1.75+j*.87+F.j(.05), hd(v)+.02), (.5, .78, .12), 'Pierre', .05, (0, math.atan(2*v*1.15/LG**2), F.j(.08)), ton=F.ton(.85, 1.15))
-o = F.objet(C['rue'], ((p[0]+q[0])/2, (p[1]+q[1])/2, P['pont']['h']), math.atan2(q[1]-p[1], q[0]-p[0]))
-for v in P['voies']:
+p, q = P['pont']['n'], P['pont']['s']; LG = math.hypot(p[0]-q[0], p[1]-q[1])/2+1.8; import pont; pont.faire(C['rue'], LG, ((p[0]+q[0])/2, (p[1]+q[1])/2, P['pont']['h']), math.atan2(q[1]-p[1], q[0]-p[0]))
+for v in P['voies']:          # de vraies marches, seulement là où ça monte ; les pavés s'arrêtent dessous (Romain, 24 décembre : « je ne veux pas de pavés par-dessus les pavés »)
     if v['type'] != 'escalier': continue
-    F = Forme('Marches '+('de l eglise' if 'eglise' in v['id'] else 'de la cour cachee')); F.peint = F.terre = True; c = v['c']; k = 0
-    while k < len(c)-1:
-        a, b = c[k], c[k+1]; pente = abs(b[2]-a[2])/max(.01, math.dist(a[:2], b[:2])); haut = pente > .12 and not (v['id'] == 'cour' and a[1] > -20.6)
-        if haut:
-            for q in (.25, .75):
-                m = [a[i]+(b[i]-a[i])*q for i in range(3)]
-                if unary_union(batp).distance(Point(m[0], m[1])) < .75: continue
-                ang = math.atan2(b[1]-a[1], b[0]-a[0]); nb = 3; F.pas = 0; [F.bloc((m[0]-math.sin(ang)*w_, m[1]+math.cos(ang)*w_, m[2]-.17), (.62, v['w']/nb*.97, .52), 'Pierre', .06, (0, 0, ang+F.j(.05)), ton=F.ton(.82, 1.12)) for w_ in [(-1+i)*v['w']/nb for i in range(nb)]]
-        k += 1
-    F.objet(C['rue'])
+    F = Forme('Marches '+('de l eglise' if 'eglise' in v['id'] else 'de la cour cachee')); F.peint = F.terre = True; c = v['c']; ls = LineString([p[:2] for p in c]); cu = [0]; ub = unary_union(batp)
+    for a_, b_ in zip(c, c[1:]): cu.append(cu[-1]+math.dist(a_[:2], b_[:2]))
+    def hs(s_):
+        i = max(0, min(len(c)-2, next((k for k in range(len(cu)-1) if cu[k+1] >= s_), len(c)-2))); t_ = (s_-cu[i])/max(1e-6, cu[i+1]-cu[i]); return c[i][2]+(c[i+1][2]-c[i][2])*t_
+    s0 = 0.; pas_ = .05; nm = 0
+    while s0 < cu[-1]-.2:
+        if abs(hs(min(cu[-1], s0+.5))-hs(max(0, s0-.1)))/.6 < .13: s0 += pas_; continue
+        s1 = s0+.24
+        while s1 < cu[-1] and abs(hs(s1)-hs(s0)) < .155 and s1-s0 < 1.05: s1 += .03
+        pm, pa, pb_ = ls.interpolate((s0+s1)/2), ls.interpolate(s0), ls.interpolate(s1); ang = math.atan2(pb_.y-pa.y, pb_.x-pa.x); zt = (hs(s0)+hs(s1))/2+.05; w_ = -v['w']/2
+        while w_ < v['w']/2-.05:
+            e = min(F.r.uniform(.42, .95), v['w']/2-w_); e = v['w']/2-w_ if v['w']/2-w_-e < .28 else e; m_ = w_+e/2; X_, Y_ = pm.x-math.sin(ang)*m_, pm.y+math.cos(ang)*m_
+            if ub.distance(Point(X_, Y_)) > .42: F.bloc((X_, Y_, zt-.26+F.j(.008)), (s1-s0+.05, e-.012, .52), 'Pierre', .05, (F.j(.012), F.j(.012), ang+F.j(.02)), ton=F.ton(.72, 1.1)); nm += 1
+            w_ += e
+        s0 = s1
+    F.sale = dict(mode='objet', dz=-20); print('marches', v['id'], nm); F.objet(C['rue'])
 
 # ---------------------------------------------------------------- le décor : chaque pièce est faite une fois, puis reposée
 PIECES = {}; ARBRES = []; POSES = [(0, 2, 2.7)]; _pot = prep(potager.buffer(.4)); _champ = prep(unary_union([champ, lav]).buffer(.2))
@@ -170,7 +168,7 @@ def pose(nom, x, y, rz=0, z=None, k=1, c='dec', dz=0):
     o = bpy.data.objects.new(nom, PIECES[nom]); o.location = (x, y, (h(x, y) if z is None else z)+dz); o.rotation_euler.z = rz; o.scale = (k, k, k) if isinstance(k, (int, float)) else k; C[c].objects.link(o); return o
 PEINTS = ('Lanterne', 'Panneau', 'Carriole', 'Charrette', 'Lavoir', 'Puits', 'Epouvantail', 'Tombe', 'Muret', 'Barriere', 'Tonneaux', 'Corde', 'Cour -', 'Etal', 'Mat de', 'Dehors', 'Fontaine', 'Pied de mur - pierre', 'Pied de poteau')      # le bois, la pierre et le fer du décor : faits à la main, en couleurs de terre
 def piece(nom, f, g=None):
-    F = Forme(nom, g); F.peint = F.terre = nom.startswith(PEINTS); f(F); o = F.objet(C['dec']); PIECES[nom] = o.data; bpy.data.objects.remove(o)
+    F = Forme(nom, g); F.peint = F.terre = nom.startswith(PEINTS); f(F); F.sale = dict(mode='objet') if F.peint else None; o = F.objet(C['dec']); PIECES[nom] = o.data; bpy.data.objects.remove(o)
 def une(nom, x, y, f, rz=0, z=None, dz=0): piece(nom, f); return pose(nom, x, y, rz, z, dz=dz)
 def fontaine(F):
     F.tour([(2.5, -.5), (2.45, .12), (2.1, .14), (2.1, -.2)], 8, 'Pierre', ang=math.pi/8, ton=.8)
@@ -194,10 +192,7 @@ def carriole(F):
 une('Carriole de Fortune', *libre(-9.6, 4.2, 2.1, False), carriole, .5)
 def charrette(F): F.bloc((0, 0, .85), (2.8, 1.5, .14), 'Bois clair', .03); [F.poutre((-1.4, y, 1.25), (1.4, y, 1.25), .1, .08) for y in (-.7, .7)]; [F.poutre((x, y, .85), (x, y, 1.3), .09, .09) for x in (-1.3, 0, 1.3) for y in (-.7, .7)]; [roue(F, -.2, y, .7, .7) for y in (-.9, .9)]; [F.poutre((1.3, y, .85), (3.1, y, .35), .11, .11) for y in (-.5, .5)]; [F.boule((-.7+i*.7, F.j(.2), 1.15), (.5, .55, .33), 'Ble', 2, .12) for i in range(3)]
 une('Charrette de Bastien', *libre(26.5, -37.5, 2.0), charrette, 2.3)
-def lavoir(F):
-    F.bloc((0, 0, -1.2), (7.4, 4.2, 2.5), 'Pierre', .08, ton=.85); [F.bloc((x, y, .3), (l, e, .5), 'Pierre', .06, ton=F.ton(.9, 1.1)) for x, y, l, e in ((0, -1.45, 6.4, .5), (0, 1.45, 6.4, .5), (-3.1, 0, .5, 3), (3.1, 0, .5, 3))]; F.bloc((0, 0, .15), (5.8, 2.6, .5), 'Eau', .02)
-    batiments.halle(F, 8.2, 5, 2.7, 1.7, 'bardeau', 3); [F.boule((x, -1.9, .3), (.36, .28, .2), 'Tissu', 2, .15, ton=1.15) for x in (-1.7, 1.2)]
-une('Lavoir', 4, -46.8, lavoir, -.16, dz=.25)
+import lavoir as LAV; LV = P['lavoir']; une('Lavoir', LV['x'], LV['y'], LAV.lavoir, LV['a'], z=LV['h']); LVP = Polygon([(LV['x']+math.cos(LV['a'])*i-math.sin(LV['a'])*j, LV['y']+math.sin(LV['a'])*i+math.cos(LV['a'])*j) for i, j in ((-7.3, -4.6), (7.3, -4.6), (7.3, 3.6), (-7.3, 3.6))]); POSES += [(LV['x']+math.cos(LV['a'])*i-math.sin(LV['a'])*j, LV['y']+math.sin(LV['a'])*i+math.cos(LV['a'])*j, 2.6) for i in (-5, -1.7, 1.7, 5) for j in (-1.2, 1.4)]
 def puits(F):
     for k in range(3): [F.bloc((math.cos(a)*1.25, math.sin(a)*1.25, .1+k*.32), (.42, .78, .3), 'Pierre', .06, (0, 0, a), ton=F.ton(.75, 1.1)) for a in [(i+(k % 2)*.5)/10*math.tau for i in range(10)]]
     n_ = 14; F.ajoute([(math.cos(i/n_*math.tau)*1.06, math.sin(i/n_*math.tau)*1.06, z) for z in (.9, -3.2) for i in range(n_)], [[(i+1) % n_, i, i+n_, (i+1) % n_+n_] for i in range(n_)], 'Pierre', .45); [F.bloc((math.cos(a)*1.02, math.sin(a)*1.02, -.25-.42*k), (.1, .5, .36), 'Pierre', .03, (0, 0, a), ton=F.ton(.4, .7)) for k in range(7) for a in [(i+(k % 2)*.5)/12*math.tau for i in range(12)]]; F.tour([(1.0, -3.2), (1.0, -3.19)], 14, 'Creux', ton=.5); [F.bloc((F.j(.06), -.95+i*.38, 1.08), (2.9, .32, .1), 'Bois clair', .02, (0, 0, F.j(.09)), ton=F.ton(.5, .8)) for i in range(6)]; [F.poutre((-1.2, -1.1*q, 1.2), (1.2, 1.1*q, 1.2), .2, .08, ton=.7) for q in (-1, 1)]   # condamné par des planches
@@ -294,7 +289,7 @@ def touffe(F):
 def rocher(F): F.boule((0, 0, .15), (.75, .6, .5), 'Pierre', 1, .22, ton=[F.ton(.8, 1.08) for _ in range(80)], lisse=False); F.boule((.7, .3, .05), (.35, .3, .28), 'Pierre', 1, .2, ton=.9, lisse=False)
 def roseau(F): [F.poutre((x, y, -.4), (x+F.j(.15), y+F.j(.15), F.r.uniform(.9, 1.5)), .04, .03, 'Feuillage', .006) for x, y in [(F.j(.45), F.j(.45)) for _ in range(12)]]; [F.boule((F.j(.35), F.j(.35), F.r.uniform(1.2, 1.5)), (.05, .05, .16), 'Bois', 1) for _ in range(3)]
 for n, f in (('Buisson', buisson), ('Touffe d herbe', touffe), ('Rocher', rocher), ('Roseaux', roseau)): piece(n, f)
-prise = unary_union(rues+[champ, potager, lav]+batp+[Point(39.8, 46.4).buffer(9), Point(-52, 46.5).buffer(4), Point(4, -47).buffer(6), Point(L['sage']['x']-4, L['sage']['y']+3).buffer(4), box(48, -90, 72, -74), Point(*monde(L['moulin'], 0, 7)).buffer(5), Point(*monde(L['potier'], 1.4, 5.6)).buffer(2), box(-66, -56, -44, -46), Point(L['pisteur']['x'], L['pisteur']['y']).buffer(6.5), Point(L['bois']['x'], L['bois']['y']).buffer(6.5)]); S = lambda a, b, x: (lambda t: t*t*(3-2*t))(max(0, min(1, (x-a)/(b-a))))
+prise = unary_union(rues+[champ, potager, lav]+batp+[Point(39.8, 46.4).buffer(9), Point(-52, 46.5).buffer(4), LVP.buffer(.6), Point(L['sage']['x']-4, L['sage']['y']+3).buffer(4), box(48, -90, 72, -74), Point(*monde(L['moulin'], 0, 7)).buffer(5), Point(*monde(L['potier'], 1.4, 5.6)).buffer(2), box(-66, -56, -44, -46), Point(L['pisteur']['x'], L['pisteur']['y']).buffer(6.5), Point(L['bois']['x'], L['bois']['y']).buffer(6.5)]); S = lambda a, b, x: (lambda t: t*t*(3-2*t))(max(0, min(1, (x-a)/(b-a))))
 libre2 = prep(prise.buffer(2.6)); libre1 = prep(prise.buffer(.5)); mis = []; q = [(rnd.uniform(-91, 91), rnd.uniform(-91, 91)) for _ in range(15000)]; hq = node({'pts':q})
 def foret_(x, y): return max(S(56, 70, y+6*math.sin(x/13)), S(42, 62, -x+y*.2+5*math.sin(y/9))*(y > -34)*.9, S(36, 56, x+y*.2)*(y > 8)*.85, S(74, 90, -y)*.35, S(74, 90, x)*.5)
 for (x, y), (z, d) in zip(q, hq):
@@ -316,7 +311,7 @@ empr = []
 for o in list(C['dec'].objects)+list(C['rue'].objects)+list(C['pot'].objects):
     bb = [o.matrix_basis @ Vector(v) for v in o.bound_box]; x_ = [v.x for v in bb]; y_ = [v.y for v in bb]; ra = max(max(x_)-min(x_), max(y_)-min(y_))/2
     if ra < 3.4 and min(v.z for v in bb) < h((max(x_)+min(x_))/2, (max(y_)+min(y_))/2)+.6: empr.append(Polygon([bb[i][:2] for i in (0, 3, 7, 4)]).buffer(-.05))
-interdit = unary_union([g for g in empr if g.is_valid and not g.is_empty]+[_murs.buffer(.12), champ.buffer(-.4), lav, Point(4, -46.8).buffer(4.3), LineString([P['pont']['n'], P['pont']['s']]).buffer(2.9, cap_style=2), Point(0, 2).buffer(2.7)]+[LineString([p[:2] for p in v['c']]).buffer(v['w']/2, cap_style=2) for v in P['voies'] if v['type'] == 'escalier'])
+interdit = unary_union([g for g in empr if g.is_valid and not g.is_empty]+[_murs.buffer(.12), champ.buffer(-.4), lav, LVP.buffer(.15), LineString([P['pont']['n'], P['pont']['s']]).buffer(2.9, cap_style=2), Point(0, 2).buffer(2.7)]+[LineString([p[:2] for p in v['c']]).buffer(v['w']/2, cap_style=2) for v in P['voies'] if v['type'] == 'escalier'])
 ou = []; ANI = [('Vache rousse', 34, -66, 4, 7), ('Vache noire', 44, -64, 3, 7), ('Vache rousse', -66, 36, 2, 5), ('Cheval bai', 60, -82, 2, 4), ('Cheval gris', 38, -22, 1, 4), ('Cochon', 52, -70, 4, 4), ('Mouton', -30, -10, 6, 7), ('Mouton', 38, 20, 5, 7), ('Chevre', 24, 52, 3, 5), ('Chevre', -46, 34, 2, 5), ('Chien', -22, 31, 1, 2), ('Chat roux', -10, 25, 2, 3), ('Chat gris', -9, 27, 2, 4), ('Chat roux', 20, -10, 1, 4), ('Chat gris', -18, -6, 1, 4), ('Lapin', -20, 66, 4, 8), ('Lapin', 40, 58, 4, 8), ('Poule rousse', 40, -70, 6, 4), ('Poule blanche', 43, -70, 5, 4), ('Poule noire', 39, -71, 3, 4), ('Coq', 41, -69, 1, 2), ('Poussin', 41, -71, 7, 1.6), ('Poule rousse', -48, 28, 5, 3), ('Poule blanche', -46, 27, 3, 3), ('Coq', -50, 28, 1, 2), ('Poule noire', -9, -38, 4, 3), ('Poule rousse', 2, 12, 3, 5), ('Oie', 9, -42, 5, 3), ('Canard', -2, -43, 3, 3), ('Cane', -4, -43, 3, 3)]
 for n_, x, y, nb, ra in ANI:
     for i in range(nb):

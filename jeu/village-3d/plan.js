@@ -24,6 +24,8 @@ var VOIES = [
 ];
 
 /* cat : jeu (déjà dans les enquêtes), heros, metier (pour vivre en autonomie), maison (ordinaire) */
+/* la terrasse du lavoir (Romain, 24 décembre) : plate, au bord de l’eau ; a en radians */
+var LAVOIR = {x:4, y:-47, a:.125, h:2.42, lx:7.2, ly:3.5};
 var LIEUX = [], DIR = {sud:0, est:90, nord:180, ouest:-90};
 function un(id, nom, cat, x, y, a, w, d, note){ LIEUX.push({id:id, nom:nom, cat:cat, x:x, y:y, a:a, w:w, d:d, note:note || ''}); }
 /* une rangée de maisons collées : la ligne des façades part de (x, y), chaque maison touche la suivante.
@@ -154,11 +156,15 @@ function sol(x, y){
   for(i = 0; i < PTS.length; i++){ var p = PTS[i], dx = p[0]-x, dy = p[1]-y; if(dx > 8 || dx < -8 || dy > 8 || dy < -8) continue;
     var d = Math.sqrt(dx*dx+dy*dy) - p[3]; k = 1 - S(.2, 2.6, d); if(k > 0){ var q = 1/(.3 + Math.max(0,d+p[3])*Math.max(0,d+p[3])); w += q; s += q*p[2]; m = Math.max(m, k); } }
   if(w > 0) h += (s/w - h)*m;
+  /* le lavoir : le sol est plat tout autour, et s’efface sous les dalles et les bassins */
+  { var lX = x-LAVOIR.x, lY = y-LAVOIR.y, lu = lX*Math.cos(LAVOIR.a)+lY*Math.sin(LAVOIR.a), lv = -lX*Math.sin(LAVOIR.a)+lY*Math.cos(LAVOIR.a), au = Math.abs(lu)-LAVOIR.lx, av = lv-LAVOIR.ly;
+    if(lv > -LAVOIR.ly+.6 && au < 5 && av < 5){ k = 1 - S(.2, 3.2, Math.hypot(Math.max(au, 0), Math.max(av, 0))); k *= S(-LAVOIR.ly+.6, -LAVOIR.ly+2.2, lv); h += (LAVOIR.h-.03 - h)*k; }
+    if(au < -.75 && av < -.75 && lv > -LAVOIR.ly+.6) h = Math.min(h, .9); }
   /* la forge est grande ouverte sur la rue : le sol vient au ras de son dallage (Romain, 24 décembre) */
   for(i = 0; i < LIEUX.length; i++) if(LIEUX[i].id === 'forge'){ var g = LIEUX[i], X = x-g.x, Y = y-g.y, gu = Math.abs(X*g.u[0]+Y*g.u[1])-(g.w/2+.1), gv = X*g.f[0]+Y*g.f[1]-g.d/2, gd = Math.hypot(Math.max(gu, 0), gv < 0 ? 0 : Math.max(gv-1.25, 0)); if(gv > -1.5){ k = 1 - S(0, 2.7, gd); h += (g.h-.09 - h)*k; } }
   var ad = Math.abs(r.d), lit = eau(r.t) - 1.3; if(ad < 7) h = lit + (h - lit)*S(3.2, 6.4, ad);
   return h;
 }
-return {RIVIERE:RIVIERE, RIV:RIV, PLACE:PLACE, PONT:PONT, VOIES:VOIES, LIEUX:LIEUX, DEHORS:DEHORS, S:S, courbe:courbe, riv:riv, eau:eau, nu:nu, sol:sol, rect:rect, dansPlace:dansPlace, hVoie:hVoie};
+return {LAVOIR:LAVOIR, RIVIERE:RIVIERE, RIV:RIV, PLACE:PLACE, PONT:PONT, VOIES:VOIES, LIEUX:LIEUX, DEHORS:DEHORS, S:S, courbe:courbe, riv:riv, eau:eau, nu:nu, sol:sol, rect:rect, dansPlace:dansPlace, hVoie:hVoie};
 })();
 if(typeof module !== 'undefined') module.exports = V;

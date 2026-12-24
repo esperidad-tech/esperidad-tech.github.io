@@ -43,8 +43,9 @@ for q_ in [o for o in D.objects if o.name.startswith(('Paves', 'Terrain'))]:
     import bmesh
     b = bmesh.new(); b.from_mesh(te); b.faces.ensure_lookup_table(); bmesh.ops.delete(b, geom=[b.faces[i] for i in np.nonzero(~g)[0]], context='FACES'); b.to_mesh(te); b.free()
 # ---- les pierres des murs qu'on voit de dos ou qui sont hors du cadre : le mur plein, derrière, fait toujours l'ombre
-for q_ in [o for c_ in ('02 Batiments',) for o in D.collections[c_].objects if o.type == 'MESH' and len(o.data.polygons) > 20000]:
-    te = q_.data; nf = len(te.polygons); W_ = np.array(q_.matrix_world); ce = np.empty(nf*3); te.polygons.foreach_get('center', ce); ce = ce.reshape(-1, 3) @ W_[:3, :3].T+W_[:3, 3]; nz = np.empty(nf*3); te.polygons.foreach_get('normal', nz); nz = nz.reshape(-1, 3) @ W_[:3, :3].T; mi_ = np.empty(nf, int); te.polygons.foreach_get('material_index', mi_); pi_ = [i for i, m_ in enumerate(te.materials) if m_ and m_.name.startswith('Pierre')]
+MAIGRE = bool(os.environ.get('MAIGRE'))          # pour les vues très larges : on enlève aussi le dos des toits, et une partie des herbes au loin
+for q_ in [o for c_ in (('02 Batiments', '02b Toits') if MAIGRE else ('02 Batiments',)) for o in D.collections[c_].objects if o.type == 'MESH' and len(o.data.polygons) > (3000 if MAIGRE else 20000)]:
+    te = q_.data; nf = len(te.polygons); W_ = np.array(q_.matrix_world); ce = np.empty(nf*3); te.polygons.foreach_get('center', ce); ce = ce.reshape(-1, 3) @ W_[:3, :3].T+W_[:3, 3]; nz = np.empty(nf*3); te.polygons.foreach_get('normal', nz); nz = nz.reshape(-1, 3) @ W_[:3, :3].T; mi_ = np.empty(nf, int); te.polygons.foreach_get('material_index', mi_); pi_ = [i for i, m_ in enumerate(te.materials) if m_ and (m_.name.startswith('Pierre') or MAIGRE)]
     d_ = ce-np.array(P); d_ /= np.linalg.norm(d_, axis=1, keepdims=True)+1e-6; ote = np.isin(mi_, pi_) & (((nz*d_).sum(1) > .12) | ~garde(ce, .3, 4))
     if ote.sum() < 5000: continue
     import bmesh
@@ -65,7 +66,7 @@ for k_ in Z.files:
     if not len(p): continue
     R = GROS.get(k, .6); g = garde(p[:, :3], R, 45 if R > 4 else 9 if R > .9 else 3.5); L = np.linalg.norm(p[:, :3]-np.array(P), axis=1); g &= L < LOIN.get(k, 400)
     if P.z > 45 and R < 1.2 and not k.startswith(('Pre', 'Tapis', 'Gerbe', 'P ')): continue
-    if R < 1: u = rng.random(len(p)); g &= (L < 45) | (u < (.3 if P.z > 45 else .55)); p = p.copy(); p[(L > 45), 6] *= 1.25
+    if R < 1: u = rng.random(len(p)); g &= (L < 45) | (u < (.3 if P.z > 45 or MAIGRE else .55)); p = p.copy(); p[(L > 45), 6] *= 1.25
     if g.any(): grappe(k, p[g]); tot += g.sum()
 for q_ in list(nat.children):
     if 'S '+q_.name[2:] not in D.objects: [D.objects.remove(o) for o in list(q_.objects)]

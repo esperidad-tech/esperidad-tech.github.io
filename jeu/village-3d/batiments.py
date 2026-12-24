@@ -371,58 +371,41 @@ def rosace(F, x, z, r):
         a, d = (i+.5)/n*math.tau, math.pi/n*.82; F.ajoute([P(a-d*.5, r*.34), P(a-d, r*.72), P(a-d*.55, r*.93), P(a+d*.55, r*.93), P(a+d, r*.72), P(a+d*.5, r*.34)], [list(range(6))], 'Vitrail '+('bleu', 'rouge')[i % 2], F.ton(.85, 1.15)); F.poutre(P(a+math.pi/n, r*.28, -.05), P(a+math.pi/n, r*.98, -.05), .07, .09, 'Pierre', .012)
     F.ajoute([P(i/12*math.tau, r*.24, -.032) for i in range(12)], [list(range(12))], 'Vitrail or', 1.1); [F.bloc(P(a, r*.29, -.05), (.17, .1, .08), 'Pierre', .015, (0, math.pi/2-a, 0)) for a in [i/9*math.tau for i in range(9)]]; [F.bloc(P(a, r*1.1, -.07), (r*.52, .26, .24), 'Pierre', .04, (0, math.pi/2-a, 0), ton=F.ton(.9, 1.12)) for a in [i/14*math.tau for i in range(14)]]
 def eglise(b):
-    w, d = b['w'], b['d']; F = Forme(b['nom']); G = F.G = Forme(b['nom']+' - toit'); facades.poser(b, F, G); I = F.I = Forme(b['nom']+' - interieur'); nef = d-5.4; yc = (d-nef)/2; H = 4.8; rise = 4.5; gris = (.9, .9, .92); ep = .4
-    [F.bloc((x, y, z), (l, e, hh), 'Pierre', .06, ton=.78) for x, y, z, l, e, hh in ((w/2-.35, 0, -1.92, 1.0, d+.3, 3.6), (-w/2+.35, 0, -1.2, 1.0, d+.3, 2.16), (0, d/2-.35, -1.92, w-1, .9, 3.56), (0, -d/2+.35, -1.92, w-1, .9, 3.56))]; F.bloc((0, -d/2+3.1, -.62), (w-1.3, 5.2, .98), 'Pierre', .06, ton=.78); fx = [-nef/2+(i+.5)*nef/4 for i in range(4)]; O = {c:[(x, 1.65, .85, 2.25) for x in fx] for c in 'av'}; O['g'] = [(0, -.2, 2.2, 3.3)]; N = T((0, yc, 0)) @ R(math.pi/2, 4, 'Z')
+    w, d = b['w'], b['d']; F = Forme(b['nom']); G = F.G = Forme(b['nom']+' - toit'); facades.poser(b, F, G); I = F.I = Forme(b['nom']+' - interieur'); import vitraux as VX, clocher as CL; nef = d-5.4; yc = (d-nef)/2; H = 4.8; rise = 4.5; gris = (.9, .9, .92); ep = .4
+    [F.bloc((x, y, z), (l, e, hh), 'Pierre', .06, ton=.78) for x, y, z, l, e, hh in ((w/2-.35, 0, -1.92, 1.0, d+.3, 3.6), (-w/2+.35, 0, -1.2, 1.0, d+.3, 2.16), (0, d/2-.35, -1.92, w-1, .9, 3.56), (0, -d/2+.35, -1.92, w-1, .9, 3.56))]; F.bloc((0, -d/2+3.1, -.62), (w-1.3, 5.2, .98), 'Pierre', .06, ton=.78); fx = [-6.2, -3.1, 0, 3.1, 6.2]; O = {c:[(x, 1.35, 1.34, 3.0) for x in fx] for c in 'av'}; O['g'] = [(0, -.2, 2.2, 3.3)]; O['dH'] = [(0, 5.2, 2.36, 2.36)]; N = T((0, yc, 0)) @ R(math.pi/2, 4, 'Z')
     F.pierres(w+.34, d+.34, -2.6 if b['bas'] > .5 else -1.2, -.16, cotes='avgd', gros=.62)
     with F.dans(N):         # la nef : le faîte court vers le fond
-        F.murs(nef, w, -.14, H, 'Torchis', O, rise, ep, gris); F.pierres(nef, w, .5, H-.25, cotes='avgd', plein=.86, trous=O); F.pierres(nef, w, -.6, .5, cotes='avgd', plein=.75, trous=O)
+        F.murs(nef, w, -.14, H, 'Torchis', O, rise, ep, gris); Oa = dict(O); Oa.update({c:[q for x in fx for q in VX.autour_arc(x, 1.35, 1.34, 3.0)] for c in 'av'}); F.pierres(nef, w, .5, H-.25, cotes='avgd', plein=.86, trous=Oa); F.pierres(nef, w, -.6, .5, cotes='avgd', plein=.75, trous=O)
         for c in 'av':
             with F.dans(F.face(c, nef, w)):
-                for x in fx:
-                    vitrail(F, x, .15, 1.66, .85, 2.25)
-                    for q in (-1, 1): F.bloc((x+q*.52, -.03, 2.6), (.22, .26, 2), 'Pierre', .04)
-                    for k in range(5): a = k/4*math.pi; F.bloc((x+math.cos(a)*.52, -.03, 3.52+math.sin(a)*.42), (.3, .28, .26), 'Pierre', .04, (0, math.pi/2-a, 0))
-                    F.bloc((x, -.12, 1.55), (1.3, .34, .16), 'Pierre', .03)
-                for i in range(5): x = max(-nef/2+.35, min(nef/2-.35, -nef/2+i*nef/4)); F.bloc((x, -.35, 1.3), (.7, .8, 3.4), 'Pierre', .06, haut=(.9, .45), ton=F.ton(.82, 1)); F.bloc((x, -.42, .2), (.86, 1.0, .5), 'Pierre', .06, ton=.9); F.bloc((x, -.16, 3.45), (.6, .5, 1.2), 'Pierre', .06, haut=(.85, .5), ton=F.ton(.85, 1.05)); F.tour([(.2, 0), (.24, .12), (.03, .75)], 4, 'Pierre', (x, -.18, 4.02), ang=math.pi/4, ton=.95)
+                for i, x in enumerate(fx): VX.fenetre(F, x, 1.35, 1.34, 3.0, i+5*(c == 'v'), ep)
+                for x in (-7.92, -4.65, -1.55, 1.55, 4.65, 7.92): F.bloc((x, -.35, 1.3), (.7, .8, 3.4), 'Pierre', .06, haut=(.9, .45), ton=F.ton(.82, 1)); F.bloc((x, -.42, .2), (.86, 1.0, .5), 'Pierre', .06, ton=.9); F.bloc((x, -.16, 3.45), (.6, .5, 1.2), 'Pierre', .06, haut=(.85, .5), ton=F.ton(.85, 1.05)); F.tour([(.2, 0), (.24, .12), (.03, .75)], 4, 'Pierre', (x, -.18, 4.02), ang=math.pi/4, ton=.95)
+        with F.dans(F.face('d', nef, w)): facades._pierres_pignon(F, w, H, rise, trous=VX.autour_rond(0, 6.38, 1.16)); VX.grande_rose(F, 0, 6.38, 1.16, 4, ep)
     G.T = N.copy(); G.ecailles(-nef/2-.1, nef/2+.45, w, H, rise, 'Tuile', tx=.55, ty=.6); G.T = Matrix.Identity(4)
     fait = I.peint = 'eglise' in SALLES
     with I.dans(N):
         if not fait: dallage(I, nef-2*ep, w-2*ep, 'Pierre')
         for x in [] if fait else [-nef/2+ep+.3+k*(nef-2*ep-.6)/4 for k in range(5)]:
             I.poutre((x, -w/2+ep, H), (x, w/2-ep, H), .24, .28); I.poutre((x, 0, H), (x, 0, H+rise-.4), .165, .165); [I.poutre((x, y*(w/2-ep), H+.1), (x, 0, H+rise-.3), .18, .2) for y in (-1, 1)]; [I.poutre((x, y*(w/2-ep), H-1.1), (x, y*(w/2-ep-1.1), H-.05), .16, .16) for y in (-1, 1)]
-    ty, t = -d/2+2.75, 5.3; HT = 11.6; O = {c:[(0, 8.65, 1.5, 2)]+([(0, 5.4, .55, .9)] if c in 'gd' else []) for c in 'avgd'}; O['a'].append((0, -.1, 1.6, 2.72)); O['v'].append((0, -.2, 2.2, 3.3))
+    ty, t = -d/2+2.75, 5.3; HT = CL.H2-.02; O = {'g':[(0, 5.6, .55, .9)], 'd':[(0, 8.3, .55, .9)], 'a':[(0, 5.52, 2.36, 2.36), (0, -.1, 1.6, 2.72)], 'v':[(0, -.2, 2.2, 3.3)]}
     with F.dans(T((0, ty, 0))):
-        F.murs(t, t, -.14, HT, 'Torchis', O, 0, .5, gris); F.pierres(t, t, 0, HT-.3, plein=.86, gros=.62, trous=O); F.bloc((0, -t/2-.05, 8), (t+.3, .25, .25), 'Pierre', .05); F.bloc((0, t/2+.05, 8), (t+.3, .25, .25), 'Pierre', .05); [F.bloc((q*(t/2+.05), 0, 8), (.25, t, .25), 'Pierre', .05) for q in (-1, 1)]
-        for c in 'avgd':
-            with F.dans(F.face(c, t, t)):
-                [F.bloc((q*.86, -.02, 9.6), (.24, .3, 2.1), 'Pierre', .04) for q in (-1, 1)]; F.bloc((0, -.04, 10.78), (2.2, .34, .28), 'Pierre', .04); F.bloc((0, -.08, 8.55), (2.1, .34, .18), 'Pierre', .04)
-                if c in 'gd': F.fenetre(0, 5.4, .55, .9, None, ep=.5)
+        F.murs(t, t, -.14, HT, 'Torchis', O, 0, .5, gris); Oa = dict(O); Oa['a'] = VX.autour_rond(0, 6.7, 1.16)+[(0, -.1, 1.6, 2.72)]; F.pierres(t, t, 0, HT-.3, plein=.86, gros=.62, trous=Oa)
+        for q in range(4):          # deux cordons de pierre
+            with F.dans(R(q*math.pi/2, 4, 'Z')): [F.bloc((-t/2+(i+.5)*(t+.2)/7-.1, -t/2-.05, z), ((t+.2)/7-.012, .25, .2), 'Pierre', .05, ton=F.ton(.92, 1.12)) for z in ((4.55,) if q != 2 else ()) for i in range(7)]
+        for c in 'gd':
+            with F.dans(F.face(c, t, t)): F.fenetre(0, 5.6 if c == 'g' else 8.3, .55, .9, None, ep=.5)
+        CL.chambre(F, b)
         with F.dans(F.face('a', t, t)):
-            F.porte(0, 0, 1.6, 2.6, 'Bois', bas=b['bas'], ep=.5); rosace(F, 0, 4.75, .98)
+            VX.grande_rose(F, 0, 6.7, 1.16, 0, .5)
+            F.porte(0, 0, 1.6, 2.6, 'Bois', bas=b['bas'], ep=.5)
             for k, (y, e) in enumerate(((-.12, 1.02), (-.3, 1.26), (-.48, 1.5))):       # le portail : trois arcs de pierre emboîtés sur leurs colonnettes
                 for q in (-1, 1): F.rond((q*e, y, .12), (q*e, y, 2.35), .085, n=9, mat='Pierre', ton=1.05); F.bloc((q*e, y, .06), (.24, .2, .22), 'Pierre', .03); F.tour([(.09, 0), (.14, .16), (.15, .2)], 8, 'Pierre', (q*e, y, 2.35), ton=1.08)
                 m = 9; [F.bloc((math.cos(a)*e, y, 2.6+math.sin(a)*(e*.78)), (e*math.pi/m*.98, .2, .2), 'Pierre', .035, (0, math.pi/2-a, 0), ton=F.ton(.88, 1.12)) for a in [(i+.5)/m*math.pi for i in range(m)]]
             [F.bloc((q*1.27, -.33, -.72+.0), (.86, .82, 1.44), 'Pierre', .05, ton=F.ton(.9, 1.05)) for q in (-1, 1)]          # le socle des colonnettes : rien ne reste dans le vide
             for i in range(3): F.bloc((0, -.95-.42*i, -b['bas']+.42-.17*i-.55), (4.4+.5*i, .5, 1.1), 'Pierre', .05, ton=F.ton(.86, 1.05))
-            [F.bloc((-t/2+.35+i*(t-.7)/9, -.1, HT-.42), (.2, .3, .24), 'Pierre', .04) for i in range(10)]
     with I.dans(T((0, ty, 0))):
         ti = t-1; None if fait else dallage(I, ti, ti, 'Pierre')
-        for z in () if fait else (4.75, 8.3):           # deux planchers, une trappe et une échelle à chaque fois
-            for i in range(12): y = -ti/2+(i+.5)*ti/12; a = -ti/2+(1.15 if y > ti/2-1.3 else 0); I.bloc(((a+ti/2)/2, y, z-.05), (ti/2-a, ti/12-.01, .1), 'Bois clair', .001, ton=I.ton(.6, .85))
-            [I.poutre((-ti/2, y, z-.2), (ti/2, y, z-.2), .18, .2) for y in (-1.5, 0)]; z0 = 0 if z < 5 else 4.75
-            for q in (-.28, .28): I.poutre((-ti/2+.55+q, ti/2-1.15, z0), (-ti/2+.55+q, ti/2-.35, z+.95), .08, .08)
-            m = int((z+.8-z0)/.3); [I.poutre((-ti/2+.25, ti/2-1.15+.8*k/m, z0+.3*k), (-ti/2+.85, ti/2-1.15+.8*k/m, z0+.3*k), .05, .05, 'Bois clair') for k in range(1, m)]
-        for x, k in () if fait else ((-1.15, .8), (.0, 1.15), (1.15, .62)):     # les trois cloches d'Anselme
-            I.tour([(.52*k, 0), (.44*k, .12*k), (.33*k, .5*k), (.26*k, .72*k), (.1*k, .84*k)], 14, 'Metal', (x, -.4, 10.35-.84*k), lisse=True, ton=1.3); I.poutre((x, -.4, 10.3), (x, -.4, 10.75), .09, .09, 'Metal')
-        None if fait else I.poutre((-ti/2, -.4, 10.75), (ti/2, -.4, 10.75), .26, .28)
-    with G.dans(T((0, ty, 0))):
-        for a in range(4):
-            with G.dans(R(a*math.pi/2, 4, 'Z')):   # la flèche à quatre pans
-                r = t/2+.4; h = 6.4; n = 12; L = math.hypot(r, h); an = math.atan2(h, r); G.ajoute([(-r, -r, HT), (r, -r, HT), (0, 0, HT+h), (0, 0, HT)], [[0, 1, 2], [0, 2, 3], [1, 3, 2], [0, 3, 1]], 'Bois', .6)
-                for k in range(n):
-                    q = (k+.4)/n; l = 2*r*(1-k/n); m = max(1, round(l/.5))
-                    for i in range(m): G.plaque(T((-l/2+(i+.5)*l/m, -r*(1-q)-.05, HT+h*q+.06)) @ R(an-.08, 4, 'X'), l/m*.97, L/n*1.2, .08, 'Bois clair', G.ton(.5, .82))
-        G.poutre((0, 0, HT+6.2), (0, 0, HT+7.6), .07, .07, 'Metal', .01); G.boule((.1, 0, HT+7.65), (.3, .05, .16), 'Metal', 1); G.bloc((-.28, 0, HT+7.82), (.26, .05, .32), 'Metal', .01, (0, -.5, 0)); G.bloc((.34, 0, HT+7.85), (.14, .05, .2), 'Metal', .02)
+    with G.dans(T((0, ty, 0))): CL.fleche(G)
     return F
 def citerne(b):
     F = Forme(b['nom']); facades.poser(b, F); r = 2.35; F.tour([(r+.1, -2), (r+.05, .2), (r, 2)], 16, 'Pierre', ton=.8)

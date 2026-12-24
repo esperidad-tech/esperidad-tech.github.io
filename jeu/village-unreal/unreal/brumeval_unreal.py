@@ -6,16 +6,18 @@ Chaque étape peut être relancée seule ; elle saute ce qui est déjà fait.
     BRUMEVAL_ETAPES="verifier,textures,matieres,modeles,niveau,semis,lumiere,cameras" UnrealEditor-Cmd <projet>.uproject -run=pythonscript -script="<ce fichier>"
     (ou, dans l'éditeur ouvert : py "<ce fichier>" semis,lumiere )
 """
-import unreal, json, os, sys, math, array, time, traceback
+import unreal, json, os, sys, math, array, time, traceback, zlib
 
 ICI = os.path.dirname(os.path.abspath(__file__)); RACINE = os.environ.get('BRUMEVAL_DONNEES') or os.path.normpath(os.path.join(ICI, '..', 'donnees'))
 JEU = '/Game/Brumeval'; NIVEAU = JEU+'/Niveaux/Village'
 SC = json.load(open(os.path.join(RACINE, 'scene.json'), encoding='utf-8'))
 AT = unreal.AssetToolsHelpers.get_asset_tools(); EAL = unreal.EditorAssetLibrary; MEL = unreal.MaterialEditingLibrary
 ETAT = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), 'brumeval_etat.json')
-def fichier(nom):
-    """le .glb d'un modèle ; une version corrigée, dans donnees/corrections, passe avant"""
-    c = os.path.join(RACINE, 'corrections', *nom.split('/'))+'.glb'; return c if os.path.exists(c) else os.path.join(RACINE, 'modeles', *nom.split('/'))+'.glb'
+def fichier(nom): return os.path.join(RACINE, 'modeles', *nom.split('/'))+'.glb'          # (l'ancien dossier « corrections » ne sert plus)
+def empreinte(f):
+    """dit si un fichier a changé depuis la dernière fois : un nouveau paquet posé par-dessus l'ancien ne refait que ce qui a changé"""
+    try: return zlib.crc32(open(f, 'rb').read())
+    except OSError: return 0
 def dit(*a): unreal.log('BRUMEVAL | '+' '.join(str(x) for x in a))
 def alerte(*a): unreal.log_warning('BRUMEVAL | '+' '.join(str(x) for x in a))
 def etat():
@@ -48,10 +50,11 @@ def verifier():
 
 # ---------------------------------------------------------------------------------------------- 1. les images
 def textures():
-    D = os.path.join(RACINE, 'textures'); F = sorted(f for f in os.listdir(D) if f.lower().endswith('.png')); T = []; ch = JEU+'/Textures'
+    D = os.path.join(RACINE, 'textures'); F = sorted(f for f in os.listdir(D) if f.lower().endswith('.png')); T = []; ch = JEU+'/Textures'; E = etat().get('empreintes_images', {})
     for f in F:
-        n = 'T_'+f[:-4]
-        if EAL.does_asset_exist(ch+'/'+n): continue
+        n = 'T_'+f[:-4]; e = empreinte(os.path.join(D, f))
+        if EAL.does_asset_exist(ch+'/'+n) and E.get(f) == e: continue
+        E[f] = e
         t = unreal.AssetImportTask(); regle(t, filename=os.path.join(D, f), destination_path=ch, destination_name=n, automated=True, replace_existing=True, save=False); T.append(t)
     for i in range(0, len(T), 20): AT.import_asset_tasks(T[i:i+20]); dit('images', min(i+20, len(T)), '/', len(T))
     TC = unreal.TextureCompressionSettings
@@ -64,7 +67,7 @@ def textures():
         elif f.startswith('N_'): regle(t, srgb=True, compression_settings=TC.TC_BC7 if f.endswith('_C.png') else TC.TC_DEFAULT)
         else: regle(t, srgb=False, compression_settings=TC.TC_BC7)          # M_... : dessins et reliefs des maisons, lus tels quels
         EAL.save_loaded_asset(t, False)
-    note(textures=len(F))
+    note(textures=len(F), empreintes_images=E)
 
 # ---------------------------------------------------------------------------------------------- 2. les matières
 class Graphe:
@@ -221,16 +224,17 @@ def prepare(m, x):
     b = m.get_editor_property('body_setup')
     if b: regle(b, collision_trace_flag=unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)          # on marche sur la vraie forme, on entre dans les maisons
 def modeles():
-    T = [x for x in SC['modeles']]; b = Barre(len(T), 'Modèles'); rate = []
+    T = [x for x in SC['modeles']]; b = Barre(len(T), 'Modèles'); rate = []; E = etat().get('empreintes', {}); k = 0
     for x in T:
-        b.pas(x['nom']); d = JEU+'/Modeles/'+x['nom']
-        if modele(x['nom']): continue
+        b.pas(x['nom']); d = JEU+'/Modeles/'+x['nom']; e = empreinte(fichier(x['nom']))
+        if modele(x['nom']) and E.get(x['nom']) == e: continue
         try:
             m = importe(fichier(x['nom']), d)
             if not m: rate.append(x['nom']); continue
-            prepare(m, x); EAL.save_directory(d, only_if_is_dirty=True, recursive=True)
+            prepare(m, x); EAL.save_directory(d, only_if_is_dirty=True, recursive=True); E[x['nom']] = e; k += 1
+            if k % 25 == 0: note(empreintes=E)
         except Exception: rate.append(x['nom']); alerte(x['nom'], traceback.format_exc()[-300:])
-    dit('modèles prêts', len(T)-len(rate), 'ratés', rate[:10]); note(modeles=len(T)-len(rate), modeles_rates=rate)
+    dit('modèles prêts', len(T)-len(rate), 'ratés', rate[:10]); note(modeles=len(T)-len(rate), modeles_rates=rate, empreintes=E)
 
 # ---------------------------------------------------------------------------------------------- 4. le niveau
 def ouvre():

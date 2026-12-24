@@ -8,10 +8,10 @@ from mathutils import Vector, Matrix, Euler, noise
 from contextlib import contextmanager
 
 # peu de matériaux, exprès : un village rustique, pas riche
-COULEURS = {'Pelage':'#ffffff', 'Pierre':'#a69b88', 'Torchis':'#d8c6a0', 'Bois':'#6d4b30', 'Bois clair':'#9d7449', 'Chaume':'#a48a5c', 'Tuile':'#9c5b45', 'Terre battue':'#b0946c',
+COULEURS = {'Pelage':'#ffffff', 'Vitrail peint':'#ffffff', 'Eau claire':'#7fb8b4', 'Pierre':'#a69b88', 'Torchis':'#d8c6a0', 'Bois':'#6d4b30', 'Bois clair':'#9d7449', 'Chaume':'#a48a5c', 'Tuile':'#9c5b45', 'Terre battue':'#b0946c',
  'Herbe':'#7f8b52', 'Terre':'#7d5d3f', 'Berge':'#a08a63', 'Eau':'#5f8785', 'Jet':'#c4d4d0', 'Vitre':'#6c746f', 'Feuillage':'#657d42', 'Sapin':'#45654a', 'Automne':'#b0833f', 'Metal':'#4a4a4c',
  'Volet bleu':'#5b7d8c', 'Volet vert':'#6f8058', 'Volet rouge':'#8c5a49', 'Tissu':'#cdb893', 'Ble':'#c9ab5c', 'Lavande':'#857aa0', 'Lumiere':'#ffc865', 'Braise':'#ff7a2a', 'Creux':'#1c1a18', 'Vitrail clair':'#c6c8a6', 'Vitrail rouge':'#8f4a3c', 'Vitrail bleu':'#6f8794', 'Vitrail or':'#c7a45c', 'Vitrail vert':'#7c8759', 'Vitrail violet':'#85756c', 'Roche':'#7b746b', 'Os':'#d9ceb2', 'Rouille':'#80502f', 'Toile':'#d9dcdf', 'Mousse luisante':'#7ff0c0', 'Cristal':'#9fd4f5', 'Rune':'#6fe3f5', 'Eau sombre':'#1f3f3a', 'Givre':'#dff2fb'}
-LUIT = {'Vitrail clair':.32, 'Vitrail rouge':.3, 'Vitrail bleu':.3, 'Vitrail or':.35, 'Vitrail vert':.28, 'Vitrail violet':.28, 'Mousse luisante':1.6, 'Cristal':.7, 'Rune':3, 'Givre':.25}
+LUIT = {'Vitrail peint':.12, 'Vitrail clair':.32, 'Vitrail rouge':.3, 'Vitrail bleu':.3, 'Vitrail or':.35, 'Vitrail vert':.28, 'Vitrail violet':.28, 'Mousse luisante':1.6, 'Cristal':.7, 'Rune':3, 'Givre':.25}
 def matiere(n):
     if n in peinture.SURF: return peinture.matiere(n)
     m = bpy.data.materials.get(n)
@@ -48,6 +48,7 @@ class Forme:
     main = True          # taillé à la main (irrégulier) ; seulement avec peint
     peint = False        # True : les pièces composées à la main, avec les veines du bois dans le bon sens
     net = False          # True : des pièces nettes (métal, objets minuscules)
+    sale = None          # les salissures (salir.py)
     sty = None           # la recette d'une façade (facades.py)
     def recolore(s, mat, h):
         import facades as FA
@@ -213,6 +214,7 @@ class Forme:
             n = p.normal; a = max(range(3), key=lambda i: abs(n[i]))
             for l in p.loop_indices:
                 ca.data[l].color = (min(1, t[0]*.85), min(1, t[1]*.85), min(1, t[2]*.85), 1); q = me.vertices[me.loops[l].vertex_index].co; uv.data[l].uv = ((q.y, q.z), (q.x, q.z), (q.x, q.y))[a]
+        if getattr(s, 'sale', None): import salir; salir.appliquer(s, me, ca)
         o = bpy.data.objects.new(s.nom, me); o.location = loc; o.rotation_euler.z = rz; coll.objects.link(o); return o
 
     # ---------- murs ----------

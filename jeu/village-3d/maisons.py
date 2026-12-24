@@ -10,11 +10,11 @@ import bpy, bmesh; from mathutils import Matrix, Vector
 import batiments, interieurs, salles; from formes import Forme
 t0 = time.time(); q = sys.argv[1]; b = dict(LI[q]); [b.pop(k, None) for k in ('wi', 'di', 'H', 'etage', 'cc', 'O', 'U', 'parts')]; bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.unit_settings.system = 'METRIC'
 nom = b['nom'].replace('’', "'"); co = {k:bpy.data.collections.new(n) for k, n in dict(murs='01 Murs', toit='02 Toit', por='03 Portes', gros='04 Sols plafonds enduits', meu='05 Meubles et objets', lum='06 Lumieres').items()}; [sc.collection.children.link(c) for c in co.values()]
-F = batiments.FAIRE.get(q, batiments.ordinaire)(b); import assise; assise.asseoir(F, b); F.nom = nom+' - murs'; L, PI = interieurs.meubler(b, F.I); I = F.I; W = Matrix.Translation((b['x'], b['y'], b['h'])) @ Matrix.Rotation(math.radians(b['a']), 4, 'Z')
+F = batiments.FAIRE.get(q, batiments.ordinaire)(b); import assise, salir; assise.asseoir(F, b); salir.maison(F, b); F.nom = nom+' - murs'; L, PI = interieurs.meubler(b, F.I); I = F.I; W = Matrix.Translation((b['x'], b['y'], b['h'])) @ Matrix.Rotation(math.radians(b['a']), 4, 'Z')
 o = F.objet(co['murs']); o.matrix_world = W
 if getattr(F, 'G', None) and F.G.v: F.G.nom = nom+' - toit'; F.G.T = Matrix.Identity(4); g = F.G.objet(co['toit']); g.matrix_world = W
 if hasattr(F, 'esc'): o['escalier'] = [c for v in F.esc for c in v]; o['etage'] = list(F.pal)
-for k, (M, l, h, mt, sens) in enumerate(getattr(F, 'portes', [])): d = Forme.battant('%s - porte %d' % (nom, k+1), l, h, mt, sens, True).objet(co['por']); d.matrix_world = W @ M
+for k, (M, l, h, mt, sens) in enumerate(getattr(F, 'portes', [])): d = salir.objet(Forme.battant('%s - porte %d' % (nom, k+1), l, h, mt, sens, True)).objet(co['por']); d.matrix_world = W @ M
 for i, (p, e, c) in enumerate(L): l_ = bpy.data.objects.new('Lumiere %02d' % (i+1), bpy.data.lights.new('Lumiere', 'POINT')); co['lum'].objects.link(l_); l_.data.energy = e*2.2; l_.data.color = c; l_.data.shadow_soft_size = .12; l_.location = W @ Vector(p)
 # ---- le dedans, découpé objet par objet
 prop = [None]*len(I.f); T_ = sorted(I.objs, key=lambda t: t[3]-t[4]); K = []
@@ -34,7 +34,7 @@ for k, fs in gr.items():
         S.f.append((tuple(m[j] for j in f[0]),)+(f[1], [f[2][list(f[0]).index(j)] for j in f[0]] if False else f[2])+tuple(f[3:4])+((f[4],) if len(f) > 4 else ()))
     vs = [None]*len(m)
     for j, z in m.items(): vs[z] = I.v[j]
-    c = Vector((0, 0, 0)) if gros else Vector(((min(v.x for v in vs)+max(v.x for v in vs))/2, (min(v.y for v in vs)+max(v.y for v in vs))/2, min(v.z for v in vs))); S.v = [v-c for v in vs]; ob = S.objet(co['gros' if gros else 'meu']); ob.matrix_world = W @ Matrix.Translation(c); n += 1
+    c = Vector((0, 0, 0)) if gros else Vector(((min(v.x for v in vs)+max(v.x for v in vs))/2, (min(v.y for v in vs)+max(v.y for v in vs))/2, min(v.z for v in vs))); S.v = [v-c for v in vs]; salir.dedans(S, b, c.z, gros); ob = S.objet(co['gros' if gros else 'meu']); ob.matrix_world = W @ Matrix.Translation(c); n += 1
     us = {p.material_index for p in ob.data.polygons}
     for z in sorted(range(len(ob.data.materials)), reverse=True):
         if z not in us: ob.data.materials.pop(index=z)

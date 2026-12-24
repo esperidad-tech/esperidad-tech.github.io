@@ -9,7 +9,9 @@ Il fait un jeu, « Les Enquêteurs de Brumeval ». Il dicte à la voix : compren
 ## Ce qu'il veut (ses mots, le 24 décembre 2026)
 - Tout assembler : l'intérieur des maisons et l'extérieur.
 - Les maisons et les objets gardent des matières **simples, un peu dessin animé (Pixar)**.
-- Tout le reste est **réaliste** : arbres, herbes, terre, cailloux, pavés. Aucune plante en blocs.
+- **Les arbres, les sapins et les buissons sont façon dessin animé eux aussi** (feuillages ronds, couleur dans les points) : les arbres réalistes « nous sortaient du côté Pixar ». L'herbe, les fougères, les fleurs, la terre, les cailloux et les pavés restent **réalistes**.
+- **Un rendu gai** : lumière chaude, couleurs un peu vives, ombres claires et pas bleues. Il a trouvé les premières images « très ternes », « un peu froides », « un peu tristes ». C'est la lumière et le filtre de l'image qui règlent ça : **ne pas repeindre les maisons**.
+- **Rien ne flotte** : pas une pierre, pas un poteau au-dessus du sol. S'il en reste, le noter dans `RAPPORT.md` avec l'endroit.
 - Des herbes partout, et des **toutes petites herbes entre les pavés** par endroits.
 - Un **soleil du matin**, bas, chaud. On joue avec la lumière.
 - Dans les maisons, **la seule lumière est celle des fenêtres** ; le reste est un peu sombre. Aucune bougie, aucune lampe allumée.
@@ -32,10 +34,11 @@ Il fait un jeu, « Les Enquêteurs de Brumeval ». Il dicte à la voix : compren
 Repère : 1 unité = 1 cm, z vers le haut ; x Unreal = x Blender, **y Unreal = −y Blender**. Le centre de la place est vers (0, 0, 830).
 
 ## Déballer (à faire en premier)
-Romain a téléchargé cinq fichiers `brumeval-unreal-1…5` dans ce dossier (ou dans ses Téléchargements : les chercher là et les amener ici). S'il en manque un, le lui dire simplement.
+**Il y a eu deux envois le 24 décembre. Celui-ci est le deuxième** (pierres serrées, toits arrondis, nouvelles roues, nouveaux arbres, lumière plus chaude) ; il remplace le premier en entier. S'il y a déjà un ancien dossier : ouvrir les nouveaux fichiers **par-dessus**, puis relancer toutes les étapes ; `textures` et `modeles` ne refont que ce qui a changé (une empreinte de chaque fichier est gardée). L'ancien dossier `donnees/corrections` ne sert plus.
+Romain a téléchargé cinq fichiers `brumeval-unreal-v2-1…5` dans ce dossier (ou dans ses Téléchargements : les chercher là et les amener ici). S'il en manque un, le lui dire simplement.
 - le **1** s'ouvre **ici** (il contient cette notice, `scripts/`, `references/` et le début de `donnees/`) ;
 - les **2, 3, 4 et 5** s'ouvrent **dans `donnees/`** (ils contiennent `modeles/…` et `textures/…`).
-Avec `tar -xf`, ou avec Python (`tarfile.open(f).extractall(dossier)`) : ce sont des `.tar` et des `.tar.xz`. Une fois ouverts : 1157 fichiers `.glb`, 157 images, environ 2 Go. Unreal en ajoutera une vingtaine.
+Avec `tar -xf`, ou avec Python (`tarfile.open(f).extractall(dossier)`) : ce sont des `.tar` et des `.tar.xz`. Une fois ouverts : 1142 fichiers `.glb`, 108 images, environ 3 Go. Unreal en ajoutera une vingtaine.
 
 ## Marche à suivre
 0. **Unreal** : trouver la version installée (Windows : `C:\Program Files\Epic Games\UE_5.x` ou `LauncherInstalled.dat` ; Mac : `/Users/Shared/Epic Games/UE_5.x`). Il faut 5.4 ou plus (5.5 et plus de préférence). S'il n'y en a pas, le dire à Romain simplement : il l'installe depuis l'Epic Games Launcher. Vérifier la place : au moins 40 Go.
@@ -52,6 +55,8 @@ Avec `tar -xf`, ou avec Python (`tarfile.open(f).extractall(dossier)`) : ce sont
 - **Le sol est tout de la même matière** : même cause (la carte des matières est dans les couleurs des points du terrain : rouge = terre, vert = forêt, bleu = berge, transparence = pavés). Vérifier que l'import a gardé les couleurs des points.
 - **Bloc de calcul (Custom) refusé à la compilation** : lire l'erreur dans le journal, corriger le HLSL en haut de `brumeval_unreal.py`. Les images y sont lues avec `SampleGrad`, exprès, pour marcher avec Nanite.
 - **Plus de 16 échantillonneurs** (M_Sol) : mettre `Sampler Source = Shared: Wrap` sur les objets image, et dans le code remplacer `XSampler` par `View.MaterialTextureBilinearWrapedSampler` (ou `Material.Wrap_WorldGroupSettings`).
+- **Arbres ronds gris ou blancs** : leur couleur est dans les points (matières `M_Feuille_Ronde` et `M_Aiguille`), même interrupteur que les maisons.
+- **Image trop terne ou trop vive** : volume « Image » (saturation 1,22, courbe de ton 0,8), « Lumiere du ciel » (1,25, teinte chaude) et « Soleil du matin ». Comparer avec `references/`.
 - **Feuillages noirs, pleins ou qui maigrissent au loin** : vérifier la découpe (alpha), les deux faces, et `Preserve Area` dans Nanite. Si Nanite + découpe est trop lourd, couper Nanite sur les herbes et laisser la distance d'affichage faire le travail.
 - **Le soleil n'entre pas dans les maisons** : le verre est à part (`…__verre`) et ne doit pas faire d'ombre. Les murs, eux, doivent en faire. Si les pièces sont noires : monter la qualité de Lumen (`Final Gather Quality`), laisser l'œil s'adapter un peu plus (`auto_exposure_min_brightness` plus bas), **ne pas** ajouter de lampe.
 - **Des taches de lumière qui passent à travers les murs** : murs trop fins pour Lumen ; activer « Two-Sided Distance Field » sur les murs, ou passer Lumen en lancer de rayons matériel si la carte graphique le permet.

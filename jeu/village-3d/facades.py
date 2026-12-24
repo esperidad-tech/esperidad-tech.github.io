@@ -121,7 +121,7 @@ def moellons(s, x0, x1, z0, z1, trous=(), haut=None, k_=1.0, y=.0, noms='#pierre
     def choix(): w, h = r.choice(W_), r.choice(H_); return (w, h) if ta != 'galet' else (max(w, h-1), h)
     with s.obj(noms):
         for xa, xb, za, zb in empiler(r, x0, x1, z0, z1, pas*g, choix, libre):
-            c = C[r.choice(pal)]; q = r.uniform(.8, 1.1); c = tuple(min(1, v*q) for v in c); zc = (za+zb)/2; bas = max(0, 1-(zc-z0)/.8)*(z0 < .8); c = mel(c, '#66704a', min(.6, mo*bas*r.uniform(0, 1.0))) if mo and bas else c
+            c = C[r.choice(pal)]; q = r.uniform(.8, 1.1)*(r.uniform(.5, .74) if r.random() < .15 else 1); c = tuple(min(1, v*q) for v in c); zc = (za+zb)/2; bas = max(0, 1-(zc-z0)/.8)*(z0 < .8); c = mel(c, '#66704a', min(.6, mo*bas*r.uniform(0, 1.0))) if mo and bas else c
             une_pierre(s, xa, xb, za, zb, y, c, re*r.uniform(.45, .95)*(.6+.4*min(1, (zb-za)/.18)), o, onde, rond, .0028, simple, haut)
 def coin(s, x, y, z0, z1, qx, qy, haut=1.0):
     """les grosses pierres d'angle, posées une fois en long, une fois en large"""
@@ -143,15 +143,15 @@ def _pierres_pignon(s, L, z1, pente, plein=.82, trous=()):
 # ------------------------------------------------------------------ le torchis : bosselé, coulé, usé, par endroits tombé
 def crepi(s, L, z0, z1, trous=(), haut=None, y=0, noms='#torchis'):
     S = s.sty; c = C[ENDUIT[S['enduit']]]; r = s.r; o = r.uniform(0, 90); p = .3; tr = [(t[0]-t[2]/2-.03, t[0]+t[2]/2+.03, t[1]-.03, t[1]+t[3]+.03) for t in trous]
-    def axe(a, b, arr):
-        X = [a+(b-a)*i/max(1, round((b-a)/p)) for i in range(max(1, round((b-a)/p))+1)]; X = [x for x in X if all(abs(x-q) > .11 or x in (a, b) for q in arr)]+[q for q in arr if a+.02 < q < b-.02]; return sorted(X)
-    X, Z = axe(-L/2+.02, L/2-.02, sorted({round(q, 3) for t in tr for q in t[:2]})), axe(z0, z1, sorted({round(q, 3) for t in tr for q in t[2:]}))
+    def axe(a, b, arr, fin_=()):
+        X = [a+(b-a)*i/max(1, round((b-a)/p)) for i in range(max(1, round((b-a)/p))+1)]; X = [x for x in X if all(abs(x-q) > .11 or x in (a, b) for q in arr)]+[q for q in arr if a+.02 < q < b-.02]; X += [q for q in fin_ if a+.05 < q < b-.05 and all(abs(q-x) > .055 for x in X)] if fin_ else []; return sorted(X)
+    X, Z = axe(-L/2+.02, L/2-.02, sorted({round(q, 3) for t in tr for q in t[:2]}), [t[0]-.08+(t[1]-t[0]+.16)*i/9 for t in tr if t[2] > .4 for i in range(10)]), axe(z0, z1, sorted({round(q, 3) for t in tr for q in t[2:]}), [t[2]-q for t in tr if t[2] > .4 for q in (.07, .16, .28, .43, .62, .85)]+[z1-.07, z1-.17, z0+.1, z0+.22])          # plus fin sous les fenêtres et sous les poutres, pour les coulures
     if haut: X = sorted(set(X) | {0.0})
     nx, nz = len(X), len(Z); G = {}; vs, tn, fs, tf = [], [], [], []
     trou_ = [(r.uniform(-L/2+.5, L/2-.5), z0+(z1-z0)*r.uniform(.12, .6), r.uniform(.22, .4)) for _ in range(int(L*(z1-z0)/16+r.random()))]; trou_ = [q for q in trou_ if all(q[0]+q[2] < t[0]-.15 or q[0]-q[2] > t[1]+.15 or q[1]+q[2] < t[2]-.15 or q[1]-q[2] > t[3]+.15 for t in tr) and (not haut or haut(q[0]) > q[1]+q[2]+.3)]
     def g(i, j):
         if (i, j) not in G:
-            x, z = X[i], Z[j]; lib = 0 < i < nx-1 and 0 < j < nz-1 and all(min(abs(x-t[0]), abs(x-t[1])) > .02 and min(abs(z-t[2]), abs(z-t[3])) > .02 for t in tr); xx, zz = (x+r.uniform(-.06, .06), z+r.uniform(-.06, .06)) if lib else (x, z); zz = min(zz, haut(xx)) if haut else zz
+            x, z = X[i], Z[j]; lib = 0 < i < nx-1 and 0 < j < nz-1 and all(min(abs(x-t[0]), abs(x-t[1])) > .02 and min(abs(z-t[2]), abs(z-t[3])) > .02 for t in tr); jx, jz = (min(.06, .28*min(X[i]-X[i-1], X[i+1]-X[i])), min(.06, .28*min(Z[j]-Z[j-1], Z[j+1]-Z[j]))) if lib else (0, 0); xx, zz = (x+r.uniform(-jx, jx), z+r.uniform(-jz, jz)) if lib else (x, z); zz = min(zz, haut(xx)) if haut else zz
             e = .016+.03*(.5+ns(xx*1.3+o, zz*1.3)*.9)+.014*(.5+ns(xx*4+o, zz*4, 3)); k = .93+.16*ns(xx*.9+o, zz*.9, 7)+.1*ns(xx*3+o, zz*3, 2); q = tuple(min(1, v*k) for v in c); bas = max(0, 1-(zz-z0)/.7); q = mel(q, '#8a775c', .42*bas*(.6+.8*ns(xx*2+o, 4))) if bas else q
             for t in tr:                # la pluie coule sous les fenêtres
                 if t[2] > .4 and t[0]-.1 < xx < t[1]+.1 and zz < t[2]: q = mel(q, '#9b8a6e', .3*max(0, 1-(t[2]-zz)/.9))
