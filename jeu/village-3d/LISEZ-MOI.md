@@ -24,6 +24,11 @@ Images : `rendre.py 1280 720 24 "Heros place"…`, `vues.py plan|oeil …` (int�
 | `plan.js`, `hauteurs.js` | le plan du village et le relief |
 | `formes.py` | les formes de base : bois irrégulier, pierres, colombages, fenêtres, portes, toits, matières |
 | `batiments.py` | chaque bâtiment (murs creux, étage, escalier, cheminée) |
+| `facades.py` | **le dehors fait à la main** : une recette par maison (pierres, torchis, poutres, volets, porte, toit, cheminée) |
+| `devantures.py` | les enseignes sculptées, auvents, étals, lucarnes, le perron de la mairie |
+| `autour.py`, `objets4.py` | ce qui est posé autour des maisons |
+| `rustique.py`, `objets3.py` | la palette de terre des intérieurs, les murs, les objets d'époque |
+| `dehors_essai.py` | regarder UNE maison du dehors, seule : `python3 dehors_essai.py taverne a` (a = de trois quarts, p et q = devant la porte, d, g, v, h) |
 | `catalogue.py`, `catalogue2.py`, `catalogue3.py` | tous les objets (maison, métiers, donjon), avec leur encombrement |
 | `remplir.py` | range les objets sans qu'ils se touchent, jamais devant une fenêtre, en gardant un passage |
 | `interieurs.py` | la recette de chaque pièce : qui y vit, ce qui traîne |
@@ -67,7 +72,7 @@ Une maison refaite s'ajoute à `SALLES` dans `batiments.py` (toutes y sont depui
 ## Contrôles passés le 23 décembre 2026 (vers 2 h 40)
 - Village : 10 251 objets contrôlés, aucun qui en traverse un autre ; 30 portes, 12 escaliers, 33 pièces essayés par un héros de 1,76 m. Les trois alertes restantes sont fausses : la marche de 35 cm de la cabane du Pisteur, un coin de rocher chez le Sage, un meuble à l'étage du moulin juste au point de mesure.
 - Donjon : 1 486 objets, aucun qui se traverse ; 22 passages essayés (l'alerte pGueule est le linteau de la porte).
-- 5,9 millions de triangles affichés pour tout le village sans l'herbe, 3,5 millions différents ; 0,9 million pour le donjon. À alléger dans Unreal pour une tablette (ne charger que l'intérieur où l'on entre).
+- **Depuis le 24 décembre (façades faites à la main) : 8,5 millions de triangles affichés, 5,9 millions différents ; il faut au moins 8 Go de mémoire pour rendre une image, une vue à la fois.** Avant : 5,9 millions affichés, 3,5 millions différents ; 0,9 million pour le donjon. À alléger dans Unreal pour une tablette (ne charger que l'intérieur où l'on entre).
 
 ## Pas encore fait
 Le cachot de la mairie et le laboratoire secret, la pièce cachée sous la roue du moulin, le vieux tunnel du pont ; les personnages ; l'essai dans Unreal et sur tablette.
