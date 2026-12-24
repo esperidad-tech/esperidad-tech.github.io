@@ -79,9 +79,17 @@ def barque(I, L=.55, c='#8f6d49'):
     for i in range(n+1): t = min(.985, max(.015, i/n)); x = (i/n-.5)*L; w = f(t); q = z(i/n); vs += [(x, -w, .17*L+q), (x, -w*.62, .02+q), (x, w*.62, .02+q), (x, w, .17*L+q), (x, w*.86, .165*L+q), (x, w*.5, .05*L+q), (x, -w*.5, .05*L+q), (x, -w*.86, .165*L+q)]
     for i in range(n): F += [[i*8+k, i*8+(k+1) % 8, (i+1)*8+(k+1) % 8, (i+1)*8+k] for k in range(8)]
     I.ajoute(vs, F, B, nu(I, c), True); [I.bloc((x*L, 0, .13*L), (.05*L, .26*L, .02*L), B, .003, ton=nu(I, c, .7, .85)) for x in (-.18, .14)]
-def besace(I, l=.28, h=.24, c='#8a5a3a'):
-    """une besace de cuir, son rabat et sa boucle"""
-    k = nu(I, c); I.bloc((0, 0, h/2), (l, .11, h), CU, .04, ton=k); I.nappe(lambda a, b: ((a-.5)*l*1.02, -.06-.012*math.sin(a*math.pi), h*1.01-b*h*.62*(1-.25*abs(a-.5)*2)), 10, 6, CU, nu(I, c, .72, .86)); I.tube([(-l*.44, 0, h*.92), (-l*.2, .02, h*1.4), (l*.2, .02, h*1.4), (l*.44, 0, h*.92)], .012, CU, nu(I, c, .65, .8), 6, 3); I.bloc((0, -.078, h*.42), (.035, .01, .035), ME, .004, ton=nu(I, '#8b7348'))
+def besace(I, l=.28, h=.24, c='#8a5a3a', pendue=False):
+    """une besace de cuir mou : ventrue en bas, un rabat fermé par un bout de bois, une longue lanière qui retombe (pendue : la lanière monte au clou, l'origine est au clou)"""
+    k = nu(I, c); H = h*2.0; o = T((0, -.06, -H-h*.5)) if pendue else Matrix.Identity(4)
+    with I.dans(o):
+        n = 16; V = []; F_ = []
+        for z, w, e in ((0, .62, .5), (.05, .86, .85), (.25, 1.0, 1.0), (.55, .94, .86), (.85, .82, .56), (1.0, .76, .34)):
+            for q in range(n): a = q/n*tau; V.append((math.copysign(abs(math.cos(a))**.7, math.cos(a))*l*.54*w+u(I, .003), math.sin(a)*.075*e+u(I, .002), z*h))
+        F_ = [[r_*n+q, r_*n+(q+1) % n, (r_+1)*n+(q+1) % n, (r_+1)*n+q] for r_ in range(5) for q in range(n)]+[list(range(n))[::-1], [5*n+q for q in range(n)]]; I.ajoute(V, F_, CU, k, True)
+        I.nappe(lambda a, b: ((a-.5)*l*(.86-.12*b), .02-.1*min(1, b*3.2)-.014*math.sin(a*math.pi)*(b > .2), h*(1.02+.03*math.sin(b*3)-.62*max(0, b-.18)/.82*(1-.5*abs(a-.5)))), 12, 9, CU, nu(I, c, .74, .86)); I.tube([(-.022, -.1, h*.46), (.022, -.1, h*.45)], .008, B, nu(I, '#a98a62'), 6)
+        L_ = [(-l*.4, .01, h*.92), (-l*.24, .03, h*1.3), (0, .045, H+h*.44), (l*.24, .03, h*1.3), (l*.4, .01, h*.92)] if pendue else [(-l*.4, .01, h*.92), (-l*.18, .02, h*1.1), (l*.2, -.02, h*1.08), (l*.46, -.09, h*.55), (l*.56, -.13, .012), (l*.3, -.17, .01), (l*.5, -.1, .012), (l*.58, -.02, h*.5), (l*.4, .01, h*.92)]
+        I.tube(L_, 1, CU, nu(I, c, .62, .78), sect=[(-.004, -.012), (.004, -.012), (.004, .012), (-.004, .012)], souple=4)
 def gourde(I, h=.24, c='#7a4f34'): I.boule((0, 0, h*.42), (h*.34, h*.2, h*.42), CU, 3, .03, ton=nu(I, c)); I.rond((0, 0, h*.8), (0, 0, h), .018, .014, 9, B, ton=nu(I, '#a98a62')); I.tube([(-h*.3, 0, h*.55), (-h*.2, .01, h*1.15), (h*.2, .01, h*1.15), (h*.3, 0, h*.55)], .007, CU, nu(I, c, .65, .8), 5, 2)
 def paillasse(I, l=.9, L=1.9, c='#cdb988'): I.bloc((0, 0, .09), (l, L, .17), TI, .07, ton=nu(I, c)); [I.tube([(s*l/2+u(I, .02), y, .12+u(I, .04)), (s*(l/2+.08), y+u(I, .06), .06)], .003, OS, nu(I, '#c9a867'), 3) for s in (-1, 1) for y in [-L/2+L*(i+.5)/9 for i in range(9)]]
 def paille_sol(I, l=2, p=1.4, n=160, h=.03):

@@ -68,7 +68,7 @@ def comptoir_tanneur(I, l=2.6, p=.62, h=.97):
     """le comptoir : des panneaux de cuir repoussé, cloutés de laiton"""
     I.bloc((0, 0, h/2), (l-.04, p-.08, h-.06), B, .015, ton=nu(I, BOIS_)); I.bloc((0, 0, h-.03), (l+.06, p+.06, .06), B, .02, ton=nu(I, 'miel')); n = 4; w = l/n
     for i in range(n):
-        x = -l/2+w*(i+.5); I.bloc((x, -p/2+.03, h/2), (w-.08, .03, h-.22), CU, .012, ton=nu(I, (FAUVE, ROUILLE)[i % 2])); V_.pose_dessin(I, D.tr((D.epi(.4, CREM), D.fleur(.13, CREM, OCRE_, 8), D.spirale(.15, CREM, 2, .02), D.etoile(.13, CREM, 8, .45))[i], x, h/2-(.2 if i == 0 else 0)), -p/2+.014)
+        x = -l/2+w*(i+.5); I.bloc((x, -p/2+.03, h/2), (w-.08, .03, h-.22), CU, .012, ton=nu(I, (FAUVE, ROUILLE)[i % 2])); V_.pose_dessin(I, D.tr([(p_, '#a5805a') for p_, *_ in (D.epi(.4, CREM), D.fleur(.13, CREM, CREM, 8), D.spirale(.15, CREM, 2, .02), D.etoile(.13, CREM, 8, .45))[i]], x, h/2-(.2 if i == 0 else 0)), -p/2+.014)
         [I.boule((x+sx*(w/2-.075)*t, -p/2+.013, h/2+sz*(h/2-.145)), .009, ME, 1, ton=C['laiton']) for sx in (-1, 1) for sz in (-1, 1) for t in (0, .25, .5, .75, 1)]
 def salle(b, I):
     A, = pieces_de(b, I, 'tannerie'); S = Vie(I, b, A); r = I.r; X, Y, H = S.X, S.Y, S.H; A.b = [q for q in A.b if q[3] != 'atre']; A.zones = [rect(1.75, 3.35, -Y, -Y+1.25)]; A.cibles = [(2.6, -Y+.8), (-.3, -1.6), (2.3, .2), (-3.0, -.3), (-.6, 1.9), (3.9, 1.6)]

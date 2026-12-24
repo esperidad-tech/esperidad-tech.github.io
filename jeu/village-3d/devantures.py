@@ -212,7 +212,7 @@ def mairie(b):
                 while zz < .74: h = F.r.uniform(.24, .34); F.bloc((s*X, Y+.02, zz+h/2), (.62+u(F, .03), .6+u(F, .03), h-.012), P, .04, (0, 0, u(F, .03)), ton=nu(F, F.r.choice(gr), .85, 1.08)); zz += h
                 F.bloc((s*X, Y+.02, zz+.05), (.76, .74, .12), P, .04, ton=nu(F, gr[1], .9, 1.05)); [[F.bloc((s*X, -.17-.4*i-.12*(j % 2), g-.5+(j+.5)*.31), (.4+u(F, .03), .39, .3), P, .04, (0, 0, u(F, .03)), ton=nu(F, F.r.choice(gr), .85, 1.08)) for i in range(3)] for j in range(max(1, round((.56-g+.5)/.31)))]; F.bloc((s*X, -.62, .62), (.5, 1.25, .11), P, .035, ton=nu(F, gr[0], .9, 1.05))
                 pan(F, (s*X, Y, zz+.08), (s*X, Y, 2.72), .27, .27, None, .7); pan(F, (s*X, Y, 2.0), (s*(X-.62), Y, 2.6), .14, .14, None, .7); pan(F, (s*X, Y, 2.68), (s*X, .1, 2.68), .22, .2, None, .6)
-            F.bloc((0, Y, 2.86), (2*X+.75, .32, .44), B, .05, ton=nu(F, '#a58560', .97, 1.05))
+            F.bloc((0, Y, 2.86), (2*X+.75, .32, .44), B, .05, ton=nu(F, '#a58560', .97, 1.05), main=.25)
             H_ = .86; W = X+.45; e = C[FA.ENDUIT['chaux']]; F.ajoute([(-X, Y+.02, 3.05), (X, Y+.02, 3.05), (0, Y+.02, 3.05+H_)], [[0, 1, 2]], B, nu(F, '#7d6b56')); [pan(F, (s*W, Y-.06, 2.98), (0, Y-.06, 3.1+H_), .17, .16, None, .6) for s in (-1, 1)]
             for s in (-1, 1):          # la couverture du porche
                 a = math.atan2(H_+.12, W); Lg = math.hypot(W, H_+.12); F.ajoute([(s*W, Y-.25, 3.02), (0, Y-.25, 3.14+H_), (0, .1, 3.14+H_), (s*W, .1, 3.02)], [[0, 1, 2, 3]], B, C['#4f3f31']); pal = [C[q] for q in FA.TUILES['brune']]
@@ -221,7 +221,7 @@ def mairie(b):
                     while yy < .1: q = (j+.45)/7; g_ = F.r.choice(pal); kk = F.r.uniform(.78, 1.14); FA.tuile(F, FA.pente_(s, a, (s*W*(1-q), yy+.13, 3.02+(H_+.12)*q+.06)) @ R(-.07, 4, 'X'), .25, Lg/7*1.25, .045, P, tuple(min(1, v*kk) for v in g_), -1, 'ronde'); yy += .26
             F.tube([(0, Y-.34, 3.2+H_), (0, .1, 3.2+H_)], .1, P, nu(F, FA.TUILES['brune'][0]), 8)
         import catalogue2
-        with F.obj('le nom de la mairie'): catalogue2.texte(F, 'MAIRIE', 0, Y-.168, 2.87, .34, B, C['#2a201a'])
+        with F.obj('le nom de la mairie'): catalogue2.texte(F, 'MAIRIE', 0, Y-.186, 2.86, .36, B, C['#2a201a'])
         with F.obj('blason'):          # le blason du village : une lanterne sur un pont, sculptés dans le bois
             z0 = 3.02; q = lisse([(-.3, .62), (.3, .62), (.3, .22), (.17, -.0), (0, -.12), (-.17, 0), (-.3, .22)], 3)
             with F.dans(T((0, Y-.13, z0+.12))): decoupe(F, q, .1, '#94785a'); F.tube([(x*1.0, -.055, z_) for x, z_ in q], .022, B, nu(F, '#5c4838'), 6, 0, True); F.bloc((0, -.07, .36), (.15, .04, .2), B, .01, ton=nu(F, '#d0b27a')); F.bloc((0, -.07, .485), (.21, .05, .04), B, .01, ton=nu(F, '#5c4838')); F.bloc((0, -.07, .25), (.2, .05, .035), B, .01, ton=nu(F, '#5c4838')); [F.bloc((x, -.085, .36), (.018, .02, .2), B, .003, ton=nu(F, '#5c4838')) for x in (-.07, 0, .07)]; F.tube([(math.cos(a)*.05, -.07, .53+math.sin(a)*.05) for a in [i/10*tau for i in range(10)]], .01, B, nu(F, '#5c4838'), 5, 0, True); [F.bloc((math.cos(a)*.17, -.065, .02+math.sin(a)*.12), (.08, .03, .05), B, .008, (0, math.pi/2-a, 0), ton=nu(F, '#6f5a46')) for a in [math.pi*(i+.5)/6 for i in range(6)]]
@@ -259,7 +259,20 @@ def boucherie(b):
         etal(F, -.2, 3.1, .86, .7, g); rang(F, -.05, 1.9, -.45, .86, [(terrine, 0), (terrine, 1), (O.pot, .09, .16, 'gres', 'brun')], .34); dessus(F, 2.6, -.46, .86, O.planche_a_pain)
     return F
 def h_marche(b):
-    F = Forme_(b); w, d = b['w'], b['d']; halle(F, w, d, 3.3, 3.5, 'chaume', 5); return dedans_(F, b, w, d, 3.3, 3.5)
+    F = Forme_(b); w, d = b['w'], b['d']; halle(F, w, d, 3.3, 3.5, 'chaume', 5)
+    # derrière, le terrain descend d'un mètre et demi : un mur sec sous le dallage, et un large escalier de pierre vers la cour cachée
+    F.bloc((0, d/2-.32, -1.25), (w-.12, .4, 2.44), 'Pierre', .04, ton=.55); [F.bloc((q*(w/2-.26), .6, -1.25), (.4, d-1.4, 2.44), 'Pierre', .04, ton=.55) for q in (-1, 1)]
+    for c, L in (('v', w), ('g', d), ('d', d)):
+        if c == 'd' and b.get('colle_d'): continue
+        with F.dans(F.face(c, w, d)): FA.moellons(F, -L/2+.02, L/2-.02, -2.4, -.02, k_=1.1, y=.1)
+    n = 10; x0 = 1.46; r = F.r
+    for i in range(n):
+        z = .06-.187*(i+1); y = d/2-.1+.33*(i+.5); x = x0-1.22-r.uniform(0, .08); fin = x0+1.22+r.uniform(0, .08)
+        while x < fin-.05:
+            l = min(r.uniform(.5, .95), fin-x); l = fin-x if fin-x-l < .3 else l; F.bloc((x+l/2, y+r.uniform(-.015, .015), z-.45+r.uniform(-.008, .008)), (l-.02, .4, .9), 'Pierre', .035, (0, r.uniform(-.008, .008), 0), ton=F.ton(.82, 1.08)); x += l
+    for q in (-1, 1):          # deux murets bas de grosses pierres
+        for i in range(0, n, 2): F.bloc((x0+q*1.46, d/2+.2+.33*i, -.187*i-.36), (.36, .66, 1.05), 'Pierre', .07, (r.uniform(-.03, .03), 0, r.uniform(-.05, .05)), ton=F.ton(.75, 1.0))
+    return dedans_(F, b, w, d, 3.3, 3.5)
 def Forme_(b, g=None):
     from formes import Forme
     F = Forme(b['nom']); FA.poser(b, F); return F

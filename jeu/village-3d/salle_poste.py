@@ -58,9 +58,7 @@ def colis(I, n=6, l=.9):
     """les colis du jour, ficelés, du plus grand au plus petit"""
     z = [0]*3
     for i in range(n): k = i % 3; w, p, h = (I.r.uniform(.24, .32) for _ in range(3)); h *= .75; w *= 1-.09*(i//3); pose(I, O.paquet, -l/2+l/3*(k+.5), -.18, z[k]+.002, w, p, h, ('kraft', '#c9b08a', '#b9956a', '#a9b7bd')[i % 4], (ROUGE, 'lin_', BLEU)[k], rz=u(I, .06)); z[k] += h+.005
-def sacoche(I, k=1.0, c='cuir'):
-    """la sacoche de tournée, pendue à sa patère"""
-    I.nappe(lambda a, b: ((a-.5)*.4*k*(1-.12*b), -.05-.09*math.sin(a*math.pi)**.5*(1-.2*b), -.42*k-.3*k*b), 14, 8, TI, nu(I, c)); I.nappe(lambda a, b: ((a-.5)*.42*k, -.055-.1*math.sin(a*math.pi)**.5-.006, -.4*k-.19*k*b*(1-1.2*(a-.5)**2)), 14, 5, TI, nu(I, c, .75, .85)); I.boule((0, -.17, -.57*k), (.022, .01, .022), ME, 1, ton=C['laiton']); [I.tube([(s*.19*k, -.05, -.42*k), (s*.1*k, -.04, -.15*k), (0, -.03, -.01)], .012, TI, nu(I, c, .75, .85), 6, 2) for s in (-1, 1)]; [I.bloc((x*k, -.07, -.38*k), (.012, .13, .09), PA, .001, (0, u(I, .2), 0), ton=C['creme']) for x in (-.09, -.02, .06)]
+def sacoche(I, k=1.0, c='cuir'): __import__('objets3').besace(I, .32*k, .27*k, '#7a4f34', True)
 def pigeonnier(I, l=1.5, h=1.5, nx=3, nz=3):
     """le pigeonnier du courrier pressé : neuf niches blanchies, la paille, les pigeons et leur petit rouleau à la patte"""
     p = .36; z0 = .55; [I.poutre((s*(l/2-.05), -p/2, 0), (s*(l/2-.05), -p/2, z0), .08, .08, B, .015, ton=nu(I, 'chene')) for s in (-1, 1)]; I.bloc((0, -.015, z0+h/2), (l, .02, h), B, .005, ton=nu(I, 'sombre')); w, q = l/nx, h/nz; [I.bloc((-l/2+w*i, -p/2, z0+h/2), (.03, p, h), B, .008, ton=nu(I, LIN_)) for i in range(nx+1)]; [I.bloc((0, -p/2-.02, z0+q*j), (l+.02, p+.06, .03), B, .008, ton=nu(I, LIN_)) for j in range(nz+1)]; [I.bloc((s*l*.27, -p/2, z0+h+.12), (l*.6, p+.14, .035), B, .01, (0, s*.36, 0), ton=nu(I, ROUGE)) for s in (-1, 1)]

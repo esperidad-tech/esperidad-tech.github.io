@@ -9,7 +9,7 @@ from contextlib import contextmanager
 
 # peu de matériaux, exprès : un village rustique, pas riche
 COULEURS = {'Pelage':'#ffffff', 'Pierre':'#a69b88', 'Torchis':'#d8c6a0', 'Bois':'#6d4b30', 'Bois clair':'#9d7449', 'Chaume':'#a48a5c', 'Tuile':'#9c5b45', 'Terre battue':'#b0946c',
- 'Herbe':'#7f8b52', 'Terre':'#7d5d3f', 'Berge':'#a08a63', 'Eau':'#5f8785', 'Vitre':'#6c746f', 'Feuillage':'#657d42', 'Sapin':'#45654a', 'Automne':'#b0833f', 'Metal':'#4a4a4c',
+ 'Herbe':'#7f8b52', 'Terre':'#7d5d3f', 'Berge':'#a08a63', 'Eau':'#5f8785', 'Jet':'#c4d4d0', 'Vitre':'#6c746f', 'Feuillage':'#657d42', 'Sapin':'#45654a', 'Automne':'#b0833f', 'Metal':'#4a4a4c',
  'Volet bleu':'#5b7d8c', 'Volet vert':'#6f8058', 'Volet rouge':'#8c5a49', 'Tissu':'#cdb893', 'Ble':'#c9ab5c', 'Lavande':'#857aa0', 'Lumiere':'#ffc865', 'Braise':'#ff7a2a', 'Creux':'#1c1a18', 'Vitrail clair':'#c6c8a6', 'Vitrail rouge':'#8f4a3c', 'Vitrail bleu':'#6f8794', 'Vitrail or':'#c7a45c', 'Vitrail vert':'#7c8759', 'Vitrail violet':'#85756c', 'Roche':'#7b746b', 'Os':'#d9ceb2', 'Rouille':'#80502f', 'Toile':'#d9dcdf', 'Mousse luisante':'#7ff0c0', 'Cristal':'#9fd4f5', 'Rune':'#6fe3f5', 'Eau sombre':'#1f3f3a', 'Givre':'#dff2fb'}
 LUIT = {'Vitrail clair':.32, 'Vitrail rouge':.3, 'Vitrail bleu':.3, 'Vitrail or':.35, 'Vitrail vert':.28, 'Vitrail violet':.28, 'Mousse luisante':1.6, 'Cristal':.7, 'Rune':3, 'Givre':.25}
 def matiere(n):
@@ -19,7 +19,7 @@ def matiere(n):
     m = bpy.data.materials.new(n); m.use_nodes = True; t = m.node_tree; b = next(x for x in t.nodes if x.type == 'BSDF_PRINCIPLED')
     c = (*lin(COULEURS[n]), 1); a = t.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'Col'; x = t.nodes.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = 'MULTIPLY'; x.inputs[0].default_value = 1
     ent = [i for i in x.inputs if i.type == 'RGBA']; ent[0].default_value = c; t.links.new(a.outputs['Color'], ent[1]); t.links.new(next(o for o in x.outputs if o.type == 'RGBA'), b.inputs['Base Color'])
-    b.inputs['Roughness'].default_value = {'Eau':.12, 'Vitre':.25, 'Metal':.5}.get(n, .92); m.diffuse_color = c
+    b.inputs['Roughness'].default_value = {'Eau':.12, 'Jet':.2, 'Vitre':.25, 'Metal':.5}.get(n, .92); m.diffuse_color = c
     if n in LUIT: b.inputs['Emission Color'].default_value = c; b.inputs['Emission Strength'].default_value = LUIT[n]
     if n in ('Lumiere', 'Braise'): b.inputs['Emission Color'].default_value = c; b.inputs['Emission Strength'].default_value = 3
     m.use_backface_culling = n not in ('Ble', 'Tissu')
