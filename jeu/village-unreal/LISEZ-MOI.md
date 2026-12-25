@@ -28,3 +28,6 @@ Dans Unreal, les portes sont posées fermées, sans collision ; leur place ouver
 
 ## Pas fait
 Le donjon et la crypte (même repère, à ajouter après), les secrets du village, les animaux animés (ils sont posés, immobiles), la version tablette.
+
+## Le fichier Blender à visiter
+`python3 version_blender.py "/home/claude/visite/Brumeval village.blend"` (3 min), puis `version_blender_trois.py` (le chat refuse un fichier de plus de 400 Mo : trois fichiers dans le même dossier, le premier appelle les deux autres). Village entier + 37 intérieurs + lumière + 20 vues sur la ligne de temps. Romain, 25 décembre : **tel quel, rien d'allégé**. Les hautes herbes et les cailloux sont décochés à l'ouverture (1,2 milliard de triangles). Jamais affiché ici : pas assez de mémoire.
